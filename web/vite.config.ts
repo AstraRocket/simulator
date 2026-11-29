@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, rmSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { defineConfig } from 'vite';
@@ -7,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { CATALOG_CACHE, MAP_TILE_CACHE } from './src/services/app/cacheNames.ts';
 import { FRAME_SCRIPT } from './src/services/weather/anonymousFrameScript.ts';
+import { withContentSecurityPolicy } from './scripts/lib/contentSecurityPolicy.mjs';
 
 interface PackageInfo {
   version: string;
@@ -77,58 +77,12 @@ const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
   ? ['data/motors.generated.json', 'data/components.generated.json']
   : [];
 
-// Content-Security-Policy, as a meta tag: GitHub Pages sends no headers, so frame-ancestors (header only) is out.
-// 'unsafe-eval' is for the TeaVM runtime, which builds its JS interop with `new Function` on the main thread, and
-// for public/capability.js's syntax probe; inline scripts are allowed only by hash, so injected markup cannot run.
-const dataOrigin = (() => {
-  const base = process.env.VITE_DATA_BASE?.trim();
-  return base ? new URL(base).origin : '';
-})();
-// Map imagery (slippyMap.ts) and terrain heights (terrainTiles.ts).
-const TILE_HOSTS = ['https://server.arcgisonline.com', 'https://s3.amazonaws.com'];
-const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-const scriptHash = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
-
-function contentSecurityPolicy(html: string): string {
-  // The anonymous fetch frame (services/weather) is srcdoc, so it runs under this page's policy.
-  const hashes = [...new Set([...[...html.matchAll(INLINE_SCRIPT)].map((m) => m[1]!), FRAME_SCRIPT].map(scriptHash))];
-  const directives: Record<string, string[]> = {
-    'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", ...hashes],
-    'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', ...TILE_HOSTS],
-    'font-src': ["'self'", 'data:'],
-    // Open-Meteo's weather, archive, geocoding and keyed customer hosts.
-    'connect-src': [
-      "'self'",
-      'data:',
-      'blob:',
-      'https://*.open-meteo.com',
-      ...TILE_HOSTS,
-      ...(dataOrigin ? [dataOrigin] : []),
-    ],
-    'media-src': ["'self'", 'data:', 'blob:'],
-    'worker-src': ["'self'", 'blob:'],
-    'frame-src': ["'self'"],
-    'manifest-src': ["'self'"],
-    'object-src': ["'none'"],
-    'base-uri': ["'self'"],
-    'form-action': ["'self'"],
-  };
-  return Object.entries(directives)
-    .map(([name, values]) => `${name} ${values.join(' ')}`)
-    .join('; ');
-}
-
-function withContentSecurityPolicy(html: string): string {
-  const charset = /<meta charset="[^"]*"\s*\/?>/i;
-  if (!charset.test(html)) throw new Error('csp: the page has no <meta charset> to put the policy after');
-  // A function replacement, so `$` in the policy is never read as a pattern.
-  return html.replace(
-    charset,
-    (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(html)}" />`,
-  );
-}
+// The page policy (scripts/lib/contentSecurityPolicy.mjs). The anonymous fetch frame (services/weather) is srcdoc, so
+// it runs under the page's policy and its script is hashed with the page's own.
+const cspOptions = {
+  extraScripts: [FRAME_SCRIPT],
+  dataOrigin: process.env.VITE_DATA_BASE?.trim() ? new URL(process.env.VITE_DATA_BASE.trim()).origin : '',
+};
 
 export default defineConfig({
   base: process.env.PAGES_BASE || '/',
@@ -157,7 +111,7 @@ export default defineConfig({
         handler(_options, bundle) {
           for (const file of Object.values(bundle)) {
             if (file.type === 'asset' && file.fileName.endsWith('.html') && typeof file.source === 'string') {
-              file.source = withContentSecurityPolicy(file.source);
+              file.source = withContentSecurityPolicy(file.source, cspOptions);
             }
           }
         },

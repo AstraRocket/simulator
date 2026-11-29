@@ -9,6 +9,8 @@ import { SCALE_MAX, SCALE_MIN } from '../../tree/scaleRocket';
 import { scaleComponent } from '../../services/design/componentActions';
 import { FinImageError, finPointsCsv, finPointsFromImage, traceSize } from '../../services/design/finImage';
 import { download, exportFilename } from '../../services/files/saveFile';
+import { assertImportSize } from '../../services/files/decodeText';
+import { errorText, KeyedError } from '../../i18n/keyedError';
 import { CSV_MIME } from '../../services/exports/csvExport';
 import { partLabel } from '../../i18n/format';
 import { updateNode } from '../../services/design/treeEdit';
@@ -44,6 +46,7 @@ export function FreeformFinActions({ node }: { node: ComponentNode }) {
   const importImage = async (file: File) => {
     setError(null);
     try {
+      assertImportSize(file.size);
       // Resized before any canvas: a phone photo can pass the browser's canvas area limit.
       const full = await createImageBitmap(file);
       // Read before any close: a closed bitmap reports a size of 0 x 0.
@@ -80,7 +83,13 @@ export function FreeformFinActions({ node }: { node: ComponentNode }) {
       const points = sx === 1 && sy === 1 ? traced : traced.map(([x, y]) => [x * sx, y * sy] as [number, number]);
       apply((tree) => updateNode(tree, id, { points }));
     } catch (e) {
-      setError(e instanceof FinImageError ? t('freeform.badImage') : t('freeform.imageUnreadable'));
+      setError(
+        e instanceof FinImageError
+          ? t('freeform.badImage')
+          : e instanceof KeyedError
+            ? errorText(e, t)
+            : t('freeform.imageUnreadable'),
+      );
     }
   };
 
