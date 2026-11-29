@@ -157,7 +157,7 @@ describe('the flutter flight warning', () => {
         tree={s.tree}
         configs={s.configs}
         simPrefs={s.simPrefs}
-        onSelect={() => {}}
+        onPick={() => {}}
         onToggle={() => {}}
         onToggleAll={() => {}}
         onOpenResults={() => {}}

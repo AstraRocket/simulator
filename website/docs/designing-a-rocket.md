@@ -16,7 +16,7 @@ A rocket is a tree of components, nose-to-tail, grouped into stages. Select any 
 
 To add a part, select the part it goes in and pick it from the **＋ Add** list in the row above the tree. The list is grouped as Body, Fins, Inner, Recovery, Other and Assembly, and offers only the parts the selected one can hold.
 
-Branches with children **fold** at their **▾ / ▸** chevrons (or fold/unfold everything from the header), and you can **collapse the whole component list** (its header keeps the selected part in view) to give the property editor more room on a tall design. Deleting a part (the **Delete** button in its properties) asks you to confirm first.
+Branches with children **fold** at their **▾ / ▸** chevrons (or fold/unfold everything from the header), and you can **collapse the whole component list** (its header keeps the selected part in view) to give the property editor more room on a tall design. Deleting a part (the **Delete** button in its properties, **Delete** in the tree's right-click menu, or the **Delete** key on a focused row) asks you to confirm first.
 
 ### Ignoring a part {#ignoring-a-part}
 
@@ -26,14 +26,20 @@ The `.ork` keeps the flag in a tag of its own, which desktop OpenRocket skips, s
 
 ### Cut, copy, paste and duplicate
 
-The ✂ ⧉ ⎘ ❐ buttons at the right of the tree's header cut, copy, paste and duplicate the selected part, with everything inside it. With a row focused, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** and **Ctrl+D** act on that row and select it (**⌘** on a Mac). They work as desktop OpenRocket's Edit menu does:
+Right-click a part in the tree for **Cut**, **Copy**, **Paste**, **Duplicate** and **Delete**, each acting on that part with everything inside it. The right-click selects the part first. From the keyboard, the menu key or **Shift+F10** opens the menu on the focused row, and on a touch screen a long press on a row opens it. Each item shows its shortcut, and an item that is off says why when you hover it. With a row focused, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** and **Ctrl+D** act on that row and select it (**⌘** on a Mac). They work as desktop OpenRocket's Edit menu does:
 
 - **Paste** puts the copy inside the selected part when it can hold it, as its last child, and otherwise right after the selected part. When neither works, Paste is off and its tooltip says why: fins, for example, cannot go in a nose cone or beside one. A stage pastes after the selected stage.
 - **Duplicate** puts the copy at the end of the part's parent.
 - **Cut** removes the part and keeps it to paste. It does not ask first, since Undo brings it back. The exception is your only motor mount, which asks for confirmation. The last stage cannot be cut.
 - The copy keeps the original's name. A stage has at most one drogue, so a pasted parachute or streamer that would make a second one comes in as a plain recovery device.
 
-What was cut or copied stays available while you switch designs, so a part can move from one design to another. Each paste or duplicate is one undo step.
+What was cut or copied stays available while you switch designs, and in every other tab of the app open in the same browser, so a part can move from one design to another. Its decals and materials come with it. A motor in a copied mount does not, since the other design's configurations do not know the part. Each paste or duplicate is one undo step.
+
+### Moving parts by dragging {#moving-parts}
+
+Drag a part in the tree to move it, with everything inside it. Where you drop it on a row decides where it goes: the top of the row puts it before that part, the bottom after it, and the middle inside it. A line or a ring marks the spot. If the part cannot go where you point, the nearest place it can go is used instead, and if there is none the drop is refused. A part cannot go inside itself, and the same rules as Paste decide what can hold what. Stages drag too, to reorder them.
+
+The part keeps its identity, so its motor assignments and settings move with it, and it is selected where it lands. Dropping into a folded branch unfolds it. A parachute or streamer moved into a stage that already has a drogue (or a picked main) comes in as a plain recovery device. Each move is one undo step. Dragging needs a mouse; on a touch screen, use Cut and Paste.
 
 The tree is fully keyboard-navigable: **Tab** into it, then **↑ / ↓** (and **Home / End**) move between parts, **← / →** collapse or expand a branch, and **Enter / Space** selects. A long tree is a single tab stop, not one per part.
 

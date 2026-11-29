@@ -24,6 +24,7 @@ import { useSettings } from './useSettings';
 import { warmSimWorker } from '../engine/simClient';
 import { appName, defaultDesignName } from '../services/app/appInfo';
 import { defaultStageName } from '../services/design/orkTree';
+import { onPartClipboard } from '../services/storage/partClipboard';
 
 export const REBUILD_DEBOUNCE_MS = 150;
 
@@ -72,6 +73,8 @@ export function useWorkspaceEffects() {
   useEffect(() => {
     warmSimWorker();
   }, []);
+
+  useEffect(() => onPartClipboard((clipboard) => useWorkspaceStore.setState({ clipboard })), []);
 
   const hydrated = useRef(false);
   const seenQuiet = useRef(useWorkspaceStore.getState().quietReplace);

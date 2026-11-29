@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, selectOutdated } from '../../state/store';
-import { confirmDelete } from '../../state/confirmStore';
+import { confirm, confirmDelete } from '../../state/confirmStore';
 import { useSettings } from '../../state/useSettings';
 import { SimulationsTable } from './SimulationsTable';
 import { SimEditor } from './SimEditor';
@@ -36,10 +36,11 @@ export function SimulationsPane() {
   const setTab = useWorkspaceStore((s) => s.setTab);
   const setResultSimId = useWorkspaceStore((s) => s.setResultSimId);
   const onToggle = useWorkspaceStore((s) => s.toggleSimSelected);
+  const onPick = useWorkspaceStore((s) => s.pickSim);
   const setSelected = useWorkspaceStore((s) => s.setSimsSelected);
   const onAdd = useWorkspaceStore((s) => s.addSim);
-  const onDuplicate = useWorkspaceStore((s) => s.duplicateSim);
-  const deleteSim = useWorkspaceStore((s) => s.deleteSim);
+  const duplicateSims = useWorkspaceStore((s) => s.duplicateSims);
+  const deleteSims = useWorkspaceStore((s) => s.deleteSims);
   const runOutdated = useWorkspaceStore((s) => s.runOutdated);
   const busy = useWorkspaceStore((s) => s.simBusy);
   const staleCount = useWorkspaceStore((s) => s.sims.filter((x) => !x.result || selectOutdated(s, x)).length);
@@ -77,21 +78,28 @@ export function SimulationsPane() {
     );
   };
 
+  // The ticked rows, or the active one when none is ticked, as the editor targets.
+  const targetIds = selectedIds.length ? selectedIds : [activeId];
+  const deletesEvery = sims.every((x) => targetIds.includes(x.id));
+  const onDuplicate = async () => {
+    const ask = targetIds.length > 1 ? t('sims.duplicateTickedConfirm') : t('sims.duplicateConfirm');
+    if (!settings.simulation.confirmDuplicate || (await confirm({ message: ask, confirmLabel: t('tree.duplicate') })))
+      duplicateSims(targetIds);
+  };
   const onDelete = async () => {
-    if (!settings.simulation.confirmDelete || (await confirmDelete(t('sims.deleteConfirm')))) {
-      deleteSim(activeId);
-    }
+    const ask = targetIds.length > 1 ? t('sims.deleteTickedConfirm') : t('sims.deleteConfirm');
+    if (!settings.simulation.confirmDelete || (await confirmDelete(ask))) deleteSims(targetIds);
   };
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line/10 p-3">
         <ToolBtn onClick={onAdd}>{t('sims.new')}</ToolBtn>
-        <ToolBtn onClick={() => onDuplicate(activeId)}>{t('sims.duplicate')}</ToolBtn>
+        <ToolBtn onClick={onDuplicate}>{t('sims.duplicate')}</ToolBtn>
         <ToolBtn
           onClick={onDelete}
-          disabled={sims.length <= 1}
-          title={sims.length <= 1 ? t('sims.deleteLast') : t('sims.delete')}
+          disabled={deletesEvery}
+          title={sims.length <= 1 ? t('sims.deleteLast') : deletesEvery ? t('sims.deleteEvery') : t('sims.delete')}
           danger
         >
           {t('sims.delete')}
@@ -162,7 +170,7 @@ export function SimulationsPane() {
             tree={tree}
             configs={configs}
             simPrefs={simPrefs}
-            onSelect={onSelect}
+            onPick={onPick}
             onToggle={onToggle}
             onToggleAll={(all) => setSelected(all ? sims.map((x) => x.id) : [])}
             onOpenResults={(id) => {

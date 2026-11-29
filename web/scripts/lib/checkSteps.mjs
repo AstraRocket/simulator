@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +7,33 @@ import { engineBuild } from './openrocketJava.mjs';
 export const WEB = fileURLToPath(new URL('../..', import.meta.url));
 const VITEST = join(WEB, 'node_modules/vitest/vitest.mjs');
 
+let sink = null;
+
+/** While set, every step's output also goes to `write`, so a failure can be shown again once the run ends. */
+export const logTo = (write) => {
+  sink = write;
+};
+
+/** Resolves true when the command exits 0. Its output still streams live while it is copied to the log. */
 export const run = (cmd, args, env = {}, cwd = WEB) =>
-  spawnSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } }).status === 0;
+  new Promise((resolve) => {
+    const write = sink;
+    const child = spawn(cmd, args, {
+      cwd,
+      stdio: write ? ['inherit', 'pipe', 'pipe'] : 'inherit',
+      // Piped, the tools would drop their colors on the live output.
+      env: { ...process.env, ...(write ? { FORCE_COLOR: process.env.FORCE_COLOR ?? '1' } : {}), ...env },
+    });
+    if (write) {
+      child.stdout.on('data', (b) => (process.stdout.write(b), write(b)));
+      child.stderr.on('data', (b) => (process.stderr.write(b), write(b)));
+    }
+    child.on('error', (e) => {
+      console.error(e);
+      resolve(false);
+    });
+    child.on('close', (code) => resolve(code === 0));
+  });
 
 // Through the npm that launched this one: `npm.cmd` cannot be spawned without a shell.
 export const npmRun = (script, cwd = WEB) =>

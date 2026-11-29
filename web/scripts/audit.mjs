@@ -10,7 +10,7 @@ const STEPS = auditSteps(work);
 let failed = null;
 for (const [name, step] of STEPS) {
   console.log(`\n=== audit: ${name} ===`);
-  if (!step()) {
+  if (!(await step())) {
     failed = name;
     break;
   }

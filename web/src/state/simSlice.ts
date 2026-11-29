@@ -34,11 +34,17 @@ export interface SimSlice {
   setSimPrefs: (prefs: SimPrefs) => void;
   setActiveId: (id: string) => void;
   setSimConfig: (simId: string, configId: string) => void;
+  /** One undo step for every row given. */
+  setSimsConfig: (simIds: readonly string[], configId: string) => void;
   patchLaunch: (p: LaunchPatch) => void;
   patchActiveLaunch: (p: Partial<LaunchConditions>) => void;
   addSim: () => void;
   duplicateSim: (id: string) => void;
+  /** Each copy goes right after its source; copies of several rows come back ticked. */
+  duplicateSims: (ids: readonly string[]) => void;
   deleteSim: (id: string) => void;
+  /** Refused when it would leave no simulation. */
+  deleteSims: (ids: readonly string[]) => void;
   renameSim: (id: string, name: string) => void;
   /** The active simulation's drag or stability table, from an uploaded CSV; null removes it. */
   setAeroTable: (kind: AeroTableKind, table: { file: string; rows: string[] } | null) => void;
@@ -46,7 +52,44 @@ export interface SimSlice {
   clearSimPrefs: () => void;
   setResultSimId: (id: string | null) => void;
   toggleSimSelected: (id: string) => void;
+  /** A click on a row: `only` picks it alone, `toggle` adds or drops it, `range` spans from the active row. */
+  pickSim: (id: string, how: SimPick) => void;
   setSimsSelected: (ids: string[]) => void;
+}
+
+export type SimPick = 'only' | 'toggle' | 'range';
+
+/** One row picked is the active row alone, held as no ticks; the active row is the range's anchor. */
+export function pickedSims(
+  sims: readonly Simulation[],
+  activeId: string,
+  selected: readonly string[],
+  id: string,
+  how: SimPick,
+): { activeId: string; selectedSimIds: string[] } {
+  let ids: string[];
+  let active = activeId;
+  if (how === 'only') {
+    ids = [id];
+    active = id;
+  } else if (how === 'range') {
+    const order = sims.map((x) => x.id);
+    const from = order.indexOf(activeId);
+    const to = order.indexOf(id);
+    ids = from < 0 ? [id] : order.slice(Math.min(from, to), Math.max(from, to) + 1);
+    if (from < 0) active = id;
+  } else {
+    const base = selected.length ? selected : [activeId];
+    ids = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    if (!ids.length) ids = [id];
+    if (ids.includes(id)) active = id;
+    else if (!ids.includes(active)) active = ids[ids.length - 1]!;
+  }
+  // In table order, so the ticks read top to bottom.
+  const picked = sims.map((x) => x.id).filter((x) => ids.includes(x));
+  return picked.length > 1
+    ? { activeId: active, selectedSimIds: picked }
+    : { activeId: picked[0] ?? active, selectedSimIds: [] };
 }
 
 // Do not subscribe to this: a fresh array per call makes zustand re-render forever.
@@ -110,12 +153,14 @@ export const createSimSlice =
 
       setSimPrefs: (prefs) => set((s) => (changedPrefKeys(s.simPrefs, prefs).length ? { simPrefs: prefs } : {})),
       setActiveId: (activeId) => set({ activeId }),
-      setSimConfig: (simId, configId) => {
+      setSimConfig: (simId, configId) => get().setSimsConfig([simId], configId),
+      setSimsConfig: (simIds, configId) => {
         const s = get();
-        const sim = s.sims.find((x) => x.id === simId);
-        if (!sim || sim.configId === configId || !s.configs.some((c) => c.id === configId)) return;
+        const ids = new Set(simIds);
+        const moves = (x: Simulation) => ids.has(x.id) && x.configId !== configId;
+        if (!s.sims.some(moves) || !s.configs.some((c) => c.id === configId)) return;
         recordStep();
-        set({ sims: replaceById(s.sims, simId, (x) => ({ ...x, configId })) });
+        set({ sims: s.sims.map((x) => (moves(x) ? { ...x, configId } : x)) });
       },
       patchLaunch: (p) => {
         const ids = new Set(selectEditIds(get()));
@@ -146,36 +191,44 @@ export const createSimSlice =
         const s0 = newSimulation(name, configId, loadSettings().launchDefaults);
         set({ sims: [...s.sims, s0], configs, activeId: s0.id });
       },
-      duplicateSim: (id) => {
+      duplicateSim: (id) => get().duplicateSims([id]),
+      duplicateSims: (ids) => {
         const s = get();
-        const src = s.sims.find((x) => x.id === id);
-        if (!src) return;
+        const wanted = new Set(ids);
+        const sources = s.sims.filter((x) => wanted.has(x.id));
+        if (!sources.length) return;
         recordStep();
-        const copy = i18n.t('sims.copyName', { name: src.name });
-        const name = nextFreeName(
-          copy,
-          s.sims.map((x) => x.name),
-        );
-        // Shares the configuration, not a clone, so a motor change applies to both.
-        const s0 = {
-          ...newSimulation(name, src.configId, src.launch),
-          prefs: src.prefs,
-          // Carries its custom aerodynamic data, as a desktop copy does.
-          ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
-        };
-        set({ sims: insertAfter(s.sims, id, s0), activeId: s0.id });
+        const taken = s.sims.map((x) => x.name);
+        let sims = s.sims;
+        const copies: string[] = [];
+        for (const src of sources) {
+          const name = nextFreeName(i18n.t('sims.copyName', { name: src.name }), taken);
+          taken.push(name);
+          // Shares the configuration, not a clone, so a motor change applies to both.
+          const s0 = {
+            ...newSimulation(name, src.configId, src.launch),
+            prefs: src.prefs,
+            // Carries its custom aerodynamic data, as a desktop copy does.
+            ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
+          };
+          sims = insertAfter(sims, src.id, s0);
+          copies.push(s0.id);
+        }
+        set({ sims, activeId: copies[0]!, ...(copies.length > 1 ? { selectedSimIds: copies } : {}) });
       },
-      deleteSim: (id) => {
+      deleteSim: (id) => get().deleteSims([id]),
+      deleteSims: (ids) => {
         const s = get();
-        const rest = s.sims.filter((x) => x.id !== id);
-        if (!rest.length) return;
+        const gone = new Set(ids);
+        const rest = s.sims.filter((x) => !gone.has(x.id));
+        if (!rest.length || rest.length === s.sims.length) return;
         recordStep();
         set({
           sims: rest,
-          activeId: id === selectActive(s).id ? rest[0]!.id : s.activeId,
-          selectedSimIds: s.selectedSimIds.filter((x) => x !== id),
-          lastRunIds: s.lastRunIds.filter((x) => x !== id),
-          resultSimId: s.resultSimId === id ? null : s.resultSimId,
+          activeId: gone.has(selectActive(s).id) ? rest[0]!.id : s.activeId,
+          selectedSimIds: s.selectedSimIds.filter((x) => !gone.has(x)),
+          lastRunIds: s.lastRunIds.filter((x) => !gone.has(x)),
+          resultSimId: s.resultSimId && gone.has(s.resultSimId) ? null : s.resultSimId,
         });
       },
       renameSim: (id, name) => {
@@ -220,5 +273,10 @@ export const createSimSlice =
             : [...st.selectedSimIds, id],
         })),
       setSimsSelected: (ids) => set({ selectedSimIds: ids }),
+      pickSim: (id, how) => {
+        const s = get();
+        if (!s.sims.some((x) => x.id === id)) return;
+        set(pickedSims(s.sims, selectActive(s).id, s.selectedSimIds, id, how));
+      },
     };
   };

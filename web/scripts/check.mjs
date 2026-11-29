@@ -1,8 +1,9 @@
 // Usage: npm run check, for every test and check in the project, then one table. `npm run test:<step>` runs one step.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { auditSteps, npmRun, run, WEB } from './lib/checkSteps.mjs';
+import { join, relative } from 'node:path';
+import { auditSteps, logTo, npmRun, run, WEB } from './lib/checkSteps.mjs';
+import { failureDigest } from './lib/checkDigest.mjs';
 import { engineBuildProblem } from './lib/openrocketJava.mjs';
 
 const VITE = join(WEB, 'node_modules/vite/bin/vite.js');
@@ -43,18 +44,29 @@ if (problem) {
   process.exit(2);
 }
 
+// Each step's whole output, kept: the terminal's scrollback loses the early ones behind e2e.
+const LOGS = join(WEB, 'test-results', 'check');
+mkdirSync(LOGS, { recursive: true });
+
 // Every step runs, so one failure cannot hide the next.
-const results = names.map((name) => {
+const results = [];
+for (const name of names) {
   console.log(`\n=== check: ${name} ===`);
+  const log = join(LOGS, `${name}.log`);
+  writeFileSync(log, '');
+  logTo((chunk) => appendFileSync(log, chunk));
   const start = Date.now();
-  let passed = false;
+  let passed = true;
   try {
-    passed = STEPS[name].every((part) => part());
+    for (const part of STEPS[name]) if (!(passed = await part())) break;
   } catch (e) {
+    passed = false;
     console.error(e);
+    appendFileSync(log, `${e?.stack ?? e}\n`);
   }
-  return { name, passed, seconds: Math.round((Date.now() - start) / 1000) };
-});
+  logTo(null);
+  results.push({ name, passed, start, log, seconds: Math.round((Date.now() - start) / 1000) });
+}
 rmSync(work, { recursive: true, force: true });
 
 console.log('\n=== check: results ===');
@@ -62,8 +74,11 @@ for (const { name, passed, seconds } of results) {
   console.log(`${passed ? 'pass' : 'FAIL'}  ${name.padEnd(18)} ${String(seconds).padStart(5)} s`);
 }
 const failed = results.filter((r) => !r.passed);
+// The failures' own output has usually scrolled away behind the long steps, so their errors come again here.
+for (const r of failed) {
+  console.log(`\n=== ${r.name} FAILED (whole output: ${relative(WEB, r.log)}) ===`);
+  console.log(failureDigest(r.name, r.log, r.start));
+}
 console.log(failed.length ? `\n${failed.length} of ${results.length} FAILED` : `\nall ${results.length} passed`);
-// The failures' own output has usually scrolled away behind the long steps: this reruns only them.
-if (failed.length)
-  console.log(`\nTo see their output again:\n  npm run check -- ${failed.map((r) => r.name).join(' ')}`);
+if (failed.length) console.log(`Rerun only those:\n  npm run check -- ${failed.map((r) => r.name).join(' ')}`);
 process.exit(failed.length ? 1 : 0);

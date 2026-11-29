@@ -115,6 +115,12 @@ export async function openTab(
     .click();
 }
 
+/** The toolbar's Duplicate, past the confirm it asks with by default. */
+export async function duplicateSimulation(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Duplicate', exact: true }).click();
+}
+
 // Exact labels: /^Run/ also matches "Run outdated (n)".
 export function runButton(page: Page) {
   return page.getByRole('button', { name: /^(Run flight simulation|Run \d+ simulations|Cancel run)$/ });

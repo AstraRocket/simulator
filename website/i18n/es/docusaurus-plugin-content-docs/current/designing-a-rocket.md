@@ -16,18 +16,24 @@ Un cohete es un árbol de componentes, de la ojiva a la cola, agrupados en etapa
 
 Para añadir una pieza, selecciona la pieza en la que va y elígela en la lista **＋ Añadir** de la fila que hay encima del árbol. La lista está agrupada en Cuerpo, Aletas, Interior, Recuperación, Otros y Ensamblaje, y solo ofrece las piezas que la seleccionada puede contener.
 
-Las ramas con hijos se **pliegan** con sus galones **▾ / ▸** (o pliega y despliega todo desde la cabecera), y puedes **plegar la lista de componentes entera** (su cabecera mantiene a la vista la pieza seleccionada) para dar más espacio al editor de propiedades en un diseño alto. Al eliminar una pieza (el botón **Eliminar** de sus propiedades) se te pide confirmación.
+Las ramas con hijos se **pliegan** con sus galones **▾ / ▸** (o pliega y despliega todo desde la cabecera), y puedes **plegar la lista de componentes entera** (su cabecera mantiene a la vista la pieza seleccionada) para dar más espacio al editor de propiedades en un diseño alto. Al eliminar una pieza (el botón **Eliminar** de sus propiedades, **Eliminar** en el menú del clic derecho del árbol, o la tecla **Supr** en una fila enfocada) se te pide confirmación.
 
 ### Cortar, copiar, pegar y duplicar {#cut-copy-paste-and-duplicate}
 
-Los botones ✂ ⧉ ⎘ ❐ a la derecha de la cabecera del árbol cortan, copian, pegan y duplican la pieza seleccionada, con todo lo que contiene. Con una fila enfocada, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** y **Ctrl+D** actúan sobre esa fila y la seleccionan (**⌘** en un Mac). Funcionan como el menú Editar de OpenRocket de escritorio:
+Haz clic derecho en una pieza del árbol para **Cortar**, **Copiar**, **Pegar**, **Duplicar** y **Eliminar**, cada una sobre esa pieza con todo lo que contiene. El clic derecho selecciona antes la pieza. Desde el teclado, la tecla de menú o **Mayús+F10** abre el menú en la fila enfocada, y en una pantalla táctil lo abre una pulsación larga en la fila. Cada opción muestra su atajo, y una opción desactivada dice por qué al pasar el puntero por encima. Con una fila enfocada, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** y **Ctrl+D** actúan sobre esa fila y la seleccionan (**⌘** en un Mac). Funcionan como el menú Editar de OpenRocket de escritorio:
 
 - **Pegar** coloca la copia dentro de la pieza seleccionada cuando puede contenerla, como su último hijo, y si no, justo después de la pieza seleccionada. Cuando ninguna de las dos opciones vale, Pegar queda desactivado y su información emergente dice por qué: las aletas, por ejemplo, no pueden ir dentro de una ojiva ni a su lado. Una etapa se pega después de la etapa seleccionada.
 - **Duplicar** coloca la copia al final de los hijos de la pieza padre.
 - **Cortar** quita la pieza y la guarda para pegarla. No pide confirmación, porque Deshacer la recupera. La excepción es tu único soporte de motor, que pide confirmación. La última etapa no se puede cortar.
 - La copia conserva el nombre del original. Una etapa tiene como mucho un paracaídas piloto, así que un paracaídas o una cinta pegados que serían un segundo llegan como dispositivo de recuperación normal.
 
-Lo que cortaste o copiaste sigue disponible al cambiar de diseño, así que una pieza puede pasar de un diseño a otro. Cada pegado o duplicado es un solo paso de deshacer.
+Lo que cortaste o copiaste sigue disponible al cambiar de diseño, y en cualquier otra pestaña de la aplicación abierta en el mismo navegador, así que una pieza puede pasar de un diseño a otro. Sus calcomanías y materiales la acompañan. El motor de un soporte copiado no, porque las configuraciones del otro diseño no conocen la pieza. Cada pegado o duplicado es un solo paso de deshacer.
+
+### Mover piezas arrastrándolas {#moving-parts}
+
+Arrastra una pieza del árbol para moverla, con todo lo que contiene. El punto de la fila donde la sueltas decide adónde va: la parte de arriba la coloca antes de esa pieza, la de abajo después, y el centro dentro de ella. Una línea o un anillo marcan el sitio. Si la pieza no puede ir donde apuntas, se usa el lugar más cercano donde sí puede, y si no hay ninguno, se rechaza. Una pieza no puede ir dentro de sí misma, y las mismas reglas que en Pegar deciden qué puede contener qué. Las etapas también se arrastran, para reordenarlas.
+
+La pieza conserva su identidad, así que sus asignaciones de motor y sus ajustes se mueven con ella, y queda seleccionada donde cae. Soltarla en una rama plegada la despliega. Un paracaídas o una cinta movidos a una etapa que ya tiene paracaídas piloto (o uno principal elegido) llegan como dispositivo de recuperación normal. Cada movimiento es un solo paso de deshacer. Arrastrar necesita un ratón; en una pantalla táctil, usa Cortar y Pegar.
 
 El árbol se recorre por completo con el teclado: entra con **Tab**, después **↑ / ↓** (y **Inicio / Fin**) se mueven entre piezas, **← / →** pliegan o despliegan una rama, y **Intro / Espacio** selecciona. Un árbol largo es una sola parada de tabulación, no una por pieza.
 

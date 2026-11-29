@@ -39,7 +39,18 @@ export interface PastedCopy {
   origins: Map<string, string>;
 }
 
-// A stage holds at most one drogue and one picked main, so a copy drops a duplicate flag.
+/** A stage holds at most one drogue and one picked main, so a part arriving in one drops a duplicate flag. Mutates `tree`. */
+export function dropArrivingFlags(tree: RocketTree, arrived: ComponentNode): void {
+  const stage = stageOf(tree, arrived.id as string);
+  if (!stage?.children) return;
+  const own = new Set([...walkNodes([arrived])]);
+  for (const key of ['drogue', MAIN_DEVICE_KEY]) {
+    const flagged = collectNodes(stage.children, (n) => isRecoveryDevice(n.type) && n[key] === true);
+    if (flagged.some((n) => !own.has(n)))
+      for (const n of flagged) if (own.has(n)) delete (n as Record<string, unknown>)[key];
+  }
+}
+
 function insertCopy(tree: RocketTree, clip: ComponentNode, place: PastePlace): PastedCopy {
   const origins = new Map<string, string>();
   const copy = reid(structuredClone(clip), origins);
@@ -49,14 +60,7 @@ function insertCopy(tree: RocketTree, clip: ComponentNode, place: PastePlace): P
       ? (must(findNode(next, place.parentId), 'paste parent').children ??= [])
       : next.components;
     siblings.splice(place.index, 0, copy);
-    const stage = stageOf(next, id);
-    if (!stage?.children) return;
-    const copied = new Set([...walkNodes([copy])]);
-    for (const key of ['drogue', MAIN_DEVICE_KEY]) {
-      const flagged = collectNodes(stage.children, (n) => isRecoveryDevice(n.type) && n[key] === true);
-      if (flagged.some((n) => !copied.has(n)))
-        for (const n of flagged) if (copied.has(n)) delete (n as Record<string, unknown>)[key];
-    }
+    dropArrivingFlags(next, copy);
   });
   return { tree: next, id, origins };
 }
