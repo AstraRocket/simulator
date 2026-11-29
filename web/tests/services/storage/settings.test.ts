@@ -56,14 +56,20 @@ describe('loadSettings', () => {
       localStorage.setItem(KEY, JSON.stringify({ simulation }));
       return loadSettings().simulation;
     };
-    const bad = sim({ randomSeed: 'abc', confirmDelete: 'no', autoRunOutdated: 1 });
+    const bad = sim({ randomSeed: 'abc', confirmDelete: 'no', confirmDuplicate: 0, autoRunOutdated: 1 });
     expect(bad.randomSeed).toBeNull();
     expect(bad.confirmDelete).toBe(DEFAULT_SETTINGS.simulation.confirmDelete);
+    expect(bad.confirmDuplicate).toBe(DEFAULT_SETTINGS.simulation.confirmDuplicate);
     expect(bad.autoRunOutdated).toBe(DEFAULT_SETTINGS.simulation.autoRunOutdated);
     expect(sim({ randomSeed: 1.7 }).randomSeed).toBe(1);
     expect(sim({ randomSeed: 2 ** 40 }).randomSeed).toBe(2 ** 31 - 1);
-    const good = sim({ randomSeed: 42, confirmDelete: false, autoRunOutdated: true });
-    expect(good).toMatchObject({ randomSeed: 42, confirmDelete: false, autoRunOutdated: true });
+    const good = sim({ randomSeed: 42, confirmDelete: false, confirmDuplicate: false, autoRunOutdated: true });
+    expect(good).toMatchObject({
+      randomSeed: 42,
+      confirmDelete: false,
+      confirmDuplicate: false,
+      autoRunOutdated: true,
+    });
   });
 
   it('deep-merges partial phase colors', () => {

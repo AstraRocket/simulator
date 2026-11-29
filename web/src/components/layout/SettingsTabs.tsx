@@ -344,6 +344,11 @@ export function SimTab() {
         onChange={(v) => setSim({ confirmDelete: v })}
       />
       <Check
+        label={t('settings.confirmDuplicate')}
+        checked={settings.simulation.confirmDuplicate}
+        onChange={(v) => setSim({ confirmDuplicate: v })}
+      />
+      <Check
         label={t('settings.autoRunOutdated')}
         checked={settings.simulation.autoRunOutdated}
         onChange={(v) => setSim({ autoRunOutdated: v })}

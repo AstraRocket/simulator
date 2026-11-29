@@ -23,6 +23,8 @@ import { aeroTablesOf } from '../../services/flight/aeroTables';
 import { AeroTableRows } from './AeroTableRows';
 import { CardGroup } from '../common/CardGroup';
 import { smallButton } from '../common/smallButton';
+import { FieldLabel } from '../common/FieldMark';
+import { markRing } from '../common/markRing';
 
 export function SimEditor() {
   const { t } = useTranslation();
@@ -33,7 +35,7 @@ export function SimEditor() {
   const config = useWorkspaceStore(selectConfig);
   const configs = useWorkspaceStore((s) => s.configs);
   const onRenameSim = useWorkspaceStore((s) => s.renameSim);
-  const setSimConfig = useWorkspaceStore((s) => s.setSimConfig);
+  const setSimsConfig = useWorkspaceStore((s) => s.setSimsConfig);
   const setSelectedConfigId = useWorkspaceStore((s) => s.setSelectedConfigId);
   const setTab = useWorkspaceStore((s) => s.setTab);
   const onLaunchChange = useWorkspaceStore((s) => s.patchLaunch);
@@ -53,6 +55,7 @@ export function SimEditor() {
 
   const launchDiff = useMemo(() => launchDiffKeys(targets), [targets]);
   const prefDiff = useMemo(() => prefDiffKeys(targets), [targets]);
+  const configMixed = new Set(targets.map((x) => x.configId)).size > 1;
 
   const dryMass = useWorkspaceStore((s) => s.info?.massEmpty);
   const powerClass = useMemo(() => {
@@ -108,15 +111,27 @@ export function SimEditor() {
         </section>
 
         <section className="rounded-xl bg-surface p-3 ring-1 ring-line/10">
-          <div className="mb-1 flex items-baseline gap-2 text-[10px] uppercase tracking-wide text-ink-muted">
-            {t('configs.name')}
-            {multi && <span className="normal-case text-ink-faint">{t('sims.thisOneOnly')}</span>}
+          <div className="mb-1">
+            <FieldLabel
+              text={t('configs.name')}
+              mixed={configMixed}
+              className="text-[10px] uppercase tracking-wide text-ink-muted"
+            />
           </div>
           <select
             value={config.id}
-            onChange={(e) => setSimConfig(activeId, e.target.value)}
+            onChange={(e) =>
+              setSimsConfig(
+                targets.map((x) => x.id),
+                e.target.value,
+              )
+            }
             aria-label={t('configs.pick')}
-            className="w-full rounded-md bg-raised px-2 py-1.5 text-sm text-ink-strong ring-1 ring-line/10 focus:outline-none focus:ring-accent-500"
+            className={markRing(
+              'w-full rounded-md bg-raised px-2 py-1.5 text-sm text-ink-strong ring-1 ring-line/10 focus:outline-none focus:ring-accent-500',
+              false,
+              configMixed,
+            )}
           >
             {configs.map((c) => (
               <option key={c.id} value={c.id}>

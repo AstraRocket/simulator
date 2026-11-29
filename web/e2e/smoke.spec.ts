@@ -1,4 +1,4 @@
-import { test, expect, autosaved, openTab } from './base';
+import { test, expect, autosaved, openTab, duplicateSimulation } from './base';
 
 test.describe('AstraRocket smoke', () => {
   test('boots with an engine-computed design', async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe('AstraRocket smoke', () => {
     await expect(page.getByText(/^Saved/)).toHaveCount(0);
 
     await openTab(page, 'Simulations');
-    await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+    await duplicateSimulation(page);
     await autosaved(page, '"launch":', 2);
 
     await expect(page.getByText('Saved just now', { exact: true })).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('AstraRocket smoke', () => {
     await page.goto('/');
 
     await openTab(page, 'Simulations');
-    await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+    await duplicateSimulation(page);
 
     const rows = page.getByRole('row').filter({ hasText: /Simulation/ });
     await expect(rows).toHaveCount(2);

@@ -14,6 +14,11 @@ import { useFlutterFindings } from './useFlutterFindings';
 import { flutterWarningText } from './flutterWarningText';
 import { useTranslation } from 'react-i18next';
 import { aeroTablesOf, calcMethodKey, hasAeroTables } from '../../services/flight/aeroTables';
+import type { SimPick } from '../../state/simSlice';
+
+/** Ctrl, or Cmd on Apple, adds a row; Shift spans to it. */
+const pickOf = (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }): SimPick =>
+  e.shiftKey ? 'range' : e.ctrlKey || e.metaKey ? 'toggle' : 'only';
 
 const TONE: Record<SimStatus, string> = {
   upToDate: 'bg-ok-400',
@@ -92,7 +97,7 @@ export function SimulationsTable({
   tree,
   configs,
   simPrefs,
-  onSelect,
+  onPick,
   onToggle,
   onToggleAll,
   onOpenResults,
@@ -107,7 +112,8 @@ export function SimulationsTable({
   tree: RocketTree;
   configs: FlightConfig[];
   simPrefs: SimPrefs;
-  onSelect: (id: string) => void;
+  /** A row clicked, with how its modifier keys change the selection. */
+  onPick: (id: string, how: SimPick) => void;
   onToggle: (id: string) => void;
   onToggleAll: (all: boolean) => void;
   onOpenResults: (id: string) => void;
@@ -173,9 +179,15 @@ export function SimulationsTable({
             // `aria-current`, not `aria-selected`, which needs a grid role.
             <tr
               key={s.id}
-              onClick={() => onSelect(s.id)}
+              onClick={(e) => onPick(s.id, pickOf(e))}
+              // Else Shift-click also selects the text between the two rows.
+              onMouseDown={(e) => e.shiftKey && e.preventDefault()}
               className={`cursor-pointer border-b border-line/5 ${
-                isActive ? 'bg-accent-600/20 ring-1 ring-inset ring-accent-500/40' : 'hover:bg-raised/60'
+                isActive
+                  ? 'bg-accent-600/20 ring-1 ring-inset ring-accent-500/40'
+                  : selectedIds.includes(s.id)
+                    ? 'bg-accent-600/10 hover:bg-accent-600/15'
+                    : 'hover:bg-raised/60'
               }`}
             >
               <td className="w-8 px-2 py-2">
@@ -208,7 +220,7 @@ export function SimulationsTable({
                       t={t}
                       tree={tree}
                       configs={configs}
-                      onSelect={onSelect}
+                      onPick={onPick}
                       onOpenResults={onOpenResults}
                     />
                   </Td>
@@ -246,7 +258,7 @@ function InfoCell({
   t,
   tree,
   configs,
-  onSelect,
+  onPick,
   onOpenResults,
 }: {
   id: string;
@@ -256,7 +268,7 @@ function InfoCell({
   t: Translate;
   tree: RocketTree;
   configs: FlightConfig[];
-  onSelect: (id: string) => void;
+  onPick: (id: string, how: SimPick) => void;
   onOpenResults: (id: string) => void;
 }) {
   if (id === 'status') {
@@ -275,7 +287,11 @@ function InfoCell({
   return (
     <>
       <button
-        onClick={() => onSelect(s.id)}
+        onClick={(e) => {
+          // The row would take the same click again, undoing a Ctrl-click.
+          e.stopPropagation();
+          onPick(s.id, pickOf(e));
+        }}
         aria-current={isActive ? 'true' : undefined}
         className={`rounded text-left font-medium focus:outline-none focus:ring-1 focus:ring-accent-500 ${
           isActive ? 'text-accent-100' : 'text-ink-strong'

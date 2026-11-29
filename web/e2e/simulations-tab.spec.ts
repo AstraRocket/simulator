@@ -1,4 +1,4 @@
-import { test, expect, autosaved, openTab, runButton, runFlight, defined } from './base';
+import { test, expect, autosaved, openTab, runButton, runFlight, defined, duplicateSimulation } from './base';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -31,7 +31,7 @@ test('an edited design ages the results instead of destroying them', async ({ pa
 
 test('a second simulation is its own row, with its own motor', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
 
   const rows = page.getByRole('row').filter({ hasText: /Simulation/ });
   await expect(rows).toHaveCount(2);
@@ -62,7 +62,7 @@ test('a per-simulation option overrides the global one', async ({ page }) => {
 
 test('the run button flies the ticked rows, and says how many', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
 
   const run = runButton(page);
   await expect(run).toHaveText('Run flight simulation');
@@ -80,7 +80,7 @@ test('the run button flies the ticked rows, and says how many', async ({ page })
 
 test('ticking a row to fly it does not move the editor to it', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   const name = page.getByRole('textbox', { name: 'Rename simulation' });
   await expect(name).toHaveValue('Simulation 1 copy');
 
@@ -109,7 +109,7 @@ test('the results header names the simulation it is showing', async ({ page }) =
 
 test('a flown row opens its own results', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('textbox', { name: 'Rename simulation' }).fill('Second');
 
   await expect(page.getByRole('button', { name: /^View results/ })).toHaveCount(0);
@@ -203,7 +203,7 @@ test('Run outdated flies only the rows that are not current', async ({ page }) =
 
 test('a run leaves the design editor unblocked', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
   await runButton(page).click();
   await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
@@ -219,7 +219,7 @@ test('a run leaves the design editor unblocked', async ({ page }) => {
 test('a simulation stays editable while it flies', async ({ page }) => {
   await openTab(page, 'Simulations');
   // Two sims, since one can finish in the same tick.
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
   await runButton(page).click();
 
@@ -231,7 +231,7 @@ test('a simulation stays editable while it flies', async ({ page }) => {
 
 test('the results picker chooses which flight every results view shows', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('textbox', { name: 'Rename simulation' }).fill('D12');
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
   await runButton(page).click();
@@ -254,7 +254,7 @@ test('the results picker chooses which flight every results view shows', async (
 
 test('the numbers beside the charts follow the picked flight', async ({ page }) => {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('textbox', { name: 'Rename simulation' }).fill('Tilted');
   await page.getByRole('spinbutton', { name: 'Angle', exact: true }).fill('15');
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
@@ -310,7 +310,7 @@ test('the 3D path draws the flight being shown, not only the active row', async 
   await runFlight(page);
 
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await openTab(page, 'Results');
 
   await page.getByRole('button', { name: '3D path', exact: true }).click();

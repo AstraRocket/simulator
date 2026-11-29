@@ -3,12 +3,14 @@ import { canRemove, pastePlace } from '../../services/design/clipboard';
 import { findMounts, findNode } from '../../services/design/treeEdit';
 import { partLabel } from '../../i18n/format';
 import { useWorkspaceStore } from '../../state/store';
-import { confirm } from '../../state/confirmStore';
+import { confirm, confirmDelete } from '../../state/confirmStore';
 import { isApplePlatform } from '../../services/app/device';
 
 export interface TreeCommand {
   enabled: boolean;
   title: string;
+  /** As the platform writes it, for the context menu. */
+  shortcut?: string;
   run: () => void;
 }
 
@@ -17,6 +19,7 @@ export interface TreeCommands {
   copy: TreeCommand;
   paste: TreeCommand;
   duplicate: TreeCommand;
+  remove: TreeCommand;
 }
 
 /** `at(id)` targets a focused, unselected row, as desktop acts on the row reached. */
@@ -30,11 +33,12 @@ export function useTreeEdit(): TreeCommands & { at: (id: string) => TreeCommands
   const cutSelected = useWorkspaceStore((s) => s.cutSelected);
   const pasteClipboard = useWorkspaceStore((s) => s.pasteClipboard);
   const duplicateSelected = useWorkspaceStore((s) => s.duplicateSelected);
+  const removeSelected = useWorkspaceStore((s) => s.removeSelected);
 
   // As UndoRedoButtons: Apple's own symbol needs no translation; elsewhere the locale names the key.
   const apple = isApplePlatform();
-  const named = (key: string, letter: string) =>
-    `${t(key)} (${apple ? `⌘${letter}` : t('edit.ctrlKeys', { key: letter })})`;
+  const keys = (letter: string) => (apple ? `⌘${letter}` : t('edit.ctrlKeys', { key: letter }));
+  const named = (key: string, letter: string) => `${t(key)} (${keys(letter)})`;
   const noSelection = t('tree.selectFirst');
 
   const commandsFor = (id: string | null): TreeCommands => {
@@ -48,6 +52,7 @@ export function useTreeEdit(): TreeCommands & { at: (id: string) => TreeCommands
     const cut: TreeCommand = {
       enabled: cutOk,
       title: !node ? noSelection : cutOk ? named('tree.cut', 'X') : t('prop.lastStage'),
+      shortcut: keys('X'),
       run: () => {
         if (!cutOk) return;
         target();
@@ -62,6 +67,7 @@ export function useTreeEdit(): TreeCommands & { at: (id: string) => TreeCommands
     const copy: TreeCommand = {
       enabled: !!node,
       title: node ? named('tree.copy', 'C') : noSelection,
+      shortcut: keys('C'),
       run: () => {
         target();
         copySelected();
@@ -79,6 +85,7 @@ export function useTreeEdit(): TreeCommands & { at: (id: string) => TreeCommands
               part: partLabel(t, clipboard),
               target: node ? partLabel(t, node) : t('tree.theDesign'),
             }),
+      shortcut: keys('V'),
       run: () => {
         target();
         pasteClipboard();
@@ -88,13 +95,27 @@ export function useTreeEdit(): TreeCommands & { at: (id: string) => TreeCommands
     const duplicate: TreeCommand = {
       enabled: !!node,
       title: node ? named('tree.duplicate', 'D') : noSelection,
+      shortcut: keys('D'),
       run: () => {
         target();
         duplicateSelected();
       },
     };
 
-    return { cut, copy, paste, duplicate };
+    // The property panel's own Delete: the same confirm, and refused for the only stage.
+    const remove: TreeCommand = {
+      enabled: cutOk,
+      title: !node ? noSelection : cutOk ? t('common.delete') : t('prop.lastStage'),
+      run: () => {
+        if (!cutOk) return;
+        target();
+        const onlyMount = node.motorMount === true && findMounts(tree).length === 1;
+        const message = onlyMount ? t('warn.lastMountDelete') : t('warn.deletePart', { name: partLabel(t, node) });
+        void confirmDelete(message).then((ok) => ok && removeSelected());
+      },
+    };
+
+    return { cut, copy, paste, duplicate, remove };
   };
 
   return { ...commandsFor(selectedId), at: commandsFor };

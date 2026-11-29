@@ -73,6 +73,7 @@ export interface SimulationSettings {
   /** Null means a random seed each run. */
   randomSeed: number | null;
   confirmDelete: boolean;
+  confirmDuplicate: boolean;
   autoRunOutdated: boolean;
   /** m/s; also replaces the kernel's hard-coded 20 m/s deployment warning. */
   deploymentSpeedWarn: number;
@@ -253,6 +254,7 @@ export const DEFAULT_SETTINGS: Settings = {
     stepper: 'rk6',
     randomSeed: null,
     confirmDelete: true,
+    confirmDuplicate: true,
     autoRunOutdated: false,
     deploymentSpeedWarn: 20,
     mainHighSpeedWarn: 30.48,
@@ -426,6 +428,7 @@ export function settingsFrom(value: unknown): Settings {
       const seed: unknown = sim.randomSeed;
       sim.randomSeed = typeof seed === 'number' && Number.isFinite(seed) ? seedFromInput(seed) : null;
       sim.confirmDelete = flag(sim.confirmDelete, DEFAULT_SETTINGS.simulation.confirmDelete);
+      sim.confirmDuplicate = flag(sim.confirmDuplicate, DEFAULT_SETTINGS.simulation.confirmDuplicate);
       sim.autoRunOutdated = flag(sim.autoRunOutdated, DEFAULT_SETTINGS.simulation.autoRunOutdated);
       return sim;
     })(),

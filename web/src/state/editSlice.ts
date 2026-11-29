@@ -13,7 +13,9 @@ import {
   setStageMain,
   syncDerived,
 } from '../services/design/treeEdit';
-import { canRemove, duplicateNode, pasteNode } from '../services/design/clipboard';
+import { canRemove, duplicateNode, pasteNode, type PastePlace } from '../services/design/clipboard';
+import { moveNodeTo } from '../services/design/treeMove';
+import { writePartClipboard } from '../services/storage/partClipboard';
 import { withFilletDefault } from '../services/design/filletDefault';
 import {
   documentMaterialsOf,
@@ -43,6 +45,8 @@ export interface EditSlice {
   addPartToTree: (type: PartType) => void;
   addStageToTree: () => void;
   moveSelected: (dir: -1 | 1) => void;
+  /** A drag in the tree: the part and its subtree, selected where they land. */
+  movePart: (id: string, place: PastePlace) => void;
   updateDesignMeta: (
     patch: Partial<
       Pick<
@@ -130,13 +134,18 @@ export const createEditSlice =
       copySelected: () => {
         const { selectedId, tree } = get();
         const node = selectedId ? findNode(tree, selectedId) : null;
-        if (node) set({ clipboard: structuredClone(node) });
+        if (!node) return;
+        const clipboard = structuredClone(node);
+        writePartClipboard(clipboard);
+        set({ clipboard });
       },
       cutSelected: () => {
         const { selectedId, tree } = get();
         const node = selectedId ? findNode(tree, selectedId) : null;
         if (!node || !selectedId || !canRemove(tree, selectedId)) return;
-        set({ clipboard: structuredClone(node) });
+        const clipboard = structuredClone(node);
+        writePartClipboard(clipboard);
+        set({ clipboard });
         commitTree(removeNode(tree, selectedId), { selectedId: null });
       },
       pasteClipboard: () => {
@@ -163,6 +172,9 @@ export const createEditSlice =
         const { selectedId, tree } = get();
         if (!selectedId) return;
         commitTree(moveNode(tree, selectedId, dir));
+      },
+      movePart: (id, place) => {
+        commitSelecting(moveNodeTo(get().tree, id, place), id);
       },
       updateDesignMeta: (patch) => {
         // An absent design type reads as "original", so OK on an unedited dialog records nothing.

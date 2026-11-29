@@ -101,6 +101,7 @@ There is no row for fin fillets. A fillet you add starts as West System Six10, a
 These are on the **Simulation** tab, and seed each new simulation's run (you can still tune per-simulation launch conditions: see [Running a Simulation](./running-a-simulation.md)):
 
 - **Confirm deletion of simulations**: ask before removing a simulation. On by default, because a deleted simulation takes its results with it.
+- **Confirm duplication of simulations**: ask before duplicating the selected simulations. On by default.
 - **Run outdated simulations automatically**: when the Results tab shows a simulation that has never run or whose result is outdated, run it. Off by default.
 
 - **Time step**: the integrator step size. Smaller is more accurate but slower.

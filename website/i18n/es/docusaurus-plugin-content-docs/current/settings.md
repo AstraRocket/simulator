@@ -101,6 +101,7 @@ No hay fila para los filetes de las aletas. Un filete que añadas empieza como W
 Estos valores están en la pestaña **Simulación** e inicializan cada nueva simulación (aún puedes ajustar las condiciones de lanzamiento de cada una: consulta [Ejecutar una simulación](./running-a-simulation.md)):
 
 - **Confirmar la eliminación de simulaciones**: pregunta antes de eliminar una simulación. Activado por defecto, porque una simulación borrada se lleva sus resultados con ella.
+- **Confirmar la duplicación de simulaciones**: pregunta antes de duplicar las simulaciones seleccionadas. Activado por defecto.
 - **Ejecutar automáticamente las simulaciones desactualizadas**: cuando la pestaña Resultados muestra una simulación que nunca se ha ejecutado o cuyo resultado está desactualizado, la ejecuta. Desactivado por defecto.
 
 - **Paso de tiempo**: el tamaño de paso del integrador. Más pequeño es más preciso pero más lento.

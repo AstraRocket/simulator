@@ -38,7 +38,7 @@ describe('SimulationsTable warning count', () => {
         tree={s.tree}
         configs={s.configs}
         simPrefs={s.simPrefs}
-        onSelect={() => {}}
+        onPick={() => {}}
         onToggle={() => {}}
         onToggleAll={() => {}}
         onOpenResults={onOpenResults}
@@ -67,7 +67,7 @@ describe('SimulationsTable custom aerodynamic data', () => {
         tree={s.tree}
         configs={s.configs}
         simPrefs={s.simPrefs}
-        onSelect={() => {}}
+        onPick={() => {}}
         onToggle={() => {}}
         onToggleAll={() => {}}
         onOpenResults={() => {}}
@@ -121,7 +121,7 @@ describe('SimulationsTable time columns', () => {
           tree={s.tree}
           configs={s.configs}
           simPrefs={s.simPrefs}
-          onSelect={() => {}}
+          onPick={() => {}}
           onToggle={() => {}}
           onToggleAll={() => {}}
           onOpenResults={() => {}}
@@ -137,5 +137,49 @@ describe('SimulationsTable time columns', () => {
     } finally {
       await i18n.changeLanguage('en');
     }
+  });
+});
+
+describe('SimulationsTable row picking', () => {
+  const render = (onPick: (id: string, how: string) => void) => {
+    const s = useWorkspaceStore.getState();
+    const sim = s.sims[0]!;
+    renderWithProviders(
+      <SimulationsTable
+        sims={[sim]}
+        activeId={sim.id}
+        selectedIds={[]}
+        runs={{}}
+        tree={s.tree}
+        configs={s.configs}
+        simPrefs={s.simPrefs}
+        onPick={onPick}
+        onToggle={() => {}}
+        onToggleAll={() => {}}
+        onOpenResults={() => {}}
+      />,
+    );
+    return sim;
+  };
+
+  it('reads the modifier keys off a click on the row', () => {
+    const onPick = vi.fn();
+    const sim = render(onPick);
+    const row = screen.getByRole('button', { name: sim.name }).closest('tr')!;
+    fireEvent.click(row, { shiftKey: true });
+    fireEvent.click(row, { metaKey: true });
+    fireEvent.click(row);
+    expect(onPick.mock.calls).toEqual([
+      [sim.id, 'range'],
+      [sim.id, 'toggle'],
+      [sim.id, 'only'],
+    ]);
+  });
+
+  it('reports a click on the name once, or a Ctrl-click would undo itself', () => {
+    const onPick = vi.fn();
+    const sim = render(onPick);
+    fireEvent.click(screen.getByRole('button', { name: sim.name }), { ctrlKey: true });
+    expect(onPick.mock.calls).toEqual([[sim.id, 'toggle']]);
   });
 });

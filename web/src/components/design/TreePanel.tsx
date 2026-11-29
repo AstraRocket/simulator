@@ -12,6 +12,7 @@ export function TreePanel() {
   const onSelect = useWorkspaceStore((s) => s.setSelectedId);
   const onAdd = useWorkspaceStore((s) => s.addPartToTree);
   const onAddStage = useWorkspaceStore((s) => s.addStageToTree);
+  const onMove = useWorkspaceStore((s) => s.movePart);
   const hidden = useWorkspaceStore((s) => s.hiddenParts);
   const onToggle = useWorkspaceStore((s) => s.toggleHiddenPart);
   const onShowAll = useWorkspaceStore((s) => s.showAllParts);
@@ -34,6 +35,7 @@ export function TreePanel() {
         onAddStage={onAddStage}
         edit={edit}
         visibility={visibility}
+        onMove={onMove}
       />
       {/* Mounted only while open: the factor resets by unmount. */}
       {scaleOpen && <ScaleDialog onClose={() => setScaleOpen(false)} />}
