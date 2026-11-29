@@ -1,0 +1,54 @@
+name: Dependency Audit
+
+# `npm audit --omit=dev` for the app (web) and the Help site (website): the
+# packages that end up in what users load. It reads only the lock files, so it
+# installs nothing and runs no dependency code.
+#
+# On a pull request that changes a lockfile, so an update that brings in a
+# vulnerable package is caught before it merges, and weekly, for advisories
+# published against packages already in use. Not on every pull request: a new
+# advisory against an untouched package would turn unrelated work red.
+#
+# A failure is fixed with `npm audit fix` in that folder, or an `overrides`
+# entry in its package.json when the fix is in a dependency's dependency.
+
+on:
+  pull_request:
+    paths:
+      - 'web/package-lock.json'
+      - 'website/package-lock.json'
+      - '.github/workflows/dependency-audit.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'web/package-lock.json'
+      - 'website/package-lock.json'
+  schedule:
+    # Mondays 07:00 UTC, after the catalog sync.
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [web, website]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - run: npm audit --omit=dev

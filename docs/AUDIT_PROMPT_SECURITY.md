@@ -75,16 +75,13 @@ These were established by earlier work. Verify each still holds; a regression is
 - **No markup sinks.** No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function` in `web/src` outside `engine/vendor/`. `richText.tsx` builds React elements from a three-tag whitelist (`b`, `i`, `sup`) with no attributes.
 - **Parsing.** Browser `DOMParser` does not resolve external entities, so XXE is not exploitable. `orkImport` mints node ids with `freshId()`, so parsed strings are not used as write keys.
 
-## Settled: not findings
+## The record: `SECURITY.md`
 
-Do not report these unless a change makes them materially worse:
+`SECURITY.md` at the repo root is the durable record. Read it before starting.
 
-- **Production and the dev, beta and hotfix channels share the `astrarocket.github.io` origin.** It is how GitHub Pages serves an organization's sites, and the owner has decided not to change it. Report it only if the app starts storing something new that a channel build could read and abuse.
-- **No `frame-ancestors`, no security headers.** GitHub Pages sends no custom headers and `frame-ancestors` is ignored in a meta CSP. The fetch frame's port and nonce are what defend against framing.
-- **`'unsafe-eval'` in `script-src`.** The TeaVM wasm runtime builds its JS interop with `new Function` on the main thread, and `public/capability.js` probes modern syntax the same way. The CSP's value is blocking injected inline scripts and other origins.
-- **Esri's legacy tile URLs with no key, and offline tile caching**, by the owner's decision. Tiles send a Referer on purpose (`docs/ARCHITECTURE.md`, Maps).
-- **Keys in localStorage.** The user enters them; there is no server to hold them.
-- **Location sent to the tile hosts and Open-Meteo.** Required to draw the map and fetch the weather; the Privacy page says so.
+- **Closures** (`SEC-1`, `SEC-2`, ...): each one is a regression check. Confirm the fix is still in place and its guard still runs; a closure that came back is a finding under this run's ID, citing the `SEC-` ID it reopens.
+- **Accepted risks**: not findings. Do not report them unless a change makes one materially worse, and say what changed.
+- **Open items**: report each under this run's ID with its current state. Do not re-derive them as new discoveries.
 
 ## Reporting bar
 
@@ -99,6 +96,8 @@ Do not report these unless a change makes them materially worse:
 
 A fix ships with a test that fails without it: the hostile input itself (the crafted string, file, message or workflow shape) asserted to be refused, bounded or ignored. Timing tests use a generous bound and an input large enough that the old code would blow it many times over. A CI fix gets a check in `web/tests/repo/` that reads the workflow and fails if the protection is removed. Every change then goes through `docs/AUDIT_PROMPT_CHANGES.md` before it is called done.
 
+When a finding is fixed, add it to `SECURITY.md` under Closures with the next `SEC-` ID, newest first: severity, date closed, version, the issue as an attack, the fix, and the guard by path (or "None", which also goes under Open items). Move a fixed open item up the same way. Code comments and test titles never cite `SEC-` IDs; the record points to the code, not the reverse.
+
 ## Output
 
-Overwrite `docs/AUDIT_SECURITY.md`. Date-stamp it. Lead with a table of totals by severity and slice. Give each finding an id (`S1`, `S2`, ...), a severity, a VERIFIED or REPORTED tag, `file:line`, the attack scenario and the fix. Follow with a "checked and found safe" section per slice, so the next run knows what was covered. End with a recommended order of attack that front-loads small verified fixes.
+Overwrite `docs/AUDIT_SECURITY.md`. Date-stamp it. Do not edit `SECURITY.md` in the audit run itself; it changes only when a fix lands. Lead with a table of totals by severity and slice. Give each finding an id (`S1`, `S2`, ...), a severity, a VERIFIED or REPORTED tag, `file:line`, the attack scenario and the fix. Follow with a "checked and found safe" section per slice, so the next run knows what was covered. End with a recommended order of attack that front-loads small verified fixes.

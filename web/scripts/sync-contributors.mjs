@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arg } from './lib/args.mjs';
 import { writeDataManifest } from './lib/dataManifest.mjs';
+import { avatarFetchUrl, avatarType } from './lib/githubUrls.mjs';
 
 const DATA_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const OUT = join(DATA_DIR, 'contributors.generated.json');
@@ -38,21 +39,16 @@ async function api(path) {
   return res.json();
 }
 
-// The API's answer names the avatar URL; only GitHub's avatar host is fetched, and only an image type is inlined.
-const AVATAR_HOST = 'avatars.githubusercontent.com';
-const AVATAR_TYPE = /^image\/(png|jpeg|gif|webp)$/;
-
 async function inlineAvatar(url) {
   try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || parsed.hostname !== AVATAR_HOST) return undefined;
-    parsed.searchParams.set('s', '64');
-    const res = await fetch(parsed, {
+    const target = avatarFetchUrl(url);
+    if (!target) return undefined;
+    const res = await fetch(target, {
       headers: { 'User-Agent': headers['User-Agent'] },
     });
     if (!res.ok) return undefined;
-    const type = (res.headers.get('content-type') || 'image/png').split(';')[0].trim().toLowerCase();
-    if (!AVATAR_TYPE.test(type)) return undefined;
+    const type = avatarType(res.headers.get('content-type'));
+    if (!type) return undefined;
     const b64 = Buffer.from(await res.arrayBuffer()).toString('base64');
     return `data:${type};base64,${b64}`;
   } catch {

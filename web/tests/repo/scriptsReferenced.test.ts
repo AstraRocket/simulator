@@ -19,6 +19,11 @@ const sources = (): Source[] => {
   const wf = `${repo}/.github/workflows`;
   return [
     { path: 'package.json', text: read(`${web}package.json`) },
+    // The build config imports the helpers it runs at build time (the page policy).
+    ...['vite.config.ts', 'vitest.config.ts', 'playwright.config.ts'].map((f) => ({
+      path: f,
+      text: read(`${web}${f}`),
+    })),
     ...readdirSync(wf).map((f) => ({ path: `../.github/workflows/${f}`, text: read(`${wf}/${f}`) })),
     ...scripts.map((f) => ({ path: `scripts/${f}`, text: read(`${web}scripts/${f}`) })),
     ...libs.map((f) => ({ path: `scripts/lib/${f}`, text: read(`${web}scripts/lib/${f}`) })),

@@ -39,6 +39,12 @@ describe('reading Photo Studio settings as PhotoStudioGetter does', () => {
     expect(readPhotoSettings({ sky: 'net.sf.openrocket.gui.figure3d.photo.sky.builtin.Lake' }).sky).toBe('Lake');
   });
 
+  it('refuses a long digit run with a bad tail from a file in linear time', () => {
+    const started = performance.now();
+    expect(readPhotoSettings({ roll: `${'1'.repeat(200_000)}x` }).roll).toBe(PHOTO_DEFAULTS.roll);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   it('keeps the default for what it cannot read', () => {
     const s = readPhotoSettings({ roll: 'abc', pitch: 'NaN', sunlight: '1 2 3', skyColor: '1 2 3 300' });
     expect(s.roll).toBe(PHOTO_DEFAULTS.roll);

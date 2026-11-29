@@ -9,6 +9,13 @@ describe('neutralizeFormula', () => {
     expect(neutralizeFormula('Nose cone')).toBe('Nose cone');
   });
 
+  it('reads a long digit run with a bad tail, as a part name from a file can be, in linear time', () => {
+    const name = `${'1'.repeat(200_000)}x`;
+    const started = performance.now();
+    expect(neutralizeFormula(name)).toBe(name);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   it('neutralizes a leading tab and the trigger that follows it', () => {
     expect(neutralizeFormula('\tx')).toBe("'\tx");
     expect(neutralizeFormula('\t=x')).toBe("'\t'=x");
