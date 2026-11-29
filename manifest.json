@@ -1,13 +1,13 @@
 {
   "motors": "6613351a76be",
-  "components": "1da97a5ed272",
+  "components": "cea1fdd767ed",
   "catalogs": {
     "motors": {
       "updated": "2026-11-13",
       "count": 1156
     },
     "components": {
-      "updated": "2026-11-24",
+      "updated": "2026-11-29",
       "count": 5228
     }
   }
