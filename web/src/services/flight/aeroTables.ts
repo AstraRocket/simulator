@@ -149,7 +149,7 @@ const normalize = (h: string): string => {
 };
 
 // What `Double.parseDouble` takes, short of hex: Java's kernel reads the same cells.
-const JAVA_DOUBLE = /^[+-]?(NaN|Infinity|(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[fFdD]?)$/;
+const JAVA_DOUBLE = /^[+-]?(NaN|Infinity|(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[fFdD]?)$/;
 
 // `CsvMachAoALookup.parseHeader`: the first of a repeated column counts.
 function headerOf(cells: readonly string[], required: readonly string[]): Map<string, number> {
@@ -220,8 +220,16 @@ export interface AeroTableRange {
 
 function spanOf(body: readonly string[][], at: number | undefined): Span | undefined {
   if (at === undefined) return undefined;
-  const values = body.map((cells) => Number(cells[at])).filter(Number.isFinite);
-  return values.length ? [Math.min(...values), Math.max(...values)] : undefined;
+  let min = Infinity;
+  let max = -Infinity;
+  // A loop, not `Math.min(...values)`: spreading a large table overflows the call stack.
+  for (const cells of body) {
+    const v = Number(cells[at]);
+    if (!Number.isFinite(v)) continue;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  return min <= max ? [min, max] : undefined;
 }
 
 export function aeroTableRange(rows: readonly string[]): AeroTableRange | null {

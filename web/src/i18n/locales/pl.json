@@ -426,7 +426,7 @@
     "network": "Aplikacja pobiera katalogi silników i części z publicznej sieci dostarczania treści, a po wybraniu silnika może sięgnąć po jego krzywą ciągu do publicznej bazy silników; jedno i drugie jest buforowane lokalnie i podlega warunkom tych dostawców. Poza tym aplikacja nie wysyła twoich danych przez sieć.",
     "hosting": "Ten, kto hostuje aplikację, może prowadzić zwykłe dzienniki dostępu serwera (adres IP, czas i podobne), tak jak każda witryna. Sama aplikacja nie zbiera niczego.",
     "close": "Zamknij",
-    "weather": "Gdy naciśniesz Pobierz w oknie pogody, współrzędne i wysokość miejsca startu oraz wybrana data trafiają do Open-Meteo, które odpowiada prognozą. Poza tym nic nie jest wysyłane. Żądania nie identyfikują tej aplikacji ani witryny, która ją udostępnia.",
+    "weather": "Aplikacja wysyła żądania do Open-Meteo tylko na Twoje polecenie: Pobierz w oknie pogody, wyszukiwanie w Znajdź miejsce, uruchomienie Szacowania lądowania oraz Przeleć godziny wokół tej prognozy. Zawierają one współrzędne i wysokość miejsca startu, wybraną datę, wpisaną nazwę miejsca oraz klucz Open-Meteo, jeśli został dodany; Open-Meteo odpowiada prognozą, wysokością terenu lub pasującymi miejscami. Poza tym nic nie jest wysyłane. Żądania nie identyfikują tej aplikacji ani witryny, która ją udostępnia.",
     "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane."
   },
   "help": {

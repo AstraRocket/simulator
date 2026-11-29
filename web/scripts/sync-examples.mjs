@@ -41,7 +41,11 @@ async function fetchExamples() {
 
   const out = [];
   for (const e of entries) {
-    const res = await fetch(e.download_url, { headers: { 'user-agent': 'astrarocket-sync-examples' } });
+    // The listing names the download URL; fetch it only from GitHub's raw host.
+    const download = new URL(e.download_url);
+    if (download.protocol !== 'https:' || download.hostname !== 'raw.githubusercontent.com')
+      throw new Error(`Refusing ${e.name}: download URL is not on raw.githubusercontent.com (${download.origin})`);
+    const res = await fetch(download, { headers: { 'user-agent': 'astrarocket-sync-examples' } });
     if (!res.ok) throw new Error(`Download failed for ${e.name}: ${res.status}`);
     out.push({ name: e.name, bytes: new Uint8Array(await res.arrayBuffer()) });
   }

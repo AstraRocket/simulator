@@ -64,4 +64,11 @@ describe('readDecimal', () => {
     expect(readDecimal('1,5')).toBeNaN();
     expect(readDecimal('.')).toBeNaN();
   });
+
+  it('refuses a long run of digits with a bad tail in linear time', () => {
+    // The old pattern backtracked quadratically: 200k digits took about 10 s.
+    const started = performance.now();
+    expect(readDecimal(`${'1'.repeat(200_000)}x`)).toBeNaN();
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
 });

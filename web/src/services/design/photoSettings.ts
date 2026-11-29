@@ -161,7 +161,7 @@ export const PHOTO_COLOR_ELEMENTS: ReadonlySet<string> = new Set<string>(COLOR_K
 function javaDouble(raw: string | undefined): number | undefined {
   if (raw === undefined) return undefined;
   const t = raw.trim();
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[dDfF]?$/.test(t)) return undefined;
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[dDfF]?$/.test(t)) return undefined;
   const v = Number(t.replace(/[dDfF]$/, ''));
   return Number.isFinite(v) ? v : undefined;
 }

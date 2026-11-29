@@ -132,6 +132,12 @@ describe('aeroTableRows', () => {
     expect(keyOf(text, kind)).toEqual(expected);
   });
 
+  it('refuses a cell of a long digit run with a bad tail in linear time', () => {
+    const started = performance.now();
+    expect((keyOf(`mach,cd\n0.3,${'1'.repeat(200_000)}x`, 'drag') as unknown[])[0]).toBe('errors.aeroTable.badValue');
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   it.each(AERO_TABLE_KINDS)('takes its own %s example', (kind) => {
     expect(aeroTableRows(aeroTableExample(kind).join('\n'), kind)).toEqual(aeroTableExample(kind));
   });
@@ -165,6 +171,11 @@ describe('the span a table covers', () => {
       aoa: [0, 10],
     });
     expect(aeroTableRange(['mach,cd', '0.1,0.3', '0.9,0.4'])).toEqual({ mach: [0.1, 0.9] });
+  });
+
+  it('reads a table too long to spread into Math.min without overflowing the stack', () => {
+    const rows = ['mach,cd', ...Array.from({ length: 300_000 }, (_, i) => `${i / 100_000},0.3`)];
+    expect(aeroTableRange(rows)).toEqual({ mach: [0, 2.99999] });
   });
 
   it('flags only a flight past the top of a table it flew', () => {

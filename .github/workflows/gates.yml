@@ -176,7 +176,7 @@ jobs:
     # the job installs nothing. The tag must match the @playwright/test version
     # in web/package-lock.json; the first step fails when they differ.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # digest pinned; bump with @playwright/test
       options: --user 1001
     strategy:
       fail-fast: false
