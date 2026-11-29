@@ -2,7 +2,7 @@
  * Security: formula injection. Quoting does not stop it, and Excel splits on its locale's separator,
  * so every trigger that can start a cell gets a `'`. A plain number is exempt (`-80.6` must stay numeric).
  */
-const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+const NUMBER = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
 
 const EMBEDDED_TRIGGER = /([,;\t\r\n] *)(?=[=+\-@\t\r])/g;
 

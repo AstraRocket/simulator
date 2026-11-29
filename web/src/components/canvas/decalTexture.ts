@@ -8,13 +8,22 @@ import { getDecalImage, onDecalImage } from '../../services/storage/decalStore';
 // One decoded image per stored image, however many parts and surfaces wear it.
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 
+// 8192 x 8192. A small, highly compressed file can declare a bitmap of gigabytes; one past this is not decoded.
+const MAX_DECAL_PIXELS = 8192 * 8192;
+
 async function decode(hash: string): Promise<HTMLImageElement | null> {
   const stored = await getDecalImage(hash);
   if (!stored || typeof Image === 'undefined') return null;
   const url = URL.createObjectURL(new Blob([stored.bytes as BlobPart], { type: stored.mime }));
   try {
     const img = new Image();
-    img.src = url;
+    // `load` reads the header, so the size is known before `decode()` allocates the pixels.
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('decal'));
+      img.src = url;
+    });
+    if (img.naturalWidth * img.naturalHeight > MAX_DECAL_PIXELS) return null;
     await img.decode();
     return img;
   } catch {

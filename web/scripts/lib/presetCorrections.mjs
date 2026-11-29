@@ -7,9 +7,12 @@ const TAC_NYLON = 'Rip stop nylon is labeled g/m² in giantleaprocketry.orc for 
 const BMS_NOSE_BLOCK =
   'BMS.ORC gives NB nose block diameters in inches labeled mm (an NB80-4 is 2.558 mm across); the BalsaMachining site’s CONES1.asp lists the inches. NB20-2 also repeats NB10’s 0.422 in. for BT-20’s 0.710 in.';
 const QUEST_OUNCE =
-  'Quest-legacy.orc gives these paper couplers exactly one ounce, a placeholder: the stated size at desktop’s own Kraft phenolic density weighs about 3 g';
-/** Desktop's catalogs give "Kraft phenolic" this density where they state it; Quest-legacy.orc names the material with no <Material> block. */
-const KRAFT_PHENOLIC = 958.70503449;
+  'Quest-legacy.orc gives these paper couplers exactly one ounce, a placeholder: the stated size at Quest’s own Kraft phenolic density weighs about 3 g';
+/**
+ * Quest-legacy.orc's own "Kraft phenolic" block (Estes-legacy.orc's too). The couplers spell it "Kraft Phenolic", which
+ * desktop's case-sensitive lookup misses. Giant Leap, LOC and Public Missiles state 958.70503449 instead.
+ */
+const KRAFT_PHENOLIC = 943.48749426;
 
 /** @type {{ type: string, mfr: string, partNo: string, field: string, from: number, to: number | undefined, why: string }[]} */
 export const PRESET_CORRECTIONS = [

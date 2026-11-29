@@ -320,6 +320,24 @@ Which location is current is derived by comparing the numbers, not by rememberin
 - The 3D layer sizes its ground to the track's reach plus a margin, and sets the texture's `flipY` to `false`: a plane rotated -90° about x sends its +y to -z, so the default flip mirrors north for south. `groundMapLayout` is pure and tested for northern tiles landing north.
 - `<img>` tiles carry `max-w-none` and an explicit CSS size; the reset's `img { max-width: 100% }` is relative to the containing block, and the plan view's layer is deliberately narrower than its box when imagery is magnified.
 
+## Open-Meteo requests (the anonymous fetch frame)
+
+Every Open-Meteo call goes through `anonymousGet` in `services/weather/anonymousFetch.ts`. That covers the forecast, the historical archive, place search, and single and gridded elevation. The callers are the Weather dialog, Find a place, the Landing estimator and its terrain grid, and **Fly the hours around this forecast**. The Privacy page promises that these requests "do not identify this app or the site hosting it", and the frame is what keeps that promise.
+
+**Why a frame and not `fetch`.** A plain `fetch` from the app can drop cookies (`credentials: 'omit'`) and the Referer (`referrerPolicy: 'no-referrer'`). It cannot drop `Origin`: the browser adds `Origin: https://astrarocket.github.io` to every cross-origin request and page code cannot change it. The browser takes `Origin` from the document making the request. A frame sandboxed with `allow-scripts` and without `allow-same-origin` has an opaque origin, so its requests go out as `Origin: null`. Open-Meteo answers `Access-Control-Allow-Origin: *`, so the frame can still read the replies. **Do not replace `anonymousGet` with `fetch`**: the requests would still work, but the Privacy text would become false. Open-Meteo still sees the IP address, the User-Agent, the query and a paid key if one is set. Only the header naming the site is gone.
+
+**How it works.**
+
+- On the first request the app makes one hidden frame from `srcdoc`. The frame's program is the fixed text `FRAME_SCRIPT` in `anonymousFrameScript.ts`, which carries no DOM types so `vite.config.ts` can import it.
+- The app writes a random nonce into a `<meta name="nonce">` tag beside the script. The frame creates a `MessageChannel` and posts `{ ready: nonce }` to its parent with one port attached.
+- The app takes the port only from the frame's window, with the matching nonce. From then on requests and answers travel only over that port, never through `window.postMessage`.
+- The frame fetches only `https://` URLs, with no credentials, no referrer and no cache, and cuts a reply off at 2 MB. The app checks the cap again on its side.
+- A frame that does not report ready within 5 s is dropped, and the next request makes a new one.
+
+**Why the port and nonce.** The app's frame window object stays the same when the frame navigates, and a top-level page that frames the app can navigate any frame nested under it. Before the port, the app checked only the sender's window and posted requests to `'*'`. A hostile page framing the app could therefore swap in its own document, read every request (coordinates, dates, the Open-Meteo key) and answer with forged weather. The new document cannot know the nonce, so it never receives a port and is never heard.
+
+**Content-Security-Policy.** A `srcdoc` frame runs under its parent's policy. `FRAME_SCRIPT` is fixed text so that the CSP the build writes into `index.html` (the `content-security-policy` plugin in `vite.config.ts`) can allow it by hash. The nonce stays out of the script so the hash never changes, and `connect-src` lists `https://*.open-meteo.com` for the frame's fetches. If you change `FRAME_SCRIPT`, the build picks up the new hash on its own.
+
 ## Where user data lives (swappable stores)
 
 Client-side user data lives behind **independently swappable, typed domain stores** (one each for designs, motors, materials, saved parts, launch locations and export templates) so any of them can be replaced with a different implementation without touching the services or the UI:

@@ -426,7 +426,7 @@
     "network": "The app downloads its motor and component catalogs from a public content-delivery network, and when you pick a motor it may fetch that motor's thrust-curve data from a public motor database; both are cached locally and subject to those providers' terms. Otherwise the app makes no network calls with your data.",
     "hosting": "Whoever hosts the app may keep standard web-server access logs (such as IP address and timestamp), as any website does. The app itself collects nothing.",
     "close": "Close",
-    "weather": "When you press Fetch in the Weather dialog, the launch site’s coordinates and elevation and the chosen date go to Open-Meteo, which answers with the forecast. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
+    "weather": "The app sends requests to Open-Meteo only when you ask: Fetch in the Weather dialog, a search in Find a place, a run of the Landing estimator, and Fly the hours around this forecast. They carry the launch site’s coordinates and elevation, the chosen date, any place name you type, and your Open-Meteo key if you added one; Open-Meteo answers with the forecast, the ground elevation or the matching places. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
     "maps": "Maps are off until you choose a layer. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent."
   },
   "help": {

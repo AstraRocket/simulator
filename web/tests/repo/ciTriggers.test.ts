@@ -88,6 +88,27 @@ describe('the catalog sync trigger', () => {
     expect(sync.match(/inputs\.target/g)).toHaveLength(1);
     expect(sync).toContain("TARGET: ${{ inputs.target || 'both' }}");
   });
+
+  it('keeps the write token away from the job that runs dependency code', () => {
+    const job = (name: string) => sync.split(new RegExp(`^ {2}${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\w[\w-]*:\s*$/m)[0];
+    const build = job('build');
+    const publish = job('publish');
+    expect(build).toBeDefined();
+    expect(publish).toBeDefined();
+    expect(sync).toMatch(/^permissions:\s*\n\s*contents: read\s*$/m);
+    expect(build).toMatch(/permissions:\s*\n\s*contents: read/);
+    expect(build).not.toContain('contents: write');
+    expect(build).toContain('npm ci');
+    expect(build).toContain('npm run openrocket:build');
+    expect(publish).toMatch(/permissions:\s*\n\s*contents: write/);
+    expect(publish).toMatch(/needs: build/);
+    expect(publish).not.toMatch(/npm (ci|install|run)|gradle/);
+    for (const body of [build!, publish!]) {
+      const checkouts = body.match(/uses: actions\/checkout@/g) ?? [];
+      expect(checkouts).toHaveLength(1);
+      expect(body).toContain('persist-credentials: false');
+    }
+  });
 });
 
 describe('the verify checks', () => {
@@ -132,7 +153,7 @@ describe('every job has a timeout', () => {
     const names = FILES.flatMap((f) => jobsOf(wf(f)).map(([n]) => n));
     expect(names).toContain('build-and-test');
     expect(names).toContain('e2e');
-    expect(names).toContain('sync');
+    expect(names).toContain('publish');
     expect(names.length).toBeGreaterThanOrEqual(10);
   });
 

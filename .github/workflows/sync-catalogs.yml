@@ -51,8 +51,15 @@ on:
         options: [both, motors, components]
         default: both
 
+# Read-only by default. Only the publish job, which runs no dependency code, can
+# write: the build job runs `npm ci` lifecycle scripts and upstream OpenRocket's
+# Gradle build, and a compromised dependency there must not reach a write token.
 permissions:
-  contents: write
+  contents: read
+
+# Which catalogs to regenerate; a push or the schedule gives no input, so both.
+env:
+  TARGET: ${{ inputs.target || 'both' }}
 
 # Never cancel a half-finished publish: a canceled run could leave the data
 # branch holding a manifest that disagrees with its catalogs.
@@ -61,19 +68,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  build:
     runs-on: ubuntu-latest
-    # This job holds `contents: write` against the `data` branch the live app
-    # reads, and it fetches from an upstream API. Without a cap a hung fetch sits
-    # on a write token for the 360-minute default. The OpenRocket build is the
-    # longest step: a fetch, the parts database submodule and a Gradle build.
+    # Fetches from an upstream API; without a cap a hung fetch runs for the
+    # 360-minute default. The OpenRocket build is the longest step: a fetch, the
+    # parts database submodule and a Gradle build.
     timeout-minutes: 30
-    env:
-      TARGET: ${{ inputs.target || 'both' }}
-    # Actions are pinned by commit SHA, the tag in the comment beside it: this
-    # job holds a write token, and a tag can be moved to other code.
+    permissions:
+      contents: read
+    # Actions are pinned by commit SHA, the tag in the comment beside it: a tag
+    # can be moved to other code.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in this job pushes; keep the token out of .git/config.
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -117,6 +126,8 @@ jobs:
           # A second copy of the published motors, which the regenerate step
           # overwrites in public/data: the motor diff below compares against it.
           if [ -f "$tmp/motors.generated.json" ]; then cp "$tmp/motors.generated.json" "$RUNNER_TEMP/motors.published.json"; fi
+          # The clone's .git/config holds the token in its remote URL.
+          rm -rf "$tmp"
           echo "Seeded from the data branch."
 
       # Both catalogs need the OpenRocket the engine is extracted from. A motor's
@@ -181,10 +192,46 @@ jobs:
         working-directory: web
         run: npm run check:digests
 
+      # The publish job takes only these files. A compromised build can still
+      # skew the catalogs it produces, but it cannot push anything.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalogs
+          path: |
+            web/public/data/motors.generated.json
+            web/public/data/components.generated.json
+            web/public/data/manifest.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Holds a write token against the `data` branch the live app reads, so it
+    # installs and builds nothing: a checkout of the manifest script, the
+    # build's files, node built-ins and git.
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: web/scripts/lib
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: catalogs
+          path: ${{ runner.temp }}/catalogs
+
       - name: Publish to the `data` branch
         run: |
           set -euo pipefail
-          src="$GITHUB_WORKSPACE/web/public/data"
+          src="$RUNNER_TEMP/catalogs"
           tmp="$(mktemp -d)"
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
 
@@ -240,7 +287,7 @@ jobs:
       - name: Summary
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/web/public/data"
+          cd "$RUNNER_TEMP/catalogs"
           {
             echo "### Catalog sync: \`${TARGET}\`"
             echo
