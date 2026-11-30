@@ -1,6 +1,6 @@
 import type { FlightResult, FlightSummary } from '../../engine/openRocketEngine';
 import { fmtNum } from '../../i18n/format';
-import { fmtDegrees, type FieldUnit, type Units } from '../../prefs/useUnits';
+import { fmtDegrees, qAlphaUnit, type FieldUnit, type Units } from '../../prefs/useUnits';
 import { unitScope, type Quantity } from '../../prefs/units';
 import { nsKey } from '../../services/storage/storageKeys';
 import { readLocalJson, writeLocalJson } from '../../services/storage/localPref';
@@ -12,7 +12,7 @@ import {
   maxRollRate,
   seriesAtEvent,
 } from '../../services/flight/flightEvents';
-import { distanceFromPad, landingPoint } from '../../services/flight/groundTrack';
+import { distanceFromPad, landedPoint } from '../../services/flight/groundTrack';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { usePersistedState } from '../common/usePersistedState';
 
@@ -41,8 +41,8 @@ export interface SimResultCol {
   value: (r: FlightSummary, flight: FlightResult | null) => number | null | undefined;
 }
 
-/** The results panel's figures from the flight data, worked out once per flight. */
-interface Derived {
+/** The results panel's and the table's figures from the flight data, worked out once per flight. */
+export interface FlightFigures {
   exitTime: number | null;
   exitMargin: number | null;
   exitTwr: number | null;
@@ -50,17 +50,18 @@ interface Derived {
   maxQ: number | null;
   maxQAlpha: number | null;
   maxRoll: number | null;
+  /** Null for a flight that never hit the ground (cut off by the time limit): it has no landing. */
   downrange: number | null;
 }
 
-const derivedCache = new WeakMap<FlightResult, Derived>();
+const figuresCache = new WeakMap<FlightResult, FlightFigures>();
 
-function derived(flight: FlightResult): Derived {
-  const hit = derivedCache.get(flight);
+export function flightFigures(flight: FlightResult): FlightFigures {
+  const hit = figuresCache.get(flight);
   if (hit) return hit;
   const aoa = seriesAtEvent(flight, 'LAUNCHROD', 'aoa');
-  const landing = landingPoint(flight.series);
-  const out: Derived = {
+  const landing = landedPoint(flight);
+  const out: FlightFigures = {
     exitTime: eventTime(flight.events, 'LAUNCHROD') ?? null,
     exitMargin: seriesAtEvent(flight, 'LAUNCHROD', 'stability'),
     exitTwr: seriesAtEvent(flight, 'LAUNCHROD', 'Twr'),
@@ -70,14 +71,14 @@ function derived(flight: FlightResult): Derived {
     maxRoll: maxRollRate(flight.series),
     downrange: landing ? distanceFromPad(landing) : null,
   };
-  derivedCache.set(flight, out);
+  figuresCache.set(flight, out);
   return out;
 }
 
 const fromFlight =
-  (key: keyof Derived) =>
+  (key: keyof FlightFigures) =>
   (_r: FlightSummary, flight: FlightResult | null): number | null =>
-    flight ? derived(flight)[key] : null;
+    flight ? flightFigures(flight)[key] : null;
 
 const seconds = (t: Translate) => t('units.second');
 
@@ -96,8 +97,8 @@ export const RESULT_COLUMNS: readonly SimResultCol[] = [
     label: 'sim.maxQAlpha',
     // As the results panel: Max q's pressure unit times the angle unit.
     reading: (u) => {
-      const q = maxQUnit(u);
-      return { sym: `${q.sym}·${u.sym('angle')}`, fmt: (v) => fmtNum(q.toUi(v) * u.factor('angle'), 1) };
+      const qa = qAlphaUnit(maxQUnit(u), u);
+      return { sym: qa.sym, fmt: (v) => fmtNum(qa.toUi(v), 1) };
     },
     value: fromFlight('maxQAlpha'),
   },

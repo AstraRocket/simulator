@@ -191,6 +191,7 @@
       "cdOverride": "Cd forcé ({{name}})",
       "cgOverride": "CG forcé ({{name}})",
       "extraStages": "étages {{from}} et suivants",
+      "ignored": "Pièce ignorée ({{name}})",
       "instanceCount": "Nombre d'instances ({{name}})",
       "massOverride": "Masse forcée ({{name}})",
       "stageOverride": "masse et CG forcés de l'étage ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "Le fichier RASAero a été enregistré, mais RASAero n'a pas de charge d'éjection ; le parachute « {{name}} » a donc été écrit pour se déployer à l'apogée.",
     "exportRasaeroChuteExtra": "Le fichier RASAero a été enregistré, mais RASAero a un parachute d'apogée et un parachute d'altitude ; le parachute « {{name}} » a donc été omis.",
     "exportRasaeroStreamer": "Le fichier RASAero a été enregistré, mais RASAero n'a pas de banderoles ; la banderole « {{name}} » a donc été omise.",
+    "exportRasaeroIgnored": "Le fichier RASAero a été enregistré, mais RASAero ne peut pas marquer une pièce comme ignorée ; la pièce ignorée « {{name}} » a donc été omise, comme le poids au décollage et le CG l'omettent.",
     "exportRasaeroWindLevels": "Le fichier RASAero a été enregistré, mais RASAero n'a qu'un vent constant ; seul le niveau le plus bas du profil de vent a donc été écrit.",
     "exportRasaeroIgnitionEvent": "Le fichier RASAero a été enregistré, mais RASAero ne peut pas allumer l'étage « {{stage}} » sur « {{event}} » ; il a donc été écrit pour s'allumer à l'extinction de l'étage inférieur.",
     "exportRasaeroSeparationEvent": "Le fichier RASAero a été enregistré, mais RASAero ne peut pas séparer l'étage « {{stage}} » sur « {{event}} » ; il a donc été écrit pour se séparer à son extinction.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "Le fichier RASAero a été enregistré, mais les ailerons RASAero sont des trapèzes ; le jeu d'ailerons « {{name}} » a donc été écrit comme le trapèze de même corde d'emplanture, envergure, surface et centre de surface.",
     "exportRasaeroExtraFins": "Le fichier RASAero a été enregistré, mais RASAero n'a qu'un jeu d'ailerons par pièce ; le jeu d'ailerons « {{name}} » sur « {{part}} » a donc été omis.",
     "exportJson": "Impossible d'exporter en JSON : {{reason}}",
+    "exportJsonIgnored": "Le fichier JSON a été enregistré, mais la fonction AstraRocketOnshapeImport ne peut pas marquer une pièce comme ignorée ; ces pièces ignorées ont donc été omises avec tout ce qu'elles contiennent, comme les masses des pièces et le CP les omettent : {{parts}}.",
     "exportJsonPartial": "Le fichier JSON a été enregistré sans {{parts}}, que la fonction AstraRocketOnshapeImport ne sait pas construire.",
     "exportUnsupported": "Cette pièce ne peut pas être exportée en {{format}}.",
     "exportFailed": "Impossible d'exporter en {{format}} : {{reason}}",
@@ -756,7 +759,6 @@
     "groundedHint": "Reste au sol : pas de masse, pas de traînée, pas de moteur. Le reste de la fusée vole sans lui.",
     "lastFlyingStage": "Au moins un étage doit voler dans chaque configuration.",
     "stageGrounded": "Reste au sol dans :",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "Charger aussi {{motor}} dans les autres supports de cet étage ? Chacun garde son propre allumage.",
     "otherMountsEmpty": "{{mount}}, vide pour l’instant",
     "otherMountsReplaces": "{{mount}}, remplace {{motor}}",
@@ -848,7 +850,8 @@
     "caliber": "cal",
     "stable": "Stable",
     "marginal": "Limite",
-    "unstable": "Instable"
+    "unstable": "Instable",
+    "overStable": "Sur-stable"
   },
   "stats": {
     "title": "Informations",
@@ -1240,6 +1243,7 @@
     "groundTrackLabel": "Trajectoire au sol, nord en haut, aire de lancement au centre",
     "groundTrackReadout": "Point de chute de chaque étage : distance et azimut depuis l'aire de lancement",
     "groundTrackEmpty": "Ce vol n'a aucune trace horizontale à tracer.",
+    "notLanded": "N'a pas atterri dans la durée max. de simulation",
     "title": "Profil de vol",
     "play": "Lire le vol",
     "pause": "Pause",
@@ -1913,7 +1917,6 @@
   "schematic": {
     "cg": "CG",
     "cp": "CP",
-    "overStable": "sur-stable",
     "tag": {
       "parachute": "para",
       "streamer": "band",
@@ -2045,6 +2048,7 @@
     "exportCsv": "Exporter en CSV",
     "importHint": "L'image est lue en noir et blanc : utilisez une forme foncée et pleine sur un fond clair. L'aileron doit toucher le bord inférieur, qui devient son emplanture. Un pixel vaut un millimètre, redimensionnez donc l'aileron ensuite.",
     "badImage": "Aucun aileron trouvé. La forme doit être pleine et foncée, et toucher le bord inférieur de l'image.",
+    "imageTooComplex": "Le contour est trop détaillé pour être tracé. Utilisez une forme pleine plus simple.",
     "imageUnreadable": "Ce fichier n'a pas pu être lu comme une image."
   },
   "material": {
@@ -2784,7 +2788,8 @@
     "flatGround": "La forme du terrain n’a pas pu être récupérée, l’atterrissage se fait donc sur un sol plat à la hauteur du pas de tir.",
     "surfaceWindOnly": "L'historique d'Open-Meteo pour cette date n'a que le vent près du sol, donc toute la descente dérive avec lui.",
     "outdated": "Le site, la date, l’heure, l’apogée ou les vitesses de descente ont changé depuis cette estimation. Appuyez sur Estimer l’atterrissage pour la mettre à jour.",
-    "mapLabel": "Estimation d’atterrissage vue d’en haut, atterrissage à {{distance}} du pas de tir"
+    "mapLabel": "Estimation d’atterrissage vue d’en haut, atterrissage à {{distance}} du pas de tir",
+    "mapLabelSamples": "Estimations d’atterrissage vues d’en haut"
   },
   "tools": {
     "label": "Outils",
@@ -2924,6 +2929,7 @@
     "atPad": "Vitesse de flottement au pas de tir",
     "worstAt": "Au plus près à {{time}} s : {{speed}} à {{altitude}} au-dessus du pas de tir, où les ailerons flottent à {{flutter}}.",
     "needsRun": "Lancez la simulation pour mesurer la marge sur son vol.",
+    "notFlown": "Ce jeu d'ailerons est ignoré ou sur un étage resté au sol, donc la simulation ne l'a pas fait voler.",
     "outdated": "La dernière exécution est périmée. Relancez la simulation pour mesurer la marge sur cette conception.",
     "unnamedFins": "Jeu d'ailerons",
     "warning_over": "{{name}} : le vol dépasse la vitesse de flottement des ailerons ({{ratio}}× à {{time}} s).",
@@ -3106,9 +3112,10 @@
     "cgOutside": "Le CG doit être sur la fusée, entre la pointe de l’ogive et {{length}}.",
     "railStability": "Stabilité en sortie de rampe",
     "lowStability": "Moins de {{min}} cal : probablement instable",
+    "marginalStability": "Limite : de {{low}} à {{high}} cal",
+    "overStability": "Plus de {{max}} cal : sur-stable",
     "stabilityNote": "La stabilité vient de votre CG et de vos ailerons avec l’ogive de remplacement ; la vraie ogive la change un peu.",
     "colStability": "Stabilité (cal)",
-    "issueStability": "Stabilité faible",
     "chute": "Parachute",
     "chuteOn": "Voler avec un parachute",
     "chuteDiameter": "Diamètre de la voilure",
@@ -3173,6 +3180,7 @@
       "slowExit": "Lent à la sortie du lanceur",
       "railMarginal": "Limite à la sortie",
       "railUnstable": "Instable à la sortie",
+      "railOverStable": "Sur-stable à la sortie",
       "deployFast": "Déploiement rapide",
       "deploySlow": "Déploiement lent",
       "warnings_one": "{{count}} avertissement",

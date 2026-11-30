@@ -12,7 +12,21 @@ vi.mock('@react-three/fiber', () => ({
 }));
 vi.mock('@react-three/drei', () => ({ OrbitControls: () => null, Line: () => null, Html: () => null }));
 
+// The real recorder, with the naming callback it is handed kept for the test to call.
+const naming = vi.hoisted(() => ({ current: null as null | (() => { base: string; title: string }) }));
+vi.mock('../../../src/components/canvas/useFlightRecorder', async (orig) => {
+  const real = await orig<typeof import('../../../src/components/canvas/useFlightRecorder')>();
+  return {
+    ...real,
+    useFlightRecorder: (...args: Parameters<typeof real.useFlightRecorder>) => {
+      naming.current = args[3];
+      return real.useFlightRecorder(...args);
+    },
+  };
+});
+
 const { FlightPath3D } = await import('../../../src/components/canvas/FlightPath3D');
+const { useWorkspaceStore } = await import('../../../src/state/store');
 
 afterEach(cleanup);
 
@@ -114,6 +128,18 @@ describe('3D flight path controls', () => {
     renderWithProviders(<FlightPath3D result={result} tree={tree} />);
     expect(screen.getByRole('img', { name: 'N' })).toBeTruthy();
     expect(document.querySelector('[data-flight-wind]')).toBeNull();
+  });
+
+  it('names the flight video after the design as every other export does', () => {
+    const saved = useWorkspaceStore.getState();
+    const unnamed = { ...saved.tree, name: undefined } as unknown as RocketTree;
+    useWorkspaceStore.setState({ tree: unnamed, loadedMeta: { ...saved.loadedMeta, name: 'Bertha' } as never });
+    try {
+      renderWithProviders(<FlightPath3D result={result} tree={unnamed} />);
+      expect(naming.current!()).toEqual({ base: 'Bertha-flight', title: 'Bertha' });
+    } finally {
+      useWorkspaceStore.setState({ tree: saved.tree, loadedMeta: saved.loadedMeta });
+    }
   });
 
   it('speaks the playback position as a flight time, not a fraction', () => {

@@ -13,7 +13,7 @@ import type { SimpleGuideRow } from '../flight/simpleRocket';
 import type { CatalogMotor } from '../motors/motorDb';
 import { avgThrustOf } from '../motors/motorMath';
 import { withLauncher, type LauncherKind } from '../design/launcher';
-import { siToUi, siToUiDelta, type Quantity, type UnitSelection } from '../../prefs/units';
+import { qAlphaFactor, qAlphaSym, siToUi, siToUiDelta, type Quantity, type UnitSelection } from '../../prefs/units';
 import { plainDecimal } from '../files/numberText';
 import { csvField, csvQuoted, neutralizeFormula } from './csvCell';
 import { componentName, isDefaultComponentName } from '../app/warningText';
@@ -277,7 +277,7 @@ export function runTableCsv(
       titled(t('csv.head.landingVelocity'), vel.sym),
       titled(t('csv.head.optimumDelay'), 's'),
       titled(t('csv.head.maxQ'), pres.sym),
-      titled(t('csv.head.maxQAlpha'), `${pres.sym}·${ang.sym}`),
+      titled(t('csv.head.maxQAlpha'), qAlphaSym(pres.sym, ang.sym)),
       titled(t('csv.head.maxRollRate'), roll.sym),
     ]),
   ];
@@ -302,7 +302,7 @@ export function runTableCsv(
         cell(mul(s?.groundHitVelocity, vel.f)),
         cell(s?.optimumDelay),
         cell(mul(maxQ(series)?.q, pres.f)),
-        cell(mul(qa?.value, pres.f * ang.f)),
+        cell(mul(qa?.value, qAlphaFactor(pres.sym, ang.sym))),
         cell(mul(maxRollRate(series), roll.f)),
       ]),
     );

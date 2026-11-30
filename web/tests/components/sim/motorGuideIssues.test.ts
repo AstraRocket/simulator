@@ -29,9 +29,12 @@ describe('a guide row verdict', () => {
   });
 
   it('judges the margin at rail exit by the tile bands', () => {
-    expect(guideVerdict(row({ railMargin: 0.5 }), LIMITS).issues).toEqual(['railMarginal']);
+    expect(guideVerdict(row({ railMargin: 0.9 }), LIMITS).issues).toEqual(['railMarginal']);
+    expect(guideVerdict(row({ railMargin: 0.5 }), LIMITS).issues).toEqual(['railUnstable']);
     expect(guideVerdict(row({ railMargin: -0.2 }), LIMITS).issues).toEqual(['railUnstable']);
     expect(guideVerdict(row({ railMargin: null }), LIMITS).issues).toEqual([]);
+    expect(guideVerdict(row({ railMargin: 6 }), LIMITS).issues).toEqual([]);
+    expect(guideVerdict(row({ railMargin: 7 }), LIMITS).issues).toEqual(['railOverStable']);
   });
 
   it('takes the deployment verdict from the kernel warnings', () => {

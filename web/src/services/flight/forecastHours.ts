@@ -4,7 +4,7 @@ import type { WeatherSource } from '../design/orkTree';
 import { fetchWeather, HOUR_OFFSETS, sampleAtUnix, ymdInZone, type FetchOpts } from '../weather/openMeteo';
 import { proposalFor, proposalPatch } from '../weather/weatherProposal';
 import type { FlightConfig } from './flightConfigs';
-import { landingPoint, type GroundPoint } from './groundTrack';
+import { landedPoint, type GroundPoint } from './groundTrack';
 import type { CompleteLaunch } from './requiredLaunch';
 import { freshSeed, simConditions, type SimPrefs } from './simulations';
 import type { AeroTables } from './aeroTables';
@@ -16,6 +16,7 @@ export interface HourLanding {
   offset: number;
   /** Ms since the epoch. */
   validMs: number;
+  /** Per branch; null for a branch that did not land within the time limit. */
   landings: (GroundPoint | null)[];
   outsideLimits?: LimitViolation[];
 }
@@ -90,7 +91,7 @@ export async function flyForecastHours(
     );
     const branches = flightBranches(result);
     q.onProgress?.(++done, hours.length);
-    return { offset, validMs, landings: branches.map((b) => landingPoint(b.series)) };
+    return { offset, validMs, landings: branches.map((b) => landedPoint(b)) };
   };
   try {
     const out = await Promise.all(

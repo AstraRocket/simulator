@@ -251,6 +251,9 @@ export function allManufacturers(catalog: CatalogMotor[]): string[] {
 
 export type MotorMatchDoubt = 'maker' | 'shortened' | 'several';
 
+/** Catalog designations and codes run under 20 characters; a file's name past this matches nothing. */
+const MAX_MOTOR_NAME = 256;
+
 export interface MotorMatch {
   motor: CatalogMotor;
   doubt?: MotorMatchDoubt;
@@ -268,7 +271,8 @@ export function matchCatalogMotor(
   const norm = (s: string) => s.trim().toLowerCase().replace(/[-\s]/g, '');
   const raw = designation.trim();
   const want = raw.toLowerCase();
-  if (!want) return undefined;
+  // No motor is named anywhere near this long, and shortening one segment at a time is quadratic in the length.
+  if (!want || raw.length > MAX_MOTOR_NAME) return undefined;
   const code = (m: CatalogMotor) => (m.code ?? '').toLowerCase();
 
   // Never let the manufacturer preference empty a non-empty set.

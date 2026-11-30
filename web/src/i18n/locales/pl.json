@@ -191,6 +191,7 @@
       "cdOverride": "nadpisanie Cd ({{name}})",
       "cgOverride": "nadpisanie SC ({{name}})",
       "extraStages": "stopień {{from}} i dalsze",
+      "ignored": "ignorowana część ({{name}})",
       "instanceCount": "liczba egzemplarzy ({{name}})",
       "massOverride": "nadpisanie masy ({{name}})",
       "stageOverride": "nadpisanie masy i SC stopnia ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "Plik RASAero został zapisany, ale RASAero nie ma ładunku wyrzucającego, więc spadochron „{{name}}” zapisano z otwarciem w apogeum.",
     "exportRasaeroChuteExtra": "Plik RASAero został zapisany, ale RASAero ma jeden spadochron na apogeum i jeden na wysokość, więc pominięto spadochron „{{name}}”.",
     "exportRasaeroStreamer": "Plik RASAero został zapisany, ale RASAero nie ma wstążek, więc pominięto wstążkę „{{name}}”.",
+    "exportRasaeroIgnored": "Plik RASAero został zapisany, ale RASAero nie może oznaczyć części jako ignorowanej, więc pominięto ignorowaną część „{{name}}”, tak jak pomijają ją masa startowa i środek ciężkości.",
     "exportRasaeroWindLevels": "Plik RASAero został zapisany, ale RASAero ma jeden stały wiatr, więc zapisano tylko najniższy poziom profilu wiatru.",
     "exportRasaeroIgnitionEvent": "Plik RASAero został zapisany, ale RASAero nie może zapalić stopnia „{{stage}}” przy „{{event}}”, więc zapisano go z zapłonem po wypaleniu stopnia poniżej.",
     "exportRasaeroSeparationEvent": "Plik RASAero został zapisany, ale RASAero nie może odłączyć stopnia „{{stage}}” przy „{{event}}”, więc zapisano go z odłączeniem po jego wypaleniu.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "Plik RASAero został zapisany, ale stateczniki RASAero są trapezami, więc zestaw stateczników „{{name}}” zapisano jako trapez o tej samej cięciwie przykadłubowej, rozpiętości, polu i środku pola.",
     "exportRasaeroExtraFins": "Plik RASAero został zapisany, ale RASAero ma jeden zestaw stateczników na część, więc pominięto zestaw stateczników „{{name}}” w części „{{part}}”.",
     "exportJson": "Nie udało się wyeksportować JSON: {{reason}}",
+    "exportJsonIgnored": "Plik JSON został zapisany, ale funkcja AstraRocketOnshapeImport nie może oznaczyć części jako ignorowanej, więc pominięto te ignorowane części wraz z całą zawartością, tak jak pomijają je masy części i środek nacisku: {{parts}}.",
     "exportJsonPartial": "Plik JSON został zapisany bez: {{parts}}, ponieważ funkcja AstraRocketOnshapeImport nie potrafi tego zbudować.",
     "exportUnsupported": "Tej części nie można wyeksportować jako {{format}}.",
     "exportFailed": "Nie udało się wyeksportować do {{format}}: {{reason}}",
@@ -757,7 +760,6 @@
     "groundedHint": "Zostaje na ziemi: bez masy, bez oporu, bez silnika. Reszta rakiety leci bez niego.",
     "lastFlyingStage": "W każdej konfiguracji musi lecieć co najmniej jeden stopień.",
     "stageGrounded": "Zostaje na ziemi w:",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "Załadować {{motor}} także do pozostałych komór tego stopnia? Każda zachowuje własny zapłon.",
     "otherMountsEmpty": "{{mount}}, teraz pusta",
     "otherMountsReplaces": "{{mount}}, zamiast {{motor}}",
@@ -849,7 +851,8 @@
     "caliber": "kal.",
     "stable": "Stabilna",
     "marginal": "Na granicy",
-    "unstable": "Niestabilna"
+    "unstable": "Niestabilna",
+    "overStable": "Nadmiernie stabilna"
   },
   "stats": {
     "title": "Informacje",
@@ -1243,6 +1246,7 @@
     "groundTrackLabel": "Tor lotu w rzucie na ziemię, północ u góry, wyrzutnia na środku",
     "groundTrackReadout": "Gdzie wylądował każdy stopień: odległość i azymut od wyrzutni",
     "groundTrackEmpty": "Ten lot nie ma poziomego śladu do narysowania.",
+    "notLanded": "Nie wylądowała w maks. czasie symulacji",
     "title": "Profil lotu",
     "play": "Odtwórz lot",
     "pause": "Pauza",
@@ -1919,7 +1923,6 @@
   "schematic": {
     "cg": "SC",
     "cp": "SP",
-    "overStable": "za duża stabilność",
     "tag": {
       "parachute": "spad",
       "streamer": "wstąż",
@@ -2052,6 +2055,7 @@
     "exportCsv": "Eksportuj CSV",
     "importHint": "Obraz jest odczytywany jako czarno-biały, użyj więc jednolitego ciemnego kształtu na jasnym tle. Statecznik musi przylegać do dolnej krawędzi, która stanie się jego podstawą. Jeden piksel to jeden milimetr, więc przeskaluj statecznik później.",
     "badImage": "Nie znaleziono statecznika. Kształt musi być jednolity i ciemny oraz przylegać do dolnej krawędzi obrazu.",
+    "imageTooComplex": "Obrys jest zbyt szczegółowy, aby go odwzorować. Użyj prostszego, jednolitego kształtu.",
     "imageUnreadable": "Nie udało się odczytać tego pliku jako obrazu."
   },
   "material": {
@@ -2795,7 +2799,8 @@
     "flatGround": "Nie udało się pobrać kształtu terenu, więc lądowanie jest na płaskim terenie na wysokości stanowiska.",
     "surfaceWindOnly": "Archiwum Open-Meteo dla tej daty ma tylko wiatr przy ziemi, więc całe opadanie dryfuje z nim.",
     "outdated": "Miejsce, data, godzina, apogeum lub prędkości opadania zmieniły się od tego oszacowania. Naciśnij Oszacuj lądowanie, aby je odświeżyć.",
-    "mapLabel": "Szacowane lądowanie z góry, lądowanie {{distance}} od stanowiska"
+    "mapLabel": "Szacowane lądowanie z góry, lądowanie {{distance}} od stanowiska",
+    "mapLabelSamples": "Szacowane lądowania z góry"
   },
   "tools": {
     "label": "Narzędzia",
@@ -2935,6 +2940,7 @@
     "atPad": "Prędkość flatteru na wyrzutni",
     "worstAt": "Najbliżej po {{time}} s: {{speed}} na wysokości {{altitude}} nad wyrzutnią, gdzie flatter zaczyna się przy {{flutter}}.",
     "needsRun": "Uruchom symulację, aby odczytać zapas względem jej lotu.",
+    "notFlown": "Ten zestaw stateczników jest pominięty lub na stopniu, który zostaje na ziemi, więc symulacja go nie uwzględniła w locie.",
     "outdated": "Ostatni przebieg jest nieaktualny. Uruchom symulację ponownie, aby odczytać zapas dla tego projektu.",
     "unnamedFins": "Zestaw stateczników",
     "warning_over": "{{name}}: lot przekracza prędkość flatteru stateczników ({{ratio}}× po {{time}} s).",
@@ -3117,9 +3123,10 @@
     "cgOutside": "Środek ciężkości musi leżeć na rakiecie, między czubkiem stożka a {{length}}.",
     "railStability": "Stateczność przy zejściu z wyrzutni",
     "lowStability": "Poniżej {{min}} kalibru: prawdopodobnie niestateczna",
+    "marginalStability": "Na granicy: od {{low}} do {{high}} kalibru",
+    "overStability": "Powyżej {{max}} kalibrów: nadmiernie stateczna",
     "stabilityNote": "Stateczność wynika z podanego środka ciężkości i statecznika z zastępczym stożkiem; prawdziwy stożek nieco ją zmienia.",
     "colStability": "Stateczność (kal.)",
-    "issueStability": "Niska stateczność",
     "chute": "Spadochron",
     "chuteOn": "Leć ze spadochronem",
     "chuteDiameter": "Średnica czaszy",
@@ -3185,6 +3192,7 @@
       "slowExit": "Wolne zejście z wyrzutni",
       "railMarginal": "Na granicy przy zejściu",
       "railUnstable": "Niestabilna przy zejściu",
+      "railOverStable": "Za duża stabilność przy zejściu",
       "deployFast": "Szybkie otwarcie",
       "deploySlow": "Wolne otwarcie",
       "warnings_one": "{{count}} ostrzeżenie",

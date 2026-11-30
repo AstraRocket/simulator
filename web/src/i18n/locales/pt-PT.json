@@ -191,6 +191,7 @@
       "cdOverride": "substituição do Cd ({{name}})",
       "cgOverride": "substituição do CG ({{name}})",
       "extraStages": "andar {{from}} e seguintes",
+      "ignored": "peça ignorada ({{name}})",
       "instanceCount": "número de instâncias ({{name}})",
       "massOverride": "substituição da massa ({{name}})",
       "stageOverride": "substituição da massa e do CG do andar ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "O ficheiro do RASAero foi guardado, mas o RASAero não tem carga de ejeção, pelo que o paraquedas \"{{name}}\" foi escrito para abrir no apogeu.",
     "exportRasaeroChuteExtra": "O ficheiro do RASAero foi guardado, mas o RASAero tem um paraquedas de apogeu e um de altitude, pelo que o paraquedas \"{{name}}\" foi deixado de fora.",
     "exportRasaeroStreamer": "O ficheiro do RASAero foi guardado, mas o RASAero não tem fitas, pelo que a fita \"{{name}}\" foi deixada de fora.",
+    "exportRasaeroIgnored": "O ficheiro do RASAero foi guardado, mas o RASAero não consegue marcar uma peça como ignorada, pelo que a peça ignorada \"{{name}}\" foi deixada de fora, tal como o peso de lançamento e o CG a deixam.",
     "exportRasaeroWindLevels": "O ficheiro do RASAero foi guardado, mas o RASAero tem um único vento constante, pelo que só foi escrito o nível mais baixo do perfil de vento.",
     "exportRasaeroIgnitionEvent": "O ficheiro do RASAero foi guardado, mas o RASAero não consegue acender o andar \"{{stage}}\" em \"{{event}}\", pelo que foi escrito para acender no fim da queima do andar abaixo.",
     "exportRasaeroSeparationEvent": "O ficheiro do RASAero foi guardado, mas o RASAero não consegue separar o andar \"{{stage}}\" em \"{{event}}\", pelo que foi escrito para se separar no fim da sua queima.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "O ficheiro do RASAero foi guardado, mas as aletas do RASAero são trapézios, pelo que o conjunto de aletas \"{{name}}\" foi escrito como o trapézio com a mesma corda da raiz, envergadura, área e centroide de área.",
     "exportRasaeroExtraFins": "O ficheiro do RASAero foi guardado, mas o RASAero tem um conjunto de aletas por peça, pelo que o conjunto de aletas \"{{name}}\" em \"{{part}}\" foi deixado de fora.",
     "exportJson": "Não foi possível exportar JSON: {{reason}}",
+    "exportJsonIgnored": "O ficheiro JSON foi guardado, mas a funcionalidade AstraRocketOnshapeImport não consegue marcar uma peça como ignorada, pelo que estas peças ignoradas foram deixadas de fora com tudo o que têm dentro, tal como as massas das peças e o CP as deixam: {{parts}}.",
     "exportJsonPartial": "O ficheiro JSON foi guardado sem {{parts}}, que a funcionalidade AstraRocketOnshapeImport não consegue construir.",
     "exportUnsupported": "Este componente não pode ser exportado como {{format}}.",
     "exportFailed": "Não foi possível exportar {{format}}: {{reason}}",
@@ -756,7 +759,6 @@
     "groundedHint": "Fica em terra: sem massa, sem arrasto, sem motor. O resto do foguetão voa sem ele.",
     "lastFlyingStage": "Pelo menos um andar tem de voar em cada configuração.",
     "stageGrounded": "Fica em terra em:",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "Carregar {{motor}} também nos outros suportes deste andar? Cada um mantém a sua própria ignição.",
     "otherMountsEmpty": "{{mount}}, vazio agora",
     "otherMountsReplaces": "{{mount}}, a substituir {{motor}}",
@@ -848,7 +850,8 @@
     "caliber": "cal",
     "stable": "Estável",
     "marginal": "No limite",
-    "unstable": "Instável"
+    "unstable": "Instável",
+    "overStable": "Demasiado estável"
   },
   "stats": {
     "title": "Informações",
@@ -1240,6 +1243,7 @@
     "groundTrackLabel": "Trajetória de voo sobre o solo, norte para cima, rampa ao centro",
     "groundTrackReadout": "Onde cada andar aterrou: distância e rumo a partir da rampa",
     "groundTrackEmpty": "Este voo não tem traçado horizontal para desenhar.",
+    "notLanded": "Não aterrou dentro do tempo máx. de simulação",
     "title": "Perfil de voo",
     "play": "Reproduzir o voo",
     "pause": "Pausa",
@@ -1913,7 +1917,6 @@
   "schematic": {
     "cg": "CG",
     "cp": "CP",
-    "overStable": "demasiado estável",
     "tag": {
       "parachute": "paraq",
       "streamer": "fita",
@@ -2045,6 +2048,7 @@
     "exportCsv": "Exportar CSV",
     "importHint": "A imagem é lida a preto e branco, por isso use uma forma escura sólida sobre um fundo claro. A aleta tem de tocar a borda inferior, que passa a ser a sua base. Um pixel é um milímetro, por isso escale a aleta depois.",
     "badImage": "Nenhuma aleta encontrada. A forma tem de ser sólida e escura e tocar a borda inferior da imagem.",
+    "imageTooComplex": "O contorno é demasiado pormenorizado para ser traçado. Utilize uma forma sólida mais simples.",
     "imageUnreadable": "Não foi possível ler esse ficheiro como imagem."
   },
   "material": {
@@ -2784,7 +2788,8 @@
     "flatGround": "Não foi possível obter a forma do terreno, por isso a aterragem é em solo plano à altura da plataforma.",
     "surfaceWindOnly": "O registo do Open-Meteo para esta data tem apenas o vento junto ao solo, por isso toda a descida deriva com ele.",
     "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Carregue em Estimar aterragem para a atualizar.",
-    "mapLabel": "Estimativa de aterragem vista de cima, aterragem a {{distance}} da plataforma"
+    "mapLabel": "Estimativa de aterragem vista de cima, aterragem a {{distance}} da plataforma",
+    "mapLabelSamples": "Estimativas de aterragem vistas de cima"
   },
   "tools": {
     "label": "Ferramentas",
@@ -2924,6 +2929,7 @@
     "atPad": "Velocidade de flutter na rampa",
     "worstAt": "Mais perto aos {{time}} s: {{speed}} a {{altitude}} acima da rampa, onde as alhetas entram em flutter a {{flutter}}.",
     "needsRun": "Execute a simulação para medir a margem face ao voo.",
+    "notFlown": "Este conjunto de alhetas está ignorado ou num andar que fica no solo, por isso a simulação não o voou.",
     "outdated": "A última execução está desatualizada. Execute a simulação de novo para medir a margem deste projeto.",
     "unnamedFins": "Conjunto de alhetas",
     "warning_over": "{{name}}: o voo ultrapassa a velocidade de flutter das alhetas ({{ratio}}× aos {{time}} s).",
@@ -3106,9 +3112,10 @@
     "cgOutside": "O CG tem de estar no foguete, entre a ponta da ogiva e {{length}}.",
     "railStability": "Estabilidade à saída do lançador",
     "lowStability": "Abaixo de {{min}} cal: provavelmente instável",
+    "marginalStability": "No limite: de {{low}} a {{high}} cal",
+    "overStability": "Acima de {{max}} cal: demasiado estável",
     "stabilityNote": "A estabilidade vem do seu CG e das suas alhetas com a ogiva substituta; a ogiva real altera-a um pouco.",
     "colStability": "Estabilidade (cal)",
-    "issueStability": "Estabilidade baixa",
     "chute": "Paraquedas",
     "chuteOn": "Voar com paraquedas",
     "chuteDiameter": "Diâmetro do velame",
@@ -3173,6 +3180,7 @@
       "slowExit": "Lento ao deixar o lançador",
       "railMarginal": "No limite à saída",
       "railUnstable": "Instável à saída",
+      "railOverStable": "Demasiado estável à saída",
       "deployFast": "Abertura rápida",
       "deploySlow": "Abertura lenta",
       "warnings_one": "{{count}} aviso",

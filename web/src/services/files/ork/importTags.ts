@@ -18,6 +18,7 @@ import { CLUSTER_POINTS } from '../../../tree/cluster';
 import { keyedNote, notePartName, type ImportNote } from '../importNote';
 import { PROFILE_SHAPES } from '../../../tree/shapeProfile';
 import { rebaseTabOffset } from '../../../tree/finPlanform';
+import { shearModulusOf } from '../../materials/materialTypes';
 
 /** `BooleanSetter` ignores case. */
 export function isTrueTag(el: Element, tag: string): boolean {
@@ -107,8 +108,8 @@ function readBulkMaterial(el: Element, node: ComponentNode): void {
   const group = m.getAttribute('group');
   if (group) node['materialGroup'] = group;
   // Absent stays absent: `MaterialSetter` treats its presence as user-set.
-  const shear = finiteNum(m.getAttribute('shearModulus'));
-  if (shear !== undefined && shear >= 0) node['shearModulus'] = shear;
+  const shear = shearModulusOf(finiteNum(m.getAttribute('shearModulus')));
+  if (shear !== undefined) node['shearModulus'] = shear;
 }
 
 export function readSoftMaterial(
@@ -170,8 +171,8 @@ function readFillet(el: Element, node: ComponentNode): void {
   if (group) node['filletMaterialGroup'] = group;
   const name = (m.textContent ?? '').trim();
   if (name) node['filletMaterialName'] = name;
-  const shear = finiteNum(m.getAttribute('shearModulus'));
-  if (shear !== undefined && shear >= 0) node['filletShearModulus'] = shear;
+  const shear = shearModulusOf(finiteNum(m.getAttribute('shearModulus')));
+  if (shear !== undefined) node['filletShearModulus'] = shear;
 }
 
 export function readFinRotation(el: Element, node: ComponentNode): void {

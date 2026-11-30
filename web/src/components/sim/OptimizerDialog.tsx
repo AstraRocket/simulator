@@ -32,7 +32,7 @@ import {
   type FigureUnit,
 } from './optimizerFigures';
 import { OptParamPicker, type ParamPick } from './OptParamPicker';
-import { useSimConfig } from './useSimConfig';
+import { useSimPick } from './useSimConfig';
 
 const GOAL_LABEL: Record<OptGoal, string> = {
   apogee: 'optimize.goal.apogee',
@@ -72,8 +72,7 @@ const selectCls = 'rounded-md bg-raised px-2 py-1 text-xs text-ink-strong ring-1
 
 export function OptimizerDialog({ simId, onClose }: { simId: string; onClose: () => void }) {
   const { t } = useTranslation();
-  const { tree, sim, config } = useSimConfig(simId);
-  const params = useMemo(() => (config ? optimizableParams(tree, config) : []), [tree, config]);
+  const { sim, picked: params } = useSimPick(simId, optimizableParams);
 
   return (
     <Dialog id="optimizer" title={t('optimize.title')} onClose={onClose} size="6xl" layout="fill" height={760}>

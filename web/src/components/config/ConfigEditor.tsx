@@ -5,7 +5,7 @@ import { useWorkspaceStore, selectEditedConfig } from '../../state/store';
 import { MotorRow } from '../sim/MotorRow';
 import { DeploymentSection } from './DeploymentSection';
 import { SeparationSection } from './SeparationSection';
-import { partName } from './partName';
+import { partLabel } from '../../i18n/format';
 import { mountFit } from '../../services/motors/motorPicker';
 import { mountIgnition, sameIgnition } from '../../services/flight/flightConfigs';
 import { OtherMountsOffer, type PendingOffer } from './OtherMountsOffer';
@@ -50,19 +50,18 @@ export function ConfigEditor() {
 
       {sub === 'recovery' &&
         (devices.length ? (
-          devices.map((d, i) => <DeploymentSection key={d.id as string} config={config} device={d} index={i} />)
+          devices.map((d) => <DeploymentSection key={d.id as string} config={config} device={d} />)
         ) : (
           <p className="text-xs text-ink-faint">{t('configs.noRecovery')}</p>
         ))}
 
       {sub === 'separation' &&
         (stages.length ? (
-          stages.map((st, i) => (
+          stages.map((st) => (
             <SeparationSection
               key={st.id as string}
               config={config}
               stage={st}
-              index={i}
               separates={separates.has(st.id as string)}
             />
           ))
@@ -71,7 +70,7 @@ export function ConfigEditor() {
         ))}
 
       {sub === 'motors' &&
-        mounts.map((mt, i) => {
+        mounts.map((mt) => {
           const id = mt.id as string;
           const seated = config.motors[id];
           const mount = mountFit(mt);
@@ -81,7 +80,7 @@ export function ConfigEditor() {
             // Keyed per configuration: a card's ignition scope belongs to it.
             <Fragment key={`${config.id}:${id}`}>
               <MotorRow
-                title={mounts.length > 1 ? `${t('sims.motor')} - ${partName(mt, i, t)}` : undefined}
+                title={mounts.length > 1 ? `${t('sims.motor')} - ${partLabel(t, mt)}` : undefined}
                 motor={seated?.spec ?? null}
                 onChange={(m) => {
                   setMountMotor(config.id, id, m);

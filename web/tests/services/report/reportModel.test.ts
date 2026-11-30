@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ComponentNode, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
 import { stageParts, finSetPositions, restoringEngine } from '../../../src/services/report/reportModel';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
-import { motorSpecs, newFlightConfig } from '../../../src/services/flight/flightConfigs';
+import { liveMotors, newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';
+
+const motorSpecs = (t: RocketTree, c: FlightConfig) => liveMotors(t, c).map(([, m]) => m.spec);
 
 const node = (o: object): ComponentNode => o as unknown as ComponentNode;
 

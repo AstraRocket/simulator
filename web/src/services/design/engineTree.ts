@@ -17,6 +17,9 @@ export const isIgnored = (n: ComponentNode): boolean => n[IGNORED_KEY] === true;
 /** Stages are never ignored: a design always flies at least one, and configurations address them by id. */
 export const canIgnore = (n: ComponentNode): boolean => n.type !== 'stage';
 
+/** Left out of the build with everything inside it. Walks that stand for the flown rocket skip it. */
+export const isLeftOut = (n: ComponentNode): boolean => canIgnore(n) && isIgnored(n);
+
 const ignoredMemo = new WeakMap<readonly ComponentNode[], ComponentNode[]>();
 
 /** The same array when nothing is ignored, so identity-keyed caches still hit. */
@@ -26,7 +29,7 @@ export function withoutIgnored(nodes: ComponentNode[]): ComponentNode[] {
   let changed = false;
   const out: ComponentNode[] = [];
   for (const n of nodes) {
-    if (canIgnore(n) && isIgnored(n)) {
+    if (isLeftOut(n)) {
       changed = true;
       continue;
     }
@@ -39,6 +42,11 @@ export function withoutIgnored(nodes: ComponentNode[]): ComponentNode[] {
   const result = changed ? out : nodes;
   ignoredMemo.set(nodes, result);
   return result;
+}
+
+/** The parts {@link withoutIgnored} leaves out, outermost only: an ignored part's contents go with it. */
+export function ignoredParts(nodes: readonly ComponentNode[]): ComponentNode[] {
+  return nodes.flatMap((n) => (isLeftOut(n) ? [n] : ignoredParts(n.children ?? [])));
 }
 
 /** The aft end's radius: the last body part of the last stage. */

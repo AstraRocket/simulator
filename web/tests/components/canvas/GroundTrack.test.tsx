@@ -36,7 +36,7 @@ const flight = (): ChartFlight =>
     name: 'Simulation 1',
     result: {
       summary: {},
-      events: [],
+      events: [{ type: 'GROUND_HIT', time: 3 }],
       series: {
         time: [0, 1, 2, 3],
         altitude: [0, 100, 60, 0],
@@ -229,7 +229,7 @@ describe('GroundTrack drift region', () => {
         series: { time: [0], altitude: [0], Px: [0], Py: [0] },
         branches: [
           { name: 'Sustainer', events: [], series: { time: [0], altitude: [0], Px: [0], Py: [0] } },
-          { name: 'Booster', events: [], series: flight().result.series },
+          { name: 'Booster', events: flight().result.events, series: flight().result.series },
         ],
       },
     } as unknown as ChartFlight;

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
-import { NumberInput } from '../common/NumberInput';
+import { FieldUnitInput } from '../common/FieldUnitInput';
 import { UnitChip } from '../common/UnitChip';
 
 const SCOPE = unitScope('material', 'shearModulus');
@@ -18,16 +18,15 @@ export function ShearModulusInput({
 }) {
   const { t } = useTranslation();
   const fu = useUnits().at(SCOPE, 'shearModulus');
-  const label = `${t('material.shearModulus')} (${fu.sym})`;
   return (
     <div className="flex items-center gap-2">
-      <NumberInput
-        value={value === null ? null : fu.toUi(value)}
-        onChange={(ui) => onChange(fu.toSi(ui))}
-        min={0}
-        step={fu.step(1e9)}
-        placeholder={label}
-        ariaLabel={label}
+      <FieldUnitInput
+        fu={fu}
+        value={value}
+        onChange={onChange}
+        stepSi={1e9}
+        label={t('material.shearModulus')}
+        withPlaceholder
         className={className}
       />
       <UnitChip quantity="shearModulus" scope={SCOPE} />

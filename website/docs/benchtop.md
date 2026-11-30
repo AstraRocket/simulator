@@ -2,6 +2,7 @@
 title: "Benchtop"
 sidebar_position: 12.4
 ---
+
 The **Benchtop** tab flies a rocket you have not designed, from a few things you can measure on the bench: its size, its weight, where it balances, its motor mount, its fins and its parachute. It asks for no drag coefficient. The rocket is flown through the same OpenRocket engine a design flies in, and the engine works out the drag from the shape. On a phone it is **🚀 Benchtop** on the bottom bar.
 
 Use it to answer "how high on this motor?" or "which motors suit this rocket?" for a kit or a rocket built from someone else's plans. When the answer matters, **[Open as a design](#open-as-a-design)** and fill in the real parts.
@@ -80,7 +81,7 @@ The figures come in two groups.
 - **Max speed**, and **Max Mach**, flagged above Mach 0.8, where the drag estimate is roughest.
 - **Time to apogee**.
 - **Ideal delay**: the coast from burnout to apogee. **Nearest delay offered** is the delay the motor is sold with that comes closest.
-- **Stability off the launcher**, in calibers, flagged under 1. It comes from your CG and fins, with the stand-in nose; the real nose moves it a little.
+- **Stability off the launcher**, in calibers, read in the same bands as the Simulations tab: under 0.8 is flagged as likely unstable, 0.8 to 1 as marginal and over 6 as over-stable. It comes from your CG and fins, with the stand-in nose; the real nose moves it a little.
 
 **Under the parachute**, with one:
 
@@ -96,7 +97,7 @@ Change an input after a flight and the result says it is out of date.
 
 1. Narrow the list with the filters. Every motor that matches is ticked; untick the ones you don't want, or use **Select none** and tick the few you do. Clicking anywhere on a row ticks or unticks it.
 2. Press **Fly** once 16 or fewer are ticked. Each motor flies once, at the same launch, to find its ideal delay. With a parachute, a motor whose nearest delay is not the one it was first flown at flies again at that delay, so its deploy speed is the one that delay gives. The guide shows its progress. **Cancel** stops it and keeps the motors already flown.
-3. The table has one row per motor and sorts by any column: total impulse, average thrust, launcher exit speed, thrust to weight at exit, max acceleration, apogee, max speed, max Mach, time to apogee, ideal delay, nearest delay and stability, and with a parachute, deploy speed and landing speed. **Status** flags a slow exit, a flight near Mach 1, low stability, a fast deployment and a hard landing.
+3. The table has one row per motor and sorts by any column: total impulse, average thrust, launcher exit speed, thrust to weight at exit, max acceleration, apogee, max speed, max Mach, time to apogee, ideal delay, nearest delay and stability, and with a parachute, deploy speed and landing speed. **Status** flags a slow exit, a flight near Mach 1, a marginal, unstable or over-stable margin at exit, a fast deployment and a hard landing.
 
 Every motor flies under the same canopy, as the real rocket would. A blank diameter is sized for the motor chosen on the tab, so a heavier motor's casing shows up as a faster landing.
 

@@ -166,3 +166,44 @@ describe('blockedMotors', () => {
     expect(hit!.overlapM).toBeCloseTo(0.13, 6);
   });
 });
+
+describe('an off-axis tube coupler', () => {
+  // ComponentFactory.java:693-696 hands every RingComponent its radialPosition and radialDirection, a coupler among
+  // them (TubeCoupler extends ThicknessRingComponent extends RingComponent), and RingComponent.java:128-129 and
+  // :173-174 shift it to y = r cos θ, z = r sin θ.
+  const javaShift = (r: number, dir: number) => ({ y: r * Math.cos(dir), z: r * Math.sin(dir) });
+  const DIR = Math.PI / 3;
+  const SHIFT = 0.013;
+  // A 2 mm wall, 3 mm out: an annulus from 2 to 3 mm about its own center.
+  const ring = { innerR: 0.002, outerR: 0.003, ...javaShift(SHIFT, DIR) };
+  const coupler = {
+    type: 'tubecoupler',
+    id: 'cpl',
+    length: 0.02,
+    outerRadius: ring.outerR,
+    thickness: ring.outerR - ring.innerR,
+    radialPosition: SHIFT,
+    radialDirection: DIR,
+    // Its aft end 250 mm ahead of the airframe's: 50 mm into a 300 mm motor seated flush aft.
+    position: bottom(-0.25),
+  };
+  const meets = (m: { y: number; z: number }, r: number) => {
+    const d = Math.hypot(m.y - ring.y, m.z - ring.z);
+    return d - r < ring.outerR && d + r > ring.innerR;
+  };
+
+  it('is clear of a motor on the axis beside it', () => {
+    const r = 0.009;
+    expect(meets({ y: 0, z: 0 }, r)).toBe(false);
+    expect(found(rocket([coupler]), spec('J', 0.3, 2 * r))).toEqual([]);
+  });
+
+  it('blocks a motor in a mount in line with it', () => {
+    const tree = rocket([coupler]);
+    const mount = tree.components[0]!.children![0]!.children![0] as Record<string, unknown>;
+    Object.assign(mount, { outerRadius: 0.006, radialPosition: SHIFT, radialDirection: DIR });
+    const r = 0.005;
+    expect(meets(javaShift(SHIFT, DIR), r)).toBe(true);
+    expect(found(tree, spec('A', 0.3, 2 * r))).toEqual([['A', 'cpl', 0.05]]);
+  });
+});

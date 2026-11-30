@@ -174,11 +174,13 @@ draglookupcsv
 drei
 drei's
 DREV
+droguelowspeedwarning
 dups
 easyops
 edgessameasinside
 efins
 Eggtimer
+EINTEGRITY
 ejectionbay
 ejectionbays
 ejectioncharge
@@ -411,6 +413,7 @@ mlon
 mmrocket
 mmrsim
 modifiedkit
+Monitorable
 monkeypatching
 monogrid
 montecarlo
@@ -426,6 +429,7 @@ myfinset
 navigations
 NCEI
 Nederlands
+netrc
 Niskanen
 nnum
 NOAA
@@ -473,6 +477,7 @@ partno
 persistable
 Persson
 PETG
+Peucker
 Phong
 photostudio
 pindex
@@ -563,6 +568,7 @@ SEQEND
 serieslens
 SERIESLENS
 ServicesForTesting
+setext
 shapeclipped
 shapeparameter
 shearpins
@@ -600,6 +606,7 @@ standarddeviation
 stddevms
 stdev
 strapons
+strictfp
 strided
 Stringly
 striplength

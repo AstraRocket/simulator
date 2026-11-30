@@ -58,6 +58,18 @@ const drawImages = (render: OrkImageRenderer | undefined, source: OrkImageSource
       })
     : Promise.resolve({});
 
+type NotedPart = { name: string; type: string };
+
+const partList = (parts: readonly NotedPart[]): string => fmtList(parts.map((p) => partLabel(i18n.t, p)));
+
+/** The Onshape JSON's notes: ignored parts, then parts the feature cannot build. Empty when there are none. */
+function jsonNotes(ignored: readonly NotedPart[], skipped: readonly NotedPart[]): string {
+  return [
+    ...(ignored.length ? [i18n.t('errors.exportJsonIgnored', { parts: partList(ignored) })] : []),
+    ...(skipped.length ? [i18n.t('errors.exportJsonPartial', { parts: partList(skipped) })] : []),
+  ].join(' ');
+}
+
 export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice> = (set, get) => {
   const rebuildNow = (tree: RocketTree, config: FlightConfig): OpenRocketDesign | undefined => {
     const built = computeStaticInfo(tree, config);
@@ -230,7 +242,7 @@ export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice
         const cp = figures ? get().info?.cp : undefined;
         const motors = await fillMotorDigests(buildExportMotorMap(tree, config, loadedMeta?.exportMotors ?? {}));
         const { downloadOnshapeJson } = await import('../services/files/onshapeExport');
-        const { skipped } = await downloadOnshapeJson({
+        const { skipped, ignored } = await downloadOnshapeJson({
           name: designNameOf(tree, loadedMeta),
           tree,
           figures,
@@ -239,10 +251,8 @@ export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice
           configId: config.id,
           palette: mergePalette(loadSettings().partColors),
         });
-        if (skipped.length) {
-          const parts = fmtList(skipped.map((p) => partLabel(i18n.t, p)));
-          set({ err: i18n.t('errors.exportJsonPartial', { parts }) });
-        }
+        const notes = jsonNotes(ignored, skipped);
+        if (notes) set({ err: notes });
       } catch (e) {
         set({ err: actionError('errors.exportJson', e, i18n.t) });
       }

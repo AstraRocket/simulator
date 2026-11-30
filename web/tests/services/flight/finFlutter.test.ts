@@ -12,12 +12,24 @@ import {
 } from '../../../src/services/flight/finFlutter';
 import { uiToSi } from '../../../src/prefs/units';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
+import { removeNode } from '../../../src/services/design/treeEdit';
+
+const CONFIG = newFlightConfig();
 
 const IN = uiToSi('length', 'in', 1);
 const PSI = uiToSi('pressure', 'psi', 1);
 const G10 = FIN_MATERIALS.find((m) => m.key === 'g10')!.shearModulusPa;
 
 const FIN: FlutterFin = { rootChordM: 6 * IN, tipChordM: 2 * IN, spanM: 4 * IN, thicknessM: 0.125 * IN };
+
+// engine-java/src/java/info/openrocket/core/models/atmosphere/AtmosphericConditions.java:172-173, getMachSpeed:
+// `return 165.77 + 0.606 * getTemperature();`, temperature in kelvin.
+const kernelMachSpeed = (tK: number) => 165.77 + 0.606 * tK;
+/** Geometric meters inside the isothermal layer, 11000 to 20000 m geopotential (ExtendedISAModel.java:60). */
+const STRATOSPHERE_M = 15000;
+/** ExtendedISAModel.java:65, STANDARD_TEMPERATURES[1]. */
+const STRATOSPHERE_K = 216.65;
 
 describe('fin flutter speed', () => {
   it('matches the note worked in psi, the form hobby calculators print', () => {
@@ -26,7 +38,7 @@ describe('fin flutter speed', () => {
     const ar = 4 ** 2 / (((6 + 2) / 2) * 4);
     const taper = 2 / 6;
     const tc = 0.125 / 6;
-    const a = Math.sqrt(1.4 * 287.053 * 288.15);
+    const a = kernelMachSpeed(288.15);
     const p0Psi = 101325 / PSI;
     const gPsi = 425000;
     const expected =
@@ -40,6 +52,13 @@ describe('fin flutter speed', () => {
     const base = flutterSpeed(FIN, G10, 0)!.speedMs;
     expect(flutterSpeed({ ...FIN, thicknessM: FIN.thicknessM * 2 }, G10, 0)!.speedMs / base).toBeCloseTo(2 ** 1.5, 9);
     expect(flutterSpeed(FIN, G10 * 4, 0)!.speedMs / base).toBeCloseTo(2, 9);
+  });
+
+  it("scales the flutter Mach number by the kernel's Mach speed", () => {
+    const sea = flutterSpeed(FIN, G10, 0)!;
+    expect(sea.speedMs / sea.mach).toBeCloseTo(kernelMachSpeed(288.15), 9);
+    const high = flutterSpeed(FIN, G10, STRATOSPHERE_M)!;
+    expect(high.speedMs / high.mach).toBeCloseTo(kernelMachSpeed(STRATOSPHERE_K), 9);
   });
 
   it('rises with altitude, as the air thins faster than the speed of sound falls', () => {
@@ -127,6 +146,13 @@ describe('the worst point of a flight', () => {
     expect(worstFlutterPoint(FIN, G10, series, 1500)!.flutterMs).toBeCloseTo(flutterSpeed(FIN, G10, 1500)!.speedMs, 9);
   });
 
+  it("takes the kernel's Mach speed for a run without recorded air", () => {
+    const series = { time: [0, 1], altitude: [0, 0], velocity: [0, 150] };
+    const got = worstFlutterPoint(FIN, G10, series, STRATOSPHERE_M)!;
+    const mach = flutterSpeed(FIN, G10, STRATOSPHERE_M)!.mach;
+    expect(got.flutterMs).toBeCloseTo(mach * kernelMachSpeed(STRATOSPHERE_K), 9);
+  });
+
   it('is null for a flight that never moves', () => {
     expect(worstFlutterPoint(FIN, G10, { time: [0], altitude: [0], velocity: [0] }, 0)).toBeNull();
   });
@@ -162,7 +188,7 @@ describe('flutter findings over a design', () => {
       fin('mid', FIN.thicknessM),
       fin('thick', FIN.thicknessM * 4),
     ]);
-    const got = flutterFindings(t, flight(vf * 0.9), 0, () => G10);
+    const got = flutterFindings(t, CONFIG, flight(vf * 0.9), 0, () => G10);
     expect(got.map((f) => [f.nodeId, f.verdict])).toEqual([
       ['thin', 'over'],
       ['mid', 'marginal'],
@@ -170,10 +196,42 @@ describe('flutter findings over a design', () => {
     expect(got[0]!.name).toBe('Canards');
   });
 
+  it('judges only the fin sets that flew: an ignored set is the design without it', () => {
+    const t = tree([fin('thin', FIN.thicknessM / 2), { ...fin('off', FIN.thicknessM / 4), ignored: true }]);
+    const got = flutterFindings(t, CONFIG, flight(vf * 0.9), 0, () => G10);
+    expect(got).toEqual(flutterFindings(removeNode(t, 'off'), CONFIG, flight(vf * 0.9), 0, () => G10));
+    expect(got.map((f) => f.nodeId)).toEqual(['thin']);
+  });
+
+  it("leaves out a grounded booster's fin set, as the design without the booster", () => {
+    const t = tree([fin('thin', FIN.thicknessM / 2)]);
+    const booster = {
+      id: 'bst',
+      type: 'stage',
+      children: [
+        {
+          id: 'booster-tube',
+          type: 'bodytube',
+          length: 0.3,
+          outerRadius: 0.04,
+          children: [fin('booster-fins', FIN.thicknessM / 4)],
+        },
+      ],
+    } as unknown as ComponentNode;
+    const both = { ...t, components: [...t.components, booster] };
+    const grounded = { ...CONFIG, grounded: ['bst'] };
+    expect(flutterFindings(both, CONFIG, flight(vf * 0.9), 0, () => G10).map((f) => f.nodeId)).toContain(
+      'booster-fins',
+    );
+    expect(flutterFindings(both, grounded, flight(vf * 0.9), 0, () => G10)).toEqual(
+      flutterFindings(t, CONFIG, flight(vf * 0.9), 0, () => G10),
+    );
+  });
+
   it('skips a fin set with no modulus, and tube fins', () => {
     const t = tree([fin('a', FIN.thicknessM), { id: 'tf', type: 'tubefinset' } as unknown as ComponentNode]);
-    expect(flutterFindings(t, flight(vf * 2), 0, () => null)).toEqual([]);
-    expect(flutterFindings(t, flight(vf * 2), 0, () => G10).map((f) => f.nodeId)).toEqual(['a']);
+    expect(flutterFindings(t, CONFIG, flight(vf * 2), 0, () => null)).toEqual([]);
+    expect(flutterFindings(t, CONFIG, flight(vf * 2), 0, () => G10).map((f) => f.nodeId)).toEqual(['a']);
   });
 });
 

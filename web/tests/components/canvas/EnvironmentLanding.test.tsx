@@ -17,7 +17,7 @@ import { NO_VALUE } from '../../../src/i18n/noValue';
 const flight = {
   id: 's1',
   name: 'Sim',
-  result: { series: { time: [0, 1], Px: [0, 300], Py: [0, 400] } },
+  result: { events: [{ type: 'GROUND_HIT', time: 1 }], series: { time: [0, 1], Px: [0, 300], Py: [0, 400] } },
   launch: { latitudeDeg: 39.7392, longitudeDeg: -104.9903 },
 } as unknown as ResultFlight;
 
@@ -50,6 +50,7 @@ describe('EnvironmentLanding coordinates', () => {
     const kernel = {
       ...flight,
       result: {
+        events: [{ type: 'GROUND_HIT', time: 1 }],
         series: { time: [0, 1], Px: [0, 300], Py: [0, 400], φ: [39.7392, 39.75], λ: [-104.9903, -104.95] },
       },
     } as unknown as ResultFlight;
@@ -127,6 +128,24 @@ describe('EnvironmentLanding flown hour', () => {
     const marks = await screen.findAllByText('(this flight)');
     expect(marks).toHaveLength(1);
     expect(marks[0]!.closest('tr')!.className).toContain('text-accent-300');
+  });
+
+  it('says an hour that did not land so, with no distance or bearing', async () => {
+    flyForecastHours.mockClear();
+    flyForecastHours.mockResolvedValueOnce([
+      { offset: 0, validMs: Date.UTC(2026, 9, 10, 12), landings: [null] },
+    ] as never);
+    const st = useWorkspaceStore.getState();
+    const weatherSource = { endpoint: 'forecast', timezone: 'UTC' };
+    const sim = { ...st.sims[0]!, id: 's1', launch: { ...st.sims[0]!.launch, weatherSource } } as never;
+    const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
+    useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
+    const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
+    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
+    const cell = await screen.findByText('Did not land within Max sim time');
+    expect(cell.closest('td')!.colSpan).toBe(2);
+    expect(cell.closest('tr')!.textContent).not.toContain(NO_VALUE);
   });
 
   it('lists each safety code an hour breaks as a reason of its own', async () => {

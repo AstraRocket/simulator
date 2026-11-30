@@ -14,7 +14,7 @@ const flight = (series: Record<string, number[]>): ResultFlight =>
   ({
     id: 's1',
     name: 'Sim',
-    result: { series },
+    result: { events: [{ type: 'GROUND_HIT', time: 1 }], series },
     launch: { launchAltitudeM: 1609 },
   }) as unknown as ResultFlight;
 

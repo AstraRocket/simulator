@@ -18,9 +18,8 @@ import {
   selectMotorGuideFor,
 } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
-import { findMounts, findNode } from '../../services/design/treeEdit';
-import { liveMotors } from '../../services/flight/flightConfigs';
-import { hasUsableCurve } from '../../services/motors/motorCurve';
+import { findNode } from '../../services/design/treeEdit';
+import { flyingMounts, primaryMountId } from '../../services/flight/flightConfigs';
 import { mountFit } from '../../services/motors/motorPicker';
 import { MAX_GUIDE_MOTORS, type GuideRow } from '../../services/flight/motorGuide';
 import type { CatalogMotor } from '../../services/motors/motorDb';
@@ -30,10 +29,9 @@ import { effectivePrefs } from '../../services/flight/simulations';
 import { sharedDeviceNames } from '../../services/flight/recoveryFlown';
 import { delayString, motorName } from '../../services/motors/motorName';
 import { warningText } from '../../services/app/warningText';
-import { partName } from '../config/partName';
 import { useLiftoffFields } from './useLiftoffFields';
 import { guideVerdict, verdictRank, type GuideIssue, type GuideVerdict } from './motorGuideIssues';
-import { colWithUnit, fmtNum } from '../../i18n/format';
+import { colWithUnit, fmtNum, partLabel } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import { motorGuideCsv, CSV_MIME } from '../../services/exports/csvExport';
 import { download, exportFilename } from '../../services/files/saveFile';
@@ -48,18 +46,15 @@ import {
 } from './GuideResults';
 import { motorCols, sortGuideRows, useGuideCandidates } from './guideRows';
 import { toggled } from '../../services/app/collections';
-import { useSimConfig } from './useSimConfig';
+import { useSimPick } from './useSimConfig';
 
 export function MotorGuideDialog({ simId, onClose }: { simId: string; onClose: () => void }) {
   const { t } = useTranslation();
-  const { tree, sim, config } = useSimConfig(simId);
-
-  const mounts = useMemo(() => findMounts(tree), [tree]);
-  const [mountId, setMountId] = useState<string | null>(() => {
-    if (!config) return mounts[0]?.id ?? null;
-    const live = liveMotors(tree, config);
-    return (live.find(([, m]) => hasUsableCurve(m.spec)) ?? live[0])?.[0] ?? mounts[0]?.id ?? null;
-  });
+  // Only mounts that fly: a candidate in an ignored mount or a grounded stage would not be in the flight.
+  const { tree, sim, config, picked: mounts } = useSimPick(simId, flyingMounts);
+  const [mountId, setMountId] = useState<string | null>(
+    () => (config && primaryMountId(tree, config)) ?? mounts[0]?.id ?? null,
+  );
   const mount = mounts.find((m) => m.id === mountId) ?? null;
 
   return (
@@ -89,9 +84,9 @@ export function MotorGuideDialog({ simId, onClose }: { simId: string; onClose: (
                   onChange={(e) => setMountId(e.target.value)}
                   className="rounded-md bg-raised px-2 py-1 text-xs text-ink-strong ring-1 ring-line/10"
                 >
-                  {mounts.map((m, i) => (
+                  {mounts.map((m) => (
                     <option key={m.id as string} value={m.id as string}>
-                      {partName(m, i, t)}
+                      {partLabel(t, m)}
                     </option>
                   ))}
                 </select>
@@ -345,6 +340,7 @@ const ISSUE_KEY: Record<GuideIssue, string> = {
   slowExit: 'guide.issue.slowExit',
   railMarginal: 'guide.issue.railMarginal',
   railUnstable: 'guide.issue.railUnstable',
+  railOverStable: 'guide.issue.railOverStable',
   deployFast: 'guide.issue.deployFast',
   deploySlow: 'guide.issue.deploySlow',
 };

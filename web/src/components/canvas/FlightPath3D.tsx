@@ -6,13 +6,13 @@ import { withFixedUnit } from '../../i18n/format';
 import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import { carrierAt, flightBodies } from '../../services/flight/flightBodies';
-import { flightBranches } from '../../services/flight/flightColumns';
 import { eventLabel, eventRows, type EventRow } from '../../services/flight/flightEvents';
 import { windAt } from '../../services/flight/flightWind';
 import { usePadRose } from './usePadRose';
 import type { LauncherKind } from '../../services/design/launcher';
 import { lerpAt } from '../../services/flight/interpolate';
-import { eventPills } from './flightScene';
+import { eventPills, flightStageNames, flightVideoNaming } from './flightScene';
+import { useWorkspaceStore, selectDesignName } from '../../state/store';
 import type { Exhaust } from '../../services/motors/exhaust';
 import type { MotorDims } from '../../tree/schematicGeometry';
 import { TILE_SOURCES, type TileSourceId } from '../../services/map/slippyMap';
@@ -28,7 +28,6 @@ import { FlightCountdown, FlightPlaybackBar } from './FlightPlaybackBar';
 import { useFlightPlayback } from './useFlightPlayback';
 import { useFlightRecorder } from './useFlightRecorder';
 import { canRecordVideo, captionAt } from '../../services/exports/flightVideo';
-import { exportFilename } from '../../services/files/saveFile';
 import { landedOnTerrain, useTerrainScene } from './useFlightTerrain';
 import { TerrainCredits, TerrainPanel } from './FlightTerrainParts';
 
@@ -83,11 +82,8 @@ export function FlightPath3D({
 
   const { scene, trueScene, terrain, land } = useTerrainScene(result, phase, site);
   const bodies = useMemo(() => flightBodies(tree, result), [tree, result]);
-  const names = useMemo(() => {
-    const named = flightBranches(result).map((b, i) => b.name || t('flight.stageN', { n: i + 1 }));
-    // Unnamed stages share the kernel's name.
-    return named.map((name, i) => (named.indexOf(name) < i ? `${name} (${i + 1})` : name));
-  }, [result, t]);
+  const names = useMemo(() => flightStageNames(result, t), [result, t]);
+  const designName = useWorkspaceStore(selectDesignName);
   // Another flight may have fewer.
   const playback = { ...controls, tracked: controls.tracked < bodies.length ? controls.tracked : 0 };
   const { duration } = scene;
@@ -157,10 +153,7 @@ export function FlightPath3D({
         clock: { at, callouts },
       };
     },
-    () => {
-      const base = exportFilename([tree.name, 'flight'], '').slice(0, -1);
-      return { base, title: tree.name?.trim() || base };
-    },
+    () => flightVideoNaming(designName),
   );
   const [canRecord] = useState(canRecordVideo);
   const handed = recorder.wrap(playback);

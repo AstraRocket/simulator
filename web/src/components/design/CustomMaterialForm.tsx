@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { groupsOf } from '../../services/materials/materials';
 import type { Material, MaterialType } from '../../services/materials/materialTypes';
-import { NumberInput } from '../common/NumberInput';
 import type { FieldUnit } from '../../prefs/useUnits';
-import { DENSITY_LABEL, groupLabel } from './materialUnits';
+import { groupLabel } from './materialUnits';
+import { DensityInput } from './DensityInput';
 import { Check } from '../common/Check';
 import { DialogButton } from '../common/DialogButton';
 import { StatusLine } from '../common/StatusLine';
@@ -62,13 +62,12 @@ export function CustomMaterialForm({
           ))}
         </select>
       </label>
-      <NumberInput
+      <DensityInput
+        type={type}
+        fu={fu}
         value={dens}
         onChange={setDens}
-        min={0}
-        step={fu.step(10)}
-        placeholder={`${t(DENSITY_LABEL[type])} (${fu.sym})`}
-        ariaLabel={`${t(DENSITY_LABEL[type])} (${fu.sym})`}
+        withPlaceholder
         className="w-full rounded bg-surface px-2 py-1.5 text-sm tabular-nums ring-1 ring-line/10 placeholder:text-ink-faint"
       />
       {type === 'bulk' && (

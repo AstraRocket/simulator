@@ -13,6 +13,7 @@ export interface GroundTrackLine {
   name: string;
   color: string;
   points: GroundPoint[];
+  /** Null when the branch did not land: the time limit cut it off in the air. */
   landing: GroundPoint | null;
   /** Meters. */
   distance: number;
@@ -65,18 +66,30 @@ export function landingLatLon(series: FlightSeries | undefined): { lat: number; 
 const lastPoint = (points: readonly GroundPoint[]): GroundPoint | null =>
   points.length ? points[points.length - 1]! : null;
 
+/** The last track point, landed or not: see {@link landedPoint} for where a flight came down. */
 export function landingPoint(series: FlightSeries | undefined): GroundPoint | null {
   return lastPoint(trackPoints(series));
 }
 
-export function groundTrackLine(
-  key: string,
-  name: string,
-  color: string,
-  series: FlightSeries | undefined,
-): GroundTrackLine {
-  const points = trackPoints(series);
-  const landing = lastPoint(points);
+/** One branch of a flight, or a whole result for its first branch. */
+interface FlownBranch {
+  events?: readonly { type: string }[];
+  series?: FlightSeries;
+}
+
+const hasLanded = (branch: FlownBranch): boolean => !!branch.events?.some((e) => e.type === 'GROUND_HIT');
+
+/**
+ * Where a branch came down: its last track point, but only when the kernel ended it with its own GROUND_HIT. A branch
+ * the time limit cut off ends in the air, so it has no landing.
+ */
+export function landedPoint(branch: FlownBranch | undefined): GroundPoint | null {
+  return branch && hasLanded(branch) ? landingPoint(branch.series) : null;
+}
+
+export function groundTrackLine(key: string, name: string, color: string, branch: FlownBranch): GroundTrackLine {
+  const points = trackPoints(branch.series);
+  const landing = hasLanded(branch) ? lastPoint(points) : null;
   return {
     key,
     name,

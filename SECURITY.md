@@ -20,6 +20,20 @@ AstraRocket runs entirely in the browser. There is no server, no account and no 
 
 Versions are `web/package.json`. "After 0.5.46" means the fix is in the working tree and ships with the next version.
 
+### SEC-15 | MED | Tracing a fin from a comb-shaped image froze the tab
+
+- **Closed:** 2026-11-29, after 0.5.48.
+- **Issue:** Import image on a freeform fin caps the image at 1200 pixels on a side, but not the outline it traces. A small comb-pattern PNG (one-pixel teeth off a spine) traces through about a million pixels, and the outline simplification ported from desktop slows with the cube of its length, so the tab froze for more than two minutes on the main thread.
+- **Fix:** `web/src/services/design/finImage.ts` counts the distinct pixels the trace meets and stops past 20,000 with a new `tooComplex` reason, which the import shows as "The outline is too detailed to trace" (`freeform.imageTooComplex`, all locales). A fin filling the largest image meets a few thousand; the slowest outline under the cap simplifies in about 0.3 s. The trace also stops when it repeats a state, so a fin one row tall, which walks back and forth over a few pixels and so never meets the cap, no longer runs to the step limit (about a gigabyte).
+- **Guard:** `web/tests/services/design/finImage.test.ts` ("refuses a comb of one-pixel teeth quickly": a 1200 x 1200 comb is refused in under one second, 85 s on the old code; "stops a fin one row tall, which walks back and forth, once it repeats itself"; "still traces a plain fin that fills the largest image"), `web/tests/components/design/FreeformFinActions.test.tsx` (the message is shown and the fin is left alone) and `web/tests/services/storage/silentFailures.test.ts` (a fin one row tall, which retraces itself to the step limit, still imports).
+
+### SEC-14 | MED | A long motor designation in a shared file froze the tab
+
+- **Closed:** 2026-11-29, after 0.5.48.
+- **Issue:** opening a design matches each motor's designation to the catalog by shortening it one hyphenated segment at a time, which takes time and memory proportional to the square of its length. A shared `.ork` with a designation of `H-` repeated 100,000 times (about 170 bytes zipped, far under every archive cap) froze the tab for about 16 s at 2.8 GB, and longer ones ran it out of memory.
+- **Fix:** `matchCatalogMotor` in `web/src/services/motors/motorDb.ts` returns no match for a designation over 256 characters. Catalog designations and codes run under 20.
+- **Guard:** `web/tests/services/motors/motorDb.test.ts` ("gives up at once on a name far longer than any motor": 200,000 characters under one second; the old code runs the worker out of memory).
+
 ### SEC-13 | LOW | Gradle downloads were not integrity-pinned
 
 - **Closed:** 2026-11-29, after 0.5.46.

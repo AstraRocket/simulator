@@ -7,7 +7,7 @@ import { MATERIAL_TYPES, type MaterialType } from '../../services/materials/mate
 import type { ScopedMaterial } from '../../services/materials/myMaterials';
 import { EditorFooter, EditorHeading } from '../common/MasterDetail';
 import { useReportDirty } from '../common/useGuardedSelection';
-import { NumberInput } from '../common/NumberInput';
+import { DensityInput } from './DensityInput';
 import { UnitChip } from '../common/UnitChip';
 import { DENSITY_LABEL, QUANTITY, groupLabel } from './materialUnits';
 import { Check } from '../common/Check';
@@ -46,8 +46,8 @@ export function MaterialEditor({
   const [name, setName] = useState(start.name);
   const [type, setType] = useState<MaterialType>(start.type);
   const fu = useUnits().at(unitScope('material', type), QUANTITY[type]);
-  // In the field's unit; null while empty.
-  const [dens, setDens] = useState<number | null>(material ? fu.toUi(material.density) : null);
+  // SI, so a unit change converts what is shown rather than relabeling it; null while empty.
+  const [dens, setDens] = useState<number | null>(material ? material.density : null);
   // Pa; null while empty.
   const [shear, setShear] = useState<number | null>(material?.shearModulus || null);
   const [group, setGroup] = useState(start.group || DEFAULT_CUSTOM_GROUP);
@@ -55,7 +55,7 @@ export function MaterialEditor({
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const si = fu.toSi(dens) ?? NaN;
+  const si = dens ?? NaN;
   const draft: ScopedMaterial = {
     name,
     type,
@@ -77,7 +77,7 @@ export function MaterialEditor({
   const revert = () => {
     setName(start.name);
     setType(start.type);
-    setDens(material ? fu.toUi(material.density) : null);
+    setDens(material ? material.density : null);
     setShear(material?.shearModulus || null);
     setGroup(start.group || DEFAULT_CUSTOM_GROUP);
     setToLibrary(start.scope === 'library');
@@ -139,12 +139,11 @@ export function MaterialEditor({
           {t(DENSITY_LABEL[type])}
         </span>
         <div className="mt-1 flex items-center gap-2">
-          <NumberInput
+          <DensityInput
+            type={type}
+            fu={fu}
             value={dens}
             onChange={setDens}
-            min={0}
-            step={fu.step(10)}
-            ariaLabel={`${t(DENSITY_LABEL[type])} (${fu.sym})`}
             className="w-full rounded-lg bg-raised px-3 py-2 text-sm tabular-nums text-ink-strong ring-1 ring-line/10"
           />
           <UnitChip quantity={QUANTITY[type]} scope={unitScope('material', type)} />

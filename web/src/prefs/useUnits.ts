@@ -8,6 +8,8 @@ import {
   NEAR_DISTANCE_UNIT,
   ladderDigits,
   niceStep,
+  qAlphaFactor,
+  qAlphaSym,
   siToUi,
   siToUiDelta,
   uiToSi,
@@ -71,6 +73,13 @@ export function groundDistanceNumber(fu: FieldUnit, m: number): string {
 
 export function fmtGroundDistance(fu: FieldUnit, m: number): string {
   return withUnit(groundDistanceNumber(fu, m), fu.sym);
+}
+
+/** q·α in `q`'s pressure unit times the angle unit, so it reads in the same pressure as the q beside it. */
+export function qAlphaUnit(q: FieldUnit, u: Pick<Units, 'sym'>): { sym: string; toUi: (paRad: number) => number } {
+  const angle = u.sym('angle');
+  const f = qAlphaFactor(q.sym, angle);
+  return { sym: qAlphaSym(q.sym, angle), toUi: (paRad) => paRad * f };
 }
 
 /** `deg` is in degrees, not radians. */

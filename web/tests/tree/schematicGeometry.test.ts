@@ -284,9 +284,10 @@ describe('marginText', () => {
   const t = (k: string) => i18n.t(k);
 
   it('marks each band with its own glyph and the stats strip word', () => {
-    expect(marginText(7, 12, t)!.text).toBe(`△ 7.00 cal · 12.0% (${t('schematic.overStable')})`);
+    expect(marginText(7, 12, t)!.text).toBe(`△ 7.00 cal · 12.0% (${t('stability.overStable')})`);
     expect(marginText(2, 8, t)!.text).toBe(`✓ 2.00 cal · 8.0% (${t('stability.stable')})`);
-    expect(marginText(0.5, 1, t)!.text).toBe(`⚠ 0.50 cal · 1.0% (${t('stability.marginal')})`);
+    expect(marginText(0.9, 1, t)!.text).toBe(`△ 0.90 cal · 1.0% (${t('stability.marginal')})`);
+    expect(marginText(0.5, 1, t)!.text).toBe(`⚠ 0.50 cal · 1.0% (${t('stability.unstable')})`);
     expect(marginText(-0.5, -1, t)!.text).toBe(`⚠ -0.50 cal · -1.0% (${t('stability.unstable')})`);
   });
 

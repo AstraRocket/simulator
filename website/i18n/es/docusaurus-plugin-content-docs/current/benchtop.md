@@ -2,6 +2,7 @@
 title: "Banco"
 sidebar_position: 12.4
 ---
+
 La pestaña **Banco** vuela un cohete que no has diseñado, a partir de unas pocas cosas que puedes medir en el banco: su tamaño, su peso, dónde se equilibra, su soporte del motor, sus aletas y su paracaídas. No pide ningún coeficiente de resistencia. El cohete vuela en el mismo motor de simulación OpenRocket que un diseño, y el motor de simulación calcula la resistencia a partir de la forma. En un teléfono es **🚀 Banco** en la barra inferior.
 
 Úsala para responder "¿hasta dónde sube con este motor?" o "¿qué motores le van a este cohete?" para un kit o un cohete hecho con los planos de otra persona. Cuando la respuesta importe, usa **[Abrir como diseño](#open-as-a-design)** y completa las piezas reales.
@@ -80,7 +81,7 @@ Las cifras vienen en dos grupos.
 - **Vel. máx**, y **Mach máx.**, marcado por encima de Mach 0,8, donde la estimación de la resistencia es más aproximada.
 - **Tiempo hasta el apogeo**.
 - **Retardo ideal**: el planeo desde el fin de combustión hasta el apogeo. **Retardo disponible más cercano** es el retardo con que se vende el motor que más se le acerca.
-- **Estabilidad al salir del lanzador**, en calibres, marcada por debajo de 1. Sale de tu CG y tus aletas, con la ojiva sustituta; la ojiva real la cambia un poco.
+- **Estabilidad al salir del lanzador**, en calibres, leída con las mismas franjas que la pestaña Simulaciones: por debajo de 0,8 se marca como probablemente inestable, de 0,8 a 1 como marginal y por encima de 6 como sobreestable. Sale de tu CG y tus aletas, con la ojiva sustituta; la ojiva real la cambia un poco.
 
 **Bajo el paracaídas**, si lo lleva:
 
@@ -96,7 +97,7 @@ Si cambias un dato después de un vuelo, el resultado dice que está desactualiz
 
 1. Reduce la lista con los filtros. Todos los motores que coinciden aparecen marcados; desmarca los que no quieras, o usa **No seleccionar nada** y marca los pocos que sí quieras. Al hacer clic en cualquier parte de una fila se marca o se desmarca.
 2. Pulsa **Volar** cuando haya 16 o menos marcados. Cada motor vuela una vez, con el mismo lanzamiento, para hallar su retardo ideal. Con paracaídas, un motor cuyo retardo más cercano no es el del primer vuelo vuela otra vez con ese retardo, para que su velocidad de despliegue sea la que da ese retardo. La guía muestra su progreso. **Cancelar** la detiene y conserva los motores ya volados.
-3. La tabla tiene una fila por motor y se ordena por cualquier columna: impulso total, empuje medio, velocidad de salida, empuje/peso a la salida, aceleración máxima, apogeo, velocidad máxima, Mach máximo, tiempo hasta el apogeo, retardo ideal, retardo más cercano y estabilidad, y con paracaídas, velocidad de despliegue y de aterrizaje. **Estado** marca una salida lenta, un vuelo cerca de Mach 1, una estabilidad baja, un despliegue rápido y un aterrizaje duro.
+3. La tabla tiene una fila por motor y se ordena por cualquier columna: impulso total, empuje medio, velocidad de salida, empuje/peso a la salida, aceleración máxima, apogeo, velocidad máxima, Mach máximo, tiempo hasta el apogeo, retardo ideal, retardo más cercano y estabilidad, y con paracaídas, velocidad de despliegue y de aterrizaje. **Estado** marca una salida lenta, un vuelo cerca de Mach 1, un margen marginal, inestable o sobreestable a la salida, un despliegue rápido y un aterrizaje duro.
 
 Todos los motores vuelan con el mismo paracaídas, como volaría el cohete real. Un diámetro en blanco se dimensiona para el motor elegido en la pestaña, así que la carcasa de un motor más pesado se nota en un aterrizaje más rápido.
 

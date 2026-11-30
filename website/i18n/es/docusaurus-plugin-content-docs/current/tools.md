@@ -6,6 +6,22 @@ La pestaña **Herramientas** reúne respuestas rápidas que no necesitan un dise
 
 Todas las herramientas de aquí son estimaciones, y lo indican. Un cohete diseñado aquí obtiene mejores respuestas de su propia simulación.
 
+## Flameo de aletas {#fin-flutter}
+
+La velocidad a la que una aleta empieza a flamear: una oscilación de torsión que crece hasta que la aleta se rompe. Compárala con lo rápido que va el vuelo.
+
+- **Aleta.** La cuerda de raíz, la cuerda de punta (en blanco o 0 para una aleta en punta), la altura de la raíz a la punta y el espesor.
+- **Material.** Elige el material de la aleta para un módulo de corte típico, o escribe uno medido o publicado; al escribir un valor el material pasa a **Personalizado**. Los valores de cada material son un punto de partida: el material real varía según el fabricante, el laminado y la veta, y una aleta impresa según el relleno y la dirección de impresión.
+- **Punto más rápido del vuelo.** La velocidad máxima, normalmente al apagado del motor (la velocidad máxima de una simulación), y la altitud sobre la plataforma donde se alcanza, con la elevación del lugar. El aire más fino eleva la velocidad de flameo, así que dejar la altitud en blanco da la respuesta prudente.
+
+El resultado da la **velocidad de flameo** y su número de Mach allí. Con una velocidad máxima introducida, también da el **margen**, la velocidad de flameo dividida entre la velocidad máxima:
+
+- **Por debajo de 1**: el vuelo supera la velocidad de flameo de las aletas.
+- **De 1 a 1,25**: por debajo, pero demasiado justo para una estimación tan aproximada.
+- **1,25 o más**: por debajo, con holgura.
+
+La velocidad sale de la nota técnica 4197 de NACA, la estimación que usan las calculadoras de flameo para aficionados. Trata la aleta como una placa plana de espesor uniforme empotrada en la raíz, así que no cuenta los bordes perfilados, los filetes, los laminados de punta a punta ni las pestañas que atraviesan el tubo, que hacen más rígida una aleta real. Toma el margen como uno que conservar, no como un límite al que acercarse.
+
 ## Estimador de aterrizaje {#landing-estimator}
 
 Dónde baja un cohete a partir de un sitio de lanzamiento, una hora del pronóstico, un apogeo y unas velocidades de descenso. La simulación de un cohete diseñado vuela el vuelo completo, incluida la subida; consulta [dónde aterrizó](./views-and-analysis.md#where-it-landed) en la vista Entorno.

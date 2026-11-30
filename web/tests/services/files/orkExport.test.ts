@@ -166,4 +166,11 @@ describe('exportOrk - the conditions desktop reads from its preferences when abs
     expect(out({})).toContain('<baserelativehumidity>0</baserelativehumidity>');
     expect(out({ relativeHumidity: 0.4 })).toContain('<baserelativehumidity>0.4</baserelativehumidity>');
   });
+
+  it("writes a blank temperature or pressure as the kernel's sea-level standard", () => {
+    const xml = out({ temperatureC: null, pressureHPa: null, relativeHumidity: 0.4 });
+    // ExtendedISAModel.java:42 STANDARD_TEMPERATURE (K) and :45 STANDARD_PRESSURE (Pa).
+    expect(Number(/<basetemperature>([^<]+)</.exec(xml)?.[1])).toBeCloseTo(288.15, 9);
+    expect(Number(/<basepressure>([^<]+)</.exec(xml)?.[1])).toBeCloseTo(101325, 6);
+  });
 });

@@ -1,5 +1,6 @@
 // Marker files that let a video editor cue off the recorded flight's events.
 
+import { escapeXml as xml } from '../files/xmlUtil';
 import type { FlightVideo } from './flightVideo';
 
 /** An event as it fell in the video. */
@@ -79,8 +80,6 @@ export function toResolveEdl(markers: readonly VideoMarker[], fps: number, title
   });
   return lines.join('\r\n');
 }
-
-const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** FCPXML times are rational: whole frames over the frame rate. */
 const rational = (s: number, fps: number) => `${Math.max(0, Math.round(s * fps))}/${fps}s`;

@@ -191,6 +191,7 @@
       "cdOverride": "Cd-Überschreibung ({{name}})",
       "cgOverride": "CG-Überschreibung ({{name}})",
       "extraStages": "Stufe {{from}} und folgende",
+      "ignored": "Ignoriertes Bauteil ({{name}})",
       "instanceCount": "Anzahl der Instanzen ({{name}})",
       "massOverride": "Massen-Überschreibung ({{name}})",
       "stageOverride": "Masse- und CG-Überschreibung der Stufe ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine Ausstoßladung, daher wurde der Fallschirm „{{name}}“ mit Entfaltung im Gipfelpunkt geschrieben.",
     "exportRasaeroChuteExtra": "Die RASAero-Datei wurde gespeichert, aber RASAero hat einen Fallschirm für den Gipfelpunkt und einen für eine Höhe, daher wurde der Fallschirm „{{name}}“ weggelassen.",
     "exportRasaeroStreamer": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine Flatterbänder, daher wurde das Flatterband „{{name}}“ weggelassen.",
+    "exportRasaeroIgnored": "Die RASAero-Datei wurde gespeichert, aber RASAero kann kein Bauteil als ignoriert markieren, daher wurde das ignorierte Bauteil „{{name}}“ weggelassen, wie es auch Startgewicht und Schwerpunkt auslassen.",
     "exportRasaeroWindLevels": "Die RASAero-Datei wurde gespeichert, aber RASAero hat einen konstanten Wind, daher wurde nur die unterste Schicht des Windprofils geschrieben.",
     "exportRasaeroIgnitionEvent": "Die RASAero-Datei wurde gespeichert, aber RASAero kann Stufe „{{stage}}“ nicht bei „{{event}}“ zünden, daher wurde sie mit Zündung beim Brennschluss der Stufe darunter geschrieben.",
     "exportRasaeroSeparationEvent": "Die RASAero-Datei wurde gespeichert, aber RASAero kann Stufe „{{stage}}“ nicht bei „{{event}}“ abtrennen, daher wurde sie mit Abtrennung bei ihrem Brennschluss geschrieben.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "Die RASAero-Datei wurde gespeichert, aber RASAero-Finnen sind Trapeze, daher wurde der Finnensatz „{{name}}“ als Trapez mit gleicher Wurzeltiefe, Spannweite, Fläche und gleichem Flächenschwerpunkt geschrieben.",
     "exportRasaeroExtraFins": "Die RASAero-Datei wurde gespeichert, aber RASAero hat einen Finnensatz pro Teil, daher wurde der Finnensatz „{{name}}“ an „{{part}}“ weggelassen.",
     "exportJson": "JSON-Export fehlgeschlagen: {{reason}}",
+    "exportJsonIgnored": "Die JSON-Datei wurde gespeichert, aber das Feature AstraRocketOnshapeImport kann kein Bauteil als ignoriert markieren, daher wurden diese ignorierten Bauteile samt Inhalt weggelassen, wie es auch die Bauteilmassen und der Druckpunkt tun: {{parts}}.",
     "exportJsonPartial": "Die JSON-Datei wurde ohne {{parts}} gespeichert, da das Feature AstraRocketOnshapeImport diese Teile nicht bauen kann.",
     "exportUnsupported": "Dieses Bauteil kann nicht als {{format}} exportiert werden.",
     "exportFailed": "{{format}} konnte nicht exportiert werden: {{reason}}",
@@ -755,7 +758,6 @@
     "groundedHint": "Bleibt am Boden: keine Masse, kein Widerstand, kein Motor. Der Rest der Rakete fliegt ohne sie.",
     "lastFlyingStage": "In jeder Konfiguration muss mindestens eine Stufe fliegen.",
     "stageGrounded": "Bleibt am Boden in:",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "{{motor}} auch in die anderen Halterungen dieser Stufe laden? Jede behält ihre eigene Zündung.",
     "otherMountsEmpty": "{{mount}}, derzeit leer",
     "otherMountsReplaces": "{{mount}}, ersetzt {{motor}}",
@@ -847,7 +849,8 @@
     "caliber": "Kal.",
     "stable": "Stabil",
     "marginal": "Grenzwertig",
-    "unstable": "Instabil"
+    "unstable": "Instabil",
+    "overStable": "Überstabil"
   },
   "stats": {
     "title": "Informationen",
@@ -1237,6 +1240,7 @@
     "groundTrackLabel": "Flugbahn über Grund, Norden oben, Startplatz in der Mitte",
     "groundTrackReadout": "Wo jede Stufe landete: Entfernung und Peilung vom Startplatz",
     "groundTrackEmpty": "Dieser Flug hat keine horizontale Spur zum Zeichnen.",
+    "notLanded": "Nicht innerhalb der Max. Simulationsdauer gelandet",
     "title": "Flugverlauf",
     "play": "Flug abspielen",
     "pause": "Pause",
@@ -1907,7 +1911,6 @@
   "schematic": {
     "cg": "CG",
     "cp": "CP",
-    "overStable": "überstabil",
     "tag": {
       "parachute": "Schirm",
       "streamer": "Band",
@@ -2038,6 +2041,7 @@
     "exportCsv": "CSV exportieren",
     "importHint": "Das Bild wird schwarzweiß gelesen, verwenden Sie also eine dichte dunkle Form auf hellem Hintergrund. Das Leitwerk muss das untere Bildende berühren, das zu seiner Wurzel wird. Ein Pixel ist ein Millimeter, skalieren Sie das Leitwerk danach.",
     "badImage": "Kein Leitwerk gefunden. Die Form muss dicht und dunkel sein und das untere Bildende berühren.",
+    "imageTooComplex": "Der Umriss ist zu detailliert zum Nachzeichnen. Verwenden Sie eine einfachere, dichte Form.",
     "imageUnreadable": "Diese Datei konnte nicht als Bild gelesen werden."
   },
   "material": {
@@ -2773,7 +2777,8 @@
     "flatGround": "Die Geländeform konnte nicht abgerufen werden, daher landet die Rakete auf ebenem Boden in Höhe des Startplatzes.",
     "surfaceWindOnly": "Die Open-Meteo-Aufzeichnung für dieses Datum enthält nur den Wind in Bodennähe, daher treibt der ganze Abstieg mit ihm.",
     "outdated": "Startplatz, Datum, Stunde, Apogäum oder Sinkraten haben sich seit dieser Schätzung geändert. Auf Landung schätzen klicken, um sie zu aktualisieren.",
-    "mapLabel": "Landeschätzung von oben, Landung {{distance}} vom Startplatz"
+    "mapLabel": "Landeschätzung von oben, Landung {{distance}} vom Startplatz",
+    "mapLabelSamples": "Landeschätzungen von oben"
   },
   "tools": {
     "label": "Werkzeuge",
@@ -2913,6 +2918,7 @@
     "atPad": "Flattergeschwindigkeit an der Rampe",
     "worstAt": "Am knappsten bei {{time}} s: {{speed}} in {{altitude}} über der Rampe, wo die Flossen bei {{flutter}} flattern.",
     "needsRun": "Starte die Simulation, um die Reserve an ihrem Flug zu messen.",
+    "notFlown": "Dieser Flossensatz wird ignoriert oder sitzt an einer Stufe am Boden, daher hat die Simulation ihn nicht geflogen.",
     "outdated": "Der letzte Lauf ist veraltet. Starte die Simulation erneut, um die Reserve an diesem Entwurf zu messen.",
     "unnamedFins": "Flossensatz",
     "warning_over": "{{name}}: Der Flug überschreitet die Flattergeschwindigkeit der Flossen ({{ratio}}× bei {{time}} s).",
@@ -3095,9 +3101,10 @@
     "cgOutside": "Der Schwerpunkt muss auf der Rakete liegen, zwischen Nasenspitze und {{length}}.",
     "railStability": "Stabilität beim Verlassen der Startschiene",
     "lowStability": "Unter {{min}} Kaliber: wahrscheinlich instabil",
+    "marginalStability": "Grenzwertig: {{low}} bis {{high}} Kaliber",
+    "overStability": "Über {{max}} Kaliber: überstabil",
     "stabilityNote": "Die Stabilität ergibt sich aus Ihrem Schwerpunkt und Ihren Finnen mit der Ersatznase; die echte Nase verschiebt sie etwas.",
     "colStability": "Stabilität (Kal.)",
-    "issueStability": "Geringe Stabilität",
     "chute": "Fallschirm",
     "chuteOn": "Mit Fallschirm fliegen",
     "chuteDiameter": "Kappendurchmesser",
@@ -3161,6 +3168,7 @@
       "slowExit": "Langsam beim Verlassen der Startvorrichtung",
       "railMarginal": "Grenzwertig beim Verlassen",
       "railUnstable": "Instabil beim Verlassen",
+      "railOverStable": "Überstabil beim Verlassen",
       "deployFast": "Schnelle Auslösung",
       "deploySlow": "Langsame Auslösung",
       "warnings_one": "{{count}} Warnung",

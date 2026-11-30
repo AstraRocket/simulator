@@ -5,13 +5,15 @@ import { NO_VALUE } from '../../i18n/noValue';
 import { stagePrefixed } from '../../i18n/format';
 import { useWorkspaceStore } from '../../state/store';
 import { chargeRows } from '../../services/flight/recoveryCharges';
+import { engineTree } from '../../services/design/engineTree';
 import { useScopedUnit } from '../common/useScopedUnit';
 import { CardGroup } from '../common/CardGroup';
 
 export function RecoveryChargesCard() {
   const { t } = useTranslation();
   const tree = useWorkspaceStore((s) => s.tree);
-  const rows = useMemo(() => chargeRows(tree), [tree]);
+  // A charge in an ignored part does not fly.
+  const rows = useMemo(() => chargeRows(engineTree(tree, 'flight')), [tree]);
   const mass = useScopedUnit(unitScope('ejection', 'saved'), 'mass');
   if (!rows.length) return null;
 

@@ -43,7 +43,7 @@ export function GroundTrack({
 
   const traces = useStageTraces(flight);
   const lines = useMemo<GroundTrackLine[]>(
-    () => traces.map((tr) => groundTrackLine(tr.key, tr.name, tr.color, tr.series)),
+    () => traces.map((tr) => groundTrackLine(tr.key, tr.name, tr.color, tr)),
     [traces],
   );
   const drawn = lines.filter((l) => l.points.length >= 2);
@@ -185,9 +185,13 @@ export function GroundTrack({
             <span key={l.key} className="flex items-center gap-1.5 text-[11px] text-ink-soft">
               <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: l.color }} />
               <span>{l.name}</span>
-              <span className="tabular-nums text-ink-muted">
-                {fmtDist(l.distance)} · {fmtDegrees(u, l.bearing)}
-              </span>
+              {l.landing ? (
+                <span className="tabular-nums text-ink-muted">
+                  {fmtDist(l.distance)} · {fmtDegrees(u, l.bearing)}
+                </span>
+              ) : (
+                <span className="text-ink-muted">{t('flight.notLanded')}</span>
+              )}
               {region && (
                 <span className="tabular-nums text-ink-faint">
                   ({/* Unit once, on the far end: "566-707 m" reads as a band. */}

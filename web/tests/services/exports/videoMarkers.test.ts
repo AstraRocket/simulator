@@ -92,6 +92,22 @@ describe('markerFiles', () => {
     expect(files.fcpxml).toContain('<marker start="189/30s" duration="1/30s" value="Apogee 275 m"/>');
     expect(files.fcpxml).toContain('name="My &lt;rocket&gt;"');
   });
+
+  it('writes no character XML 1.0 forbids, from a pasted control character in a name', () => {
+    const fcpxml = markerFiles({
+      markers: [{ seconds: 1, text: 'Main\u000Bdeployed' }],
+      duration: 30,
+      fps: 30,
+      width: 1920,
+      height: 1080,
+      videoName: 'rocket-flight.mp4',
+      title: 'My\u0001rocket',
+    }).fcpxml;
+    // XML 1.0 allows tab, line feed and carriage return below U+0020, and nothing else there.
+    // eslint-disable-next-line no-control-regex -- the forbidden range is the subject of the test.
+    expect(fcpxml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+    expect(fcpxml).toContain('deployed');
+  });
 });
 
 describe('flightVideoZip', () => {

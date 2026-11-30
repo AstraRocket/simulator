@@ -2,17 +2,18 @@
 title: "Files & Exports"
 sidebar_position: 13
 ---
+
 ## On a phone or tablet
 
 Some exports make a file that only a desktop program can use, so a phone or tablet does not offer them. RockSim import goes with them, since its files come from a desktop program too; a `.rkt` picked through **Import → OpenRocket** is refused with a message.
 
-| Feature | Used by |
-| --- | --- |
-| **RockSim** (`.rkt`), import and export | RockSim |
-| **RASAero II** (`.CDX1`) | RASAero II, a Windows program |
-| **3D print** (`.3mf`), and **STL**, **OBJ** and **3MF** on a part's **⬇** button | A slicer |
-| **DXF** cut sheets on a part's **⬇** button | Laser cutter or CNC software |
-| **JSON** for Onshape | Onshape's import feature |
+| Feature                                                                          | Used by                       |
+| -------------------------------------------------------------------------------- | ----------------------------- |
+| **RockSim** (`.rkt`), import and export                                          | RockSim                       |
+| **RASAero II** (`.CDX1`)                                                         | RASAero II, a Windows program |
+| **3D print** (`.3mf`), and **STL**, **OBJ** and **3MF** on a part's **⬇** button | A slicer                      |
+| **DXF** cut sheets on a part's **⬇** button                                      | Laser cutter or CNC software  |
+| **JSON** for Onshape                                                             | Onshape's import feature      |
 
 Everything else stays: `.ork` (how designs move between your devices), **GLB** on a part's **⬇** button (phones view it in 3D), the PDF report, CSV, the flight path for mapping apps, images, motor files and backups. Open the app on a desktop computer to use the exports above; your designs follow through `.ork` or a backup.
 
@@ -50,11 +51,11 @@ What comes across: nose cones, body tubes and transitions; inner tubes and motor
 
 What does not:
 
-- **Motors and launch conditions.** RockSim keeps those with its *simulations*, which are a separate object from the design, so an imported rocket arrives with no motor loaded and an exported one leaves without yours. Pick a motor after importing.
+- **Motors and launch conditions.** RockSim keeps those with its _simulations_, which are a separate object from the design, so an imported rocket arrives with no motor loaded and an exported one leaves without yours. Pick a motor after importing.
 - **Ring tails** as a shape. Each one comes in as a mass object with RockSim's computed mass and CG, so its weight is kept but its drag is not simulated.
 - **Subassemblies**, whose contents are merged into the design rather than kept as a group.
 
-Going the other way, RockSim has no element for **rail buttons**. They are left out of the file, and the app tells you which parts were dropped. The [base drag hack cone](#base-drag-hack-cone) goes out as a massless transition from a point, since RockSim puts a nose cone only at the front; RockSim cannot set a part's drag to 0, so there it adds a little drag. It is recognized on import the same way. A strap-on booster goes out as a pod that separates, which is how RockSim and desktop OpenRocket write one, and a set of pods or boosters goes out as one pod per copy.
+Going the other way, RockSim has no element for **rail buttons**. They are left out of the file, and the app tells you which parts were dropped. RockSim has no way to mark an [ignored part](./designing-a-rocket.md#ignoring-a-part) either, so each one is left out with everything inside it, matching the stage masses and CGs written, and the app names it. The [base drag hack cone](#base-drag-hack-cone) goes out as a massless transition from a point, since RockSim puts a nose cone only at the front; RockSim cannot set a part's drag to 0, so there it adds a little drag. It is recognized on import the same way. A strap-on booster goes out as a pod that separates, which is how RockSim and desktop OpenRocket write one, and a set of pods or boosters goes out as one pod per copy.
 
 Where this differs from desktop OpenRocket, or is easy to miss:
 
@@ -90,7 +91,7 @@ The app keeps a library of your rockets in the browser, so you can work on sever
 
 RASAero models only the **external aerodynamic shape**, so the export carries the airframe (nose cone, body tubes, transitions / boat tails, fins, and launch lugs) plus the loaded **weight and CG** (written into RASAero's simulation block). Internal parts with no aerodynamic effect (centering rings, bulkheads, shock cords, engine blocks) are dropped; parachutes anywhere in the stages become RASAero's two recovery entries, with the deployment of the flight configuration you have selected: the apogee parachute is entry 1 and the altitude parachute entry 2. Dimensions are converted to RASAero's units (inches, pounds, feet, °F). The launch site carries the headwind along the launch rod and the pressure reduced to sea level, which is how RASAero reads them.
 
-Where RASAero has no exact equivalent, the export writes the nearest one and **warns you**, as desktop OpenRocket does: an elliptical or freeform fin set goes out as the trapezoid with the same root chord, span, area and centroid, only the first fin set on a part is kept, a parachute on the motor's ejection charge opens at apogee, a streamer or a second parachute on the same event is left out, the finish covering most of the rocket stands for all of it, and RASAero flies one motor per stage, so a motor cluster or a second motor mount is noted.
+Where RASAero has no exact equivalent, the export writes the nearest one and **warns you**, as desktop OpenRocket does: an elliptical or freeform fin set goes out as the trapezoid with the same root chord, span, area and centroid, only the first fin set on a part is kept, a parachute on the motor's ejection charge opens at apogee, a streamer or a second parachute on the same event is left out, the finish covering most of the rocket stands for all of it, and RASAero flies one motor per stage, so a motor cluster or a second motor mount is noted. An [ignored part](./designing-a-rocket.md#ignoring-a-part) is left out with everything inside it, as the weight and CG leave it out, and noted.
 
 For what RASAero can't represent at all, the export **stops with a clear message** rather than write a file RASAero would reject, for example tube fins, a non-conical transition, a body tube whose diameter does not match the part ahead of it, an ogive nose cone with a shape parameter other than 1, a Haack nose cone other than Von Kármán (0) or LV-Haack (1/3), or a parachute that deploys on anything but apogee, an altitude or the ejection charge. In those cases, change the design or use `.ork` instead.
 
@@ -115,7 +116,7 @@ The file holds every part the feature builds: nose cones, transitions, body tube
 - An inner tube cluster is written as one tube per motor, each where the engine puts it.
 - The center of pressure is the engine's static one, the figure the Design tab shows.
 
-The camera shroud is the one part the feature has no builder for. It is left out, and a note says so.
+The camera shroud is the one part the feature has no builder for. It is left out, and a note says so. An [ignored part](./designing-a-rocket.md#ignoring-a-part) is left out with everything inside it, as the part masses and center of pressure leave it out, and noted.
 
 ## Exporting the whole rocket for 3D printing (`.3mf`)
 
@@ -123,7 +124,7 @@ The camera shroud is the one part the feature has no builder for. It is left out
 
 Two options:
 
-- **One file per part (a .zip)**: off by default. Left off, you get a single `.3mf` holding one **named object per part**, which is the point of the format: the slicer's object list reads *Nose cone*, *Body tube*, *Centering ring*, not `part1`, `part2`, `part3`. Turned on, you get a zip of one file per part for a workflow that wants them separate.
+- **One file per part (a .zip)**: off by default. Left off, you get a single `.3mf` holding one **named object per part**, which is the point of the format: the slicer's object list reads _Nose cone_, _Body tube_, _Centering ring_, not `part1`, `part2`, `part3`. Turned on, you get a zip of one file per part for a workflow that wants them separate.
 - **Place each part on the build plate**: on by default; each part is moved so it is centered and resting at Z = 0 rather than sitting where it was in the rocket.
 
 Parts keep the **orientation they have in the design**: the rocket's axis runs along X, so bodies arrive lying down. Standing them up would be right for tubes and wrong for every fin and ring, and it would make the 3MF differ from the STL of the same part. Use your slicer's lay-flat or rotate tool to reorient a part.
@@ -134,7 +135,7 @@ Parts keep the **orientation they have in the design**: the rocket's axis runs a
 
 ## Exporting a component as a 3D model or cut file
 
-Export is **per component**, not whole-rocket: in the **Components** tree, every part that has a real shape carries a small **⬇** button that offers the formats appropriate to *that* part. Parts with no printable object (parachutes, streamers, shock cords, mass components, rail buttons) carry no button. On a phone or tablet the button offers GLB only (see [On a phone or tablet](#on-a-phone-or-tablet)).
+Export is **per component**, not whole-rocket: in the **Components** tree, every part that has a real shape carries a small **⬇** button that offers the formats appropriate to _that_ part. Parts with no printable object (parachutes, streamers, shock cords, mass components, rail buttons) carry no button. On a phone or tablet the button offers GLB only (see [On a phone or tablet](#on-a-phone-or-tablet)).
 
 - **3D models (STL, OBJ, GLB, 3MF).** A single, **watertight solid** of the part, built for 3D printing and CAD (STL/OBJ import into any slicer or modeler; GLB also carries a color for viewers; **3MF** carries the part's name, its color and the unit, and is the one to pick if your slicer takes it). Offered for nose cones, transitions, body tubes, inner tubes, launch lugs, tube fins, fin sets, centering rings, bulkheads, couplers and engine blocks. To get the whole rocket at once, see [3D printing the whole rocket](#exporting-the-whole-rocket-for-3d-printing-3mf) above.
 - **DXF 2D cut sheet.** The flat outline of a **plate-cut** part for a laser cutter or CNC router (AutoCAD R12, in millimeters, CUT / REFERENCE layers). Offered only for the parts you actually cut from sheet: **fins, centering rings and bulkheads**. Fin outlines fold in any through-the-wall tab; discs carry the bore and a center cross-hair.
@@ -150,15 +151,15 @@ Notes on the 3D geometry:
 
 When the design names a **Designer** (from the `.ork`, or typed in **Design notes** above the component tree), every export whose format has a place for an author carries it:
 
-| Export | Where the designer goes |
-| --- | --- |
-| `.ork`, `.rkt`, Onshape JSON | The format's own designer field |
-| 3MF | `Designer` metadata |
-| PDF report | The document's Author property |
-| SVG (2D and 3D) | `dc:creator` in the file's metadata |
-| KML | `atom:author` on the document |
-| GPX | `author` in the metadata |
-| GLB | `asset.extras.author`, since glTF has no author field (`copyright` is left alone: naming the designer is not a copyright claim) |
+| Export                       | Where the designer goes                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `.ork`, `.rkt`, Onshape JSON | The format's own designer field                                                                                                 |
+| 3MF                          | `Designer` metadata                                                                                                             |
+| PDF report                   | The document's Author property                                                                                                  |
+| SVG (2D and 3D)              | `dc:creator` in the file's metadata                                                                                             |
+| KML                          | `atom:author` on the document                                                                                                   |
+| GPX                          | `author` in the metadata                                                                                                        |
+| GLB                          | `asset.extras.author`, since glTF has no author field (`copyright` is left alone: naming the designer is not a copyright claim) |
 
 STL, OBJ, DXF, PNG/JPG, CSV and RASAero II files have no author field, so they carry no designer. A design with no designer writes none anywhere.
 
@@ -171,7 +172,7 @@ Check the elements to include:
 - **Design Report**: a schematic of the rocket plus the summary numbers (length, max diameter, empty/loaded mass and CG, CP, fineness, stability in calibers and %, Mach-0.3 drag coefficient, normal-force slope, and pitch/roll inertia), for the whole rocket and each stage.
 - **Parts detail**: per stage, every component with its material, dimensions and mass.
 - **Fin templates**, **Nose cone templates**, **Transition templates**: **1:1** cut/trace outlines (fins fold in any through-the-wall tab), with a cm/inch ruler to verify the print scale. Print at **100% / actual size** (no page scaling).
-- **Fin marking guide**: **1:1** wrap-around strips that say *where around the tube* each part goes, one per body tube that carries a fin set. See [Fin marking guide](#fin-marking-guide) below.
+- **Fin marking guide**: **1:1** wrap-around strips that say _where around the tube_ each part goes, one per body tube that carries a fin set. See [Fin marking guide](#fin-marking-guide) below.
 
 Plus a few options:
 
@@ -187,7 +188,7 @@ Then choose an output:
 - **Save as CSV**: the design summary as a `Scope, Field, Value, Unit` table (Design / Rocket / per-stage blocks, plus each fin set's root position), for a spreadsheet.
 - **Save parts as CSV**: the component table, one row per part in stage order, with its stage, nesting depth, type, name, material, density, length, outer and inner diameters, fore and aft diameters, thickness and mass, in the report's units. A figure a part does not have is left blank. A parachute's or streamer's canopy and a shock cord's cord are sheet and line materials, so their density goes in the **Surface density** or **Line density** column instead.
 
-**Units** (persisted, next to the other options) picks what the PDF and the CSV are written in: **My default units** follows [Settings ▸ Units](./settings.md#units), or pin the document to **Metric** or **Imperial** so it reads the same whatever units you are working in, which is useful when the report is for someone else. Note that "my default units" means the tab defaults, *not* a unit you have set on an individual field, so a report never mixes units because of per-field choices. The 1:1 templates and the printed scale bar always stay in mm/cm, because they measure the page.
+**Units** (persisted, next to the other options) picks what the PDF and the CSV are written in: **My default units** follows [Settings ▸ Units](./settings.md#units), or pin the document to **Metric** or **Imperial** so it reads the same whatever units you are working in, which is useful when the report is for someone else. Note that "my default units" means the tab defaults, _not_ a unit you have set on an individual field, so a report never mixes units because of per-field choices. The 1:1 templates and the printed scale bar always stay in mm/cm, because they measure the page.
 
 The **Settings** button (persisted) controls the **template fill / border colors**, **paper size** (Letter / A4) and **orientation** (Portrait / Landscape).
 
@@ -195,7 +196,7 @@ The **Settings** button (persisted) controls the **template fill / border colors
 
 The cutting templates give a fin's shape. This gives its **position**: a paper strip you wrap around the body tube to mark where each fin, tube fin, launch lug and rail button goes. It is the only printed aid **tube fins** get at all, since a tube has no outline to cut a template from.
 
-One strip per body tube that carries a fin set, printed 1:1. Everything angular on that tube shares the strip, each an arrow across it under its own name, so the guide answers *where does the lug sit relative to the fins*.
+One strip per body tube that carries a fin set, printed 1:1. Everything angular on that tube shares the strip, each an arrow across it under its own name, so the guide answers _where does the lug sit relative to the fins_.
 
 To use one: print at **100% / actual size**, check the ruler, cut the strip out, wrap it around the tube with the **Fore** arrow pointing at the nose and the two ends **butted together, not overlapped**, then mark through each arrow. Rule a line along the tube through each pair of marks; that line is where the part goes.
 
@@ -214,11 +215,11 @@ Where the first fin sits around the body is the fin set's **Rotation** field, in
 
 Every export names its file the same way, because a downloads folder is a flat list shared with everything else your browser saves there. The parts, in reading order:
 
-| The file is | Named | For example |
-| --- | --- | --- |
-| about the rocket | rocket, then what the file is | `Bertha-design.ork`, `Bertha-design.json`, `Bertha-report.pdf`, `Bertha-aero-table.csv`, `Bertha-2d.svg` |
+| The file is        | Named                                       | For example                                                                                                  |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| about the rocket   | rocket, then what the file is               | `Bertha-design.ork`, `Bertha-design.json`, `Bertha-report.pdf`, `Bertha-aero-table.csv`, `Bertha-2d.svg`     |
 | about a simulation | rocket, then the run, then what the file is | `Bertha-C6_flight-flight-data.csv`, `Bertha-C6_flight-flight-events.csv`, `Bertha-C6_flight-flight-path.kml` |
-| a printable part | rocket, then the component | `Bertha-Nose_cone.stl` |
+| a printable part   | rocket, then the component                  | `Bertha-Nose_cone.stl`                                                                                       |
 
 A simulation export carries the run's name as well as the rocket's, because a rocket has several simulations and they are the thing being compared. Spaces and characters a filesystem will not take become `_`, and a part with nothing in it drops out, so an unnamed design still produces a usable filename.
 
@@ -257,20 +258,20 @@ After a simulation, the **3D path** view has an **⬇ Export** button that saves
 
 In the export dialog you choose which **waypoints** to include (pad, liftoff, burnout, apogee, ejection, landing, max velocity, max acceleration), whether to include the **flight-path line** and the **ground track**, how much to thin the path (**keep every Nth point**), and the **altitude / distance units**.
 
-**Presets** (*Drift cast*, *Flight path* and *Landing plots*) set the waypoints, the lines and the placement altitude choices at once; they leave the thinning and the units alone. They only move the controls, so the file contains what the dialog shows, and you can adjust any control afterward. Each preset sets its whole selection, waypoints included: *Landing plots* narrows the waypoints to the landing, and *Drift cast* puts them all back.
+**Presets** (_Drift cast_, _Flight path_ and _Landing plots_) set the waypoints, the lines and the placement altitude choices at once; they leave the thinning and the units alone. They only move the controls, so the file contains what the dialog shows, and you can adjust any control afterward. Each preset sets its whole selection, waypoints included: _Landing plots_ narrows the waypoints to the landing, and _Drift cast_ puts them all back.
 
-The one that matches the controls is highlighted, and a fresh dialog opens on *Flight path*. Because a preset only moves the controls, the highlight clears the moment you change one of the things it covers, and comes back when the controls match that preset again.
+The one that matches the controls is highlighted, and a fresh dialog opens on _Flight path_. Because a preset only moves the controls, the highlight clears the moment you change one of the things it covers, and comes back when the controls match that preset again.
 
 **Placement** controls how the track sits on the map:
 
-- **Track altitude from** and **Waypoint altitude from**: two separate choices, because the line and the pins often need different settings. *Automatic* uses sea level when the launch site has a real altitude set and the ground when it is still 0. That default matters: a flight measured from the pad but placed against sea level is buried under the terrain, which is what a launch site at 1200 m would otherwise give you. *Clamped to the ground* lays the track flat on the terrain, the one to pick when the question is what the rocket drifts **over** rather than how high it went. A common pairing is the track at sea level with the pins clamped: the flight drawn in the air, and its labels on the ground.
+- **Track altitude from** and **Waypoint altitude from**: two separate choices, because the line and the pins often need different settings. _Automatic_ uses sea level when the launch site has a real altitude set and the ground when it is still 0. That default matters: a flight measured from the pad but placed against sea level is buried under the terrain, which is what a launch site at 1200 m would otherwise give you. _Clamped to the ground_ lays the track flat on the terrain, the one to pick when the question is what the rocket drifts **over** rather than how high it went. A common pairing is the track at sea level with the pins clamped: the flight drawn in the air, and its labels on the ground.
 - **Draw shadow down to the ground**: a curtain under the track and a plumb line under each pin, so you can read where a point in the air sits on the map. It turns off automatically once both are clamped, since there is no height left to draw. No preset turns it on: under a single pin it marks a position, but under a whole flight path it draws a solid wall that hides the flight. It is most useful for placing one point on the map.
 - **Draw waypoint names on the map**: a near-vertical flight stacks its waypoints into a few hundred meters of screen; turn the names off for bare markers you can click.
 - **Color waypoint pins per stage**: colored pins load an icon from Google's servers, so turn them off for a file that has to render offline.
 
 The **Flight path** group carries two more controls that belong to the lines themselves:
 
-- **Each stage's track starts** (staged flights only): a separated stage's data begins as a copy of the whole stack's, so by default its track starts **at separation** and the shared ascent is drawn once. Choose **on the pad** to have every stage read as a complete flight instead. This also decides where a stage's *max velocity* and *max acceleration* are measured from, so a spent booster reports its own peaks rather than the stack's.
+- **Each stage's track starts** (staged flights only): a separated stage's data begins as a copy of the whole stack's, so by default its track starts **at separation** and the shared ascent is drawn once. Choose **on the pad** to have every stage read as a complete flight instead. This also decides where a stage's _max velocity_ and _max acceleration_ are measured from, so a spent booster reports its own peaks rather than the stack's.
 - **Stage colors…**: one row per stage with three swatches, **Path**, **Ground** and **Pin**, for the flight-path line, the ground track and the waypoint pins. Each is set on its own; changing one never moves another. The path and the pins start on the same palette color desktop OpenRocket and the [flight charts](./views-and-analysis.md#flight-after-a-simulation) give that stage, so a stage keeps its identity between the graph and the map. The ground track starts on a contrasting color from its own palette, because seen from straight above a ground track sits directly beneath its flight path. **OK** applies the colors, **Reset to defaults** puts every swatch back on its palette, and **Cancel** leaves your previous choice alone.
 
 ### Summary balloons
@@ -281,7 +282,7 @@ Google Earth shows a feature's **description** in a balloon when you click it, a
 - **Each stage folder** carries that stage's own maximum range, and its landing on one line in the same shape the summary uses: coordinates first, then distance and bearing from the pad, then the time.
 - **Each waypoint** carries the time since liftoff, the altitude above the pad and above sea level on one line, the position as a distance and bearing from the pad, its own coordinates, and, for an ejection, the recovery device that deployed.
 
-**Every coordinate is written `latitude, longitude`, and says so.** A bare pair is ambiguous, and more so in a KML file, whose own coordinate triples are written *longitude* first; at a real launch site both readings can be plausible places. Each pair is therefore tagged `(lat, lon)` and written to six decimals: about 10 cm, and signed decimal degrees, which is exactly what the app's own latitude and longitude fields take, so a coordinate read out of a balloon can be pasted directly back in.
+**Every coordinate is written `latitude, longitude`, and says so.** A bare pair is ambiguous, and more so in a KML file, whose own coordinate triples are written _longitude_ first; at a real launch site both readings can be plausible places. Each pair is therefore tagged `(lat, lon)` and written to six decimals: about 10 cm, and signed decimal degrees, which is exactly what the app's own latitude and longitude fields take, so a coordinate read out of a balloon can be pasted directly back in.
 
 The landing coordinates are the ones you will actually use. A distance and a bearing from the pad are for reading the map; the pair is what you type into a handheld GPS to find the rocket, so every landing line leads with it:
 
@@ -297,7 +298,7 @@ A line with no value is left out rather than shown empty: there is no configurat
 
 **Summary balloons** turns all of the descriptions off, for a file where they are not wanted. The geometry, the names and the colors are unaffected.
 
-An ejection pin is named for the event, qualified by the device when you gave that device a name: *Drogue Ejection* and *Main Ejection*. That tells the two apart on a dual-deployment flight while keeping the event vocabulary every other pin uses, and on a staged flight it stacks with the stage into *Booster Drogue Ejection*. A device left on its default name adds nothing the balloon's **Device** line does not, so its pin is just **Ejection**.
+An ejection pin is named for the event, qualified by the device when you gave that device a name: _Drogue Ejection_ and _Main Ejection_. That tells the two apart on a dual-deployment flight while keeping the event vocabulary every other pin uses, and on a staged flight it stacks with the stage into _Booster Drogue Ejection_. A device left on its default name adds nothing the balloon's **Device** line does not, so its pin is just **Ejection**.
 
 Every line carries a bold label, so a balloon reads as a list of facts rather than a paragraph. Google Earth adds the feature's name as a heading above it, and a **Directions: To here / From here** pair below it, from its own default balloon template rather than from the file.
 
@@ -305,9 +306,9 @@ Where a balloon opens differs by viewer. Google Earth Pro opens a waypoint ballo
 
 ### Naming the export
 
-Several exports opened in one Google Earth session are otherwise indistinguishable: every two-stage design contributes a folder called *Sustainer* and a track called *Sustainer flight path*, and two designs can each have a *Simulation 1*. The **Mission** box names this one: the text is prefixed to the document name, every folder and every track, so *Sod Blaster* gives you *Sod Blaster Sustainer flight path*. A name that already starts with the mission is left alone, so the mission is not repeated.
+Several exports opened in one Google Earth session are otherwise indistinguishable: every two-stage design contributes a folder called _Sustainer_ and a track called _Sustainer flight path_, and two designs can each have a _Simulation 1_. The **Mission** box names this one: the text is prefixed to the document name, every folder and every track, so _Sod Blaster_ gives you _Sod Blaster Sustainer flight path_. A name that already starts with the mission is left alone, so the mission is not repeated.
 
-**Prefix the waypoint names too** extends it to the markers, and is off by default: a near-vertical flight packs every marker into a few screen pixels, where the labels already overlap enough to have a switch of their own (*Draw waypoint names on the map*, above), and longer names only make that worse. Turn it on when two flights' markers genuinely sit on top of each other.
+**Prefix the waypoint names too** extends it to the markers, and is off by default: a near-vertical flight packs every marker into a few screen pixels, where the labels already overlap enough to have a switch of their own (_Draw waypoint names on the map_, above), and longer names only make that worse. Turn it on when two flights' markers genuinely sit on top of each other.
 
 The mission name is **not** remembered between exports: a stale one would quietly mislabel the next file, which is worse than retyping it. The marker checkbox is remembered, because it is a working preference rather than a property of one flight. Neither is stored in your design. The stage colors are remembered between exports too, by stage position: the first stage of the next export gets the colors you gave the first stage, whatever rocket it belongs to.
 
@@ -317,11 +318,11 @@ If both coordinates are still zero the position was never filled in, so the expo
 
 ### The language of the file
 
-The **Language** box, next to the units, writes the export in a language other than the one you are reading the app in. It defaults to *Same as the app*.
+The **Language** box, next to the units, writes the export in a language other than the one you are reading the app in. It defaults to _Same as the app_.
 
-It belongs to the file for the same reason the units do: a KML going to somebody else may need to be in their language, whatever language your app is set to. The choice is remembered between exports, and *Same as the app* is remembered too: picking Spanish once and then going back does not quietly leave the next file in Spanish.
+It belongs to the file for the same reason the units do: a KML going to somebody else may need to be in their language, whatever language your app is set to. The choice is remembered between exports, and _Same as the app_ is remembered too: picking Spanish once and then going back does not quietly leave the next file in Spanish.
 
-It covers everything the export writes: the waypoint names, the *flight path* and *ground track* track names, every line of the balloons, and the default name of a recovery device you never renamed: a parachute you left alone is labeled in the export's language, not in English. What it cannot cover is text you wrote yourself: the mission name, the names you gave your own components, and any prose hardcoded in an imported template, which stays in whatever language its author typed.
+It covers everything the export writes: the waypoint names, the _flight path_ and _ground track_ track names, every line of the balloons, and the default name of a recovery device you never renamed: a parachute you left alone is labeled in the export's language, not in English. What it cannot cover is text you wrote yourself: the mission name, the names you gave your own components, and any prose hardcoded in an imported template, which stays in whatever language its author typed.
 
 ### Custom export templates
 

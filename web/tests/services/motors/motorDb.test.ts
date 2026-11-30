@@ -283,6 +283,14 @@ describe('findCatalogMotor: a name in several hyphenated parts', () => {
   it('leaves a designation that really starts with digits alone', () => {
     expect(findCatalogMotor(cat, '1/2A6', 'Estes')!.designation).toBe('1/2A6');
   });
+
+  it('gives up at once on a name far longer than any motor', () => {
+    // A shared file can hold a designation of 200,000 characters that zips to a few hundred bytes.
+    const hostile = 'H-'.repeat(100_000);
+    const start = performance.now();
+    expect(findCatalogMotor(cat, hostile, 'Cesaroni')).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
 
 describe('findCatalogMotor: full .ork designations vs short catalog names', () => {

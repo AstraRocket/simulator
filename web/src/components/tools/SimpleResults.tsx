@@ -9,12 +9,12 @@ import { MAIN_BAND } from '../../services/flight/recoverySizing';
 import {
   SIMPLE_MACH_CAUTION,
   SIMPLE_NOSE_CALIBERS,
-  SIMPLE_STABILITY_MIN,
   simpleBodyLength,
   simpleFins,
   simpleIssues,
   type SimpleIssue,
 } from '../../services/flight/simpleRocket';
+import { STABILITY, stabilityTone } from '../../services/flight/simReport';
 import type { SimpleRocket } from './useSimpleRocket';
 
 export function SimpleProblem({ rocket }: { rocket: SimpleRocket }) {
@@ -106,7 +106,19 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
               <Figure
                 label={t('simpleTool.railStability')}
                 value={fmtCalibers(fig.railStability, t)}
-                warn={issues.has('stability') ? t('simpleTool.lowStability', { min: SIMPLE_STABILITY_MIN }) : null}
+                tone={stabilityTone(fig.railStability)}
+                warn={
+                  issues.has('unstable')
+                    ? t('simpleTool.lowStability', { min: calibers(STABILITY.marginal) })
+                    : issues.has('marginal')
+                      ? t('simpleTool.marginalStability', {
+                          low: calibers(STABILITY.marginal),
+                          high: calibers(STABILITY.stable),
+                        })
+                      : issues.has('overStable')
+                        ? t('simpleTool.overStability', { max: calibers(STABILITY.overStable) })
+                        : null
+                }
               />
             )}
           </Figures>
@@ -142,6 +154,9 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
   );
 }
 
+// A band edge as the locale writes it: 0.8 and 1, not 0.80 and 1.00.
+const calibers = (cal: number) => fmtNum(cal, Number.isInteger(cal) ? 0 : 1);
+
 function Figures({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <div>
@@ -152,13 +167,25 @@ function Figures({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
-function Figure({ label, value, warn }: { label: string; value: string | null; warn?: string | null }) {
+// `tone` colors the value and its warning; without one, a warning reads in the warning tone.
+function Figure({
+  label,
+  value,
+  warn,
+  tone,
+}: {
+  label: string;
+  value: string | null;
+  warn?: string | null;
+  tone?: string;
+}) {
+  const ink = tone ?? (warn ? 'text-warn-400' : 'text-ink');
   return (
     // A dl item holds only its dt and dd, so the warning is a second dd on its own line.
     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
       <dt className="text-xs text-ink-muted">{label}</dt>
-      <dd className={`text-sm tabular-nums ${warn ? 'text-warn-400' : 'text-ink'}`}>{value ?? NO_VALUE}</dd>
-      {warn && <dd className="w-full text-xs text-warn-400">{warn}</dd>}
+      <dd className={`text-sm tabular-nums ${ink}`}>{value ?? NO_VALUE}</dd>
+      {warn && <dd className={`w-full text-xs ${tone ?? 'text-warn-400'}`}>{warn}</dd>}
     </div>
   );
 }

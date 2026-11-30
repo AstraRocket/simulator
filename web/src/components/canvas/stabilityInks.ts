@@ -8,5 +8,7 @@ export const CP_INK = 'scene-cp' satisfies SceneToken;
 export const MARGIN_INK: Record<StabilityState, SceneToken> = {
   ok: 'scene-stable-ok',
   over: 'scene-stable-over',
+  // The over-stable ink is the warning hue.
+  marginal: 'scene-stable-over',
   under: 'scene-stable-under',
 };

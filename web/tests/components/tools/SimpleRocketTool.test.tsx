@@ -128,13 +128,62 @@ describe('the benchtop tool', () => {
     expect(flySimple).toHaveBeenCalledOnce();
     expect(screen.getByText('300 m')).toBeTruthy();
     expect(screen.getByText(/Below the minimum exit speed/)).toBeTruthy();
-    expect(screen.getByText(/Under 1 caliber/)).toBeTruthy();
+    expect(screen.getByText('Under 0.8 calibers: likely unstable')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
 
     expect(screen.queryByText(/The inputs have changed/)).toBeNull();
     enter('Dry mass', '200');
     expect(screen.getByText(/The inputs have changed/)).toBeTruthy();
     expect(screen.getByText('300 m')).toBeTruthy();
+  });
+
+  // The value and its note, in the order the stability row shows them.
+  const stabilityTones = () =>
+    [...screen.getByText('Stability off the launcher').parentElement!.querySelectorAll('dd')].map((dd) =>
+      ['text-ok-400', 'text-warn-400', 'text-danger-400', 'text-ink'].find((c) => dd.classList.contains(c)),
+    );
+
+  it('paints each stability band in the tone the Simulations tile gives it', async () => {
+    const tones: [number, (string | undefined)[]][] = [
+      [0.5, ['text-danger-400', 'text-danger-400']],
+      [0.9, ['text-warn-400', 'text-warn-400']],
+      [2, ['text-ok-400']],
+      [7, ['text-warn-400', 'text-warn-400']],
+    ];
+    for (const [railStability, want] of tones) {
+      flySimple.mockResolvedValue({ ...FIGURES, railStability });
+      renderWithProviders(<SimpleRocketTool />);
+      enterRocket();
+      pickMotor();
+      fireEvent.click(button('Run flight simulation'));
+      await screen.findByText('Apogee');
+      expect(stabilityTones(), `${railStability} cal`).toEqual(want);
+      cleanup();
+    }
+  });
+
+  it('calls a margin of 0.8 to 1 caliber marginal, not unstable', async () => {
+    flySimple.mockResolvedValue({ ...FIGURES, railStability: 0.9 });
+    renderWithProviders(<SimpleRocketTool />);
+    enterRocket();
+    pickMotor();
+    fireEvent.click(button('Run flight simulation'));
+
+    await screen.findByText('Apogee');
+    expect(screen.getByText('Marginal: 0.8 to 1 calibers')).toBeTruthy();
+    expect(screen.queryByText(/unstable/i)).toBeNull();
+  });
+
+  it('calls a margin over 6 calibers over-stable', async () => {
+    flySimple.mockResolvedValue({ ...FIGURES, railStability: 7 });
+    renderWithProviders(<SimpleRocketTool />);
+    enterRocket();
+    pickMotor();
+    fireEvent.click(button('Run flight simulation'));
+
+    await screen.findByText('Apogee');
+    expect(screen.getByText('Over 6 calibers: over-stable')).toBeTruthy();
+    expect(screen.queryByText(/unstable|Marginal/i)).toBeNull();
   });
 
   it('shows a failed flight as an alert', async () => {

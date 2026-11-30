@@ -98,8 +98,10 @@ export function computeStaticInfo(
     }
     return { info, rocket };
   } catch (e) {
-    const bad = badDimensions(tree);
-    const fins = overturnedFins(tree);
+    // Only parts in the build can be why it failed.
+    const flown = engineTree(tree, 'flight');
+    const bad = badDimensions(flown);
+    const fins = overturnedFins(flown);
     return { error: errorReason(e), ...(bad.length ? { bad } : {}), ...(fins.length ? { fins } : {}) };
   }
 }

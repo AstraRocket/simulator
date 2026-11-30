@@ -18,6 +18,12 @@ Para añadir una pieza, selecciona la pieza en la que va y elígela en la lista 
 
 Las ramas con hijos se **pliegan** con sus galones **▾ / ▸** (o pliega y despliega todo desde la cabecera), y puedes **plegar la lista de componentes entera** (su cabecera mantiene a la vista la pieza seleccionada) para dar más espacio al editor de propiedades en un diseño alto. Al eliminar una pieza (el botón **Eliminar** de sus propiedades, **Eliminar** en el menú del clic derecho del árbol, o la tecla **Supr** en una fila enfocada) se te pide confirmación.
 
+### Ignorar una pieza {#ignoring-a-part}
+
+**Ignorar esta pieza**, arriba en las propiedades de cualquier pieza salvo una etapa, deja esa pieza y todo lo que contiene fuera del motor de cálculo: la franja de Información, la vista Aero, las simulaciones y el optimizador funcionan como si no estuviera. La pieza sigue en el diseño. El árbol la tacha con la etiqueta **ignorada** y atenúa su contenido, y al desmarcar la casilla vuelve. Un motor en un soporte ignorado no vuela, y la guía de motores no ofrece ese soporte. Los avisos de flameo omiten un juego de aletas ignorado, y la lista de piezas del informe del diseño deja fuera una pieza ignorada. Ignorar o recuperar una pieza marca como **Desactualizado** las simulaciones a las que afecta.
+
+El `.ork` guarda la marca en una etiqueta propia, que OpenRocket de escritorio no lee, así que el escritorio sí vuela la pieza.
+
 ### Cortar, copiar, pegar y duplicar {#cut-copy-paste-and-duplicate}
 
 Haz clic derecho en una pieza del árbol para **Cortar**, **Copiar**, **Pegar**, **Duplicar** y **Eliminar**, cada una sobre esa pieza con todo lo que contiene. El clic derecho selecciona antes la pieza. Desde el teclado, la tecla de menú o **Mayús+F10** abre el menú en la fila enfocada, y en una pantalla táctil lo abre una pulsación larga en la fila. Cada opción muestra su atajo, y una opción desactivada dice por qué al pasar el puntero por encima. Con una fila enfocada, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** y **Ctrl+D** actúan sobre esa fila y la seleccionan (**⌘** en un Mac). Funcionan como el menú Editar de OpenRocket de escritorio:
@@ -134,6 +140,19 @@ Debajo del perfil:
 Un juego de aletas trapezoidales o elípticas tiene un botón **Convertir a forma libre**, que lo reconstruye como un perfil de forma libre con la misma forma.
 
 El perfil gobierna la simulación y no solo el dibujo: la masa, el CG y la aerodinámica lo siguen, y [escalar todo el cohete](#scaling-the-whole-rocket) mueve los puntos con todo lo demás. Viaja de ida y vuelta en los archivos `.ork` y de RockSim.
+
+## Flameo de aletas {#fin-flutter}
+
+Un juego de aletas trapezoidales, elípticas o de forma libre tiene un botón **Flameo de aletas…**. Abre la estimación de la [herramienta de flameo de aletas](./tools.md#fin-flutter) para ese juego, con la aleta, el lugar de lanzamiento y el vuelo tomados del diseño y de su simulación activa.
+
+- **La aleta.** La cuerda de raíz, la altura y el espesor son los del juego de aletas. Una aleta elíptica o de forma libre se estima como el trapecio con la misma cuerda de raíz, altura y área, y el diálogo da la cuerda de punta de ese trapecio.
+- **El material de la aleta.** El material de un diseño solo tiene densidad, así que la rigidez sale de su nombre: **Fiberglass**, **Plywood (birch)**, **Balsa**, **PLA - 100% infill**, **PETG - 100% infill** y **Aluminum** rellenan un módulo de corte típico. Cualquier otro material lo deja para que lo escribas o elijas el material más parecido. Tu elección se guarda para cada juego de aletas hasta que se recarga la página; no se guarda en el `.ork`, que no tiene sitio para ella.
+- **El vuelo.** La velocidad de flameo en la plataforma se muestra enseguida. Cuando la simulación activa se ha ejecutado y está al día, el diálogo lee el margen en cada punto del vuelo e informa del más justo: el tiempo, la velocidad respecto al aire y la altitud, y la velocidad de flameo de las aletas allí. No siempre es la velocidad máxima: el aire se vuelve más fino al subir, lo que eleva la velocidad de flameo, así que un punto más lento y más bajo puede estar más cerca.
+- **El aire.** Cada punto se lee en el aire por el que voló la simulación: la presión y la velocidad del sonido que el motor de cálculo registró allí, tanto si la ejecución usó la atmósfera estándar, la temperatura y presión del propio lugar o un pronóstico. La velocidad es respecto al aire, a partir del número de Mach registrado, así que el viento de cara cuenta en contra de las aletas. Antes de que haya una ejecución, la velocidad en la plataforma usa la atmósfera estándar a la elevación del lugar.
+
+El margen se califica como en la herramienta: por debajo de 1 el vuelo supera la velocidad de flameo, por debajo de 1,25 está demasiado justo para decidir y desde 1,25 hay holgura. Las aletas de un propulsor se leen frente al vuelo del conjunto, con el que vuelan hasta la separación. Un juego de aletas ignorado, o uno en una etapa que la configuración de la simulación activa deja en tierra, no voló: el diálogo lo dice y no lee ningún margen, y los avisos del vuelo lo omiten.
+
+**En los avisos del vuelo.** Un juego de aletas por debajo de 1,25 también aparece al principio de los avisos del vuelo en la pestaña Resultados, y cuenta en el ⚠ junto a su fila en la tabla de simulaciones: por encima de la velocidad de flameo como aviso grave, demasiado justo como nota. Usa el mismo material de aleta que el diálogo, así que un juego cuyo material no tiene valor típico no se comprueba hasta que eliges un material o escribes un módulo de corte.
 
 ## Etapas (cohetes de varias etapas) {#staging-multi-stage-rockets}
 

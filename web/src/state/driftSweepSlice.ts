@@ -3,7 +3,7 @@ import i18n from '../i18n';
 import { simConditions } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import { simulateInWorker } from '../engine/simClient';
-import { landingPoint } from '../services/flight/groundTrack';
+import { landedPoint } from '../services/flight/groundTrack';
 import {
   normalizeSweepSpec,
   sweepLaunch,
@@ -84,7 +84,7 @@ export const createDriftSweepSlice: StateCreator<WorkspaceState, [], [], DriftSw
             const branches = flightBranches(result);
             let landed = false;
             branches.forEach((b, i) => {
-              const p = landingPoint(b.series);
+              const p = landedPoint(b);
               if (!p) return;
               landed = true;
               landings.push({ branch: i, east: p.east, north: p.north, ...point });

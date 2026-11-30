@@ -190,17 +190,21 @@ export function tubeFinShapes(paint: Painter, at: PartPlace, child: ComponentNod
 
 export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode): void {
   const { ctx, shapes, nextKey, noteHover, partLine } = paint;
-  const { pStart, pLen, baseY, surfaceAt } = at;
+  const { pStart, pLen, baseY, turn, surfaceAt } = at;
   const grab = paint.clickable(child);
   const len = num(child, 'length', KERNEL_DEFAULTS.fairing.length);
   const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
   const fshape = str(child, 'fairingShape', 'halfround');
   const start = axialStart(child, len, pStart, pLen);
   const X = ctx.x0 + start * ctx.scale;
-  const y0 = baseY - surfaceAt(start) * ctx.scale;
-  const yh = y0 - hgt * ctx.scale;
+  // It stands along the part's +y, as a lug at angle 0, so the view roll and pod angles turn it the same way.
+  const c = Math.cos(turn);
+  const R = surfaceAt(start);
+  const y0 = baseY - R * c * ctx.scale;
+  const yh = baseY - (R + hgt) * c * ctx.scale;
+  const yTop = Math.min(y0, yh);
   const Xe = X + len * ctx.scale;
-  noteHover(child, X, yh, Xe, y0);
+  noteHover(child, X, yTop, Xe, yTop + Math.max(1, Math.abs(y0 - yh)));
   shapes.push(
     fshape === 'streamlined' ? (
       <polygon
@@ -220,9 +224,9 @@ export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode
       <rect
         key={nextKey()}
         x={X}
-        y={yh}
+        y={yTop}
         width={Math.max(2, len * ctx.scale)}
-        height={Math.max(2, hgt * ctx.scale)}
+        height={Math.max(2, Math.abs(y0 - yh))}
         {...partLine(child, figureInk(child))}
         {...grab}
       />

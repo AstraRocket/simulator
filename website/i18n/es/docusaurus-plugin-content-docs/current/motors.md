@@ -2,6 +2,7 @@
 title: "Motores"
 sidebar_position: 9
 ---
+
 Un motor se asigna al **soporte de motor** (tubo interior) del cohete. Los motores viven en una [configuración de vuelo](./flight-configurations.md), y la pestaña **Configuraciones** es donde se eligen: una tarjeta por soporte, cada una con el motor que lleva y un botón **Cambiar…** para elegir otro.
 
 ## El selector de motores {#the-motor-picker}
@@ -30,7 +31,7 @@ La guía de motores responde a «cuál de estos vuelo»: vuela un conjunto de mo
 2. Reduce la lista con los mismos filtros que el selector de motores. **Cabe en el soporte** está activado por defecto. Los motores que coinciden aparecen debajo de los filtros, todos marcados; desmarca los que no quieras hasta que queden 8 o menos. La guía solo vuela motores cuya curva de empuje está en tu dispositivo: la que viene con el catálogo o una que hayas importado. Un motor sin curva publicada se deja fuera, y la guía dice cuántos.
 3. Pulsa **Volar**. Cada motor se vuela una vez para hallar su **mejor retardo**, y otra vez con el retardo que ofrece más cercano a ese, así que la velocidad de despliegue de su fila es la que da ese retardo. En caso de empate gana el retardo más corto. Todos los vuelos usan la misma semilla de turbulencia, así que las diferencias entre filas vienen de los motores.
 
-La tabla tiene una fila por motor y se ordena por cualquier columna: el retardo con que se voló, el impulso total, el empuje medio y el tiempo de combustión del motor, el apogeo, la velocidad y la aceleración máximas, la velocidad de salida del lanzador, el margen de estabilidad y el empuje/peso a la salida del lanzador, el tiempo hasta el apogeo, el mejor retardo, la velocidad de despliegue y la de aterrizaje. **Estado** da a cada vuelo los mismos avisos que darían sus resultados: salida del lanzador por debajo del mínimo de **Ajustes**, un margen a la salida en el límite o inestable, un despliegue demasiado rápido o demasiado lento, y cuántos avisos de vuelo dio el motor de simulación. Pasa el puntero sobre el estado para leer los avisos.
+La tabla tiene una fila por motor y se ordena por cualquier columna: el retardo con que se voló, el impulso total, el empuje medio y el tiempo de combustión del motor, el apogeo, la velocidad y la aceleración máximas, la velocidad de salida del lanzador, el margen de estabilidad y el empuje/peso a la salida del lanzador, el tiempo hasta el apogeo, el mejor retardo, la velocidad de despliegue y la de aterrizaje. **Estado** da a cada vuelo los mismos avisos que darían sus resultados: salida del lanzador por debajo del mínimo de **Ajustes**, un margen a la salida en el límite, inestable o sobreestable, un despliegue demasiado rápido o demasiado lento, y cuántos avisos de vuelo dio el motor de simulación. Pasa el puntero sobre el estado para leer los avisos.
 
 Un motor que una simulación normal rechazaría aparece debajo de la tabla con el motivo. Por ejemplo, un motor de alta potencia hace que el límite del ángulo del lanzador sea de 20°, así que un lanzamiento a 25° se rechaza solo para ese motor.
 
@@ -47,9 +48,11 @@ Cuando un motor ofrece varios retardos de eyección, elige el que vas a volar (o
 ## Importar tus propios motores {#importing-your-own-motors}
 
 ### Archivos `.eng` (RASP) {#eng-files-rasp}
+
 Importa un archivo de curva de empuje **`.eng`** estándar: lleva su propia curva, así que no hace falta ninguna consulta. Los motores importados aparecen en el selector (señalados y eliminables) y se guardan en tu navegador. Puedes elegir varios archivos a la vez; un archivo que no se puede leer se nombra y los demás se importan.
 
 ### Archivos `.rse` (RockSim) {#rse-files-rocksim}
+
 El mismo botón acepta **`.rse`**, que es el formato indicado para un **híbrido**. RASP no tiene forma de registrar el tipo de un motor, así que un motor importado desde `.eng` es de tipo desconocido, mientras que uno importado desde `.rse` aparece como híbrido (o recargable, o de un solo uso) en el panel de detalle del motor. Los dos formatos pueden indicar que un motor se vende **taponado** (en `.eng`, una `P` en la lista de retardos), que es lo que busca el filtro correspondiente del selector.
 
 `.rse` también lleva más datos que afectan a la simulación. `.eng` da un único peso de propelente y deja que la curva de masa se reconstruya a partir de la curva de empuje; `.rse` registra la masa en cada muestra, y la simulación usa esas cifras medidas directamente cuando el archivo las aporta. También lleva el CG real del motor en el despegue, en lugar de la aproximación a media longitud que obliga a usar un archivo RASP. Un archivo que pide que se recalculen su masa o su CG (`auto-calc-mass`, `auto-calc-cg`) recibe la misma reconstrucción que `.eng`, que es lo que hace OpenRocket con él.
@@ -57,6 +60,7 @@ El mismo botón acepta **`.rse`**, que es el formato indicado para un **híbrido
 Un `.rse` puede contener un motor o toda la gama de un fabricante; se importan todos los motores del archivo y el selector indica cuántos se importaron. El formato se detecta por el contenido del archivo y no por su nombre, así que un `.rse` guardado como `.eng` se lee igualmente bien.
 
 ### Motores personalizados {#custom-motors}
+
 Los motores personalizados o importados se conservan localmente junto a tus materiales personalizados, así que están disponibles en todos tus diseños en ese navegador.
 
 ## Varios soportes {#multiple-mounts}

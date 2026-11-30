@@ -87,4 +87,33 @@ describe('FreeformFinActions', () => {
     expect(Math.max(...pts.map((p) => p[0]!))).toBeCloseTo(3, 1);
     vi.unstubAllGlobals();
   });
+
+  it('says an outline is too detailed, and leaves the fin alone, for a comb of one-pixel teeth', async () => {
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => ({ width: 1200, height: 1200, close: () => {} })),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+      () =>
+        ({
+          drawImage: () => {},
+          getImageData: (_x: number, _y: number, w: number, h: number) => {
+            const data = new Uint8ClampedArray(w * h * 4).fill(255);
+            for (let y = 0; y < h; y++)
+              for (let x = 0; x < w; x++)
+                if (x === 0 || y === h - 1 || y % 2 === 0) data.fill(0, (y * w + x) * 4, (y * w + x) * 4 + 3);
+            return { width: w, height: h, data };
+          },
+        }) as unknown as CanvasRenderingContext2D,
+    );
+    const applyTreeAction = vi.fn();
+    useWorkspaceStore.setState({ applyTreeAction });
+    renderWithProviders(<FreeformFinActions node={fin} />);
+    fireEvent.change(screen.getByLabelText('Import from image'), {
+      target: { files: [new File(['x'], 'comb.png', { type: 'image/png' })] },
+    });
+    expect(await screen.findByText(/The outline is too detailed to trace/)).toBeTruthy();
+    expect(applyTreeAction).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

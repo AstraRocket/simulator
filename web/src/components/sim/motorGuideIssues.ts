@@ -2,7 +2,7 @@ import type { GuideRow } from '../../services/flight/motorGuide';
 import { deploymentVerdict, lastDeployment } from './speedWarnings';
 import { railBand } from '../../services/flight/simReport';
 
-export type GuideIssue = 'slowExit' | 'railMarginal' | 'railUnstable' | 'deployFast' | 'deploySlow';
+export type GuideIssue = 'slowExit' | 'railMarginal' | 'railUnstable' | 'railOverStable' | 'deployFast' | 'deploySlow';
 
 export interface GuideVerdict {
   issues: GuideIssue[];
@@ -23,6 +23,7 @@ export function guideVerdict(row: GuideRow, limits: GuideLimits): GuideVerdict {
   const band = row.railMargin == null ? null : railBand(row.railMargin);
   if (band === 'unstable') issues.push('railUnstable');
   else if (band === 'marginal') issues.push('railMarginal');
+  else if (band === 'overStable') issues.push('railOverStable');
   if (row.deployVelocity != null) {
     const v = deploymentVerdict(
       row.deployVelocity,

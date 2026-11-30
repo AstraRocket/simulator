@@ -73,6 +73,15 @@ describe('the collapsed stability margin', () => {
     );
     const toggle = screen.getByRole('button');
     expect(toggle.textContent).toContain('⚠');
+    expect(toggle.querySelector('.sr-only')!.textContent).toMatch(/Unstable/);
+  });
+
+  it('marks a margin between 0.8 and 1 cal as marginal, with the warning glyph', () => {
+    renderWithProviders(
+      <StabilityBadge info={info({ stabilityCalibers: 0.9 })} expanded={false} onToggle={() => {}} />,
+    );
+    const toggle = screen.getByRole('button');
+    expect(toggle.textContent).toContain('△');
     expect(toggle.querySelector('.sr-only')!.textContent).toMatch(/Marginal/);
   });
 
