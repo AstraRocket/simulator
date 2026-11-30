@@ -6,6 +6,7 @@ import type { UnitSymbols } from '../../prefs/units';
 import { missingRequired, type RequiredLaunchKey } from './requiredLaunch';
 import { badDimensions, overturnedFins, type BadDimension, type NamedPart } from '../design/requiredComponent';
 import { findMounts } from '../design/treeEdit';
+import { engineTree } from '../design/engineTree';
 import { duplicateAltitudeRows } from './windLevels';
 import { hasUsableCurve } from '../motors/motorCurve';
 import type { RocketTree } from '../../engine/openRocketEngine';
@@ -70,7 +71,9 @@ export function unflyableText(
 export type DesignBlocker =
   { kind: 'noMount' } | { kind: 'badGeometry'; bad: BadDimension[] } | { kind: 'finCant'; fins: NamedPart[] };
 
-export function designBlocker(tree: RocketTree): DesignBlocker | null {
+/** Read off the tree the kernel builds: an ignored part neither supplies the mount nor blocks the run. */
+export function designBlocker(design: RocketTree): DesignBlocker | null {
+  const tree = engineTree(design, 'flight');
   if (findMounts(tree).length === 0) return { kind: 'noMount' };
   const bad = badDimensions(tree);
   if (bad.length) return { kind: 'badGeometry', bad };

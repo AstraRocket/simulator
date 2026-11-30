@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import { newFlightConfig, primaryMotor, type FlightConfig } from '../services/flight/flightConfigs';
-import { newSimulation, nextFreeName, simConditions } from '../services/flight/simulations';
+import { copySim, nextFreeName, simConditions } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import { simulateInWorker, SimCanceledError } from '../engine/simClient';
 import { flyGuideBatch, guideConfig, guideRow, type GuideRow, type MotorGuide } from '../services/flight/motorGuide';
@@ -143,7 +143,7 @@ export const createMotorGuideSlice =
         label,
         s.sims.map((x) => x.name),
       );
-      const sim0 = { ...newSimulation(name, made.id, src.launch), prefs: src.prefs };
+      const sim0 = copySim(src, name, made.id);
       set({
         configs: insertAfter(s.configs, from.id, made),
         sims: insertAfter(s.sims, src.id, sim0),

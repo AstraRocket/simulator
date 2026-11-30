@@ -12,7 +12,6 @@ import {
   ensureConfig,
   liveMotors,
   loadoutSignature,
-  motorSpecs,
   newFlightConfig,
   type FlightConfig,
   primaryMotor,
@@ -201,10 +200,10 @@ describe('configFor', () => {
   });
 });
 
-describe('motorSpecs', () => {
+describe('liveMotors', () => {
   it('is every seated spec in tree order', () => {
     const config = newFlightConfig({ pod: { spec: spec('D12') }, aft: { spec: spec('C6') } });
-    expect(motorSpecs(tree, config).map((m) => m.designation)).toEqual(['C6', 'D12']);
+    expect(liveMotors(tree, config).map(([, m]) => m.spec.designation)).toEqual(['C6', 'D12']);
   });
 });
 

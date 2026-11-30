@@ -17,13 +17,15 @@ const FLATNESS = 0.0008;
 const M_PER_PIXEL = 0.001;
 
 export class FinImageError extends Error {
-  constructor(public readonly reason: 'notTouchingBottom' | 'noOutline') {
+  constructor(public readonly reason: 'notTouchingBottom' | 'noOutline' | 'tooComplex') {
     super(reason);
     this.name = 'FinImageError';
   }
 }
 
 type Facing = 'up' | 'down' | 'left' | 'right';
+
+const STATE_BIT: Record<Facing, number> = { up: 1, right: 2, down: 4, left: 8 };
 
 /** Out-of-range reads as 255 (background); `?? 0` would invent fin pixels from truncated data. */
 function darkMask(img: Pixels): Uint8Array {
@@ -36,7 +38,8 @@ function darkMask(img: Pixels): Uint8Array {
   return mask;
 }
 
-function traceOutline(img: Pixels, mask: Uint8Array, startX: number): FinPoint[] {
+/** Null once the walk has met more distinct fin pixels than `maxPixels`. */
+function traceOutline(img: Pixels, mask: Uint8Array, startX: number, maxPixels: number): FinPoint[] | null {
   const { width, height } = img;
   const isFin = (x: number, y: number): boolean =>
     x >= 0 && x < width && y >= 0 && y < height && mask[y * width + x] === 1;
@@ -54,8 +57,17 @@ function traceOutline(img: Pixels, mask: Uint8Array, startX: number): FinPoint[]
   let y = height - 1;
   let offBottom = false;
   const limit = 8 * width * height;
+  const seen = new Uint8Array(width * height);
+  let distinct = 0;
+  // The next step depends only on where the walk stands, its facing and `offBottom`. A state met twice is a loop
+  // that never reaches the end condition (a fin one row tall walks back and forth), so it adds only repeats.
+  const states = new Uint8Array(width * height);
 
   for (let step = 0; step < limit; step++) {
+    const state = STATE_BIT[facing] << (offBottom ? 4 : 0);
+    const met = states[y * width + x]!;
+    if (met & state) break;
+    states[y * width + x] = met | state;
     if (isFin(x + left[facing][0], y + left[facing][1])) facing = turnLeft[facing];
     else if (isFin(x + ahead[facing][0], y + ahead[facing][1])) {
       // Straight on.
@@ -67,7 +79,13 @@ function traceOutline(img: Pixels, mask: Uint8Array, startX: number): FinPoint[]
     y = Math.min(height - 1, Math.max(0, y + dy));
 
     if (y < height - 1) offBottom = true;
-    if (isFin(x, y)) points.push([(x - startX) * M_PER_PIXEL, (height - y - 1) * M_PER_PIXEL]);
+    if (isFin(x, y)) {
+      points.push([(x - startX) * M_PER_PIXEL, (height - y - 1) * M_PER_PIXEL]);
+      if (!seen[y * width + x]) {
+        seen[y * width + x] = 1;
+        if (++distinct > maxPixels) return null;
+      }
+    }
     if (offBottom && y >= height - 1) break;
   }
   return points;
@@ -123,6 +141,13 @@ function simplify(input: FinPoint[]): FinPoint[] {
 /** Pixels; `simplify` is cubic on the main thread. */
 const MAX_TRACE_EDGE = 1200;
 
+/**
+ * Distinct pixels, since the edge cap does not bound the outline: a comb of one-pixel teeth traces through about a
+ * million. A fin filling the largest image meets a few thousand, and an outline this size simplifies in under a
+ * second. A fin one row tall retraces itself until the step limit, but over few pixels, all in line.
+ */
+const MAX_OUTLINE_PIXELS = 20_000;
+
 export function traceSize(width: number, height: number): { width: number; height: number } {
   const factor = Math.ceil(Math.max(width, height) / MAX_TRACE_EDGE);
   if (factor <= 1) return { width, height };
@@ -164,7 +189,9 @@ export function finPointsFromImage(source: Pixels): FinPoint[] {
     }
   }
   if (startX < 0) throw new FinImageError('notTouchingBottom');
-  const traced = simplify(traceOutline(img, mask, startX));
+  const outline = traceOutline(img, mask, startX, MAX_OUTLINE_PIXELS);
+  if (!outline) throw new FinImageError('tooComplex');
+  const traced = simplify(outline);
   if (traced.length < 3) throw new FinImageError('noOutline');
   return sx === 1 && sy === 1 ? traced : traced.map(([x, y]) => [x * sx, y * sy] as FinPoint);
 }

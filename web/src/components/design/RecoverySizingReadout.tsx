@@ -5,7 +5,7 @@ import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import { num } from '../../tree/nodeProps';
 import { useWorkspaceStore, selectActive, selectConfig, selectOutdated } from '../../state/store';
-import { motorSpecs } from '../../services/flight/flightConfigs';
+import { flownMotorCopies } from '../../services/flight/powerClass';
 import { deviceDescent, sharedDeviceNames, type RecoveryDeviceRef } from '../../services/flight/recoveryFlown';
 import { isDefaultComponentName, kernelComponentName } from '../../services/app/warningText';
 import { flightBranches } from '../../services/flight/flightColumns';
@@ -53,7 +53,7 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
   }, [node, tree]);
   const sizing = useMemo(() => {
     const flown = deviceDescent(result, device);
-    const mass = flown?.mass ?? descentMass(info?.mass, motorSpecs(tree, config));
+    const mass = flown?.mass ?? descentMass(info?.mass, flownMotorCopies(tree, config));
     if (mass == null) return null;
     return {
       mass,

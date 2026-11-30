@@ -13,6 +13,9 @@ import {
   defaultMaterialKey,
   parseDefaultMaterialKey,
 } from '../../../src/services/design/materialSlots';
+import { isMaterialFields } from '../../../src/services/materials/materialTypes';
+import { importOrk } from '../../../src/services/files/orkFile';
+import { walkNodes } from '../../../src/tree/treeWalk';
 
 const KEY = nsKey('settings:v1');
 
@@ -401,6 +404,26 @@ describe('default materials across a reload', () => {
     const d = loadSettings().defaultMaterials;
     expect(d['bodytube:bulk']).toEqual({ ...ply, shearModulus: 0.6e9 });
     expect(d['nosecone:bulk']).toEqual(ply);
+  });
+
+  it('reads a shear modulus of 0 or below as the material check and the .ork reader do', () => {
+    const ply = { name: 'Plywood (birch)', density: 630 };
+    const orkRead = (v: number) => {
+      const xml =
+        `<?xml version="1.0"?><openrocket version="1.8"><rocket><name>T</name><subcomponents><stage><name>S</name>` +
+        `<subcomponents><bodytube><name>Body</name><length>0.3</length><radius>0.012</radius>` +
+        `<thickness>0.001</thickness><material type="bulk" density="630" shearModulus="${v}">Plywood (birch)</material>` +
+        `</bodytube></subcomponents></stage></subcomponents></rocket></openrocket>`;
+      const body = [...walkNodes(importOrk(xml).tree.components)].find((n) => n.type === 'bodytube')!;
+      return body['shearModulus'];
+    };
+    for (const v of [0, -1]) {
+      localStorage.setItem(KEY, JSON.stringify({ defaultMaterials: { 'bodytube:bulk': { ...ply, shearModulus: v } } }));
+      const stored = loadSettings().defaultMaterials['bodytube:bulk']!.shearModulus;
+      const usable = isMaterialFields({ ...ply, type: 'bulk', shearModulus: v });
+      expect(stored).toBe(orkRead(v));
+      expect(stored !== undefined).toBe(usable);
+    }
   });
 
   it('reads a key back into its part and material type, and refuses anything else', () => {

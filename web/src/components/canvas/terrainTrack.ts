@@ -7,6 +7,8 @@ export interface TerrainRows {
   rows: TrackRow[];
   /** When the drawn path stops being the engine's and becomes an estimate; Infinity when it never does. */
   estimatedFromT: number;
+  /** Whether the drawn path ends where it meets the terrain, landed or not. */
+  metTerrain: boolean;
 }
 
 // Meters of drop per step carried on past the engine's last sample.
@@ -37,7 +39,7 @@ function between(a: TrackRow, b: TrackRow, f: number): TrackRow {
  * `landed` is whether the engine ended the flight at the ground, rather than in the air.
  */
 export function rowsOnTerrain(rows: readonly TrackRow[], heightAt: HeightAt, landed: boolean): TerrainRows {
-  const kept = { rows: [...rows], estimatedFromT: Infinity };
+  const kept = { rows: [...rows], estimatedFromT: Infinity, metTerrain: false };
   if (rows.length < 2) return kept;
   let top = 0;
   rows.forEach((r, i) => {
@@ -50,7 +52,11 @@ export function rowsOnTerrain(rows: readonly TrackRow[], heightAt: HeightAt, lan
     if (now > 0) continue;
     const before = above(rows[i - 1]!);
     const f = before > now ? Math.min(1, Math.max(0, before / (before - now))) : 0;
-    return { rows: [...rows.slice(0, i), between(rows[i - 1]!, rows[i]!, f)], estimatedFromT: Infinity };
+    return {
+      rows: [...rows.slice(0, i), between(rows[i - 1]!, rows[i]!, f)],
+      estimatedFromT: Infinity,
+      metTerrain: true,
+    };
   }
 
   const end = rows[rows.length - 1]!;
@@ -82,10 +88,10 @@ export function rowsOnTerrain(rows: readonly TrackRow[], heightAt: HeightAt, lan
     if (now <= 0) {
       const before = above(prev);
       out.push(between(prev, next, before > now ? before / (before - now) : 1));
-      return { rows: out, estimatedFromT: end.t };
+      return { rows: out, estimatedFromT: end.t, metTerrain: true };
     }
     out.push(next);
     prev = next;
   }
-  return { rows: out, estimatedFromT: end.t };
+  return { rows: out, estimatedFromT: end.t, metTerrain: false };
 }

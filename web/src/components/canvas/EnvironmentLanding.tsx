@@ -8,8 +8,8 @@ import {
   type GroundPoint,
   bearingFromPad,
   distanceFromPad,
+  landedPoint,
   landingLatLon,
-  landingPoint,
   trackPoints,
 } from '../../services/flight/groundTrack';
 import { driftEllipse } from '../../services/flight/driftEllipse';
@@ -62,12 +62,11 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
   const request = useLatest();
 
   const branches = flightBranches(flight.result);
-  const main = branches[0]!.series;
-  const path = trackPoints(main);
-  const landing = landingPoint(main);
+  const path = trackPoints(branches[0]!.series);
+  const landing = landedPoint(branches[0]);
   const { latitudeDeg: lat, longitudeDeg: lon } = flight.launch;
   const source = flight.launch.weatherSource;
-  if (!landing || lat == null || lon == null) return null;
+  if (!path.length || lat == null || lon == null) return null;
 
   const fmtM = (m: number) => fmtGroundDistance(dist, m);
   const bearing = (p: GroundPoint) => fmtDegrees(u, bearingFromPad(p));
@@ -121,8 +120,8 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
     <CardGroup title={t('env.landing.title')}>
       <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1 text-xs">
         {branches.map((b, i) => {
-          const p = landingPoint(b.series);
-          if (!p) return null;
+          if (!trackPoints(b.series).length) return null;
+          const p = landedPoint(b);
           return (
             <TermRow
               key={i}
@@ -131,9 +130,9 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
                   ? t('env.landing.stageLands', { stage: stageLabel(t, i, b.name) })
                   : t('landing.lands')
               }
-              detail={`${fmtM(distanceFromPad(p))}, ${bearing(p)}`}
+              detail={p ? `${fmtM(distanceFromPad(p))}, ${bearing(p)}` : undefined}
             >
-              {where(b.series)}
+              {p ? where(b.series) : t('flight.notLanded')}
             </TermRow>
           );
         })}
@@ -159,15 +158,17 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
           <StatusLine tone="warn">{run.kind === 'error' ? run.message : ''}</StatusLine>
           {run.kind === 'done' && (
             <>
-              <LandingMap
-                latitudeDeg={lat}
-                longitudeDeg={lon}
-                path={path}
-                landing={landing}
-                samples={hourLandings}
-                ellipse={spread}
-                distanceUnit={dist}
-              />
+              {(landing || hourLandings.length > 0) && (
+                <LandingMap
+                  latitudeDeg={lat}
+                  longitudeDeg={lon}
+                  path={path}
+                  landing={landing}
+                  samples={hourLandings}
+                  ellipse={spread}
+                  distanceUnit={dist}
+                />
+              )}
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-left text-ink-muted">
@@ -195,11 +196,15 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
                               </span>
                             ))}
                           </td>
-                        ) : (
+                        ) : p ? (
                           <>
-                            <td>{p ? fmtM(distanceFromPad(p)) : NO_VALUE}</td>
-                            <td>{p ? bearing(p) : NO_VALUE}</td>
+                            <td>{fmtM(distanceFromPad(p))}</td>
+                            <td>{bearing(p)}</td>
                           </>
+                        ) : (
+                          <td colSpan={2} className="text-ink-muted">
+                            {t('flight.notLanded')}
+                          </td>
                         )}
                       </tr>
                     );

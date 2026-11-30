@@ -12,6 +12,7 @@ import { degToRad } from '../../../prefs/units';
 import { LAUNCH_SI } from '../../../prefs/launchUnits';
 import { DEFAULT_HEADING_DEG } from '../../flight/windLevels';
 import { G0 } from '../../motors/motorMath';
+import { ISA_PRESSURE_PA, ISA_TEMPERATURE_K } from '../../flight/isa';
 import { DEFAULT_SETTINGS } from '../../storage/settings';
 import { KERNEL_LAUNCH_SITE, KERNEL_RELATIVE_HUMIDITY } from '../../../tree/kernelDefaults';
 import { FLIGHT_DATA_ATTRS, SIM_PREF_TAGS } from './simulationTags';
@@ -156,8 +157,10 @@ function atmosphereXml(w: OrkWriter, depth: number, launch: LaunchConditions): v
   } else {
     // Kelvin / pascal.
     emit(depth, '<atmosphere model="extendedisa">');
-    emit(depth + 1, `<basetemperature>${LAUNCH_SI.degC.toSi(launch.temperatureC ?? 15)}</basetemperature>`);
-    emit(depth + 1, `<basepressure>${LAUNCH_SI.hPa.toSi(launch.pressureHPa ?? 1013.25)}</basepressure>`);
+    const tK = launch.temperatureC != null ? LAUNCH_SI.degC.toSi(launch.temperatureC) : ISA_TEMPERATURE_K;
+    const pPa = launch.pressureHPa != null ? LAUNCH_SI.hPa.toSi(launch.pressureHPa) : ISA_PRESSURE_PA;
+    emit(depth + 1, `<basetemperature>${tK}</basetemperature>`);
+    emit(depth + 1, `<basepressure>${pPa}</basepressure>`);
     // Always, as `OpenRocketSaver` writes it: with none, desktop takes its user's preferred humidity.
     emit(
       depth + 1,

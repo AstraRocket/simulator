@@ -1,5 +1,5 @@
 import { keyedText, type Keyed, type Translate } from '../../i18n/keyedError';
-import { fmtList } from '../../i18n/format';
+import { fmtList, fmtUpTo } from '../../i18n/format';
 
 /** A plain string comes only from an older saved workspace; never create one. */
 export type ImportNote = string | KeyedNote;
@@ -40,20 +40,24 @@ const isKeyedValue = (v: unknown): v is Keyed =>
 const itemText = (item: unknown, t: Translate): string =>
   typeof item === 'string' ? item : isKeyedValue(item) ? keyedText(item, t) : '';
 
-function valueText(v: NoteValue, t: Translate): string | number {
+// Digits enough to keep every one a producer rounded a figure to: only the separators follow the locale.
+const NUMBER_DIGITS = 15;
+
+function valueText(v: NoteValue, t: Translate): string {
   if (isList(v)) {
     const items = v.list.map((item) => itemText(item, t)).map((s) => (v.quote ? `"${s}"` : s));
     return `${fmtList(items)}${v.more ? ' …' : ''}`;
   }
   if (isKeyedValue(v)) return keyedText(v, t);
-  return typeof v === 'string' || typeof v === 'number' ? v : '';
+  if (typeof v === 'number') return fmtUpTo(v, NUMBER_DIGITS);
+  return typeof v === 'string' ? v : '';
 }
 
 /** '' for a note with no text in this build, which a caller drops rather than show its key. */
 export function importNoteText(note: ImportNote, t: Translate): string {
   if (typeof note === 'string') return note;
   if (!note || typeof note !== 'object' || typeof note.key !== 'string') return '';
-  const flat: Record<string, string | number> = {};
+  const flat: Record<string, string> = {};
   for (const [name, v] of Object.entries(note.values ?? {})) flat[name] = valueText(v, t);
   const text = note.values ? t(note.key, flat) : t(note.key);
   // i18next hands back the key it has no text for: a note saved by an older build, whose key has since gone.

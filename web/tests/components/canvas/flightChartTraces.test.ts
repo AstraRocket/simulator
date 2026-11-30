@@ -150,6 +150,26 @@ describe('the altitude and velocity panels', () => {
   });
 });
 
+describe('the acceleration, dynamic pressure and roll rate panels', () => {
+  it('follow the Max accel, Max Q and Max roll chips over the global unit', () => {
+    const chips: Record<string, string> = { 'sim.maxAccel': 'G', 'sim.maxQ': 'psi', 'sim.maxRoll': 'rpm' };
+    const global: Record<string, string> = { acceleration: 'm/s²', pressure: 'Pa', rollRate: 'rad/s' };
+    const u = {
+      factor: () => 1,
+      sym: (q: string, scope?: string) => (scope && chips[scope]) || global[q]!,
+      at: () => ({ toUi: () => 0 }),
+    };
+    const meta = (key: string) => SERIES.find((m) => m.key === key)!;
+    // Standard gravity, the pound per square inch, and one revolution per minute in rad/s.
+    expect(traceScale(meta('acceleration'), u as never)).toBeCloseTo(1 / 9.80665, 12);
+    expect(traceUnit(meta('acceleration'), u as never, (k) => k)).toBe('G');
+    expect(traceScale(meta('dynamicPressure'), u as never)).toBeCloseTo(1 / 6894.75729, 12);
+    expect(traceUnit(meta('dynamicPressure'), u as never, (k) => k)).toBe('psi');
+    expect(traceScale(meta('rollRate'), u as never)).toBeCloseTo(60 / (2 * Math.PI), 12);
+    expect(traceUnit(meta('rollRate'), u as never, (k) => k)).toBe('rpm');
+  });
+});
+
 describe('the stability panel', () => {
   it('labels calibers with the translated word, as the rest of the app does', () => {
     const stability = SERIES.find((m) => m.key === 'stability')!;

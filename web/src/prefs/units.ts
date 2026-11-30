@@ -241,6 +241,13 @@ export function siToUiDelta(quantity: Quantity, symbol: string, si: number): num
   return si / unitDef(quantity, symbol).toSI;
 }
 
+/** q·α in `pressureSym` times `angleSym`, as a symbol. */
+export const qAlphaSym = (pressureSym: string, angleSym: string): string => `${pressureSym}·${angleSym}`;
+
+/** Pa·rad to `pressureSym` times `angleSym`. Neither quantity has a unit with an offset, so one factor converts it. */
+export const qAlphaFactor = (pressureSym: string, angleSym: string): number =>
+  siToUiDelta('pressure', pressureSym, 1) * siToUiDelta('angle', angleSym, 1);
+
 /** Not interchangeable with `schematicGeometry.niceRulerStep` (different rungs and scale). */
 export function niceStep(x: number): number {
   if (!(x > 0) || !Number.isFinite(x)) return 1;

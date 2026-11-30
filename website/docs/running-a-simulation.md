@@ -2,6 +2,7 @@
 title: "Running a Simulation"
 sidebar_position: 12
 ---
+
 Simulations live on the **Simulations** tab: a table with one row per simulation. On a wide screen the selected simulation's editor sits in a column to the right of the table; on a phone it sits under the table. A simulation is a [flight configuration](./flight-configurations.md) (the motors, the recovery and the staging) flown under a set of launch conditions, so each row stores its own name, the configuration it flies, its conditions and its last result. You can keep **several named simulations** for one design (e.g. different motors or launch sites), **duplicate** one as a starting point, and delete them. The toolbar above the table holds **＋ New**, **Duplicate simulation** and the red **Delete simulation**. Duplicate and Delete act on every selected row, or on the current one when none is selected. Each copy goes right after the row it came from, and copies of several rows come out selected. Duplicate asks first when **Confirm duplication of simulations** is on, and Delete when **Confirm deletion of simulations** is on, both in [Settings ▸ Simulation](./settings.md#simulation-defaults) and both on by default. The workspace always keeps at least one simulation, so Delete is disabled when only one remains, or when every row is selected.
 
 **Run outdated (N)** in the toolbar flies every simulation that has never run or whose result is outdated; N is how many that is. It ignores the checkboxes, and it is disabled when every simulation is up to date.
@@ -10,7 +11,7 @@ A row that has a result ends in a 📊 button, **View results**, which opens the
 
 **Columns** in the toolbar chooses which columns the table shows, from every figure the results offer: apogee, the speeds, acceleration and Mach, Max-Q, max q·α, max roll rate, the launcher-exit figures, max wind, rail length needed, the times, the optimum delay, deployment and landing speeds, and downrange distance. The table scrolls sideways when they do not fit. Drag a column heading onto another to move it there, or use the ◀ ▶ buttons beside it in the menu. A column you turn on goes last. **Name** can move but not hide. Your choice and order are remembered in this browser. Columns worked out from the flight samples (Max-Q, max q·α, max roll rate, the exit time, thrust/weight, margin and angle, and downrange) stay blank for a simulation with only a summary from a file until it is run here.
 
-Select rows as in a file list: click a row to pick it alone, **Ctrl+click** (**⌘+click** on a Mac) to add or drop a row, and **Shift+click** to pick every row from the current one to the one you click. The checkboxes do the same, for a touch screen. The selection chooses which rows **Run** flies, which rows **Duplicate** and **Delete** act on, and which rows the editor changes. With more than one selected, the editor says *Editing N selected simulations*, and a field you change is set on all of them, the configuration included. Names stay per simulation. A field where the selected simulations differ says so, and changing it sets them all to the new value.
+Select rows as in a file list: click a row to pick it alone, **Ctrl+click** (**⌘+click** on a Mac) to add or drop a row, and **Shift+click** to pick every row from the current one to the one you click. The checkboxes do the same, for a touch screen. The selection chooses which rows **Run** flies, which rows **Duplicate** and **Delete** act on, and which rows the editor changes. With more than one selected, the editor says _Editing N selected simulations_, and a field you change is set on all of them, the configuration included. Names stay per simulation. A field where the selected simulations differ says so, and changing it sets them all to the new value.
 
 **⬇ CSV** in the toolbar downloads the **run table**: every simulation as one row, with its configuration, motors, status and results (apogee, speeds, times, Max-Q, max q·α and max roll rate) in your units; max q·α is in your pressure unit times your angle unit, as its column header says. A simulation that has not flown is listed with its figures blank, and an outdated one is marked as such, since its figures describe the design before your latest edits.
 
@@ -26,7 +27,7 @@ Each simulation has its own launch configuration, grouped into cards:
 
 - **Launch rail**, **Launch rod** or **Launcher**: length, angle from vertical, and direction (or "launch into the wind"). The card takes its name from the design's guides: rail buttons ride a rail, launch lugs ride a rod, and a design with neither, or both, says launcher. The same word is used in the results tiles, the flight events, the warnings and the report.
 - **Launch site**: altitude, latitude, and longitude, plus [saved locations](#saved-locations) and a [map](#the-map).
-- **Atmosphere**: ISA standard, or override temperature, pressure and humidity, or fill them and the wind from a [weather forecast](#weather). **Pressure** is the pressure *at the site*, not the sea-level figure weather apps and airport reports usually give. A typed pressure well above the standard pressure for the site's elevation gets an amber note under the field saying so, since that is what a sea-level figure looks like at a high field. The note never blocks a run, since the value may be correct.
+- **Atmosphere**: ISA standard, or override temperature, pressure and humidity, or fill them and the wind from a [weather forecast](#weather). **Pressure** is the pressure _at the site_, not the sea-level figure weather apps and airport reports usually give. A typed pressure well above the standard pressure for the site's elevation gets an amber note under the field saying so, since that is what a sea-level figure looks like at a high field. The note never blocks a run, since the value may be correct.
 - **Wind**: average speed, gusts (standard deviation), and direction; or a **multi-level** wind profile that varies with altitude.
 - **Earth model**: flat, spherical, or WGS84 (affects long/high flights), and **Gravity**: WGS84 or **Constant**. Constant takes a **g** value.
 
@@ -39,7 +40,7 @@ The launch site is a property of the **field**, not of a flight, so it does not 
 - **🔍 Find a place** sets the site from a place name, a postal code, pasted coordinates or a map link. A name or postal code is looked up with Open-Meteo's place search, the same way the weather is fetched, and lists the matches with their elevation; choosing one sets latitude, longitude and elevation as one edit. Coordinates and map links from Google, Apple, OpenStreetMap or Bing are read in the app and never sent anywhere, and only the elevation at that point is looked up. When no elevation is found, as when you are offline, the elevation is left blank rather than kept from the previous site. A shortened link (`maps.app.goo.gl/…`) hides the place behind a redirect, so open it and paste the full address instead. Place names come from GeoNames, under CC BY 4.0.
 - **💾 Save this location** stores the three site fields under a name. Saving under a name you already used updates that location instead of adding a second one you could not tell apart in the list.
 - The **dropdown** applies a saved location's latitude, longitude and elevation. It is one ordinary edit, so it undoes like any other. It reads **Custom location** whenever the fields match no saved location, recognized from the numbers themselves, so it stays right whether you typed them, imported them from a `.ork` or used 📍 **Use my location**. Picking **Custom location** yourself returns the three site fields to your [Settings](./settings.md) launch defaults: the **Kennedy Space Center** unless you have changed them. Use it when you are somewhere new and would rather start from a known place than edit a saved location's numbers one at a time. The map has a place to open, and all three fields stay filled, so the run is never refused for a blank field. It is an ordinary edit too, so undo brings the old site back.
-- **⚙ Manage saved locations** is a two-pane library: the locations on the left with their coordinates, so two fields with similar names can be told apart, and the selected one open on the right. The editor is the whole location (name, latitude, longitude, elevation and the map) because a mistyped coordinate is the thing you most often want to fix. **Save** writes it and leaves it selected, **Discard** puts it back as it was stored, and moving to another location with unsaved edits asks first. **Use** applies the selected location to the simulation you have open, and is refused while you have unsaved edits, since it applies a site you have *saved*. **New location** creates one by typing the numbers in. The same library is in the **menu → Launch Locations**, beside the Motor Dashboard, so you can look at your locations without first opening a simulation, and **New location** is the way to add one from there, where no launch fields are on screen to save from.
+- **⚙ Manage saved locations** is a two-pane library: the locations on the left with their coordinates, so two fields with similar names can be told apart, and the selected one open on the right. The editor is the whole location (name, latitude, longitude, elevation and the map) because a mistyped coordinate is the thing you most often want to fix. **Save** writes it and leaves it selected, **Discard** puts it back as it was stored, and moving to another location with unsaved edits asks first. **Use** applies the selected location to the simulation you have open, and is refused while you have unsaved edits, since it applies a site you have _saved_. **New location** creates one by typing the numbers in. The same library is in the **menu → Launch Locations**, beside the Motor Dashboard, so you can look at your locations without first opening a simulation, and **New location** is the way to add one from there, where no launch fields are on screen to save from.
 
 Elevation is shown and edited in whatever unit your **Launch site** card uses, so a field at 6,004 ft reads that way in both places. Latitude and longitude are always degrees, and both are required: 0°, 0° is a point in the Gulf of Guinea, not "unset". Beside each one, the unit names the hemisphere the sign puts the site in (**° N** or **° S**, **° E** or **° W**) as you type, so a dropped minus sign shows at once.
 
@@ -73,7 +74,7 @@ Below them, for the same hour, the dialog shows the forecast **cloud cover** (al
 
 A forecast is a model's estimate. Applying it is an ordinary edit that undoes like any other, and results flown under the old conditions show as outdated.
 
-The Atmosphere card then says where the values came from, such as *Open-Meteo forecast for Oct 5, 2026, 12:00 PM MDT at 39.739°, -104.990°, fetched Oct 4, 2026, 9:14 AM MDT*, with Open-Meteo's credit, and adds a note when one of these is true:
+The Atmosphere card then says where the values came from, such as _Open-Meteo forecast for Oct 5, 2026, 12:00 PM MDT at 39.739°, -104.990°, fetched Oct 4, 2026, 9:14 AM MDT_, with Open-Meteo's credit, and adds a note when one of these is true:
 
 - **Edited since it was applied**: a value the forecast filled has been changed.
 - **The launch site has moved**: the latitude or longitude is no longer the place the forecast was for.
@@ -130,7 +131,7 @@ There are two kinds of problem, and they behave differently:
 - **Two wind levels at the same altitude**: the multi-level wind profile has two rows at one altitude. Change or remove one in the **Wind Profile Editor**.
 - **Launch conditions outside the safety codes**: a launcher more than 30° from vertical for a model rocket or 20° for a high power one, or surface wind above 20 mph. See [Safety limits](#safety-limits) below.
 
-The button is disabled only when *nothing* selected can fly. Otherwise it stays enabled, counts the rows that will actually run, and names the ones it is skipping. A row that cannot fly does not stop the others.
+The button is disabled only when _nothing_ selected can fly. Otherwise it stays enabled, counts the rows that will actually run, and names the ones it is skipping. A row that cannot fly does not stop the others.
 
 ### Safety limits
 
@@ -147,9 +148,7 @@ Only the wind **at the pad** is judged. On a multi-level profile that is the gro
 
 These are flying limits, not modeling limits. They are about whether the launch should happen, so unlike your rocket's geometry, a file's values are not accepted as they stand. Out-of-limits conditions from a file are flagged, and the run is refused until they are brought inside.
 
-These two checks are also the *only* safety rules the app enforces. What the simulation does and does not model, and what to verify on the real rocket before you fly it, is in [Safety](./safety.md).
-
-
+These two checks are also the _only_ safety rules the app enforces. What the simulation does and does not model, and what to verify on the real rocket before you fly it, is in [Safety](./safety.md).
 
 ## Read the results
 
@@ -162,7 +161,7 @@ Click its heading to fold the explanation away. Folding asks you to acknowledge 
 Under it, results are shown as tiles, in roughly chronological flight order, including:
 
 - **Rail exit** (**Rod exit** or **Launcher exit**, after the design's guides): the speed as the rocket leaves the launcher, flagged if below your safety minimum
-- **Static margin @ rail exit** (**@ rod exit** or **@ launcher exit**, after the design's guides): the stability margin in calibers at the moment the rocket leaves the guide, with the CP at that moment, marked stable, marginal or unstable. The Information strip's stability figure is for the rocket on the pad; this one uses the real speed and the partly burned motor.
+- **Static margin @ rail exit** (**@ rod exit** or **@ launcher exit**, after the design's guides): the stability margin in calibers at the moment the rocket leaves the guide, with the CP at that moment, marked stable, marginal, unstable or over-stable in the same bands as the Information strip. The Information strip's stability figure is for the rocket on the pad; this one uses the real speed and the partly burned motor.
 - **Time at exit**, **thrust/weight at exit** and **angle of attack at exit**: when the rocket left the launcher, how hard the motor was pushing against its weight then, and the angle the airflow met it at. That angle is the weathercocking, flown with the run's own wind, and it is flagged above the usual 20° limit.
 - **Max wind for 20°**: the steady wind that would turn the airflow 20° at the launcher-exit speed (that speed times tan 20°)
 - **Rail length needed** (**Rod length needed** or **Launcher length needed**, after the design's guides): how long a launcher this rocket needs to leave it at your minimum exit speed from **Settings > Simulation**. The engine flies a short extra probe of the same rocket on a very long launcher to find it. It is flagged when it is longer than the launcher you set, or when no launcher is long enough because the motor burns out first.
@@ -176,7 +175,7 @@ Under it, results are shown as tiles, in roughly chronological flight order, inc
 
 ### Flight events
 
-Under the tiles, the **Flight events** table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only *when* they happened.
+Under the tiles, the **Flight events** table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.
 
 Every event the engine raises is named, not just the five the charts label, including rail departure, ignition, stage separation and tumble, which the charts do not label. Each row carries the **altitude** and **speed** at its instant, in units you set from the column headers, and these events add more figures on a second line:
 
@@ -192,4 +191,4 @@ For the full time-history, open the **[Flight and 3D-path views](./views-and-ana
 
 ## Editing invalidates results
 
-Changing the design does not delete a simulation's result. The numbers stay readable, and the simulation is marked **Outdated** in the table and on the Results tab, because they no longer describe the rocket. Press **Run** (or **Run outdated**) to bring them up to date. **Undo/redo** restores your design and simulation *inputs* and keeps the current results; a result reads as outdated unless the restored inputs are the ones it was flown with.
+Changing the design does not delete a simulation's result. The numbers stay readable, and the simulation is marked **Outdated** in the table and on the Results tab, because they no longer describe the rocket. Press **Run** (or **Run outdated**) to bring them up to date. **Undo/redo** restores your design and simulation _inputs_ and keeps the current results; a result reads as outdated unless the restored inputs are the ones it was flown with.

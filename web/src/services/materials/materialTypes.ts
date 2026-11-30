@@ -20,8 +20,11 @@ export interface Material {
   custom?: boolean;
 }
 
-const isShearModulus = (v: unknown): boolean =>
-  v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+/** A usable shear modulus, Pa: finite and not negative, 0 being desktop's "unset"; anything else is undefined. */
+export const shearModulusOf = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined;
+
+const isShearModulus = (v: unknown): boolean => v === undefined || shearModulusOf(v) !== undefined;
 
 // Read only by the drift gate (`engine-java/extract/extract.mjs --check`).
 type MaterialKind = 'upstream' | 'adhesive' | 'corrected';

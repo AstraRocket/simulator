@@ -159,8 +159,6 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
   const catalog = await loadCatalog();
   const embedded = embeddedCurves(res.embeddedMotors, notes);
 
-  const round1 = (mm: number): string => String(roundTo(mm, 1));
-
   // The digest is part of the key: two custom curves sharing a designation are two motors.
   const resolved = new Map<string, MotorSpec>();
   const resolveMotor = async (ref: OrkMotorRef): Promise<MotorSpec> => {
@@ -243,8 +241,8 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
       keyedNote('importNote.motorTooWide', {
         motor: spec.designation,
         mount,
-        diameter: round1(diameter),
-        bore: round1(fit.bore),
+        diameter: roundTo(diameter, 1),
+        bore: roundTo(fit.bore, 1),
       }),
     );
   };

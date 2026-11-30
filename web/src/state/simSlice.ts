@@ -9,6 +9,7 @@ import {
 import { ensureConfig, type FlightConfig } from '../services/flight/flightConfigs';
 import {
   changedPrefKeys,
+  copySim,
   isOutdated,
   newSimulation,
   nextFreeName,
@@ -205,12 +206,7 @@ export const createSimSlice =
           const name = nextFreeName(i18n.t('sims.copyName', { name: src.name }), taken);
           taken.push(name);
           // Shares the configuration, not a clone, so a motor change applies to both.
-          const s0 = {
-            ...newSimulation(name, src.configId, src.launch),
-            prefs: src.prefs,
-            // Carries its custom aerodynamic data, as a desktop copy does.
-            ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
-          };
+          const s0 = copySim(src, name, src.configId);
           sims = insertAfter(sims, src.id, s0);
           copies.push(s0.id);
         }

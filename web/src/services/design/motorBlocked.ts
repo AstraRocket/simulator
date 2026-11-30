@@ -1,8 +1,8 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import type { FlightConfig } from '../flight/flightConfigs';
 import { axialFrames } from '../../tree/axialRebase';
-import { clusterPlacesOf } from '../../tree/cluster';
-import { num } from '../../tree/nodeProps';
+import { innerTubeRadius, num } from '../../tree/nodeProps';
+import { placementOffsets } from '../../tree/placement';
 import { motorSeatStart } from '../../tree/position';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { hasShoulder, shouldersOf, stationRadius, type Shoulder } from '../../tree/shapeProfile';
@@ -49,15 +49,8 @@ interface Obstacle {
   pod: string | null;
 }
 
-const at = (radialPosition: number, radialDirection: number): Center => ({
-  y: radialPosition * Math.cos(radialDirection),
-  z: radialPosition * Math.sin(radialDirection),
-});
-
-const ownCenter = (n: ComponentNode): Center[] => [at(num(n, 'radialPosition', 0), num(n, 'radialDirection', 0))];
-
-const tubeCenters = (n: ComponentNode): Center[] =>
-  n.type === 'innertube' ? clusterPlacesOf(n).map((p) => at(p.radialPosition, p.radialDirection)) : [{ y: 0, z: 0 }];
+/** Where each copy sits in its parent's cross-section: an inner tube's cluster, or any other ring's radial place. */
+const centersOf = (n: ComponentNode): Center[] => placementOffsets(n, innerTubeRadius(n));
 
 /** Parts a motor cannot pass. Recovery gear, wadding and mass objects pack around a motor, so are not among them. */
 function obstacle(
@@ -70,11 +63,11 @@ function obstacle(
   const enclosing = parent ? tubeRadii(parent) : null;
   switch (n.type) {
     case 'bulkhead':
-      return { node: n, ...span, innerR: 0, outerR: plateOuter(n, enclosing), centers: ownCenter(n) };
+      return { node: n, ...span, innerR: 0, outerR: plateOuter(n, enclosing), centers: centersOf(n) };
     case 'engineblock': {
       const outerR = plateOuter(n, enclosing);
       const wall = num(n, 'thickness', KERNEL_DEFAULTS.engineblock.thickness);
-      return { node: n, ...span, innerR: Math.max(0, outerR - wall), outerR, centers: ownCenter(n) };
+      return { node: n, ...span, innerR: Math.max(0, outerR - wall), outerR, centers: centersOf(n) };
     }
     case 'centeringring': {
       const outerR = plateOuter(n, enclosing);
@@ -83,13 +76,13 @@ function obstacle(
         ...span,
         innerR: statedOrRingBore(n, parent, outerR, parentStart),
         outerR,
-        centers: ownCenter(n),
+        centers: centersOf(n),
       };
     }
     case 'tubecoupler':
     case 'innertube': {
       const r = tubeRadii(n);
-      return r ? { node: n, ...span, innerR: r.innerR, outerR: r.outerR, centers: tubeCenters(n) } : null;
+      return r ? { node: n, ...span, innerR: r.innerR, outerR: r.outerR, centers: centersOf(n) } : null;
     }
     default:
       return null;
@@ -297,7 +290,7 @@ export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]
       mount,
       start: frame.start,
       end: frame.start + frame.length,
-      seats: tubeCenters(mount),
+      seats: centersOf(mount),
       pod: pods.get(id) ?? null,
       parent: parents.get(id) ?? null,
     };

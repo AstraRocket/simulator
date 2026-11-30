@@ -6,7 +6,7 @@ import { uuid } from '../app/uuid';
 import { degToRad } from '../../prefs/units';
 import { LAUNCH_SI } from '../../prefs/launchUnits';
 import { stableJson } from '../app/stableJson';
-import { DEFAULT_HEADING_DEG, surfaceWind } from './windLevels';
+import { DEFAULT_HEADING_DEG, rodHeadingDeg } from './windLevels';
 import { collectNodes } from '../../tree/treeWalk';
 import { isRecoveryDevice, MAIN_DEVICE_KEY } from '../design/treeEdit';
 import { settleLinkedDimensions } from '../design/linkedDimensions';
@@ -201,6 +201,15 @@ export function newSimulation(name: string, configId: string, launch: LaunchCond
   return { id: newSimId(), name, configId, launch, result: null };
 }
 
+/** A new simulation, not yet run, with the source's launch, settings and custom aerodynamic data, as a desktop copy has. */
+export function copySim(src: Simulation, name: string, configId: string): Simulation {
+  return {
+    ...newSimulation(name, configId, src.launch),
+    prefs: src.prefs,
+    ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
+  };
+}
+
 export interface SimPrefs {
   timeStep: number;
   maxTime: number;
@@ -259,13 +268,10 @@ export function seedFromInput(v: number | null): number | null {
 
 // Radians, kelvin, Pa. `tables` are the simulation's desktop CSV tables (`aeroTablesOf`).
 export function simConditions(launch: CompleteLaunch, prefs?: SimPrefs, tables: AeroTables = {}) {
-  // Into the wind uses the pad-altitude wind, as SimulationOptions.getLaunchRodDirection does.
-  const windDirDeg = surfaceWind(launch).headingDeg;
-  const rodDirDeg = launch.launchIntoWind ? windDirDeg : (launch.launchRodDirectionDeg ?? DEFAULT_HEADING_DEG);
   return {
     launchRodLength: launch.launchRodLengthM,
     launchRodAngle: degToRad(launch.launchRodAngleDeg),
-    launchRodDirection: degToRad(rodDirDeg),
+    launchRodDirection: degToRad(rodHeadingDeg(launch)),
     windAverage: launch.windAverage,
     windStdDeviation: launch.windStdDev,
     windDirection: degToRad(launch.windDirectionDeg ?? DEFAULT_HEADING_DEG),

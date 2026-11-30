@@ -17,7 +17,7 @@ import type { PartDecal } from '../../design/decal';
 import { decalPathOf } from './exportDecals';
 import { designSeparation } from '../../flight/flightConfigs';
 import { FILLET_MATERIAL_KEYS, resolvedMaterial, type ResolvedMaterial } from '../../design/materialSlots';
-import type { MaterialType } from '../../materials/materialTypes';
+import { shearModulusOf, type MaterialType } from '../../materials/materialTypes';
 import { DESKTOP_PART_NAMES } from '../desktopPartNames';
 
 const CARDBOARD = KERNEL_MATERIALS.bulk;
@@ -54,7 +54,8 @@ function groupAttr(group: unknown): string {
 
 /** Absent stays absent: desktop's `MaterialSetter` treats presence as the modulus being set. */
 function shearModulusAttr(v: unknown): string {
-  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? ` shearModulus="${v}"` : '';
+  const shear = shearModulusOf(v);
+  return shear === undefined ? '' : ` shearModulus="${shear}"`;
 }
 
 /** A stated material's group is mapped to desktop's; the kernel defaults' groups are desktop's already. */

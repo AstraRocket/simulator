@@ -4,6 +4,8 @@ import { flightBranches } from '../../services/flight/flightColumns';
 import { eventTime, forwardFlightEnd } from '../../services/flight/flightEvents';
 import { buildTrack, hasAttitude, trackRows, type FlightTrack } from './flightTrack';
 import { rowsOnTerrain, type HeightAt } from './terrainTrack';
+import { stageLabel } from '../../i18n/format';
+import { exportFilename } from '../../services/files/saveFile';
 
 // A burnout with no open burn extends the previous window (cluster motors burning out apart).
 export function boostWindows(events: readonly Pick<FlightEvent, 'type' | 'time'>[]): [number, number][] {
@@ -31,6 +33,8 @@ export interface ColoredTrack extends FlightTrack {
   colors: [number, number, number][];
   /** From here on the path is carried past the engine's last sample to the ground: an estimate. */
   estimatedFromT: number;
+  /** Whether the path ends on the terrain it was given, landed or not. */
+  metTerrain: boolean;
 }
 
 /** The first branch's track, with every branch's in `tracks`, in `flightBranches` order. */
@@ -75,9 +79,9 @@ export function buildFlightScene(result: FlightResult, phase: PhaseColors, heigh
 
   const tracks = flown.map(({ rows: engineRows, events, summary }): ColoredTrack => {
     const landed = eventTime(events, 'GROUND_HIT') != null;
-    const { rows, estimatedFromT } = heightAt
+    const { rows, estimatedFromT, metTerrain } = heightAt
       ? rowsOnTerrain(engineRows, heightAt, landed)
-      : { rows: engineRows, estimatedFromT: Infinity };
+      : { rows: engineRows, estimatedFromT: Infinity, metTerrain: false };
     const lastT = last(rows)?.t ?? 0;
     const apT = eventTime(events, 'APOGEE') ?? summary?.timeToApogee ?? lastT;
     const burns = boostWindows(events);
@@ -96,6 +100,7 @@ export function buildFlightScene(result: FlightResult, phase: PhaseColors, heigh
       landY: heightAt ? (last(rows)?.a ?? 0) * s : 0,
       apexT: rows[top]?.t ?? 0,
       estimatedFromT,
+      metTerrain,
       colors: rows.map((r) => {
         const c = new THREE.Color(isBoosting(r.t, burns) ? phase.boost : r.t <= apT ? phase.coast : phase.descent);
         return [c.r, c.g, c.b];
@@ -161,6 +166,20 @@ export function eventPills(scene: FlightScene, events: readonly PillEvent[]): Ev
 }
 
 /** The middle of every track's span: labels are pushed away from it, to the outside of the flight. */
+/** Each branch's stage label, as the other flight views name it; stages that read the same are numbered. */
+export function flightStageNames(
+  result: FlightResult,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string[] {
+  const named = flightBranches(result).map((b, i) => stageLabel(t, i, b.name));
+  return named.map((name, i) => (named.indexOf(name) < i ? `${name} (${i + 1})` : name));
+}
+
+/** The flight video's file base and title, after the design's name. */
+export function flightVideoNaming(designName: string): { base: string; title: string } {
+  return { base: exportFilename([designName, 'flight'], '').slice(0, -1), title: designName };
+}
+
 export function flightMiddle(scene: FlightScene): THREE.Vector3 {
   const box = new THREE.Box3();
   for (const t of scene.tracks) for (const p of t.scenePts) box.expandByPoint(p);

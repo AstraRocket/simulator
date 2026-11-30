@@ -27,6 +27,7 @@ import { parseDefaultMaterialKey } from '../design/materialSlots';
 import { THEME_PREFS, type NonDaylightPref, type ThemePref } from '../app/theme';
 import { KERNEL_LAUNCH_SITE } from '../../tree/kernelDefaults';
 import { isRecord } from '../app/numbers';
+import { shearModulusOf } from '../materials/materialTypes';
 
 // The minimum keeps the design actions on one row.
 export const TREE_PANE_MIN = 300;
@@ -382,10 +383,8 @@ export function settingsFrom(value: unknown): Settings {
         )
           return [];
         const group = typeof m.group === 'string' && m.group.trim() !== '' ? { group: m.group } : {};
-        const shear =
-          typeof m.shearModulus === 'number' && Number.isFinite(m.shearModulus) && m.shearModulus > 0
-            ? { shearModulus: m.shearModulus }
-            : {};
+        const shearModulus = shearModulusOf(m.shearModulus);
+        const shear = shearModulus === undefined ? {} : { shearModulus };
         return [[key, { name: m.name, density: m.density, ...group, ...shear }]];
       }),
     ),

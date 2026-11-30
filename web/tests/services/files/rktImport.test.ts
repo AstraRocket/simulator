@@ -316,7 +316,7 @@ describe('importRkt', () => {
     expect(noteTexts(res.notes).join(' ')).toContain('Strake');
     expect(noteTexts(res.notes).join(' ')).toMatch(/motor selections and launch conditions are not imported/i);
     expect(noteTexts(res.notes)).toContain(
-      'Chute: imported as a single round parachute with the same drag area, 361.6 mm across instead of 400.0 mm.',
+      'Chute: imported as a single round parachute with the same drag area, 361.6 mm across instead of 400 mm.',
     );
   });
 

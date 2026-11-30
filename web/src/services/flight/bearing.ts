@@ -1,7 +1,7 @@
 import type { LaunchConditions } from '../design/orkTree';
 import { magneticDeclinationDeg } from '../map/magneticDeclination';
 import { norm360 } from './groundTrack';
-import { DEFAULT_HEADING_DEG, surfaceWind } from './windLevels';
+import { rodHeadingDeg, surfaceWind } from './windLevels';
 
 const DEG = Math.PI / 180;
 
@@ -29,7 +29,7 @@ export interface RodLean {
  * and a negative angle leans it the other way.
  */
 export function rodLean(l: LaunchConditions): RodLean {
-  const heading = l.launchIntoWind ? surfaceWind(l).headingDeg : (l.launchRodDirectionDeg ?? DEFAULT_HEADING_DEG);
+  const heading = rodHeadingDeg(l);
   const typed = l.launchRodAngleDeg;
   const angle = typeof typed === 'number' && Number.isFinite(typed) ? typed : 0;
   return angle < 0

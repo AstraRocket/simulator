@@ -19,6 +19,7 @@ const LABEL_CHAR_W = 7; // px, 11 px bold
 
 const STABILITY_VAR: Record<StabilityState, string> = {
   under: 'var(--status-serious)',
+  marginal: 'var(--status-warn)',
   over: 'var(--status-warn)',
   ok: 'var(--status-good)',
 };

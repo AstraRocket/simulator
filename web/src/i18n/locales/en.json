@@ -191,6 +191,7 @@
       "cdOverride": "Cd override ({{name}})",
       "cgOverride": "CG override ({{name}})",
       "extraStages": "stage {{from}} and beyond",
+      "ignored": "Ignored part ({{name}})",
       "instanceCount": "Instance count ({{name}})",
       "massOverride": "Mass override ({{name}})",
       "stageOverride": "Stage mass and CG override ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "The RASAero file was saved, but RASAero has no ejection charge, so parachute \"{{name}}\" was written to deploy at apogee.",
     "exportRasaeroChuteExtra": "The RASAero file was saved, but RASAero has one apogee and one altitude parachute, so parachute \"{{name}}\" was left out.",
     "exportRasaeroStreamer": "The RASAero file was saved, but RASAero has no streamers, so streamer \"{{name}}\" was left out.",
+    "exportRasaeroIgnored": "The RASAero file was saved, but RASAero cannot mark a part as ignored, so ignored part \"{{name}}\" was left out, as the launch weight and CG leave it out.",
     "exportRasaeroWindLevels": "The RASAero file was saved, but RASAero has one constant wind, so only the lowest level of the wind profile was written.",
     "exportRasaeroIgnitionEvent": "The RASAero file was saved, but RASAero cannot ignite stage \"{{stage}}\" on \"{{event}}\", so it was written to ignite at the burnout of the stage below it.",
     "exportRasaeroSeparationEvent": "The RASAero file was saved, but RASAero cannot separate stage \"{{stage}}\" on \"{{event}}\", so it was written to separate at its burnout.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "The RASAero file was saved, but RASAero fins are trapezoids, so fin set \"{{name}}\" was written as the trapezoid with the same root chord, span, area and area centroid.",
     "exportRasaeroExtraFins": "The RASAero file was saved, but RASAero has one fin set per part, so fin set \"{{name}}\" on \"{{part}}\" was left out.",
     "exportJson": "Could not export JSON: {{reason}}",
+    "exportJsonIgnored": "The JSON file was saved, but the AstraRocketOnshapeImport feature cannot mark a part as ignored, so these ignored parts were left out with everything inside them, as the part masses and CP leave them out: {{parts}}.",
     "exportJsonPartial": "The JSON file was saved without {{parts}}, which the AstraRocketOnshapeImport feature cannot build.",
     "exportUnsupported": "This component can't be exported as {{format}}.",
     "exportFailed": "Could not export {{format}}: {{reason}}",
@@ -755,7 +758,6 @@
     "groundedHint": "Left on the ground: no mass, no drag, no motor. The rest of the rocket flies without it.",
     "lastFlyingStage": "At least one stage has to fly on each configuration.",
     "stageGrounded": "Left on the ground in:",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "Load {{motor}} into the other mounts of this stage too? Each keeps its own ignition.",
     "otherMountsEmpty": "{{mount}}, empty now",
     "otherMountsReplaces": "{{mount}}, replacing {{motor}}",
@@ -847,7 +849,8 @@
     "caliber": "cal",
     "stable": "Stable",
     "marginal": "Marginal",
-    "unstable": "Unstable"
+    "unstable": "Unstable",
+    "overStable": "Over-stable"
   },
   "stats": {
     "title": "Information",
@@ -1237,6 +1240,7 @@
     "groundTrackLabel": "Flight path over the ground, north up, pad at the center",
     "groundTrackReadout": "Where each stage landed: distance and bearing from the pad",
     "groundTrackEmpty": "This flight has no horizontal track to draw.",
+    "notLanded": "Did not land within Max sim time",
     "title": "Flight profile",
     "play": "Play flight",
     "pause": "Pause",
@@ -1907,7 +1911,6 @@
   "schematic": {
     "cg": "CG",
     "cp": "CP",
-    "overStable": "over-stable",
     "tag": {
       "parachute": "chute",
       "streamer": "strmr",
@@ -2038,6 +2041,7 @@
     "exportCsv": "Export CSV",
     "importHint": "The image is read as black and white, so use a solid dark shape on a light background. The fin must touch the bottom edge, which becomes its root. One pixel is one millimeter, so scale the fin afterward.",
     "badImage": "No fin found. The shape must be solid and dark, and it must touch the bottom edge of the image.",
+    "imageTooComplex": "The outline is too detailed to trace. Use a simpler, solid shape.",
     "imageUnreadable": "That file could not be read as an image."
   },
   "material": {
@@ -2773,7 +2777,8 @@
     "flatGround": "The ground's shape could not be fetched, so the landing is on flat ground at the pad's height.",
     "surfaceWindOnly": "Open-Meteo's record for this date has only the wind near the ground, so the whole descent drifts on it.",
     "outdated": "The site, date, hour, apogee or descent rates have changed since this estimate. Press Estimate landing to update it.",
-    "mapLabel": "Landing estimate seen from above, landing {{distance}} from the pad"
+    "mapLabel": "Landing estimate seen from above, landing {{distance}} from the pad",
+    "mapLabelSamples": "Landing estimates seen from above"
   },
   "tools": {
     "label": "Tools",
@@ -2913,6 +2918,7 @@
     "atPad": "Flutter speed at the pad",
     "worstAt": "Closest at {{time}} s: {{speed}} at {{altitude}} above the pad, where the fins flutter at {{flutter}}.",
     "needsRun": "Run the simulation to read the margin against its flight.",
+    "notFlown": "This fin set is ignored or on a grounded stage, so the simulation did not fly it.",
     "outdated": "The last run is out of date. Run the simulation again to read the margin against this design.",
     "unnamedFins": "Fin set",
     "warning_over": "{{name}}: the flight goes past the fins' flutter speed ({{ratio}}× at {{time}} s).",
@@ -3094,10 +3100,11 @@
     "cgHint": "The balance point with no motor in, measured from the nose tip.",
     "cgOutside": "The CG has to be on the rocket, between the nose tip and {{length}}.",
     "railStability": "Stability off the launcher",
-    "lowStability": "Under {{min}} caliber: likely unstable",
+    "lowStability": "Under {{min}} calibers: likely unstable",
+    "marginalStability": "Marginal: {{low}} to {{high}} calibers",
+    "overStability": "Over {{max}} calibers: over-stable",
     "stabilityNote": "Stability is from your CG and fins with the stand-in nose; the real nose moves it a little.",
     "colStability": "Stability (cal)",
-    "issueStability": "Low stability",
     "chute": "Parachute",
     "chuteOn": "Fly with a parachute",
     "chuteDiameter": "Canopy diameter",
@@ -3161,6 +3168,7 @@
       "slowExit": "Slow off the launcher",
       "railMarginal": "Marginal at exit",
       "railUnstable": "Unstable at exit",
+      "railOverStable": "Over-stable at exit",
       "deployFast": "Fast deployment",
       "deploySlow": "Slow deployment",
       "warnings_one": "{{count}} warning",

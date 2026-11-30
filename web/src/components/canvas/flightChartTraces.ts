@@ -50,7 +50,14 @@ const VELOCITY: Meta = {
 export const SERIES: Meta[] = [
   ALTITUDE,
   VELOCITY,
-  { key: 'acceleration', label: 'flight.acceleration', unit: 'm/s²', digits: 0, quantity: 'acceleration' },
+  {
+    key: 'acceleration',
+    label: 'flight.acceleration',
+    unit: 'm/s²',
+    digits: 0,
+    quantity: 'acceleration',
+    scope: unitScope('sim', 'maxAccel'),
+  },
   { key: 'mach', label: 'flight.mach', unit: '', digits: 2 },
   { key: 'thrust', label: 'flight.thrust', unit: 'N', digits: 1, quantity: 'force' },
   { key: 'drag', label: 'flight.drag', unit: 'N', digits: 2, quantity: 'force' },
@@ -77,7 +84,14 @@ export const SERIES: Meta[] = [
   { key: 'cgLocation', label: 'flight.cg', unit: 'cm', digits: 1, scale: 100, level: true, quantity: 'length' },
   { key: 'aoa', label: 'flight.aoa', unit: '°', digits: 1, scale: radToDeg(1), quantity: 'angle' },
   // Derived in buildTraces, not recorded by the kernel.
-  { key: 'dynamicPressure', label: 'flight.dynamicPressure', unit: 'Pa', digits: 0, quantity: 'pressure' },
+  {
+    key: 'dynamicPressure',
+    label: 'flight.dynamicPressure',
+    unit: 'Pa',
+    digits: 0,
+    quantity: 'pressure',
+    scope: unitScope('sim', 'maxQ'),
+  },
   {
     key: 'qAlpha',
     label: 'flight.qAlpha',
@@ -87,7 +101,14 @@ export const SERIES: Meta[] = [
     quantity: 'pressure',
     times: 'angle',
   },
-  { key: 'rollRate', label: 'flight.rollRate', unit: 'r/s', digits: 2, quantity: 'rollRate' },
+  {
+    key: 'rollRate',
+    label: 'flight.rollRate',
+    unit: 'r/s',
+    digits: 2,
+    quantity: 'rollRate',
+    scope: unitScope('sim', 'maxRoll'),
+  },
   // Derived in buildTraces: roll rate ÷ pitch natural frequency.
   { key: 'rollPitchRatio', label: 'flight.rollPitchRatio', unit: '', digits: 2, aero: true, band: RESONANCE_BAND },
   { key: 'velocityAltitude', label: 'flight.velocityAltitude', unit: '', digits: 0, xy: { x: ALTITUDE, y: VELOCITY } },

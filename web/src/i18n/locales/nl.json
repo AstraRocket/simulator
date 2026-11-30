@@ -191,6 +191,7 @@
       "cdOverride": "Cd-overschrijving ({{name}})",
       "cgOverride": "CG-overschrijving ({{name}})",
       "extraStages": "trap {{from}} en verder",
+      "ignored": "Genegeerd onderdeel ({{name}})",
       "instanceCount": "Aantal exemplaren ({{name}})",
       "massOverride": "Massa-overschrijving ({{name}})",
       "stageOverride": "overschrijving van massa en CG van de trap ({{name}})",
@@ -211,6 +212,7 @@
     "exportRasaeroChuteEjection": "Het RASAero-bestand is opgeslagen, maar RASAero heeft geen uitstootlading, dus parachute \"{{name}}\" is geschreven om op het hoogste punt te ontplooien.",
     "exportRasaeroChuteExtra": "Het RASAero-bestand is opgeslagen, maar RASAero heeft één parachute voor het hoogste punt en één voor een hoogte, dus parachute \"{{name}}\" is weggelaten.",
     "exportRasaeroStreamer": "Het RASAero-bestand is opgeslagen, maar RASAero kent geen wimpels, dus wimpel \"{{name}}\" is weggelaten.",
+    "exportRasaeroIgnored": "Het RASAero-bestand is opgeslagen, maar RASAero kan een onderdeel niet als genegeerd markeren, dus genegeerd onderdeel \"{{name}}\" is weggelaten, zoals het startgewicht en het zwaartepunt het ook weglaten.",
     "exportRasaeroWindLevels": "Het RASAero-bestand is opgeslagen, maar RASAero heeft één constante wind, dus alleen de laagste laag van het windprofiel is geschreven.",
     "exportRasaeroIgnitionEvent": "Het RASAero-bestand is opgeslagen, maar RASAero kan trap \"{{stage}}\" niet ontsteken bij \"{{event}}\", dus die is geschreven om te ontsteken bij het brandeinde van de trap eronder.",
     "exportRasaeroSeparationEvent": "Het RASAero-bestand is opgeslagen, maar RASAero kan trap \"{{stage}}\" niet afscheiden bij \"{{event}}\", dus die is geschreven om bij het eigen brandeinde af te scheiden.",
@@ -220,6 +222,7 @@
     "exportRasaeroFinShape": "Het RASAero-bestand is opgeslagen, maar RASAero-vinnen zijn trapeziums, dus vinnenset \"{{name}}\" is geschreven als het trapezium met dezelfde wortelkoorde, spanwijdte, oppervlakte en hetzelfde oppervlaktezwaartepunt.",
     "exportRasaeroExtraFins": "Het RASAero-bestand is opgeslagen, maar RASAero heeft één vinnenset per onderdeel, dus vinnenset \"{{name}}\" op \"{{part}}\" is weggelaten.",
     "exportJson": "Exporteren naar JSON is mislukt: {{reason}}",
+    "exportJsonIgnored": "Het JSON-bestand is opgeslagen, maar de feature AstraRocketOnshapeImport kan een onderdeel niet als genegeerd markeren, dus deze genegeerde onderdelen zijn met alles erin weggelaten, zoals de onderdeelmassa's en het drukpunt ze ook weglaten: {{parts}}.",
     "exportJsonPartial": "Het JSON-bestand is opgeslagen zonder {{parts}}, omdat de feature AstraRocketOnshapeImport dat niet kan bouwen.",
     "exportUnsupported": "Dit onderdeel kan niet als {{format}} worden geëxporteerd.",
     "exportFailed": "Kon {{format}} niet exporteren: {{reason}}",
@@ -755,7 +758,6 @@
     "groundedHint": "Blijft aan de grond: geen massa, geen weerstand, geen motor. De rest van de raket vliegt zonder.",
     "lastFlyingStage": "In elke configuratie moet minstens één trap vliegen.",
     "stageGrounded": "Blijft aan de grond in:",
-    "partNumbered": "{{part}} {{n}}",
     "otherMountsOffer": "{{motor}} ook in de andere houders van deze trap laden? Elke houder houdt zijn eigen ontsteking.",
     "otherMountsEmpty": "{{mount}}, nu leeg",
     "otherMountsReplaces": "{{mount}}, vervangt {{motor}}",
@@ -847,7 +849,8 @@
     "caliber": "kal",
     "stable": "Stabiel",
     "marginal": "Grensgeval",
-    "unstable": "Instabiel"
+    "unstable": "Instabiel",
+    "overStable": "Te stabiel"
   },
   "stats": {
     "title": "Informatie",
@@ -1237,6 +1240,7 @@
     "groundTrackLabel": "Vluchtbaan over de grond, noorden boven, platform in het midden",
     "groundTrackReadout": "Waar elke trap is geland: afstand en peiling vanaf het platform",
     "groundTrackEmpty": "Deze vlucht heeft geen horizontaal spoor om te tekenen.",
+    "notLanded": "Niet geland binnen de max. simulatietijd",
     "title": "Vluchtprofiel",
     "play": "Vlucht afspelen",
     "pause": "Pauzeren",
@@ -1907,7 +1911,6 @@
   "schematic": {
     "cg": "CG",
     "cp": "CP",
-    "overStable": "te stabiel",
     "tag": {
       "parachute": "para",
       "streamer": "wimpel",
@@ -2038,6 +2041,7 @@
     "exportCsv": "CSV exporteren",
     "importHint": "De afbeelding wordt zwart-wit gelezen, gebruik dus een effen donkere vorm op een lichte achtergrond. De vin moet de onderrand raken, die de voet wordt. Eén pixel is één millimeter, schaal de vin daarna.",
     "badImage": "Geen vin gevonden. De vorm moet effen en donker zijn en de onderrand van de afbeelding raken.",
+    "imageTooComplex": "De omtrek is te gedetailleerd om over te trekken. Gebruik een eenvoudigere, effen vorm.",
     "imageUnreadable": "Dat bestand kon niet als afbeelding worden gelezen."
   },
   "material": {
@@ -2773,7 +2777,8 @@
     "flatGround": "De vorm van het terrein kon niet worden opgehaald, dus de landing is op vlakke grond op de hoogte van het platform.",
     "surfaceWindOnly": "Het archief van Open-Meteo voor deze datum heeft alleen de wind bij de grond, dus de hele afdaling drijft daarop.",
     "outdated": "De lanceerplaats, datum, het uur, het apogeum of de daalsnelheden zijn gewijzigd sinds deze schatting. Druk op Landing schatten om die bij te werken.",
-    "mapLabel": "Landingsschatting van bovenaf, landing op {{distance}} van het platform"
+    "mapLabel": "Landingsschatting van bovenaf, landing op {{distance}} van het platform",
+    "mapLabelSamples": "Landingsschattingen van bovenaf"
   },
   "tools": {
     "label": "Gereedschap",
@@ -2913,6 +2918,7 @@
     "atPad": "Fluttersnelheid op het platform",
     "worstAt": "Het krapst op {{time}} s: {{speed}} op {{altitude}} boven het platform, waar de vinnen flutteren bij {{flutter}}.",
     "needsRun": "Start de simulatie om de marge tegen haar vlucht te meten.",
+    "notFlown": "Deze vinnenset wordt genegeerd of zit op een trap die aan de grond blijft, dus de simulatie heeft hem niet gevlogen.",
     "outdated": "De laatste run is verouderd. Start de simulatie opnieuw om de marge tegen dit ontwerp te meten.",
     "unnamedFins": "Vinset",
     "warning_over": "{{name}}: de vlucht gaat voorbij de fluttersnelheid van de vinnen ({{ratio}}× op {{time}} s).",
@@ -3095,9 +3101,10 @@
     "cgOutside": "Het zwaartepunt moet op de raket liggen, tussen de neuspunt en {{length}}.",
     "railStability": "Stabiliteit bij het verlaten van de lanceerrail",
     "lowStability": "Onder {{min}} kaliber: waarschijnlijk instabiel",
+    "marginalStability": "Grensgeval: {{low}} tot {{high}} kaliber",
+    "overStability": "Boven {{max}} kaliber: te stabiel",
     "stabilityNote": "De stabiliteit komt uit uw zwaartepunt en vinnen met de vervangende neus; de echte neus verschuift haar iets.",
     "colStability": "Stabiliteit (kal)",
-    "issueStability": "Lage stabiliteit",
     "chute": "Parachute",
     "chuteOn": "Met parachute vliegen",
     "chuteDiameter": "Diameter van de koepel",
@@ -3161,6 +3168,7 @@
       "slowExit": "Traag van de lanceerinrichting",
       "railMarginal": "Grensgeval bij vertrek",
       "railUnstable": "Instabiel bij vertrek",
+      "railOverStable": "Te stabiel bij vertrek",
       "deployFast": "Snelle ontplooiing",
       "deploySlow": "Trage ontplooiing",
       "warnings_one": "{{count}} waarschuwing",

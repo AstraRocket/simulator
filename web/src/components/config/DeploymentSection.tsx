@@ -5,20 +5,12 @@ import { useWorkspaceStore } from '../../state/store';
 import { OverrideCard, OverrideNumber, OverrideSelect, OverrideAltitude } from './OverrideFields';
 import { useUnits } from '../../prefs/useUnits';
 import { fmtDelay, propAltitudeUnit } from './configColumns';
-import { partName } from './partName';
+import { partLabel } from '../../i18n/format';
 import { DEPLOY_EVENTS } from '../../services/design/componentFields';
 import { LOWER_STAGE_SEPARATION, hasStageBelow } from '../../services/design/fieldRange';
 import { findNode } from '../../services/design/treeEdit';
 
-export function DeploymentSection({
-  config,
-  device,
-  index,
-}: {
-  config: FlightConfig;
-  device: ComponentNode;
-  index: number;
-}) {
+export function DeploymentSection({ config, device }: { config: FlightConfig; device: ComponentNode }) {
   const { t } = useTranslation();
   const u = useUnits();
   const setDeployment = useWorkspaceStore((s) => s.setDeployment);
@@ -37,7 +29,7 @@ export function DeploymentSection({
   );
   const alt = propAltitudeUnit(u, device, 'deployAltitude');
 
-  const name = partName(device, index, t);
+  const name = partLabel(t, device);
   return (
     <OverrideCard name={name} overridden={!!over}>
       <OverrideSelect

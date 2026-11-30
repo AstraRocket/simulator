@@ -39,6 +39,8 @@ import { FILLET_MATERIAL_KEYS, resolvedMaterial, type ResolvedMaterial } from '.
 import { stageNodes } from '../../tree/treeWalk';
 import { radToDeg } from '../../prefs/units';
 import { DESKTOP_PART_NAMES } from './desktopPartNames';
+import { ignoredParts, withoutIgnored } from '../design/engineTree';
+import { shearModulusOf } from '../materials/materialTypes';
 
 // The feature's `resolveTransform` stacks `after` parts and lays the rest from the parent's front.
 
@@ -126,6 +128,8 @@ export interface SkippedPart {
 export interface OnshapeExport {
   payload: OnshapePayload;
   skipped: SkippedPart[];
+  /** Ignored parts left out, outermost only: their contents go with them. */
+  ignored: SkippedPart[];
 }
 
 const UNSUPPORTED: ReadonlySet<ComponentType> = new Set(['fairing']);
@@ -176,8 +180,10 @@ function colorOf(a: PartAppearance): OnshapeColor | undefined {
   return { red: r / 255, green: g / 255, blue: b / 255, alpha: a.alpha / 255 };
 }
 
-const shearOf = (v: unknown): { shearModulus?: number } =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0 ? { shearModulus: v } : {};
+const shearOf = (v: unknown): { shearModulus?: number } => {
+  const shearModulus = shearModulusOf(v);
+  return shearModulus === undefined ? {} : { shearModulus };
+};
 
 /** Only a bulk material carries a group and a shear modulus into the feature. */
 function onshapeMaterial(m: ResolvedMaterial, type: 'bulk' | 'surface' | 'line'): OnshapeMaterial {
@@ -586,7 +592,10 @@ function stageOf(ctx: Ctx, stage: ComponentNode, i: number): OnshapeComponent {
 }
 
 export function exportOnshape(input: OnshapeExportInput): OnshapeExport {
-  const tree = syncAutoRadii(input.tree);
+  // The feature has no ignored flag, and the part masses and CP are the build's, which leaves ignored parts out.
+  const kept = withoutIgnored(input.tree.components);
+  const tree = syncAutoRadii(kept === input.tree.components ? input.tree : { ...input.tree, components: kept });
+  const ignored = ignoredParts(input.tree.components).map((n) => ({ name: n.name ?? '', type: n.type }));
   const ctx: Ctx = {
     tree,
     frames: axialFrames(tree),
@@ -615,7 +624,7 @@ export function exportOnshape(input: OnshapeExportInput): OnshapeExport {
     warnings: [],
     warningDetails: [],
   };
-  return { payload, skipped: ctx.skipped };
+  return { payload, skipped: ctx.skipped, ignored };
 }
 
 export async function downloadOnshapeJson(input: OnshapeExportInput): Promise<OnshapeExport> {

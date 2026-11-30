@@ -119,6 +119,51 @@ describe('tracing a fin from an image', () => {
   });
 });
 
+describe('an outline too long to simplify', () => {
+  const size = 1200;
+  const pixels = (dark: (x: number, y: number) => boolean): Pixels => {
+    const data = new Uint8ClampedArray(size * size * 4).fill(255);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (dark(x, y)) data.fill(0, (y * size + x) * 4, (y * size + x) * 4 + 3);
+      }
+    }
+    return { width: size, height: size, data };
+  };
+
+  it('refuses a comb of one-pixel teeth quickly', () => {
+    // Every other row is a tooth off a spine on the left edge: an outline of about 1.4 million points.
+    const comb = pixels((x, y) => x === 0 || y === size - 1 || y % 2 === 0);
+    const start = performance.now();
+    let caught: unknown;
+    try {
+      finPointsFromImage(comb);
+    } catch (e) {
+      caught = e;
+    }
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(caught).toBeInstanceOf(FinImageError);
+    expect((caught as FinImageError).reason).toBe('tooComplex');
+  });
+
+  it('stops a fin one row tall, which walks back and forth, once it repeats itself', () => {
+    // Without the stop the walk runs to its step limit: over eleven million points and a gigabyte.
+    const strip = pixels((_x, y) => y === size - 1);
+    const start = performance.now();
+    const points = finPointsFromImage(strip);
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(mm(Math.max(...points.map((p) => p[0])))).toBe(size - 1);
+    expect(points.every((p) => p[1] === 0)).toBe(true);
+  });
+
+  it('still traces a plain fin that fills the largest image', () => {
+    const triangle = pixels((x, y) => x <= y);
+    const points = finPointsFromImage(triangle);
+    expect(points.length).toBeGreaterThanOrEqual(3);
+    expect(mm(Math.max(...points.map((p) => p[1])))).toBe(size - 1);
+  });
+});
+
 describe('the exported point table', () => {
   const points: [number, number][] = [
     [0, 0],

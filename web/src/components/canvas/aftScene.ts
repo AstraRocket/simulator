@@ -252,7 +252,7 @@ function drawTubeFins(b: AftBuild, child: ComponentNode, at: AftParent) {
 }
 
 function drawFairing(b: AftBuild, child: ComponentNode, at: AftParent) {
-  const { cy, cz } = at;
+  const { cy, cz, turn } = at;
   const wid = num(child, 'width', KERNEL_DEFAULTS.fairing.width);
   const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
   const R = surfaceUnder(at, child, num(child, 'length', KERNEL_DEFAULTS.fairing.length));
@@ -261,7 +261,8 @@ function drawFairing(b: AftBuild, child: ComponentNode, at: AftParent) {
     key: keyOf(b, child, 0),
     y: cy,
     z: cz,
-    angle: Math.PI / 2,
+    // Along the part's +y, as a lug at angle 0.
+    angle: Math.PI / 2 + turn,
     from: R,
     to: R + hgt,
     thick: wid,

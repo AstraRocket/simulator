@@ -93,6 +93,16 @@ export function surfaceWind(launch: LaunchConditions): { speedMs: number; headin
   return { speedMs: Math.abs(launch.windAverage ?? 0), headingDeg: launch.windDirectionDeg ?? DEFAULT_HEADING_DEG };
 }
 
+/**
+ * The rod heading the kernel flies, true degrees in [0, 360), as `SimulationOptions.getLaunchRodDirection`: into the
+ * wind, where the pad wind comes from; otherwise the stated rod direction. Both are kept reduced there.
+ */
+export function rodHeadingDeg(launch: LaunchConditions): number {
+  return norm360(
+    launch.launchIntoWind ? surfaceWind(launch).headingDeg : (launch.launchRodDirectionDeg ?? DEFAULT_HEADING_DEG),
+  );
+}
+
 // As the kernel's `resetLevels`.
 export function levelFromAverage(c: {
   windAverage?: number | null;

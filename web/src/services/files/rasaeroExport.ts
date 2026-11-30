@@ -13,6 +13,8 @@ import { writeLaunchSite } from './rasaero/launchSite';
 import { KeyedError, type Keyed } from '../../i18n/keyedError';
 import { stageNozzles, writeMachAlt, writeSimulationList, type MachAltTable } from './rasaero/simulation';
 import type { StageLaunch } from './rasaero/stageLaunch';
+import { ignoredParts, withoutIgnored } from '../design/engineTree';
+import { notePartName } from './importNote';
 
 export interface Cdx1ExportInput {
   name: string;
@@ -42,7 +44,9 @@ export function exportCdx1({
   grounded,
   warnings,
 }: Cdx1ExportInput): string {
-  const stagesIn = asStageNodes(tree);
+  // RASAero has no ignored flag, and the launch weight and CG are the build's, which leaves ignored parts out.
+  const kept = withoutIgnored(tree.components);
+  const stagesIn = asStageNodes(kept === tree.components ? tree : { ...tree, components: kept });
   if (stagesIn.length > 3) throw new KeyedError('errors.rasaero.tooManyStages', { max: 3 });
   refuseAssemblies(stagesIn);
   const cells: readonly (StageLaunch | undefined)[] =
@@ -52,6 +56,9 @@ export function exportCdx1({
   const slots = stageEngineSlots(stagesIn, motors, engineExport ?? CDX1_ENGINE_EXPORT);
   const nozzles = stageNozzles(stagesIn, slots);
   const w = createCdx1Writer(warnings);
+  for (const n of ignoredParts(tree.components)) {
+    w.warn({ key: 'errors.exportRasaeroIgnored', values: { name: notePartName(n) } });
+  }
   const { emit } = w;
 
   emit('<RASAeroDocument>');

@@ -3,9 +3,39 @@ import {
   boostWindows,
   buildFlightScene,
   eventPills,
+  flightStageNames,
+  flightVideoNaming,
   type PhaseColors,
 } from '../../../src/components/canvas/flightScene';
 import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import { stageLabel } from '../../../src/i18n/format';
+import { designNameOf } from '../../../src/services/app/appInfo';
+import { exportFilename } from '../../../src/services/files/saveFile';
+
+describe('the 3D view stage names', () => {
+  const t = (key: string, opts?: Record<string, unknown>) => `${key}:${String(opts?.['n'])}`;
+  const branches = (...names: string[]) =>
+    ({ branches: names.map((name) => ({ name, events: [], series: {} })) }) as unknown as FlightResult;
+
+  it('reads a stage as every other flight view does', () => {
+    const names = ['Sustainer', '  Booster  ', '[Stage.Stage]', ''];
+    expect(flightStageNames(branches(...names), t)).toEqual(names.map((n, i) => stageLabel(t, i, n)));
+  });
+
+  it('tells apart two stages that read the same', () => {
+    expect(flightStageNames(branches('Booster', 'Booster'), t)).toEqual(['Booster', 'Booster (2)']);
+  });
+});
+
+describe('the flight video file name', () => {
+  it('follows the design name rule, so an imported design without its own name keeps the file name', () => {
+    const name = designNameOf({}, { name: 'Bertha' });
+    expect(flightVideoNaming(name)).toEqual({
+      base: exportFilename(['Bertha', 'flight'], '').slice(0, -1),
+      title: 'Bertha',
+    });
+  });
+});
 
 const phase: PhaseColors = { boost: '#ff0000', coast: '#00ff00', descent: '#0000ff' };
 const RED = 0,

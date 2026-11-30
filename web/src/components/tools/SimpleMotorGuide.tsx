@@ -180,7 +180,9 @@ const COLS: GuideCol<SimpleGuideRow>[] = [
 const ISSUE_KEYS: Record<SimpleIssue, string> = {
   slowExit: 'guide.issue.slowExit',
   mach: 'simpleTool.issueMach',
-  stability: 'simpleTool.issueStability',
+  unstable: 'guide.issue.railUnstable',
+  marginal: 'guide.issue.railMarginal',
+  overStable: 'guide.issue.railOverStable',
   deployFast: 'guide.issue.deployFast',
   hardLanding: 'simpleTool.issueHardLanding',
 };

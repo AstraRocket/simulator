@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+// cspell:ignore draglookup -- an OpenRocket .ork element name
+// A simulation's aerodynamic tables are read with DOMParser.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const simulateMock = vi.hoisted(() => vi.fn());
@@ -20,6 +23,7 @@ import type { SimPayload } from '../../src/engine/simProtocol';
 import type { CatalogMotor } from '../../src/services/motors/motorDb';
 import { findMounts } from '../../src/services/design/treeEdit';
 import { configOf } from '../../src/state/store';
+import { aeroTablesOf } from '../../src/services/flight/aeroTables';
 
 const st = () => useWorkspaceStore.getState();
 
@@ -279,6 +283,16 @@ describe('a motor guide', () => {
       expect(cfg.id).not.toBe(src.configId);
       expect(cfg.name).toBeNull();
       expect(cfg.motors[mountId()]!.spec).toBe(row.spec);
+    });
+
+    it('flies the drag table the guide flew the row with', async () => {
+      const drag =
+        '<conditions><draglookup file="drag.csv"><row>mach,cd</row><row>0.5,0.4</row></draglookup></conditions>';
+      useWorkspaceStore.setState({ sims: st().sims.map((x, i) => (i === 0 ? { ...x, xmlExtra: [drag] } : x)) });
+      const row = await flyOne();
+      const id = st().promoteGuideRow(row.key);
+      const made = st().sims.find((x) => x.id === id)!;
+      expect(aeroTablesOf(made.xmlExtra)).toEqual({ dragLookup: ['mach,cd', '0.5,0.4'] });
     });
 
     it('is one undo step', async () => {

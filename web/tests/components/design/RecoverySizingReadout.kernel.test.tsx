@@ -23,7 +23,7 @@ import {
   descentMass,
   MAIN_BAND,
 } from '../../../src/services/flight/recoverySizing';
-import { motorSpecs } from '../../../src/services/flight/flightConfigs';
+import { liveMotors } from '../../../src/services/flight/flightConfigs';
 import { fmtNum } from '../../../src/i18n/format';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
@@ -225,7 +225,10 @@ describe('the descent-sizing dialog on a chute whose Cd is on Auto', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Descent sizing…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Use the main diameter' }));
 
-    const mass = descentMass(0.1, motorSpecs(tree, config))!;
+    const mass = descentMass(
+      0.1,
+      liveMotors(tree, config).map(([, m]) => m.spec),
+    )!;
     const rho = airDensity(selectActive(useWorkspaceStore.getState()).launch);
     const diameter = (patches[0] as { diameter: number }).diameter;
     // Rounded up to whole centimeters, the default unit.

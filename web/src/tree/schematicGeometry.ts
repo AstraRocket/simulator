@@ -281,6 +281,7 @@ export type MotorDims = Record<string, { length: number; diameter: number; label
 
 export const STABILITY_GLYPH: Record<StabilityState, string> = {
   under: '⚠',
+  marginal: '△',
   over: '△',
   ok: '✓',
 };

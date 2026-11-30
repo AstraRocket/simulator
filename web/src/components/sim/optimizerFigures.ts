@@ -2,12 +2,11 @@ import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import type { RocketTree } from '../../engine/openRocketEngine';
 import { walkNodes } from '../../tree/treeWalk';
-import { partName } from '../config/partName';
 import type { Units } from '../../prefs/useUnits';
 import type { Quantity } from '../../prefs/units';
 import type { OptKey, OptKind, OptParam } from '../../services/flight/optimizer/optParams';
 import type { StabilityUnit } from '../../services/flight/optimizer/optGoals';
-import { fmtNum } from '../../i18n/format';
+import { fmtNum, partLabel } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 
 export const PARAM_LABEL: Record<OptKey, string> = {
@@ -63,20 +62,17 @@ export const show = (c: FigureUnit, si: number): string => (Number.isFinite(si) 
 export const numCls =
   'w-20 rounded bg-raised px-1 py-0.5 text-right text-[11px] tabular-nums text-ink-strong ring-1 ring-line/10';
 
-/** Each part's own name, else its type numbered among its kind, as the flight configurations name parts. */
+/** Each part's label by id, as the flight configurations and the rest of the app name it. */
 export function useNodeNames(tree: RocketTree, t: TFunction): Map<string, string> {
   return useMemo(() => {
-    const seen = new Map<string, number>();
     const out = new Map<string, string>();
     for (const n of walkNodes(tree.components)) {
-      const i = seen.get(n.type) ?? 0;
-      seen.set(n.type, i + 1);
-      if (typeof n.id === 'string') out.set(n.id, partName(n, i, t));
+      if (typeof n.id === 'string') out.set(n.id, partLabel(t, n));
     }
     return out;
   }, [tree, t]);
 }
 
-/** "Nose cone 1 · Length". */
+/** "Nose cone · Length". */
 export const paramName = (p: OptParam, nodeNames: Map<string, string>, t: TFunction): string =>
   `${nodeNames.get(p.nodeId) ?? p.nodeId} · ${t(PARAM_LABEL[p.key])}`;

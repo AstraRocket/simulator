@@ -85,7 +85,7 @@ export function FreeformFinActions({ node }: { node: ComponentNode }) {
     } catch (e) {
       setError(
         e instanceof FinImageError
-          ? t('freeform.badImage')
+          ? t(e.reason === 'tooComplex' ? 'freeform.imageTooComplex' : 'freeform.badImage')
           : e instanceof KeyedError
             ? errorText(e, t)
             : t('freeform.imageUnreadable'),

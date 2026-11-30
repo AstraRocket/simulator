@@ -3,15 +3,11 @@ import { siToUi, uiToSi } from '../../prefs/units';
 import { G0 } from '../motors/motorMath';
 import type { AtmosphereLevel } from '../design/orkTree';
 import { usableAtmosphereLevels } from './atmosphereLevels';
-import { ISA_EARTH_RADIUS_M } from '../map/geodesy';
+import { geometricFromGeopotential, ISA_EARTH_RADIUS_M } from '../map/geodesy';
+import { ISA_PRESSURE_PA, ISA_TEMPERATURE_K, R_AIR } from './isa';
 
 const FT_S = uiToSi('velocity', 'ft/s', 1);
 
-/** Dry air, J/(kg.K), the kernel's own value. */
-const R_AIR = 287.053;
-
-const T0 = 288.15; // K
-const P0 = 101325; // Pa
 const RHO0 = 1.225; // kg/m^3
 
 export interface SizingLaunch {
@@ -39,8 +35,8 @@ export function siteAtmosphere(launch: SizingLaunch): { t: number; p: number; st
   const custom = launch.temperatureC != null || launch.pressureHPa != null || launch.relativeHumidity != null;
   const { t: tIsa, p: pIsa } = isaAt(launch.launchAltitudeM ?? 0);
   // A blank in the custom branch takes the sea-level ExtendedISAModel.STANDARD_*, not ISA at altitude.
-  const t = launch.temperatureC != null ? LAUNCH_SI.degC.toSi(launch.temperatureC) : custom ? T0 : tIsa;
-  const p = launch.pressureHPa != null ? LAUNCH_SI.hPa.toSi(launch.pressureHPa) : custom ? P0 : pIsa;
+  const t = launch.temperatureC != null ? LAUNCH_SI.degC.toSi(launch.temperatureC) : custom ? ISA_TEMPERATURE_K : tIsa;
+  const p = launch.pressureHPa != null ? LAUNCH_SI.hPa.toSi(launch.pressureHPa) : custom ? ISA_PRESSURE_PA : pIsa;
   return { t, p, standard: !custom };
 }
 
@@ -58,7 +54,6 @@ const ISA_LAYERS = [0, 11000, 20000, 32000, 47000, 51000, 71000, 84852];
 const ISA_TEMPS = [288.15, 216.65, 216.65, 228.65, 270.65, 270.65, 214.65, 186.95];
 
 const toGeopotential = (h: number) => (ISA_EARTH_RADIUS_M * h) / (ISA_EARTH_RADIUS_M + h);
-const toGeometric = (geo: number) => (ISA_EARTH_RADIUS_M * geo) / (ISA_EARTH_RADIUS_M - geo);
 
 /** `ExtendedISAModel.calculatePressure`: the pressure at `alt1` from the conditions at `alt2`. */
 function layerPressure(alt1: number, temp1: number, alt2: number, temp2: number, press2: number): number {
@@ -75,7 +70,7 @@ function pressureIn(layer: number, basePressure: number, geo: number): { t: numb
 
 /** Each layer's base pressure, read 1 m below its base as the kernel's constructor does. */
 const ISA_PRESSURES = ISA_LAYERS.reduce<number[]>(
-  (out, base, i) => [...out, i === 0 ? P0 : pressureIn(i - 1, out[i - 1]!, base - 1).p],
+  (out, base, i) => [...out, i === 0 ? ISA_PRESSURE_PA : pressureIn(i - 1, out[i - 1]!, base - 1).p],
   [],
 );
 
@@ -88,7 +83,7 @@ function isaExact(h: number): { t: number; p: number } {
 }
 
 /** The kernel's last tabulated level; it holds that level's conditions above it. */
-const ISA_TOP_LEVEL = Math.ceil(toGeometric(ISA_LAYERS[ISA_LAYERS.length - 1]!) / ISA_TABLE_STEP) - 1;
+const ISA_TOP_LEVEL = Math.ceil(geometricFromGeopotential(ISA_LAYERS[ISA_LAYERS.length - 1]!) / ISA_TABLE_STEP) - 1;
 
 // As the kernel's ExtendedISAModel reads them: exact every 500 m, linear in between.
 export function isaAt(h: number): { t: number; p: number } {

@@ -17,9 +17,7 @@ describe('SeparationSection flies checkbox', () => {
 
   const render = (index: number) => {
     const stage = findStages(st().tree)[index]!;
-    renderWithProviders(
-      <SeparationSection config={selectConfig(st())} stage={stage} index={index} separates={index > 0} />,
-    );
+    renderWithProviders(<SeparationSection config={selectConfig(st())} stage={stage} separates={index > 0} />);
     return screen.getByRole('checkbox') as HTMLInputElement;
   };
 
@@ -47,7 +45,7 @@ describe('SeparationSection event override', () => {
 
   it('lists every separation event the property panel offers', () => {
     const stage = findStages(st().tree)[1]!;
-    renderWithProviders(<SeparationSection config={selectConfig(st())} stage={stage} index={1} separates />);
+    renderWithProviders(<SeparationSection config={selectConfig(st())} stage={stage} separates />);
     const select = screen
       .getAllByRole('combobox')
       .find((s) => [...(s as HTMLSelectElement).options].some((o) => o.value === 'ejection')) as HTMLSelectElement;
@@ -58,14 +56,14 @@ describe('SeparationSection event override', () => {
   it('offers the altitude under an altitude event alone', () => {
     const stage = findStages(st().tree)[1]!;
     const config = selectConfig(st());
-    const { unmount } = renderWithProviders(<SeparationSection config={config} stage={stage} index={1} separates />);
+    const { unmount } = renderWithProviders(<SeparationSection config={config} stage={stage} separates />);
     expect(screen.queryByRole('spinbutton', { name: /altitude/i })).toBeNull();
     unmount();
     const onAltitude = {
       ...config,
       separations: { [stage.id as string]: { separationEvent: 'altitudeascending' } },
     } as unknown as typeof config;
-    renderWithProviders(<SeparationSection config={onAltitude} stage={stage} index={1} separates />);
+    renderWithProviders(<SeparationSection config={onAltitude} stage={stage} separates />);
     expect(screen.getByRole('spinbutton', { name: /altitude/i })).toBeTruthy();
   });
 });

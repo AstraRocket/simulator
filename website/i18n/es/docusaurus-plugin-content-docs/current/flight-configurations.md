@@ -15,7 +15,7 @@ Una fila por configuración, una columna por pieza que configura. Las pestañas 
 - **Eliminar** la quita. Las simulaciones que la vuelan pasan a la primera que quede, así que la aplicación pregunta antes cuando hay alguna. La última configuración no se puede eliminar: cada simulación nombra la que vuela.
 - **Vuelos** cuenta las simulaciones que vuelan cada configuración.
 
-Una configuración sin nombre se etiqueta con sus motores, igual que en el escritorio. Ponle nombre en el editor junto a la tabla cuando los motores no sean lo importante, por ejemplo *Concurso* o *Solo sustentador*.
+Una configuración sin nombre se etiqueta con sus motores, de forma parecida al escritorio: una entrada por cada etapa que vuela, separadas por punto y coma, con los distintos motores de una etapa separados por comas y uno repetido contado, como en *Estes A8; 3× Estes C6*. A diferencia del escritorio, una etapa que se queda en tierra no tiene entrada en lugar de una vacía, una etapa que vuela sin motor muestra un guion en lugar de *None*, la etiqueta no lleva corchetes y los motores se nombran sin su retardo. Ponle nombre en el editor junto a la tabla cuando los motores no sean lo importante, por ejemplo *Concurso* o *Solo sustentador*.
 
 En pantallas más estrechas las columnas de piezas se ocultan y el editor pasa debajo de la tabla, de modo que en un teléfono todo sigue accesible en un solo panel.
 

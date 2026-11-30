@@ -11,6 +11,7 @@ import {
 import type { FlightSeries } from '../../../src/engine/openRocketEngine';
 
 const series = (Px: (number | null)[], Py: (number | null)[]) => ({ Px, Py }) as unknown as FlightSeries;
+const landed = (s: FlightSeries) => ({ events: [{ type: 'GROUND_HIT' }], series: s });
 
 describe('trackPoints', () => {
   it('pairs the east and north series the kernel already ships', () => {
@@ -56,14 +57,14 @@ describe('distance and bearing from the pad', () => {
 
 describe('groundTrackLine', () => {
   it('lands on the last usable sample and measures the walk from the pad', () => {
-    const l = groundTrackLine('k', 'C6', '#38bdf8', series([0, 30, 40], [0, 0, 30]));
+    const l = groundTrackLine('k', 'C6', '#38bdf8', landed(series([0, 30, 40], [0, 0, 30])));
     expect(l.landing).toEqual({ east: 40, north: 30 });
     expect(l.distance).toBe(50);
     expect(Math.round(l.bearing)).toBe(53);
   });
 
   it('has no landing point at all when there is no track', () => {
-    const l = groundTrackLine('k', 'C6', '#38bdf8', undefined);
+    const l = groundTrackLine('k', 'C6', '#38bdf8', { events: [{ type: 'GROUND_HIT' }] });
     expect(l.landing).toBeNull();
     expect(l.distance).toBe(0);
   });
@@ -71,21 +72,21 @@ describe('groundTrackLine', () => {
 
 describe('trackExtent', () => {
   it('spans the furthest point on EITHER axis, across every track', () => {
-    const a = groundTrackLine('a', 'A', '#fff', series([0, 100], [0, 10]));
-    const b = groundTrackLine('b', 'B', '#fff', series([0, 10], [0, 250]));
+    const a = groundTrackLine('a', 'A', '#fff', landed(series([0, 100], [0, 10])));
+    const b = groundTrackLine('b', 'B', '#fff', landed(series([0, 10], [0, 250])));
     expect(trackExtent([a, b])).toBeCloseTo(275, 6); // 250 + 10% air
   });
 
   it('counts a drift the other way just the same', () => {
-    const a = groundTrackLine('a', 'A', '#fff', series([0, -400], [0, 0]));
+    const a = groundTrackLine('a', 'A', '#fff', landed(series([0, -400], [0, 0])));
     expect(trackExtent([a])).toBeCloseTo(440, 6);
   });
 
   it('never zooms closer than a hundred meters across, however short the flight', () => {
     expect(trackExtent([])).toBe(MIN_EXTENT_M);
-    expect(trackExtent([groundTrackLine('a', 'A', '#fff', series([0, 0], [0, 0]))])).toBe(MIN_EXTENT_M);
-    expect(trackExtent([groundTrackLine('a', 'A', '#fff', series([0, 0.11], [0, 0.02]))])).toBe(MIN_EXTENT_M);
-    expect(trackExtent([groundTrackLine('a', 'A', '#fff', series([0, 400], [0, 0]))])).toBeCloseTo(440, 6);
+    expect(trackExtent([groundTrackLine('a', 'A', '#fff', landed(series([0, 0], [0, 0])))])).toBe(MIN_EXTENT_M);
+    expect(trackExtent([groundTrackLine('a', 'A', '#fff', landed(series([0, 0.11], [0, 0.02])))])).toBe(MIN_EXTENT_M);
+    expect(trackExtent([groundTrackLine('a', 'A', '#fff', landed(series([0, 400], [0, 0])))])).toBeCloseTo(440, 6);
   });
 });
 
