@@ -1,18 +1,18 @@
 # Code Quality Assessment
 
-2026-11-05
+2026-11-30 (first assessed 2026-11-05)
 
-How the codebase rates on structure, readability and robustness. The assessment is based on layout and metrics across `web/src` (about 75k lines, down from 102k almost entirely through the comment trim), `engine-java`, the lint and tsconfig setup, and CI, plus a sample of the main store, the engine bridge and several components. It is not a line-by-line audit.
+How the codebase rates on structure, readability and robustness. The assessment is based on layout and metrics across `web/src` (about 94k lines, up from 75k on 2026-11-11), `engine-java`, the lint and tsconfig setup, and CI, plus a sample of the main store, the engine bridge and several components. It is not a line-by-line audit.
 
 ## Summary
 
-| Area        | Grade | Earlier grade, on a narrower test |
-| ----------- | ----- | --------------------------------- |
-| Structure   | A     | A-                                |
-| Readability | A-    | A-                                |
-| Robustness  | A     | A                                 |
+| Area        | Grade | 2026-11-11 | Earlier grade, on a narrower test |
+| ----------- | ----- | ---------- | --------------------------------- |
+| Structure   | A     | A          | A-                                |
+| Readability | A-    | A-         | A-                                |
+| Robustness  | A     | A          | A                                 |
 
-This is a mature, heavily gated codebase. On the wider test that also covers function size, complexity and import direction, Structure is now A and Readability is back at A-. The layers are enforced by lint, there are no runtime import cycles, lint limits function size and complexity, and the 4 functions over 200 lines and 11 over complexity 30 each state why they stay. Robustness holds its grade, and rests on a measured test and coverage run. The full unit and e2e suites pass on the final code.
+The grades hold. Source grew by about a quarter since 2026-11-11, and most figures grew with it or less: the functions over 200 lines and over complexity 30 are the same ones, the components over 500 lines went from 2 to 1, and coverage rose on every measure. Two things grew faster than the code without lowering a grade, because the rule that covers each still holds: non-null assertions on an index (429 to 609), and the complexity of functions whose lint exception has no ceiling (`importOrk` went from 33 to 42). The full unit and e2e suites pass on this code (`npm run check`, all 14 steps).
 
 ### How it is graded
 
@@ -31,21 +31,24 @@ The test stays fixed, so a change in grade means the code changed. If the test h
 | B     | A check fails, a rule goes unenforced, or a kind of problem is growing with no reason given  |
 | C     | Real defects keep coming from it                                                             |
 
-### Measured 2026-11-11
+### Measured 2026-11-30
 
-| Check                                           | Result                                                         |
-| ----------------------------------------------- | -------------------------------------------------------------- |
-| Typecheck, lint, Prettier, jscpd, knip          | All pass, 0 clones                                             |
-| Unit tests                                      | 8,286 pass in 651 files, plus 71 repo checks in 9 files        |
-| Coverage (2026-11-05, not rerun)                | Lines 91.2%, statements 89.7%, functions 86.1%, branches 82.8% |
-| Coverage floors                                 | Lines 89, statements 88, functions 84, branches 80             |
-| Functions over 100 / 200 / 400 lines (of 7,169) | 108 / 4 / 1                                                    |
-| Functions over complexity 15 / 30 / 50          | 120 / 11 / 1                                                   |
-| Catch blocks                                    | 152, of which 15 hold only a comment and none are bare         |
-| Non-null assertions                             | 429, all on an index; lint blocks every other kind             |
-| `as unknown as` casts                           | 29                                                             |
+| Check                                  | 2026-11-30                                                     | 2026-11-11                                                     |
+| -------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| Typecheck, lint, Prettier, jscpd, knip | All pass, 0 clones                                             | All pass, 0 clones                                             |
+| Unit tests                             | 9,424 pass in 769 files, plus 96 repo checks in 12 files       | 8,286 pass in 651 files, plus 71 repo checks in 9 files        |
+| Coverage                               | Lines 91.6%, statements 90.1%, functions 87.8%, branches 83.7% | Lines 91.2%, statements 89.7%, functions 86.1%, branches 82.8% |
+| Coverage floors                        | Lines 90, statements 89, functions 86, branches 82             | Lines 89, statements 88, functions 84, branches 80             |
+| Functions                              | 8,860                                                          | 7,169                                                          |
+| Functions over 100 / 200 / 400 lines   | 130 / 4 / 1                                                    | 108 / 4 / 1                                                    |
+| Functions over complexity 15 / 30 / 50 | 128 / 11 / 1                                                   | 120 / 11 / 1                                                   |
+| Components over 500 lines              | 1                                                              | 2                                                              |
+| Catch blocks                           | 162, of which 16 hold only a comment and none are bare         | 152, of which 15 hold only a comment and none are bare         |
+| Non-null assertions                    | 609, all on an index; lint blocks every other kind             | 429, all on an index                                           |
+| `as unknown as` casts                  | 31                                                             | 29                                                             |
+| `eslint-disable` comments              | 34, none unused                                                | 36                                                             |
 
-The function, assertion and cast figures come from `npm run metrics`, counted as ESLint counts them. Complexity there also counts optional chaining and default values, not counting nested functions. The full unit and e2e suites and coverage were rerun on the final code and passed, with coverage above all four raised floors. The refactoring did not touch the engine. The change audit in `AUDIT_PROMPT_CHANGES.md` has not been run on this work.
+The function, assertion, cast and disable figures come from `npm run metrics`, counted as ESLint counts them. Complexity there also counts optional chaining and default values, not counting nested functions. Coverage is from `npm run test:coverage` on this code; the full unit and e2e suites passed in `npm run check`, and `eslint --report-unused-disable-directives-severity error` found no stale disable. Coverage was 2026-11-05's figure in the 2026-11-11 column, not rerun then.
 
 ## Structure: A
 
@@ -63,9 +66,9 @@ The function, assertion and cast figures come from `npm run metrics`, counted as
   | Function                         | Lines | Why it stays                                                                                   |
   | -------------------------------- | ----- | ---------------------------------------------------------------------------------------------- |
   | `resolveAxial` (`autoRadius.ts`) | 438   | Its helpers share state and must run in the kernel's order, so splitting would hide that order |
-  | `defaultNode`                    | 224   | One `switch` that is a table of default values                                                 |
-  | `TreeSchematic`                  | 231   | Layout and shared zoom and hover state; its parts already live elsewhere                       |
-  | `createPainter`                  | 206   | Small helpers over one config, with no branching to separate                                   |
+  | `defaultNode`                    | 222   | One `switch` that is a table of default values                                                 |
+  | `TreeSchematic`                  | 213   | Layout and shared zoom and hover state; its parts already live elsewhere                       |
+  | `createPainter`                  | 205   | Small helpers over one config, with no branching to separate                                   |
 
 - The longest component functions were the worst of this. **Resolved 2026-11-05:** each now keeps its layout and hands state and sections to hooks and child components:
 
@@ -107,16 +110,16 @@ The function, assertion and cast figures come from `npm run metrics`, counted as
   | `runBasis.ts`        | 52    |
   | `sliceShared.ts`     | 18    |
 
-- No file is over 950 lines now, but that mostly reflects the comment trim. These modules hold about as much code as before:
+- No file is over 950 lines now, but that mostly reflects the comment trim. These modules hold about as much code as before (2026-11-30; `openRocketEngine.ts` was 840 on 2026-11-05):
 
   | File                            | Lines |
   | ------------------------------- | ----- |
-  | `services/files/rktImport.ts`   | 844   |
-  | `engine/openRocketEngine.ts`    | 840   |
-  | `services/design/treeEdit.ts`   | 807   |
-  | `services/design/autoRadius.ts` | 735   |
+  | `engine/openRocketEngine.ts`    | 926   |
+  | `services/files/rktImport.ts`   | 850   |
+  | `services/design/treeEdit.ts`   | 820   |
+  | `services/design/autoRadius.ts` | 742   |
 
-- 2 components are over 500 lines, down from 13, mostly through the trim and then the function splits. `components/sim/LaunchPanel.tsx` had about 40 imports, a sign it did too many jobs. **Resolved 2026-11-03:** it is now a 66-line shell over one component per card.
+- 1 component file is over 500 lines, down from 13, mostly through the trim and then the function splits: `components/layout/SettingsTabs.tsx` (516), which is nine short tab components and their row helpers in one file, none of them over 110 lines. `components/sim/LaunchPanel.tsx` had about 40 imports, a sign it did too many jobs. **Resolved 2026-11-03:** it is now a 66-line shell over one component per card.
 
 ## Readability: A-
 
@@ -130,8 +133,9 @@ The function, assertion and cast figures come from `npm run metrics`, counted as
 
 - The comments were sometimes long enough to be hard to read. **Resolved 2026-11-03:** every hand-written source file (web, website and the engine-java bridge, shims and tooling) was trimmed to one-line comments that prevent a bug or a wrong fix: traps, platform quirks, units, desktop parity rules and license and terms-of-use notes. Comment lines went from about 52,000 to 4,850, with a check that nothing but comments changed. The strict pass had no reviewers, and some useful explanations went with it: the `e2e/base.ts` retry reason and the parity limit reasoning have already been restored, so others may turn up.
 - jscpd reported 4 clones against its threshold of 0, so the check failed. **Resolved 2026-11-04:** it now finds none. Shared pieces replaced the copies: `SchematicDefs`, `ReadoutOpener`, `StepperOptions` and a `DeviceSelect` inside `StageRecovery.tsx`.
-- Large import blocks and big files make it slow to get your bearings. This ties back to the structure weaknesses. `MotorGuideDialog.tsx` has the most, at 35 imports.
-- 11 functions are over complexity 30, and each states why it stays. Most are flat lists: `isComponentRow` (55), `paramsOf` (44), `writeCommon` (42), `rowGeometry` (36), the launch defaults cleanup in `settings.ts` (34), `importOrk` (33) and `filterMotors` (31). The others keep related steps or rows together: `loadOrk` (36), `MaterialPicker` (34), `CardBody` (32) and `shoulderSeed` (32). 120 are over complexity 15, which is why Readability stays at A-.
+- Large import blocks and big files make it slow to get your bearings. This ties back to the structure weaknesses. `MotorGuideDialog.tsx` has the most, at 36 imports.
+- 11 functions are over complexity 30, and each states why it stays. Most are flat lists: `isComponentRow` (55), `paramsOf` (44), `writeCommon` (43), `importOrk` (42), `rowGeometry` (37), the launch defaults cleanup in `settings.ts` (36) and `filterMotors` (31). The others keep related steps or rows together: `loadOrk` (36), `MaterialPicker` (34), `CardBody` (32) and `shoulderSeed` (32). 128 are over complexity 15 (120 on 2026-11-11, with a quarter more code), which is why Readability stays at A-.
+- **New 2026-11-30:** a complexity exception has no ceiling. The `eslint-disable-next-line complexity` on each of the 11 turns the limit off for that function, so it can keep growing with nothing to notice it. `importOrk` went from 33 to 42 this way, and `writeCommon`, `rowGeometry` and the settings cleanup each grew by 1 or 2. Each reason still holds: `importOrk` is still one flat sequence of reads from the document, now with more of them.
 - The one-line comment rule left some stateful code thinly explained. **Resolved 2026-11-04:** every field in `workspaceStore.ts` now says what it guards.
 
 ## Robustness: A
@@ -147,7 +151,7 @@ The function, assertion and cast figures come from `npm run metrics`, counted as
   - Simulations run in a worker with timeout and cancel error types.
 - Tests are heavy:
   - 648 unit test files (640 plus 8 repo checks), which is more tracked files than `src` has, and about 100k lines of tests against 74k of source.
-  - Coverage of 91.2% of lines and 82.8% of branches, with floors in `vitest.config.ts`.
+  - Coverage of 91.6% of lines and 83.7% of branches (2026-11-30), with floors in `vitest.config.ts`.
   - Sharded Playwright e2e, plus offline-data and update-flow checks.
   - Differential tests on the Java engine, run by hand. All 368 values match the golden file exactly, and the browser targets stay within the limits on every line (0.5% for flight, 1% in gusty wind).
   - knip for dead code, as a CI gate.
@@ -155,7 +159,8 @@ The function, assertion and cast figures come from `npm run metrics`, counted as
 
 ### Weaknesses
 
-- The coverage floors sat 8 to 10 points below actual coverage, so coverage could fall a long way before the gate noticed. **Resolved 2026-11-04:** they now sit about 2 points below it. No CI job checks them: `npm run test:coverage` does, by hand, while the work can still change.
+- The coverage floors sat 8 to 10 points below actual coverage, so coverage could fall a long way before the gate noticed. **Resolved 2026-11-04:** they now sit about 2 points below it. No CI job checks them: `npm run test:coverage` does, by hand, while the work can still change. **2026-11-30:** coverage had risen to 2 to 4 points above them, so they are raised again to lines 90, statements 89, functions 86 and branches 82.
+- **New 2026-11-30:** non-null assertions on an index went from 429 to 609 while the code grew by about a quarter. Lint still blocks every other kind, and the reasons for leaving index assertions in place (below) still hold. The most are in `components/canvas/sectionPoses.ts` (35), `services/map/magneticDeclination.ts` (29), `services/exports/solidMesh.ts` (24) and `tree/finPlanform.ts` (24).
 - The type-safety figures are less absolute than "one `any`" suggests:
   - All 537 non-null assertions were classified, and about 40 that outside data could plausibly reach (imported files, saved workspaces, weather responses) were traced to their checks. None was a real bug. **Resolved 2026-11-05:** the 127 that were not on an index are gone, narrowed or moved to `must` in `services/app/must.ts`, which fails with a named error. ESLint now rejects any new one in `web/src`, and `lintScope.test.ts` holds the rule to every config block.
   - **Left on purpose:** the 408 `arr[i]!` that remain, in numeric loops and mesh code where `noUncheckedIndexedAccess` has no way to know the bound. A mistake in one crashes or produces `NaN`. All were checked on 2026-11-05, and none was a real bug: a script proved 115 from a bound on the same array, the other 293 were read with the lines before them, and about 25 of those were traced to the code that feeds them. The options below were considered and are not being done:
@@ -222,3 +227,4 @@ In priority order:
 13. ~~Split the remaining functions over 200 lines where it helps: `buildPieces`, `buildAftScene`, `ExportDialog` (`FlightPathExport`), `WindProfileDialog`, `PickerDialog`, `MaterialPicker`, `AeroAnalysis`, `FreeformFinEditor`, `PropertyPanel`, `Rocket3D` and the `store.ts` creator.~~ Done 2026-11-05: the code moved by line range. The output of `buildPieces` and `buildAftScene` matched byte for byte across two designs using every part type, with and without motors. The rest rely on their own tests and do not cover the 3D view, which does not render under jsdom. `MaterialPicker` keeps its form values in the parent, so Cancel still keeps a half-typed name and density.
 14. ~~Remove the non-null assertions that are not on an index and add a lint rule against new ones.~~ Done 2026-11-05; see Robustness for what stays and why.
 15. ~~Limit function size and complexity in lint, keep the measuring script in the repo, hold the guides to the scripts and CI jobs, and write the conventions and the grading rubric down.~~ Done 2026-11-05.
+16. ~~Raise the coverage floors to just under actual again: lines 90, statements 89, functions 86, branches 82.~~ Done 2026-11-30.
