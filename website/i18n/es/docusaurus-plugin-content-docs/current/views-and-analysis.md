@@ -18,7 +18,7 @@ Una vista lateral a escala del cohete con los marcadores de **CG** (▲) y **CP*
 - **Giro**: con el encuadre ajustado, arrastrar el dibujo hacia los lados gira el cohete sobre su eje longitudinal, para ver los juegos de aletas de canto o de frente. El deslizador del borde izquierdo hace lo mismo con cualquier zoom.
 - **Lateral / Trasera**: cambia entre el perfil lateral y una vista posterior (de frente); **Restablecer** recupera el encuadre por defecto.
 
-## Ocultar piezas (2D y 3D)
+## Ocultar piezas (2D y 3D) {#hiding-parts-2d-and-3d}
 
 El botón del ojo en una fila del árbol de componentes oculta esa pieza y todo lo que contiene en la vista lateral, la vista trasera y el modelo 3D, para que puedas ver lo que hay detrás. Las piezas posteriores no se mueven. **Mostrar todo**, bajo el árbol, las devuelve todas.
 
@@ -33,9 +33,10 @@ Dos botones de la barra controlan lo que se superpone en las vistas **2D** y **3
 
 ## Modelo 3D {#3d-model}
 
-Un modelo 3D interactivo del cohete: órbita a su alrededor para inspeccionar la geometría desde cualquier ángulo.
+Un modelo 3D interactivo del cohete: órbita a su alrededor para inspeccionar la geometría desde cualquier ángulo. Arrastra para girarlo, usa la rueda para acercar y arrastra con Mayús o Ctrl (dos dedos en una pantalla táctil) para desplazarlo.
 
-- **⟲ Restablecer** reajusta la vista actual.
+- **Arrastrar con el botón derecho** mueve la luz alrededor del modelo, como en OpenRocket de escritorio: en horizontal la lleva a izquierda y derecha tal como lo ves, y en vertical la sube y la baja. La iluminación gira con tu vista, así que el lado que tienes delante se ilumina igual mientras orbitas. Mientras arrastras, una pequeña esfera en la esquina inferior derecha se ilumina del mismo modo, con su lado brillante apuntando a la luz; una luz por detrás del cohete la deja oscura con un borde iluminado. Una luz baja y lateral muestra las uniones y los bordes de las aletas; una luz a lo largo de una pieza brillante muestra su reflejo.
+- **⟲ Restablecer** reajusta la vista actual y devuelve la luz a su sitio.
 - **Lateral** y **Trasera** llevan la cámara al perfil lateral o detrás del cohete, donde los clústeres y el número de aletas se ven como están realmente.
 - **Sección** abre el fuselaje por el eje central para mostrar las piezas internas.
 - **Figura** y **Acabado** son dos de los tipos de vista 3D de OpenRocket de escritorio. **Figura**, con la que se abre la vista, dibuja cada pieza con su color de figura y el fuselaje transparente, para que se vean las piezas interiores. **Acabado** dibuja cada pieza con su [apariencia 3D](./designing-a-rocket.md#appearance), opaca salvo que hayas bajado su opacidad. La trayectoria de vuelo 3D muestra siempre el cohete acabado.
@@ -73,7 +74,7 @@ Puedes exportar estos datos como **CSV** (consulta [Archivos y exportaciones](./
 
 ## Vuelo (tras una simulación) {#flight-after-a-simulation}
 
-Un panel de **gráficas de vuelo** a lo largo del tiempo: altitud, velocidad, aceleración, Mach, empuje, resistencia, masa, estabilidad, CP, CG y ángulo de ataque, además de la **presión dinámica**, **q·α** (la presión dinámica por el ángulo de ataque, que es lo que sigue la carga lateral sobre aletas y acopladores), la **velocidad de alabeo** y **alabeo ÷ frecuencia de cabeceo**. Esta última divide la velocidad de alabeo por la frecuencia natural de cabeceo (`ωn`), ambas en rad/s, así que no tiene unidad. Una banda sombreada de 0,85 a 1,15 con una línea en 1 marca dónde el alabeo y el cabeceo pueden acoplarse ([resonancia alabeo–cabeceo](./glossary.md)), y una línea bajo la gráfica dice cuándo la velocidad de alabeo cruzó la frecuencia de cabeceo durante el vuelo hacia delante y cuánto tiempo estuvo a ±15 % de ella. La gráfica queda en blanco en la guía de lanzamiento y donde el motor deja `ωn` en blanco (CP por delante del CG), y se detiene en el despliegue como las demás gráficas aerodinámicas. En la simulación un cohete gira cuando sus aletas tienen ángulo de calado; sin él apenas gira, y la gráfica se queda cerca de cero. Los eventos del vuelo (fin de combustión, apogeo, apertura, aterrizaje) están marcados, lo que responde _cuándo_; la tabla **[Eventos de vuelo](./running-a-simulation.md#flight-events)** del panel de Resultados lee esos mismos eventos como una lista, cada uno con el estado del cohete en ese instante. Elige qué magnitudes se muestran desde la barra de fichas. **Añadir una magnitud…**, al final de la barra, añade una gráfica para cualquier otra cosa que la simulación haya registrado, con el nombre que le da OpenRocket de escritorio: posición al este y al norte, distancia lateral, latitud y longitud, velocidades de cabeceo y guiñada, el número de Reynolds, los coeficientes de resistencia y su reparto en fricción / presión / base, los coeficientes de momento, el viento, la temperatura, presión y densidad del aire, la masa del motor, el paso de tiempo y más. Una gráfica añadida recibe su propia ficha, que la cierra. **Expresiones personalizadas…**, también en la lista, abre el cuadro para [definir las tuyas](./custom-expressions.md). **Y frente a X…**, en la misma lista, traza una magnitud frente a otra en lugar de frente al tiempo: elige los ejes Y y X y pulsa **Añadir gráfica**, para el coeficiente de resistencia frente al Mach, el norte frente al este o cualquier otro par. Dos distancias (norte frente a este) se dibujan a la misma escala, de modo que la curva conserva su forma sobre el terreno, y una magnitud aerodinámica (CP, estabilidad, q·α) se detiene al final del vuelo hacia delante, como en su propia gráfica. Pasa el cursor para obtener una retícula sincronizada y la lectura de valores en todas las gráficas, y amplía o desplaza el eje temporal (los botones +/−, arrastrando, o con Ctrl / pellizco). **Las magnitudes que elijas se recuerdan**: abre empuje y masa una vez y seguirán abiertas la próxima vez, en este diseño y en cualquier otro. **Velocidad frente a altitud** traza el ascenso y el descenso frente a la altitud en lugar del tiempo. Ni ella ni los pares que añadas se amplían con el eje temporal, y el instante de la retícula aparece como un punto sobre la curva. El **⤢** de la esquina de una gráfica la muestra sola a toda la altura del panel, y **⤡** devuelve las demás.
+Un panel de **gráficas de vuelo** a lo largo del tiempo: altitud, velocidad, aceleración, Mach, empuje, resistencia, masa, estabilidad, CP, CG y ángulo de ataque, además de la **presión dinámica**, **q·α** (la presión dinámica por el ángulo de ataque, que es lo que sigue la carga lateral sobre aletas y acopladores), la **velocidad de alabeo** y **alabeo ÷ frecuencia de cabeceo**. Esta última divide la velocidad de alabeo por la frecuencia natural de cabeceo (`ωn`), ambas en rad/s, así que no tiene unidad. Una banda sombreada de 0,85 a 1,15 con una línea en 1 marca dónde el alabeo y el cabeceo pueden acoplarse ([resonancia alabeo–cabeceo](./glossary.md)), y una línea bajo la gráfica dice cuándo la velocidad de alabeo cruzó la frecuencia de cabeceo durante el vuelo hacia delante y cuánto tiempo estuvo a ±15 % de ella. La gráfica queda en blanco en la guía de lanzamiento y donde el motor deja `ωn` en blanco (CP por delante del CG), y se detiene en el despliegue como las demás gráficas aerodinámicas. En la simulación un cohete gira cuando sus aletas tienen ángulo de calado; sin él apenas gira, y la gráfica se queda cerca de cero. Los eventos del vuelo (fin de combustión, apogeo, apertura, aterrizaje) están marcados, lo que responde _cuándo_; la tabla **[Eventos de vuelo](./running-a-simulation.md#flight-events)** del panel de Resultados lee esos mismos eventos como una lista, cada uno con el estado del cohete en ese instante. Elige qué magnitudes se muestran desde la barra de fichas. **Añadir una magnitud…**, al final de la barra, añade una gráfica para cualquier otra cosa que la simulación haya registrado, con el nombre que le da OpenRocket de escritorio: posición al este y al norte, distancia lateral, latitud y longitud, velocidades de cabeceo y guiñada, el número de Reynolds, los coeficientes de resistencia y su reparto en fricción / presión / base, los coeficientes de momento, el viento, la temperatura, presión y densidad del aire, la masa del motor, el paso de tiempo y más. Una gráfica añadida recibe su propia ficha, que la cierra. **Expresiones personalizadas…**, también en la lista, abre el cuadro para [definir las tuyas](./custom-expressions.md). **Y frente a X…** traza una magnitud frente a otra en lugar de frente al tiempo: elige los ejes Y y X y pulsa **Añadir gráfica**, para el coeficiente de resistencia frente al Mach, el norte frente al este o cualquier otro par. Dos distancias (norte frente a este) se dibujan a la misma escala, de modo que la curva conserva su forma sobre el terreno, y una magnitud aerodinámica (CP, estabilidad, q·α) se detiene al final del vuelo hacia delante, como en su propia gráfica. Pasa el cursor para obtener una retícula sincronizada y la lectura de valores en todas las gráficas, y amplía o desplaza el eje temporal (los botones +/−, arrastrando, o con Ctrl / pellizco). **Las magnitudes que elijas se recuerdan**: abre empuje y masa una vez y seguirán abiertas la próxima vez, en este diseño y en cualquier otro. **Velocidad frente a altitud** traza el ascenso y el descenso frente a la altitud en lugar del tiempo. Ni ella ni los pares que añadas se amplían con el eje temporal, y el instante de la retícula aparece como un punto sobre la curva. El **⤢** de la esquina de una gráfica la muestra sola a toda la altura del panel, y **⤡** devuelve las demás.
 
 **Elegir qué vuelo**: si ejecutas una sola simulación, el título del panel es simplemente su nombre. Si ejecutas varias a la vez, el título se convierte en un **selector** con esas mismas: púlsalo y elige el vuelo que quieres leer. Se muestra un vuelo cada vez, y la elección se aplica a las cuatro vistas de resultados (las gráficas, la [traza en tierra](#ground-track-after-a-simulation), la trayectoria 3D y el [entorno](#environment-after-a-simulation)), así que al cambiar ves el mismo vuelo lo mires como lo mires.
 
@@ -87,7 +88,7 @@ El vuelo visto **desde arriba**: por dónde pasó el cohete sobre el terreno, si
 
 El norte va arriba, la rampa está en el centro y ambos ejes comparten escala, así que el dibujo se lee como un mapa del campo en el que estás. Los **anillos de distancia** aportan la medida, etiquetados en tu unidad de distancia, y cada traza termina en un anillo sobre su punto de aterrizaje. Debajo, cada traza indica **a qué distancia** y **en qué rumbo** aterrizó respecto a la rampa.
 
-Dibuja las mismas trazas que las gráficas de vuelo, así que un vuelo por etapas muestra el descenso propio de cada una: un propulsor agotado suele caer lejos del sustentador.
+Dibuja las mismas trazas que las gráficas de vuelo, así que un vuelo por etapas muestra el descenso propio de cada una: un propulsor agotado suele caer lejos del sostenedor.
 
 ### El terreno bajo la traza {#the-ground-under-the-track}
 
@@ -131,6 +132,12 @@ Un barrido pertenece al vuelo sobre el que se construyó, y solo se guarda uno a
 
 La **trayectoria del vuelo en 3D**: el recorrido del cohete por el espacio, incluida la deriva por el viento.
 
+El cohete la recorre con la **actitud que registró el motor de cálculo**, así que se inclina hacia el viento, muestra su ángulo de ataque y gira cuando sus aletas lo hacen girar. Cada **etapa que se separa** deja la pila y vuela su propia trayectoria hasta el suelo. En cuanto se abre un dispositivo de recuperación, la parte que cuelga de él oscila hasta quedar con la punta hacia arriba, algo que se dibuja y no se simula: el motor de cálculo deja de girar el cohete en ese punto. Un vuelo importado sin actitud registrada apunta a lo largo de su trayectoria.
+
+Cada **motor** tiene su propia llama, en su propia tobera y con el [estilo de escape](./tools.md#exhaust-styles) de su propelente, más larga o más corta según sube y baja el empuje registrado. Cada **dispositivo de recuperación** se abre en su propio despliegue y sigue abierto hasta que aterriza su etapa. Un paracaídas tiene el diámetro, las cuerdas y el color de la pieza, y una cinta su tira; cómo se llenan, se inclinan y se balancean se dibuja, no se simula.
+
+El **humo** sale de cada tobera y deriva con el viento que registró el vuelo, con una bocanada en cada carga de eyección y en cada separación de etapas en línea. La **rampa** tiene una varilla de la longitud del lanzamiento, inclinada como lo estaba el cohete al despegar. La **brújula** de arriba a la derecha gira con la cámara; su flecha apunta hacia donde sopla el viento en el lugar de la parte seguida, sobre la velocidad del viento. La **rejilla** tiene líneas cada metro, 10 m, 100 m y así sucesivamente, y las más finas aparecen al acercarte.
+
 El **plano del suelo puede llevar las mismas imágenes aéreas**, colocadas en las coordenadas del campo de lanzamiento, de modo que la trayectoria se arquea sobre el campo real y no sobre una rejilla vacía. Los mismos botones **Ninguno · Satélite · Callejero** están arriba a la izquierda, empiezan en **Ninguno** y comparten su elección con la traza en tierra y con el mapa del campo de lanzamiento. La imagen cubre algo más allá de lo más lejos que llegó el cohete desde la rampa, no el plano entero, para que un vuelo de trescientos metros no descargue un kilómetro de paisaje a cada lado; la rejilla de referencia continúa más allá de su borde.
 
 ### Terreno {#terrain}
@@ -152,11 +159,33 @@ Un botón **⬇ Exportar** guarda la trayectoria para herramientas cartográfica
 
 ### Reproducir el vuelo {#playing-the-flight-back}
 
-La trayectoria 3D reproduce el vuelo en lugar de solo dibujarlo. **▶** (**Reproducir vuelo**) inicia una cuenta atrás (5, 4, 3, 2, 1) y despega; volver a pulsar durante la cuenta atrás la cancela, y durante el vuelo lo pausa. Arrastra la **línea de tiempo** para ir a cualquier instante y elige una **velocidad** de ¼× a 4×. A 1× el vuelo entero se reproduce en 8 segundos, dure lo que dure, a ritmo uniforme en tiempo de vuelo.
+La trayectoria 3D reproduce el vuelo en lugar de solo dibujarlo. **▶** (**Reproducir vuelo**) inicia una cuenta atrás (5, 4, 3, 2, 1) y despega; volver a pulsar durante la cuenta atrás la cancela, y durante el vuelo lo pausa. Arrastra la **línea de tiempo** para ir a cualquier instante y elige una **velocidad** de ⅒× a 16×. 1× es tiempo real.
 
-Junto al botón de reproducir, **⟲** (**Reiniciar al lanzamiento**) detiene la reproducción y vuelve al despegue, **⟳** (**Repetir reproducción**) vuelve a empezar el vuelo cada vez que termina, y **⊙ Seguir** mantiene la cámara sobre el cohete mientras vuela.
+Junto al botón de reproducir, **⟲** (**Reiniciar al lanzamiento**) detiene la reproducción y vuelve al despegue, y **⟳** (**Repetir reproducción**) vuelve a empezar el vuelo cada vez que termina. Las marcas sobre la línea de tiempo son los eventos del vuelo; **Ir al evento** los lista y salta directamente a uno. La trayectoria que queda por recorrer se dibuja tenue.
 
-La velocidad con la que arranca una reproducción viene de **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+Cada uno de esos eventos se etiqueta también en la trayectoria donde ocurrió, en cuanto el vuelo llega a él: despegue, fin de combustión, separación, apogeo, cada despliegue de recuperación y cada aterrizaje, sobre la traza de la parte a la que le ocurrió. Los eventos en el mismo punto, como un piloto que se abre en el apogeo, comparten una etiqueta. Cada etiqueta queda un poco hacia un lado de la trayectoria, en el exterior del vuelo, para no tapar la línea; se mueve para seguir ahí cuando giras la cámara. **Etiquetas** (**Etiquetas de eventos**) activa y desactiva las etiquetas; tu elección se guarda, y también está en **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+
+Cuando las etapas se separan, un menú elige **qué parte seguir**: las cámaras y las lecturas de altitud y velocidad van con ella.
+
+### Grabar un vídeo {#flight-video}
+
+**⏺** (**Grabar vídeo**) guarda la reproducción como archivo de vídeo. Vuelve al despegue, reproduce el vuelo entero sin la cuenta atrás y guarda el vídeo cuando termina la reproducción. El botón se pone rojo mientras graba. La altitud, la velocidad y el tiempo se dibujan arriba a la izquierda, y los colores de fase y la brújula del viento arriba a la derecha, con la brújula girando con la cámara igual que en pantalla. Cada evento marcado en la línea de tiempo (despegue, fin de combustión, separación, apogeo, despliegue, aterrizaje) aparece como un rótulo abajo cuando ocurre, con la altura en los que no son en el suelo, y una barra a lo largo del borde inferior muestra el avance del vuelo con una marca en cada evento. Un rótulo se mantiene los mismos pocos segundos de vídeo a cualquier velocidad de reproducción. Pausar, arrastrar la línea de tiempo, reiniciar o **⏹** terminan la grabación antes de tiempo y guardan lo grabado. Grabar desactiva **Repetir reproducción**, ya que un vuelo en bucle nunca termina.
+
+El vídeo es lo que muestra la vista 3D al tamaño que tiene en pantalla, así que una ventana más grande da un vídeo más nítido. La cámara, la velocidad y los efectos los fijas tú antes de empezar, y la cámara se puede mover mientras graba. Los navegadores que pueden escribir MP4 guardan MP4; los demás guardan WebM. El botón se oculta en un navegador que no puede grabar vídeo.
+
+La grabación se guarda como un **zip** con el vídeo y cuatro archivos de marcadores, todos con el mismo nombre, para que un editor de vídeo pueda guiarse por los eventos del vuelo. Cada evento se sitúa donde cayó en el vídeo, así que cambiar la velocidad o saltar a un evento mientras grabas los mantiene en su sitio; los eventos que se saltan quedan fuera.
+
+| Archivo           | Para qué sirve                    | Cómo usarlo                                                                                                                                      |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.mp4` o `.webm`  | El vídeo                          |                                                                                                                                                  |
+| `.srt`            | Subtítulos, uno por evento        | Impórtalo en cualquier editor (Premiere, Resolve, Final Cut, Shotcut, CapCut); queda en su propia pista en los eventos.                          |
+| `.edl`            | Marcadores de DaVinci Resolve     | Pon el vídeo en una línea de tiempo que empiece en 01:00:00:00 (el valor por defecto de Resolve) y luego **Timeline ▸ Import ▸ Timeline Markers from EDL**. |
+| `.fcpxml`         | Proyecto de Final Cut Pro         | **File ▸ Import ▸ XML** en Final Cut Pro o Resolve: el vídeo en una línea de tiempo con un marcador en cada evento. Guárdalo junto al vídeo.     |
+| `.chapters.txt`   | Capítulos de YouTube              | Pégalo en la descripción del vídeo. YouTube quiere que cada capítulo dure al menos 10 segundos, así que los eventos más juntos comparten uno.    |
+
+Final Cut Pro no puede abrir WebM, y el soporte de Resolve varía, así que graba en un navegador que escriba MP4 (Chrome, Edge o Safari) cuando el vídeo vaya a un editor.
+
+El vídeo no lleva sonido: los [avisos por voz](#flight-voice) suenan por tus altavoces, pero no se graban.
 
 ### Avisos por voz {#flight-voice}
 
@@ -164,7 +193,32 @@ La velocidad con la que arranca una reproducción viene de **[Ajustes ▸ Reprod
 
 Mientras está encendido (**🔊**), una lista a su lado elige la **Voz**: las voces que tu dispositivo tiene para el idioma de la aplicación, con **Voz predeterminada** primero. Qué voces hay depende del sistema y del navegador; Windows, macOS y Android añaden las suyas, y Chrome y Edge añaden voces en línea que necesitan conexión. Una voz elegida en otro dispositivo, o para otro idioma, pasa a una del idioma actual.
 
-Saltar a un evento o arrastrar la línea de tiempo más allá de uno no lo lee; solo lo hace reproducirlo. A velocidades altas, los eventos muy seguidos se encolan y se oyen tarde. Los vídeos grabados no llevan sonido: los avisos suenan por tus altavoces, pero no se graban.
+Saltar a un evento o arrastrar la línea de tiempo más allá de uno no lo lee; solo lo hace reproducirlo. A velocidades altas, los eventos muy seguidos se encolan y se oyen tarde.
+
+### Efectos {#flight-effects}
+
+**✨** (**Efectos**) activa las partes de la vista que se dibujan por estética. El motor de cálculo no las calcula, y no cambian ninguna trayectoria, tiempo ni valor. Empieza activado y tu elección se guarda; también está en **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+
+- Un **dispositivo de recuperación abre el fuselaje** al desplegarse, y las secciones cuelgan del **cordón de choque** del diseño, con la longitud que le da el diseño, o la longitud del cohete si el diseño no le da ninguna. La vista deduce qué unión se abre: la de la parte delantera del compartimento del dispositivo, o la trasera si la delantera está cerrada por un mamparo, un anillo o un tubo interior. Lo que se separa es un acoplador que cruza una unión, o un hombro en ella; los tubos que solo se tocan por sus extremos se consideran pegados, salvo que no se abra nada más. Donde podría abrirse cualquiera de los dos extremos, deciden los pasadores de cizalla indicados en el tubo, como en **[Carga de eyección](./tools.md#ejection-charge)**, y sin ninguno se abre el delantero. Con despliegue dual, el piloto separa el cohete por el medio y el principal suelta la ojiva. Cada copia de un propulsor lateral o una góndola se abre por su cuenta. El ajuste **[Abre por](./designing-a-rocket.md#opens-at)** de un dispositivo tiene prioridad sobre todo esto.
+- El **chorro** se extiende sobre la rampa, una carga de eyección **destella** en la boca de su compartimento y la llama **ilumina** la cola y el suelo.
+- Un **cono de vapor** se forma en torno a Mach 1. Que se forme uno real depende del aire.
+- Una etapa que el motor de cálculo da como **en volteo** gira de punta a cola.
+- Lo que aterriza **queda tumbado** a favor del viento, cada sección por su lado, bajo su vela caída, en una nube de **polvo**. Los propulsores laterales comparten una trayectoria registrada, así que se dibujan separados entre sí en cuanto se abren sus dispositivos.
+
+Con los efectos desactivados, un dispositivo de recuperación cuelga de la punta de la ojiva y desaparece al aterrizar, y todo se queda en la actitud en que lo dejó el motor de cálculo.
+
+### Cámaras {#cameras}
+
+- **Vista general** encuadra el vuelo entero, con el cohete dibujado lo bastante grande para verlo. Arrastra para orbitar y usa la rueda para acercar.
+- **Seguir** mantiene la cámara sobre el cohete. Arrastra y usa la rueda como en la vista general.
+- **Rampa** observa a la altura de la cabeza junto a la rampa, con un objetivo que se cierra a medida que sube el cohete para mantenerlo del tamaño que tenía al despegar. Usa la rueda para acercar el objetivo.
+- **Persecución** va detrás del cohete en su dirección de avance.
+- **A bordo** mira hacia atrás por el costado del cohete, girando con él.
+- **Director** elige la cámara por ti y corta entre ellas: Rampa para el despegue, Persecución durante la combustión y luego Seguir durante el apogeo y la bajada. Cuando la parte que sigue aterriza a menos de 150 m de la rampa, los últimos 4 segundos del descenso se ven desde la rampa, y el aterrizaje en sí de cerca. Los cortes salen de los eventos registrados del vuelo, así que caen en los mismos momentos cada vez.
+
+Todas las cámaras salvo la vista general dibujan el cohete a su **tamaño real** frente a su trayectoria. Cuando eso lo deja demasiado pequeño para verlo, un anillo marca dónde está. Seguir y Persecución se alejan cuando se abre un dispositivo de recuperación, para mantenerlo a la vista. **⊙** (**Restablecer la cámara**) devuelve la cámara actual a su encuadre inicial. Si tu sistema pide movimiento reducido, la cámara corta entre vistas en lugar de moverse.
+
+La velocidad con la que arranca una reproducción viene de **[Ajustes ▸ Reproducción](./settings.md#playback)**.
 
 ## Entorno (tras una simulación) {#environment-after-a-simulation}
 
@@ -185,6 +239,20 @@ Cuando las condiciones de lanzamiento vienen de un [pronóstico de Open-Meteo](.
 Una hora cuyo viento o ángulo de lanzamiento supera el límite de seguridad no se vuela, igual que una ejecución, y su fila indica cuál. Cuando el resultado de la simulación está desactualizado, el botón se desactiva hasta que vuelvas a ejecutar la simulación, para que las horas se vuelen con el cohete y el sitio actuales. También se desactiva sin conexión a la red.
 
 Sin un pronóstico, la sección explica cómo obtenerlo. Para un cohete no diseñado aquí, el [estimador de aterrizaje](./tools.md#landing-estimator) de la pestaña Herramientas da una estimación a partir de velocidades de descenso escritas.
+
+## Tarjeta de vuelo (tras una simulación) {#flight-card}
+
+Una tarjeta para la mesa del campo, rellenada a partir del vuelo que se muestra y de la configuración que vuela:
+
+- **Piloto**: tu nombre y cada membresía, con su número y la certificación más alta que tienes en ella, desde [Ajustes ▸ Piloto](./settings.md#flyer). Lo que no esté guardado ahí queda como una línea para escribir, igual que la **Fecha** y, al final, la **Rampa** y el **RSO**.
+- **Cohete**: longitud, diámetro, masa al despegue, CG, CP y estabilidad, y la **Certificación necesaria**. Sale del impulso total de todos los motores en la rampa, como clasifican NAR y Tripoli un clúster o un cohete por etapas: ninguna hasta G, Nivel 1 para H e I, Nivel 2 de J a L, Nivel 3 por encima. Cuando la certificación más alta guardada en Ajustes ▸ Piloto es inferior, la tarjeta lo indica.
+- **Motores**: cada uno con su etapa, su soporte, su nombre completo, la cantidad, la clase y el retardo, o **Tapado**.
+- **Vuelo previsto**: apogeo, tiempo hasta el apogeo, velocidad máxima y Mach, la velocidad al salir del riel con la longitud y el ángulo del riel, el viento, el mejor retardo y las velocidades de despliegue y de aterrizaje.
+- **Recuperación**: cada dispositivo, su función y cuándo se abre en este vuelo, con el ajuste propio de la configuración donde lo tenga; después, las [cargas de recuperación](./designing-a-rocket.md#saving-charges) guardadas.
+
+La masa, el CG y la estabilidad son los del diseño en vivo, que pesa la configuración que se está editando. Una simulación que vuela otra los omite y lo dice; hazla la simulación activa para rellenarlos.
+
+**Imprimir**, o Ctrl+P con la tarjeta abierta, imprime solo la tarjeta, en negro sobre blanco, en tantas hojas como necesite. Termina con las mismas notas de **Antes de volar** que la pestaña Resultados: qué comprobar en el cohete que construiste, qué no tuvo nunca el modelo, tu código de seguridad y quién es responsable.
 
 ## Leer la franja Información {#reading-the-stats-strip}
 

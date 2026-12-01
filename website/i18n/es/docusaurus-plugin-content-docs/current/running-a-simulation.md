@@ -9,13 +9,15 @@ Las simulaciones están en la pestaña **Simulaciones**: una tabla con una fila 
 
 Una fila que tiene resultado termina en un botón 📊, **Ver resultados**, que abre la pestaña Resultados con esa simulación.
 
+**Columnas**, en la barra de herramientas, elige qué columnas muestra la tabla, entre todas las cifras que ofrecen los resultados: el apogeo, las velocidades, la aceleración y el Mach, Max-Q, la q·α máx., el alabeo máx., las cifras de salida de la guía, el viento máx., la longitud de guía necesaria, los tiempos, el retardo óptimo, las velocidades de despliegue y de aterrizaje, y la distancia recorrida. La tabla se desplaza de lado cuando no caben. Arrastra el encabezado de una columna sobre otro para moverla allí, o usa los botones ◀ ▶ que tiene al lado en el menú. Una columna que activas va la última. **Nombre** se puede mover pero no ocultar. Tu elección y tu orden se recuerdan en este navegador. Las columnas que se calculan a partir de las muestras del vuelo (Max-Q, q·α máx., alabeo máx., el tiempo de salida, el empuje/peso, el margen y el ángulo, y la distancia recorrida) quedan en blanco en una simulación que solo tiene un resumen de un archivo, hasta que se ejecuta aquí.
+
 Las filas se seleccionan como en una lista de archivos: haz clic en una fila para elegirla sola, **Ctrl+clic** (**⌘+clic** en un Mac) para añadir o quitar una fila, y **Mayús+clic** para elegir todas las filas desde la actual hasta la que pulses. Las casillas hacen lo mismo, para una pantalla táctil. La selección elige qué filas vuela **Simular**, sobre qué filas actúan **Duplicar** y **Eliminar**, y qué filas cambia el editor. Con más de una seleccionada, el editor indica _Editando N simulaciones seleccionadas_, y el campo que cambies se aplica a todas, también la configuración. Los nombres son de cada simulación. Un campo en el que las simulaciones seleccionadas difieren lo indica, y cambiarlo les da a todas el valor nuevo.
 
 **⬇ CSV**, en la barra de herramientas, descarga la **tabla de simulaciones**: cada simulación en una fila, con su configuración, motores, estado y resultados (apogeo, velocidades, tiempos, Max-Q, q·α máx. y alabeo máx.) en tus unidades; la q·α máx. va en tu unidad de presión por tu unidad de ángulo, como dice la cabecera de su columna. Una simulación que no ha volado aparece con las cifras en blanco, y una desactualizada aparece marcada como tal, porque sus cifras describen el diseño anterior a tus últimos cambios.
 
 ## Elige qué vuela {#pick-what-it-flies}
 
-El selector en la parte superior del editor elige qué [configuración de vuelo](./flight-configurations.md) vuela la fila, o cada fila seleccionada; la columna **Configuración** de la tabla la muestra pero no la cambia; los motores que lleva se detallan debajo. **Editar motores…** abre la pestaña Configuraciones en esa configuración.
+El selector en la parte superior del editor elige qué [configuración de vuelo](./flight-configurations.md) vuela la fila, o cada fila seleccionada; los motores que lleva se detallan debajo. La columna **Configuración** de la tabla la muestra pero no la cambia. **Editar motores…** abre la pestaña Configuraciones en esa configuración.
 
 Varias filas pueden volar la misma configuración, que es justo para lo que están: cambia un motor una vez y todos los vuelos que la usan quedan marcados para volver a ejecutarse. Dos filas que deban volar motores distintos necesitan dos configuraciones, una para cada una.
 
@@ -84,6 +86,28 @@ Después, la tarjeta Atmósfera indica de dónde salieron los valores, por ejemp
 
 La atmósfera pronosticada es un añadido de esta aplicación. OpenRocket de escritorio usa el estándar ISA por encima del sitio, y un `.ork` guardado aquí lleva los niveles como una extensión que OpenRocket de escritorio ignora.
 
+## Datos aerodinámicos propios {#custom-aero}
+
+Una simulación puede volar con cifras de arrastre o de estabilidad que tú das en lugar de las calculadas, sacadas de CFD, de un túnel de viento o de otra herramienta, como hace OpenRocket de escritorio 26.11. En **Opciones de simulación**, **Datos aerodinámicos propios** tiene una **Tabla de arrastre** y una **Tabla de estabilidad**, cada una con **Subir CSV**, y luego **Reemplazar** y **Quitar** cuando ya hay una. **Mostrar** despliega la tabla debajo, y **Descargar** la guarda como CSV con el nombre con el que llegó; eso funciona también con una tabla que trajo un `.ork` de escritorio, así que puedes sacarla, editarla y volver a subirla. Cada tabla pertenece a la simulación a la que se subió; un duplicado la conserva.
+
+El archivo es un CSV cuya primera fila nombra las columnas:
+
+- **Tabla de arrastre**: `mach` y `cd`.
+- **Tabla de estabilidad**: `mach`, `cn`, `cm` y `cp`.
+- Cualquiera de las dos puede añadir `aoa` (ángulo de ataque, en grados) cuando los valores cambian con él.
+
+`cd`, `cn` y `cm` son coeficientes; `cp` es el centro de presión en **metros desde la punta del morro**. Un `cp` en calibres o en pulgadas se lee como metros sin ninguna queja y da una estabilidad completamente errónea, así que compruébalo.
+
+Cuando hay una tabla, su fila muestra el intervalo que cubre, por ejemplo «Mach 0,3 a 2, AoA 0° a 10°». Más allá del final de una tabla, el vuelo mantiene los últimos valores de la tabla, como hace OpenRocket de escritorio. Un vuelo que va más rápido que el Mach máximo de la tabla, o que pasa de su mayor ángulo de ataque antes de la recuperación, recibe un aviso en la pestaña Resultados, porque las cifras a partir de ese punto son una suposición. Empezar por debajo del primer Mach de la tabla es normal (todo vuelo empieza en Mach 0) y no se señala.
+
+Una tabla de arrastre da un único coeficiente de arrastre total. El vuelo lo cuenta entero como arrastre por fricción, así que en la gráfica de vuelo el coeficiente de arrastre por fricción es igual al total y los arrastres de presión y de base marcan 0; la gráfica lo indica cuando se muestran. La vista **Análisis aerodinámico** siempre trabaja a partir del diseño con Barrowman extendido, y lo indica cuando la simulación activa vuela con una tabla.
+
+Una tabla que aún no se ha subido muestra un breve ejemplo del formato bajo su fila. El selector admite archivos `.csv`, `.txt` y `.dat`.
+
+Los campos se separan con comas, puntos y comas o tabuladores, según la primera fila; los nombres de columna no distinguen mayúsculas, espacios ni guiones bajos, y una línea que empieza por `#` es un comentario. Como el separador sale de la primera fila, un archivo con puntos y comas o tabuladores que empieza con un comentario se lee como separado por comas, también en OpenRocket de escritorio; se rechaza indicando ese motivo, así que mueve el comentario debajo de la cabecera. Un archivo que no encaja se rechaza indicando la línea y la columna culpables, y la simulación conserva lo que tenía. Las reglas son las de OpenRocket de escritorio, así que una tabla que acepta él se acepta aquí.
+
+La tabla se guarda dentro del `.ork`, en la forma en que la escribe OpenRocket de escritorio, así que un archivo abierto en cualquiera de los dos vuela igual. Una simulación que vuela con una tabla lleva la etiqueta **Aero propia** en la tabla de simulaciones, y su **Método de cálculo** nombra lo que sustituye la tabla. Un archivo de escritorio que solo nombra su CSV mediante una ruta de ese ordenador, sin copia dentro, se abre marcado como desactualizado y con la ruta a la vista; sube ese CSV para volarlo aquí.
+
 ## Ejecútala {#run-it}
 
 Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Ruta 3D**, **Traza en tierra** y **Entorno** (consulta [Vistas y análisis](./views-and-analysis.md)).
@@ -140,7 +164,7 @@ Debajo, los resultados se muestran como fichas, en orden aproximadamente cronol�
 - **Margen estático al salir del raíl** (**de la varilla** o **de la guía**, según las guías del diseño): el margen de estabilidad en calibres en el momento en que el cohete sale de la guía, con el CP en ese momento, marcado como estable, marginal, inestable o sobreestable con las mismas franjas que la franja Información. La estabilidad de la franja Información es la del cohete en la rampa; esta usa la velocidad real y el motor parcialmente quemado.
 - **Tiempo a la salida**, **empuje/peso a la salida** y **ángulo de ataque a la salida**: cuándo salió el cohete de la guía, cuánto empujaba el motor frente a su peso en ese momento y el ángulo con que le llegaba el flujo de aire. Ese ángulo es la orientación hacia el viento, volada con el viento de la propia simulación, y se marca por encima del límite habitual de 20°.
 - **Viento máx. para 20°**: el viento constante que desviaría el flujo de aire 20° a la velocidad de salida de la guía (esa velocidad por tan 20°)
-- **Longitud de raíl necesaria** (**de varilla** o **de lanzador**, según las guías del diseño): qué longitud de guía necesita este cohete para salir de ella a tu velocidad mínima de salida de **Ajustes**. El motor de vuelo lo calcula volando una breve prueba adicional del mismo cohete en una guía muy larga. Se marca cuando es más larga que la guía que has puesto, o cuando ninguna guía basta porque el motor se apaga antes.
+- **Longitud de raíl necesaria** (**de varilla** o **de lanzador**, según las guías del diseño): qué longitud de guía necesita este cohete para salir de ella a tu velocidad mínima de salida de **Ajustes > Simulación**. El motor de vuelo lo calcula volando una breve prueba adicional del mismo cohete en una guía muy larga. Se marca cuando es más larga que la guía que has puesto, o cuando ninguna guía basta porque el motor se apaga antes.
 - **Retardo óptimo** y **tiempo hasta el apogeo**
 - **Apogeo** (altitud máxima) y **velocidad / aceleración / Mach máximos**
 - **Vel. despliegue** (marcada si supera tu umbral de aviso; en verde cuando es suficientemente baja). En un diseño de [despliegue dual](./designing-a-rocket.md#dual-deployment) el motor de vuelo juzga el principal y el piloto contra sus propios umbrales, y devuelve un aviso por cada uno.
@@ -159,7 +183,7 @@ Se nombra cada evento que levanta el motor, no solo los cinco que etiquetan las 
 - El **fin de empuje** da su Mach.
 - **Max-Q** da la presión dinámica y el Mach en el pico.
 
-Una **apertura de recuperación** nombra el paracaídas que se disparó, así que un piloto de doble apertura se puede distinguir del principal, y una etapa con racimo obtiene una fila por motor en vez de una por etapa. En un vuelo por etapas todas están en la misma tabla, etiquetadas e intercaladas en el mismo reloj de lanzamiento, porque ese es el orden en que ocurrió el vuelo: un propulsor gastado baja mientras el sustentador sigue en ascenso libre.
+Una **apertura de recuperación** nombra el paracaídas que se disparó, así que un piloto de doble apertura se puede distinguir del principal, y una etapa con racimo obtiene una fila por motor en vez de una por etapa. En un vuelo por etapas todas están en la misma tabla, etiquetadas e intercaladas en el mismo reloj de lanzamiento, porque ese es el orden en que ocurrió el vuelo: un propulsor gastado baja mientras el sostenedor sigue en ascenso libre.
 
 El botón **CSV** escribe la tabla como archivo. Consulta **[Archivos y exportaciones](./files-and-exports.md#exporting-data)**.
 

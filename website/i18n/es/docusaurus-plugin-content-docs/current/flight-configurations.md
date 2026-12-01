@@ -8,14 +8,14 @@ Es el modelo del propio OpenRocket, y es lo que hace que «el mismo cohete con u
 
 ## La tabla {#the-table}
 
-Una fila por configuración, una columna por pieza que configura. Las pestañas **Motores**, **Recuperación** y **Separación** sobre la tabla eligen qué piezas muestran las columnas; cada una tiene su propia sección más abajo. Leer una fila dice qué hace esa preparación en todas partes; leer una columna dice qué hace el mismo soporte o el mismo paracaídas en cada preparación, que es la comparación para la que se diseña un cohete por etapas o con racimo de motores.
+Una fila por configuración, una columna por pieza que configura. Las pestañas **Motores**, **Recuperación** y **Separación** sobre la tabla eligen qué piezas muestran las columnas; cada una tiene su propia sección más abajo. **Bahías** son las [bahías de recuperación](#bays) del diseño y no una parte de una configuración. Leer una fila dice qué hace esa preparación en todas partes; leer una columna dice qué hace el mismo soporte o el mismo paracaídas en cada preparación, que es la comparación para la que se diseña un cohete por etapas o con racimo de motores.
 
 - **Nueva** añade una configuración con los motores por defecto, aunque ya exista una idéntica: dos configuraciones con los mismos motores pueden ser útiles.
 - **Copiar** duplica la seleccionada, motores incluidos, y coloca la copia junto a ella. La copia de una configuración con nombre lo dice; una sin nombre sigue sin nombre, porque su etiqueta son sus motores.
 - **Eliminar** la quita. Las simulaciones que la vuelan pasan a la primera que quede, así que la aplicación pregunta antes cuando hay alguna. La última configuración no se puede eliminar: cada simulación nombra la que vuela.
 - **Vuelos** cuenta las simulaciones que vuelan cada configuración.
 
-Una configuración sin nombre se etiqueta con sus motores, de forma parecida al escritorio: una entrada por cada etapa que vuela, separadas por punto y coma, con los distintos motores de una etapa separados por comas y uno repetido contado, como en *Estes A8; 3× Estes C6*. A diferencia del escritorio, una etapa que se queda en tierra no tiene entrada en lugar de una vacía, una etapa que vuela sin motor muestra un guion en lugar de *None*, la etiqueta no lleva corchetes y los motores se nombran sin su retardo. Ponle nombre en el editor junto a la tabla cuando los motores no sean lo importante, por ejemplo *Concurso* o *Solo sustentador*.
+Una configuración sin nombre se etiqueta con sus motores, de forma parecida al escritorio: una entrada por cada etapa que vuela, separadas por punto y coma, con los distintos motores de una etapa separados por comas y uno repetido contado, como en *Estes A8; 3× Estes C6*. A diferencia del escritorio, una etapa que se queda en tierra no tiene entrada en lugar de una vacía, una etapa que vuela sin motor muestra un guion en lugar de *None*, la etiqueta no lleva corchetes y los motores se nombran sin su retardo. Ponle nombre en el editor junto a la tabla cuando los motores no sean lo importante, por ejemplo *Concurso* o *Solo sostenedor*.
 
 En pantallas más estrechas las columnas de piezas se ocultan y el editor pasa debajo de la tabla, de modo que en un teléfono todo sigue accesible en un solo panel.
 
@@ -24,7 +24,7 @@ En pantallas más estrechas las columnas de piezas se ocultan y el editor pasa d
 Una tarjeta por soporte de motor, de punta a cola. **Cambiar…** abre el [selector de motores](./motors.md), 📈 muestra la curva de empuje del motor colocado y **Encendido** indica cuándo se enciende ese motor:
 
 - **Automático** es el patrón de baja y media potencia: la etapa de lanzamiento enciende al despegar y una etapa superior con la carga de eyección de la etapa inferior.
-- **Lanzamiento**, **Eyección de la etapa inferior**, **Fin de combustión de la etapa inferior** y **Nunca**, cada uno con un retardo en segundos (salvo **Nunca**), son lo que necesita un sustentador con electrónica o un encendido en vuelo. Los cinco se ofrecen en todos los soportes, como en el programa de escritorio. **Eyección de la etapa inferior** y **Fin de combustión de la etapa inferior** se disparan desde la etapa situada debajo de la del soporte (un propulsor lateral cuenta), así que en un soporte sin nada debajo nunca se disparan y el motor queda sin encender, igual que con **Nunca**.
+- **Lanzamiento**, **Eyección de la etapa inferior**, **Fin de combustión de la etapa inferior** y **Nunca**, cada uno con un retardo en segundos (salvo **Nunca**), son lo que necesita un sostenedor con electrónica o un encendido en vuelo. Los cinco se ofrecen en todos los soportes, como en el programa de escritorio. **Eyección de la etapa inferior** y **Fin de combustión de la etapa inferior** se disparan desde la etapa situada debajo de la del soporte (un propulsor lateral cuenta), así que en un soporte sin nada debajo nunca se disparan y el motor queda sin encender, igual que con **Nunca**.
 
 La opción bajo el encendido indica a qué configuraciones llega un cambio. **Esta configuración** cambia solo la que estás editando, y es donde empieza la opción cada vez que abres una configuración. **Todas las configuraciones** cambia el encendido de este soporte en todas las configuraciones y además fija el encendido propio del soporte, el **Encendido** del soporte en la pestaña Diseño; **Aplicar a todas las configuraciones** hace eso con el encendido tal como ya está aquí. Un motor nuevo en el soporte, como el que recibe una configuración nueva, se enciende como indica el encendido propio del soporte. **Restablecer encendido** devuelve esta configuración a **Automático** sin retardo. Esto sigue el diálogo de encendido de OpenRocket de escritorio y su botón **Reset ignition**.
 
@@ -42,8 +42,28 @@ Una pieza que alguna configuración abre de otra forma lo indica en el [panel de
 
 Una tarjeta por etapa, se separe o no.
 
-- **Vuela en esta configuración** decide si la etapa va en el vuelo. Una etapa en tierra no aporta masa, ni resistencia, ni motor: el resto del cohete vuela sin ella, que es como se vuela un diseño de dos etapas como su propio sustentador sin borrar el propulsor. Algo tiene que volar, así que la última etapa que queda en el aire no se puede dejar en tierra.
+- **Vuela en esta configuración** decide si la etapa va en el vuelo. Una etapa en tierra no aporta masa, ni resistencia, ni motor: el resto del cohete vuela sin ella, que es como se vuela un diseño de dos etapas como su propio sostenedor sin borrar el propulsor. Algo tiene que volar, así que la última etapa que queda en el aire no se puede dejar en tierra.
 - **Separación de etapa**, **Retardo de separación** y **Altitud de separación (AGL)** dicen cuándo se separa un propulsor, y toman por defecto el valor del diseño igual que los campos de recuperación. La etapa superior no tiene nada encima de lo que separarse, así que solo muestra la casilla **Vuela en esta configuración**.
+
+## Bahías {#bays}
+
+**Bahías** es la única subpestaña que no trata de una configuración: lista las bahías de recuperación del diseño, cada una con sus ajustes, las cargas con las que vuela y sus pruebas en tierra. Una bahía es un tubo de cuerpo en el que va un paracaídas o una cinta, directamente o dentro de un tubo interior, una por función: la bahía del **piloto** lleva el piloto de su etapa y la del **principal** su [dispositivo principal](./designing-a-rocket.md#dual-deployment). Con despliegue simple, todos los dispositivos son principales. Las bahías se listan bajo un encabezado por etapa, tenga el cohete una etapa o cuatro; haz clic en el encabezado para plegar las bahías de esa etapa o volver a abrirlas. Las bahías de un propulsor y las de un sostenedor se mantienen separadas aunque sus tubos compartan nombre. Las cargas de recuperación de la tarjeta Resultados y el informe del diseño también nombran la etapa de cada bahía, como _Sostenedor · Tubo de cuerpo_. Los botones Nueva, Copiar y Eliminar y la columna del editor pertenecen a las configuraciones, así que aquí se ocultan.
+
+**Ajustes de la bahía.** Cada campo parte del diseño y muestra ese valor como marcador de posición; escribe para cambiarlo en esta bahía y bórralo para volver al del diseño.
+
+- **Diámetro interior** y **Longitud de la bahía**, calculados a partir del tubo como explica [dimensionar una carga de eyección](./designing-a-rocket.md#sizing-an-ejection-charge).
+- **Presión objetivo**, 15 psi para empezar.
+- **Número de pasadores**, **Tamaño del pasador** (#2-56, #4-40, #6-32 o **Medido**) y **Resistencia al corte por pasador**. Hasta que los fijes, los pasadores salen de un objeto de masa con su nombre, o de los 3 × #2-56 por defecto; **Usar los del diseño** vuelve a eso.
+
+**Estimación.** La pólvora negra para la presión objetivo y, con pasadores, la presión que los corta y la pólvora que la alcanza, como en la [herramienta Carga de eyección](./tools.md#ejection-charge).
+
+**Cargas.** La **Carga principal** y la **Carga de respaldo** con las que vuela esta bahía. **Usar la sugerencia** rellena las dos: la mayor de las dos estimaciones redondeada hacia arriba a una décima de gramo, y 1,5 veces esa. También se escriben en el diseño como objetos de masa de tipo carga de eyección (consulta [guardar las cargas](./designing-a-rocket.md#saving-charges)), así que su peso cuenta.
+
+**Pruebas en tierra.** El registro de cada prueba en tierra de esta bahía, de la más reciente a la más antigua: la fecha, la carga, los pasadores que llevaba, el resultado y tus notas. **Registrar una prueba en tierra** añade una; registra los pasadores fijados arriba, así que si los cambias después el registro sigue diciendo qué se probó. Los resultados son **Separación limpia**, **Separó, demasiado violenta**, **Separación parcial**, **No separó** y **Los pasadores no se cortaron**. **Volar esta** en una prueba hace de su carga la principal, con la de respaldo a 1,5 veces esa, y la bahía indica de qué prueba salió; cambiar la principal a mano quita ese vínculo. ✕ borra una prueba después de preguntar.
+
+**Dónde se guarda.** Cada cambio es un paso de deshacer. Los registros de las bahías se guardan en el diseño, dentro del propio elemento del tubo en el `.ork`, así que se mueven con el tubo. Nada de esto cambia una simulación ni la marca como desactualizada: solo vuelan las cargas, y llegan al vuelo como sus objetos de masa. OpenRocket de escritorio ignora los registros, pero los descarta si guarda el archivo, así que este navegador también conserva una copia por nombre de diseño. Al abrir un archivo que ha perdido sus registros, esa copia se devuelve a los tubos que aún coinciden por posición y nombre, como un paso de deshacer, y las notas del archivo lo indican.
+
+El [informe del diseño](./files-and-exports.md#rocket-design-report-pdf--csv) lista los ajustes de cada bahía y sus pruebas en tierra, con marca en la prueba de la que salió la carga principal del vuelo.
 
 ## Elegir una para una simulación {#choosing-one-for-a-simulation}
 

@@ -3001,7 +3001,7 @@
     "pinsNone": "Sin pasadores de corte, según \"{{name}}\".",
     "pinsFrom": "{{n}} pasadores de corte {{pin}} de {{each}} cada uno, según \"{{name}}\".",
     "saved_main": "Cargas principales en el diseño",
-    "saved_drogue": "Cargas del drogue en el diseño",
+    "saved_drogue": "Cargas del piloto en el diseño",
     "primary": "Carga principal",
     "backup": "Carga de respaldo",
     "backupHint": "Sugerida a {{factor}}× la principal.",
@@ -3014,7 +3014,7 @@
     "primary": "Principal",
     "backup": "Respaldo",
     "role_main": "Principal",
-    "role_drogue": "Drogue"
+    "role_drogue": "Piloto"
   },
   "bays": {
     "none": "Ningún dispositivo de recuperación está dentro de un tubo, así que no hay bahía que configurar. Añade un paracaídas o una cinta a un tubo en la pestaña Diseño.",
