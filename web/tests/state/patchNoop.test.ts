@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
-import { findNode, patchChangesNode } from '../../src/services/design/treeEdit';
+import { findNode } from '../../src/tree/findParts';
+import { patchChangesNode } from '../../src/services/design/treeEdit';
 
 const s = () => useWorkspaceStore.getState();
 

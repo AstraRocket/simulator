@@ -1,5 +1,5 @@
 import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../engine/openRocketEngine';
-import { findMounts } from '../design/treeEdit';
+import { findMounts } from '../../tree/findParts';
 import { lineageOf } from '../../tree/treeWalk';
 import { toCatalogMm } from '../motors/catalogUnits';
 import { motorFitsMount, mountFit } from '../motors/motorPicker';

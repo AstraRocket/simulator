@@ -6,7 +6,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 }));
 
 import { useWorkspaceStore } from '../../src/state/store';
-import { findMounts, findNode } from '../../src/services/design/treeEdit';
+import { findMounts, findNode } from '../../src/tree/findParts';
 
 // Desktop: `new MotorConfiguration(mount, fcid, mount.getMotorConfig(fcid))` starts from the mount's ignition.
 

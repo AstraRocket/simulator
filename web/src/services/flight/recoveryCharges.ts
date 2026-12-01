@@ -1,15 +1,8 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { num, str } from '../../tree/nodeProps';
 import { stageNodes, walkNodes } from '../../tree/treeWalk';
-import {
-  addChild,
-  defaultNode,
-  findNode,
-  recoveryDevices,
-  removeNode,
-  stageMain,
-  updateNode,
-} from '../design/treeEdit';
+import { addChild, defaultNode, removeNode, updateNode } from '../design/treeEdit';
+import { findNode, recoveryDevices, stageMain } from '../../tree/findParts';
 import { blackPowderMass, pinShearPressure } from './ejectionCharge';
 
 // Charge names are file data in English, not UI text: do not localize them.

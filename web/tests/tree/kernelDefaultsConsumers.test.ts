@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
-import { COMPONENT_DEFAULTS } from '../../src/services/design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../src/tree/componentDefaults';
 import { discSolidForNode, solidForNode } from '../../src/services/exports/solidMesh';
-import { discDims } from '../../src/services/design/discGeometry';
+import { discDims } from '../../src/tree/discGeometry';
 import type { ComponentNode } from '../../src/engine/openRocketEngine';
 
 const outerRadiusOf = (geo: THREE.BufferGeometry): number => {

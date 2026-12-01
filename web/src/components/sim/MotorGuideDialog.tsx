@@ -18,7 +18,7 @@ import {
   selectMotorGuideFor,
 } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
-import { findNode } from '../../services/design/treeEdit';
+import { findNode } from '../../tree/findParts';
 import { flyingMounts, primaryMountId } from '../../services/flight/flightConfigs';
 import { mountFit } from '../../services/motors/motorPicker';
 import { MAX_GUIDE_MOTORS, type GuideRow } from '../../services/flight/motorGuide';

@@ -2,7 +2,7 @@ import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import type { FlightConfig } from '../flight/flightConfigs';
 import { toCatalogMm } from '../motors/catalogUnits';
 import { motorFitsMount, mountFit } from '../motors/motorPicker';
-import { findMounts } from './treeEdit';
+import { findMounts } from '../../tree/findParts';
 
 export interface WideMotor {
   node: ComponentNode;

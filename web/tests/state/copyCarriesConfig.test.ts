@@ -3,7 +3,7 @@ import { useWorkspaceStore } from '../../src/state/store';
 import { C6 } from '../../src/engine/api';
 import type { MotorSpec } from '../../src/engine/openRocketEngine';
 import { splitCluster } from '../../src/services/design/componentActions';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { newFlightConfig } from '../../src/services/flight/flightConfigs';
 import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
 

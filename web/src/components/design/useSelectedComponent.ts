@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
-import { findMounts, findNode, findParent, hasCatalog, siblingIndex } from '../../services/design/treeEdit';
+import { findMounts, findNode, findParent, siblingIndex } from '../../tree/findParts';
+import { hasCatalog } from '../../tree/componentKinds';
 import { stageNodes } from '../../tree/treeWalk';
 import { fitContextFor } from '../../services/parts/componentFit';
 import { useWorkspaceStore } from '../../state/store';
 import { confirm, confirmDelete } from '../../state/confirmStore';
 import { bodyTubeRadius, num } from '../../tree/nodeProps';
 import { partLabel } from '../../i18n/format';
-import { overriddenBy, type OverrideKind } from '../../services/design/overriddenBy';
+import { overriddenBy, type OverrideKind } from '../../tree/overriddenBy';
 import { hasStageBelow } from '../../services/design/fieldRange';
 
 export function useSelectedComponent() {

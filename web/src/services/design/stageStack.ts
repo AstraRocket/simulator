@@ -1,5 +1,5 @@
 import type { RocketTree } from '../../engine/openRocketEngine';
-import { findStages } from './treeEdit';
+import { findStages } from '../../tree/findParts';
 import { stageNodes } from '../../tree/treeWalk';
 import { engineTree } from './engineTree';
 

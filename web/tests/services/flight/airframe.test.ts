@@ -3,7 +3,7 @@ import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEn
 import { airframes, chargeMouth } from '../../../src/services/flight/airframe';
 import type { FlightBody } from '../../../src/services/flight/flightBodies';
 import type { Deployment } from '../../../src/services/flight/flightSources';
-import { findNode } from '../../../src/services/design/treeEdit';
+import { findNode } from '../../../src/tree/findParts';
 import { walkNodes } from '../../../src/tree/treeWalk';
 
 const at = (method: string, offset: number) => ({ position: { method, offset } });

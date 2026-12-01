@@ -8,7 +8,7 @@ import {
   sepOverride,
   stageFlies,
 } from '../../services/flight/flightConfigs';
-import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../services/design/treeEdit';
+import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
 import type { FieldUnit, Units } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import type { ConfigColumn } from './ConfigsTable';

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
 import { designSeparation, type FlightConfig, sepOverride, stageFlies } from '../../services/flight/flightConfigs';
 import { useWorkspaceStore } from '../../state/store';
-import { findStages } from '../../services/design/treeEdit';
+import { findStages } from '../../tree/findParts';
 import { OverrideCard, OverrideNumber, OverrideRow, OverrideSelect, OverrideAltitude } from './OverrideFields';
 import { overrideFieldLabel } from './overrideFieldLabel';
 import { useUnits } from '../../prefs/useUnits';

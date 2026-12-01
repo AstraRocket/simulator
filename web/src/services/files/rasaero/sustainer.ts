@@ -1,5 +1,5 @@
 import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { nodeShape, profileEnds, shapeParamDefault } from '../../../tree/shapeProfile';
 import { IN, fmt, type Cdx1Writer } from './units';
 import { SECTION_TO_AIRFOIL } from './surface';

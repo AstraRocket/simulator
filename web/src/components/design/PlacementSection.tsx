@@ -10,7 +10,7 @@ import { FieldRow, NumberField, type NodeEditProps } from './DimensionFields';
 import { commitWith, sectionFields } from './fieldHelpers';
 import { PropSection } from './PropSection';
 import { useWorkspaceStore } from '../../state/store';
-import { findParent } from '../../services/design/treeEdit';
+import { findParent } from '../../tree/findParts';
 import { axialFrameOf, rebasePosition } from '../../tree/axialRebase';
 import { axialLength } from '../../tree/position';
 import { positionOf } from '../../tree/nodeProps';

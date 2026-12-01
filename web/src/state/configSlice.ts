@@ -1,7 +1,8 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import type { MotorSpec, RocketTree, IgnitionEvent } from '../engine/openRocketEngine';
-import { findNode, findStages, updateNode } from '../services/design/treeEdit';
+import { findNode, findStages } from '../tree/findParts';
+import { updateNode } from '../services/design/treeEdit';
 import {
   configFor,
   liveMotors,
@@ -16,7 +17,7 @@ import {
   type MountMotor,
 } from '../services/flight/flightConfigs';
 import { holdsKey, nonEmpty, withKey } from '../services/app/objectKeys';
-import type { MotorDims } from '../tree/schematicGeometry';
+import type { MotorDims } from '../tree/partExtent';
 import type { ConfigsTab } from './tabs';
 import type { WorkspaceState } from './store';
 import { defaultConfig, selectActive } from './workspaceSelectors';

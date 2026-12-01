@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
-import { hasMaterial, isRecoveryDevice } from '../../services/design/treeEdit';
+import { hasMaterial, isRecoveryDevice } from '../../tree/componentKinds';
 import { pinSavedSize, statesRadius, updateCustomPart, type PartMeta } from '../../services/parts/customParts';
 import type { CustomPart } from '../../services/parts/presetStore';
 import { AppearanceSection } from './AppearanceSection';

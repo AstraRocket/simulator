@@ -7,7 +7,7 @@ import {
 } from '../../../src/engine/openRocketEngine';
 import { C6 } from '../../../src/engine/api';
 import { freshWorkspace } from '../../../src/state/workspaceSelectors';
-import { findMounts } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { buildConfiguredRocket, computeStaticInfo } from '../../../src/services/design/buildRocket';
 import { evaluateOptPoint } from '../../../src/services/flight/optimizer/optPoint';

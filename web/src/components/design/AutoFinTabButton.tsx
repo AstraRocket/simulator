@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
 import { autoFinTab, canAutoFinTab } from '../../services/design/finTabAuto';
-import { findParent, updateNode } from '../../services/design/treeEdit';
+import { findParent } from '../../tree/findParts';
+import { updateNode } from '../../services/design/treeEdit';
 import { useWorkspaceStore } from '../../state/store';
 import { PanelButton } from './PanelButton';
 

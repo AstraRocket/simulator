@@ -4,7 +4,7 @@ import { cleanup, screen } from '@testing-library/react';
 import type { StaticInfo } from '../../../src/engine/api';
 import { StabilityBadge } from '../../../src/components/canvas/StabilityBadge';
 import { InfoOverlay } from '../../../src/components/canvas/InfoOverlay';
-import { StabilityOverlay } from '../../../src/components/canvas/SchematicOverlay';
+import { StabilityOverlay } from '../../../src/components/canvas/schematic/SchematicOverlay';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { NO_VALUE } from '../../../src/i18n/noValue';
 

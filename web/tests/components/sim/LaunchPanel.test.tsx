@@ -10,7 +10,9 @@ import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
 import { useEngineStore } from '../../../src/state/engineStore';
 
 // WebGL does not run under jsdom.
-vi.mock('../../../src/components/canvas/PadPreview3D', () => ({ PadPreview3D: () => <div>pad view</div> }));
+vi.mock('../../../src/components/canvas/flight3d/scenery/PadPreview3D', () => ({
+  PadPreview3D: () => <div>pad view</div>,
+}));
 
 const LAUNCH: LaunchConditions = {
   launchRodLengthM: 1,

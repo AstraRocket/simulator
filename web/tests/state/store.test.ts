@@ -21,13 +21,7 @@ import { setDesignLibrary } from '../../src/services/storage/designLibrary';
 import { useConfirmStore } from '../../src/state/confirmStore';
 import { usePromptStore } from '../../src/state/promptStore';
 import { getWorkspaceStore, type Workspace } from '../../src/services/storage/workspaceStore';
-import {
-  findMounts,
-  findNode,
-  findRecoveryDevices,
-  findSeparators,
-  findStages,
-} from '../../src/services/design/treeEdit';
+import { findMounts, findNode, findRecoveryDevices, findSeparators, findStages } from '../../src/tree/findParts';
 import { seatMotor, CURVELESS } from '../testing/seatMotor';
 import { asFlown, isStale } from '../testing/flown';
 import type { ComponentNode, FlightResult } from '../../src/engine/openRocketEngine';

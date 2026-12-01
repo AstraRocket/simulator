@@ -1,7 +1,7 @@
 import type { ComponentNode, FlightEvent, FlightEventType, FlightResult } from '../../engine/openRocketEngine';
 import { kernelComponentName } from '../app/warningText';
 import { walkNodes } from '../../tree/treeWalk';
-import { isRecoveryDevice } from '../design/treeEdit';
+import { isRecoveryDevice } from '../../tree/componentKinds';
 import { eventTime, seriesAt } from './flightEvents';
 import { flightBranches } from './flightColumns';
 

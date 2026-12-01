@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { configOf, selectMotorDims, selectShownSim, useWorkspaceStore } from '../../state/store';
 import type { ResultFlight } from '../../services/flight/simulations';
 import type { FlightResult } from '../../engine/openRocketEngine';
-import { TreeSchematic } from './TreeSchematic';
-import { AftView } from './AftView';
-import { FlightChart } from './FlightChart';
-import { GroundTrack } from './GroundTrack';
-import { EnvironmentView } from './EnvironmentView';
+import { TreeSchematic } from './schematic/TreeSchematic';
+import { AftView } from './schematic/AftView';
+import { FlightChart } from './charts/FlightChart';
+import { GroundTrack } from './charts/GroundTrack';
+import { EnvironmentView } from './environment/EnvironmentView';
 import { FlightCard } from '../sim/FlightCard';
-import { FlightPathPane } from './FlightPathPane';
+import { FlightPathPane } from './flight3d/FlightPathPane';
 import { InfoOverlay } from './InfoOverlay';
-import { AeroAnalysis } from './AeroAnalysis';
+import { AeroAnalysis } from './aero/AeroAnalysis';
 import { LazyBoundary } from '../common/ErrorBoundary';
 import { lazyNamed } from '../common/lazyNamed';
 import { useExportData } from './useExportData';
@@ -20,12 +20,12 @@ import { useMountExhausts } from './useMountExhausts';
 import { degToRad, radToDeg } from '../../prefs/units';
 import { useUnits } from '../../prefs/useUnits';
 import { useDesignFigure } from './useDesignFigure';
-import { RULER_H } from '../../tree/schematicGeometry';
+import { RULER_H } from './schematic/schematicLayout';
 import { hiddenPartIds } from '../../tree/partVisibility';
 import { graphics3d } from '../../services/app/graphics';
 import { Graphics3dOffNotice } from '../common/Graphics3dOff';
 
-const Rocket3D = lazyNamed(() => import('./Rocket3D'), 'Rocket3D');
+const Rocket3D = lazyNamed(() => import('./rocket3d/Rocket3D'), 'Rocket3D');
 
 const ROLL_GUTTER = 30;
 

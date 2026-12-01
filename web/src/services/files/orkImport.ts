@@ -3,7 +3,7 @@ import { readDesignNotes } from './ork/orkDesignNotes';
 import { xmlText as text } from './xmlUtil';
 import { readDecimal } from './numberText';
 import { syncAutoRadii } from '../design/autoRadius';
-import { findStages } from '../design/treeEdit';
+import { findStages } from '../../tree/findParts';
 import type { OrkImportResult } from './orkTypes';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
 import { linkDecals } from './ork/importDecals';

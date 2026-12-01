@@ -8,7 +8,7 @@ import {
   recoveryCharges,
   withCharges,
 } from '../../../src/services/flight/recoveryCharges';
-import { findNode, MAIN_DEVICE_KEY } from '../../../src/services/design/treeEdit';
+import { findNode, MAIN_DEVICE_KEY } from '../../../src/tree/findParts';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 
 const tube = (id: string, name: string, children: ComponentNode[] = []) =>

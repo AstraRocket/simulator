@@ -248,7 +248,7 @@ export const qAlphaSym = (pressureSym: string, angleSym: string): string => `${p
 export const qAlphaFactor = (pressureSym: string, angleSym: string): number =>
   siToUiDelta('pressure', pressureSym, 1) * siToUiDelta('angle', angleSym, 1);
 
-/** Not interchangeable with `schematicGeometry.niceRulerStep` (different rungs and scale). */
+/** Not interchangeable with `schematicLayout.niceRulerStep` (different rungs and scale). */
 export function niceStep(x: number): number {
   if (!(x > 0) || !Number.isFinite(x)) return 1;
   const mag = Math.pow(10, Math.floor(Math.log10(x)));

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { liftoffFor } from '../../../src/services/flight/liftoff';
 import { defaultRocketTree } from '../../../src/services/design/defaultRocket';
-import { findMounts, updateNode } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
+import { updateNode } from '../../../src/services/design/treeEdit';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { C6 } from '../../../src/engine/api';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';

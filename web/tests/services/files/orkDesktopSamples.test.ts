@@ -37,7 +37,8 @@ import {
 } from '../../../src/engine/openRocketEngine';
 import { buildRocketTree } from '../../../src/engine/api';
 import { useWorkspaceStore } from '../../../src/state/store';
-import { defaultNode, findStages, syncDerived } from '../../../src/services/design/treeEdit';
+import { defaultNode, syncDerived } from '../../../src/services/design/treeEdit';
+import { findStages } from '../../../src/tree/findParts';
 import { clusterCount } from '../../../src/tree/cluster';
 import {
   designDeployment,

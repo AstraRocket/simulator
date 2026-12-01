@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
-import { hasCatalog, catalogPatch, presetRef } from '../../services/design/treeEdit';
+import { hasCatalog } from '../../tree/componentKinds';
+import { catalogPatch, presetRef } from '../../services/design/treeEdit';
 import type { PickerType } from '../../services/parts/componentDb';
 import type { FitContext } from '../../services/parts/componentFilter';
 const ComponentPicker = lazyNamed(() => import('./ComponentPicker'), 'ComponentPicker');
@@ -17,7 +18,7 @@ import { FILLET_MATERIAL_KEYS } from '../../services/design/materialSlots';
 import { PropSection } from './PropSection';
 import { PanelButton } from './PanelButton';
 import { str } from '../../tree/nodeProps';
-import { ringBoreNeedIn } from '../../services/design/discGeometry';
+import { ringBoreNeedIn } from '../../tree/discGeometry';
 import { useWorkspaceStore } from '../../state/store';
 
 type NodePatch = Partial<ComponentNode>;

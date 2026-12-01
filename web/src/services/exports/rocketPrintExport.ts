@@ -3,7 +3,7 @@ import { asStageNodes } from '../design/orkTree';
 import { finMountOf } from '../../tree/finPlanform';
 import { findNode } from '../../tree/treeWalk';
 import { discSolidForNode, makeWatertight, ringSolid, solidForNode } from './solidMesh';
-import { resolveDisc } from '../design/discGeometry';
+import { resolveDisc } from '../../tree/discGeometry';
 import { DISC_TYPES } from '../files/componentFormats';
 import { printableParts } from './printableParts';
 import { colorForType } from '../design/partColors';

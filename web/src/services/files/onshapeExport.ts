@@ -1,7 +1,7 @@
 import type { ComponentInfo, ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
 import { syncAutoRadii } from '../design/autoRadius';
-import { resolveDisc } from '../design/discGeometry';
-import { COMPONENT_DEFAULTS } from '../design/componentDefaults';
+import { resolveDisc } from '../../tree/discGeometry';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { DEFAULT_PART_COLORS, type PartPalette } from '../design/partColors';
 import { outsideAppearance, type PartAppearance } from '../design/appearance';
 import { parseHexColor, rgbChannels } from '../design/colorHex';

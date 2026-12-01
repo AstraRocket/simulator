@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
-import { findNode, updateNode } from '../../src/services/design/treeEdit';
+import { findNode } from '../../src/tree/findParts';
+import { updateNode } from '../../src/services/design/treeEdit';
 import { syncAutoShoulders } from '../../src/services/design/autoShoulder';
 import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
 

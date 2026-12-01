@@ -6,9 +6,9 @@ import { placementOffsets } from '../../tree/placement';
 import { motorSeatStart } from '../../tree/position';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { hasShoulder, shouldersOf, stationRadius, type Shoulder } from '../../tree/shapeProfile';
-import { COMPONENT_DEFAULTS } from './componentDefaults';
-import { plateOuter, statedOrRingBore, tubeRadii } from './discGeometry';
-import { findMounts } from './treeEdit';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
+import { plateOuter, statedOrRingBore, tubeRadii } from '../../tree/discGeometry';
+import { findMounts } from '../../tree/findParts';
 import { collectNodes } from '../../tree/treeWalk';
 
 // A touch, not a blockage: a motor seated flush against an engine block is the block doing its job, and catalog

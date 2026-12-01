@@ -8,7 +8,7 @@ import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
 import { recoveryColumns } from '../../../src/components/config/configColumns';
 import i18n from '../../../src/i18n';
 import { useWorkspaceStore } from '../../../src/state/store';
-import { findRecoveryDevices } from '../../../src/services/design/treeEdit';
+import { findRecoveryDevices } from '../../../src/tree/findParts';
 
 describe('DeploymentSection', () => {
   it("names the kernel's event for a device that sets none, and offers the altitude under the altitude event alone", () => {

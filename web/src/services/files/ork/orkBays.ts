@@ -1,6 +1,6 @@
 import type { ComponentNode } from '../../../engine/openRocketEngine';
 import { BAYS_KEY, baysOf, isTubeBays, type BayPins, type BayRecord, type TubeBays } from '../../flight/recoveryBays';
-import { MAIN_DEVICE_KEY } from '../../design/treeEdit';
+import { MAIN_DEVICE_KEY } from '../../../tree/findParts';
 import { isOpensAt, opensAt, OPENS_AT_KEY, type OpensAt } from '../../flight/opensAt';
 import { escapeXml } from '../xmlUtil';
 import { BAYS_TAG, IGNORED_TAG, MAIN_TAG, OPENS_TAG } from './appTags';

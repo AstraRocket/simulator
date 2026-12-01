@@ -508,9 +508,9 @@ describe('no module grows its own fin sampler', () => {
 
   // The trig guard cannot see an SVG arc or polygon literal; add fin-drawing modules here.
   const OUTLINE_CONSUMERS = [
-    'components/canvas/aftScene.ts',
-    'components/canvas/schematicParts.tsx',
-    'components/canvas/rocketPieces.ts',
+    'components/canvas/schematic/aftScene.ts',
+    'components/canvas/schematic/schematicParts.tsx',
+    'components/canvas/rocket3d/rocketPieces.ts',
     'services/report/reportGeometry.ts',
     'services/report/templatesSection.ts',
     'services/exports/solidMesh.ts',
@@ -526,7 +526,7 @@ describe('no module grows its own fin sampler', () => {
     // Otherwise the guard passes vacuously if the walk never reaches src.
     const files = sourceFiles(SRC).map((f) => f.slice(SRC.length).split('\\').join('/'));
     expect(files).toContain('tree/finPlanform.ts');
-    expect(files).toContain('components/canvas/schematicShapes.tsx');
+    expect(files).toContain('components/canvas/schematic/schematicShapes.tsx');
     expect(files.length).toBeGreaterThan(200);
     for (const a of ALLOWED) expect(files, a).toContain(a);
   });

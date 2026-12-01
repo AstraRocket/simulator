@@ -6,7 +6,7 @@ import {
   type MotorSpec,
   type RocketTree,
 } from '../../src/engine/openRocketEngine';
-import { outlineCrossesItself } from '../../src/services/design/finOutline';
+import { outlineCrossesItself } from '../../src/tree/finOutline';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import {
   MAX_AUTO_RADIUS_RUN,

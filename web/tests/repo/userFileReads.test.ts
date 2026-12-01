@@ -26,7 +26,7 @@ const TYPED_FILE = /\b(\w+)\s*:\s*(?:File|Blob)\b(?!\w)/g;
 
 /** Blobs the app made itself, not the user: the reason is the entry. */
 const OWN_BLOBS: Record<string, string> = {
-  'components/canvas/orkImages.ts: blob': 'a PNG the app rendered from its own canvas',
+  'components/canvas/photo/orkImages.ts: blob': 'a PNG the app rendered from its own canvas',
 };
 
 const rel = (f: string) => f.slice(`${web}src/`.length).replace(/\\/g, '/');

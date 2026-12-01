@@ -95,3 +95,104 @@ export function rollAngleOf(node: { type: string; [key: string]: unknown }): num
   if (typeof v === 'number') return v;
   return node.type === 'launchlug' || node.type === 'railbutton' ? Math.PI : 0;
 }
+
+export function isAxial(type: string): boolean {
+  return isChainType(type);
+}
+
+/** Kernel `isCompatible` rules: looser fails to build, tighter rejects desktop files. A `fairing` is built as a mass component. */
+const INTERNAL: ReadonlySet<string> = new Set([
+  'innertube',
+  'tubecoupler',
+  'centeringring',
+  'bulkhead',
+  'engineblock',
+  'parachute',
+  'streamer',
+  'shockcord',
+  'masscomponent',
+  'fairing',
+]);
+const BODY: ReadonlySet<string> = new Set(['nosecone', 'bodytube', 'transition'] satisfies ChainType[]);
+const ON_BODY: ReadonlySet<string> = new Set([...EXTERNAL_COMPONENT_TYPES].filter((t) => !BODY.has(t)));
+const ALL_TYPES: readonly ComponentType[] = [
+  'stage',
+  ...BODY,
+  ...ON_BODY,
+  ...INTERNAL,
+  'podset',
+  'parallelstage',
+] as ComponentType[];
+
+export function canHost(parentType: string, childType: string): boolean {
+  switch (parentType) {
+    case 'rocket':
+      return childType === 'stage';
+    case 'stage':
+    case 'parallelstage':
+    case 'podset':
+      return BODY.has(childType);
+    case 'bodytube':
+      return (
+        childType === 'podset' || childType === 'parallelstage' || INTERNAL.has(childType) || ON_BODY.has(childType)
+      );
+    // Transition.isCompatible (inherited by NoseCone).
+    case 'transition':
+    case 'nosecone':
+      return INTERNAL.has(childType) || childType === 'freeformfinset';
+    case 'innertube':
+    case 'tubecoupler':
+    case 'masscomponent':
+      return INTERNAL.has(childType);
+    default:
+      return false;
+  }
+}
+
+export function allowedChildren(parentType: string | undefined): ComponentType[] {
+  const parent = parentType ?? 'stage';
+  return ALL_TYPES.filter((type) => canHost(parent, type));
+}
+
+const CATALOG_TYPES: ReadonlySet<string> = new Set([
+  'nosecone',
+  'bodytube',
+  'transition',
+  'innertube',
+  'tubecoupler',
+  'centeringring',
+  'bulkhead',
+  'engineblock',
+  'launchlug',
+  'parachute',
+  'streamer',
+  'railbutton',
+]);
+export function hasCatalog(type: string): boolean {
+  return CATALOG_TYPES.has(type);
+}
+
+const MATERIAL_TYPES: ReadonlySet<string> = new Set([
+  'nosecone',
+  'bodytube',
+  'transition',
+  // Not 'fairing': `writeFairing` has no <material>, so a material would be lost.
+  'trapezoidfinset',
+  'ellipticalfinset',
+  'freeformfinset',
+  'tubefinset',
+  'innertube',
+  'tubecoupler',
+  'centeringring',
+  'bulkhead',
+  'engineblock',
+  'launchlug',
+  'railbutton',
+]);
+export function hasMaterial(type: string): boolean {
+  return MATERIAL_TYPES.has(type);
+}
+
+export function isRecoveryDevice(type: string): boolean {
+  return type === 'parachute' || type === 'streamer';
+}

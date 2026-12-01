@@ -6,7 +6,8 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 }));
 
 import { useWorkspaceStore, selectActive, selectConfig, workspaceSnapshot } from '../../src/state/store';
-import { findMounts, findNode, findRecoveryDevices, findStages, updateNode } from '../../src/services/design/treeEdit';
+import { findMounts, findNode, findRecoveryDevices, findStages } from '../../src/tree/findParts';
+import { updateNode } from '../../src/services/design/treeEdit';
 import { C6 } from '../../src/engine/api';
 
 const s = () => useWorkspaceStore.getState();

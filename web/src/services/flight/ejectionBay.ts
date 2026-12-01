@@ -1,5 +1,5 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
-import { tubeRadii } from '../design/discGeometry';
+import { tubeRadii } from '../../tree/discGeometry';
 import { hasShoulder, shouldersOf } from '../../tree/shapeProfile';
 import { axialFrames, type AxialFrame } from '../../tree/axialRebase';
 import { lineageOf, walkNodes } from '../../tree/treeWalk';

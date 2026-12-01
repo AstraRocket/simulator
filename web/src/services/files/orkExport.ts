@@ -1,6 +1,6 @@
 import { asStageNodes } from '../design/orkTree';
 import { designNotesXml } from './ork/orkDesignNotes';
-import { findStages } from '../design/treeEdit';
+import { findStages } from '../../tree/findParts';
 import { escapeXml } from './xmlUtil';
 import { uuid } from '../app/uuid';
 import { appName } from '../app/appInfo';

@@ -13,7 +13,7 @@ import { appliesLate } from '../../../src/services/flight/expressionVocabulary';
 import { flightColumns } from '../../../src/services/flight/flightColumns';
 import { flightDataCsv } from '../../../src/services/exports/csvExport';
 import { METRIC_UNITS } from '../../../src/prefs/units';
-import { extraSeries, traceLabel, type Branch } from '../../../src/components/canvas/flightChartTraces';
+import { extraSeries, traceLabel, type Branch } from '../../../src/components/canvas/charts/flightChartTraces';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { resultKey } from '../../../src/services/flight/simulations';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';

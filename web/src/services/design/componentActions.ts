@@ -3,7 +3,7 @@ import { clusterCount, clusterPlacesOf, isClusterPattern } from '../../tree/clus
 import { finPlanformPoints } from '../../tree/finPlanform';
 import { kernelCountOf, num } from '../../tree/nodeProps';
 import { findNode, replaceNode } from '../../tree/treeWalk';
-import { scaleNode } from '../../tree/scaleRocket';
+import { scaleNode } from './scaleRocket';
 import { syncDerived } from './treeEdit';
 import { uuid } from '../app/uuid';
 

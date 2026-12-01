@@ -17,7 +17,8 @@ import { importOrk } from '../../../src/services/files/orkFile';
 import { exportOrk } from '../../../src/services/files/orkExport';
 import { bayCopyOf, restoreBays } from '../../../src/services/storage/bayStore';
 import { OPENS_AT_KEY, opensAt } from '../../../src/services/flight/opensAt';
-import { findNode, MAIN_DEVICE_KEY, setStageMain, updateNode } from '../../../src/services/design/treeEdit';
+import { findNode, MAIN_DEVICE_KEY } from '../../../src/tree/findParts';
+import { setStageMain, updateNode } from '../../../src/services/design/treeEdit';
 import { walkNodes } from '../../../src/tree/treeWalk';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 

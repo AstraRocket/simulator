@@ -19,7 +19,7 @@ import type { OrkImageRenderer } from '../../services/files/saveOrk';
 
 // Lazy: three.js stays out of the first load until a save needs it.
 const renderOrkImages: OrkImageRenderer = async (source) =>
-  (await import('../canvas/orkImages')).renderOrkImages(source);
+  (await import('../canvas/photo/orkImages')).renderOrkImages(source);
 
 export function AppHeader() {
   const { t } = useTranslation();

@@ -1,6 +1,6 @@
 import { useWorkspaceStore } from '../../src/state/store';
 import { newFlightConfig } from '../../src/services/flight/flightConfigs';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import type { MotorSpec } from '../../src/engine/openRocketEngine';
 
 // Configurations are shared, so the row gets its own rather than editing the one it names.

@@ -1,6 +1,8 @@
 import { must } from '../app/must';
 import type { RocketTree } from '../../engine/openRocketEngine';
-import { canHost, editCopy, findNode } from './treeEdit';
+import { canHost } from '../../tree/componentKinds';
+import { editCopy } from './treeEdit';
+import { findNode } from '../../tree/findParts';
 import { dropArrivingFlags, type PastePlace } from './clipboard';
 import { findSiblings, findWithParent, lineageOf } from '../../tree/treeWalk';
 

@@ -31,7 +31,7 @@ export function motorConfigurationsXml(w: OrkWriter, depth: number, stageIds: (s
   for (const c of w.writeConfigs) {
     w.emit(depth, `<motorconfiguration configid="${escapeXml(c.id)}"${c.id === w.defaultId ? ' default="true"' : ''}>`);
     if (c.name !== null) w.emit(depth + 1, `<name>${escapeXml(c.name)}</name>`);
-    // Kernel stage numbering (treeEdit.findStages).
+    // Kernel stage numbering (findParts.findStages).
     stageIds.forEach((id, i) => {
       const active = !(id && c.grounded.includes(id));
       w.emit(depth + 1, `<stage number="${i}" active="${active}"/>`);

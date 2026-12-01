@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { landingView, planRun, runProblems } from '../../../src/services/flight/runPlan';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import { findMounts } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
 import type { Simulation } from '../../../src/services/flight/simulations';
 import { unitSymbols } from '../../../src/prefs/units';
 import { DEFAULT_SETTINGS } from '../../../src/services/storage/settings';

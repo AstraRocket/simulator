@@ -4,22 +4,15 @@ import { defaultStageName } from './orkTree';
 import type { Component, ParachuteComponent, TubeComponent } from '../parts/componentDb';
 import { pinSavedSize, presetNode } from '../parts/customParts';
 import { KERNEL_DEFAULTS, KERNEL_MATERIALS } from '../../tree/kernelDefaults.js';
-import { COMPONENT_DEFAULTS } from './componentDefaults.js';
-import { EXTERNAL_COMPONENT_TYPES, isChainType, type ChainType } from '../../tree/componentKinds';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults.js';
+import { allowedChildren } from '../../tree/componentKinds';
+import { findNode, MAIN_DEVICE_KEY, recoveryDevices } from '../../tree/findParts';
 import { uuid } from '../app/uuid';
 import { isZero, mathEquals } from '../motors/mathEquals';
 import { KeyedError } from '../../i18n/keyedError';
 import { endShoulderClamp, shoulderSeed, syncAutoShoulders } from './autoShoulder';
 import { syncAutoRadii } from './autoRadius';
-import {
-  findNode as findNodeIn,
-  findSiblings,
-  findWithParent,
-  replaceNode,
-  stageNodes,
-  lineageOf,
-  collectNodes,
-} from '../../tree/treeWalk';
+import { findNode as findNodeIn, findSiblings, replaceNode, stageNodes, lineageOf } from '../../tree/treeWalk';
 import { shapeChange } from '../../tree/shapeProfile';
 import { num } from '../../tree/nodeProps';
 import { clampToBounds, RING_BOUNDS } from './linkedDimensions';
@@ -38,10 +31,6 @@ export function editCopy(tree: RocketTree, mutate: (next: RocketTree) => void): 
   const next = structuredClone(tree);
   mutate(next);
   return syncDerived(next);
-}
-
-export function findNode(tree: RocketTree, id: string): ComponentNode | null {
-  return findNodeIn(tree.components, id);
 }
 
 const BULK_MATERIAL = ['materialName', 'density'];
@@ -147,129 +136,6 @@ export function addChild(tree: RocketTree, parentId: string, node: ComponentNode
     const parent = findNodeIn(next.components, parentId);
     if (parent) (parent.children ??= []).push(node);
   });
-}
-
-export function findMounts(tree: RocketTree): ComponentNode[] {
-  return collectNodes(tree.components, (n) => n.motorMount === true);
-}
-
-export function findRecoveryDevices(tree: RocketTree): ComponentNode[] {
-  return collectNodes(tree.components, (n) => isRecoveryDevice(n.type));
-}
-
-/** Pre-order matches the kernel's stage numbering and the `.ork`'s `<stage number="n">`. */
-export function findStages(tree: RocketTree): ComponentNode[] {
-  return collectNodes(tree.components, (n) => n.type === 'stage' || n.type === 'parallelstage');
-}
-
-export function findSeparators(tree: RocketTree): ComponentNode[] {
-  return [
-    ...stageNodes(tree)
-      .filter((n) => typeof n.id === 'string')
-      .slice(1),
-    ...collectNodes(tree.components, (n) => n.type === 'parallelstage'),
-  ];
-}
-
-export function isAxial(type: string): boolean {
-  return isChainType(type);
-}
-
-/** Kernel `isCompatible` rules: looser fails to build, tighter rejects desktop files. A `fairing` is built as a mass component. */
-const INTERNAL: ReadonlySet<string> = new Set([
-  'innertube',
-  'tubecoupler',
-  'centeringring',
-  'bulkhead',
-  'engineblock',
-  'parachute',
-  'streamer',
-  'shockcord',
-  'masscomponent',
-  'fairing',
-]);
-const BODY: ReadonlySet<string> = new Set(['nosecone', 'bodytube', 'transition'] satisfies ChainType[]);
-const ON_BODY: ReadonlySet<string> = new Set([...EXTERNAL_COMPONENT_TYPES].filter((t) => !BODY.has(t)));
-const ALL_TYPES: readonly ComponentType[] = [
-  'stage',
-  ...BODY,
-  ...ON_BODY,
-  ...INTERNAL,
-  'podset',
-  'parallelstage',
-] as ComponentType[];
-
-export function canHost(parentType: string, childType: string): boolean {
-  switch (parentType) {
-    case 'rocket':
-      return childType === 'stage';
-    case 'stage':
-    case 'parallelstage':
-    case 'podset':
-      return BODY.has(childType);
-    case 'bodytube':
-      return (
-        childType === 'podset' || childType === 'parallelstage' || INTERNAL.has(childType) || ON_BODY.has(childType)
-      );
-    // Transition.isCompatible (inherited by NoseCone).
-    case 'transition':
-    case 'nosecone':
-      return INTERNAL.has(childType) || childType === 'freeformfinset';
-    case 'innertube':
-    case 'tubecoupler':
-    case 'masscomponent':
-      return INTERNAL.has(childType);
-    default:
-      return false;
-  }
-}
-
-export function allowedChildren(parentType: string | undefined): ComponentType[] {
-  const parent = parentType ?? 'stage';
-  return ALL_TYPES.filter((type) => canHost(parent, type));
-}
-
-const CATALOG_TYPES: ReadonlySet<string> = new Set([
-  'nosecone',
-  'bodytube',
-  'transition',
-  'innertube',
-  'tubecoupler',
-  'centeringring',
-  'bulkhead',
-  'engineblock',
-  'launchlug',
-  'parachute',
-  'streamer',
-  'railbutton',
-]);
-export function hasCatalog(type: string): boolean {
-  return CATALOG_TYPES.has(type);
-}
-
-const MATERIAL_TYPES: ReadonlySet<string> = new Set([
-  'nosecone',
-  'bodytube',
-  'transition',
-  // Not 'fairing': `writeFairing` has no <material>, so a material would be lost.
-  'trapezoidfinset',
-  'ellipticalfinset',
-  'freeformfinset',
-  'tubefinset',
-  'innertube',
-  'tubecoupler',
-  'centeringring',
-  'bulkhead',
-  'engineblock',
-  'launchlug',
-  'railbutton',
-]);
-export function hasMaterial(type: string): boolean {
-  return MATERIAL_TYPES.has(type);
-}
-
-export function isRecoveryDevice(type: string): boolean {
-  return type === 'parachute' || type === 'streamer';
 }
 
 /** A user-saved part gets no link: it would claim a manufacturer's part number. */
@@ -486,15 +352,6 @@ function statedPatch(p: Component, node?: ComponentNode): Partial<ComponentNode>
         cdAuto: true,
       };
   }
-}
-
-export function siblingIndex(tree: RocketTree, id: string): { index: number; count: number } | null {
-  const hit = findSiblings(tree.components, id);
-  return hit ? { index: hit.index, count: hit.siblings.length } : null;
-}
-
-export function findParent(tree: RocketTree, id: string): ComponentNode | null {
-  return findWithParent(tree.components, id)?.parent ?? null;
 }
 
 /** Returns the same tree when the move is impossible, so the caller can tell. */
@@ -737,12 +594,6 @@ export function defaultNode(type: ComponentType): ComponentNode & { id: string }
   }
 }
 
-export function recoveryDevices(tree: RocketTree, stageId: string): ComponentNode[] {
-  const stage = findNode(tree, stageId);
-  if (!stage?.children) return [];
-  return collectNodes(stage.children, (n) => isRecoveryDevice(n.type));
-}
-
 /** Returns the same tree when nothing changes, so no empty undo step is recorded. */
 export function setStageDrogue(tree: RocketTree, stageId: string, deviceId: string | null): RocketTree {
   const wanted = new Map<string, boolean>();
@@ -764,15 +615,6 @@ export function setStageDrogue(tree: RocketTree, stageId: string, deviceId: stri
   return next;
 }
 
-/** App-only (OpenRocket has only the drogue flag); it flies nothing. */
-export const MAIN_DEVICE_KEY = 'mainDevice';
-
-export function stageMain(devices: readonly ComponentNode[]): ComponentNode | undefined {
-  if (!devices.some((d) => d['drogue'] === true)) return undefined;
-  const others = devices.filter((d) => d['drogue'] !== true);
-  return others.find((d) => d[MAIN_DEVICE_KEY] === true) ?? others[0];
-}
-
 export function setStageMain(tree: RocketTree, stageId: string, deviceId: string): RocketTree {
   let next = tree;
   for (const d of recoveryDevices(tree, stageId)) {
@@ -781,11 +623,6 @@ export function setStageMain(tree: RocketTree, stageId: string, deviceId: string
     next = updateNode(next, d.id as string, { [MAIN_DEVICE_KEY]: on ? true : undefined });
   }
   return next;
-}
-
-export function isFirstStage(tree: RocketTree, id: string): boolean {
-  const stages = stageNodes(tree);
-  return stages.length > 0 && stages[0]!.id === id;
 }
 
 export function addStage(tree: RocketTree): { tree: RocketTree; id: string } {

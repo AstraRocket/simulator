@@ -1,5 +1,6 @@
 import { C6 } from '../../engine/api';
-import { findMounts, findRecoveryDevices, findSeparators, findStages, updateNode } from '../design/treeEdit';
+import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
+import { updateNode } from '../design/treeEdit';
 import { uuid } from '../app/uuid';
 import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../engine/openRocketEngine';
 import { KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
