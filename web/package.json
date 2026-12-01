@@ -1,10 +1,10 @@
 {
   "name": "astrarocket-web",
-  "version": "0.5.49",
+  "version": "0.5.50",
   "version_major": 0,
   "version_minor": 5,
-  "version_patch": 49,
-  "version_date": "11/30/2026",
+  "version_patch": 50,
+  "version_date": "12/01/2026",
   "type": "module",
   "engines": {
     "node": ">=24"
