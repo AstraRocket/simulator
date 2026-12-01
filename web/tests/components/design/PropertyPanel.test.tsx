@@ -10,7 +10,8 @@ import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEn
 import type { MaterialRow } from '../../../src/services/materials/materialTypes';
 import { FIELDS, PANEL_SCOPE_KEYS } from '../../../src/services/design/componentFields';
 import { REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';
-import { isAxial, updateNode } from '../../../src/services/design/treeEdit';
+import { isAxial } from '../../../src/tree/componentKinds';
+import { updateNode } from '../../../src/services/design/treeEdit';
 import { unitScope } from '../../../src/prefs/units';
 import { MAX_LINE_COUNT } from '../../../src/tree/nodeProps';
 import { shapeSelect } from '../../../src/tree/shapeProfile';

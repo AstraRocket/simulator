@@ -4,7 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { ConfigEditor } from '../../../src/components/config/ConfigEditor';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import { findMounts } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
 
 const st = () => useWorkspaceStore.getState();
 const mountId = () => findMounts(st().tree)[0]!.id as string;

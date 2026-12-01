@@ -12,7 +12,7 @@ import { useLauncherKind } from '../common/useLauncher';
 import type { LauncherKind } from '../../services/design/launcher';
 
 // Lazy: three.js loads only when the pad is opened.
-const PadPreview3D = lazyNamed(() => import('../canvas/PadPreview3D'), 'PadPreview3D');
+const PadPreview3D = lazyNamed(() => import('../canvas/flight3d/scenery/PadPreview3D'), 'PadPreview3D');
 
 /** The pad as the launch panel sets it, in 3D: the rod, the ground compass rose and the pad wind. */
 export function PadDialog({ launch, onClose }: { launch: LaunchConditions; onClose: () => void }) {

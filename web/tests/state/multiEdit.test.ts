@@ -3,7 +3,7 @@ import { useWorkspaceStore, selectActive, configOf } from '../../src/state/store
 import { pickedSims } from '../../src/state/simSlice';
 import { asFlown, isStale } from '../testing/flown';
 import { C6 } from '../../src/engine/api';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { primaryMotor } from '../../src/services/flight/flightConfigs';
 
 const st = () => useWorkspaceStore.getState();

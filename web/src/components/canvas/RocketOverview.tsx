@@ -4,7 +4,7 @@ import { useWorkspaceStore } from '../../state/store';
 import { useDesignFigure } from './useDesignFigure';
 import type { StaticInfo } from '../../engine/api';
 import { useSimSummary } from '../layout/useSimSummary';
-import { SchematicPreview } from './SchematicPreview';
+import { SchematicPreview } from './schematic/SchematicPreview';
 import { RunToggleButton } from '../common/RunToggleButton';
 
 export function RocketOverview({ info }: { info: StaticInfo }) {

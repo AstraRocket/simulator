@@ -1,7 +1,9 @@
 import { must } from '../app/must';
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { reid } from './componentActions';
-import { canHost, findNode, findParent, isRecoveryDevice, MAIN_DEVICE_KEY, editCopy } from './treeEdit';
+import { canHost, isRecoveryDevice } from '../../tree/componentKinds';
+import { findNode, findParent, MAIN_DEVICE_KEY } from '../../tree/findParts';
+import { editCopy } from './treeEdit';
 import { stageNodes, lineageOf, walkNodes, collectNodes } from '../../tree/treeWalk';
 
 // Paste placement follows desktop swing RocketActions.

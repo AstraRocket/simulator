@@ -88,7 +88,7 @@ Versions are `web/package.json`. "After 0.5.46" means the fix is in the working 
 - **Closed:** 2026-11-28, after 0.5.46.
 - **Issue:** decals are checked by byte size (32 MiB) but not by pixel dimensions. A small, highly compressed image declaring 30000 x 30000 pixels decodes to about 3.6 GB. A decal is stored with the design and autosaved, so the crash could recur on every load.
 - **Fix:** `decalTexture.ts` waits for the image header, then refuses anything over 8192 x 8192 pixels before `decode()` allocates the pixels.
-- **Guard:** `web/tests/components/canvas/decalImage.test.ts`: an image at the cap is decoded; one declaring more pixels is refused without `decode()` being called.
+- **Guard:** `web/tests/components/canvas/rocket3d/decalImage.test.ts`: an image at the cap is decoded; one declaring more pixels is refused without `decode()` being called.
 
 ### SEC-5 | LOW | A large aero table overflowed the stack during render
 

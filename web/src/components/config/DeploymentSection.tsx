@@ -8,7 +8,7 @@ import { fmtDelay, propAltitudeUnit } from './configColumns';
 import { partLabel } from '../../i18n/format';
 import { DEPLOY_EVENTS } from '../../services/design/componentFields';
 import { LOWER_STAGE_SEPARATION, hasStageBelow } from '../../services/design/fieldRange';
-import { findNode } from '../../services/design/treeEdit';
+import { findNode } from '../../tree/findParts';
 
 export function DeploymentSection({ config, device }: { config: FlightConfig; device: ComponentNode }) {
   const { t } = useTranslation();

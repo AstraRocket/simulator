@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { SeparationSection } from '../../../src/components/config/SeparationSection';
 import { useWorkspaceStore, selectConfig } from '../../../src/state/store';
-import { findStages } from '../../../src/services/design/treeEdit';
+import { findStages } from '../../../src/tree/findParts';
 import { SEPARATION_EVENTS } from '../../../src/services/design/componentFields';
 
 const st = () => useWorkspaceStore.getState();

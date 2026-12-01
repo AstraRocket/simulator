@@ -4,7 +4,7 @@ import { selectDesignName, useWorkspaceStore } from '../../state/store';
 import { useUnits } from '../../prefs/useUnits';
 import { APP_VERSION } from '../../services/app/appInfo';
 import type { ExportData } from '../../services/exports/schematicExport';
-import { rocketSpanM } from './aftScene';
+import { rocketSpanM } from './schematic/aftScene';
 
 export function useExportData(motors: object): ExportData {
   const name = useWorkspaceStore(selectDesignName);

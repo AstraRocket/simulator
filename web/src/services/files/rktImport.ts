@@ -13,10 +13,9 @@ import { type OrkFlightConfig, type OrkImportResult, defaultOrkConfig } from './
 import { finCant, numOpt } from '../../tree/nodeProps';
 import { bodyRadiusAt, trapezoidPoints } from '../../tree/finPlanform';
 import { assemblyChainLength, isAssembly } from '../../tree/assembly';
-import { rollAngleKey, rollAngleOf } from '../../tree/componentKinds';
+import { canHost, rollAngleKey, rollAngleOf } from '../../tree/componentKinds';
 import { shapeParamMax } from '../../tree/shapeProfile';
 import { partLabel } from '../../i18n/format';
-import { canHost } from '../design/treeEdit';
 import { hexOf, parseHexColor } from '../design/colorHex';
 import { degToRad } from '../../prefs/units';
 import { roundTo } from '../app/numbers';

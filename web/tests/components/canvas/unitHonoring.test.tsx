@@ -4,9 +4,9 @@ import { fireEvent, screen } from '@testing-library/react';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import { HorizontalCaliper, VerticalCaliper } from '../../../src/components/canvas/SchematicCalipers';
-import { SchematicControls } from '../../../src/components/canvas/SchematicControls';
-import { FlightPathExport } from '../../../src/components/canvas/FlightPathExport';
+import { HorizontalCaliper, VerticalCaliper } from '../../../src/components/canvas/schematic/SchematicCalipers';
+import { SchematicControls } from '../../../src/components/canvas/schematic/SchematicControls';
+import { FlightPathExport } from '../../../src/components/canvas/flight3d/export/FlightPathExport';
 import type { ExportData } from '../../../src/services/exports/schematicExport';
 
 // No WebGL in jsdom: the canvas renders nothing, so only the HTML around it mounts.
@@ -14,10 +14,10 @@ vi.mock('@react-three/fiber', () => ({ Canvas: () => null, useFrame: () => {}, u
 vi.mock('@react-three/drei', () => ({ OrbitControls: () => null, Bounds: () => null }));
 // The marker textures need a 2D canvas, which jsdom lacks; the mock records their ink.
 const markerTexture = vi.hoisted(() => vi.fn((..._args: unknown[]) => ({ dispose: () => {} })));
-vi.mock('../../../src/components/canvas/markerTexture', () => ({ markerTexture }));
-vi.mock('../../../src/components/canvas/rocketCallouts', () => ({ AxisCallout: () => null }));
+vi.mock('../../../src/components/canvas/rocket3d/markerTexture', () => ({ markerTexture }));
+vi.mock('../../../src/components/canvas/rocket3d/rocketCallouts', () => ({ AxisCallout: () => null }));
 
-const { Rocket3D } = await import('../../../src/components/canvas/Rocket3D');
+const { Rocket3D } = await import('../../../src/components/canvas/rocket3d/Rocket3D');
 const { CenterCanvas } = await import('../../../src/components/canvas/CenterCanvas');
 
 afterEach(() => {

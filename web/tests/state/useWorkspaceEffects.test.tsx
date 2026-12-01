@@ -49,7 +49,7 @@ import { useEngineStore } from '../../src/state/engineStore';
 import { getDesignLibrary, setDesignLibrary, type DesignLibrary } from '../../src/services/storage/designLibrary';
 import { renderWithProviders } from '../testing/renderWithProviders';
 import i18n from '../../src/i18n';
-import { AeroAnalysis } from '../../src/components/canvas/AeroAnalysis';
+import { AeroAnalysis } from '../../src/components/canvas/aero/AeroAnalysis';
 import { unchangedSinceWrite } from '../../src/state/writtenWorkspace';
 
 function Host() {

@@ -1,4 +1,4 @@
-import { tubeRadii } from '../design/discGeometry';
+import { tubeRadii } from '../../tree/discGeometry';
 import type { ComponentNode } from '../../engine/openRocketEngine';
 import { toCatalogMm } from './catalogUnits';
 

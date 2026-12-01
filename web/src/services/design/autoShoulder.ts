@@ -1,8 +1,8 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
-import { boreAt, endAt } from './discGeometry';
+import { boreAt, endAt } from '../../tree/discGeometry';
 import { noseConeAftRadius, num } from '../../tree/nodeProps';
 import { KERNEL_AUTO_RADIUS } from '../../tree/kernelDefaults';
-import { COMPONENT_DEFAULTS } from './componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { mapTreePreserving, type MapContext } from '../../tree/treeWalk';
 import { isZero, mathEquals } from '../motors/mathEquals';
 import { symmetricNeighbors, type Neighbors } from './autoRadius';

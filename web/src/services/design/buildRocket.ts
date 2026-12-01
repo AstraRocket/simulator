@@ -1,7 +1,7 @@
 import { buildRocketTree } from '../../engine/api';
 import type { OpenRocketDesign, RocketTree, StaticInfo } from '../../engine/openRocketEngine';
 import { configuredTree, liveMotors, seatedMotorsKey, stageFlies, type FlightConfig } from '../flight/flightConfigs';
-import { findStages } from './treeEdit';
+import { findStages } from '../../tree/findParts';
 import { badDimensions, overturnedFins, type BadDimension, type NamedPart } from './requiredComponent';
 import { hasUsableCurve } from '../motors/motorCurve';
 import { errorReason, type Keyed } from '../../i18n/keyedError';

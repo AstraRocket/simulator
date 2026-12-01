@@ -19,7 +19,7 @@ import { parseRseWithDigests, removeDelay } from '../motors/rseParser';
 import type { CustomMotor } from '../motors/motorStore';
 import { type ArchiveDecal, type OrkMotorRef, defaultOrkConfig } from './orkTypes';
 import { putDecalImage } from '../storage/decalStore';
-import { findMounts } from '../design/treeEdit';
+import { findMounts } from '../../tree/findParts';
 import { IGNITION_EVENTS } from '../design/componentFields';
 import { motorFitsMount, mountFit } from '../motors/motorPicker';
 import { emptyMotorSpec, hasUsableCurve } from '../motors/motorCurve';

@@ -55,6 +55,8 @@ The function, assertion, cast and disable figures come from `npm run metrics`, c
 ### Strengths
 
 - Layers are clean and enforced by lint. `engine/` wraps the TeaVM kernel, `services/` holds domain logic (design, flight, files, motors, storage, weather, exports), `components/` holds UI, and `state/` holds stores. ESLint stops domain code importing from `state/` or `components/`, and `state/` importing from `components/`, including through `import()`. `prefs/useUnits.ts` is the one exception, a hook bound to the settings provider. `import-x/no-cycle` blocks runtime import cycles; type-only imports are allowed because they are erased at build.
+- **New 2026-11-30:** `components/canvas/` is grouped by view: `schematic/` (side and aft), `rocket3d/`, `flight3d/` (with `body/`, `scenery/` and `export/`), `charts/`, `aero/`, `environment/` and `photo/`. The center pane's shell and the controls the views share stay at the top, 23 files where there were 154. The tests mirror the same folders.
+- **New 2026-12-01:** `tree/` reads a design and `services/design/` changes, checks or styles it; `docs/ARCHITECTURE.md` ("Where code goes in `web/src`") states the line. Files that crossed it moved: `scaleRocket` to `services/design/`; `discGeometry`, `componentDefaults`, `finOutline` and `overriddenBy` to `tree/`; the finders and part-kind rules out of `treeEdit` into `tree/findParts.ts` and `tree/componentKinds.ts`. `tree/schematicGeometry.ts`, mostly drawing code, split into `tree/partExtent.ts` (the geometry) and `components/canvas/` (`schematic/schematicLayout.ts`, `zoom.ts`, `stabilityText.ts`).
 - Separate tsconfigs for app, tests, e2e and node, each with a clear scope.
 - The vendored OpenRocket Java is kept apart in `engine-java/`, with its own patches, reference data and validation folders.
 - CI goes through one place: `.github/workflows/gates.yml` defines the checks and `ci.yml` only calls it.
@@ -160,7 +162,7 @@ The function, assertion, cast and disable figures come from `npm run metrics`, c
 ### Weaknesses
 
 - The coverage floors sat 8 to 10 points below actual coverage, so coverage could fall a long way before the gate noticed. **Resolved 2026-11-04:** they now sit about 2 points below it. No CI job checks them: `npm run test:coverage` does, by hand, while the work can still change. **2026-11-30:** coverage had risen to 2 to 4 points above them, so they are raised again to lines 90, statements 89, functions 86 and branches 82.
-- **New 2026-11-30:** non-null assertions on an index went from 429 to 609 while the code grew by about a quarter. Lint still blocks every other kind, and the reasons for leaving index assertions in place (below) still hold. The most are in `components/canvas/sectionPoses.ts` (35), `services/map/magneticDeclination.ts` (29), `services/exports/solidMesh.ts` (24) and `tree/finPlanform.ts` (24).
+- **New 2026-11-30:** non-null assertions on an index went from 429 to 609 while the code grew by about a quarter. Lint still blocks every other kind, and the reasons for leaving index assertions in place (below) still hold. The most are in `components/canvas/flight3d/body/sectionPoses.ts` (35), `services/map/magneticDeclination.ts` (29), `services/exports/solidMesh.ts` (24) and `tree/finPlanform.ts` (24).
 - The type-safety figures are less absolute than "one `any`" suggests:
   - All 537 non-null assertions were classified, and about 40 that outside data could plausibly reach (imported files, saved workspaces, weather responses) were traced to their checks. None was a real bug. **Resolved 2026-11-05:** the 127 that were not on an index are gone, narrowed or moved to `must` in `services/app/must.ts`, which fails with a named error. ESLint now rejects any new one in `web/src`, and `lintScope.test.ts` holds the rule to every config block.
   - **Left on purpose:** the 408 `arr[i]!` that remain, in numeric loops and mesh code where `noUncheckedIndexedAccess` has no way to know the bound. A mistake in one crashes or produces `NaN`. All were checked on 2026-11-05, and none was a real bug: a script proved 115 from a bound on the same array, the other 293 were read with the lines before them, and about 25 of those were traced to the code that feeds them. The options below were considered and are not being done:
@@ -192,7 +194,7 @@ Desktop's Scale (`ScaleDialog`'s scaler table) leaves these at their old size. T
 - An inner tube: maximum motor length.
 - A tube coupler: the stored inner radius. The bridge builds a coupler from its wall, so this only keeps the stored bore in step with the scaled wall.
 
-A design scaled in the app and saved as `.ork` therefore differs from the same design scaled in desktop in these values. `tests/tree/scaleRocket.test.ts` ("the Scale tool's keys") holds the app's keys to desktop's table plus this list, part type by part type.
+A design scaled in the app and saved as `.ork` therefore differs from the same design scaled in desktop in these values. `tests/services/design/scaleRocket.test.ts` ("the Scale tool's keys") holds the app's keys to desktop's table plus this list, part type by part type.
 
 ### Catalog parts with no material weight get a stand-in
 

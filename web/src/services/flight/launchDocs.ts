@@ -3,7 +3,7 @@ import { stageNodes } from '../../tree/treeWalk';
 import { effectiveDeployment, flyingNodes, type FlightConfig } from './flightConfigs';
 import { seatedMotors } from './powerClass';
 import { chargeRows, deviceRoles, type ChargeRole, type ChargeRow } from './recoveryCharges';
-import { isRecoveryDevice } from '../design/treeEdit';
+import { isRecoveryDevice } from '../../tree/componentKinds';
 import { curveStats, specSamples } from '../motors/motorMath';
 import { impulseClass } from '../motors/motorCombine';
 import { PLUGGED_DELAY } from '../../engine/openRocketEngine';

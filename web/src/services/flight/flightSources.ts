@@ -1,6 +1,6 @@
 import type { ComponentNode, FlightEvent, FlightEventType, RocketTree } from '../../engine/openRocketEngine';
 import { kernelComponentName } from '../app/warningText';
-import { findMounts, findRecoveryDevices, findStages } from '../design/treeEdit';
+import { findMounts, findRecoveryDevices, findStages } from '../../tree/findParts';
 import { walkNodes } from '../../tree/treeWalk';
 import type { FlightBody } from './flightBodies';
 import { seriesAt } from './flightEvents';

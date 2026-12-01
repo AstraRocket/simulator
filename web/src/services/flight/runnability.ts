@@ -5,7 +5,7 @@ import type { PowerClass } from './powerClass';
 import type { UnitSymbols } from '../../prefs/units';
 import { missingRequired, type RequiredLaunchKey } from './requiredLaunch';
 import { badDimensions, overturnedFins, type BadDimension, type NamedPart } from '../design/requiredComponent';
-import { findMounts } from '../design/treeEdit';
+import { findMounts } from '../../tree/findParts';
 import { engineTree } from '../design/engineTree';
 import { duplicateAltitudeRows } from './windLevels';
 import { hasUsableCurve } from '../motors/motorCurve';

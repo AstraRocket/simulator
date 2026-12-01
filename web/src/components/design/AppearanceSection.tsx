@@ -16,7 +16,7 @@ import {
 import { hexOf, parseHexColor } from '../../services/design/colorHex';
 import { useSettings } from '../../state/useSettings';
 import { readLineStyle } from '../../services/design/figureStyle';
-import { figureToken } from '../../tree/schematicGeometry';
+import { figureToken } from '../canvas/schematic/schematicLayout';
 import { LineStyleRow } from './LineStyleRow';
 import { PropSection } from './PropSection';
 import { ColorField } from '../common/ColorInput';

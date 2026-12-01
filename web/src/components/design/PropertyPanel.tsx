@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
-import { isAxial, hasMaterial, isRecoveryDevice } from '../../services/design/treeEdit';
+import { isAxial, hasMaterial, isRecoveryDevice } from '../../tree/componentKinds';
 import type { FitContext } from '../../services/parts/componentFilter';
 import { AppearanceSection } from './AppearanceSection';
 import { FreeformFinEditor } from './FreeformFinEditor';

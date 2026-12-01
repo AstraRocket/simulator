@@ -7,7 +7,7 @@ import {
   stageFlies,
   type FlightConfig,
 } from '../../services/flight/flightConfigs';
-import { isRecoveryDevice } from '../../services/design/treeEdit';
+import { isRecoveryDevice } from '../../tree/componentKinds';
 import { useWorkspaceStore } from '../../state/store';
 import type { ConfigsTab } from '../../state/tabs';
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { canRemove, pastePlace } from '../../services/design/clipboard';
-import { findMounts, findNode } from '../../services/design/treeEdit';
+import { findMounts, findNode } from '../../tree/findParts';
 import { partLabel } from '../../i18n/format';
 import { useWorkspaceStore } from '../../state/store';
 import { confirm, confirmDelete } from '../../state/confirmStore';

@@ -1,7 +1,7 @@
 import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
 import { appPresetType } from './presetTypes';
 import { xmlText as text } from '../xmlUtil';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { clampCount, finiteNum } from './numbers';
 import { readDecimal } from '../numberText';
 import { MAX_ASSEMBLY_INSTANCES, MAX_FIN_COUNT } from './importLimits';

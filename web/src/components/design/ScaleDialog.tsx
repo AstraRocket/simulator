@@ -14,8 +14,8 @@ import {
   maxBodyDiameter,
   rocketLength,
   type ScaleScope,
-} from '../../tree/scaleRocket';
-import { findNode } from '../../services/design/treeEdit';
+} from '../../services/design/scaleRocket';
+import { findNode } from '../../tree/findParts';
 import { isChainType } from '../../tree/componentKinds';
 import { chainOuterRadius, num } from '../../tree/nodeProps';
 import { partLength } from '../../tree/position';

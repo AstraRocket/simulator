@@ -1,7 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { countOf, num } from '../../tree/nodeProps';
 import { finCutContour, finMountOf, finRootPoints, type FinParent } from '../../tree/finPlanform';
-import { COMPONENT_DEFAULTS } from '../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import {
   nodeContext,
   plateOuter,
@@ -10,7 +10,7 @@ import {
   statedOrRingBore,
   type Hole,
   type Tube,
-} from '../design/discGeometry';
+} from '../../tree/discGeometry';
 import { parentStartOf } from '../../tree/axialRebase';
 import { englishText, type Translate } from '../../i18n/keyedError';
 

@@ -5,7 +5,7 @@ import { NumberInput } from '../common/NumberInput';
 import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import { freeformPoints } from '../../tree/position';
-import { SCALE_MAX, SCALE_MIN } from '../../tree/scaleRocket';
+import { SCALE_MAX, SCALE_MIN } from '../../services/design/scaleRocket';
 import { scaleComponent } from '../../services/design/componentActions';
 import { FinImageError, finPointsCsv, finPointsFromImage, traceSize } from '../../services/design/finImage';
 import { download, exportFilename } from '../../services/files/saveFile';

@@ -3,7 +3,7 @@ import { nodeShape, shapeIsClippable } from '../../../tree/shapeProfile';
 import { noseConeAftRadius, num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';
 import { escapeXml } from '../xmlUtil';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import type { OrkWriter } from './exportWriter';
 import { mountConfigs, motorMountXml } from './exportMotorConfigs';
 import {

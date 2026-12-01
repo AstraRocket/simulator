@@ -1,8 +1,8 @@
 import type { StateCreator } from 'zustand';
-import { scalePart, scaleRocket, type ScaleOptions, type ScaleScope } from '../tree/scaleRocket';
+import { scalePart, scaleRocket, type ScaleOptions, type ScaleScope } from '../services/design/scaleRocket';
 import type { RocketTree, ComponentNode, ComponentType as PartType } from '../engine/openRocketEngine';
+import { findNode } from '../tree/findParts';
 import {
-  findNode,
   patchChangesNode,
   updateNode,
   removeNode,

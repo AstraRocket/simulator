@@ -1,24 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { defaultStageName } from '../../../src/services/design/orkTree';
+import { findNode, findParent, findMounts, siblingIndex, isFirstStage } from '../../../src/tree/findParts';
 import {
-  findNode,
-  findParent,
   updateNode,
   removeNode,
   addChild,
-  findMounts,
-  isAxial,
-  allowedChildren,
-  hasCatalog,
-  hasMaterial,
   catalogPatch,
-  siblingIndex,
   moveNode,
   defaultNode,
   addPart,
   addStage,
-  isFirstStage,
 } from '../../../src/services/design/treeEdit';
+import { isAxial, allowedChildren, hasCatalog, hasMaterial } from '../../../src/tree/componentKinds';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
 import type { Component } from '../../../src/services/parts/componentDb';
 import type { ComponentNode } from '../../../src/engine/openRocketEngine';

@@ -1,7 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { num } from '../../tree/nodeProps';
-import { ringBore, tubeRadii } from '../design/discGeometry';
-import { findNode, findParent } from '../design/treeEdit';
+import { ringBore, tubeRadii } from '../../tree/discGeometry';
+import { findNode, findParent } from '../../tree/findParts';
 import { symmetricNeighbors } from '../design/autoRadius';
 import { profileEnds } from '../../tree/shapeProfile';
 import { axialFrameOf } from '../../tree/axialRebase';

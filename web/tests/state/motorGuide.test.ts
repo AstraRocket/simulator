@@ -21,7 +21,7 @@ import type { SimPrefs } from '../../src/services/flight/simulations';
 import { PLUGGED_DELAY, type FlightResult, type MotorSpec } from '../../src/engine/openRocketEngine';
 import type { SimPayload } from '../../src/engine/simProtocol';
 import type { CatalogMotor } from '../../src/services/motors/motorDb';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { configOf } from '../../src/state/store';
 import { aeroTablesOf } from '../../src/services/flight/aeroTables';
 

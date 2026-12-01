@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../services/design/treeEdit';
+import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
 import { useWorkspaceStore, selectEditedConfig } from '../../state/store';
 import { MotorRow } from '../sim/MotorRow';
 import { DeploymentSection } from './DeploymentSection';

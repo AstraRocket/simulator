@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PhotoSettings, Rgba } from '../../../services/design/photoSettings';
-import { piecesBounds, type Piece } from '../rocketPieces';
-import { addPieces, finishedMaterial, type DecalTextures } from '../finishedScene';
+import { piecesBounds, type Piece } from '../rocket3d/rocketPieces';
+import { addPieces, finishedMaterial, type DecalTextures } from '../rocket3d/finishedScene';
 import { skyWraps } from './photoSkies';
 import { coverFit } from './customBackground';
 

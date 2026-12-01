@@ -84,7 +84,7 @@ function captureOverrides<O extends object>(
   }
 }
 
-/** `stageIds` must come from the same walk as the file's numbering (treeEdit.findStages). */
+/** `stageIds` must come from the same walk as the file's numbering (findParts.findStages). */
 export function readStageActiveness(configEls: Element[], configs: OrkFlightConfig[], stageIds: string[]): void {
   for (const el of configEls) {
     const config = configs.find((c) => c.id === el.getAttribute('configid'));

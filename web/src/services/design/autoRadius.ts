@@ -4,8 +4,8 @@ import { KERNEL_AUTO_RADIUS, KERNEL_DEFAULTS, kernelLength } from '../../tree/ke
 import { bodyTubeRadius, noseConeAftRadius, num, str, transitionOuterRadius } from '../../tree/nodeProps';
 import { tubeFinRadius } from '../../tree/tubefins';
 import { DISC_TYPES } from '../files/componentFormats';
-import { COMPONENT_DEFAULTS } from './componentDefaults';
-import { boreAround, ringBore, tubeRadii } from './discGeometry';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
+import { boreAround, ringBore, tubeRadii } from '../../tree/discGeometry';
 import { mapTreePreserving, walkNodes, type MapContext } from '../../tree/treeWalk';
 import { axialFrames } from '../../tree/axialRebase';
 import { isPlanarFinSet } from '../../tree/tubefins';

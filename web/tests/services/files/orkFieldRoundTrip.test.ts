@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
-import { COMPONENT_DEFAULTS } from '../../../src/services/design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../src/tree/componentDefaults';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';

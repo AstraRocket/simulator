@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
-import { buildPieces } from '../../../src/components/canvas/rocketPieces';
+import { buildPieces } from '../../../src/components/canvas/rocket3d/rocketPieces';
 import { flightBodies } from '../../../src/services/flight/flightBodies';
 import { burnLevel, deployments, flightPops, mountBurns } from '../../../src/services/flight/flightSources';
 import { flyTwoStage, TWO_STAGE } from '../../testing/twoStageFlight';

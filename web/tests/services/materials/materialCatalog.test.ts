@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { readData, DATA_DIR } from '../../testing/dataDir';
 import { isMaterialCatalog, type MaterialRow } from '../../../src/services/materials/materialTypes';
 import { KERNEL_MATERIALS } from '../../../src/tree/kernelDefaults';
-import { COMPONENT_DEFAULTS } from '../../../src/services/design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../src/tree/componentDefaults';
 const CATALOG = readData<MaterialRow[]>('materials.generated.json');
 const APP = (
   JSON.parse(readFileSync(join(DATA_DIR, '..', '..', 'scripts', 'data', 'materials.app.json'), 'utf8')) as {

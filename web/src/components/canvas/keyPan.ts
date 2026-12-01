@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react';
-import type { ZoomState } from '../../tree/schematicGeometry';
+import type { ZoomState } from './zoom';
 
 const STEP = 0.1; // fraction of the view
 

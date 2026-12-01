@@ -1,6 +1,6 @@
 import type { OpenRocketDesign, RocketTree } from '../../../engine/openRocketEngine';
 import { asStageNodes } from '../../design/orkTree';
-import { findStages } from '../../design/treeEdit';
+import { findStages } from '../../../tree/findParts';
 import { engineTree } from '../../design/engineTree';
 import { numOpt } from '../../../tree/nodeProps';
 import { STAGE_ELEMENTS } from './schema';

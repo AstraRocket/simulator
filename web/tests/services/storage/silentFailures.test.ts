@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto';
 import { saveSettings, loadSettings, DEFAULT_SETTINGS } from '../../../src/services/storage/settings';
 import { KeyValueMotorStore, type CustomMotor } from '../../../src/services/motors/motorStore';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
-import { scaleNode } from '../../../src/tree/scaleRocket';
+import { scaleNode } from '../../../src/services/design/scaleRocket';
 import type { ComponentNode } from '../../../src/engine/openRocketEngine';
 
 describe('saveSettings reports a refused write', () => {
