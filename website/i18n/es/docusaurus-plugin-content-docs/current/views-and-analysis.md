@@ -158,6 +158,14 @@ Junto al botón de reproducir, **⟲** (**Reiniciar al lanzamiento**) detiene la
 
 La velocidad con la que arranca una reproducción viene de **[Ajustes ▸ Reproducción](./settings.md#playback)**.
 
+### Avisos por voz {#flight-voice}
+
+**🔇** (**Avisos por voz**) lee el vuelo en voz alta mientras se reproduce: la cuenta atrás y luego cada evento cuando el vuelo lo alcanza, con las mismas palabras que los rótulos del vídeo y las unidades dichas completas (**Apogeo, 275 metros**). Habla en el idioma de la aplicación, con una voz instalada en tu dispositivo. Empieza apagado y tu elección se guarda; también está en **[Ajustes ▸ Reproducción](./settings.md#playback)**. El botón se oculta en un navegador que no puede hablar.
+
+Mientras está encendido (**🔊**), una lista a su lado elige la **Voz**: las voces que tu dispositivo tiene para el idioma de la aplicación, con **Voz predeterminada** primero. Qué voces hay depende del sistema y del navegador; Windows, macOS y Android añaden las suyas, y Chrome y Edge añaden voces en línea que necesitan conexión. Una voz elegida en otro dispositivo, o para otro idioma, pasa a una del idioma actual.
+
+Saltar a un evento o arrastrar la línea de tiempo más allá de uno no lo lee; solo lo hace reproducirlo. A velocidades altas, los eventos muy seguidos se encolan y se oyen tarde. Los vídeos grabados no llevan sonido: los avisos suenan por tus altavoces, pero no se graban.
+
 ## Entorno (tras una simulación) {#environment-after-a-simulation}
 
 El aire que realmente atravesó el vuelo, tal como lo registró el motor de cálculo en cada paso. El panel de lanzamiento muestra lo que introdujiste; esto muestra en qué se convirtió, incluida la atmósfera estándar cuando dejas en blanco la temperatura y la presión, un perfil de viento medido sobre el suelo convertido en alturas reales y un [pronóstico](./running-a-simulation.md#weather) cuando lo aplicas.

@@ -38,6 +38,8 @@ import { withKey } from '../../services/app/objectKeys';
 import { useLatestRef } from '../common/useLatestRef';
 import { smallButton } from '../common/smallButton';
 import { SelectRow } from '../common/SelectRow';
+import { canSpeak } from '../canvas/flight3d/useFlightVoice';
+import { VoiceSettingsRows } from '../canvas/flight3d/VoiceControls';
 import { confirm } from '../../state/confirmStore';
 
 const RULER_SIDES = ['top', 'bottom', 'left', 'right'] as const;
@@ -289,6 +291,7 @@ export function PlaybackTab() {
       <p className="text-[11px] leading-snug text-ink-faint">{t('flight.effectsTitle')}</p>
       <Check label={t('flight.labels')} checked={settings.flightLabels} onChange={(v) => update({ flightLabels: v })} />
       <p className="text-[11px] leading-snug text-ink-faint">{t('flight.labelsTitle')}</p>
+      {canSpeak() && <VoiceSettingsRows />}
     </>
   );
 }

@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FlightEventType, FlightResult, RocketTree } from '../../../engine/openRocketEngine';
 import { useSettings } from '../../../state/useSettings';
-import { withFixedUnit } from '../../../i18n/format';
-import { useUnits } from '../../../prefs/useUnits';
+import { fmtSpoken, withFixedUnit } from '../../../i18n/format';
+import { useUnits, type FieldUnit } from '../../../prefs/useUnits';
 import { unitScope } from '../../../prefs/units';
 import { carrierAt, flightBodies } from '../../../services/flight/flightBodies';
 import { eventLabel, eventRows, type EventRow } from '../../../services/flight/flightEvents';
@@ -27,6 +27,7 @@ import { FlightLabels, TargetRingMark } from './FlightLabels';
 import { FlightCountdown, FlightPlaybackBar } from './FlightPlaybackBar';
 import { useFlightPlayback } from './useFlightPlayback';
 import { useFlightRecorder } from './useFlightRecorder';
+import { canSpeak, useFlightVoice, type Callout } from './useFlightVoice';
 import { canRecordVideo, captionAt } from '../../../services/exports/flightVideo';
 import { landedOnTerrain, useTerrainScene } from './useFlightTerrain';
 import { TerrainCredits, TerrainPanel } from './FlightTerrainParts';
@@ -49,6 +50,16 @@ const MARKED: readonly string[] = [
 
 const markedEvents = (result: FlightResult, duration: number): EventRow[] =>
   eventRows(result).filter((e) => MARKED.includes(e.type) && e.time <= duration);
+
+/** The video's caption and the voice's words; liftoff and landing are at the ground, where height says nothing. */
+function eventCallout(time: number, name: string, altM: number, unit: FieldUnit): Callout {
+  if (altM <= CALLOUT_MIN_ALT_M) return { time, text: name };
+  return {
+    time,
+    text: `${name} ${unit.fmtSym(altM)}`,
+    spoken: `${name} ${fmtSpoken(unit.toUi(altM), unit.sym)}`,
+  };
+}
 
 export function FlightPath3D({
   result,
@@ -101,14 +112,8 @@ export function FlightPath3D({
   const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const ringLabelRef = useRef<HTMLDivElement>(null);
   const ringPlaceRef = useRef<HTMLDivElement>(null);
-  // Liftoff and landing are at the ground: their height says nothing.
   const callouts = useMemo(
-    () =>
-      events.map((e) => {
-        const name = eventLabel(t, e, names);
-        const alt = e.altitude ?? 0;
-        return { time: e.time, text: alt > CALLOUT_MIN_ALT_M ? `${name} ${altitudeUnit.fmtSym(alt)}` : name };
-      }),
+    () => events.map((e) => eventCallout(e.time, eventLabel(t, e, names), e.altitude ?? 0, altitudeUnit)),
     [events, names, t, altitudeUnit],
   );
   const labels = settings.flightLabels;
@@ -156,7 +161,9 @@ export function FlightPath3D({
     () => flightVideoNaming(designName),
   );
   const [canRecord] = useState(canRecordVideo);
+  const [speaks] = useState(canSpeak);
   const handed = recorder.wrap(playback);
+  useFlightVoice(speaks ? settings.flightVoice : null, playback, nowT, callouts);
 
   // Every hook sits above the empty-state return so the hook count never changes.
   const setBoost = useCallback((c: string) => updateSection('phaseColors', { boost: c }), [updateSection]);
@@ -237,6 +244,7 @@ export function FlightPath3D({
           onEffects={(v) => update({ flightEffects: v })}
           labels={labels}
           onLabels={(v) => update({ flightLabels: v })}
+          voice={speaks}
           recorder={canRecord ? recorder : undefined}
         />
       </div>

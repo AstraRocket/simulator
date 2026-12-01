@@ -185,6 +185,16 @@ The recording is saved as a **zip** holding the video and four marker files, all
 
 Final Cut Pro cannot open WebM, and Resolve's support for it varies, so record in a browser that writes MP4 (Chrome, Edge or Safari) when the video is going to an editor.
 
+The video has no sound: [voice callouts](#flight-voice) play through your speakers but are not recorded.
+
+### Voice callouts {#flight-voice}
+
+**🔇** (**Voice callouts**) reads the flight aloud as it plays: the countdown, then each event as the flight reaches it, in the same words as the video's captions, with units said in full (**Apogee, 275 meters**). It speaks in the app's language, in a voice installed on your device. It starts off, and your choice is kept; it is also under **[Settings ▸ Playback](./settings.md#playback)**. The button is hidden in a browser that cannot speak.
+
+While it is on (**🔊**), a list beside it picks the **Voice**: the voices your device has for the app's language, with **Default voice** first. Which voices there are depends on the system and the browser; Windows, macOS and Android each add their own, and Chrome and Edge add online voices that need a connection. A voice chosen on another device, or for another language, falls back to one for the current language.
+
+Jumping to an event or dragging the timeline past one does not read it out; only playing through it does. At high speeds, events close together queue up and are heard late.
+
 ### Effects {#flight-effects}
 
 **✨** (**Effects**) turns on the parts of the view that are drawn for looks. The engine does not work them out, and they change no path, time or number. It starts on, and your choice is kept; it is also under **[Settings ▸ Playback](./settings.md#playback)**.

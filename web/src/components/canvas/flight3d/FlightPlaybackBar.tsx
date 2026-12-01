@@ -7,6 +7,7 @@ import { smallButton } from '../../common/smallButton';
 import { CAMERA_CHOICES, type CameraChoice } from './flightCamera';
 import type { FlightPlayback } from './useFlightPlayback';
 import type { FlightRecorder } from './useFlightRecorder';
+import { VoiceBarControls } from './VoiceControls';
 
 const VIEW_LABEL = {
   overview: 'flight.viewOverview',
@@ -30,6 +31,7 @@ export function FlightPlaybackBar({
   onEffects,
   labels,
   onLabels,
+  voice,
   recorder,
 }: {
   playback: FlightPlayback;
@@ -42,6 +44,8 @@ export function FlightPlaybackBar({
   onEffects: (on: boolean) => void;
   labels: boolean;
   onLabels: (on: boolean) => void;
+  /** Whether the browser can speak, so the voice controls show. */
+  voice?: boolean;
   /** Absent where the browser cannot record video. */
   recorder?: Pick<FlightRecorder, 'recording' | 'toggle'>;
 }) {
@@ -149,27 +153,7 @@ export function FlightPlaybackBar({
             {recorder.recording ? '⏹' : '⏺'}
           </button>
         )}
-        {/* What the view draws, apart from the playback controls before it. */}
-        <span className="ml-2 flex items-center gap-2">
-          <ToggleButton
-            active={labels}
-            onClick={() => onLabels(!labels)}
-            title={t('flight.labelsTitle')}
-            label={t('flight.labels')}
-            className={ICON}
-          >
-            {t('flight.labelsShort')}
-          </ToggleButton>
-          <ToggleButton
-            active={effects}
-            onClick={() => onEffects(!effects)}
-            title={t('flight.effectsTitle')}
-            label={t('flight.effects')}
-            className={ICON}
-          >
-            ✨
-          </ToggleButton>
-        </span>
+        <ViewToggles labels={labels} onLabels={onLabels} effects={effects} onEffects={onEffects} voice={voice} />
         <span className="flex-1" />
         {bodies.length > 1 && (
           <select
@@ -209,6 +193,46 @@ export function FlightPlaybackBar({
         </button>
       </div>
     </div>
+  );
+}
+
+/** What the view draws and plays, apart from the playback controls before it. */
+function ViewToggles({
+  labels,
+  onLabels,
+  effects,
+  onEffects,
+  voice,
+}: {
+  labels: boolean;
+  onLabels: (on: boolean) => void;
+  effects: boolean;
+  onEffects: (on: boolean) => void;
+  voice?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <span className="ml-2 flex items-center gap-2">
+      <ToggleButton
+        active={labels}
+        onClick={() => onLabels(!labels)}
+        title={t('flight.labelsTitle')}
+        label={t('flight.labels')}
+        className={ICON}
+      >
+        {t('flight.labelsShort')}
+      </ToggleButton>
+      <ToggleButton
+        active={effects}
+        onClick={() => onEffects(!effects)}
+        title={t('flight.effectsTitle')}
+        label={t('flight.effects')}
+        className={ICON}
+      >
+        ✨
+      </ToggleButton>
+      {voice && <VoiceBarControls buttonClass={ICON} selectClass={SELECT} />}
+    </span>
   );
 }
 
