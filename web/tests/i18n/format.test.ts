@@ -13,6 +13,7 @@ import {
   fmtDateTime,
   fmtRelativeAge,
   fmtCalibers,
+  fmtSpoken,
 } from '../../src/i18n/format';
 import { NO_VALUE } from '../../src/i18n/noValue';
 import i18n from '../../src/i18n';
@@ -20,6 +21,30 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { siToUi } from '../../src/prefs/units';
 import { DROGUE_BAND, MAIN_BAND } from '../../src/services/flight/recoverySizing';
+
+describe('fmtSpoken', () => {
+  it("names each distance unit in full, in the language's plural", () => {
+    expect(fmtSpoken(275, 'm')).toBe('275 meters');
+    expect(fmtSpoken(900, 'ft')).toBe('900 feet');
+    expect(fmtSpoken(1, 'ft')).toBe('1 foot');
+    expect(fmtSpoken(1.25, 'km')).toBe('1.3 kilometers');
+    expect(fmtSpoken(0.4, 'mi')).toBe('0.4 miles');
+    expect(fmtSpoken(30, 'yd')).toBe('30 yards');
+  });
+
+  it('follows the language', async () => {
+    await i18n.changeLanguage('de');
+    try {
+      expect(fmtSpoken(275, 'm')).toBe('275 Meter');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
+  it('keeps a unit it has no name for as its symbol', () => {
+    expect(fmtSpoken(12, 'furlong')).toBe('12 furlong');
+  });
+});
 
 describe('ladderDigits', () => {
   it('gives fewer decimals the larger the number', () => {

@@ -101,6 +101,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         replaySpeed: DEFAULT_SETTINGS.replaySpeed,
         flightEffects: DEFAULT_SETTINGS.flightEffects,
         flightLabels: DEFAULT_SETTINGS.flightLabels,
+        flightVoice: DEFAULT_SETTINGS.flightVoice,
       });
     else if (tab === 'sketch') update({ showMarkers: DEFAULT_SETTINGS.showMarkers, rulers: DEFAULT_SETTINGS.rulers });
     else if (tab === 'sim') update({ simulation: DEFAULT_SETTINGS.simulation });

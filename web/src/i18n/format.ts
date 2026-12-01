@@ -59,6 +59,26 @@ export function fmtUpTo(v: number, digits: number): string {
   return fmtNum(rounded, (String(rounded).split('.')[1] ?? '').length);
 }
 
+// Intl's unit names: the voice says "meters" where the screen says "m".
+const SPOKEN_UNIT: Readonly<Record<string, string>> = {
+  m: 'meter',
+  km: 'kilometer',
+  ft: 'foot',
+  yd: 'yard',
+  mi: 'mile',
+};
+
+/** An amount as speech reads it, the unit's name in full and in the language's plural ("275 meters"). */
+export function fmtSpoken(n: number, sym: string): string {
+  const unit = SPOKEN_UNIT[sym];
+  const digits = shortDigits(n);
+  if (!unit || !Number.isFinite(n)) return withUnit(fmtNum(n, digits), sym);
+  const lng = i18n.resolvedLanguage || 'en';
+  return new Intl.NumberFormat(lng, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: digits }).format(
+    n,
+  );
+}
+
 export function withUnit(text: string, sym: string): string {
   return sym === '°' ? `${text}${sym}` : `${text} ${sym}`;
 }

@@ -149,6 +149,10 @@ Cuando la clave caduque, crea una nueva y pégala, o vacía el campo para volver
 ## Reproducción {#playback}
 
 - **Velocidad predeterminada**: la velocidad a la que empieza a reproducirse la trayectoria de vuelo 3D, de 0,25× a 4×. Es un punto de partida, no un bloqueo: el control de velocidad de la vista cambia la reproducción actual sin tocar este ajuste.
+- **Avisos por voz**: los [avisos por voz](./views-and-analysis.md#flight-voice) de la trayectoria de vuelo 3D, el mismo interruptor que **🔊** en la vista. Se oculta en un navegador que no puede hablar, junto con los tres siguientes.
+- **Voz**: cuál de las voces de tu dispositivo habla, la misma lista que junto a **🔊** en la vista.
+- **Velocidad de la voz**: de 0,75× a 2×, donde 1× es el ritmo propio de la voz.
+- **Probar**: reproduce una muestra corta con la voz y la velocidad elegidas.
 
 ## Boceto {#sketch}
 

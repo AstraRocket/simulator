@@ -82,6 +82,15 @@ describe('loadSettings', () => {
     expect(s.phaseColors.coast).toBe(DEFAULT_SETTINGS.phaseColors.coast);
   });
 
+  it('keeps a stored voice, and falls back for anything malformed', () => {
+    localStorage.setItem(KEY, JSON.stringify({ flightVoice: { on: true, name: 'Hazel', rate: 1.5 } }));
+    expect(loadSettings().flightVoice).toEqual({ on: true, name: 'Hazel', rate: 1.5 });
+    for (const flightVoice of [true, null, 'loud', { on: 'yes', name: 7, rate: 3 }]) {
+      localStorage.setItem(KEY, JSON.stringify({ flightVoice }));
+      expect(loadSettings().flightVoice, JSON.stringify(flightVoice)).toEqual(DEFAULT_SETTINGS.flightVoice);
+    }
+  });
+
   it('guards replaySpeed against a non-number', () => {
     localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 'fast' }));
     expect(loadSettings().replaySpeed).toBe(DEFAULT_SETTINGS.replaySpeed);

@@ -121,6 +121,8 @@ export interface Settings {
   flightEffects: boolean;
   /** The 3D flight path's event labels along the path. */
   flightLabels: boolean;
+  /** The 3D flight path speaks the countdown and each event aloud. */
+  flightVoice: VoiceSettings;
   simulation: SimulationSettings;
   launchDefaults: CompleteLaunch;
   /** Entry only: the launch panel converts magnetic bearings and stores them true. */
@@ -222,6 +224,22 @@ const SLOW_LABELS: Partial<Record<number, string>> = { 0.1: '⅒×', 0.25: '¼×
 
 export const playbackLabel = (s: number): string => SLOW_LABELS[s] ?? `${s}×`;
 
+export interface VoiceSettings {
+  on: boolean;
+  /** An installed voice's name; empty, or one this device lacks, falls back to the language's default. */
+  name: string;
+  /** 1 is the voice's own pace. */
+  rate: number;
+}
+
+export const VOICE_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+
+function parseVoice(v: unknown): VoiceSettings {
+  const o = typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
+  const rate = VOICE_RATES.find((r) => r === o['rate']) ?? 1;
+  return { on: o['on'] === true, name: typeof o['name'] === 'string' ? o['name'] : '', rate };
+}
+
 const clampPlayback = (v: unknown): number => {
   if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return DEFAULT_SETTINGS.replaySpeed;
   const gap = (s: number) => Math.abs(Math.log(v / s));
@@ -246,6 +264,8 @@ export const DEFAULT_SETTINGS: Settings = {
   replaySpeed: 1,
   flightEffects: true,
   flightLabels: true,
+  // Off until asked for: sound nobody chose would surprise.
+  flightVoice: { on: false, name: '', rate: 1 },
   simulation: {
     timeStep: 0.05,
     maxTime: 1200,
@@ -407,6 +427,7 @@ export function settingsFrom(value: unknown): Settings {
     replaySpeed: clampPlayback(s.replaySpeed),
     flightEffects: s.flightEffects !== false,
     flightLabels: s.flightLabels !== false,
+    flightVoice: parseVoice(s.flightVoice),
     simulation: (() => {
       const sim = { ...DEFAULT_SETTINGS.simulation, ...(s.simulation ?? {}) };
       const pos = (v: number, d: number) => (Number.isFinite(v) && v > 0 ? v : d);
