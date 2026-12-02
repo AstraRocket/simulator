@@ -262,11 +262,13 @@ export interface MotorMatch {
 /**
  * Files store the full designation ("H128W"); the catalog keys the short name with the full one in
  * `code`. The manufacturer is a tiebreak, not a filter, so a Kosdon `I170-P` reports a `doubt`.
+ * A `.ork` digest settles a tie as desktop's `findMotors` does, digest and name matches ahead of name alone.
  */
 export function matchCatalogMotor(
   catalog: CatalogMotor[],
   designation: string,
   manufacturer?: string,
+  digest?: string,
 ): MotorMatch | undefined {
   const norm = (s: string) => s.trim().toLowerCase().replace(/[-\s]/g, '');
   const raw = designation.trim();
@@ -307,8 +309,10 @@ export function matchCatalogMotor(
   for (let i = 0; i < tiers.length; i++) {
     const hit = byMfr(tiers[i]!());
     if (!hit.length) continue;
-    const motor = hit[0]!;
-    return { motor, ...(doubtAbout(motor, hit.length, i === shortenedTier, manufacturer) ?? {}) };
+    const byDigest = digest ? hit.find((m) => m.digests?.some((d) => d.digest === digest)) : undefined;
+    const motor = byDigest ?? hit[0]!;
+    const candidates = byDigest ? 1 : hit.length;
+    return { motor, ...(doubtAbout(motor, candidates, i === shortenedTier, manufacturer) ?? {}) };
   }
   return undefined;
 }
