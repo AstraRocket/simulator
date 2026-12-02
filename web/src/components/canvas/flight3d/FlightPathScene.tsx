@@ -31,6 +31,7 @@ import { FlightSmoke } from './body/FlightSmoke';
 import { useFlightParts } from './useFlightParts';
 import { useFlightShot } from './useFlightShot';
 import type { FlightPlayback } from './useFlightPlayback';
+import { RedrawOnUpdate } from './redraw';
 
 // The frame loop mutates the scene from `progressRef`; React hears only a throttled `progress`.
 
@@ -113,7 +114,10 @@ export function FlightPathScene({
       camera={{ position: [0, 22, 48], fov: BASE_FOV }}
       // The true-size views see millimeters and kilometers in one frame.
       gl={{ preserveDrawingBuffer: true, toneMapping: THREE.NeutralToneMapping, logarithmicDepthBuffer: true }}
+      // Paused, nothing moves (flames and smoke run on flight time), so frames come only when something asks.
+      frameloop={playing ? 'always' : 'demand'}
     >
+      <RedrawOnUpdate />
       <hemisphereLight args={[sceneInk['scene-sky'], sceneInk['scene-ground'], 1.5]} />
       <directionalLight position={[14, 26, 16]} intensity={1.7} />
       <FlightSky />

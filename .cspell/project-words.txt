@@ -726,6 +726,7 @@ Vuelo
 WCAG
 weathercocking
 weathersource
+webglcontextrestored
 Wildman
 windaverage
 winddirection

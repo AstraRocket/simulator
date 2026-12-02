@@ -127,6 +127,11 @@ export class FlightCameraRig {
     return THREE.MathUtils.smoothstep(this.elapsed, 0, MOVE_SECONDS);
   }
 
+  /** Still easing from the last view to this one, so another frame is needed even with the flight paused. */
+  get moving(): boolean {
+    return this.progress < 1;
+  }
+
   /** `above` is how far what it hangs from reaches over it, in meters; `fore` is where what is left of it begins. */
   show(
     place: Placement,

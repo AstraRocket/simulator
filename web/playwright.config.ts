@@ -43,6 +43,13 @@ if (!process.env.CI) {
 
 const localWorkers = Number(process.env.E2E_WORKERS) || 4;
 
+// Headless Chromium draws on the CPU with SwiftShader unless told to use the GPU. On Windows the machine's own GPU
+// (Direct3D 11 through ANGLE) takes all of that drawing off the CPU; without a usable one, Chromium falls back to
+// SwiftShader by itself. CI runners have no GPU, so they, any other platform, and E2E_SWIFTSHADER=1 name SwiftShader,
+// so every such run draws with the same renderer as CI.
+const softwareGl = !!process.env.CI || process.env.E2E_SWIFTSHADER === '1' || process.platform !== 'win32';
+const glArgs = softwareGl ? ['--use-gl=angle', '--use-angle=swiftshader'] : ['--use-angle=d3d11', '--enable-gpu'];
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -53,8 +60,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5180',
     trace: 'on-first-retry',
-    // SwiftShader software-renders WebGL so the 3D views aren't blank without a GPU.
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader'] },
+    launchOptions: { args: glArgs },
   },
   projects: [
     {
@@ -67,7 +73,8 @@ export default defineConfig({
     {
       name: 'mobile-chromium',
       testMatch: core ? MOBILE_SPECS.filter((spec) => CORE_SPECS.includes(spec)) : MOBILE_SPECS,
-      use: { ...devices['Pixel 7'] },
+      // At the phone's own 2.625, software rendering paints about 7 times the pixels; layout does not change.
+      use: { ...devices['Pixel 7'], deviceScaleFactor: 1 },
     },
   ],
   // Never reused, so a leftover server cannot serve an old build.

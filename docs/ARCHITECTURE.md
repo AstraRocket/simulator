@@ -116,7 +116,7 @@ The store holds the run preferences as `simPrefs`, copied from Settings, and `ru
 
 **The stored result.** Under `<prefix>:compat-result:v1` the browser keeps `{ sig, at, blocked, webgl, fps, page? }`. `sig` is the user agent plus the WebGL renderer and vendor, so a browser update or a driver change discards it and the check runs again. The gate stores the short form; the compatibility page adds `page`, everything it displayed, and on a later visit shows that with its time instead of rerunning. **Check again** clears the key and reloads. The gate runs the GPU test only when WebGL is present, no speed is stored and the mode is automatic.
 
-**The 3D mode.** `<prefix>:graphics` holds `'on'` or `'off'`, set from the page's **3D views in AstraRocket** setting; absent means automatic. `decide()` applies it over the speed test. `web/e2e/base.ts` sets it to `'on'` in every test, because Playwright's Chromium renders with SwiftShader at about 8 frames a second and the 3D tests would otherwise find the views disabled.
+**The 3D mode.** `<prefix>:graphics` holds `'on'` or `'off'`, set from the page's **3D views in AstraRocket** setting; absent means automatic. `decide()` applies it over the speed test. `web/e2e/base.ts` sets it to `'on'` in every test, because Playwright's Chromium renders with SwiftShader (about 8 frames a second) in CI, on platforms other than Windows and under `E2E_SWIFTSHADER=1`, and the 3D tests would otherwise find the views disabled there. Local Windows runs use the machine's GPU (`web/playwright.config.ts`).
 
 ## Offline & installability (PWA)
 

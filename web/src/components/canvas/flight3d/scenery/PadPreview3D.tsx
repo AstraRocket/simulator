@@ -13,6 +13,7 @@ import type { LauncherKind } from '../../../../services/design/launcher';
 import { FlightSky } from './FlightSky';
 import { GroundFloor } from './FlightGround';
 import { useSceneColors } from '../../rocket3d/sceneColors';
+import { RedrawOnRestore } from '../redraw';
 
 const UP = new THREE.Vector3(0, 1, 0);
 // As the engine's, for a launch with no rod length.
@@ -46,7 +47,10 @@ export function PadPreview3D({ launch, launcher }: { launch: LaunchConditions; l
       // From the south, facing north, as the flight path's overview.
       camera={{ position: [0, length * 1.1, length * 2.4], fov: 40 }}
       gl={{ preserveDrawingBuffer: true, toneMapping: THREE.NeutralToneMapping }}
+      // Nothing here moves by itself: a frame comes from an edit to the launch, or a drag of the camera.
+      frameloop="demand"
     >
+      <RedrawOnRestore />
       <hemisphereLight args={[ink['scene-sky'], ink['scene-ground'], 1.5]} />
       <directionalLight position={[3, 6, 4]} intensity={1.7} />
       {/* The 3D flight's own sky, floor and grid, in meters. */}

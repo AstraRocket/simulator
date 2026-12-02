@@ -35,7 +35,7 @@ export const test = base.extend<{ wip: WipState }>({
         // No usable storage on about:blank.
       }
     }, SETTINGS_KEY);
-    // SwiftShader draws far under the startup check's 3D speed floor (public/capability.js), which would turn the 3D views off.
+    // SwiftShader, which CI runs on, draws far under the startup check's 3D speed floor (public/capability.js), which would turn the 3D views off.
     await page.addInitScript((key: string) => {
       try {
         localStorage.setItem(key, 'on');
