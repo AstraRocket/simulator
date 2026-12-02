@@ -86,6 +86,8 @@ export function FlightStep({
 }) {
   const orbit = useThree((s) => s.controls) as Orbit | null;
   const canvas = useThree((s) => s.gl.domElement);
+  // Paused, the canvas draws on demand: anything that moves the camera asks for the frame.
+  const invalidate = useThree((s) => s.invalidate);
   const places = useMemo(() => bodies.map(newPlacement), [bodies]);
   const padAt = scene.scenePts[0];
   const rig = useMemo(() => new FlightCameraRig(), []);
@@ -94,7 +96,9 @@ export function FlightStep({
 
   useEffect(() => {
     const zoom = (e: WheelEvent) => {
-      if (rig.zoomPad(e.deltaY)) e.preventDefault();
+      if (!rig.zoomPad(e.deltaY)) return;
+      e.preventDefault();
+      invalidate();
     };
     canvas.addEventListener('wheel', zoom, { passive: false });
     // The pad camera's drag: OrbitControls is off in it, so the two never both take a drag.
@@ -104,7 +108,10 @@ export function FlightStep({
     };
     const move = (e: PointerEvent) => {
       if (!last) return;
-      if (rig.walkPad(e.clientX - last.x, e.clientY - last.y)) e.preventDefault();
+      if (rig.walkPad(e.clientX - last.x, e.clientY - last.y)) {
+        e.preventDefault();
+        invalidate();
+      }
       last = { x: e.clientX, y: e.clientY };
     };
     const up = () => {
@@ -121,7 +128,7 @@ export function FlightStep({
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
     };
-  }, [canvas, rig]);
+  }, [canvas, rig, invalidate]);
 
   useFrame(({ camera }, dt) => {
     const { tracks, duration } = scene;
@@ -193,6 +200,8 @@ export function FlightStep({
       const small = viewFraction(size, camera.position.distanceTo(place.position), camera.fov) < RING_BELOW;
       if (ringLabelRef.current) ringLabelRef.current.style.display = small ? '' : 'none';
     }
+
+    if (!playing && rig.moving) invalidate();
 
     if (ended) {
       hudAt.current = performance.now();

@@ -191,6 +191,23 @@ describe('the rig', () => {
     return { rig, camera, orbit, place, frame };
   };
 
+  it('is moving while it eases to another view, and not once there', () => {
+    const { rig, frame } = setup();
+    frame(shot());
+    expect(rig.moving).toBe(false);
+    frame(shot({ view: 'follow' }), 0.016);
+    expect(rig.moving).toBe(true);
+    for (let i = 0; i < 20; i++) frame(shot({ view: 'follow' }), 0.05);
+    expect(rig.moving).toBe(false);
+  });
+
+  it('is not moving after a cut with reduced motion', () => {
+    const { rig, frame } = setup();
+    frame(shot());
+    frame(shot({ view: 'follow' }), 0.016, true);
+    expect(rig.moving).toBe(false);
+  });
+
   it('opens on the overview without a move, the mouse in charge', () => {
     const { rig, orbit, frame } = setup();
     frame(shot());

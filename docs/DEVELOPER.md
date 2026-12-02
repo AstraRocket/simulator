@@ -55,6 +55,8 @@ npm run test:watch   # Vitest in watch mode while developing
 npm run gate:e2e     # Playwright end-to-end tests against a fresh production build on port 5180
                      # (run `npx playwright install chromium` once first; nothing installs the browser for you)
                      # A local run is below-normal priority with 4 workers; E2E_WORKERS=8 for more.
+                     # On Windows it draws with the GPU; E2E_SWIFTSHADER=1 draws in software, as CI does,
+                     # to reproduce a 3D test that passes locally and times out in CI.
 npm run test:e2e:sections # the same suite one section at a time (shell, design, aero, motors, simulation,
                      # results, tools, files, a11y), then the offline-data, offline-help and update
                      # checks as steps; a report after each and a table at the end.
