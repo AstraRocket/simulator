@@ -15,7 +15,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Aceleración de Coriolis**: La aceleración lateral aparente de cualquier cosa que se mueve sobre una Tierra que gira. Diminuta en vuelos de modelismo; está en los datos porque el motor la modela. *En la aplicación:* la columna `Ac`, y la opción **Geodésico** de lanzamiento que cambia el modelo.
 
-**Acelerón de apertura**: El tirón cuando se infla un paracaídas. Una velocidad de apertura alta lo hace más fuerte. Ver **Velocidad de apertura**, **Rasgado del tubo**.
+**Acelerón de apertura**: El tirón cuando se infla un paracaídas. Una velocidad de apertura alta lo hace más fuerte. Ver **Rasgado del tubo**.
 
 **Acoplador de tubo**: Un tubo que encaja dentro de dos tubos del fuselaje para unirlos.
 
@@ -194,9 +194,11 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Instancia**: Una repetición de una pieza: un par de botones de riel, un anillo de cápsulas, un racimo de tubos. *En la aplicación:* **Número de instancias** y **Separación entre copias** en una pieza que se puede repetir.
 
-**Integración**: Avanzar el vuelo en pequeñas porciones de tiempo, que es como se calcula toda la trayectoria. El motor usa **RK4**, un integrador Runge-Kutta de cuarto orden, con paso adaptativo, o **RK6** cuando el método de simulación lo pide. Ver **Paso de tiempo**.
+**Integración**: Avanzar el vuelo en pequeñas porciones de tiempo, que es como se calcula toda la trayectoria. El motor usa por defecto **RK6**, un integrador Runge-Kutta de sexto orden, o **RK4**, el de cuarto orden que OpenRocket de escritorio usa por defecto, cuando el método de simulación lo pide; los dos adaptan su paso. Ver **Paso de tiempo**.
 
 **Intensidad de turbulencia**: La σ de las rachas expresada como porcentaje del viento medio, que a menudo es la forma más fácil de pensarla. *En la aplicación:* **Intensidad de turbulencia** en las condiciones de lanzamiento y en el editor del perfil de viento, donde ella y la desviación estándar se siguen.
+
+**Interferencia de aletas**: El arrastre y la sustentación adicionales donde una aleta se une al cuerpo. OpenRocket cuenta la sustentación que las aletas transmiten al cuerpo en aletas trapezoidales sobre un tubo de cuerpo (NACA Report 1307). *En la aplicación:* el ajuste opcional **Interferencia de aletas de RASAero (de Kbf)** añade un 80 % al arrastre por fricción de cada juego de aletas, y la misma sustentación transmitida a las aletas que el modelo de OpenRocket deja fuera. Ver [Ajustes → Modelo de vuelo](./settings.md#flight-model).
 
 **ISA**: La Atmósfera Estándar Internacional: un modelo acordado de cómo cambian la temperatura, la presión y la densidad con la altitud. *En la aplicación:* lo que vuela un vuelo cuando las condiciones de lanzamiento dejan la temperatura y la presión en blanco.
 
@@ -304,7 +306,9 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Retardo óptimo**: El retardo de eyección que pondría el despliegue en el apogeo, calculado por el motor a partir del vuelo. *En la aplicación:* el recuadro **Retardo óptimo**.
 
-**RK4**: Runge-Kutta de cuarto orden, el esquema de integración con el que avanza el simulador de vuelo. Ver **Integración**.
+**RK4**: Runge-Kutta de cuarto orden, el esquema de integración por defecto de OpenRocket de escritorio, y el que vuela un `.ork` guardado antes de que el escritorio tuviera RK6. Ver **Integración**.
+
+**RK6**: Runge-Kutta de sexto orden, el esquema de integración con el que avanza por defecto aquí el simulador de vuelo. Ver **Integración**.
 
 **RockSim**: Otro simulador de cohetes, cuyos archivos de diseño `.rkt` la aplicación lee y escribe.
 
@@ -343,6 +347,8 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 **Transición**: Una pieza cuyo diámetro cambia de un extremo al otro, uniendo tubos de tamaños distintos. Una que se estrecha en la cola es una **cola de bote**.
 
 **Traza en tierra**: El recorrido que el vuelo hizo sobre el suelo, dibujado en un mapa del campo de vuelo. Ver **Elipse de deriva**.
+
+**Truco de resistencia de base**: La «Base Drag CP Correction» de OpenRocket: un cono sin masa ni arrastre detrás de la cola, de π diámetros de largo, que mueve el CP hacia atrás como lo hace el arrastre de base en cohetes cortos y anchos, algo que el método de Barrowman deja fuera. *En la aplicación:* **Truco de resistencia de base** en las propiedades de la etapa más trasera; cambia solo las lecturas de estabilidad, nunca una simulación. Ver [Truco de resistencia de base](./designing-a-rocket.md#base-drag-hack).
 
 **Tubo de cuerpo**: Un tubo recto de diámetro constante: la sección principal del fuselaje. *En la aplicación:* **Tubo de cuerpo** en el árbol de componentes.
 

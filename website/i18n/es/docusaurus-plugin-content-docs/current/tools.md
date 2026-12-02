@@ -2,9 +2,20 @@
 title: "Herramientas"
 sidebar_position: 12.5
 ---
-La pestaña **Herramientas** reúne respuestas rápidas que no necesitan un diseño: dónde aterriza un cohete y qué tamaño de paracaídas necesita. Sirven para un cohete que no has modelado o para una comprobación rápida en el campo. En un teléfono es **🧰 Herramientas** en la barra inferior. Elige una herramienta en la fila de pestañas de arriba. Cada una conserva sus datos y su último resultado al cambiar de herramienta o de pestaña, hasta que se recarga la página.
+La pestaña **Herramientas** reúne respuestas rápidas que no necesitan un diseño: cuánta pólvora negra necesita una carga de eyección, a qué velocidad pueden volar las aletas de un cohete, dónde aterriza, cómo se comparan los motores del catálogo y qué tamaño de paracaídas necesita. Sirven para un cohete que no has modelado o para una comprobación rápida en el campo. En un teléfono es **🧰 Herramientas** en la barra inferior. Elige una herramienta en la fila de pestañas de arriba. Cada una conserva sus datos y su último resultado al cambiar de herramienta o de pestaña, hasta que se recarga la página.
 
 Todas las herramientas de aquí son estimaciones, y lo indican. Un cohete diseñado aquí obtiene mejores respuestas de su propia simulación.
+
+## Carga de eyección {#ejection-charge}
+
+La pólvora negra que presuriza una bahía de recuperación lo suficiente para separarla.
+
+- **Bahía de recuperación.** El diámetro interior del fuselaje, la longitud libre de la bahía (de mampara a mampara, menos el acoplador) y la presión objetivo sobre el aire exterior. Empieza en 15 psi, donde suele empezar la práctica de los aficionados.
+- **Pasadores de corte** (opcional). El número de pasadores y la resistencia al corte de uno, según el fabricante del pasador o tu propia prueba. Los pasadores de nailon varían según el tamaño, la marca y el lote, así que no hay un valor incorporado.
+
+El resultado da la **pólvora negra** para la presión objetivo. Con pasadores, también da la **presión para cortar los pasadores** (su resistencia total repartida sobre el diámetro interior) y la pólvora que la alcanza, y avisa cuando la presión objetivo está por debajo, porque la bahía no se separaría.
+
+La carga sale de la ley de los gases ideales para el gas de combustión de la pólvora FFFFg, lo que da un resultado cercano a la conocida regla de 0,006 × D² × L gramos a 15 psi, con D y L en pulgadas. No cuenta el calor que se pierde en el fuselaje, el gas que escapa por el acoplador, la pólvora que arde tarde ni el volumen que ocupa el equipo de recuperación. **Prueba en tierra cada carga antes de volarla**, y añade el margen que la prueba indique.
 
 ## Flameo de aletas {#fin-flutter}
 
@@ -67,6 +78,25 @@ Debajo del mapa:
 - **Fecha / hora**: la hora del pronóstico, en la zona horaria del sitio.
 
 Debajo se muestra la atribución CC BY 4.0 de Open-Meteo.
+
+## Panel de motores {#motor-dashboard}
+
+La misma tabla que **Panel de motores** en el menú: todos los motores del catálogo, para ordenar y filtrar, con **Comparar** y **Combinar** para dos o más motores seleccionados. [Motores](./motors.md) explica sus filtros. Aquí conserva sus filtros y su selección al cambiar de herramienta o de pestaña; la del menú empieza de cero cada vez que se abre.
+
+### Estilos de escape {#exhaust-styles}
+
+**Estilos de escape**, en la barra de título del panel, aquí y en el menú, muestra cómo dibuja la [trayectoria 3D](./features.md) la llama y el humo de cada motor, con una ficha por estilo: una vista previa animada, lo que representa el estilo y cada propelente del catálogo de motores que lo usa. **Volver a la lista** regresa a la tabla. El estilo se elige a partir del nombre del propelente tal como lo da el catálogo:
+
+- **Humo oscuro**: Blackjack, Black Max, Dark Matter, Smoky Sam y similares.
+- **Humo blanco**: White Lightning y los demás propelentes blancos.
+- **Llama azul**, **Llama roja** y **Llama verde**: Blue Thunder, Redline, Mojave Green y los demás azules, rojos y verdes.
+- **Rápido y limpio**: Warp 9, Vmax, Imax y otros propelentes rápidos.
+- **Con chispas**: propelentes con sales metálicas como Skidmark y Metalstorm, que lanzan chispas.
+- **Pólvora negra**: motores de pólvora negra, con una estela espesa y algunas chispas.
+- **Híbrido**: una llama pálida y casi nada de humo.
+- **Composite clásico**: la llama naranja para cualquier otro propelente, y para un motor cuyo propelente el catálogo no indica.
+
+Un motor que el catálogo considera de chispas añade chispas al estilo que use. El detalle de cada motor muestra la misma vista previa y nombra su estilo, y en el panel ese nombre abre esta vista. Es una imagen, no una medición: el escape real varía con el motor, el tiempo y la luz.
 
 ## Dimensionado de paracaídas {#parachute-sizing}
 

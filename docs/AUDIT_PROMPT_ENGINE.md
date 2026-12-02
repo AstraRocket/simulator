@@ -204,16 +204,22 @@ shim and the real class is invisible at compile time and wrong at runtime.
 - **`extract --check` failure conditions.** It counts missing, drifted, stale
   and unpatched files as problems, and also unblessed patches, leftover patches
   (identical to upstream), a missing `DIVERGENCE.txt` baseline, shims whose
-  upstream class moved since review (`SHIMS.txt`) or a missing shim baseline,
+  upstream class or own content moved since review (`SHIMS.txt`) or a missing shim baseline,
   and drift in the app's upstream material rows, a class outside `src/java` and
-  the shims that declares an upstream name, a manifest list or upstream content
-  that differs from the `@manifest` and `@upstream` fingerprints, and any
-  fingerprint `patches/LEDGER.md` does not quote. `extract/DIVERGENCE.txt` pins
+  the shims that declares an upstream name, a class declared by more than one
+  shim file, a manifest list or upstream content that differs from the
+  `@manifest` and `@upstream` fingerprints, a list of patched files or shimmed
+  classes that differs from `@patches` or `@shims`, and any fingerprint
+  `patches/LEDGER.md` does not quote. `--check` and `--bless` are separate runs;
+  passing both is refused. A patch or shim that leaves its baseline is kept
+  there as a `removed` line whose fingerprint the LEDGER also has to quote.
+  `extract/DIVERGENCE.txt` pins
   each patch's line delta plus a sha256 of the patch and of the upstream file it
   replaces, so any byte change to a patch fails the check until it is
   re-recorded with `npm run extract:bless` (which refuses to bless a leftover)
-  and its fingerprint is quoted in the LEDGER. Shims are re-recorded only by
-  `npm run extract:bless-shims`.
+  and its fingerprint is quoted in the LEDGER. The same bless re-records
+  `extract/SHIMS.txt`, the hash of each upstream class a shim shadows and of
+  that shim, and each of those hashes has to be quoted in the LEDGER too.
   Verify that every counter fails the check, that a bless cannot hide a change
   the LEDGER does not explain, and that no single bad manifest entry can turn
   the check green.
