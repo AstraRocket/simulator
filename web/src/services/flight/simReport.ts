@@ -1,43 +1,49 @@
 import type { FlightEventType } from '../../engine/openRocketEngine';
 
-export type StabilityState = 'ok' | 'under' | 'over';
+/** Calibers: stable from 1, marginal from 0.8 below that, over-stable past 6. Pad and rail exit read the same bands. */
+export const STABILITY = { marginal: 0.8, stable: 1, overStable: 6 } as const;
+
+export type RailBand = 'stable' | 'marginal' | 'unstable' | 'overStable';
+export const railBand = (cal: number): RailBand =>
+  cal > STABILITY.overStable
+    ? 'overStable'
+    : cal >= STABILITY.stable
+      ? 'stable'
+      : cal >= STABILITY.marginal
+        ? 'marginal'
+        : 'unstable';
+
+export type StabilityState = 'ok' | 'marginal' | 'under' | 'over';
+const STATE: Record<RailBand, StabilityState> = {
+  stable: 'ok',
+  marginal: 'marginal',
+  unstable: 'under',
+  overStable: 'over',
+};
 
 export function stabilityState(cal: number | null | undefined): StabilityState | null {
   if (cal == null || !Number.isFinite(cal)) return null;
-  if (cal < 1.0) return 'under';
-  if (cal > 6.0) return 'over';
-  return 'ok';
+  return STATE[railBand(cal)];
 }
 
 export function stabilityToneOf(state: StabilityState): string {
-  return state === 'ok' ? 'text-ok-400' : state === 'over' ? 'text-warn-400' : 'text-danger-400';
+  return state === 'ok' ? 'text-ok-400' : state === 'under' ? 'text-danger-400' : 'text-warn-400';
 }
 
-export type RailBand = 'stable' | 'marginal' | 'unstable';
-export const railBand = (cal: number): RailBand => (cal >= 1 ? 'stable' : cal >= 0 ? 'marginal' : 'unstable');
-const RAIL_TONE: Record<RailBand, string> = {
-  stable: 'text-ok-400',
-  marginal: 'text-warn-400',
-  unstable: 'text-danger-400',
-};
-const RAIL_VERDICT: Record<RailBand, string> = {
+const VERDICT: Record<RailBand, string> = {
   stable: 'stability.stable',
   marginal: 'stability.marginal',
   unstable: 'stability.unstable',
+  overStable: 'stability.overStable',
 };
 
-// Rail-exit margin only (no over-stable band); on-pad uses stabilityToneOf.
+// A finite margin, on the pad or at rail exit.
 export function stabilityTone(cal: number): string {
-  return RAIL_TONE[railBand(cal)];
-}
-
-export function railVerdictKey(cal: number): string {
-  return RAIL_VERDICT[railBand(cal)];
+  return stabilityToneOf(STATE[railBand(cal)]);
 }
 
 export function stabilityVerdictKey(cal: number): string {
-  if (cal > 6) return 'schematic.overStable';
-  return cal >= 1 ? 'stability.stable' : cal >= 0 ? 'stability.marginal' : 'stability.unstable';
+  return VERDICT[railBand(cal)];
 }
 
 export const EVENT_LABEL: Record<string, string> = {

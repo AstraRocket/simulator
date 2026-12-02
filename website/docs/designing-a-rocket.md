@@ -2,6 +2,7 @@
 title: "Designing a Rocket"
 sidebar_position: 8
 ---
+
 The **Components** panel (left on desktop) holds your rocket's component tree. As you add and edit parts, the 2D view and the **stability stats** (bottom strip) update live, so you always see the effect of a change on CG, CP, and stability.
 
 ## Design notes
@@ -16,18 +17,30 @@ A rocket is a tree of components, nose-to-tail, grouped into stages. Select any 
 
 To add a part, select the part it goes in and pick it from the **＋ Add** list in the row above the tree. The list is grouped as Body, Fins, Inner, Recovery, Other and Assembly, and offers only the parts the selected one can hold.
 
-Branches with children **fold** at their **▾ / ▸** chevrons (or fold/unfold everything from the header), and you can **collapse the whole component list** (its header keeps the selected part in view) to give the property editor more room on a tall design. Deleting a part (the **Delete** button in its properties) asks you to confirm first.
+Branches with children **fold** at their **▾ / ▸** chevrons (or fold/unfold everything from the header), and you can **collapse the whole component list** (its header keeps the selected part in view) to give the property editor more room on a tall design. Deleting a part (the **Delete** button in its properties, **Delete** in the tree's right-click menu, or the **Delete** key on a focused row) asks you to confirm first.
+
+### Ignoring a part {#ignoring-a-part}
+
+**Ignore this part**, at the top of any part's properties except a stage's, leaves that part and everything inside it out of the engine: the Information strip, the Aero view, simulations and the optimizer all work as if it were not there. The part stays in the design. The tree strikes it through with an **ignored** tag and dims its contents, and unchecking the box brings it back. A motor in an ignored mount is not flown, and the motor guide does not offer that mount. The flutter warnings skip an ignored fin set, and the design report's parts list leaves an ignored part out. Ignoring or restoring a part marks the simulations it changes **Outdated**.
+
+The `.ork` keeps the flag in a tag of its own, which desktop OpenRocket skips, so desktop flies the part.
 
 ### Cut, copy, paste and duplicate
 
-The ✂ ⧉ ⎘ ❐ buttons at the right of the tree's header cut, copy, paste and duplicate the selected part, with everything inside it. With a row focused, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** and **Ctrl+D** act on that row and select it (**⌘** on a Mac). They work as desktop OpenRocket's Edit menu does:
+Right-click a part in the tree for **Cut**, **Copy**, **Paste**, **Duplicate** and **Delete**, each acting on that part with everything inside it. The right-click selects the part first. From the keyboard, the menu key or **Shift+F10** opens the menu on the focused row, and on a touch screen a long press on a row opens it. Each item shows its shortcut, and an item that is off says why when you hover it. With a row focused, **Ctrl+X**, **Ctrl+C**, **Ctrl+V** and **Ctrl+D** act on that row and select it (**⌘** on a Mac). They work as desktop OpenRocket's Edit menu does:
 
 - **Paste** puts the copy inside the selected part when it can hold it, as its last child, and otherwise right after the selected part. When neither works, Paste is off and its tooltip says why: fins, for example, cannot go in a nose cone or beside one. A stage pastes after the selected stage.
 - **Duplicate** puts the copy at the end of the part's parent.
 - **Cut** removes the part and keeps it to paste. It does not ask first, since Undo brings it back. The exception is your only motor mount, which asks for confirmation. The last stage cannot be cut.
 - The copy keeps the original's name. A stage has at most one drogue, so a pasted parachute or streamer that would make a second one comes in as a plain recovery device.
 
-What was cut or copied stays available while you switch designs, so a part can move from one design to another. Each paste or duplicate is one undo step.
+What was cut or copied stays available while you switch designs, and in every other tab of the app open in the same browser, so a part can move from one design to another. Its decals and materials come with it. A motor in a copied mount does not, since the other design's configurations do not know the part. Each paste or duplicate is one undo step.
+
+### Moving parts by dragging {#moving-parts}
+
+Drag a part in the tree to move it, with everything inside it. Where you drop it on a row decides where it goes: the top of the row puts it before that part, the bottom after it, and the middle inside it. A line or a ring marks the spot. If the part cannot go where you point, the nearest place it can go is used instead, and if there is none the drop is refused. A part cannot go inside itself, and the same rules as Paste decide what can hold what. Stages drag too, to reorder them.
+
+The part keeps its identity, so its motor assignments and settings move with it, and it is selected where it lands. Dropping into a folded branch unfolds it. A parachute or streamer moved into a stage that already has a drogue (or a picked main) comes in as a plain recovery device. Each move is one undo step. Dragging needs a mouse; on a touch screen, use Cut and Paste.
 
 The tree is fully keyboard-navigable: **Tab** into it, then **↑ / ↓** (and **Home / End**) move between parts, **← / →** collapse or expand a branch, and **Enter / Space** selects. A long tree is a single tab stop, not one per part.
 
@@ -49,6 +62,10 @@ A stage's editor has a **Recovery deployment type**: **Single deployment** or **
 It is not only a label. The simulation judges a deployment differently depending on it, and warns on the main coming out too fast or too slow, and on a drogue too slow at apogee to inflate, against the thresholds in **[Settings ▸ Simulation ▸ Safety warnings](./settings.md#safety-warnings)**. With **Single deployment** the whole stage is judged against the one threshold instead.
 
 With **Dual deployment**, the **Main device** picks which of the stage's other parachutes and streamers is the main. It starts on the first one that is not the drogue. It decides which bay carries the main charges on [Configurations ▸ Bays](./flight-configurations.md#bays): only the drogue and the main get a bay, so a further device in the stage, such as a nose cone streamer, has no charges of its own. The simulation does not use it; the flight is the same whichever device is picked. Desktop OpenRocket has no such setting, so the `.ork` keeps it in an element of the app's own, which desktop reads past. With **Single deployment** the picker reads **Every device**: each device in the stage is a main.
+
+### Opens at {#opens-at}
+
+A parachute's or streamer's **Opens at** says which end of its bay comes apart in the [3D flight path](./views-and-analysis.md#flight-effects): **Automatic**, the **front**, the **back**, or **nothing**. Automatic works it out from the parts around the device. It changes how the flight is drawn and nothing else, so no result goes out of date. OpenRocket has no such setting, so the `.ork` keeps it in an element of the app's own, which desktop reads past.
 
 ### What goes inside a mass component
 
@@ -76,28 +93,27 @@ Leave a shoulder's thickness blank and OpenRocket fills it from the part's own w
 
 A few values are ones the engine cannot fly at zero, so those fields are marked, and a design with one at zero cannot be flown. Every other dimension can be zero. A nose cone, body tube or transition with no length, diameter or wall is built and flown, as desktop OpenRocket flies it: the pods example carries its stabilizer on a body tube with all three at zero.
 
-A required field carries a small red **\*** after its label, always, whether or not it is filled. This shows what a part needs *before* you have left anything blank.
+A required field carries a small red **\*** after its label, always, whether or not it is filled. This shows what a part needs _before_ you have left anything blank.
 
 If a required value is **zero**, the label is also boxed in red and the input gets a red outline. The tooltip says why.
 
-**You cannot leave one empty by accident.** Clearing the box shows it empty while you type, but nothing is written: tab away and the previous value is still there. (Focus is never trapped; you can always leave the field.) Typing an explicit **0** *is* stored, because it is deliberate, and it is flagged and refused rather than flown. Clearing a box that is not required writes zero.
+**You cannot leave one empty by accident.** Clearing the box shows it empty while you type, but nothing is written: tab away and the previous value is still there. (Focus is never trapped; you can always leave the field.) Typing an explicit **0** _is_ stored, because it is deliberate, and it is flagged and refused rather than flown. Clearing a box that is not required writes zero.
 
 ### Which dimensions are required
 
-| Component | Required |
-| --- | --- |
-| Trapezoidal / elliptical / free-form fin set | Fin count |
-| Tube fin set | Tube count, Length |
-| Centering ring, bulkhead, launch lug | Instance count |
-| Rail button | Outer diameter, Height, Instance count |
-| Pod set / parallel stage | Instance count |
+| Component                                    | Required                               |
+| -------------------------------------------- | -------------------------------------- |
+| Trapezoidal / elliptical / free-form fin set | Fin count                              |
+| Tube fin set                                 | Tube count, Length                     |
+| Centering ring, bulkhead, launch lug         | Instance count                         |
+| Rail button                                  | Outer diameter, Height, Instance count |
+| Pod set / parallel stage                     | Instance count                         |
 
-**Diameters that fill their parent are left blank.** A coupler, engine block, centering ring or bulkhead takes its outer diameter from whatever it sits in, and a centering ring takes its inner diameter from the motor mount running through it, so leaving those empty is valid. It is what `.ork` files call *auto*, and the value follows along when you resize the tube. In the editor it is the small checkbox beside the field, and a new coupler, engine block, centering ring or bulkhead arrives with it checked, so the part fits the airframe you added it to without any changes. Clear it, or pick a part from the catalog, and the number you give is used instead. A centering ring with no motor tube running through it has an inner diameter of zero, which is a solid disc, as in desktop OpenRocket.
+**Diameters that fill their parent are left blank.** A coupler, engine block, centering ring or bulkhead takes its outer diameter from whatever it sits in, and a centering ring takes its inner diameter from the motor mount running through it, so leaving those empty is valid. It is what `.ork` files call _auto_, and the value follows along when you resize the tube. In the editor it is the small checkbox beside the field, and a new coupler, engine block, centering ring or bulkhead arrives with it checked, so the part fits the airframe you added it to without any changes. Clear it, or pick a part from the catalog, and the number you give is used instead. A centering ring with no motor tube running through it has an inner diameter of zero, which is a solid disc, as in desktop OpenRocket.
 
 **Airframe diameters can be automatic too.** A new body tube and both ends of a new transition arrive with **Auto** checked, and a nose cone's base has the same checkbox. An automatic diameter follows the part next to it along the airframe, through other automatic tubes and across stages, so a tube added between two others matches them. With nothing to follow, it is 50 mm, as in desktop OpenRocket. A tube fin set's tube diameter can also be **Auto**, which sizes the tubes to touch each other around the body.
 
 Many dimensions are zero as a matter of course. A **tip chord** of 0 is a delta fin; **sweep** or **cant** of 0 is a straight one; a **shoulder** or **fin tab** of 0 is simply absent; **motor overhang** 0 is flush; a centering ring's **inner diameter** of 0 is a solid disc; a mass component's **length** of 0 is a point mass; and every **delay** starts at 0, and a launch lug's or rail button's **angle offset** at 180° (the far side of the tube), as on the desktop. A stage has no required fields at all: its settings are triggers and delays.
-
 
 ## Fin fillets {#fin-fillets}
 
@@ -108,7 +124,6 @@ The material matters because a fillet is rarely the fin's own. A 6 mm bead on th
 **Tube fins have no fillet.** A tube fin set is a tube, not a fin, so the kernel has no fillet to give it and the section does not appear.
 
 **A fillet's material list holds every bulk material**, adhesives included. A structural part's list leaves the adhesives out. A material a part already uses stays in its list either way.
-
 
 ## Freeform fins {#freeform-fins}
 
@@ -139,7 +154,7 @@ A trapezoidal, elliptical or freeform fin set has a **Fin flutter…** button. I
 - **The flight.** The flutter speed at the pad is shown at once. Once the active simulation has run, and the run is up to date, the dialog reads the margin at every point of the flight and reports the closest one: the time, airspeed and altitude, and the fins' flutter speed there. It is not always the top speed: the air thins on the way up, which raises the flutter speed, so a slower point lower down can be closer.
 - **The air.** Each point is read in the air the simulation flew through: the pressure and speed of sound the engine recorded there, whether the run used the standard atmosphere, the site's own temperature and pressure, or a forecast. The speed is the airspeed, from the recorded Mach number, so a headwind counts against the fins. Before there is a run, the speed at the pad uses the standard atmosphere at the site's elevation.
 
-The margin is graded as in the tool: below 1 the flight is past the flutter speed, below 1.25 it is too close to call, and from 1.25 it is clear. A booster's fins are read against the stack's flight, which they fly until separation.
+The margin is graded as in the tool: below 1 the flight is past the flutter speed, below 1.25 it is too close to call, and from 1.25 it is clear. A booster's fins are read against the stack's flight, which they fly until separation. An ignored fin set, or one on a stage the active simulation's configuration grounds, did not fly: the dialog says so and reads no margin, and the flight warnings leave it out.
 
 **In the flight warnings.** A fin set under 1.25 is also listed at the top of the flight's warnings on the Results tab, and counted in the ⚠ beside its row in the simulations table: past the flutter speed as a serious warning, too close as a note. It uses the same fin stock as the dialog, so a fin set whose material has no typical value is not checked until you choose a stock or type a shear modulus for it.
 
@@ -158,7 +173,7 @@ With a body tube selected, **＋ Add ▸ Assembly** adds a **Pod** or a **Booste
 
 Every edit is undoable. Use the **↶ / ↷** buttons in the top bar, or `Ctrl/⌘+Z` to undo and `Ctrl+Shift+Z` (or `Ctrl+Y`) to redo. One interaction is one step: a whole slider drag or a typed value undoes in a single press, not character by character. The keyboard shortcuts also work while the component editor is open as a dialog, as it is on windows too narrow for the property column; a dialog opened over it blocks them.
 
-Undo/redo covers the **whole workspace** on one timeline: adding, removing, moving, and editing components, **and** simulation changes (motor, ignition, launch conditions, and adding/renaming/deleting simulations). It restores your selection too, so you land back on the part that changed. Opening a `.ork` or starting a new design clears the history. Undo restores your *inputs*; flight results stay readable and show as **Outdated** until you run them again.
+Undo/redo covers the **whole workspace** on one timeline: adding, removing, moving, and editing components, **and** simulation changes (motor, ignition, launch conditions, and adding/renaming/deleting simulations). It restores your selection too, so you land back on the part that changed. Opening a `.ork` or starting a new design clears the history. Undo restores your _inputs_; flight results stay readable and show as **Outdated** until you run them again.
 
 ## Scaling the whole rocket
 
@@ -200,7 +215,7 @@ The editor uses the same fields the component panel does, in the same units, so 
 
 ### Sizing a parachute
 
-A **parachute's** editor has a **Descent sizing…** button that opens the sizing in a dialog. From the design's descent mass (see *recovery weight*) and the air density at the launch site, it gives:
+A **parachute's** editor has a **Descent sizing…** button that opens the sizing in a dialog. From the design's descent mass (see _recovery weight_) and the air density at the launch site, it gives:
 
 - the **descent rate** this canopy actually produces, in your [velocity unit](./settings.md#units), color-coded against the accepted **main** (15–20 ft/s) and **drogue** (50–75 ft/s) bands, and
 - the **canopy diameter** you'd need to hit each band, at this canopy's own drag coefficient, and
@@ -264,21 +279,21 @@ Flat elastic cord in 19 mm and 25 mm is listed a second time as **Elastic cord, 
 
 The app adds an **Adhesives** group, for fin fillets. Every density below is taken from a manufacturer document, cited in the table and carried in the `source` and `note` fields of the entry itself.
 
-| Material | kg/m³ | What the figure is | Source |
-|---|---|---|---|
-| West System 105/205 Fast | 1180 | cured specific gravity 1.18 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/206 Slow | 1180 | cured 1.18 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/207 Clear | 1150 | cured 1.15 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/209 Extra Slow | 1160 | cured 1.16 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System Six10 | 1180 | cured 1.18 (resin 1.17, hardener 1.04) | [TDS](https://www.westsystem.com/app/uploads/2022/12/Six10-Technical-Data-Sheet.pdf) |
-| West System G/5 Five-Minute | 1210 | cured 1.21 | [TDS](https://eu.westsystem.com/app/uploads/2022/12/G5-Five-Minute-Epoxy-Adhesive-2024.pdf) |
-| AeroPoxy PR2032/PH3660 | 1110 | cured 1.11 | [PTM&W bulletin](https://web.archive.org/web/20220626225252/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20PR2032%20Bulletin%20w-4%20Hardeners%2024Jun08.pdf) |
-| AeroPoxy ES6209 | 1090 | cured 1.09 (resin 1.10, hardener 0.98) | [PTM&W bulletin](https://web.archive.org/web/20240712145738/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20ES6209%20Bulletin.pdf) |
-| RocketPoxy G5000 | 1500 | "specific gravity mixed 1.50" | [Glenmarc datasheet](https://www.glenmarc.com/datasheets/EPOXY/RP_G5000_DATASHEET.pdf) |
-| TotalBoat High Performance | 1080 | **mixed liquid**: resin 1.11, hardener ~1.00, 2:1 by volume | [SDS](https://portal.sdsguru.com/SDS/Download/26223), [mix ratios](https://www.totalboat.com/products/high-performance-epoxy-resin) |
-| BSI Quik / Mid / Slow-Cure | 1060 | **mixed liquid**: SDS pair 0.97 / 1.15, 1:1 by volume | [SDS](https://bsi-inc.com/sds_pdf/sds_slow_cure.pdf) |
-| J-B Weld Original | 1840 | **mixed liquid**: Part A 1.78, Part B 1.902, 1:1 by volume | [Part A SDS](https://cecas.clemson.edu/cedar/wp-content/uploads/2016/10/J-B-Weld.pdf), [Part B SDS](https://media.napaonline.com/is/content/GenuinePartsCompany/2118182pdf) |
-| Carpenter's glue (PVA, dried) | 1190 | dried film; see below | [Titebond III TDS](https://ardec.ca/media/catalog/specs/tds-titebond-III-ultimate-wood-glue.pdf) |
+| Material                       | kg/m³ | What the figure is                                          | Source                                                                                                                                                                                  |
+| ------------------------------ | ----- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| West System 105/205 Fast       | 1180  | cured specific gravity 1.18                                 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                          |
+| West System 105/206 Slow       | 1180  | cured 1.18                                                  | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                          |
+| West System 105/207 Clear      | 1150  | cured 1.15                                                  | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                          |
+| West System 105/209 Extra Slow | 1160  | cured 1.16                                                  | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                          |
+| West System Six10              | 1180  | cured 1.18 (resin 1.17, hardener 1.04)                      | [TDS](https://www.westsystem.com/app/uploads/2022/12/Six10-Technical-Data-Sheet.pdf)                                                                                                    |
+| West System G/5 Five-Minute    | 1210  | cured 1.21                                                  | [TDS](https://eu.westsystem.com/app/uploads/2022/12/G5-Five-Minute-Epoxy-Adhesive-2024.pdf)                                                                                             |
+| AeroPoxy PR2032/PH3660         | 1110  | cured 1.11                                                  | [PTM&W bulletin](https://web.archive.org/web/20220626225252/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20PR2032%20Bulletin%20w-4%20Hardeners%2024Jun08.pdf) |
+| AeroPoxy ES6209                | 1090  | cured 1.09 (resin 1.10, hardener 0.98)                      | [PTM&W bulletin](https://web.archive.org/web/20240712145738/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20ES6209%20Bulletin.pdf)                             |
+| RocketPoxy G5000               | 1500  | "specific gravity mixed 1.50"                               | [Glenmarc datasheet](https://www.glenmarc.com/datasheets/EPOXY/RP_G5000_DATASHEET.pdf)                                                                                                  |
+| TotalBoat High Performance     | 1080  | **mixed liquid**: resin 1.11, hardener ~1.00, 2:1 by volume | [SDS](https://portal.sdsguru.com/SDS/Download/26223), [mix ratios](https://www.totalboat.com/products/high-performance-epoxy-resin)                                                     |
+| BSI Quik / Mid / Slow-Cure     | 1060  | **mixed liquid**: SDS pair 0.97 / 1.15, 1:1 by volume       | [SDS](https://bsi-inc.com/sds_pdf/sds_slow_cure.pdf)                                                                                                                                    |
+| J-B Weld Original              | 1840  | **mixed liquid**: Part A 1.78, Part B 1.902, 1:1 by volume  | [Part A SDS](https://cecas.clemson.edu/cedar/wp-content/uploads/2016/10/J-B-Weld.pdf), [Part B SDS](https://media.napaonline.com/is/content/GenuinePartsCompany/2118182pdf)             |
+| Carpenter's glue (PVA, dried)  | 1190  | dried film; see below                                       | [Titebond III TDS](https://ardec.ca/media/catalog/specs/tds-titebond-III-ultimate-wood-glue.pdf)                                                                                        |
 
 Notes on the figures:
 
@@ -303,7 +318,7 @@ A **Decal** is an image laid over the paint in the 3D **Finished** view, the 3D 
 - **Scale** is the image's size against the part in each direction, around and along a tube, or across the chord and the span of a fin: at 1 the image covers the part once, and at 0.5 it is half as big and fits twice.
 - **Offset** slides the image around and along the part, as a fraction of the part.
 - **Rotation** turns the image.
-- **Edges**: **Repeat** tiles the image over the whole part. **Mirror**, **Clamp** and **Sticker** show it once and stretch its edge pixels over the rest, which is how desktop OpenRocket's 3D view draws all three. A sticker image with a transparent border leaves the paint showing around it.
+- **Edges**: what shows past the image's edge, as desktop OpenRocket's 3D view draws it. **Repeat** tiles the image over the whole part. **Mirror** tiles it flipped every other time, so the tiles meet edge to edge. **Clamp** shows it once and stretches its edge pixels over the rest. **Sticker** shows it once and leaves the paint showing around it.
 - **Opacity affects decal**: off, the decal stays solid where the paint has a lowered **Opacity**; on, the decal fades with the paint.
 
 Saving packs each image into the `.ork` under `decals/`, as desktop does, so the file opens in desktop OpenRocket with its decals, and a desktop file's decals open here. The images are kept in your browser apart from the design, and a backup of your saved parts carries the ones those parts wear. When a browser no longer holds an image (a design from another browser, or site data cleared), the part shows bare paint, the editor says so, and a save leaves that image out; choose it again to put it back.
@@ -317,3 +332,11 @@ Mounts and motors stay in sync automatically: add a mount and it comes pre-loade
 ## Stability at a glance
 
 The bottom **Information** strip shows the current design's length, max diameter, fineness ratio, empty/loaded mass and CG, CP, recovery weight (descent mass), stability (in calibers on the pad and as % of length), the Mach-0.3 drag coefficient and normal-force slope, and the loaded roll/pitch moments of inertia. Click its title to collapse it to the length and the on-pad stability, and again to expand it. More detail is in **[Views & Analysis](./views-and-analysis.md)**.
+
+### Base drag hack {#base-drag-hack}
+
+The Barrowman method ignores base drag, which pulls the CP aft on short, wide rockets, so it can read such a rocket as less stable than it flies. **Base drag hack (stability readouts only)**, in the aft-most stage's properties, applies OpenRocket's "Base Drag CP Correction": an invisible cone behind the tail, tip forward, as wide as the tail and π diameters long, with no mass and no drag.
+
+Only stability, CP and Cd include the cone. Simulations and the optimizer never fly it, so turning it on does not mark them outdated. No view draws or lists it, and the length and warnings are the design's own. The stability readout in the rocket view notes when the hack is on.
+
+Desktop OpenRocket and RockSim have no such setting, so an exported file carries the cone itself (see [Files & Exports](./files-and-exports.md#base-drag-hack-cone)). Opening a file with that cone behind the tail, whether this app wrote it or you made it by hand, removes the cone and turns the hack on instead.

@@ -37,7 +37,6 @@ const PREFS: SimPrefs = {
   deploymentSpeedWarn: 20,
   mainHighSpeedWarn: 30.48,
   mainLowSpeedWarn: 15.24,
-  drogueLowSpeedWarn: 3.048,
   guideAwareRodClearance: false,
   railExitVelocityMin: 15,
   rogersKbf: false,
@@ -116,13 +115,10 @@ describe('simConditions', () => {
       deploymentSpeedWarn: 25,
       mainHighSpeedWarn: 40,
       mainLowSpeedWarn: 10,
-      drogueLowSpeedWarn: 4,
     });
     expect(c.recoverySpeedWarn).toBe(25);
     expect(c.mainHighSpeedWarn).toBe(40);
     expect(c.mainLowSpeedWarn).toBe(10);
-    // Upstream comments out the reader; PATCH(drogue-low-speed) enables it.
-    expect(c.drogueLowSpeedWarn).toBe(4);
   });
 
   it('honors a pinned seed, so a run can be reproduced exactly', () => {
@@ -211,6 +207,15 @@ describe('a profile kept under the Average model', () => {
     const config = newFlightConfig();
     const sim = (launch: CompleteLaunch) => newSimulation('A', config.id, launch);
     expect(resultKey(tree, config, sim({ ...base, keptWindLevels: kept }), PREFS)).toBe(
+      resultKey(tree, config, sim(base), PREFS),
+    );
+  });
+
+  it('is aged by neither rod nor rail, which the kernel flies alike', () => {
+    const tree = { components: [{ type: 'nosecone', id: 'n', length: 0.1 }] } as never;
+    const config = newFlightConfig();
+    const sim = (launch: CompleteLaunch) => newSimulation('A', config.id, launch);
+    expect(resultKey(tree, config, sim({ ...base, launcher: 'rail' }), PREFS)).toBe(
       resultKey(tree, config, sim(base), PREFS),
     );
   });

@@ -25,7 +25,6 @@ const PREFS = {
   deploymentSpeedWarn: 20,
   mainHighSpeedWarn: 30.48,
   mainLowSpeedWarn: 15.24,
-  drogueLowSpeedWarn: 3.048,
 } as SimPrefs;
 
 beforeEach(() => st().setSimPrefs(PREFS));
@@ -41,7 +40,7 @@ const SPEC: WindSweepSpec = normalizeSweepSpec({
 const landed = (east: number, north: number) =>
   ({
     summary: {},
-    events: [],
+    events: [{ type: 'GROUND_HIT', time: 1 }],
     series: { time: [0, 1], Px: [0, east], Py: [0, north] },
   }) as unknown as FlightResult;
 
@@ -133,7 +132,10 @@ describe('a drift sweep', () => {
       summary: {},
       events: [],
       series: {},
-      branches: [{ series: { Px: [0, 100], Py: [0, 0] } }, { series: { Px: [0, -50], Py: [0, 20] } }],
+      branches: [
+        { events: [{ type: 'GROUND_HIT', time: 1 }], series: { Px: [0, 100], Py: [0, 0] } },
+        { events: [{ type: 'GROUND_HIT', time: 1 }], series: { Px: [0, -50], Py: [0, 20] } },
+      ],
     } as unknown as FlightResult;
     calls.forEach((c) => c.settle(staged));
     await done;

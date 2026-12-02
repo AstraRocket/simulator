@@ -21,7 +21,7 @@ const NON_NULL_OUTSIDE_INDEX = {
 const banLayers = (...layers) => {
   const names = layers.join('|');
   const message = `This layer must not depend on ${layers.join(' or ')}: pass what it needs in as an argument.`;
-  const selector = `/(^|\\/)(${names})\\//`;
+  const selector = `/(^|\\/)(${names.replaceAll('/', '\\/')})\\//`;
   return {
     'no-restricted-imports': ['error', { patterns: [{ regex: `(^|/)(${names})/`, message }] }],
     'no-restricted-syntax': [
@@ -157,6 +157,12 @@ export default tseslint.config(
     // The hook that binds units to the settings provider, so it is UI-side despite its folder.
     ignores: ['src/prefs/useUnits.ts'],
     rules: banLayers('state', 'components'),
+  },
+  // tree/ reads a design and services/design edits it, so design builds on tree and never the reverse.
+  // Other services (leaf helpers such as services/motors/mathEquals) stay open to tree/.
+  {
+    files: ['src/tree/**/*.{ts,tsx}'],
+    rules: banLayers('state', 'components', 'services/design'),
   },
   {
     files: ['src/state/**/*.{ts,tsx}'],

@@ -1,11 +1,15 @@
 import { C6 } from '../../engine/api';
-import { findMounts, findRecoveryDevices, findSeparators, findStages, updateNode } from '../design/treeEdit';
+import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
+import { updateNode } from '../design/treeEdit';
 import { uuid } from '../app/uuid';
 import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../engine/openRocketEngine';
 import { KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
 import { motorFullName } from '../motors/motorName';
 import { hasUsableCurve } from '../motors/motorCurve';
 import { num } from '../../tree/nodeProps';
+import { isLeftOut } from '../design/engineTree';
+import { seatedMotors } from './powerClass';
+import { NO_VALUE } from '../../i18n/noValue';
 
 export interface MountMotor {
   spec: MotorSpec;
@@ -142,7 +146,10 @@ export function liveMotors(tree: RocketTree, config: FlightConfig): [string, Mou
   return out;
 }
 
-/** Matches outside every grounded stage or booster: a grounded stage stays on the pad, motors and all. */
+/**
+ * Matches outside every grounded stage or booster and every ignored part: a grounded stage stays on the pad, motors
+ * and all, and an ignored part is not in the build.
+ */
 export function flyingNodes(
   nodes: readonly ComponentNode[],
   config: FlightConfig,
@@ -152,6 +159,7 @@ export function flyingNodes(
   const out: ComponentNode[] = [];
   const walk = (list: readonly ComponentNode[]) => {
     for (const n of list) {
+      if (isLeftOut(n)) continue;
       if ((n.type === 'stage' || n.type === 'parallelstage') && typeof n.id === 'string' && grounded.has(n.id))
         continue;
       if (typeof n.id === 'string' && pred(n)) out.push(n);
@@ -162,19 +170,29 @@ export function flyingNodes(
   return out;
 }
 
+/** The mounts the configuration flies: a motor seated in any other is not in the flight. */
+export function flyingMounts(tree: RocketTree, config: FlightConfig): ComponentNode[] {
+  return flyingNodes(tree.components, config, (n) => n.motorMount === true);
+}
+
 function flyingMountIds(tree: RocketTree, config: FlightConfig): Set<string> {
-  return new Set(flyingNodes(tree.components, config, (n) => n.motorMount === true).map((n) => n.id as string));
+  return new Set(flyingMounts(tree, config).map((n) => n.id as string));
 }
 
 // The first mount alone would refuse a booster-only `.ork` (curve-less sustainer placeholder) that desktop flies.
-export function primaryMotor(tree: RocketTree, config: FlightConfig): MotorSpec | undefined {
+function primarySeat(tree: RocketTree, config: FlightConfig): [string, MountMotor] | undefined {
   const flying = flyingMountIds(tree, config);
   const live = liveMotors(tree, config).filter(([id]) => flying.has(id));
-  return (live.find(([, m]) => hasUsableCurve(m.spec)) ?? live[0])?.[1].spec;
+  return live.find(([, m]) => hasUsableCurve(m.spec)) ?? live[0];
 }
 
-export function motorSpecs(tree: RocketTree, config: FlightConfig): MotorSpec[] {
-  return liveMotors(tree, config).map(([, m]) => m.spec);
+export function primaryMotor(tree: RocketTree, config: FlightConfig): MotorSpec | undefined {
+  return primarySeat(tree, config)?.[1].spec;
+}
+
+/** The flying mount that holds {@link primaryMotor}. */
+export function primaryMountId(tree: RocketTree, config: FlightConfig): string | undefined {
+  return primarySeat(tree, config)?.[0];
 }
 
 // Returns the same object when nothing moved, so autosave sees no change.
@@ -259,11 +277,47 @@ export function reconcileConfigs(tree: RocketTree, configs: FlightConfig[]): Fli
   return changed ? next : configs;
 }
 
+/** One stage's motors as `MotorConfigurationSubstitutor.getFinalSubstitute` (:186-214): sorted, a repeat as "3× A3-4". */
+function stageMotorsLabel(names: readonly string[]): string {
+  if (names.length === 1) return names[0]!;
+  const counts = new Map<string, number>();
+  for (const n of names) counts.set(n, (counts.get(n) ?? 0) + 1);
+  return [...counts]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([n, count]) => (count > 1 ? `${count}× ${n}` : n))
+    .join(', ');
+}
+
+/**
+ * Desktop's name for an unnamed configuration, `{motors}` in `MotorConfigurationSubstitutor`: an entry per stage that
+ * flies, in stage order, joined with "; " (:113, :127); a stage lists its own mounts, not a booster's inside it (:260),
+ * each motor once per cluster and pod copy (:277). Empty when no stage has a motor; the caller localizes that.
+ *
+ * Where it differs on purpose: desktop keeps an empty entry for a grounded stage or one with no parts (:128-131,
+ * `FlightConfiguration.isStageActive`), so a grounded booster reads "A3; ", and wraps the whole in brackets
+ * (`DEFAULT_CONFIG_NAME = "[{motors}]"`); here such a stage has no entry and there are no brackets. A flying stage with
+ * no motor is the no-value mark where desktop writes a translated "None" (:154-156), and a motor is its full name
+ * without the delay.
+ */
 export function loadoutLabel(tree: RocketTree, config: FlightConfig): string {
-  return motorSpecs(tree, config)
-    .filter((m) => m.designation)
-    .map(motorFullName)
-    .join(' + ');
+  const names = new Map<string | null, string[]>();
+  for (const m of seatedMotors(tree, config)) {
+    if (!m.spec.designation) continue;
+    const list = names.get(m.stageId) ?? [];
+    for (let i = 0; i < m.count; i++) list.push(motorFullName(m.spec));
+    names.set(m.stageId, list);
+  }
+  if (!names.size) return '';
+  const stages = flyingNodes(tree.components, config, (n) => n.type === 'stage' || n.type === 'parallelstage').filter(
+    (s) => (s.children ?? []).some((c) => !isLeftOut(c)),
+  );
+  if (!stages.length) return stageMotorsLabel(names.get(null) ?? []);
+  return stages
+    .map((s) => {
+      const own = names.get(s.id as string);
+      return own?.length ? stageMotorsLabel(own) : NO_VALUE;
+    })
+    .join('; ');
 }
 
 // Empty when nothing is seated; the caller localizes that case.

@@ -53,6 +53,55 @@ describe('CI trigger coverage', () => {
   });
 });
 
+describe('pinned CI inputs', () => {
+  const workflows = readdirSync(fileURLToPath(new URL('../../../.github/workflows', import.meta.url))).filter((f) =>
+    /\.ya?ml$/.test(f),
+  );
+
+  it('pins every container image by digest, since a tag can be moved to other code', () => {
+    const images = workflows.flatMap((f) =>
+      [...wf(f).matchAll(/^\s*image:\s*(\S+)/gm)].map((m) => ({ f, image: m[1]! })),
+    );
+    expect(images.length).toBeGreaterThan(0);
+    for (const { f, image } of images) expect(image, f).toMatch(/@sha256:[0-9a-f]{64}$/);
+  });
+
+  it('pins every action by commit SHA', () => {
+    for (const f of workflows) {
+      for (const m of wf(f).matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)) {
+        const ref = m[1]!;
+        if (ref.startsWith('./')) continue;
+        expect(ref, f).toMatch(/@[0-9a-f]{40}$/);
+      }
+    }
+  });
+});
+
+describe('the dependency audit', () => {
+  const audit = wf('dependency-audit.yml');
+
+  it('runs on a lockfile change, weekly and by hand', () => {
+    expect(audit).toMatch(
+      /^on:\s*\n\s*pull_request:\s*\n\s*paths:\s*\n\s*- 'web\/package-lock\.json'\s*\n\s*- 'website\/package-lock\.json'/m,
+    );
+    expect(audit).toMatch(/^\s*schedule:\s*\n(?:\s*#.*\n)*\s*- cron:/m);
+    expect(audit).toMatch(/^\s*workflow_dispatch:/m);
+  });
+
+  it('audits what users load in both packages, and fails on any advisory', () => {
+    expect(audit).toContain('package: [web, website]');
+    expect(audit).toContain('- run: npm audit --omit=dev\n');
+    expect(audit).not.toMatch(/--audit-level|continue-on-error|\|\| true/);
+  });
+
+  it('reads the lock files only: no install, no write token', () => {
+    expect(audit).not.toMatch(/npm (ci|install)/);
+    expect(audit).toMatch(/^permissions:\s*\n\s*contents: read\s*$/m);
+    expect(audit).not.toContain('contents: write');
+    expect(audit).toContain('persist-credentials: false');
+  });
+});
+
 describe('the catalog sync trigger', () => {
   const sync = wf('sync-catalogs.yml');
 
@@ -87,6 +136,27 @@ describe('the catalog sync trigger', () => {
   it('regenerates both catalogs when no target is given', () => {
     expect(sync.match(/inputs\.target/g)).toHaveLength(1);
     expect(sync).toContain("TARGET: ${{ inputs.target || 'both' }}");
+  });
+
+  it('keeps the write token away from the job that runs dependency code', () => {
+    const job = (name: string) => sync.split(new RegExp(`^ {2}${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\w[\w-]*:\s*$/m)[0];
+    const build = job('build');
+    const publish = job('publish');
+    expect(build).toBeDefined();
+    expect(publish).toBeDefined();
+    expect(sync).toMatch(/^permissions:\s*\n\s*contents: read\s*$/m);
+    expect(build).toMatch(/permissions:\s*\n\s*contents: read/);
+    expect(build).not.toContain('contents: write');
+    expect(build).toContain('npm ci');
+    expect(build).toContain('npm run openrocket:build');
+    expect(publish).toMatch(/permissions:\s*\n\s*contents: write/);
+    expect(publish).toMatch(/needs: build/);
+    expect(publish).not.toMatch(/npm (ci|install|run)|gradle/);
+    for (const body of [build!, publish!]) {
+      const checkouts = body.match(/uses: actions\/checkout@/g) ?? [];
+      expect(checkouts).toHaveLength(1);
+      expect(body).toContain('persist-credentials: false');
+    }
   });
 });
 
@@ -132,7 +202,7 @@ describe('every job has a timeout', () => {
     const names = FILES.flatMap((f) => jobsOf(wf(f)).map(([n]) => n));
     expect(names).toContain('build-and-test');
     expect(names).toContain('e2e');
-    expect(names).toContain('sync');
+    expect(names).toContain('publish');
     expect(names.length).toBeGreaterThanOrEqual(10);
   });
 

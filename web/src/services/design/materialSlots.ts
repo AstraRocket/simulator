@@ -1,6 +1,6 @@
 import type { ComponentNode } from '../../engine/openRocketEngine';
 import { KERNEL_MATERIALS } from '../../tree/kernelDefaults';
-import { COMPONENT_DEFAULTS } from './componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { isMaterialType, type MaterialType } from '../materials/materialTypes';
 
 /** Keep this a leaf module: `services/materials/materials` pulls in fetch and IndexedDB. */

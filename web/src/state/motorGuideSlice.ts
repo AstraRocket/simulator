@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import { newFlightConfig, primaryMotor, type FlightConfig } from '../services/flight/flightConfigs';
-import { newSimulation, nextFreeName, simConditions } from '../services/flight/simulations';
+import { copySim, nextFreeName, simConditions } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import { simulateInWorker, SimCanceledError } from '../engine/simClient';
 import { flyGuideBatch, guideConfig, guideRow, type GuideRow, type MotorGuide } from '../services/flight/motorGuide';
@@ -58,7 +58,9 @@ export const createMotorGuideSlice =
       // Only reasons no motor could cure: a high-power motor tightens the launcher angle per candidate.
       const own = unflyable(sim, primaryMotor(s.tree, config), configPowerClass(s.tree, config, s.info?.massEmpty));
       if (own && (own.kind === 'incomplete' || own.kind === 'windProfile')) {
-        set({ err: unflyableText({ id: sim.id, name: sim.name, reason: own }, launcherT(get().tree), displayUnits()) });
+        set({
+          err: unflyableText({ id: sim.id, name: sim.name, reason: own }, launcherT(get().tree, [sim]), displayUnits()),
+        });
         return;
       }
       const launch = sim.launch;
@@ -77,7 +79,7 @@ export const createMotorGuideSlice =
         const refused = unflyable(sim, primaryMotor(ranOn, cfg), configPowerClass(ranOn, cfg, massEmpty));
         if (refused) {
           const named = { id: sim.id, name: motorName(motor), reason: refused };
-          throw new Error(unflyableText(named, launcherT(get().tree), displayUnits()));
+          throw new Error(unflyableText(named, launcherT(get().tree, [sim]), displayUnits()));
         }
         const result = await simulateInWorker(
           {
@@ -141,7 +143,7 @@ export const createMotorGuideSlice =
         label,
         s.sims.map((x) => x.name),
       );
-      const sim0 = { ...newSimulation(name, made.id, src.launch), prefs: src.prefs };
+      const sim0 = copySim(src, name, made.id);
       set({
         configs: insertAfter(s.configs, from.id, made),
         sims: insertAfter(s.sims, src.id, sim0),

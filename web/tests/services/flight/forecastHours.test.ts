@@ -6,7 +6,7 @@ vi.mock('../../../src/engine/simClient', () => ({
   simulateInWorker: vi.fn(async (payload: SimPayload) => {
     flown.push(payload);
     const surface = payload.options.windLevels?.[0]?.speed ?? 0;
-    return { series: { Px: [0, surface * 10], Py: [0, 5] } };
+    return { events: [{ type: 'GROUND_HIT', time: 1 }], series: { Px: [0, surface * 10], Py: [0, 5] } };
   }),
 }));
 

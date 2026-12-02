@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
-import { allowedChildren, findNode } from '../../services/design/treeEdit';
+import { allowedChildren } from '../../tree/componentKinds';
+import { findNode } from '../../tree/findParts';
 import { ComponentExportButton } from './ComponentExportButton';
 import { useUnits, type Units } from '../../prefs/useUnits';
 import { partLabel } from '../../i18n/format';
@@ -15,6 +16,11 @@ import { collectNodes } from '../../tree/treeWalk';
 import { useTreeNavigation, type TreeEdit } from './useTreeNavigation';
 import { HiddenPartsNote, PartVisibilityToggle, type PartVisibility } from './PartVisibilityToggle';
 import { isPartHidden } from './isPartHidden';
+import { canIgnore, isIgnored } from '../../services/design/engineTree';
+import type { PastePlace } from '../../services/design/clipboard';
+import { dropMarkStyle, useTreeDrag, type DropMark } from './useTreeDrag';
+import { TreeContextMenu } from './TreeContextMenu';
+import { useTreeContextMenu } from './useTreeContextMenu';
 
 const ADD_GROUPS: { group: string; items: ComponentType[] }[] = [
   { group: 'groupBody', items: ['nosecone', 'bodytube', 'transition'] },
@@ -92,6 +98,9 @@ function Row({
   collapsed,
   onToggleCollapse,
   visibility,
+  ignoredAbove = false,
+  drop,
+  draggable,
 }: {
   node: ComponentNode;
   depth: number;
@@ -101,9 +110,15 @@ function Row({
   collapsed: ReadonlySet<string>;
   onToggleCollapse: (id: string) => void;
   visibility?: PartVisibility;
+  /** Inside an ignored part, so left out of every build with it. */
+  ignoredAbove?: boolean;
+  drop?: DropMark | null;
+  draggable?: boolean;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
+  const ownIgnored = canIgnore(node) && isIgnored(node);
+  const ignored = ignoredAbove || ownIgnored;
   const { symbol, color } = partGlyph(node.type);
   const label = typeLabel(node.type, t);
   const name = partLabel(t, node);
@@ -146,10 +161,11 @@ function Row({
         data-haskids={hasKids && id ? '1' : undefined}
         data-collapsed={isCollapsed ? '1' : undefined}
         {...rowControls}
+        draggable={draggable}
         className={`flex items-center gap-2 rounded-md py-1 pr-2 ${selectable ? 'cursor-pointer' : ''} ${
           selected ? 'bg-accent-600/25 ring-1 ring-inset ring-accent-500/50' : 'hover:bg-raised'
         }`}
-        style={{ paddingLeft: 2 + depth * 16 }}
+        style={{ paddingLeft: 2 + depth * 16, boxShadow: dropMarkStyle(drop, id) }}
         title={label}
       >
         {hasKids ? (
@@ -160,12 +176,13 @@ function Row({
         <span className="w-4 shrink-0 text-center text-xs leading-none" style={{ color }} aria-hidden>
           {symbol}
         </span>
-        <span
-          className={`truncate text-sm ${selected ? 'text-accent-200' : 'text-ink'}`}
-          style={isPartHidden(visibility, id) ? { opacity: 0.5 } : undefined}
-        >
-          {name}
-        </span>
+        <RowName
+          name={name}
+          selected={selected}
+          dim={isPartHidden(visibility, id)}
+          ignored={ignored}
+          ownIgnored={ownIgnored}
+        />
         {isMount && (
           <span className="shrink-0 rounded bg-accent-500/15 px-1 text-[10px] font-medium text-accent-200">
             {t('tree.motorTag')}
@@ -191,8 +208,46 @@ function Row({
             collapsed={collapsed}
             onToggleCollapse={onToggleCollapse}
             visibility={visibility}
+            ignoredAbove={ignored}
+            drop={drop}
+            draggable={draggable}
           />
         ))}
+    </>
+  );
+}
+
+/** Struck through inside an ignored part; the tag marks only the part that was ignored. */
+function RowName({
+  name,
+  selected,
+  dim,
+  ignored,
+  ownIgnored,
+}: {
+  name: string;
+  selected: boolean;
+  dim: boolean;
+  ignored: boolean;
+  ownIgnored: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span
+        className={`truncate text-sm ${selected ? 'text-accent-200' : 'text-ink'} ${ignored ? 'line-through' : ''}`}
+        style={dim || ignored ? { opacity: 0.5 } : undefined}
+      >
+        {name}
+      </span>
+      {ownIgnored && (
+        <span
+          title={t('prop.ignoreHint')}
+          className="shrink-0 rounded bg-warn-500/15 px-1 text-[10px] font-medium text-warn-300"
+        >
+          {t('tree.ignoredTag')}
+        </span>
+      )}
     </>
   );
 }
@@ -274,7 +329,6 @@ function TreeHeader({
   hasBranches,
   allCollapsed,
   toggleAll,
-  edit,
 }: {
   listOpen: boolean;
   onToggleList: () => void;
@@ -282,7 +336,6 @@ function TreeHeader({
   hasBranches: boolean;
   allCollapsed: boolean;
   toggleAll: () => void;
-  edit?: TreeEdit;
 }) {
   const { t } = useTranslation();
   return (
@@ -307,30 +360,6 @@ function TreeHeader({
           {allCollapsed ? '⊞' : '⊟'}
         </button>
       )}
-      {edit && (
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          {(
-            [
-              // U+FE0E asks for the text glyph; without it the scissors draw as a color emoji.
-              ['cut', '✂︎', edit.cut],
-              ['copy', '⧉', edit.copy],
-              ['paste', '⎘', edit.paste],
-              ['duplicate', '❐', edit.duplicate],
-            ] as const
-          ).map(([key, glyph, command]) => (
-            <button
-              key={key}
-              onClick={command.run}
-              disabled={!command.enabled}
-              title={command.title}
-              aria-label={t(`tree.${key}`)}
-              className="rounded px-1.5 py-0.5 text-sm leading-none text-ink-soft hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:text-ink-dim disabled:hover:bg-transparent"
-            >
-              {glyph}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -344,6 +373,7 @@ export function ComponentTree({
   onAddStage,
   edit,
   visibility,
+  onMove,
 }: {
   tree: RocketTree;
   selectedId?: string | null;
@@ -353,6 +383,8 @@ export function ComponentTree({
   onAddStage?: () => void;
   edit?: TreeEdit;
   visibility?: PartVisibility;
+  /** Turns on dragging rows to move a part with everything inside it. */
+  onMove?: (id: string, place: PastePlace) => void;
 }) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
@@ -369,6 +401,19 @@ export function ComponentTree({
     edit,
   });
 
+  const { mark, handlers: dragHandlers } = useTreeDrag(
+    tree,
+    onMove &&
+      ((id, place, at) => {
+        // Opened, so the part is seen landing inside.
+        if (at.zone === 'inside' && collapsed.has(at.id)) toggleCollapse(at.id);
+        onMove(id, place);
+      }),
+  );
+
+  const menu = useTreeContextMenu(!!edit, onSelect);
+  const menuNode = menu.at ? findNode(tree, menu.at.id) : null;
+
   const [listOpen, setListOpen] = useState(true);
   const selectedNode = selectedId ? findNode(tree, selectedId) : null;
   const selectedName = selectedNode ? partLabel(t, selectedNode) : null;
@@ -383,7 +428,6 @@ export function ComponentTree({
         hasBranches={branchIds.length > 0}
         allCollapsed={allCollapsed}
         toggleAll={toggleAll}
-        edit={edit}
       />
       {listOpen && (
         <div // eslint-disable-line jsx-a11y-x/interactive-supports-focus -- roving tabindex: the selected row is the tab stop, as in the ARIA tree pattern, so the container is not
@@ -393,6 +437,8 @@ export function ComponentTree({
           onKeyDown={onTreeKeyDown}
           onFocus={onTreeFocus}
           onBlur={onTreeBlur}
+          {...dragHandlers}
+          {...menu.handlers}
           className="border-l border-line/5"
         >
           {tree.components.length ? (
@@ -407,12 +453,24 @@ export function ComponentTree({
                 collapsed={collapsed}
                 onToggleCollapse={toggleCollapse}
                 visibility={visibility}
+                drop={mark}
+                draggable={!!onMove}
               />
             ))
           ) : (
             <p className="px-2 py-1 text-sm text-ink-faint">{t('tree.noComponents')}</p>
           )}
         </div>
+      )}
+      {edit && menu.at && menuNode && (
+        <TreeContextMenu
+          key={`${menu.at.id}:${menu.at.x}:${menu.at.y}`}
+          at={menu.at}
+          commands={edit.at?.(menu.at.id) ?? edit}
+          label={partLabel(t, menuNode)}
+          onClose={menu.close}
+          returnRef={menu.returnRef}
+        />
       )}
       {visibility && <HiddenPartsNote visibility={visibility} />}
     </section>

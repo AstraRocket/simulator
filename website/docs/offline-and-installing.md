@@ -22,7 +22,7 @@ About 16 MB in total. You don't need to do anything to trigger it: just let the 
 
 The motor catalog carries each motor's **thrust curve** with it, so simulating offline works for motors you've never opened before: 1,063 of the 1,156 motors. The remaining 93 have no published curve to bundle. The picker lists them with their specs, but they can't be flown unless you import an `.eng` or `.rse` file for them.
 
-**Map imagery is the exception.** It is fetched as you look at it rather than downloaded up front, and the tiles you have viewed are kept, so a field you checked at home still shows at the launch with no signal. Ground you have never viewed cannot be drawn offline: the launch-site map falls back to a coordinate grid, and the ground track and 3D path to their plain plots, which carry the measurements anyway.
+**Map imagery is the exception.** It is fetched as you look at it rather than downloaded up front, and the tiles you have viewed are kept, so a field you checked at home still shows at the launch with no signal. Ground you have never viewed cannot be drawn offline: the launch-site map falls back to a coordinate grid, and the ground track and 3D path to their plain plots, which carry the measurements anyway. The 3D path's [terrain](./views-and-analysis.md#terrain) is kept only for the session, so it needs a connection.
 
 **Weather needs a connection.** [Weather from Open-Meteo](./running-a-simulation.md#weather) is fetched when you ask for it and is not stored offline. What you applied stays in the simulation.
 
@@ -46,6 +46,8 @@ Installing gives it its own icon and its own window, without browser tabs and ad
 ## Updates
 
 When a new version ships, a banner appears under the header offering to **reload**. It never reloads while you are looking at the tab, because that could interrupt a design you're in the middle of, and it is not a dialog for the same reason, so you can finish what you were typing. Once the tab has been in the background for about half a minute, with no flight, wind sweep or dialog in progress, the update is applied there without asking.
+
+With the app open in more than one tab, an update you apply in one reloads the others only where a reload loses nothing: a tab with undo history, an edit not yet stored, a save that is failing, or a flight, sweep or dialog in progress is not reloaded. It says the app was updated in another tab and keeps its own **Reload** button. Once it sits in the background with nothing left to lose, it reloads by itself.
 
 **Later** hides it and shows it again in a couple of hours. The **✕** only hides the banner: the update is still applied the next time the tab sits in the background for that half minute, or when you reload.
 

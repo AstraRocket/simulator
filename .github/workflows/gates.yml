@@ -61,7 +61,7 @@ jobs:
       #
       - run: ${{ matrix.check }}
 
-  # Each takes seconds, and left to `npm run audit` they could fail unnoticed.
+  # Each takes seconds, and left to `npm run check` they could fail unnoticed.
   housekeeping:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -125,7 +125,7 @@ jobs:
       - run: npx vitest run --shard=${{ matrix.shard }}/3
 
   # The checks on the project itself (tests/repo), which the unit suite leaves out
-  # unless REPO_CHECKS is set. `npm run audit` runs the same step locally.
+  # unless REPO_CHECKS is set. `npm run check -- repo` runs the same step locally.
   repo:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -176,7 +176,7 @@ jobs:
     # the job installs nothing. The tag must match the @playwright/test version
     # in web/package-lock.json; the first step fails when they differ.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # digest pinned; bump with @playwright/test
       options: --user 1001
     strategy:
       fail-fast: false

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ComponentNode, ComponentType, RocketTree } from '../../src/engine/openRocketEngine';
-import { defaultNode, findNode, syncDerived } from '../../src/services/design/treeEdit';
+import { defaultNode, syncDerived } from '../../src/services/design/treeEdit';
+import { findNode } from '../../src/tree/findParts';
 import { stageParts } from '../../src/services/report/reportModel';
 import { axialFrames } from '../../src/tree/axialRebase';
 import { anyOuterRadius, chainOuterRadius } from '../../src/tree/nodeProps';

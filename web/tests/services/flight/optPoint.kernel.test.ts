@@ -1,10 +1,15 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
+import {
+  __setEngineForTests,
+  setKernelRogersKbf,
+  type RocketTree,
+  type StaticInfo,
+} from '../../../src/engine/openRocketEngine';
 import { C6 } from '../../../src/engine/api';
 import { freshWorkspace } from '../../../src/state/workspaceSelectors';
-import { findMounts } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import { buildConfiguredRocket } from '../../../src/services/design/buildRocket';
+import { buildConfiguredRocket, computeStaticInfo } from '../../../src/services/design/buildRocket';
 import { evaluateOptPoint } from '../../../src/services/flight/optimizer/optPoint';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
@@ -28,6 +33,61 @@ describe('one optimizer point, through the kernel', () => {
     expect(p.figures?.apogee).toBeGreaterThan(0);
     expect(p.figures?.flightTime).toBeGreaterThan(0);
     expect(p.figures?.landingDistance).toBeGreaterThanOrEqual(0);
+  });
+
+  it('reads the stability the design panel shows with Rogers Kbf and the base drag hack on', () => {
+    // Elliptical fins: Kbf adds body carryover there, so the setting moves the CP.
+    const hacked = {
+      baseDragHack: true,
+      components: [
+        {
+          id: 'stage1',
+          type: 'stage',
+          children: [
+            { id: 'nose', type: 'nosecone', length: 0.1, aftRadius: 0.013, thickness: 0.001, shape: 'ogive' },
+            {
+              id: 'tube',
+              type: 'bodytube',
+              length: 0.4,
+              outerRadius: 0.013,
+              thickness: 0.0005,
+              motorMount: true,
+              children: [
+                { id: 'fins', type: 'ellipticalfinset', finCount: 3, rootChord: 0.06, height: 0.05, thickness: 0.003 },
+              ],
+            },
+          ],
+        },
+      ],
+    } as unknown as RocketTree;
+    const cfg = newFlightConfig({ tube: { spec: C6 } });
+    // The design panel's own path: the kernel default set, then a static build's readout.
+    setKernelRogersKbf(true);
+    let shown: StaticInfo;
+    try {
+      const res = computeStaticInfo(hacked, cfg);
+      if ('error' in res) throw new Error(JSON.stringify(res.error));
+      shown = res.info;
+    } finally {
+      setKernelRogersKbf(false);
+    }
+    const p = evaluateOptPoint({
+      tree: hacked,
+      config: cfg,
+      options: { ...options, rogersKbf: true },
+      limits: null,
+      fly: false,
+    });
+    expect(p.static.cp).toBe(shown.cp);
+    expect(p.static.cg).toBe(shown.cg);
+    expect(p.static.calibers).toBe(shown.stabilityCalibers);
+  });
+
+  it('flies the design without the base drag hack cone, as a plain flight does', () => {
+    const hacked = { ...tree, baseDragHack: true };
+    const p = evaluateOptPoint({ tree: hacked, config, options, limits: null, fly: true });
+    const flown = buildConfiguredRocket(hacked, config, 'flight').simulate(options);
+    expect(p.figures?.apogee).toBe(flown.summary.maxAltitude);
   });
 
   it('flies nothing outside the stability limits', () => {

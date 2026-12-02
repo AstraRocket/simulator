@@ -2,20 +2,12 @@ import { useMemo } from 'react';
 import { useLauncherT } from '../common/useLauncher';
 import { fmtNum } from '../../i18n/format';
 import { useScopedUnit } from '../common/useScopedUnit';
-import { fmtDegrees, useUnits } from '../../prefs/useUnits';
+import { fmtDegrees, qAlphaUnit, useUnits } from '../../prefs/useUnits';
 import { NO_VALUE } from '../../i18n/noValue';
 import { degToRad, unitScope } from '../../prefs/units';
 import type { FlightResult } from '../../engine/api';
-import {
-  eventTime,
-  forwardFlightEnd,
-  maxQ,
-  maxQAlpha,
-  maxRollRate,
-  seriesAtEvent,
-} from '../../services/flight/flightEvents';
-import { distanceFromPad, landingPoint } from '../../services/flight/groundTrack';
-import { railVerdictKey, stabilityTone } from '../../services/flight/simReport';
+import { seriesAtEvent } from '../../services/flight/flightEvents';
+import { stabilityTone, stabilityVerdictKey } from '../../services/flight/simReport';
 import { useSettings } from '../../state/useSettings';
 import { Stat } from '../common/Stat';
 import { deploymentVerdict, lastDeployment } from './speedWarnings';
@@ -24,12 +16,13 @@ import { selectShownSim, useWorkspaceStore } from '../../state/store';
 import { effectivePrefs, type SimPrefs } from '../../services/flight/simulations';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { SafetyCard } from './SafetyCard';
+import { flightFigures } from './simColumns';
 
 const goodTone = 'text-ok-400';
 const warnTone = 'text-warn-400';
 
 function RailExitStats({ sim }: { sim: FlightResult }) {
-  const t = useLauncherT();
+  const t = useLauncherT('shown');
   const u = useUnits();
   const rodExit = useScopedUnit(unitScope('sim', 'rodExit'), 'velocity');
   const railCpUnit = useScopedUnit(unitScope('sim', 'railCp'), 'length');
@@ -43,11 +36,8 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
   });
   const s = sim.summary;
   // At rail exit, unlike the on-pad Stability tile (Mach 0.3, fully loaded).
-  const rodTime = eventTime(sim.events, 'LAUNCHROD');
-  const railMargin = seriesAtEvent(sim, 'LAUNCHROD', 'stability');
+  const { exitTime: rodTime, exitMargin: railMargin, exitTwr: railTwr, exitAoa: railAoa } = flightFigures(sim);
   const railCp = seriesAtEvent(sim, 'LAUNCHROD', 'cpLocation');
-  const railTwr = seriesAtEvent(sim, 'LAUNCHROD', 'Twr');
-  const railAoa = seriesAtEvent(sim, 'LAUNCHROD', 'aoa');
   return (
     <>
       <Stat
@@ -75,7 +65,7 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
             )
           }
           tone={stabilityTone(railMargin)}
-          status={t(railVerdictKey(railMargin))}
+          status={t(stabilityVerdictKey(railMargin))}
         />
       )}
       {rodTime != null && <Stat card label={t('sim.exitTime')} value={fmtNum(rodTime, 2)} sub={t('units.second')} />}
@@ -84,10 +74,10 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
         <Stat
           card
           label={t('sim.exitAoa')}
-          value={u.fmt('angle', Math.abs(railAoa))}
+          value={u.fmt('angle', railAoa)}
           sub={u.sym('angle')}
-          tone={Math.abs(railAoa) > degToRad(WEATHERCOCK_LIMIT_DEG) ? warnTone : goodTone}
-          status={Math.abs(railAoa) > degToRad(WEATHERCOCK_LIMIT_DEG) ? t('limits.aboveMax') : undefined}
+          tone={railAoa > degToRad(WEATHERCOCK_LIMIT_DEG) ? warnTone : goodTone}
+          status={railAoa > degToRad(WEATHERCOCK_LIMIT_DEG) ? t('limits.aboveMax') : undefined}
         />
       )}
       {/* Exit speed times tan 20°: the wind that keeps rail-exit AoA within 20°. */}
@@ -126,7 +116,7 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
 }
 
 function FlightStats({ sim }: { sim: FlightResult }) {
-  const t = useLauncherT();
+  const t = useLauncherT('shown');
   const apogee = useScopedUnit(unitScope('sim', 'apogee'), 'distance');
   const deployVel = useScopedUnit(unitScope('sim', 'deployVelocity'), 'velocity');
   const landingVel = useScopedUnit(unitScope('sim', 'landing'), 'velocity');
@@ -150,8 +140,7 @@ function FlightStats({ sim }: { sim: FlightResult }) {
           sharedNames,
         )
       : null;
-  const landing = landingPoint(sim.series);
-  const downrange = landing ? distanceFromPad(landing) : null;
+  const { downrange } = flightFigures(sim);
   return (
     <>
       {s.optimumDelay != null && (
@@ -190,7 +179,7 @@ function FlightStats({ sim }: { sim: FlightResult }) {
         />
       )}
       <Stat card label={t('sim.flightTime')} value={fmtNum(s.flightTime, 1)} sub={t('units.second')} />
-      {Number.isFinite(s.groundHitVelocity) && downrange != null && (
+      {downrange != null && (
         <Stat
           card
           label={t('sim.downrange')}
@@ -203,17 +192,16 @@ function FlightStats({ sim }: { sim: FlightResult }) {
 }
 
 function PeakStats({ sim }: { sim: FlightResult }) {
-  const t = useLauncherT();
+  const t = useLauncherT('shown');
   const u = useUnits();
   const maxAccel = useScopedUnit(unitScope('sim', 'maxAccel'), 'acceleration');
   const maxQUnit = useScopedUnit(unitScope('sim', 'maxQ'), 'pressure');
   const maxSpeed = useScopedUnit(unitScope('sim', 'maxSpeed'), 'velocity');
   const maxRollUnit = useScopedUnit(unitScope('sim', 'maxRoll'), 'rollRate');
   const s = sim.summary;
-  // The kernel does not record Max-Q, so it is derived here.
-  const peakQ = maxQ(sim.series);
-  const peakQAlpha = maxQAlpha(sim.series, forwardFlightEnd(sim));
-  const peakRoll = maxRollRate(sim.series);
+  // The kernel does not record Max-Q, so it is derived from the flight data.
+  const { maxQ: peakQ, maxQAlpha: peakQAlpha, maxRoll: peakRoll } = flightFigures(sim);
+  const qAlpha = qAlphaUnit(maxQUnit, u);
   return (
     <>
       <Stat
@@ -224,15 +212,12 @@ function PeakStats({ sim }: { sim: FlightResult }) {
       />
       <Stat card label={t('sim.maxSpeed')} value={maxSpeed.fmt(s.maxVelocity)} sub={maxSpeed.chip(t('sim.maxSpeed'))} />
       <Stat card label={t('sim.maxMach')} value={fmtNum(s.maxMachNumber, 2)} sub={t('flight.mach')} />
-      {peakQ && <Stat card label={t('sim.maxQ')} value={maxQUnit.fmt(peakQ.q)} sub={maxQUnit.chip(t('sim.maxQ'))} />}
+      {peakQ != null && (
+        <Stat card label={t('sim.maxQ')} value={maxQUnit.fmt(peakQ)} sub={maxQUnit.chip(t('sim.maxQ'))} />
+      )}
       {/* In Max q's pressure unit times the angle unit, so both read in the same pressure. */}
-      {peakQAlpha && (
-        <Stat
-          card
-          label={t('sim.maxQAlpha')}
-          value={fmtNum(maxQUnit.toUi(peakQAlpha.value) * u.factor('angle'), 1)}
-          sub={`${maxQUnit.sym}·${u.sym('angle')}`}
-        />
+      {peakQAlpha != null && (
+        <Stat card label={t('sim.maxQAlpha')} value={fmtNum(qAlpha.toUi(peakQAlpha), 1)} sub={qAlpha.sym} />
       )}
       {peakRoll != null && (
         <Stat
@@ -247,7 +232,7 @@ function PeakStats({ sim }: { sim: FlightResult }) {
 }
 
 export function SimSummary({ sim }: { sim: FlightResult | null }) {
-  const t = useLauncherT();
+  const t = useLauncherT('shown');
   if (!sim?.summary) return null;
   return (
     <div className="space-y-3">

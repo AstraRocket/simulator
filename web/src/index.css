@@ -119,6 +119,8 @@
   /* Scene colors stay hex: three.js parses them. */
   --c-scene-sky: #cfe8ff;
   --c-scene-ground: #0b1220;
+  --c-scene-zenith: #030817;
+  --c-scene-horizon: #2b4560;
   --c-scene-floor: #0b1724;
   --c-scene-grid: #33506a;
   --c-scene-grid-minor: #18293a;
@@ -134,6 +136,10 @@
   --c-scene-stable-ok: #4dbd4d;
   --c-scene-stable-over: #e0a53d;
   --c-scene-stable-under: #f0716f;
+  --c-scene-rose: #94a3b8;
+  --c-scene-north: #f87171;
+  --c-scene-wind: #38bdf8;
+  --c-scene-rod: #fcd34d;
   --c-sch-line: #7a786f;
   --c-sch-part: #b9b7b0;
   --c-sch-part-light: #c8c5be;
@@ -341,6 +347,8 @@ body {
   --c-thrust-band: #0891b2;
   --c-scene-sky: #ffffff;
   --c-scene-ground: #94a3b8;
+  --c-scene-zenith: #8ebbe8;
+  --c-scene-horizon: #e6eff8;
   --c-scene-floor: #e2e8f0;
   --c-scene-grid: #94a3b8;
   --c-scene-grid-minor: #cbd5e1;
@@ -356,6 +364,10 @@ body {
   --c-scene-stable-ok: #15803d;
   --c-scene-stable-over: #b45309;
   --c-scene-stable-under: #dc2626;
+  --c-scene-rose: #64748b;
+  --c-scene-north: #dc2626;
+  --c-scene-wind: #0369a1;
+  --c-scene-rod: #d97706;
 }
 
 :root[data-theme='daylight'] {
@@ -374,6 +386,10 @@ body {
   --c-scene-grid: #475569;
   --c-scene-marker: #000000;
   --c-scene-callout: #000000;
+  --c-scene-rose: #000000;
+  --c-scene-north: #b91c1c;
+  --c-scene-wind: #075985;
+  --c-scene-rod: #b45309;
   --c-accent-50: oklch(29.3% 0.066 243.157);
   --c-accent-100: oklch(29.3% 0.066 243.157);
   --c-accent-200: oklch(39.1% 0.09 240.876);

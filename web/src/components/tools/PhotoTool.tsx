@@ -13,9 +13,9 @@ import {
 import { selectConfig, selectDesignName, useWorkspaceStore } from '../../state/store';
 import { selectMotorDims } from '../../state/configSlice';
 import { usePartPalette } from '../common/usePartPalette';
-import { usePieces } from '../canvas/usePieces';
-import { piecesBounds, type Piece } from '../canvas/rocketPieces';
-import { decalsFor, type DecalTextures } from '../canvas/finishedScene';
+import { usePieces } from '../canvas/rocket3d/usePieces';
+import { piecesBounds, type Piece } from '../canvas/rocket3d/rocketPieces';
+import { decalsFor, type DecalTextures } from '../canvas/rocket3d/finishedScene';
 import { photoSky } from '../canvas/photo/photoSkies';
 import {
   disposePhotoRenderer,
@@ -24,7 +24,7 @@ import {
   sunDirection,
   type PhotoInput,
 } from '../canvas/photo/photoRender';
-import { LightBallView } from '../canvas/MovableKeyLight';
+import { LightBallView } from '../canvas/rocket3d/MovableKeyLight';
 import { activeCustomTexture, customBackground, subscribeCustomBackground } from '../canvas/photo/customBackground';
 import { onDecalImage } from '../../services/storage/decalStore';
 import { photoPrefs, setPhotoPrefs, subscribePhotoPrefs } from '../../services/storage/photoPrefs';

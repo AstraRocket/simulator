@@ -15,7 +15,7 @@ export function plainSig(v: number, sig: number, nonFinite = ''): string {
   return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
 }
 
-const DECIMAL_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const DECIMAL_TEXT = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
 
 /** `Number()` alone accepts "0x10" and reads '' as 0. */
 export function readDecimal(raw: string): number {

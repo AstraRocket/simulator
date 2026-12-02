@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 import { canRemove, duplicateNode, pasteNode, pastePlace } from '../../../src/services/design/clipboard';
-import { findNode, findParent } from '../../../src/services/design/treeEdit';
+import { findNode, findParent } from '../../../src/tree/findParts';
 
 const makeTree = (): RocketTree =>
   ({

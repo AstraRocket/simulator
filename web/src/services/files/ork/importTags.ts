@@ -1,12 +1,12 @@
 import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
 import { appPresetType } from './presetTypes';
 import { xmlText as text } from '../xmlUtil';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { clampCount, finiteNum } from './numbers';
 import { readDecimal } from '../numberText';
 import { MAX_ASSEMBLY_INSTANCES, MAX_FIN_COUNT } from './importLimits';
 import { EXTRA_KEY, readPassthrough } from './passthrough';
-import { BAYS_KEY, MAIN_DEVICE_KEY, readBays, readMainDevice } from './orkBays';
+import { BAYS_KEY, MAIN_DEVICE_KEY, OPENS_AT_KEY, readBays, readFlags, readMainDevice, readOpensAt } from './orkBays';
 import type { OrkDeployOverride, OrkSepOverride } from '../orkTypes';
 import { hexOf, packRgb } from '../../design/colorHex';
 import { BUILDER_DEFAULT, INSIDE_COLOR_TYPES, type PartAppearance } from '../../design/appearance';
@@ -18,6 +18,7 @@ import { CLUSTER_POINTS } from '../../../tree/cluster';
 import { keyedNote, notePartName, type ImportNote } from '../importNote';
 import { PROFILE_SHAPES } from '../../../tree/shapeProfile';
 import { rebaseTabOffset } from '../../../tree/finPlanform';
+import { shearModulusOf } from '../../materials/materialTypes';
 
 /** `BooleanSetter` ignores case. */
 export function isTrueTag(el: Element, tag: string): boolean {
@@ -107,8 +108,8 @@ function readBulkMaterial(el: Element, node: ComponentNode): void {
   const group = m.getAttribute('group');
   if (group) node['materialGroup'] = group;
   // Absent stays absent: `MaterialSetter` treats its presence as user-set.
-  const shear = finiteNum(m.getAttribute('shearModulus'));
-  if (shear !== undefined && shear >= 0) node['shearModulus'] = shear;
+  const shear = shearModulusOf(finiteNum(m.getAttribute('shearModulus')));
+  if (shear !== undefined) node['shearModulus'] = shear;
 }
 
 export function readSoftMaterial(
@@ -170,8 +171,8 @@ function readFillet(el: Element, node: ComponentNode): void {
   if (group) node['filletMaterialGroup'] = group;
   const name = (m.textContent ?? '').trim();
   if (name) node['filletMaterialName'] = name;
-  const shear = finiteNum(m.getAttribute('shearModulus'));
-  if (shear !== undefined && shear >= 0) node['filletShearModulus'] = shear;
+  const shear = shearModulusOf(finiteNum(m.getAttribute('shearModulus')));
+  if (shear !== undefined) node['filletShearModulus'] = shear;
 }
 
 export function readFinRotation(el: Element, node: ComponentNode): void {
@@ -338,6 +339,9 @@ export function readCommon(el: Element, node: ComponentNode, withPosition: boole
   const bays = readBays(el);
   if (bays) node[BAYS_KEY] = bays;
   if (readMainDevice(el)) node[MAIN_DEVICE_KEY] = true;
+  const opens = readOpensAt(el);
+  if (opens) node[OPENS_AT_KEY] = opens;
+  readFlags(el, node);
   const nm = text(el, ':scope > name');
   if (nm) node.name = nm;
   const cmt = text(el, ':scope > comment');

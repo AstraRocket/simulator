@@ -52,7 +52,7 @@ export function MaterialPicker({
   const fu = u.at(scope, quantity);
   // No fixed decimals: 680 kg/m³ and 0.68 g/cm³ need different counts.
   const density = (si: number) => fu.fmt(si);
-  const form = useCustomMaterialForm({ type, design, fu, setMats, onChange });
+  const form = useCustomMaterialForm({ type, design, setMats, onChange });
 
   const loaded = useAsyncLoad(() => materialsForType(type), type, { onLoaded: setMats, refresh: libraryVersion });
   const loadErr = loaded.error !== null ? t('material.loadFailed') : null;

@@ -7,7 +7,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 
 import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/openRocketEngine';
 import { useWorkspaceStore } from '../../src/state/store';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { buildConfiguredRocket } from '../../src/services/design/buildRocket';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';

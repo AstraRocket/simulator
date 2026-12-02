@@ -10,6 +10,8 @@ import { __setBayStoreForTests, rememberBays, restoreBays, savedBays } from '../
 import { useBayBackup } from '../../../src/state/useBayBackup';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import { separationColumns } from '../../../src/components/config/configColumns';
+import i18n from '../../../src/i18n';
 
 const at = (offset: number) => ({ method: 'top', offset });
 
@@ -163,15 +165,19 @@ describe('the Bays view', () => {
     expect(screen.queryByRole('region', { name: 'Empty' })).toBeNull();
   });
 
-  it('puts a single-stage design’s bays in a stage card too, an unnamed one labeled by its type', () => {
+  // The Separation table on the same tab is the reference: desktop has no bays pane.
+  const tableLabels = () => separationColumns(state(), i18n.t.bind(i18n), () => ({}) as never).map((c) => c.label);
+
+  it('puts a single-stage design’s bays in a stage card too, an unnamed one named as the Separation table names it', () => {
     renderWithProviders(<RecoveryBaysPane />);
-    const stage = screen.getByRole('region', { name: 'Stage' });
+    const [name] = tableLabels();
+    const stage = screen.getByRole('region', { name });
     expect(within(stage).getByRole('region', { name: 'Main bay: Upper' })).toBeTruthy();
   });
 
   it('folds a stage’s bays away and opens them again', () => {
     renderWithProviders(<RecoveryBaysPane />);
-    const toggle = screen.getByRole('button', { name: 'Stage' });
+    const toggle = screen.getByRole('button', { name: tableLabels()[0] });
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');

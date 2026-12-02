@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { CATALOG_CACHE, MAP_TILE_CACHE } from './src/services/app/cacheNames.ts';
+import { FRAME_SCRIPT } from './src/services/weather/anonymousFrameScript.ts';
+import { withContentSecurityPolicy } from './scripts/lib/contentSecurityPolicy.mjs';
 
 interface PackageInfo {
   version: string;
@@ -75,6 +77,13 @@ const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
   ? ['data/motors.generated.json', 'data/components.generated.json']
   : [];
 
+// The page policy (scripts/lib/contentSecurityPolicy.mjs). The anonymous fetch frame (services/weather) is srcdoc, so
+// it runs under the page's policy and its script is hashed with the page's own.
+const cspOptions = {
+  extraScripts: [FRAME_SCRIPT],
+  dataOrigin: process.env.VITE_DATA_BASE?.trim() ? new URL(process.env.VITE_DATA_BASE.trim()).origin : '',
+};
+
 export default defineConfig({
   base: process.env.PAGES_BASE || '/',
   plugins: [
@@ -89,6 +98,23 @@ export default defineConfig({
           html
             .replaceAll('%APP_TITLE%', appTitle)
             .replaceAll('%STORAGE_PREFIX%', channel ? `astrarocket-${channel}` : 'astrarocket'),
+      },
+    },
+    {
+      // Build only: the dev server injects inline scripts and styles of its own. Last, so every inline script the
+      // other plugins add is in the page before it is hashed.
+      name: 'content-security-policy',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle: {
+        order: 'post',
+        handler(_options, bundle) {
+          for (const file of Object.values(bundle)) {
+            if (file.type === 'asset' && file.fileName.endsWith('.html') && typeof file.source === 'string') {
+              file.source = withContentSecurityPolicy(file.source, cspOptions);
+            }
+          }
+        },
       },
     },
     {
@@ -255,6 +281,15 @@ export default defineConfig({
     __HELP_URL__: JSON.stringify(helpUrl),
     __CONTRIBUTORS_URL__: JSON.stringify(contributorsUrl),
     __UPSTREAM__: JSON.stringify(upstream),
+  },
+  build: {
+    // compatibility.html is its own page: it must still load in a browser the app cannot run in.
+    rolldownOptions: {
+      input: {
+        main: resolvePath(import.meta.dirname, 'index.html'),
+        compatibility: resolvePath(import.meta.dirname, 'compatibility.html'),
+      },
+    },
   },
   // The sim worker dynamic-imports the engine; only ES format can code-split.
   worker: { format: 'es' },

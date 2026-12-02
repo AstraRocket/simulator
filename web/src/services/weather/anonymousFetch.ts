@@ -1,61 +1,21 @@
 // Privacy: a sandboxed frame's opaque origin sends `Origin: null`, no Referer, no cookies.
 // Needs the service to answer `Access-Control-Allow-Origin: *`.
+//
+// Security: requests and answers travel only over a MessageChannel the frame makes and hands up with its ready,
+// which carries a nonce written into its srcdoc's meta tag. A page framing the app can navigate this frame, but the
+// new document cannot know the nonce, so it never gets a port: it neither sees requests nor answers them.
+
+import { FRAME_SCRIPT, MAX_RESPONSE_BYTES } from './anonymousFrameScript';
+
+export { MAX_RESPONSE_BYTES };
 
 export interface AnonymousResponse {
   status: number;
   text: string;
 }
 
-export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
-
 /** Must stay shorter than the weather requests' own deadline. */
 const FRAME_START_TIMEOUT_MS = 5_000;
-
-const FRAME_SCRIPT = `
-const MAX = ${MAX_RESPONSE_BYTES};
-const running = new Map();
-async function readCapped(res, ctl) {
-  if (Number(res.headers.get('content-length')) > MAX) { ctl.abort(); return null; }
-  if (!res.body) return '';
-  const reader = res.body.getReader();
-  const parts = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    n += value.byteLength;
-    if (n > MAX) { reader.cancel().catch(() => {}); ctl.abort(); return null; }
-    parts.push(value);
-  }
-  const all = new Uint8Array(n);
-  let at = 0;
-  for (const p of parts) { all.set(p, at); at += p.byteLength; }
-  return new TextDecoder().decode(all);
-}
-addEventListener('message', async (e) => {
-  if (e.source !== parent) return;
-  const m = e.data;
-  if (!m || typeof m.id !== 'number') return;
-  if (m.cancel) { running.get(m.id)?.abort(); return; }
-  if (typeof m.url !== 'string' || !m.url.startsWith('https://')) {
-    parent.postMessage({ id: m.id, error: 'refused' }, '*');
-    return;
-  }
-  const ctl = new AbortController();
-  running.set(m.id, ctl);
-  try {
-    const res = await fetch(m.url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctl.signal });
-    const text = await readCapped(res, ctl);
-    if (text === null) parent.postMessage({ id: m.id, error: 'tooLarge' }, '*');
-    else parent.postMessage({ id: m.id, status: res.status, text }, '*');
-  } catch (err) {
-    parent.postMessage({ id: m.id, error: ctl.signal.aborted ? 'aborted' : 'network' }, '*');
-  } finally {
-    running.delete(m.id);
-  }
-});
-parent.postMessage({ ready: true }, '*');
-`;
 
 export class AnonymousFetchError extends Error {
   readonly kind: 'network' | 'aborted' | 'tooLarge';
@@ -66,12 +26,11 @@ export class AnonymousFetchError extends Error {
   }
 }
 
-let frame: { el: HTMLIFrameElement; ready: Promise<Window> } | null = null;
+let frame: { el: HTMLIFrameElement; ready: Promise<MessagePort> } | null = null;
 let nextId = 1;
 const pending = new Map<number, { resolve: (r: AnonymousResponse) => void; reject: (e: Error) => void }>();
 
-function onMessage(e: MessageEvent): void {
-  if (!frame || e.source !== frame.el.contentWindow) return;
+function onReply(e: MessageEvent): void {
   const m = e.data as { id?: number; status?: number; text?: unknown; error?: string };
   if (typeof m?.id !== 'number') return;
   const p = pending.get(m.id);
@@ -89,23 +48,31 @@ function onMessage(e: MessageEvent): void {
   }
 }
 
-function frameWindow(): Promise<Window> {
+function newNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function framePort(): Promise<MessagePort> {
   if (frame) return frame.ready;
+  const nonce = newNonce();
   const el = document.createElement('iframe');
   // No allow-same-origin: that would give the frame the page's origin.
   el.setAttribute('sandbox', 'allow-scripts');
   el.setAttribute('aria-hidden', 'true');
   el.tabIndex = -1;
   el.style.display = 'none';
-  el.srcdoc = `<!doctype html><meta charset="utf-8"><script>${FRAME_SCRIPT}</script>`;
-  const ready = new Promise<Window>((resolve, reject) => {
+  // The nonce is hex, so it needs no escaping in the attribute.
+  el.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="nonce" content="${nonce}"><script>${FRAME_SCRIPT}</script>`;
+  const ready = new Promise<MessagePort>((resolve, reject) => {
     const hello = (e: MessageEvent) => {
       const win = el.contentWindow;
-      if (!win || e.source !== win || !(e.data as { ready?: boolean })?.ready) return;
+      const port = e.ports[0];
+      if (!win || e.source !== win || (e.data as { ready?: unknown })?.ready !== nonce || !port) return;
       clearTimeout(timer);
       window.removeEventListener('message', hello);
-      window.addEventListener('message', onMessage);
-      resolve(win);
+      port.onmessage = onReply;
+      resolve(port);
     };
     const timer = setTimeout(() => {
       window.removeEventListener('message', hello);
@@ -122,15 +89,15 @@ function frameWindow(): Promise<Window> {
   return ready;
 }
 
-function untilReady(ready: Promise<Window>, signal: AbortSignal | undefined): Promise<Window> {
+function untilReady(ready: Promise<MessagePort>, signal: AbortSignal | undefined): Promise<MessagePort> {
   if (!signal) return ready;
-  return new Promise<Window>((resolve, reject) => {
+  return new Promise<MessagePort>((resolve, reject) => {
     const onAbort = () => reject(new AnonymousFetchError('aborted'));
     signal.addEventListener('abort', onAbort, { once: true });
     ready.then(
-      (w) => {
+      (port) => {
         signal.removeEventListener('abort', onAbort);
-        resolve(w);
+        resolve(port);
       },
       (e: unknown) => {
         signal.removeEventListener('abort', onAbort);
@@ -143,12 +110,12 @@ function untilReady(ready: Promise<Window>, signal: AbortSignal | undefined): Pr
 export async function anonymousGet(url: string, signal?: AbortSignal): Promise<AnonymousResponse> {
   if (signal?.aborted) throw new AnonymousFetchError('aborted');
   if (!url.startsWith('https://')) throw new AnonymousFetchError('network');
-  const win = await untilReady(frameWindow(), signal);
+  const port = await untilReady(framePort(), signal);
   if (signal?.aborted) throw new AnonymousFetchError('aborted');
   const id = nextId++;
   return new Promise<AnonymousResponse>((resolve, reject) => {
     const onAbort = () => {
-      win.postMessage({ id, cancel: true }, '*');
+      port.postMessage({ id, cancel: true });
       pending.delete(id);
       reject(new AnonymousFetchError('aborted'));
     };
@@ -163,7 +130,6 @@ export async function anonymousGet(url: string, signal?: AbortSignal): Promise<A
         reject(e);
       },
     });
-    // '*' because the frame's origin is opaque and has no name to target.
-    win.postMessage({ id, url }, '*');
+    port.postMessage({ id, url });
   });
 }

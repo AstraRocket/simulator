@@ -101,6 +101,15 @@ describe("a fin set's flutter check", () => {
     expect(body()).toMatch(/Run the simulation to read the margin/);
   });
 
+  it('reads no margin for an ignored fin set, which the run did not fly', () => {
+    const node = { ...fin('Fiberglass'), ignored: true } as ComponentNode;
+    seed(node, flight(300));
+    open(node);
+    expect(body()).toMatch(/Flutter speed at the pad/);
+    expect(body()).toMatch(/so the simulation did not fly it/);
+    expect(body()).not.toMatch(/goes faster than/);
+  });
+
   it('does not read the margin against an outdated run', () => {
     const node = fin('Fiberglass');
     seed(node, flight(300), true);
@@ -157,8 +166,7 @@ describe('the flutter flight warning', () => {
         tree={s.tree}
         configs={s.configs}
         simPrefs={s.simPrefs}
-        onSetConfig={() => {}}
-        onSelect={() => {}}
+        onPick={() => {}}
         onToggle={() => {}}
         onToggleAll={() => {}}
         onOpenResults={() => {}}

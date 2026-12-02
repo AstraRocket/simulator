@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { exportOrk } from '../../../../src/services/files/orkExport';
 import { importOrk } from '../../../../src/services/files/orkImport';
-import { defaultNode, hasMaterial } from '../../../../src/services/design/treeEdit';
+import { defaultNode } from '../../../../src/services/design/treeEdit';
+import { hasMaterial } from '../../../../src/tree/componentKinds';
 import { readData } from '../../../testing/dataDir';
 import type { MaterialRow } from '../../../../src/services/materials/materialTypes';
 import type { ComponentNode, ComponentType, RocketTree } from '../../../../src/engine/openRocketEngine';

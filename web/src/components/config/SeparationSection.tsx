@@ -2,23 +2,21 @@ import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/openRocketEngine';
 import { designSeparation, type FlightConfig, sepOverride, stageFlies } from '../../services/flight/flightConfigs';
 import { useWorkspaceStore } from '../../state/store';
-import { findStages } from '../../services/design/treeEdit';
+import { findStages } from '../../tree/findParts';
 import { OverrideCard, OverrideNumber, OverrideRow, OverrideSelect, OverrideAltitude } from './OverrideFields';
 import { overrideFieldLabel } from './overrideFieldLabel';
 import { useUnits } from '../../prefs/useUnits';
 import { fmtDelay, propAltitudeUnit } from './configColumns';
-import { partName } from './partName';
+import { partLabel } from '../../i18n/format';
 import { SEPARATION_EVENTS } from '../../services/design/componentFields';
 
 export function SeparationSection({
   config,
   stage,
-  index,
   separates,
 }: {
   config: FlightConfig;
   stage: ComponentNode;
-  index: number;
   separates: boolean;
 }) {
   const { t } = useTranslation();
@@ -37,7 +35,8 @@ export function SeparationSection({
   const baseEvent = design.separationEvent;
   const event = over?.separationEvent ?? baseEvent;
   const alt = propAltitudeUnit(u, stage, 'separationAltitude');
-  const name = partName(stage, index, t);
+  // As desktop's configuration table heads the stage: its name, else its type.
+  const name = partLabel(t, stage);
 
   return (
     <OverrideCard name={name} overridden={!!over}>

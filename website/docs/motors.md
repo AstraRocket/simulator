@@ -2,6 +2,7 @@
 title: "Motors"
 sidebar_position: 9
 ---
+
 A motor is assigned to a rocket's **motor mount** (inner tube). Motors live in a [flight configuration](./flight-configurations.md), and the **Configurations** tab is where they are picked: one card per mount, each showing the motor it holds and a **Change…** button to pick a different one.
 
 ## The motor picker
@@ -33,7 +34,7 @@ The motor guide answers "which of these do I fly": it flies a set of candidate m
 2. Narrow the list with the same filters as the motor picker. **Fits the mount** is on by default. The motors that match are listed below the filters, each ticked; untick any you don't want, until 8 or fewer are ticked. The guide only flies motors whose thrust curve is on your device: the curve bundled with the catalog, or one you imported. A motor with no published curve is left out, and the guide says how many.
 3. Select **Fly**. Each motor is flown once to find its **best delay**, then again at the delay it offers nearest to that, so the deployment speed in its row is the one that delay gives. A tie goes to the shorter delay. Every flight uses the same turbulence seed, so the differences between rows come from the motors.
 
-The table has one row per motor and sorts by any column: the delay it was flown at, the motor's total impulse, average thrust and burn time, apogee, max speed and acceleration, launcher exit speed, stability margin and thrust to weight at launcher exit, time to apogee, best delay, deployment speed and landing speed. **Status** gives each flight the same warnings its results would: launcher exit below the minimum in **Settings > Simulation**, a marginal or unstable margin at exit, a deployment too fast or too slow, and how many flight warnings the engine raised. Hover over the status to read the warnings.
+The table has one row per motor and sorts by any column: the delay it was flown at, the motor's total impulse, average thrust and burn time, apogee, max speed and acceleration, launcher exit speed, stability margin and thrust to weight at launcher exit, time to apogee, best delay, deployment speed and landing speed. **Status** gives each flight the same warnings its results would: launcher exit below the minimum in **Settings > Simulation**, a marginal, unstable or over-stable margin at exit, a deployment too fast or too slow, and how many flight warnings the engine raised. Hover over the status to read the warnings.
 
 A motor that a single run would refuse is listed under the table with the reason. For example, a high power motor makes the launcher angle limit 20°, so a 25° launch is refused for that motor only.
 
@@ -50,9 +51,11 @@ Where a motor offers multiple ejection delays, pick the one you're flying (or a 
 ## Importing your own motors
 
 ### `.eng` files (RASP)
+
 Import a standard **`.eng`** thrust-curve file: it carries its own curve, so no lookup is needed. You can choose several files at once; a file that cannot be read is named and the rest are imported. Imported motors appear in the picker (flagged, and deletable) and are saved in your browser.
 
 ### `.rse` files (RockSim)
+
 The same button takes **`.rse`**, which is the format to use for a **hybrid**. RASP has no way to record a motor's type, so an `.eng` import is a motor of unknown type, while a `.rse` import reads as a hybrid (or reloadable, or single-use) in the motor detail panel. Either format can say a motor is sold **plugged** (in `.eng`, a `P` in the delay list), which is what the picker's plugged filter looks for.
 
 `.rse` also carries more data that affects the simulation. `.eng` gives a single propellant weight and leaves the mass curve to be reconstructed from the thrust curve; `.rse` records the mass at every sample, and the simulation uses those measured figures directly when the file supplies them. It carries the motor's real launch CG too, instead of the mid-length approximation a RASP file forces. A file that asks for its mass or CG to be recalculated (`auto-calc-mass`, `auto-calc-cg`) gets the same reconstruction as `.eng`, which is what OpenRocket does with it.
@@ -60,6 +63,7 @@ The same button takes **`.rse`**, which is the format to use for a **hybrid**. R
 A `.rse` can hold one motor or a manufacturer's whole range; every motor in the file is imported, and the picker says how many were imported. The format is detected from the file's contents rather than its name, so a `.rse` saved as `.eng` still reads correctly.
 
 ### Custom motors
+
 Custom/imported motors persist locally alongside your custom materials, so they're available across your designs on that browser.
 
 ## Multiple mounts

@@ -3,8 +3,8 @@ import i18n from '../../../src/i18n';
 import de from '../../../src/i18n/locales/de.json';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
 import { componentToDxf } from '../../../src/services/exports/dxfExport';
-import { resolveDisc } from '../../../src/services/design/discGeometry';
-import { COMPONENT_DEFAULTS } from '../../../src/services/design/componentDefaults';
+import { resolveDisc } from '../../../src/tree/discGeometry';
+import { COMPONENT_DEFAULTS } from '../../../src/tree/componentDefaults';
 
 const tree = {
   name: 'Cutter',

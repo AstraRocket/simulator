@@ -3,7 +3,7 @@ import { defaultStageName, freshId } from '../../design/orkTree';
 import { shapeParamDefault } from '../../../tree/shapeProfile';
 import { xmlText as text } from '../xmlUtil';
 import { keyedNote, notePartName } from '../importNote';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { RAIL_BUTTON_FALLBACK, settleRailButtonLoad, settleRingOuterLoad } from '../../design/linkedDimensions';
 import { clampCount, finiteNum } from './numbers';
 import { MAX_ASSEMBLY_INSTANCES, MAX_FIN_POINTS, MAX_LINE_COUNT, checkDepth, countComponent } from './importLimits';

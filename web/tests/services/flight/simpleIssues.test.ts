@@ -34,7 +34,18 @@ describe('simpleIssues', () => {
       deployVelocity: 30,
       landingVelocity: MAIN_BAND.max + 1,
     };
-    expect([...simpleIssues(bad, limits)]).toEqual(['slowExit', 'mach', 'stability', 'deployFast', 'hardLanding']);
+    expect([...simpleIssues(bad, limits)]).toEqual(['slowExit', 'mach', 'unstable', 'deployFast', 'hardLanding']);
+  });
+
+  it('reads the margin off the launcher in the bands the Simulations tab uses', () => {
+    const at = (railStability: number) => [...simpleIssues({ ...calm, railStability }, limits)];
+    expect(at(0.5)).toEqual(['unstable']);
+    expect(at(0.79)).toEqual(['unstable']);
+    expect(at(0.8)).toEqual(['marginal']);
+    expect(at(0.9)).toEqual(['marginal']);
+    expect(at(1)).toEqual([]);
+    expect(at(6)).toEqual([]);
+    expect(at(7)).toEqual(['overStable']);
   });
 
   it('raises nothing for a figure the flight did not produce', () => {

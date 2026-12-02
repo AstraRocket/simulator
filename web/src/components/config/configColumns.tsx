@@ -8,13 +8,13 @@ import {
   sepOverride,
   stageFlies,
 } from '../../services/flight/flightConfigs';
-import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../services/design/treeEdit';
+import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
 import type { FieldUnit, Units } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import type { ConfigColumn } from './ConfigsTable';
-import { partName } from './partName';
+
 import { motorDesignation } from '../../services/motors/motorName';
-import { fmtUpTo, withUnit } from '../../i18n/format';
+import { fmtUpTo, partLabel, withUnit } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import { Overridden } from './Overridden';
 
@@ -36,9 +36,9 @@ const triggerText = (event: string, altitude: string | null, delay: number, t: T
   `${event}${altitude ? ` ${altitude}` : ''}${delay ? delayText(delay, t) : ''}`;
 
 export function motorColumns(tree: RocketTree, t: TFunction): ConfigColumn[] {
-  return findMounts(tree).map((mt, i) => ({
+  return findMounts(tree).map((mt) => ({
     id: mt.id as string,
-    label: partName(mt, i, t),
+    label: partLabel(t, mt),
     cell: (c: FlightConfig) => {
       const seated = c.motors[mt.id as string];
       const ign = seated?.ignitionEvent;
@@ -64,9 +64,9 @@ export function recoveryColumns(
   t: TFunction,
   alt: (device: ComponentNode) => FieldUnit,
 ): ConfigColumn[] {
-  return findRecoveryDevices(tree).map((device, i) => ({
+  return findRecoveryDevices(tree).map((device) => ({
     id: device.id as string,
-    label: partName(device, i, t),
+    label: partLabel(t, device),
     cell: (c: FlightConfig) => {
       const over = deployOverride(c, device.id as string);
       const { deployEvent: event, deployAltitude: altitude, deployDelay: delay } = effectiveDeployment(c, device);
@@ -77,6 +77,10 @@ export function recoveryColumns(
   }));
 }
 
+/**
+ * Each stage is headed by its name, else its type, the same in every row, as desktop's configuration table heads
+ * it (`FlightConfigurableTableModel.getColumnName`, the stage's `toString()`).
+ */
 export function separationColumns(
   tree: RocketTree,
   t: TFunction,
@@ -84,9 +88,9 @@ export function separationColumns(
 ): ConfigColumn[] {
   // Every stage, not only separators: the top stage can still be grounded.
   const separates = new Set(findSeparators(tree).map((n) => n.id as string));
-  return findStages(tree).map((stage, i) => ({
+  return findStages(tree).map((stage) => ({
     id: stage.id as string,
-    label: partName(stage, i, t),
+    label: partLabel(t, stage),
     cell: (c: FlightConfig) => {
       const id = stage.id as string;
       if (!stageFlies(c, id)) return <Overridden t={t}>{t('configs.grounded')}</Overridden>;

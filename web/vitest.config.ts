@@ -36,7 +36,7 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/engine/vendor/**', 'src/**/*.d.ts'],
-      thresholds: { lines: 89, branches: 80, functions: 84, statements: 88 },
+      thresholds: { lines: 90, branches: 82, functions: 86, statements: 89 },
     },
   },
 });

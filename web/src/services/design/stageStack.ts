@@ -1,10 +1,13 @@
 import type { RocketTree } from '../../engine/openRocketEngine';
-import { findStages } from './treeEdit';
+import { findStages } from '../../tree/findParts';
 import { stageNodes } from '../../tree/treeWalk';
+import { engineTree } from './engineTree';
 
-/** A parallel booster counts with the stage it is attached to. */
+/** A parallel booster counts with the stage it is attached to. Only stages in the build: an ignored booster is not. */
 export function stageIdsByTopStage(tree: RocketTree): string[][] {
-  return stageNodes(tree).map((st) => findStages({ ...tree, components: [st] }).map((n) => n.id as string));
+  return stageNodes(engineTree(tree, 'flight')).map((st) =>
+    findStages({ ...tree, components: [st] }).map((n) => n.id as string),
+  );
 }
 
 export interface StageSwitch {

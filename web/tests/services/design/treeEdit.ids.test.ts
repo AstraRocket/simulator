@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { addPart, defaultNode, findNode, updateNode } from '../../../src/services/design/treeEdit';
+import { addPart, defaultNode, updateNode } from '../../../src/services/design/treeEdit';
+import { findNode } from '../../../src/tree/findParts';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
 
 describe('treeEdit node ids survive a reload', () => {

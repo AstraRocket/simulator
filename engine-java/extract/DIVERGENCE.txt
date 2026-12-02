@@ -10,19 +10,26 @@
 # what make that true: a count is kept by an edit that swaps one value for
 # another, and by an upstream move that happens not to shift it.
 #
-# Regenerate deliberately with `npm run extract:bless -- --src <openrocket>`
+# Regenerate deliberately with `npm run extract:bless`
 # and say in review WHY a number moved. A delta of 0 means the patch is
 # byte-identical to upstream: that is a leftover, and patches/LEDGER.md says
 # to delete it rather than bless it.
 #
 # `@manifest` hashes the manifest's file list and `@upstream` the content of
 # the upstream files it names, so a dropped manifest line or a substitute
-# upstream fails the check whatever source it came from. Each patch hash and
-# both of these must also appear (first 12 characters) in patches/LEDGER.md.
+# upstream fails the check whatever source it came from. `@patches` hashes
+# the list of patched files and `@shims` the list of shimmed upstream
+# classes, so one leaving, by any route, moves a fingerprint. Each patch hash
+# and these four must also appear (first 12 characters) in patches/LEDGER.md.
+#
+# A `removed` line is a patch that was deleted, with the fingerprint of its
+# removal, which the LEDGER has to quote too.
 #
 
 @manifest 57a6ac369d07e4728e0b5bccd3cd5ad789283e0168534954484e9e1742187630
-@upstream 5be4a457704e9daab862226e26659f96a96d863bbac2e8dbd96dc71f5d78e2b1
+@upstream a2bfc3eb534b8d4c1de17b7302fdf008339d3859a79c412c9271b1bbade5f96f
+@patches 5a0890a04464b012b82d8c854130f90612cff7180141030331882c8ff21d720c
+@shims d5cdc23a37924ffa82d5d6fa7b8e04df19e62751e25db749f89af2d3ebc793b3
 info/openrocket/core/aerodynamics/barrowman/FinSetCalc.java 644 61fddf1ea45bee823f39b83b5174f0ce911188852a634436c6fb20f2e7bb2716 10a7a1f049401c5e8de62003f3fe6e1b912a03d3fbb38bad9387d50ffe2214ce
 info/openrocket/core/aerodynamics/barrowman/SymmetricComponentCalc.java 404 85ba7c8d9f3d52377fdca6af7a7e6ea58ae128b05d5f6de0975bb2176d9a174a 8798cc06c7c21eca4b9887339109c7f29408ef9ce2f11ca39df7c0e4f09d6644
 info/openrocket/core/simulation/SimulationOptions.java 161 2f43ccc03d7e43f5eb25a4b86229f05ff0837e263ef3d31f086cdcc84b7b2eb7 ea5e1dff7f4a177b1b1406037e850b9e1edd55938c102a28ce2589d53818c5ea
@@ -40,8 +47,9 @@ info/openrocket/core/util/Mutable.java 27 91ab90096882fe9ddeef916d772ff2cca45fe0
 info/openrocket/core/simulation/customexpression/IndexExpression.java 25 08cd3291a5790024d3d08bca76598bb9dcf4a732e5c522c2f20b673e30065ede 1e992e87c7c7c13c715b124c997e56a25f99496877c61fa5d506c5185159e508
 info/openrocket/core/rocketcomponent/FlightConfiguration.java 19 96d833ce73ddfbb17cf69b354d9cf980c6f37be974c216f36fb6ac00014d25ba 292e96b7a4aacad071f66f87e0a512e67f9419f98285512f28bbf3332dbc034c
 info/openrocket/core/rocketcomponent/InstanceMap.java 17 cbb1845fbda64cca942db7a9e2081cfbccc0d4f9ffd357b33aa96e36c0b159b8 f805989e8791d1c5dfcd273e9d06c4089792d40388368f06f201b007f6520024
-info/openrocket/core/simulation/BasicEventSimulationEngine.java 13 0519b541818f7333ab65a2813266f1c6686c5062cfbc56d7900901ae8e059c70 9f62a2973dc0b410c202c6469b189341085f6d8596d49b238b2725202270f15b
+info/openrocket/core/util/MonitorableSet.java 14 2126713a6451580132954ae7deafaf819992a3f1558bddaf0260ab38e08d5bb9 e7e84ec7c6413b09033df5f831eb35c7275de36a8cf7bb55c87d728d86046544
 info/openrocket/core/motor/MotorConfigurationId.java 10 ac95a4105a77fa9d6b90743bbe06fbc7da91efc19c91f256adbfad55ebaf7c0a 17a3be94988954152c682696c372e88de1491aca028e7bec3cd63ed2f4980b82
 info/openrocket/core/unit/Unit.java 9 9c7c58c2fc579d2ddb0c8757d73f82990feaa05c7ec8ea018535ab69963a7895 ff22698e44108e9e748c7d57620df9705fb2870cc1533a4dc1a209e84bb98d34
 info/openrocket/core/util/ArrayList.java 8 aaa93107ceac423040618bc2322870b598345bd9b0ad4e8897add29c8e3e4d55 e9644558769196fc55f1a98bf02a1ad459ea603dfd7e1a6d8d657be12ceeb670
 info/openrocket/core/rocketcomponent/ComponentAssembly.java 7 6877195c95d34af14da702fa4f2ce9b34478a2cb7e374c7d80d02352244df787 da97b748bbd20fe7dd31ac7607f5b4072da716564368f9e12e0011c21b30f073
+info/openrocket/core/simulation/BasicEventSimulationEngine.java 6 a95d7a9feffe9d498d7cf75eaddbead259d27e1ef6947fcb7bb225f741f33ef2 9f62a2973dc0b410c202c6469b189341085f6d8596d49b238b2725202270f15b

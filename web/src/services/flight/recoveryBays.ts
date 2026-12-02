@@ -1,6 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { stageNodes, walkNodes } from '../../tree/treeWalk';
-import { findNode, findRecoveryDevices, recoveryDevices, updateNode } from '../design/treeEdit';
+import { findNode, findRecoveryDevices, recoveryDevices } from '../../tree/findParts';
+import { updateNode } from '../design/treeEdit';
 import { DEFAULT_BAY_PRESSURE_PA } from './ejectionCharge';
 import { ejectionBay, PIN_SIZES, type EjectionBay, type PinSize, type ShearPins } from './ejectionBay';
 import { deviceRoles, recoveryCharges, stageNamesById, withCharges, type ChargeRole } from './recoveryCharges';

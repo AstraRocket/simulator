@@ -101,6 +101,7 @@ There is no row for fin fillets. A fillet you add starts as West System Six10, a
 These are on the **Simulation** tab, and seed each new simulation's run (you can still tune per-simulation launch conditions: see [Running a Simulation](./running-a-simulation.md)):
 
 - **Confirm deletion of simulations**: ask before removing a simulation. On by default, because a deleted simulation takes its results with it.
+- **Confirm duplication of simulations**: ask before duplicating the selected simulations. On by default.
 - **Run outdated simulations automatically**: when the Results tab shows a simulation that has never run or whose result is outdated, run it. Off by default.
 
 - **Time step**: the integrator step size. Smaller is more accurate but slower.
@@ -147,7 +148,13 @@ When the key expires, create a new one and paste it in, or clear the field to go
 
 ## Playback {#playback}
 
-- **Default speed**: the speed the 3D flight path starts playing at, from 0.25× to 4×. It is a starting point, not a lock: the speed control in the view changes the current playback without touching this.
+- **Default speed**: the speed the 3D flight path starts playing at, from 0.1× to 16×, where 1× is real time. It is a starting point, not a lock: the speed control in the view changes the current playback without touching this.
+- **Effects**: the 3D flight path's [effects](./views-and-analysis.md#flight-effects), the same switch as **✨** in the view.
+- **Event labels**: the flight events labeled along the 3D flight path, the same switch as **Labels** in the view.
+- **Voice callouts**: the 3D flight path's [voice callouts](./views-and-analysis.md#flight-voice), the same switch as **🔊** in the view. Hidden in a browser that cannot speak, along with the three below.
+- **Voice**: which of your device's voices speaks, the same list as beside **🔊** in the view.
+- **Voice speed**: from 0.75× to 2×, where 1× is the voice's own pace.
+- **Test**: plays a short sample in the chosen voice and speed.
 
 ## Sketch
 
@@ -166,13 +173,12 @@ The other four are deployment thresholds. They color the result tiles *and* reac
 
 - **Deploy-speed warning above**: single deployment (no drogue): above this speed, opening the parachute risks zippering the airframe or tearing the canopy.
 
-The last three apply only to **dual deployment** (a stage carrying a drogue), where the main and the drogue are judged instead of the single threshold above:
+The last two apply only to **dual deployment** (a stage carrying a drogue), where the main is judged instead of the single threshold above. The drogue has no speed check: it opens at apogee, where the rocket is meant to be at its slowest.
 
 - **Main deploy speed (max)**: above this the main is coming out too fast, usually a drogue too small to slow the rocket, or a main set to deploy too high.
 - **Main deploy speed (min)**: below this the main opens while the rocket is barely descending, which normally means it deployed near apogee: a slow descent from full altitude that can drift a long way.
-- **Drogue deploy speed (min)**: below this the drogue comes out too slowly at apogee to inflate properly.
 
-All three depend on the rocket saying which chute is which. That is set on the stage: choose **Dual deployment** under **Recovery deployment type** and pick the parachute or streamer that opens at apogee as the **Drogue device**, and the flight is judged as dual deployment. With **Single deployment** the whole stage is judged against **Deploy-speed warning above** alone.
+Both depend on the rocket saying which chute is which. That is set on the stage: choose **Dual deployment** under **Recovery deployment type** and pick the parachute or streamer that opens at apogee as the **Drogue device**, and the flight is judged as dual deployment. With **Single deployment** the whole stage is judged against **Deploy-speed warning above** alone.
 
 Each of the four deployment thresholds can also be overridden per simulation, in the simulation's own options.
 

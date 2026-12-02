@@ -19,7 +19,7 @@ const tEn = localeTranslator(en);
 // deciding a cell is a formula, so each line is split naively on each.
 
 const TRIGGER = /^[=+\-@\t\r]/;
-const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+const NUMBER = /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
 
 function liveCells(csv: string, split: string): string[] {
   return csv

@@ -22,7 +22,7 @@ Unos 16 MB en total. No tienes que hacer nada para activarlo: basta con dejar qu
 
 El catálogo de motores lleva consigo la **curva de empuje** de cada motor, así que simular sin conexión funciona incluso con motores que nunca has abierto: 1.063 de los 1.156. Los 93 restantes no tienen curva publicada que incluir. El selector los muestra con sus datos, pero no se pueden volar salvo que importes un archivo `.eng` o `.rse` para ellos.
 
-**Las imágenes de mapa son la excepción.** Se descargan según las miras, no de antemano, y las teselas que ya has visto se conservan, así que un campo que consultaste en casa sigue mostrándose en el lanzamiento sin cobertura. Un terreno que no has visto nunca no se puede dibujar sin conexión: el mapa del lugar de lanzamiento recurre a una retícula de coordenadas, y la traza en tierra y la trayectoria 3D a sus gráficos simples, que de todos modos llevan la medida.
+**Las imágenes de mapa son la excepción.** Se descargan según las miras, no de antemano, y las teselas que ya has visto se conservan, así que un campo que consultaste en casa sigue mostrándose en el lanzamiento sin cobertura. Un terreno que no has visto nunca no se puede dibujar sin conexión: el mapa del lugar de lanzamiento recurre a una retícula de coordenadas, y la traza en tierra y la trayectoria 3D a sus gráficos simples, que de todos modos llevan la medida. El [terreno](./views-and-analysis.md#terrain) de la trayectoria 3D solo se conserva durante la sesión, así que necesita conexión.
 
 **El tiempo necesita conexión.** [El tiempo de Open-Meteo](./running-a-simulation.md#weather) se consulta cuando lo pides y no se guarda para usarlo sin conexión. Lo que hayas aplicado se queda en la simulación.
 
@@ -46,6 +46,8 @@ Instalarla le da su propio icono y su propia ventana, sin pestañas ni barra de 
 ## Actualizaciones {#updates}
 
 Cuando se publica una versión nueva, aparece un aviso bajo la cabecera que ofrece **recargar**. Nunca recarga mientras estás mirando la pestaña, porque eso podría interrumpir un diseño a medias, y por la misma razón no es un diálogo, así que puedes terminar lo que estabas escribiendo. Cuando la pestaña lleva unos treinta segundos en segundo plano, sin ningún vuelo, barrido de viento ni diálogo en curso, la actualización se aplica ahí sin preguntar.
+
+Con la aplicación abierta en más de una pestaña, una actualización que aplicas en una recarga las demás solo donde una recarga no pierde nada: no se recarga una pestaña con historial de deshacer, una edición aún sin guardar, un guardado que está fallando o un vuelo, un barrido o un diálogo en curso. Esa pestaña indica que la aplicación se actualizó en otra pestaña y conserva su propio botón **Recargar**. En cuanto queda en segundo plano sin nada que perder, se recarga sola.
 
 **Más tarde** lo oculta y lo vuelve a mostrar al cabo de un par de horas. La **✕** solo oculta el aviso: la actualización se aplica igualmente la próxima vez que la pestaña pase esos treinta segundos en segundo plano, o cuando recargues.
 

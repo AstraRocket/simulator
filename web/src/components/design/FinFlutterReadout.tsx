@@ -4,7 +4,8 @@ import type { ComponentNode } from '../../engine/openRocketEngine';
 import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import { fmtNum } from '../../i18n/format';
-import { useWorkspaceStore, selectActive, selectOutdated } from '../../state/store';
+import { useWorkspaceStore, selectActive, selectOutdated, configOf } from '../../state/store';
+import { flyingNodes } from '../../services/flight/flightConfigs';
 import { finMountOf } from '../../tree/finPlanform';
 import {
   finStockFor,
@@ -43,6 +44,10 @@ function FlutterBody({ node }: { node: ComponentNode }) {
   const siteM = useWorkspaceStore((s) => selectActive(s).launch.launchAltitudeM) ?? 0;
   const outdated = useWorkspaceStore(selectOutdated);
   const result = useWorkspaceStore((s) => selectActive(s).result);
+  // An ignored set, or one on a grounded stage, was not in the flight: no margin against it.
+  const flew = useWorkspaceStore(
+    (s) => flyingNodes(s.tree.components, configOf(s.configs, selectActive(s)), (n) => n.id === node.id).length > 0,
+  );
 
   const materialName = typeof node.materialName === 'string' ? node.materialName : '';
   const matched = finStockFor(materialName);
@@ -52,7 +57,7 @@ function FlutterBody({ node }: { node: ComponentNode }) {
   };
 
   const fin = useMemo(() => flutterFin(node, node.id ? finMountOf(tree, node.id) : null), [node, tree]);
-  const current = result && !outdated ? result : null;
+  const current = result && !outdated && flew ? result : null;
   const padP = current?.series['P']?.[0];
   const padA = current?.series['Vs']?.[0];
   const atPad =
@@ -100,7 +105,7 @@ function FlutterBody({ node }: { node: ComponentNode }) {
             </>
           ) : (
             <p className="text-xs text-ink-muted">
-              {t(outdated && result ? 'finFlutter.outdated' : 'finFlutter.needsRun')}
+              {t(!flew ? 'finFlutter.notFlown' : outdated && result ? 'finFlutter.outdated' : 'finFlutter.needsRun')}
             </p>
           )}
           <p className="text-[10px] text-ink-faint">{t('flutterTool.estimate')}</p>

@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { __setEngineForTests, OpenRocketDesign, type RocketTree } from '../../../src/engine/openRocketEngine';
 import { C6 } from '../../../src/engine/api';
 import { importOrk } from '../../../src/services/files/orkFile';
-import { findMounts } from '../../../src/services/design/treeEdit';
+import { findMounts } from '../../../src/tree/findParts';
 import { badDimensions, REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';
 import { FIELDS } from '../../../src/services/design/componentFields';
 import { designBlocker } from '../../../src/services/flight/runnability';

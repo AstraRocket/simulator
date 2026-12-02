@@ -21,7 +21,8 @@ export function LandingMap({
   latitudeDeg: number;
   longitudeDeg: number;
   path: readonly GroundPoint[];
-  landing: GroundPoint;
+  /** Null when the flight drawn did not land: only the samples are marked. */
+  landing: GroundPoint | null;
   samples: readonly GroundPoint[];
   ellipse: DriftEllipse | null;
   distanceUnit: FieldUnit;
@@ -35,7 +36,7 @@ export function LandingMap({
 
   const zone = useMemo(() => (ellipse ? ellipsePolygon(ellipse) : []), [ellipse]);
   const extent = useMemo(
-    () => trackExtent([], [...path, ...samples, ...zone, landing]),
+    () => trackExtent([], [...path, ...samples, ...zone, ...(landing ? [landing] : [])]),
     [path, samples, zone, landing],
   );
 
@@ -49,7 +50,11 @@ export function LandingMap({
         site={{ lat: latitudeDeg, lon: longitudeDeg }}
         ground={ground}
         fmtDist={fmtDist}
-        ariaLabel={t('landing.mapLabel', { distance: fmtDist(distanceFromPad(landing)) })}
+        ariaLabel={
+          landing
+            ? t('landing.mapLabel', { distance: fmtDist(distanceFromPad(landing)) })
+            : t('landing.mapLabelSamples')
+        }
         under={({ X, Y, poly, mapOn }) => (
           <>
             {zone.length > 2 && <ZoneEllipse points={poly(zone)} color={token('warn-500')} />}
@@ -60,7 +65,7 @@ export function LandingMap({
         {({ X, Y, poly, mapOn }) => (
           <>
             <LinedTrack points={poly(path)} color={token('accent-400')} mapOn={mapOn} />
-            <LandingRing at={landing} r={5} color={token('accent-400')} mapOn={mapOn} X={X} Y={Y} />
+            {landing && <LandingRing at={landing} r={5} color={token('accent-400')} mapOn={mapOn} X={X} Y={Y} />}
           </>
         )}
       </PlanView>

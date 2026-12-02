@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { StaticInfo } from '../../engine/api';
 import { stabilityState, stabilityToneOf } from '../../services/flight/simReport';
 import { useUnits } from '../../prefs/useUnits';
-import { marginText } from '../../tree/schematicGeometry';
+import { marginText } from './stabilityText';
 import { NO_VALUE } from '../../i18n/noValue';
 
 export function InfoOverlay({ info }: { info: StaticInfo | null }) {

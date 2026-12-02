@@ -2,6 +2,7 @@
 title: "Views & Analysis"
 sidebar_position: 11
 ---
+
 The center pane's toolbar switches between views, and each tab has its own set. The **Design** tab has **2D**, **3D** and **Aero**. The **Results** tab, which appears once a simulation has produced a result, has **Flight**, **3D path**, **Ground track** and **Environment**.
 
 On a phone the design views live on the **Sketch** tab and the flight views on **Results**, which appears once a run has produced one. Each tab's toolbar offers only its own views. The toolbar turns with the drawing so it always sits along the long edge of the screen. See [Getting Started](./getting-started.md#the-layout).
@@ -47,23 +48,23 @@ An interactive 3D model of the rocket: orbit to inspect the geometry from any an
 Drag and stability vs Mach number, for analyzing high-speed behavior:
 
 - **Cd vs Mach**: total drag coefficient across the Mach range. A second **power-on** curve appears only when a stage declares a nozzle exit diameter (an imported `.ork` property; there is no field for it in the editor). It is the one figure in this panel that depends on the motor (everything else is geometry) so the toolbar names the motor it was computed for, which is whichever the active simulation has loaded.
-- **Drag breakdown**: friction / pressure / base contributions, stacked. For the same split *per part*, see the **Per component** pane below.
-- **CP vs Mach**: how the center of pressure moves with speed. The buttons in the card's corner choose how the axis reads: your **length unit**, **% body** (a percentage of the overall airframe length, which is how far along the rocket you are looking at), or **% length** (a percentage of the *aerodynamic* length, which is the figure desktop OpenRocket quotes). The two percentages differ on any design carrying something outside the aerodynamic envelope (an overhanging rail button, a shock cord, a tail mass) so both are offered rather than one being chosen for you. A reading with no length to divide by is not offered at all.
+- **Drag breakdown**: friction / pressure / base contributions, stacked. For the same split _per part_, see the **Per component** pane below.
+- **CP vs Mach**: how the center of pressure moves with speed. The buttons in the card's corner choose how the axis reads: your **length unit**, **% body** (a percentage of the overall airframe length, which is how far along the rocket you are looking at), or **% length** (a percentage of the _aerodynamic_ length, which is the figure desktop OpenRocket quotes). The two percentages differ on any design carrying something outside the aerodynamic envelope (an overhanging rail button, a shock cord, a tail mass) so both are offered rather than one being chosen for you. A reading with no length to divide by is not offered at all.
 
 A row of **flight conditions** sets what the whole sweep is flown at:
 
 - **AoA**: angle of attack, in your angle unit. At 0 the rocket flies straight; raising it moves the CP.
-- **Wind dir**: the wind's direction about the roll axis, in your angle unit. **Worst** sets it to the angle where this rocket's CP sits farthest forward, i.e. where it is *least* stable: the safety question "is it stable in any orientation". For a symmetric three-fin rocket the CP does not depend on this angle at all and Worst reports 0; on a two-fin or otherwise asymmetric design it matters a great deal.
-- **Roll rate**: in your roll-rate unit, revolutions per second by default (set on **Settings ▸ Units**). Roll *damping* opposes an existing roll, so that column reads zero until you set one.
+- **Wind dir**: the wind's direction about the roll axis, in your angle unit. **Worst** sets it to the angle where this rocket's CP sits farthest forward, i.e. where it is _least_ stable: the safety question "is it stable in any orientation". For a symmetric three-fin rocket the CP does not depend on this angle at all and Worst reports 0; on a two-fin or otherwise asymmetric design it matters a great deal.
+- **Roll rate**: in your roll-rate unit, revolutions per second by default (set on **Settings ▸ Units**). Roll _damping_ opposes an existing roll, so that column reads zero until you set one.
 - **Altitude**: the altitude the whole sweep is flown at, in your altitude unit. The air there sets the Reynolds number and so the skin friction; 0 is sea level.
 
 A **Charts / Per component** switch chooses what the panel shows: the three curves, or the tables below. The tables report at a single Mach: the hover crosshair on the **Charts** pane picks it, and so does a slider shown on both panes, which steps only to Mach numbers the sweep actually computed. The two share one value, so switching panes lands on whatever you were just looking at.
 
-**Drag by component** tabulates each part's drag at that Mach, split into **pressure / base / friction**: the same figures desktop OpenRocket shows in *Component Analysis ▸ Drag characteristics*. Rows are ordered worst-first and sum to the whole rocket. Cells are **shaded in proportion to their value** so the parts that cost you drag stand out without reading every figure, with the scale shown beneath the table. Two styles are offered, switched from the buttons beside the legend (or from **Settings ▸ Colors**: it is one preference, so either place sets it and it is remembered): *By magnitude* (the default) is one color that strengthens with the value, scaled against the largest figure in the table; *By heat* is the desktop's green-to-red on its own fixed 0–1.5 Cd scale, with dark text on light cells, for anyone used to reading it there. *By heat* shades this drag table only: its scale is an absolute Cd one, and CNα and the roll coefficients are not on it, so those tables stay unshaded under that choice (the desktop colors only its drag tab for the same reason).
+**Drag by component** tabulates each part's drag at that Mach, split into **pressure / base / friction**: the same figures desktop OpenRocket shows in _Component Analysis ▸ Drag characteristics_. Rows are ordered worst-first and sum to the whole rocket. Cells are **shaded in proportion to their value** so the parts that cost you drag stand out without reading every figure, with the scale shown beneath the table. Two styles are offered, switched from the buttons beside the legend (or from **Settings ▸ Colors**: it is one preference, so either place sets it and it is remembered): _By magnitude_ (the default) is one color that strengthens with the value, scaled against the largest figure in the table; _By heat_ is the desktop's green-to-red on its own fixed 0–1.5 Cd scale, with dark text on light cells, for anyone used to reading it there. _By heat_ shades this drag table only: its scale is an absolute Cd one, and CNα and the roll coefficients are not on it, so those tables stay unshaded under that choice (the desktop colors only its drag tab for the same reason).
 
 A part that exists more than once (a fin set, most often) also gets a **Per instance** column reading `0.251 × 3`: one fin's drag and how many there are. The **Cd** column is always the total for all of them.
 
-**Stability contribution** is the companion table, and the one that answers *why the CP is where it is*: each part's **CNα** (its share of the rocket's normal-force slope) and its own **CP**. The fin set usually carries the great majority of the CNα (that is what holds the CP aft) while the nose cone contributes a couple of units pulling it forward. The rocket's CP is the CNα-weighted mean of the rows. Parts that carry no normal force, such as a straight body tube, are left out rather than listed as zeros. Each row also carries the part's **mass** (one instance and all instances) and the CG of the set, so the two halves of a stability question sit side by side. The CP is given three ways: in your **length unit**, as **CP (% body)** over the overall airframe length, and as **CP (% length)** over the aerodynamic length, which are the same two percentages the CP vs Mach chart offers. Do not confuse either with the **%** column at the far right, which is the part's share of the rocket's CNα, not a position.
+**Stability contribution** is the companion table, and the one that answers _why the CP is where it is_: each part's **CNα** (its share of the rocket's normal-force slope) and its own **CP**. The fin set usually carries the great majority of the CNα (that is what holds the CP aft) while the nose cone contributes a couple of units pulling it forward. The rocket's CP is the CNα-weighted mean of the rows. Parts that carry no normal force, such as a straight body tube, are left out rather than listed as zeros. Each row also carries the part's **mass** (one instance and all instances) and the CG of the set, so the two halves of a stability question sit side by side. The CP is given three ways: in your **length unit**, as **CP (% body)** over the overall airframe length, and as **CP (% length)** over the aerodynamic length, which are the same two percentages the CP vs Mach chart offers. Do not confuse either with the **%** column at the far right, which is the part's share of the rocket's CNα, not a position.
 
 **Roll dynamics** lists every fin set with its **roll forcing** and **roll damping** coefficients. Both read zero on a rocket that is neither canted nor rolling: that is the correct value, not a missing table. Give a fin set a **cant angle** and the forcing coefficient comes up, which shows the cant at work. Damping opposes an existing roll, so it needs the **Roll rate** control above.
 
@@ -73,7 +74,7 @@ You can export these as **CSV** (see [Files & Exports](./files-and-exports.md)).
 
 ## Flight (after a simulation)
 
-A panel of **flight charts** over time: altitude, velocity, acceleration, Mach, thrust, drag, mass, stability, CP, CG and angle of attack, plus **dynamic pressure**, **q·α** (dynamic pressure times the angle of attack, which the side load on fins and couplers follows), **roll rate**, and **roll rate ÷ pitch frequency**. That last one divides the roll rate by the pitch natural frequency (`ωn`), both in rad/s, so it has no unit. A shaded band from 0.85 to 1.15 with a line at 1 marks where roll and pitch can couple ([roll–pitch resonance](./glossary.md)), and a line under the chart says when the roll rate crossed the pitch frequency during forward flight and how long it stayed within ±15% of it. The chart is blank on the launch guide and wherever the engine leaves `ωn` blank (CP ahead of CG), and stops at deployment like the other aerodynamic charts. In the simulation a rocket rolls when its fins are canted; without cant it hardly rolls, and the chart stays near zero. Flight events (burnout, apogee, deployment, landing) are marked, which answers *when*; the **[Flight events](./running-a-simulation.md#flight-events)** table on the Results pane reads the same events down a list, each with the state of the rocket at that instant. Toggle which measures show from the chip bar. **Add a series…** at the end of the bar adds a chart for anything else the simulation recorded, named as desktop OpenRocket names it: position east and north, lateral distance, latitude and longitude, pitch and yaw rates, the Reynolds number, the drag coefficients and their friction / pressure / base split, the moment coefficients, wind, the air's temperature, pressure and density, motor mass, the time step and more. An added chart gets a chip of its own, which closes it. **Custom Expressions…**, also in the list, opens the dialog to [define your own](./custom-expressions.md). **Y against X…** plots one series against another instead of against time: pick the Y and X axes and **Add chart**, for drag coefficient against Mach, north against east, or any other pair. Two distances (north against east) are drawn to one scale, so the curve keeps its shape over the ground, and an aerodynamic series (CP, stability, q·α) stops at the end of forward flight, as on its own chart. Hover for a synchronized crosshair and value readout across every chart, and zoom / pan the time axis (the +/− buttons, drag, or Ctrl / pinch-scroll). **The measures you pick are remembered**: open thrust and mass once and they are still open next time, in this design and any other. **Velocity vs altitude** plots the climb and the descent against altitude instead of time. It and every pair you add do not zoom with the time axis, and the crosshair's moment shows as a dot on the curve. The **⤢** in a chart's corner shows that chart alone at the full height of the pane, and **⤡** brings the others back.
+A panel of **flight charts** over time: altitude, velocity, acceleration, Mach, thrust, drag, mass, stability, CP, CG and angle of attack, plus **dynamic pressure**, **q·α** (dynamic pressure times the angle of attack, which the side load on fins and couplers follows), **roll rate**, and **roll rate ÷ pitch frequency**. That last one divides the roll rate by the pitch natural frequency (`ωn`), both in rad/s, so it has no unit. A shaded band from 0.85 to 1.15 with a line at 1 marks where roll and pitch can couple ([roll–pitch resonance](./glossary.md)), and a line under the chart says when the roll rate crossed the pitch frequency during forward flight and how long it stayed within ±15% of it. The chart is blank on the launch guide and wherever the engine leaves `ωn` blank (CP ahead of CG), and stops at deployment like the other aerodynamic charts. In the simulation a rocket rolls when its fins are canted; without cant it hardly rolls, and the chart stays near zero. Flight events (burnout, apogee, deployment, landing) are marked, which answers _when_; the **[Flight events](./running-a-simulation.md#flight-events)** table on the Results pane reads the same events down a list, each with the state of the rocket at that instant. Toggle which measures show from the chip bar. **Add a series…** at the end of the bar adds a chart for anything else the simulation recorded, named as desktop OpenRocket names it: position east and north, lateral distance, latitude and longitude, pitch and yaw rates, the Reynolds number, the drag coefficients and their friction / pressure / base split, the moment coefficients, wind, the air's temperature, pressure and density, motor mass, the time step and more. An added chart gets a chip of its own, which closes it. **Custom Expressions…**, also in the list, opens the dialog to [define your own](./custom-expressions.md). **Y against X…** plots one series against another instead of against time: pick the Y and X axes and **Add chart**, for drag coefficient against Mach, north against east, or any other pair. Two distances (north against east) are drawn to one scale, so the curve keeps its shape over the ground, and an aerodynamic series (CP, stability, q·α) stops at the end of forward flight, as on its own chart. Hover for a synchronized crosshair and value readout across every chart, and zoom / pan the time axis (the +/− buttons, drag, or Ctrl / pinch-scroll). **The measures you pick are remembered**: open thrust and mass once and they are still open next time, in this design and any other. **Velocity vs altitude** plots the climb and the descent against altitude instead of time. It and every pair you add do not zoom with the time axis, and the crosshair's moment shows as a dot on the curve. The **⤢** in a chart's corner shows that chart alone at the full height of the pane, and **⤡** brings the others back.
 
 **Choosing which flight**: run one simulation and the pane's title is simply its name. Run several at once and the title becomes a **picker** listing exactly those: click it and choose the flight to read. One flight shows at a time, and the choice applies to all four results views (the charts, the [ground track](#ground-track-after-a-simulation), the 3D path and the [environment](#environment-after-a-simulation)), so switching shows you the same flight whichever way you are looking at it.
 
@@ -83,7 +84,7 @@ This picker is separate from the Simulations tab's checkboxes, which choose what
 
 ## Ground track (after a simulation)
 
-The flight seen from **directly above**: where the rocket went over the ground, ignoring height. The 3D path shows *how it flew*; this view shows *where it came down, and how far from the pad*.
+The flight seen from **directly above**: where the rocket went over the ground, ignoring height. The 3D path shows _how it flew_; this view shows _where it came down, and how far from the pad_.
 
 North is up, the pad is at the center, and both axes share one scale, so the picture reads like a map of the field you are standing on. **Range rings** carry the measurement, labeled in your distance unit, and each track ends in a ring at its landing point. Underneath, every track reports **how far** and **which bearing** it landed from the pad.
 
@@ -118,7 +119,7 @@ You set the grid: a wind speed **from** and **to**, how many **speeds** to step 
 The result draws three things on the plan view, in each stage's own color:
 
 - The **shaded envelope**: the exact region of the conditions flown. Nothing in the sweep landed outside it, and this is the shape to walk out and look at.
-- The **dashed ellipse**: the same landings as a center, two axes and a bearing, at two standard deviations. This is the familiar recovery ellipse, the version that fits on a flight card and compares between designs, motors and days. Over an all-around sweep it correctly sits *inside* the ring of landings rather than around it.
+- The **dashed ellipse**: the same landings as a center, two axes and a bearing, at two standard deviations. This is the familiar recovery ellipse, the version that fits on a flight card and compares between designs, motors and days. Over an all-around sweep it correctly sits _inside_ the ring of landings rather than around it.
 - A **dot per flight**, and a cross at the mean landing. Where the dots crowd is where the rocket lands on most of the days the sweep covers.
 
 The readout under the plot gains the **range band** for each stage (the nearest and farthest of its swept landings) beside the distance and bearing of the flight you were already reading.
@@ -131,15 +132,91 @@ A sweep belongs to the flight it was built around, and only one is held at a tim
 
 The flight **trajectory in 3D**: the rocket's path through space, including drift from wind.
 
+The rocket flies it in the **attitude the engine recorded**, so it leans into the wind, shows its angle of attack and rolls as its fins drive it. Each **stage that separates** leaves the stack and flies its own path to the ground. Once a recovery device opens, the part under it swings to hang nose up, which is drawn rather than simulated: the engine stops turning the rocket there. An imported flight with no recorded attitude points along its path instead.
+
+Every **motor** has its own flame, at its own nozzle and in its propellant's [exhaust style](./tools.md#exhaust-styles), longer or shorter as the recorded thrust rises and falls. Every **recovery device** opens at its own deployment and stays out until its stage lands. A parachute has the part's diameter, lines and color, and a streamer its strip; how they fill, lean and sway is drawn rather than simulated.
+
+**Smoke** leaves each nozzle and drifts with the wind the flight recorded, with a puff at each ejection charge and each in-line stage separation. The **pad** has a rod of the launch's length, leaning the way the rocket did at launch. The **compass** at the top right turns with the camera; its arrow points the way the wind is blowing where the tracked part is, over the wind's speed. The **grid** has lines every meter, 10 m, 100 m and so on, the finer ones showing as you move closer.
+
 The **ground plane can carry the same aerial imagery**, laid at the launch site's coordinates so the trajectory arcs over the real field rather than over an empty grid. The same **None · Satellite · Street** buttons sit at the top left, starting on **None** and sharing their choice with the ground track and the launch-site map. The imagery covers a little past the farthest the rocket got from the pad rather than the whole plane, so a three-hundred-meter flight does not fetch a kilometer of scenery on either side; the reference grid continues beyond its edge.
+
+### Terrain {#terrain}
+
+The engine flies every flight over level ground at the pad's height. **Terrain**, under the layer buttons, raises the ground to its real shape instead, and lands the drawn flight on it. It starts off, and nothing is fetched until you turn it on.
+
+- **The ground**: the imagery is draped over the hills and valleys, with slopes facing away from the light shaded darker; with the layer on **None** the bare ground is drawn. Hills hide the path behind them. The ground covers the same area as the imagery.
+- **Landing on higher ground**: the descent ends where it first meets the terrain. Everything drawn is the engine's flight, only shorter.
+- **Landing on lower ground**: the engine stops at the pad's height, so the descent is carried on from there at its last descent rate and drift until it meets the ground. That stretch is an estimate, not engine output, and is drawn **dashed**.
+- **The landing** ring, the landed rocket, the landing label, its caption and its mark on the timeline all move to where the drawn path ends.
+
+A panel under the button gives each part's landing **on terrain**, as distance and bearing from the pad, beside the **simulation**'s own landing on level ground, and how much of the drop was estimated. The results cards, the ground track and the exports keep the simulation's numbers.
+
+**1× · 2× · 5× · 10×** beside the button draws the ground that many times taller, so gentle slopes show. The drawn path lands on the ground as drawn, so it ends sooner over an exaggerated hill and later in an exaggerated valley; the panel's numbers always come from the real heights, and it says when the heights are exaggerated.
+
+Heights come from the [Mapzen terrain tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/), built from SRTM, USGS 3DEP, GMTED and other sources, about 30 m apart in the United States and about 90 m elsewhere. A flight needs only a few tiles; the requests carry the tiles' map coordinates, which name the launch area, and nothing else. Tiles are kept for the session but not for offline use, so terrain needs a connection. If they cannot be loaded, a note at the bottom right says why.
 
 An **⬇ Export** button saves the flight path for mapping tools as **KML (Google Earth)**, **GPX track** or **Waypoint CSV**, with options for which waypoints and lines to include, and support for your own templates. See [Files & Exports](./files-and-exports.md#exporting-the-flight-path-kml--gpx--csv).
 
 ### Playing the flight back
 
-The 3D path replays the flight rather than only drawing it. **▶** (**Play flight**) starts a T-minus countdown (5, 4, 3, 2, 1) and then launches; clicking again during the countdown cancels it, and during the flight pauses. Drag the **timeline** to scrub to any moment, and pick a **speed** from ¼× to 4×. At 1× the whole flight plays in 8 seconds, whatever its length, at an even pace through flight time.
+The 3D path replays the flight rather than only drawing it. **▶** (**Play flight**) starts a T-minus countdown (5, 4, 3, 2, 1) and then launches; clicking again during the countdown cancels it, and during the flight pauses. Drag the **timeline** to scrub to any moment, and pick a **speed** from ⅒× to 16×. 1× is real time.
 
-Beside the play button, **⟲** (**Reset to launch**) stops playback and returns to liftoff, **⟳** (**Loop playback**) starts the flight again each time it ends, and **⊙ Follow** keeps the camera on the rocket as it flies.
+Beside the play button, **⟲** (**Reset to launch**) stops playback and returns to liftoff, and **⟳** (**Loop playback**) starts the flight again each time it ends. The marks over the timeline are the flight's events; **Jump to event** lists them and goes straight to one. The path still to be flown is drawn faintly.
+
+Each of those events is also labeled on the path where it happened, once the flight reaches it: liftoff, burnout, separation, apogee, each recovery deployment and each landing, on the track of the part it happened to. Events at the same spot, such as a drogue opening at apogee, share one label. Each label sits a little out to the side of the path, on the outside of the flight, so it does not cover the line; it moves to stay there as you turn the camera. **Labels** (**Event labels**) turns the labels on and off; your choice is kept, and it is also under **[Settings ▸ Playback](./settings.md#playback)**.
+
+When stages separate, a menu picks **which part to track**: the cameras and the altitude and velocity readouts go with it.
+
+### Recording a video {#flight-video}
+
+**⏺** (**Record video**) saves the replay as a video file. It goes back to liftoff, plays the flight through without the countdown, and saves the video when the replay ends. The button turns red while it records. Altitude, velocity and time are drawn into the top left, and the phase colors and the wind compass into the top right, the compass turning with the camera as it does on screen. Each event marked on the timeline (liftoff, burnout, separation, apogee, deployment, landing) pops up as a caption at the bottom as it happens, with the height for those off the ground, and a bar along the bottom edge shows the flight's progress with a tick at each event. A caption stays up for the same few seconds of video at any playback speed. Pausing, dragging the timeline, reset or **⏹** ends the recording early and saves what was recorded. Recording turns **Loop playback** off, since a looping flight never ends.
+
+The video is what the 3D view shows at the size it is on screen, so a larger window gives a sharper video. The camera, speed and effects are yours to set before you start, and the camera can be moved while it records. Browsers that can write MP4 save MP4; others save WebM. The button is hidden in a browser that cannot record video.
+
+The recording is saved as a **zip** holding the video and four marker files, all named alike, so a video editor can cue off the flight's events. Each event is timed where it fell in the video, so changing the speed or jumping to an event while recording keeps them right; events jumped over are left out.
+
+| File              | What it is for               | How to use it                                                                                                                       |
+| ----------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `.mp4` or `.webm` | The video                    |                                                                                                                                     |
+| `.srt`            | Subtitles, one cue per event | Import it into any editor (Premiere, Resolve, Final Cut, Shotcut, CapCut); it lands on its own track at the events.                 |
+| `.edl`            | DaVinci Resolve markers      | Put the video on a timeline starting at 01:00:00:00 (Resolve's default), then **Timeline ▸ Import ▸ Timeline Markers from EDL**.    |
+| `.fcpxml`         | Final Cut Pro project        | **File ▸ Import ▸ XML** in Final Cut Pro or Resolve: the video on a timeline with a marker at each event. Keep it beside the video. |
+| `.chapters.txt`   | YouTube chapters             | Paste it into the video's description. YouTube wants each chapter at least 10 seconds long, so events closer together share one.    |
+
+Final Cut Pro cannot open WebM, and Resolve's support for it varies, so record in a browser that writes MP4 (Chrome, Edge or Safari) when the video is going to an editor.
+
+The video has no sound: [voice callouts](#flight-voice) play through your speakers but are not recorded.
+
+### Voice callouts {#flight-voice}
+
+**🔇** (**Voice callouts**) reads the flight aloud as it plays: the countdown, then each event as the flight reaches it, in the same words as the video's captions, with units said in full (**Apogee, 275 meters**). It speaks in the app's language, in a voice installed on your device. It starts off, and your choice is kept; it is also under **[Settings ▸ Playback](./settings.md#playback)**. The button is hidden in a browser that cannot speak.
+
+While it is on (**🔊**), a list beside it picks the **Voice**: the voices your device has for the app's language, with **Default voice** first. Which voices there are depends on the system and the browser; Windows, macOS and Android each add their own, and Chrome and Edge add online voices that need a connection. A voice chosen on another device, or for another language, falls back to one for the current language.
+
+Jumping to an event or dragging the timeline past one does not read it out; only playing through it does. At high speeds, events close together queue up and are heard late.
+
+### Effects {#flight-effects}
+
+**✨** (**Effects**) turns on the parts of the view that are drawn for looks. The engine does not work them out, and they change no path, time or number. It starts on, and your choice is kept; it is also under **[Settings ▸ Playback](./settings.md#playback)**.
+
+- A **recovery device opens the airframe** when it deploys, and the sections hang on the design's **shock cord**, at the length the design gives it, or the rocket's length where the design has none. The view works out which joint opens: the one at the front of the device's bay, or at the back where the front is walled off by a bulkhead, ring or inner tube. A coupler across a joint, or a shoulder in it, is what comes apart; tubes that only meet end to end are taken as glued unless nothing else opens. Where either end could open, shear pins named in the tube decide, as in **[Ejection charge](./tools.md#ejection-charge)**, and without any the front opens. With dual deployment the drogue parts the rocket in the middle and the main takes the nose off. Each copy of a strap-on or pod opens on its own. A device's **[Opens at](./designing-a-rocket.md#opens-at)** overrides all this.
+- **Blast** spreads over the pad, an ejection charge **flashes** at the mouth of its bay, and the flame **lights** the tail and the ground.
+- A **vapor cone** forms around Mach 1. Whether a real one does depends on the air.
+- A stage the engine says is **tumbling** turns end over end.
+- What lands **lies down** along the wind, each section on its own, under its spilled canopy, in a puff of **dust**. Strap-ons share one recorded path, so they are drawn apart from each other once their devices open.
+
+With effects off, a recovery device hangs from the nose tip and goes away at landing, and everything stays in the attitude the engine left it in.
+
+### Cameras
+
+- **Overview** frames the whole flight, with the rocket drawn large enough to see. Drag to orbit, scroll to zoom.
+- **Follow** keeps the camera on the rocket. Drag and scroll as in the overview.
+- **Launch pad** watches from head height beside the pad, through a lens that narrows as the rocket climbs to keep it the size it was at launch. Scroll to zoom the lens.
+- **Chase** rides behind the rocket along its direction of travel.
+- **Onboard** looks back down the rocket's side, rolling with it.
+- **Director** picks the camera for you and cuts between them: Launch pad for liftoff, Chase through the burn, then Follow through apogee and down. When the part it tracks lands within 150 m of the pad, the last 4 seconds of the descent are seen from the pad, and the landing itself up close. The cuts come from the flight's recorded events, so they fall at the same moments every time.
+
+Every camera but the overview draws the rocket at its **true size** against its path. When that leaves it too small to see, a ring marks where it is. Follow and Chase back off as a recovery device opens, to keep it in view. **⊙** (**Reset the camera**) returns the current camera to its opening framing. If your system asks for reduced motion, the camera cuts between views instead of moving.
 
 The speed a run starts at comes from **[Settings ▸ Playback](./settings.md#playback)**.
 
@@ -184,10 +261,10 @@ The **Information** strip under the drawing summarizes the current design as a g
 - **Length**, **Max diameter**, **Fineness** (length / diameter).
 - **Mass** and **CG**, each shown **empty / loaded** (dry, and with the motor) in one tile.
 - **CP** (center of pressure).
-- **Mass (Recovery)**: the descent mass (loaded mass minus the propellant that burns off). Before a motor is loaded the tile shows a dash and *load a motor*; this is the mass the parachute actually brings down. The tile reads **Mass (Recovery, est.)** while that figure is the app's own estimate from the design, and drops the marker once a simulation has deployed a recovery device and the engine's own mass has replaced it.
+- **Mass (Recovery)**: the descent mass (loaded mass minus the propellant that burns off). Before a motor is loaded the tile shows a dash and _load a motor_; this is the mass the parachute actually brings down. The tile reads **Mass (Recovery, est.)** while that figure is the app's own estimate from the design, and drops the marker once a simulation has deployed a recovery device and the engine's own mass has replaced it.
 - **Stability**: in **calibers** (on the pad) and as **% of length**.
 - **Drag coeff.**: the coast (power-off) drag coefficient at Mach 0.3.
 - **Normal-force slope**: CNα (per radian), the Barrowman normal-force-coefficient slope at Mach 0.3.
 - **Pitch inertia (loaded)** and **Roll inertia (loaded)**, the moments of inertia in kg·m².
 
-The stability tile is colored by band: under 1 caliber is under-stable, over 6 is over-stable, and anything between is shown as fine. Many flyers aim for 1 to 2 calibers.
+The stability tile is colored by band: 1 to 6 calibers is stable; 0.8 to 1 is marginal and over 6 is over-stable, both in the warning color; under 0.8 is unstable, in the danger color. The margin at rail exit on the Simulations tab reads the same bands. Many flyers aim for 1 to 2 calibers.

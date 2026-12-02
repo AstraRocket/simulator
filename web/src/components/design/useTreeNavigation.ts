@@ -22,10 +22,15 @@ function collectVisibleIds(
 
 // On the focused row, not the selection. Scoped to the tree so text fields keep copy and paste.
 function runClipboardKey(e: KeyboardEvent<HTMLDivElement>, rowEl: HTMLElement, edit?: TreeEdit): boolean {
-  if (!edit || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return false;
+  if (!edit || e.altKey || e.shiftKey) return false;
   const focusedId = rowEl.getAttribute('data-id');
   const on = (focusedId && edit.at?.(focusedId)) || edit;
-  const command = { x: on.cut, c: on.copy, v: on.paste, d: on.duplicate }[e.key.toLowerCase()];
+  const plain = !(e.ctrlKey || e.metaKey);
+  const command = plain
+    ? e.key === 'Delete'
+      ? on.remove
+      : undefined
+    : { x: on.cut, c: on.copy, v: on.paste, d: on.duplicate }[e.key.toLowerCase()];
   if (!command) return false;
   e.preventDefault();
   if (command.enabled) command.run();

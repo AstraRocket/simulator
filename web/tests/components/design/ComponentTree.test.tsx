@@ -5,7 +5,7 @@ import { ComponentTree } from '../../../src/components/design/ComponentTree';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { SettingsProvider } from '../../../src/state/SettingsProvider';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
-import { allowedChildren } from '../../../src/services/design/treeEdit';
+import { allowedChildren } from '../../../src/tree/componentKinds';
 
 const TREE = {
   name: 'Test',

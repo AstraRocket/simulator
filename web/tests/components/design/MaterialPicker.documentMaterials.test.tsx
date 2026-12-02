@@ -111,6 +111,27 @@ describe('a new custom material', () => {
     expect(library).toEqual([]);
   });
 
+  it('converts the typed density when its unit changes before the save', async () => {
+    try {
+      const onChange = vi.fn();
+      // The chip sits beside the part's current material.
+      renderWithProviders(<MaterialPicker value="Cardboard" density={680} onChange={onChange} />);
+      await loaded();
+      fillForm('Mine');
+      // Reaching the chip takes focus from the box, which then shows the value rather than the typed text.
+      fireEvent.blur(screen.getByRole('spinbutton', { name: /density/i }));
+      const chip = [...document.querySelectorAll('select')].find((s) =>
+        [...s.options].some((o) => o.value === 'kg/m³'),
+      ) as HTMLSelectElement;
+      fireEvent.change(chip, { target: { value: 'kg/m³' } });
+      expect(Number((screen.getByRole('spinbutton', { name: /density/i }) as HTMLInputElement).value)).toBeCloseTo(500);
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(onChange).toHaveBeenCalledWith('Mine', 500, 'Other', undefined));
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('goes to the custom list, and not the design, when the box is ticked', async () => {
     const onChange = vi.fn();
     renderWithProviders(<MaterialPicker onChange={onChange} />);

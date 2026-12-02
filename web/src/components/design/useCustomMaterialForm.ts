@@ -10,7 +10,6 @@ import {
 import type { DocumentMaterial } from '../../services/materials/documentMaterials';
 import { useWorkspaceStore } from '../../state/store';
 import type { Material, MaterialType } from '../../services/materials/materialTypes';
-import type { FieldUnit } from '../../prefs/useUnits';
 import { useLatest } from '../common/useLatest';
 import { errorText } from '../../i18n/keyedError';
 
@@ -18,13 +17,11 @@ import { errorText } from '../../i18n/keyedError';
 export function useCustomMaterialForm({
   type,
   design,
-  fu,
   setMats,
   onChange,
 }: {
   type: MaterialType;
   design: boolean;
-  fu: FieldUnit;
   setMats: Dispatch<SetStateAction<Material[]>>;
   onChange: (name: string | undefined, density: number, group?: string, shearModulus?: number) => void;
 }) {
@@ -32,7 +29,7 @@ export function useCustomMaterialForm({
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [group, setGroup] = useState(DEFAULT_CUSTOM_GROUP);
-  // In the field's unit, not SI.
+  // SI, so a unit change converts what is shown rather than relabeling it; null while empty.
   const [dens, setDens] = useState<number | null>(null);
   // Pa, bulk only; null while empty.
   const [shear, setShear] = useState<number | null>(null);
@@ -44,8 +41,8 @@ export function useCustomMaterialForm({
 
   const submitCustom = async () => {
     try {
-      // `toSi`, not `fromUi`: it applies the density ceiling. NaN makes `addCustom` reject with a message.
-      const si = fu.toSi(dens) ?? NaN;
+      // NaN makes `addCustom` reject with a message.
+      const si = dens ?? NaN;
       const shearModulus = type === 'bulk' && shear ? shear : undefined;
       if (design && !toLibrary) {
         const m: DocumentMaterial = {

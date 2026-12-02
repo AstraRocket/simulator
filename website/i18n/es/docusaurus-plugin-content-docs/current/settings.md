@@ -101,14 +101,15 @@ No hay fila para los filetes de las aletas. Un filete que añadas empieza como W
 Estos valores están en la pestaña **Simulación** e inicializan cada nueva simulación (aún puedes ajustar las condiciones de lanzamiento de cada una: consulta [Ejecutar una simulación](./running-a-simulation.md)):
 
 - **Confirmar la eliminación de simulaciones**: pregunta antes de eliminar una simulación. Activado por defecto, porque una simulación borrada se lleva sus resultados con ella.
+- **Confirmar la duplicación de simulaciones**: pregunta antes de duplicar las simulaciones seleccionadas. Activado por defecto.
 - **Ejecutar automáticamente las simulaciones desactualizadas**: cuando la pestaña Resultados muestra una simulación que nunca se ha ejecutado o cuyo resultado está desactualizado, la ejecuta. Desactivado por defecto.
 
 - **Paso de tiempo**: el tamaño de paso del integrador. Más pequeño es más preciso pero más lento.
 - **Tiempo máx. de sim.**: un límite de seguridad sobre el tiempo de vuelo simulado, que corta una ejecución que nunca aterriza. 1200 s (20 minutos) por defecto, como en OpenRocket de escritorio, y como máximo 2400 s (40 minutos).
 - **Paso angular máximo**: lo máximo que el cohete puede girar en un paso de integración. Más pequeño es más preciso en un cabeceo rápido, y más lento.
 - **Semilla aleatoria**: fija la aleatoriedad del viento y la turbulencia para que una simulación sea reproducible; déjala sin definir para obtener resultados variados.
-- **Método de simulación**: el integrador con el que avanza el vuelo, **Runge-Kutta 4 de 6 DOF** (el predeterminado, como en OpenRocket de escritorio) o **Runge-Kutta 6 de 6 DOF**. RK6 da un paso de orden mayor y es algo más lento; los dos suelen coincidir de cerca. El descenso con paracaídas y el vuelo en tumbo usan sus propios integradores en ambos casos. Se guarda en el `.ork`; un OpenRocket de escritorio sin RK6 vuela RK4.
-- **Método de cálculo**: se muestra solo como referencia, no se elige. Todo vuelo usa aerodinámica de Barrowman extendido.
+- **Método de simulación**: el integrador con el que avanza el vuelo, **Runge-Kutta 6 de 6 DOF** (el predeterminado) o **Runge-Kutta 4 de 6 DOF** (el predeterminado de OpenRocket de escritorio). RK6 da un paso de orden mayor y es algo más lento; los dos suelen coincidir de cerca. Una simulación abierta desde un `.ork` conserva el método que indica el archivo, y una que no indica ninguno (guardada antes de que el escritorio tuviera RK6) vuela RK4. El descenso con paracaídas y el vuelo en tumbo usan sus propios integradores en ambos casos. Se guarda en el `.ork`; un OpenRocket de escritorio sin RK6 vuela RK4.
+- **Método de cálculo**: se muestra solo como referencia, no se elige. Todo vuelo usa aerodinámica de Barrowman extendido, salvo que una simulación vuele con [datos aerodinámicos personalizados](./running-a-simulation.md#custom-aero) en su lugar.
 
 Cada simulación puede sobrescribir cualquiera de estos valores. Una sobrescritura **vacía** no está ausente: significa *seguir el valor global*, y el campo muestra ese valor global como marcador de posición. Por eso las opciones de ejecución nunca bloquean un vuelo: siempre hay un valor por defecto debajo. **Restablecer valores predeterminados** borra las sobrescrituras de una simulación; **Guardar como predeterminado** copia los valores actuales de la simulación a estos ajustes globales.
 
@@ -147,7 +148,13 @@ Cuando la clave caduque, crea una nueva y pégala, o vacía el campo para volver
 
 ## Reproducción {#playback}
 
-- **Velocidad predeterminada**: la velocidad a la que empieza a reproducirse la trayectoria de vuelo 3D, de 0,25× a 4×. Es un punto de partida, no un bloqueo: el control de velocidad de la vista cambia la reproducción actual sin tocar este ajuste.
+- **Velocidad predeterminada**: la velocidad a la que empieza a reproducirse la trayectoria de vuelo 3D, de 0,1× a 16×, donde 1× es tiempo real. Es un punto de partida, no un bloqueo: el control de velocidad de la vista cambia la reproducción actual sin tocar este ajuste.
+- **Efectos**: los [efectos](./views-and-analysis.md#flight-effects) de la trayectoria de vuelo 3D, el mismo interruptor que **✨** en la vista.
+- **Etiquetas de eventos**: los eventos del vuelo etiquetados a lo largo de la trayectoria de vuelo 3D, el mismo interruptor que **Etiquetas** en la vista.
+- **Avisos por voz**: los [avisos por voz](./views-and-analysis.md#flight-voice) de la trayectoria de vuelo 3D, el mismo interruptor que **🔊** en la vista. Se oculta en un navegador que no puede hablar, junto con los tres siguientes.
+- **Voz**: cuál de las voces de tu dispositivo habla, la misma lista que junto a **🔊** en la vista.
+- **Velocidad de la voz**: de 0,75× a 2×, donde 1× es el ritmo propio de la voz.
+- **Probar**: reproduce una muestra corta con la voz y la velocidad elegidas.
 
 ## Boceto {#sketch}
 
@@ -166,13 +173,12 @@ Los otros cuatro son umbrales de despliegue. Colorean las fichas de resultados *
 
 - **Aviso de vel. de despliegue sobre**: despliegue simple (sin piloto): por encima de esta velocidad, abrir el paracaídas arriesga rasgar el fuselaje o desgarrar la vela.
 
-Los tres últimos solo se aplican al **despliegue dual** (una etapa que lleva un piloto), donde se juzgan el principal y el piloto en lugar del umbral simple anterior:
+Los dos últimos solo se aplican al **despliegue dual** (una etapa que lleva un piloto), donde se juzga el principal en lugar del umbral simple anterior. El piloto no tiene comprobación de velocidad: se abre en el apogeo, donde el cohete debe ir a su velocidad más baja.
 
 - **Velocidad de apertura del principal (máx)**: por encima de esto el principal sale demasiado rápido, normalmente por un piloto demasiado pequeño para frenar el cohete, o por un principal configurado para abrirse demasiado alto.
 - **Velocidad de apertura del principal (mín)**: por debajo de esto el principal se abre cuando el cohete apenas desciende, lo que normalmente significa que se desplegó cerca del apogeo: un descenso lento desde toda la altitud que puede derivar mucho.
-- **Velocidad de apertura del piloto (mín)**: por debajo de esto el piloto sale demasiado lento en el apogeo para inflarse correctamente.
 
-Los tres dependen de que el cohete diga qué paracaídas es cuál. Eso se elige en la etapa: marca **Despliegue dual** en **Tipo de despliegue de recuperación** y escoge como **Dispositivo piloto** el paracaídas o la cinta que se abre en el apogeo, y el vuelo se juzga como despliegue dual. Con **Despliegue único**, toda la etapa se juzga solo contra **Aviso de vel. de despliegue sobre**.
+Los dos dependen de que el cohete diga qué paracaídas es cuál. Eso se elige en la etapa: marca **Despliegue dual** en **Tipo de despliegue de recuperación** y escoge como **Dispositivo piloto** el paracaídas o la cinta que se abre en el apogeo, y el vuelo se juzga como despliegue dual. Con **Despliegue único**, toda la etapa se juzga solo contra **Aviso de vel. de despliegue sobre**.
 
 Cada uno de los cuatro umbrales de despliegue también se puede sobrescribir por simulación, en las opciones de esa simulación.
 
@@ -190,11 +196,26 @@ También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa*
 
   Cambiarlo marca como **desactualizadas** todas las simulaciones que ya se han ejecutado.
 
+- **Interferencia de aletas de RASAero (de Kbf)**: desactivado por defecto, que es la aerodinámica propia de OpenRocket. Al activarlo te pide confirmación, porque los resultados dejan de coincidir con OpenRocket de escritorio. Activa dos términos del parche Rogers Modified Barrowman (Kbf) de mmrocket-sim, que el motor incluye:
+
+  - **Resistencia de interferencia de las aletas, en todos los juegos de aletas.** La resistencia de fricción de las aletas sube un 80 %, la parte que RASAero II asigna a la interferencia aleta-cuerpo. El apogeo sale más bajo.
+  - **Sustentación de arrastre sobre el cuerpo, en algunos juegos de aletas.** Las aletas inducen sustentación en el cuerpo junto a ellas (NACA Report 1307). El modelo de interferencia propio de OpenRocket ya la cuenta para aletas trapezoidales sobre un tubo del cuerpo, así que esas no cambian. Las aletas elípticas y de forma libre, y las aletas que no están sobre un tubo del cuerpo, la reciben de este ajuste. Su CP se desplaza hacia atrás y su margen de estabilidad sale más alto.
+
+  El CP y el margen de la pestaña Diseño siguen el ajuste, igual que los vuelos, los barridos y los informes. El Banco no. Ninguno de los dos términos se ha validado con tu diseño, y un CP situado demasiado atrás exagera lo estable que es un cohete, así que un margen que solo supera tu mínimo con esto activado trátalo como si no lo superara.
+
+  Activarlo marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Desactivarlo de nuevo devuelve el estado anterior de los resultados.
+
 ## General {#general}
 
 - **Tema**: Oscuro, Claro, Según el sistema (claro u oscuro según esté configurado tu dispositivo, y cambia cuando él cambia) o Luz de día (alto contraste), un tema claro con texto negro y colores más oscuros para leer la pantalla al sol en el campo. Oscuro por defecto. Las vistas 3D y el esquema siguen el tema; un esquema descargado o impreso conserva sus propios colores de impresión sea cual sea el tema. El botón ☀ de la cabecera cambia a Luz de día con un toque, y un segundo toque vuelve al tema que tenías.
 - **Guardar la información de diseño (estadísticas) en el archivo**: escribe las cifras derivadas del diseño (masa, CG, CP, estabilidad) en un `.ork` guardado, como puede hacerlo OpenRocket de escritorio. Desactivado por defecto.
 - **Preguntar dónde guardar cada archivo**: abre el diálogo de guardado del propio navegador en cada exportación, para que elijas el nombre y la carpeta. Activado por defecto, y solo aparece en los navegadores que tienen ese diálogo (Chrome y Edge). Desactivado, o en Firefox y Safari, los archivos van directamente a tu carpeta de descargas.
+
+## Piloto {#flyer}
+
+Quién vuela, para la [tarjeta de vuelo](./views-and-analysis.md#flight-card): tu **Nombre**, y cada organización con la que vuelas con tu **Número de socio** y la **Certificación más alta** que tienes en ella (Ninguna, o de Nivel 1 a 3). **+ Añadir membresía** añade una; elige **NAR**, **Tripoli** o **CAR** (Canadá), u **Otra** y escribe su nombre, para UKRA o un club propio. ✕ quita una.
+
+La tarjeta lo imprime todo, y avisa cuando un vuelo necesita una certificación mayor que la más alta guardada aquí. Se guarda solo en este navegador, como cualquier otro ajuste, y va incluido en una [copia de seguridad](./faq.md).
 
 ## Restablecer {#reset}
 

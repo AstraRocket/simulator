@@ -1,4 +1,4 @@
-import { test, expect, defined, ready, type Page } from './base';
+import { test, expect, defined, ready, duplicateSimulation, type Page } from './base';
 import { AERO_PANE, aeroChartsDrawn, axeViolations, CONFIGS, press, THEMES, TOOL, TWO_D, VIEW } from './axe';
 import { eachEditor } from './editors';
 import { DESIGN_VIEWS, RESULT_VIEWS, TOOLS, type ConfigsTab, type Tab, type ViewMode } from '../src/state/tabs';
@@ -110,7 +110,7 @@ const SCREENS: { name: string; scan: (page: Page) => Promise<string[]>; timeout?
     name: 'Simulate / two ticked',
     scan: async (page) => {
       await tap(page, BAR.sim);
-      await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+      await duplicateSimulation(page);
       await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
       await expect(page.getByRole('status').filter({ hasText: 'Editing 2 selected simulations.' })).toBeVisible();
       return axeViolations(page, 'Simulate / two ticked');

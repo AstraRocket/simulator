@@ -8,7 +8,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 
 import { useWorkspaceStore } from '../../src/state/store';
 import { C6 } from '../../src/engine/api';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { simStatus, type SimPrefs } from '../../src/services/flight/simulations';
 import { asFlown, isStale } from '../testing/flown';
 import type { FlightResult } from '../../src/engine/openRocketEngine';
@@ -30,7 +30,6 @@ const PREFS = {
   deploymentSpeedWarn: 20,
   mainHighSpeedWarn: 30.48,
   mainLowSpeedWarn: 15.24,
-  drogueLowSpeedWarn: 3.048,
 } as SimPrefs;
 
 beforeEach(() => st().setSimPrefs(PREFS));

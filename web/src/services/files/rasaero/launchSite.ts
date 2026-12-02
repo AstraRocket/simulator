@@ -2,7 +2,7 @@ import type { LaunchConditions } from '../../design/orkTree';
 import { FT, MPH, fmt, type Cdx1Writer } from './units';
 import { degToRad, siToUi } from '../../../prefs/units';
 import { siteAtmosphere } from '../../flight/recoverySizing';
-import { DEFAULT_HEADING_DEG, surfaceWind, usableWindLevels } from '../../flight/windLevels';
+import { DEFAULT_HEADING_DEG, rodHeadingDeg, usableWindLevels } from '../../flight/windLevels';
 
 // Desktop RASAeroCommonConstants (psi, 1/ft, in-Hg).
 const SEA_LEVEL_PSI = 14.6958;
@@ -40,10 +40,7 @@ export function writeLaunchSite(w: Cdx1Writer, launch: Partial<LaunchConditions>
     windSpeed = Math.abs(launch?.windAverage ?? 0);
     windDeg = launch?.windDirectionDeg ?? DEFAULT_HEADING_DEG;
   }
-  // Into the wind aims at the pad's wind, as SimulationOptions.getLaunchRodDirection.
-  const rodDeg = launch?.launchIntoWind
-    ? surfaceWind(launch as LaunchConditions).headingDeg
-    : (launch?.launchRodDirectionDeg ?? DEFAULT_HEADING_DEG);
+  const rodDeg = rodHeadingDeg((launch ?? {}) as LaunchConditions);
   const headwind = windSpeed * Math.cos(degToRad(windDeg - rodDeg));
   emit('<LaunchSite>');
   emit(`<Altitude>${fmt(altitudeFt)}</Altitude>`);

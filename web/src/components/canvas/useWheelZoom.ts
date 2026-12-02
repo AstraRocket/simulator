@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { zoomStep, type ZoomState } from '../../tree/schematicGeometry';
+import { zoomStep, type ZoomState } from './zoom';
 import { useNativeWheel } from '../common/useNativeWheel';
 
 /** Native and non-passive because React's onWheel is passive and cannot preventDefault. */

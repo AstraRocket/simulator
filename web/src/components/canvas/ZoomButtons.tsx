@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MAX_ZOOM, ZOOM_IDENTITY, isZoomIdentity, type ZoomState } from '../../tree/schematicGeometry';
+import { MAX_ZOOM, ZOOM_IDENTITY, isZoomIdentity, type ZoomState } from './zoom';
 import { JOINED, ToolGroup } from './ViewBtn';
 
 const ZOOM_STEP = 1.5;

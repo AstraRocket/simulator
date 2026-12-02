@@ -55,7 +55,7 @@ describe('the seconds symbol in the configuration editor', () => {
   it.each(LANGS)('follows the deploy delay field in %s', async (lang) => {
     await act(() => i18n.changeLanguage(lang));
     const config = { id: 'c', name: null, motors: {} } as FlightConfig;
-    renderWithProviders(<DeploymentSection config={config} device={device} index={0} />);
+    renderWithProviders(<DeploymentSection config={config} device={device} />);
     const units = [...document.querySelectorAll('span.min-w-6')].map((s) => s.textContent);
     expect(units).toContain(secondsIn(lang));
   });
@@ -64,7 +64,7 @@ describe('the seconds symbol in the configuration editor', () => {
     await act(() => i18n.changeLanguage(lang));
     const config = { ...newFlightConfig(), id: 'c' } as FlightConfig;
     const stage = tree.components[1] as ComponentNode;
-    renderWithProviders(<SeparationSection config={config} stage={stage} index={1} separates />);
+    renderWithProviders(<SeparationSection config={config} stage={stage} separates />);
     const units = [...document.querySelectorAll('span.min-w-6')].map((s) => s.textContent);
     expect(units).toContain(secondsIn(lang));
   });
@@ -97,7 +97,7 @@ describe('the seconds symbol, by key', () => {
     i18n.addResource('en', 'translation', 'units.second', 'sec');
     try {
       const config = { id: 'c', name: null, motors: {} } as FlightConfig;
-      renderWithProviders(<DeploymentSection config={config} device={device} index={0} />);
+      renderWithProviders(<DeploymentSection config={config} device={device} />);
       expect(screen.getAllByText('sec').length).toBeGreaterThan(0);
     } finally {
       i18n.addResource('en', 'translation', 'units.second', own);
@@ -114,7 +114,7 @@ describe('a delay with three decimals', () => {
       ],
     } as unknown as RocketTree;
     const config = { id: 'c', name: null, motors: {} } as FlightConfig;
-    renderWithProviders(<DeploymentSection config={config} device={precise} index={0} />);
+    renderWithProviders(<DeploymentSection config={config} device={precise} />);
     const placeholders = [...document.querySelectorAll('input')].map((i) => i.placeholder);
     expect(placeholders).toContain('1.125');
     cleanup();

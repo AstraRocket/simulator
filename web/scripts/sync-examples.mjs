@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { arg } from './lib/args.mjs';
+import { rawDownloadUrl } from './lib/githubUrls.mjs';
 import { xmlText } from './lib/orcText.mjs';
 
 const OUT_DIR = fileURLToPath(new URL('../public/examples', import.meta.url));
@@ -41,7 +42,9 @@ async function fetchExamples() {
 
   const out = [];
   for (const e of entries) {
-    const res = await fetch(e.download_url, { headers: { 'user-agent': 'astrarocket-sync-examples' } });
+    const res = await fetch(rawDownloadUrl(e.download_url, e.name), {
+      headers: { 'user-agent': 'astrarocket-sync-examples' },
+    });
     if (!res.ok) throw new Error(`Download failed for ${e.name}: ${res.status}`);
     out.push({ name: e.name, bytes: new Uint8Array(await res.arrayBuffer()) });
   }

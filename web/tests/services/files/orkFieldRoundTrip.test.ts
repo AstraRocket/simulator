@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
-import { COMPONENT_DEFAULTS } from '../../../src/services/design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../src/tree/componentDefaults';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
@@ -78,6 +78,42 @@ describe('launch fields the app edits', () => {
     expect(plain).toContain('<launchlongitude>-80.6</launchlongitude>');
     expect(plain).not.toContain('>null<');
     expect(plain).not.toContain('>undefined<');
+  });
+});
+
+describe('the launcher, rod or rail', () => {
+  it("writes a rail in the app's own element, and reads it back", () => {
+    const xml = exportOrk({ name: 'L', tree: wrap([]), launch: { ...base, launcher: 'rail' } });
+    expect(xml).toContain('<launchguide>rail</launchguide>');
+    expect(importOrk(xml).launch!.launcher).toBe('rail');
+  });
+
+  it('writes nothing for a rod, so its file is as desktop writes it', () => {
+    for (const launch of [base, { ...base, launcher: 'rod' as const }]) {
+      const xml = exportOrk({ name: 'L', tree: wrap([]), launch });
+      expect(xml).not.toContain('launchguide');
+      expect(importOrk(xml).launch!.launcher).toBeUndefined();
+    }
+  });
+
+  it('copies the element once, not again as an unknown one', () => {
+    const once = exportOrk({ name: 'L', tree: wrap([]), launch: { ...base, launcher: 'rail' } });
+    const sim = importOrk(once).simulations![0]!;
+    expect(sim.xmlExtra ?? []).not.toContainEqual(expect.stringContaining('launchguide'));
+    const twice = exportOrk({
+      name: 'L',
+      tree: wrap([]),
+      simulations: [
+        {
+          name: sim.name,
+          configId: sim.configId ?? 'c',
+          launch: { ...base, ...sim.launch },
+          status: 'notsimulated',
+          xmlExtra: sim.xmlExtra,
+        },
+      ],
+    });
+    expect(twice.match(/<launchguide>/g)).toHaveLength(1);
   });
 });
 

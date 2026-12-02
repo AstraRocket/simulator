@@ -72,6 +72,7 @@ export function RecoveryBaysPane() {
       {stageNodes(tree).map((s) => {
         const own = bays.filter((b) => b.stageId === s.id);
         if (!own.length) return null;
+        // Named as the configuration table heads the stage, after desktop's: its name, else its type.
         return <StageBays key={s.id} title={partLabel(t, s)} bays={own} />;
       })}
     </div>

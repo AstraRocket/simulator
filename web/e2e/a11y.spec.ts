@@ -1,5 +1,16 @@
 import { existsSync } from 'node:fs';
-import { test, expect, defined, runFlight, ready, openTab, importRkt, type Page, type WipState } from './base';
+import {
+  test,
+  expect,
+  defined,
+  runFlight,
+  ready,
+  openTab,
+  importRkt,
+  duplicateSimulation,
+  type Page,
+  type WipState,
+} from './base';
 import { AERO_PANE, aeroChartsDrawn, axeViolations, CONFIGS, press, THEMES, TOOL, TWO_D, VIEW } from './axe';
 import { DIALOG_SURFACES, type DialogSurface } from './dialogSurfaces';
 import { POPUP_SURFACES, type PopupSurface } from './popupSurfaces';
@@ -347,7 +358,7 @@ async function benchtop(page: Page, over: Record<string, string> = {}): Promise<
 
 async function ticked(page: Page): Promise<void> {
   await openTab(page, 'Simulations');
-  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await duplicateSimulation(page);
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
   await expect(page.getByRole('status').filter({ hasText: 'Editing 2 selected simulations.' })).toBeVisible();
 }
@@ -752,6 +763,16 @@ const DIALOG_SCANS: Record<DialogSurface, Scan[]> = {
       },
     },
   ],
+  PadDialog: [
+    {
+      name: 'Pad setup',
+      open: async (page) => {
+        await openTab(page, 'Simulations');
+        await page.getByRole('button', { name: 'View the pad in 3D' }).click();
+        await dialogOpen(page, 'Pad setup');
+      },
+    },
+  ],
   SimpleMotorGuide: [
     {
       name: 'Benchtop motor guide',
@@ -1080,7 +1101,7 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
       open: async (page) => {
         await ready(page);
         await openTab(page, 'Simulations');
-        await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+        await duplicateSimulation(page);
         await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
         await page.getByRole('button', { name: 'Run 2 simulations' }).click();
         await openMenu(page, page.getByRole('button', { name: /^Choose which flight to show/ }));

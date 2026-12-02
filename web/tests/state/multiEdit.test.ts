@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore, selectActive, configOf } from '../../src/state/store';
+import { pickedSims } from '../../src/state/simSlice';
 import { asFlown, isStale } from '../testing/flown';
 import { C6 } from '../../src/engine/api';
-import { findMounts } from '../../src/services/design/treeEdit';
+import { findMounts } from '../../src/tree/findParts';
 import { primaryMotor } from '../../src/services/flight/flightConfigs';
 
 const st = () => useWorkspaceStore.getState();
@@ -145,5 +146,100 @@ describe('editing across a selection', () => {
     st().commitEdit();
     st().undo();
     expect([byName('A'), byName('B'), byName('C')].map((x) => x.launch.windAverage)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('duplicate, delete and configuration across a selection', () => {
+  const names = () => st().sims.map((x) => x.name);
+  const id = (n: string) => byName(n).id;
+
+  beforeEach(() => {
+    st().resetWorkspace();
+    st().setSimsSelected([]);
+    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    st().renameSim(st().sims[0]!.id, 'A');
+    for (const n of ['B', 'C']) {
+      st().addSim();
+      st().renameSim(st().sims[st().sims.length - 1]!.id, n);
+    }
+    st().setActiveId(id('A'));
+    st().commitEdit();
+  });
+
+  it('copies each ticked row right after its source, and ticks the copies', () => {
+    st().setSimsSelected([id('A'), id('C')]);
+    st().duplicateSims([id('A'), id('C')]);
+    expect(names()).toEqual(['A', 'A copy', 'B', 'C', 'C copy']);
+    expect(st().selectedSimIds).toEqual([id('A copy'), id('C copy')]);
+    expect(selectActive(st()).name).toBe('A copy');
+  });
+
+  it('gives copies of one name distinct names', () => {
+    st().renameSim(id('B'), 'A');
+    st().duplicateSims(
+      st()
+        .sims.filter((x) => x.name === 'A')
+        .map((x) => x.id),
+    );
+    const copies = names().filter((n) => n.startsWith('A copy'));
+    expect(copies).toHaveLength(2);
+    expect(new Set(copies).size).toBe(2);
+  });
+
+  it('deletes every ticked row in one undo step, and moves the active row off them', () => {
+    st().setSimsSelected([id('A'), id('B')]);
+    st().deleteSims([id('A'), id('B')]);
+    expect(names()).toEqual(['C']);
+    expect(st().selectedSimIds).toEqual([]);
+    expect(selectActive(st()).name).toBe('C');
+    st().undo();
+    expect(names()).toEqual(['A', 'B', 'C']);
+  });
+
+  it('refuses to delete every simulation', () => {
+    const before = st().sims;
+    st().deleteSims(before.map((x) => x.id));
+    expect(st().sims).toBe(before);
+  });
+
+  it('sets the configuration on every row given, leaving the others', () => {
+    const shared = byName('A').configId;
+    st().addConfig();
+    const own = st().selectedConfigId!;
+    st().setSimsConfig([id('A'), id('C')], own);
+    expect([byName('A'), byName('B'), byName('C')].map((x) => x.configId)).toEqual([own, shared, own]);
+    st().undo();
+    expect(byName('C').configId).toBe(shared);
+  });
+});
+
+describe('picking rows with the mouse', () => {
+  const sims = ['a', 'b', 'c', 'd'].map((id) => ({ id })) as never[];
+  const pick = (active: string, selected: string[], id: string, how: 'only' | 'toggle' | 'range') =>
+    pickedSims(sims, active, selected, id, how);
+
+  it('picks one row alone on a plain click, clearing the ticks', () => {
+    expect(pick('a', ['a', 'c'], 'b', 'only')).toEqual({ activeId: 'b', selectedSimIds: [] });
+  });
+
+  it('adds the active row and the clicked one on a first Ctrl-click', () => {
+    expect(pick('a', [], 'c', 'toggle')).toEqual({ activeId: 'c', selectedSimIds: ['a', 'c'] });
+  });
+
+  it('drops a ticked row on Ctrl-click, moving the active row off it', () => {
+    expect(pick('c', ['a', 'b', 'c'], 'c', 'toggle')).toEqual({ activeId: 'b', selectedSimIds: ['a', 'b'] });
+  });
+
+  it('falls back to one active row when Ctrl-click leaves one', () => {
+    expect(pick('c', ['a', 'c'], 'c', 'toggle')).toEqual({ activeId: 'a', selectedSimIds: [] });
+  });
+
+  it('never empties the selection', () => {
+    expect(pick('a', [], 'a', 'toggle')).toEqual({ activeId: 'a', selectedSimIds: [] });
+  });
+
+  it('spans from the active row on Shift-click, either way, keeping it active', () => {
+    expect(pick('b', [], 'd', 'range')).toEqual({ activeId: 'b', selectedSimIds: ['b', 'c', 'd'] });
+    expect(pick('c', [], 'a', 'range')).toEqual({ activeId: 'c', selectedSimIds: ['a', 'b', 'c'] });
   });
 });

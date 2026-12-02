@@ -94,6 +94,28 @@ describe('Custom Materials', () => {
     expect(part().materialName).toBe('Birch ply');
   });
 
+  it('converts the density when its unit changes, so a save keeps the material as heavy', async () => {
+    try {
+      renderWithProviders(<MyMaterialsDialog onClose={() => {}} />);
+      fireEvent.click(await within(dialog()).findByRole('button', { name: /Birch ply/ }));
+      const density = () => within(dialog()).getByRole<HTMLInputElement>('spinbutton', { name: /density/i });
+      const chip = within(dialog())
+        .getAllByRole<HTMLSelectElement>('combobox')
+        .find((s) => [...s.options].some((o) => o.value === 'kg/m³'))!;
+      const other = [...chip.options].map((o) => o.value).find((v) => v !== chip.value)!;
+      fireEvent.change(chip, { target: { value: other } });
+      fireEvent.change(chip, { target: { value: 'kg/m³' } });
+      expect(Number(density().value)).toBeCloseTo(650);
+      fireEvent.change(within(dialog()).getByLabelText('Name'), { target: { value: 'Ply B' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      const part = () => (useWorkspaceStore.getState().tree.components[0]!.children as ComponentNode[])[0]!;
+      await waitFor(() => expect(part().materialName).toBe('Ply B'));
+      expect(part().density).toBeCloseTo(650);
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('asks before deleting a browser material, and deletes it', async () => {
     renderWithProviders(<MyMaterialsDialog onClose={() => {}} />);
     fireEvent.click(await within(dialog()).findByRole('button', { name: /Moon Cheese/ }));

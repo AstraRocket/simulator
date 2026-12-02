@@ -1,30 +1,31 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceStore } from '../../state/store';
+import { configOf, selectMotorDims, selectShownSim, useWorkspaceStore } from '../../state/store';
 import type { ResultFlight } from '../../services/flight/simulations';
 import type { FlightResult } from '../../engine/openRocketEngine';
-import { TreeSchematic } from './TreeSchematic';
-import { AftView } from './AftView';
-import { FlightChart } from './FlightChart';
-import { GroundTrack } from './GroundTrack';
-import { EnvironmentView } from './EnvironmentView';
+import { TreeSchematic } from './schematic/TreeSchematic';
+import { AftView } from './schematic/AftView';
+import { FlightChart } from './charts/FlightChart';
+import { GroundTrack } from './charts/GroundTrack';
+import { EnvironmentView } from './environment/EnvironmentView';
 import { FlightCard } from '../sim/FlightCard';
-import { FlightPathExport } from './FlightPathExport';
+import { FlightPathPane } from './flight3d/FlightPathPane';
 import { InfoOverlay } from './InfoOverlay';
-import { AeroAnalysis } from './AeroAnalysis';
+import { AeroAnalysis } from './aero/AeroAnalysis';
 import { LazyBoundary } from '../common/ErrorBoundary';
 import { lazyNamed } from '../common/lazyNamed';
 import { useExportData } from './useExportData';
 import { useViewPrefs } from './useViewPrefs';
-import { useBurnExhausts } from './useBurnExhausts';
+import { useMountExhausts } from './useMountExhausts';
 import { degToRad, radToDeg } from '../../prefs/units';
 import { useUnits } from '../../prefs/useUnits';
 import { useDesignFigure } from './useDesignFigure';
-import { RULER_H } from '../../tree/schematicGeometry';
+import { RULER_H } from './schematic/schematicLayout';
 import { hiddenPartIds } from '../../tree/partVisibility';
+import { graphics3d } from '../../services/app/graphics';
+import { Graphics3dOffNotice } from '../common/Graphics3dOff';
 
-const Rocket3D = lazyNamed(() => import('./Rocket3D'), 'Rocket3D');
-const FlightPath3D = lazyNamed(() => import('./FlightPath3D'), 'FlightPath3D');
+const Rocket3D = lazyNamed(() => import('./rocket3d/Rocket3D'), 'Rocket3D');
 
 const ROLL_GUTTER = 30;
 
@@ -48,7 +49,7 @@ export function CenterCanvas({
   const onRollBy = useWorkspaceStore((s) => s.rollBy);
   const resetKey = useWorkspaceStore((s) => s.resetKey);
   // The flight path draws `design`: figure styles do not reach it.
-  const { design, config, tree, motors } = useDesignFigure();
+  const { design, tree, motors } = useDesignFigure();
   const hiddenParts = useWorkspaceStore((s) => s.hiddenParts);
   // The flight path draws every part too: hiding is for looking at the design.
   const hiddenIds = useMemo(() => hiddenPartIds(design.components, hiddenParts), [design.components, hiddenParts]);
@@ -56,10 +57,14 @@ export function CenterCanvas({
   const selectedId = useWorkspaceStore((s) => s.selectedId);
   const onSelect = useWorkspaceStore((s) => s.setSelectedId);
   const setErr = useWorkspaceStore((s) => s.setErr);
-  const exhausts = useBurnExhausts(design, config, view === 'path');
+  // The shown flight's own: the picker may show one flown on another configuration than the one being edited.
+  const flownConfig = useWorkspaceStore((s) => configOf(s.configs, selectShownSim(s)));
+  const flownMotors = useMemo(() => selectMotorDims(design, flownConfig), [design, flownConfig]);
+  const exhausts = useMountExhausts(design, flownConfig, view === 'path');
   const exportData = useExportData(motors);
   const { showMarkers, showInfoCard, showGrid, rulers } = useViewPrefs();
   const loading = <div className="grid h-full place-items-center text-sm text-ink-faint">{t('view.loading3d')}</div>;
+  const gl = graphics3d();
   const prompt = <div className="grid h-full place-items-center text-sm text-ink-faint">{t('sim.prompt')}</div>;
 
   return (
@@ -110,21 +115,25 @@ export function CenterCanvas({
           )}
         </div>
       ) : view === '3d' ? (
-        <LazyBoundary fallback={loading}>
-          <Rocket3D
-            tree={tree}
-            info={info}
-            motors={motors}
-            hiddenIds={hiddenIds}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            showMarkers={showMarkers}
-            exportData={exportData}
-            onError={setErr}
-            ctrlSlot={ctrlSlot}
-            presetSlot={presetSlot}
-          />
-        </LazyBoundary>
+        gl.reason ? (
+          <Graphics3dOffNotice reason={gl.reason} />
+        ) : (
+          <LazyBoundary fallback={loading}>
+            <Rocket3D
+              tree={tree}
+              info={info}
+              motors={motors}
+              hiddenIds={hiddenIds}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              showMarkers={showMarkers}
+              exportData={exportData}
+              onError={setErr}
+              ctrlSlot={ctrlSlot}
+              presetSlot={presetSlot}
+            />
+          </LazyBoundary>
+        )
       ) : view === 'flight' ? (
         // Keyed on the simulation, not reset in an effect: effect-based resets blank the first frame.
         <div className="h-full p-2">
@@ -132,26 +141,17 @@ export function CenterCanvas({
         </div>
       ) : view === 'path' ? (
         <div className="relative h-full p-2">
-          {pathResult ? (
-            <>
-              <LazyBoundary fallback={loading}>
-                <FlightPath3D
-                  result={pathResult}
-                  tree={design}
-                  motors={motors}
-                  exhausts={exhausts}
-                  latitudeDeg={flight?.launch.latitudeDeg}
-                  longitudeDeg={flight?.launch.longitudeDeg}
-                />
-              </LazyBoundary>
-              <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex justify-center">
-                <div className="pointer-events-auto">
-                  <FlightPathExport variant="overlay" flight={flight} />
-                </div>
-              </div>
-            </>
+          {gl.reason ? (
+            <Graphics3dOffNotice reason={gl.reason} />
           ) : (
-            prompt
+            <FlightPathPane
+              flight={flight}
+              pathResult={pathResult}
+              design={design}
+              motors={flownMotors}
+              exhausts={exhausts}
+              loading={loading}
+            />
           )}
         </div>
       ) : view === 'ground' ? (

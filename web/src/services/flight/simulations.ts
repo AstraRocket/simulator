@@ -6,11 +6,14 @@ import { uuid } from '../app/uuid';
 import { degToRad } from '../../prefs/units';
 import { LAUNCH_SI } from '../../prefs/launchUnits';
 import { stableJson } from '../app/stableJson';
-import { DEFAULT_HEADING_DEG, surfaceWind } from './windLevels';
+import { DEFAULT_HEADING_DEG, rodHeadingDeg } from './windLevels';
 import { collectNodes } from '../../tree/treeWalk';
-import { isRecoveryDevice, MAIN_DEVICE_KEY } from '../design/treeEdit';
+import { isRecoveryDevice } from '../../tree/componentKinds';
+import { MAIN_DEVICE_KEY } from '../../tree/findParts';
 import { settleLinkedDimensions } from '../design/linkedDimensions';
+import { withoutIgnored } from '../design/engineTree';
 import { BAYS_KEY } from './recoveryBays';
+import { OPENS_AT_KEY } from './opensAt';
 import { aeroTablesOf, hasAeroTables, type AeroTables } from './aeroTables';
 import { customExpressionsOf } from './customExpressions';
 
@@ -61,17 +64,19 @@ export function effectivePrefs(globals: SimPrefs, own: Partial<SimPrefs> | undef
   return { ...globals, ...own };
 }
 
-// Bay records fly nothing, and the kernel knows only the drogue, not which device is main.
-const NOT_FLOWN = new Set(['name', BAYS_KEY, MAIN_DEVICE_KEY]);
+// Bay records and opening joints fly nothing, and the kernel knows only the drogue, not which device is main.
+const NOT_FLOWN = new Set(['name', BAYS_KEY, MAIN_DEVICE_KEY, OPENS_AT_KEY]);
 const treeKeys = new WeakMap<RocketTree, string>();
 
 // Recovery device names stay in because a run's deployments name their device.
 export function flightKey(tree: RocketTree): string {
   let key = treeKeys.get(tree);
   if (key === undefined) {
-    const deviceNames = collectNodes(tree.components, (n) => isRecoveryDevice(n.type)).map((n) => n.name);
+    // Ignored parts are not flown, so ignoring one changes the key and nothing else about it does.
+    const flown = withoutIgnored(settleLinkedDimensions(tree).components);
+    const deviceNames = collectNodes(flown, (n) => isRecoveryDevice(n.type)).map((n) => n.name);
     // Settled as the kernel builds them, so a settled and unsettled link key the same.
-    key = stableJson([settleLinkedDimensions(tree).components, deviceNames], NOT_FLOWN);
+    key = stableJson([flown, deviceNames], NOT_FLOWN);
     treeKeys.set(tree, key);
   }
   return key;
@@ -94,8 +99,8 @@ export function resultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
 function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulation, globals: SimPrefs): string {
   const { id: _id, name: _name, ...flown } = config;
   const prefs = effectivePrefs(globals, sim.prefs);
-  // Neither is flown.
-  const { weatherSource: _source, keptWindLevels: _kept, ...launch } = sim.launch;
+  // None is flown.
+  const { weatherSource: _source, keptWindLevels: _kept, launcher: _launcher, ...launch } = sim.launch;
   // Off adds nothing, so a run saved before the setting existed keeps its key.
   const keyed = SIM_PREF_KEYS.filter((k) => k !== 'rogersKbf' || prefs.rogersKbf);
   // Only a tabled simulation adds them, so every other key stays as it was.
@@ -197,6 +202,15 @@ export function newSimulation(name: string, configId: string, launch: LaunchCond
   return { id: newSimId(), name, configId, launch, result: null };
 }
 
+/** A new simulation, not yet run, with the source's launch, settings and custom aerodynamic data, as a desktop copy has. */
+export function copySim(src: Simulation, name: string, configId: string): Simulation {
+  return {
+    ...newSimulation(name, configId, src.launch),
+    prefs: src.prefs,
+    ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
+  };
+}
+
 export interface SimPrefs {
   timeStep: number;
   maxTime: number;
@@ -208,7 +222,6 @@ export interface SimPrefs {
   deploymentSpeedWarn: number;
   mainHighSpeedWarn: number;
   mainLowSpeedWarn: number;
-  drogueLowSpeedWarn: number;
   guideAwareRodClearance: boolean;
   // m/s.
   railExitVelocityMin: number;
@@ -227,7 +240,6 @@ export const SIM_PREF_KEYS = [
   'deploymentSpeedWarn',
   'mainHighSpeedWarn',
   'mainLowSpeedWarn',
-  'drogueLowSpeedWarn',
   'guideAwareRodClearance',
   'railExitVelocityMin',
   'rogersKbf',
@@ -257,13 +269,10 @@ export function seedFromInput(v: number | null): number | null {
 
 // Radians, kelvin, Pa. `tables` are the simulation's desktop CSV tables (`aeroTablesOf`).
 export function simConditions(launch: CompleteLaunch, prefs?: SimPrefs, tables: AeroTables = {}) {
-  // Into the wind uses the pad-altitude wind, as SimulationOptions.getLaunchRodDirection does.
-  const windDirDeg = surfaceWind(launch).headingDeg;
-  const rodDirDeg = launch.launchIntoWind ? windDirDeg : (launch.launchRodDirectionDeg ?? DEFAULT_HEADING_DEG);
   return {
     launchRodLength: launch.launchRodLengthM,
     launchRodAngle: degToRad(launch.launchRodAngleDeg),
-    launchRodDirection: degToRad(rodDirDeg),
+    launchRodDirection: degToRad(rodHeadingDeg(launch)),
     windAverage: launch.windAverage,
     windStdDeviation: launch.windStdDev,
     windDirection: degToRad(launch.windDirectionDeg ?? DEFAULT_HEADING_DEG),
@@ -301,7 +310,6 @@ export function simConditions(launch: CompleteLaunch, prefs?: SimPrefs, tables: 
     recoverySpeedWarn: prefs?.deploymentSpeedWarn,
     mainHighSpeedWarn: prefs?.mainHighSpeedWarn,
     mainLowSpeedWarn: prefs?.mainLowSpeedWarn,
-    drogueLowSpeedWarn: prefs?.drogueLowSpeedWarn,
     guideAwareRodClearance: prefs?.guideAwareRodClearance,
     railExitMinSpeed: prefs?.railExitVelocityMin,
     rogersKbf: prefs?.rogersKbf,

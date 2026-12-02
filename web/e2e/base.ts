@@ -35,6 +35,14 @@ export const test = base.extend<{ wip: WipState }>({
         // No usable storage on about:blank.
       }
     }, SETTINGS_KEY);
+    // SwiftShader, which CI runs on, draws far under the startup check's 3D speed floor (public/capability.js), which would turn the 3D views off.
+    await page.addInitScript((key: string) => {
+      try {
+        localStorage.setItem(key, 'on');
+      } catch {
+        // No usable storage on about:blank.
+      }
+    }, `${STORAGE_PREFIX}:graphics`);
     await page.route(/arcgisonline\.com/, (route) =>
       route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL_PNG }),
     );
@@ -105,6 +113,12 @@ export async function openTab(
     .getByRole('navigation', { name: 'Workbench' })
     .getByRole('button', { name: TAB_NAMES[name] ?? name, exact: true })
     .click();
+}
+
+/** The toolbar's Duplicate, past the confirm it asks with by default. */
+export async function duplicateSimulation(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Duplicate simulation' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Duplicate', exact: true }).click();
 }
 
 // Exact labels: /^Run/ also matches "Run outdated (n)".

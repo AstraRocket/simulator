@@ -1,6 +1,7 @@
 import type { OpenRocketDesign, RocketTree } from '../../../engine/openRocketEngine';
 import { asStageNodes } from '../../design/orkTree';
-import { findStages } from '../../design/treeEdit';
+import { findStages } from '../../../tree/findParts';
+import { engineTree } from '../../design/engineTree';
 import { numOpt } from '../../../tree/nodeProps';
 import { STAGE_ELEMENTS } from './schema';
 
@@ -24,7 +25,10 @@ export function stageStacks(
   tree: RocketTree,
   grounded: (id: string) => boolean,
 ): StageFigures[] | undefined {
-  const stages = findStages(tree).filter((s): s is typeof s & { id: string } => typeof s.id === 'string');
+  // Only stages in the build: the kernel refuses an id it does not hold, as an ignored booster's.
+  const stages = findStages(engineTree(tree, 'flight')).filter(
+    (s): s is typeof s & { id: string } => typeof s.id === 'string',
+  );
   try {
     for (const stage of stages) build.setStageActiveById(stage.id, true);
     return build.rockSimStageFigures();

@@ -3,14 +3,8 @@ import { describe, it, expect } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 import { syncAutoRadii } from '../../../src/services/design/autoRadius';
 import { KERNEL_AUTO_RADIUS, KERNEL_BODYTUBE_OUTER_RADIUS } from '../../../src/tree/kernelDefaults';
-import {
-  addChild,
-  addPart,
-  catalogPatch,
-  defaultNode,
-  findNode,
-  updateNode,
-} from '../../../src/services/design/treeEdit';
+import { addChild, addPart, catalogPatch, defaultNode, updateNode } from '../../../src/services/design/treeEdit';
+import { findNode } from '../../../src/tree/findParts';
 import { importOrk, exportOrk } from '../../../src/services/files/orkFile';
 
 const stage = (children: ComponentNode[]) =>

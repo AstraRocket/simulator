@@ -2,6 +2,7 @@
 title: "Flight Configurations"
 sidebar_position: 10
 ---
+
 A **flight configuration** is one way the rocket is set up to fly: a motor in every mount, when each recovery device opens, when each booster separates, and which stages are in the air at all. Every simulation flies one, and several simulations can share the same one.
 
 This is OpenRocket's own model, and it is what makes "the same rocket on a C6 and on a D12" two setups rather than two designs. The **Configurations** tab is where they are made; the **Simulations** tab is where a run picks one.
@@ -15,7 +16,7 @@ One row per configuration, one column per part it configures. The **Motors**, **
 - **Delete** removes it. Simulations flying it move to the first one left, so the app asks first when any do. The last configuration cannot be deleted: every simulation names the one it flies.
 - **Flights** counts the simulations flying each configuration.
 
-A configuration you have not named is labeled by its motors, the way the desktop labels it. Give it a name in the editor beside the table when the motors are not the point, for example *Contest* or *Sustainer only*.
+A configuration you have not named is labeled by its motors, much as the desktop labels it: one entry per stage that flies, separated by semicolons, with a stage's different motors separated by commas and a repeated one counted, as in *Estes A8; 3× Estes C6*. Unlike the desktop, a grounded stage has no entry rather than an empty one, a stage that flies with no motor shows a dash rather than *None*, the label has no square brackets, and the motors are named without their delays. Give it a name in the editor beside the table when the motors are not the point, for example *Contest* or *Sustainer only*.
 
 On narrower screens the part columns are hidden and the editor moves under the table, so a phone still reaches everything in one pane.
 
@@ -47,7 +48,7 @@ One card per stage, whether or not it separates.
 
 ## Bays {#bays}
 
-**Bays** is the one sub-tab that is not about a configuration: it lists the design's recovery bays, each with its settings, the charges it flies and its ground tests. A bay is a body tube a parachute or streamer sits in, directly or inside an inner tube in it, one per role: the **drogue** bay holds its stage's drogue and the **main** bay its [main device](./designing-a-rocket.md#dual-deployment). With single deployment every device is a main. The bays are listed under a heading per stage, whether the rocket has one stage or four; click the heading to fold that stage's bays away or open them again. A booster's bays and a sustainer's stay apart even when their tubes share a name. The Results card's recovery charges and the design report name each bay's stage too, such as *Sustainer · Body tube*. The New, Copy and Delete buttons and the editor column belong to the configurations, so they are hidden here.
+**Bays** is the one sub-tab that is not about a configuration: it lists the design's recovery bays, each with its settings, the charges it flies and its ground tests. A bay is a body tube a parachute or streamer sits in, directly or inside an inner tube in it, one per role: the **drogue** bay holds its stage's drogue and the **main** bay its [main device](./designing-a-rocket.md#dual-deployment). With single deployment every device is a main. The bays are listed under a heading per stage, whether the rocket has one stage or four; click the heading to fold that stage's bays away or open them again. A booster's bays and a sustainer's stay apart even when their tubes share a name. The Results card's recovery charges and the design report name each bay's stage too, such as _Sustainer · Body tube_. The New, Copy and Delete buttons and the editor column belong to the configurations, so they are hidden here.
 
 **Bay settings.** Each field starts from the design and shows that value as its placeholder; type to override it for this bay, clear it to go back.
 

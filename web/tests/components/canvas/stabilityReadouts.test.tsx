@@ -4,7 +4,7 @@ import { cleanup, screen } from '@testing-library/react';
 import type { StaticInfo } from '../../../src/engine/api';
 import { StabilityBadge } from '../../../src/components/canvas/StabilityBadge';
 import { InfoOverlay } from '../../../src/components/canvas/InfoOverlay';
-import { StabilityOverlay } from '../../../src/components/canvas/SchematicOverlay';
+import { StabilityOverlay } from '../../../src/components/canvas/schematic/SchematicOverlay';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { NO_VALUE } from '../../../src/i18n/noValue';
 
@@ -73,6 +73,15 @@ describe('the collapsed stability margin', () => {
     );
     const toggle = screen.getByRole('button');
     expect(toggle.textContent).toContain('⚠');
+    expect(toggle.querySelector('.sr-only')!.textContent).toMatch(/Unstable/);
+  });
+
+  it('marks a margin between 0.8 and 1 cal as marginal, with the warning glyph', () => {
+    renderWithProviders(
+      <StabilityBadge info={info({ stabilityCalibers: 0.9 })} expanded={false} onToggle={() => {}} />,
+    );
+    const toggle = screen.getByRole('button');
+    expect(toggle.textContent).toContain('△');
     expect(toggle.querySelector('.sr-only')!.textContent).toMatch(/Marginal/);
   });
 

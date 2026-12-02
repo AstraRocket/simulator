@@ -12,6 +12,7 @@ import type { MountFit } from '../motors/motorPicker';
 import type { FlightConfig } from './flightConfigs';
 import { seriesAtEvent, summaryFigures } from './flightEvents';
 import { MAIN_BAND, canopyDiameter, siteAirDensity } from './recoverySizing';
+import { railBand } from './simReport';
 import { finiteOr } from '../app/numbers';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 
@@ -285,10 +286,7 @@ export interface SimpleFigures {
   flightTime: number | null;
 }
 
-// Calibers.
-export const SIMPLE_STABILITY_MIN = 1;
-
-export type SimpleIssue = 'slowExit' | 'mach' | 'stability' | 'deployFast' | 'hardLanding';
+export type SimpleIssue = 'slowExit' | 'mach' | 'unstable' | 'marginal' | 'overStable' | 'deployFast' | 'hardLanding';
 
 /** The user's settings the issue rules read, SI. */
 export interface SimpleLimits {
@@ -301,7 +299,8 @@ export function simpleIssues(f: SimpleFigures, limits: SimpleLimits): Set<Simple
   const issues = new Set<SimpleIssue>();
   if (f.railExit < limits.railExitMin) issues.add('slowExit');
   if (f.maxMach > SIMPLE_MACH_CAUTION) issues.add('mach');
-  if (f.railStability != null && f.railStability < SIMPLE_STABILITY_MIN) issues.add('stability');
+  const band = f.railStability == null ? null : railBand(f.railStability);
+  if (band != null && band !== 'stable') issues.add(band);
   if (f.deployVelocity != null && f.deployVelocity > limits.deployWarn) issues.add('deployFast');
   if (f.landingVelocity != null && f.landingVelocity > MAIN_BAND.max) issues.add('hardLanding');
   return issues;

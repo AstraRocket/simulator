@@ -38,6 +38,8 @@ import { withKey } from '../../services/app/objectKeys';
 import { useLatestRef } from '../common/useLatestRef';
 import { smallButton } from '../common/smallButton';
 import { SelectRow } from '../common/SelectRow';
+import { canSpeak } from '../canvas/flight3d/useFlightVoice';
+import { VoiceSettingsRows } from '../canvas/flight3d/VoiceControls';
 import { confirm } from '../../state/confirmStore';
 
 const RULER_SIDES = ['top', 'bottom', 'left', 'right'] as const;
@@ -268,18 +270,29 @@ export function PlaybackTab() {
   const { t } = useTranslation();
   const { settings, update } = useSettings();
   return (
-    <SelectRow
-      label={t('settings.defaultSpeed')}
-      value={settings.playbackSpeed}
-      onChange={(v) => update({ playbackSpeed: parseFloat(v) })}
-      labelClassName="text-sm text-ink-soft"
-    >
-      {PLAYBACK_SPEEDS.map((s) => (
-        <option key={s} value={s}>
-          {playbackLabel(s)}
-        </option>
-      ))}
-    </SelectRow>
+    <>
+      <SelectRow
+        label={t('settings.defaultSpeed')}
+        value={settings.replaySpeed}
+        onChange={(v) => update({ replaySpeed: parseFloat(v) })}
+        labelClassName="text-sm text-ink-soft"
+      >
+        {PLAYBACK_SPEEDS.map((s) => (
+          <option key={s} value={s}>
+            {playbackLabel(s)}
+          </option>
+        ))}
+      </SelectRow>
+      <Check
+        label={t('flight.effects')}
+        checked={settings.flightEffects}
+        onChange={(v) => update({ flightEffects: v })}
+      />
+      <p className="text-[11px] leading-snug text-ink-faint">{t('flight.effectsTitle')}</p>
+      <Check label={t('flight.labels')} checked={settings.flightLabels} onChange={(v) => update({ flightLabels: v })} />
+      <p className="text-[11px] leading-snug text-ink-faint">{t('flight.labelsTitle')}</p>
+      {canSpeak() && <VoiceSettingsRows />}
+    </>
   );
 }
 
@@ -332,6 +345,11 @@ export function SimTab() {
         label={t('settings.confirmDelete')}
         checked={settings.simulation.confirmDelete}
         onChange={(v) => setSim({ confirmDelete: v })}
+      />
+      <Check
+        label={t('settings.confirmDuplicate')}
+        checked={settings.simulation.confirmDuplicate}
+        onChange={(v) => setSim({ confirmDuplicate: v })}
       />
       <Check
         label={t('settings.autoRunOutdated')}

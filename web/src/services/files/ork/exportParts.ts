@@ -5,19 +5,19 @@ import { radToDeg } from '../../../prefs/units';
 import { kernelPresetType } from './presetTypes';
 import { escapeXml } from '../xmlUtil';
 import { uuid } from '../../app/uuid';
-import { COMPONENT_DEFAULTS } from '../../design/componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { KERNEL_MATERIALS } from '../../../tree/kernelDefaults';
 import type { OrkDeployOverride, OrkSepOverride } from '../orkTypes';
 import type { OrkWriter } from './exportWriter';
 import { passthroughOf } from './passthrough';
-import { baysXml, mainDeviceXml } from './orkBays';
+import { baysXml, flagXml, mainDeviceXml, opensAtXml } from './orkBays';
 import { parseHexColor, rgbChannels } from '../../design/colorHex';
 import { INSIDE_COLOR_TYPES, readAppearance, type PartAppearance } from '../../design/appearance';
 import type { PartDecal } from '../../design/decal';
 import { decalPathOf } from './exportDecals';
 import { designSeparation } from '../../flight/flightConfigs';
 import { FILLET_MATERIAL_KEYS, resolvedMaterial, type ResolvedMaterial } from '../../design/materialSlots';
-import type { MaterialType } from '../../materials/materialTypes';
+import { shearModulusOf, type MaterialType } from '../../materials/materialTypes';
 import { DESKTOP_PART_NAMES } from '../desktopPartNames';
 
 const CARDBOARD = KERNEL_MATERIALS.bulk;
@@ -54,7 +54,8 @@ function groupAttr(group: unknown): string {
 
 /** Absent stays absent: desktop's `MaterialSetter` treats presence as the modulus being set. */
 function shearModulusAttr(v: unknown): string {
-  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? ` shearModulus="${v}"` : '';
+  const shear = shearModulusOf(v);
+  return shear === undefined ? '' : ` shearModulus="${shear}"`;
 }
 
 /** A stated material's group is mapped to desktop's; the kernel defaults' groups are desktop's already. */
@@ -99,10 +100,12 @@ export function header(
   appearanceXml(w, depth, node);
   colorXml(w, depth, node);
   overrides(w, depth, node);
-  const bays = baysXml(node);
-  if (bays) w.emit(depth, bays);
+  for (const [d, line] of baysXml(node)) w.emit(depth + d, line);
   const main = mainDeviceXml(node);
   if (main) w.emit(depth, main);
+  const opens = opensAtXml(node);
+  if (opens) w.emit(depth, opens);
+  for (const flag of flagXml(node)) w.emit(depth, flag);
   // Passthrough goes last so it cannot split elements the desktop reader expects in order.
   for (const raw of passthroughOf(node)) w.emit(depth, raw);
 }

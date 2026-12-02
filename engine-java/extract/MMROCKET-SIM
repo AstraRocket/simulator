@@ -366,7 +366,102 @@
 # NOT TAKEN: their length fit Caution (a motor may stand proud of its mount and
 # still be built; the import note already covers a file's long motor), and save
 # names that follow the rocket, which are their own UI.
+#
+# 2026-11-25: reviewed 3829d7e5 through 6d11fc23 (v0.214 to v0.217, 2026-11-24
+# to 2026-11-25). Read from the checkout's files and their changelog.ts, not a
+# git diff. No engine-java file changed; outside packages/app only their
+# check-upstream and catalogue-freshness scripts moved.
+#
+# ALREADY COVERED: OpenRocket 26.11's "auto" shroud-line and shock cord lengths
+# (importReaders.ts `readAutoValue`, kept as auto, not fixed at import as
+# theirs). An unreadable stored design, or one whose tree will not migrate, is
+# never overwritten: readEntry throws `unreadable-design` and the store detaches
+# before the default rocket can autosave, and New writes a new library entry
+# rather than replacing a single slot as theirs does.
+#
+# NOT AFFECTED: their Save .ork writing a lug or rail button at 300 degrees.
+# Here the editor bounds those angles to -180 to 180 (fieldRange.ts), the
+# kernel clamps them as desktop does, .ork import clamps (importTags.ts
+# `readAngleAroundBody`) and .rkt import wraps, so the tree never holds an
+# angle past 180. Their failed "Keep this tab's design" keeping its overwrite
+# permission: our cross-tab conflict has no keep-mine override to leak; a
+# conflicted save refuses until the design is reopened (workspaceStore.ts).
+#
+# NOT APPLICABLE: pass/fail checks on a flight that stopped early, the
+# strap-on lone-burn warning (their unbalanced-thrust warning, not taken on
+# 2026-11-15), batch dialog wording, the all-configurations table while a
+# motor loads, RockSim mount serial numbers (our .rkt import reads no motors),
+# the catalogue's last-checked date, the offline-copy repair, their site band
+# and canonical address.
+#
+# NOT TAKEN: opened files whose save name follows a rocket rename (their own
+# UI, as save names were on 2026-11-21).
+#
+# TAKEN, APP-SIDE, MISSED ON 2026-11-21: their v0.211 rule that an update
+# another tab applies does not reload a tab with work in it. vite-plugin-pwa's
+# prompt mode calls onNeedReload in every tab the waiting worker was offered
+# to, so one tab's Reload, or the 30 s hidden-tab apply, reloaded the others
+# with no check. UpdateToast.tsx now reloads on a takeover only the tab that
+# applied it or one where `reloadLosesWork` (state/workInProgress.ts) is false:
+# no job or dialog, no undo history, nothing unstored, no failing save. A held
+# tab keeps a Reload banner and reloads itself once hidden with nothing to
+# lose. Their v0.209 "Downloading / ready" header button and v0.212 offline
+# repair paths are their own UI; our banner already waits for the download
+# (`waitingIsNewer`) and never reloads the visible tab that applied it unasked.
+#
+# 2026-11-26: reviewed 355b55e4 (v0.220, 2026-11-26), diffing from 6d11fc23
+# (v0.217). Four engine-java files: their KD1 determinism patch
+# (FlightConfiguration, MonitorableSet), a LongUUID comment and the LEDGER.
+#
+# TAKEN: `MonitorableSet extends LinkedHashSet`. The deployed recovery device
+# set hashed by each device's random UUID, so the landing stepper summed CdA
+# in an order that changed with every build; three or more devices out at once
+# could move the descent in its last bits. Ported as a new patch, with a golden
+# line that fails if it is lost; no existing golden value moved. See
+# patches/LEDGER.md, "Deployed recovery devices sum in deployment order".
+#
+# ALREADY COVERED: the other half of KD1, `FlightConfiguration.motors` as a
+# LinkedHashMap, taken here on 2026-10-15.
+#
+# NOT AFFECTED: their RockSim fin sets turned half a fin spacing when two sets
+# share an angle (and "Auto-align fin sets" doing the same). Our .rkt import
+# reads each set's RadialAngle as given and never turns one, and we have no
+# auto-align. Deploy events written with capitals ("Apogee",
+# "LOWERSTAGESEPARATION"): our .ork import already folds case and underscores
+# (importTags.ts `enumToken`).
+#
+# NOT APPLICABLE: Batch "Skip mirror arrangements" and its refusal reasons, the
+# Batch delay-search count, the compact phone summary, the Dark / Light /
+# Daylight header switch and its tour step, the replace-autosave question
+# timing, questions queued behind other dialogs, "was not opened" notices,
+# component-data export deploy events. All are their own UI.
+#
+# 2026-11-28: reviewed 355b55e4 through f984489f (v0.221, 2026-11-28). Read
+# from the checkout's files and their changelog.ts, not a git diff. Engine-java:
+# their J7-K1 patch (RocketComponent, BarrowmanCalculator, ComponentFactory)
+# and the LEDGER.
+#
+# TAKEN, CATALOG: the Quest 10100 and 10104 couplers take Quest-legacy.orc's
+# own Kraft phenolic density, 943.487 kg/m³ (about 2.9 g and 3.2 g), not the
+# 958.7 the 2026-11-21 entry gave them. The file does state the material; the
+# couplers spell it "Kraft Phenolic", which desktop's case-sensitive lookup
+# misses. Estes-legacy.orc gives the same 943.487; 958.7 is Giant Leap's, LOC's
+# and Public Missiles'.
+#
+# NOT AFFECTED: their catalog cluster mass kept after a Cluster layout change.
+# A catalog inner tube here carries a density, not a total mass, so the kernel
+# scales it with the tube count. Their five RockSim "parabolic" nose cones and
+# the Madcow 20147/20148 rows: our catalog is openrocket-database's, which has
+# none of them.
+#
+# NOT APPLICABLE: J7-K1, the override reference area after separation, which
+# serves their generated protuberance and camera-shroud carriers; a typed or
+# .ork override keeps desktop's live-area semantics, as here. The blank nozzle
+# exit flown as the motor's published nozzle: we round-trip desktop's stage
+# `nozzleexitdiameter` as stored and never fill it. A .CDX1 nozzle of 0 (we
+# have no .CDX1 import). Their minimum browser page, "file motor" marks, motor
+# link fit cautions and the catalog additions from RockSim's parts.
 repo    = https://github.com/mtnmanak/mmrocket-sim.git
-ref     = 3829d7e59360b4d95beec0cfe59f559eb882b304
-version = 0.213
-dated   = 2026-11-20
+ref     = f984489f0a4f096142903901208b2a096d705172
+version = 0.221
+dated   = 2026-11-28

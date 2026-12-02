@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore } from '../../state/store';
 import { errorText } from '../../i18n/keyedError';
+import { assertImportSize } from '../../services/files/decodeText';
 import {
   customExpressionsOf,
   importExpressions,
@@ -64,6 +65,7 @@ export function CustomExpressionsDialog({ onClose }: { onClose: () => void }) {
     setErr(null);
     setStatus(null);
     try {
+      assertImportSize(file.size);
       const data = await file.arrayBuffer();
       const { importOrk } = await import('../../services/files/orkImport');
       const found = customExpressionsOf(importOrk(data).tree);

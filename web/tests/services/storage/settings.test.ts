@@ -13,6 +13,9 @@ import {
   defaultMaterialKey,
   parseDefaultMaterialKey,
 } from '../../../src/services/design/materialSlots';
+import { isMaterialFields } from '../../../src/services/materials/materialTypes';
+import { importOrk } from '../../../src/services/files/orkFile';
+import { walkNodes } from '../../../src/tree/treeWalk';
 
 const KEY = nsKey('settings:v1');
 
@@ -56,14 +59,20 @@ describe('loadSettings', () => {
       localStorage.setItem(KEY, JSON.stringify({ simulation }));
       return loadSettings().simulation;
     };
-    const bad = sim({ randomSeed: 'abc', confirmDelete: 'no', autoRunOutdated: 1 });
+    const bad = sim({ randomSeed: 'abc', confirmDelete: 'no', confirmDuplicate: 0, autoRunOutdated: 1 });
     expect(bad.randomSeed).toBeNull();
     expect(bad.confirmDelete).toBe(DEFAULT_SETTINGS.simulation.confirmDelete);
+    expect(bad.confirmDuplicate).toBe(DEFAULT_SETTINGS.simulation.confirmDuplicate);
     expect(bad.autoRunOutdated).toBe(DEFAULT_SETTINGS.simulation.autoRunOutdated);
     expect(sim({ randomSeed: 1.7 }).randomSeed).toBe(1);
     expect(sim({ randomSeed: 2 ** 40 }).randomSeed).toBe(2 ** 31 - 1);
-    const good = sim({ randomSeed: 42, confirmDelete: false, autoRunOutdated: true });
-    expect(good).toMatchObject({ randomSeed: 42, confirmDelete: false, autoRunOutdated: true });
+    const good = sim({ randomSeed: 42, confirmDelete: false, confirmDuplicate: false, autoRunOutdated: true });
+    expect(good).toMatchObject({
+      randomSeed: 42,
+      confirmDelete: false,
+      confirmDuplicate: false,
+      autoRunOutdated: true,
+    });
   });
 
   it('deep-merges partial phase colors', () => {
@@ -73,33 +82,42 @@ describe('loadSettings', () => {
     expect(s.phaseColors.coast).toBe(DEFAULT_SETTINGS.phaseColors.coast);
   });
 
-  it('guards playbackSpeed against a non-number', () => {
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: 'fast' }));
-    expect(loadSettings().playbackSpeed).toBe(DEFAULT_SETTINGS.playbackSpeed);
+  it('keeps a stored voice, and falls back for anything malformed', () => {
+    localStorage.setItem(KEY, JSON.stringify({ flightVoice: { on: true, name: 'Hazel', rate: 1.5 } }));
+    expect(loadSettings().flightVoice).toEqual({ on: true, name: 'Hazel', rate: 1.5 });
+    for (const flightVoice of [true, null, 'loud', { on: 'yes', name: 7, rate: 3 }]) {
+      localStorage.setItem(KEY, JSON.stringify({ flightVoice }));
+      expect(loadSettings().flightVoice, JSON.stringify(flightVoice)).toEqual(DEFAULT_SETTINGS.flightVoice);
+    }
   });
 
-  it('guards playbackSpeed against the non-numbers that ARE numbers', () => {
-    for (const raw of ['{"playbackSpeed":null}', '{"playbackSpeed":0}', '{"playbackSpeed":-2}']) {
+  it('guards replaySpeed against a non-number', () => {
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 'fast' }));
+    expect(loadSettings().replaySpeed).toBe(DEFAULT_SETTINGS.replaySpeed);
+  });
+
+  it('guards replaySpeed against the non-numbers that ARE numbers', () => {
+    for (const raw of ['{"replaySpeed":null}', '{"replaySpeed":0}', '{"replaySpeed":-2}']) {
       localStorage.setItem(KEY, raw);
-      expect(loadSettings().playbackSpeed, raw).toBe(DEFAULT_SETTINGS.playbackSpeed);
+      expect(loadSettings().replaySpeed, raw).toBe(DEFAULT_SETTINGS.replaySpeed);
     }
     // Infinity stringifies as null, so the largest finite number stands in for it.
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: Number.MAX_VALUE }));
-    expect(loadSettings().playbackSpeed).toBe(4);
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: Number.MAX_VALUE }));
+    expect(loadSettings().replaySpeed).toBe(16);
   });
 
-  it('snaps playbackSpeed to a speed the pickers offer', () => {
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: 1000 }));
-    expect(loadSettings().playbackSpeed).toBe(4);
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: 0.0001 }));
-    expect(loadSettings().playbackSpeed).toBe(0.25);
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: 3 }));
-    expect(loadSettings().playbackSpeed).toBe(4); // nearer 4 than 2 as a ratio
-    localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: 2 }));
-    expect(loadSettings().playbackSpeed).toBe(2);
+  it('snaps replaySpeed to a speed the pickers offer', () => {
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 1000 }));
+    expect(loadSettings().replaySpeed).toBe(16);
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 0.0001 }));
+    expect(loadSettings().replaySpeed).toBe(0.1);
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 3 }));
+    expect(loadSettings().replaySpeed).toBe(4); // nearer 4 than 2 as a ratio
+    localStorage.setItem(KEY, JSON.stringify({ replaySpeed: 2 }));
+    expect(loadSettings().replaySpeed).toBe(2);
     for (const v of [0.3, 0.7, 1.2, 9]) {
-      localStorage.setItem(KEY, JSON.stringify({ playbackSpeed: v }));
-      expect(PLAYBACK_SPEEDS, String(v)).toContain(loadSettings().playbackSpeed);
+      localStorage.setItem(KEY, JSON.stringify({ replaySpeed: v }));
+      expect(PLAYBACK_SPEEDS, String(v)).toContain(loadSettings().replaySpeed);
     }
   });
 
@@ -210,10 +228,10 @@ describe('loadSettings', () => {
 
 describe('saveSettings', () => {
   it('round-trips through localStorage', () => {
-    const custom = { ...DEFAULT_SETTINGS, playbackSpeed: 2, partColors: { fins: '#123456' } };
+    const custom = { ...DEFAULT_SETTINGS, replaySpeed: 2, partColors: { fins: '#123456' } };
     saveSettings(custom);
     const s = loadSettings();
-    expect(s.playbackSpeed).toBe(2);
+    expect(s.replaySpeed).toBe(2);
     expect(s.partColors.fins).toBe('#123456');
   });
 });
@@ -395,6 +413,26 @@ describe('default materials across a reload', () => {
     const d = loadSettings().defaultMaterials;
     expect(d['bodytube:bulk']).toEqual({ ...ply, shearModulus: 0.6e9 });
     expect(d['nosecone:bulk']).toEqual(ply);
+  });
+
+  it('reads a shear modulus of 0 or below as the material check and the .ork reader do', () => {
+    const ply = { name: 'Plywood (birch)', density: 630 };
+    const orkRead = (v: number) => {
+      const xml =
+        `<?xml version="1.0"?><openrocket version="1.8"><rocket><name>T</name><subcomponents><stage><name>S</name>` +
+        `<subcomponents><bodytube><name>Body</name><length>0.3</length><radius>0.012</radius>` +
+        `<thickness>0.001</thickness><material type="bulk" density="630" shearModulus="${v}">Plywood (birch)</material>` +
+        `</bodytube></subcomponents></stage></subcomponents></rocket></openrocket>`;
+      const body = [...walkNodes(importOrk(xml).tree.components)].find((n) => n.type === 'bodytube')!;
+      return body['shearModulus'];
+    };
+    for (const v of [0, -1]) {
+      localStorage.setItem(KEY, JSON.stringify({ defaultMaterials: { 'bodytube:bulk': { ...ply, shearModulus: v } } }));
+      const stored = loadSettings().defaultMaterials['bodytube:bulk']!.shearModulus;
+      const usable = isMaterialFields({ ...ply, type: 'bulk', shearModulus: v });
+      expect(stored).toBe(orkRead(v));
+      expect(stored !== undefined).toBe(usable);
+    }
   });
 
   it('reads a key back into its part and material type, and refuses anything else', () => {

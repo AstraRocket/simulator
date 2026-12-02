@@ -50,6 +50,14 @@ describe('a body tube material with neither', () => {
     expect(bodyOf(res.tree)['shearModulus']).toBeUndefined();
   });
 
+  it('keeps a stated modulus of 0 and writes it back', () => {
+    const res = importOrk(ork('<material type="bulk" density="680" shearModulus="0">Cardboard</material>'));
+    expect(bodyOf(res.tree)['shearModulus']).toBe(0);
+    expect(materialLine(exportOrk({ name: 'T', tree: res.tree }))).toBe(
+      '<material type="bulk" density="680" shearModulus="0">Cardboard</material>',
+    );
+  });
+
   // `Number('')` is 0, which the writer would put back as shearModulus="0".
   it('drops an empty modulus rather than reading it as 0', () => {
     const res = importOrk(ork('<material type="bulk" density="680" shearModulus="">Cardboard</material>'));

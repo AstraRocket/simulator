@@ -1,5 +1,5 @@
 import type { RocketTree } from '../../engine/openRocketEngine';
-import { findNode } from '../design/treeEdit';
+import { findNode } from '../../tree/findParts';
 import { solidToStl, solidToObj, solidToGlb, STL_MIME, OBJ_MIME, GLB_MIME } from '../exports/meshExport';
 import { download, exportFilename } from './saveFile';
 import { designNameOf } from '../app/appInfo';
@@ -41,7 +41,7 @@ export async function exportComponent(
   else if (format === '3mf') {
     // The 3MF writer reads indices directly, so it needs welded geometry.
     const parts = [{ name: label, geometry: makeWatertight(geometry), color: colorForType(node.type) }];
-    download(name('3mf'), buildThreeMf(parts) as BlobPart, THREE_MF_MIME);
-  } else download(name('glb'), await solidToGlb(geometry), GLB_MIME);
+    download(name('3mf'), buildThreeMf(parts, { designer: tree.designer }) as BlobPart, THREE_MF_MIME);
+  } else download(name('glb'), await solidToGlb(geometry, tree.designer), GLB_MIME);
   return true;
 }

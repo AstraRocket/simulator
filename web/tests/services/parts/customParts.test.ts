@@ -12,7 +12,8 @@ import {
   savedPartsVersion,
 } from '../../../src/services/parts/customParts';
 import { setPresetStore, type CustomPart, type PresetStore } from '../../../src/services/parts/presetStore';
-import { catalogPatch, findNode, syncDerived, updateNode } from '../../../src/services/design/treeEdit';
+import { catalogPatch, syncDerived, updateNode } from '../../../src/services/design/treeEdit';
+import { findNode } from '../../../src/tree/findParts';
 import type { RocketTree } from '../../../src/engine/openRocketEngine';
 class MemoryPresetStore implements PresetStore {
   parts: CustomPart[] = [];

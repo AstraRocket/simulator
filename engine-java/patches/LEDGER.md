@@ -1,6 +1,6 @@
 # Patch ledger: extracted OpenRocket core
 
-<!-- cspell:ignore Monitorable draglookup stabilitylookup badheader -->
+<!-- cspell:ignore Monitorable draglookup stabilitylookup badheader Lowspeedwarning -->
 
 Every `PATCH(...)` comment in `src/java/` points here. This is that file.
 
@@ -56,7 +56,7 @@ diffs remain in `docs/rasaero/diffs/`. `extract --check` now prints both lists
 on every run, so the distinction is visible instead of having to be
 reconstructed.
 
-## The 22 patches
+## The 23 patches
 
 | File (under `info/openrocket/core/`) | Why |
 | --- | --- |
@@ -68,8 +68,9 @@ reconstructed.
 | `rocketcomponent/FlightConfiguration.java` | `ConcurrentLinkedQueue` → `LinkedList` (TeaVM classlib gap). Plus `motors` `HashMap` → `LinkedHashMap`: its key hashes the mount's random UUID, and a `HashMap` orders by that hash, so same-time IGNITION/BURNOUT/EJECTION_CHARGE events from mounts in one stage change order from build to build, and so does the order thrust and motor mass are summed in. Same reason as `InstanceMap`. |
 | `rocketcomponent/FlightConfigurationId.java` | `java.util.UUID` → `core.util.LongUUID` (TeaVM's UUID has no `(long, long)` constructor, `getMostSignificantBits` or `compareTo`). |
 | `rocketcomponent/InstanceMap.java` | `ConcurrentHashMap` → `LinkedHashMap`; also makes iteration order stable. |
+| `util/MonitorableSet.java` | `HashSet` → `LinkedHashSet`. Its one user is the deployed recovery device set, whose order sets the order the landing stepper sums CdA in. Same reason as `InstanceMap`. See "Deployed recovery devices sum in deployment order". |
 | `motor/MotorConfigurationId.java` | Same `LongUUID` swap, same TeaVM gap. |
-| `simulation/BasicEventSimulationEngine.java` | `PATCH(teavm-format-g)`: `"%g"` → `"%s"` (TeaVM's `Formatter` lacks `%g`). Plus `PATCH(drogue-low-speed)`: upstream's own drogue-low-speed check, uncommented (see below). |
+| `simulation/BasicEventSimulationEngine.java` | `PATCH(teavm-format-g)`: `"%g"` → `"%s"` (TeaVM's `Formatter` lacks `%g`). |
 | `util/BoundingBox.java` | Dropped `java.awt.geom.Rectangle2D`, and with it the public `update(Rectangle2D)` and `toRectangle()` (it does not use `Geo2D`). `PATCH(teavm-format-g)`: `toString()` built by concatenation, since TeaVM's `Formatter` has no `%g`. |
 | `aerodynamics/BarrowmanDragCalculator.java` | `Reflection.construct` → an `instanceof` chain (no reflection under TeaVM); `buildCalcMap` widened to `protected`; `effectiveBaseCD`/`turbulentCompressibility` seams for the RASAero shims. |
 | `aerodynamics/BarrowmanStabilityCalculator.java` | Same reflection replacement and `protected` widening, for the stability half. |
@@ -293,6 +294,8 @@ real dual-deployment rocket for each branch, since a warning nothing can raise
 looks exactly like one that never fires.
 
 Retire this patch if upstream ever enables the block itself.
+
+**Retired 2026-11-28.** See the entry of that date.
 
 
 ---
@@ -1641,3 +1644,176 @@ reference fixture hold it.
 - **Reference:** `fixtures/custom-expressions.json` compares 19 expressions, covering
   every function but `random`, with pristine upstream on both branches of a staged
   flight.
+
+## Deployed recovery devices sum in deployment order - 2026-11-26
+
+`util/MonitorableSet.java`, a new patch. Found by mmrocket-sim (their KD1, v0.218,
+see `extract/MMROCKET-SIM`), ported onto our upstream file.
+
+- **Why:** `SimulationStatus.deployedRecoveryDevices` is a `MonitorableSet`, which
+  extends `HashSet`, and `RecoveryDevice` hashes by its id, a random UUID minted per
+  component. `BasicLandingStepper.computeCD` sums `count * CD * area / refArea` over
+  that set, so the order of the sum changed with every build of the same design. With
+  three or more devices out at once whose terms round differently by order, the
+  descent moved in its last bits from one load to the next (mmrocket-sim measured the
+  ground-hit time moving in its 14th significant digit). One or two devices cannot
+  move: a two-term sum is commutative.
+- **Change:** `extends HashSet` → `extends LinkedHashSet`. Iteration is insertion
+  order, which is deployment-event order. `SimulationStatus`'s copy constructor
+  keeps it (`clear()` then `addAll()` of the original). Plain classlib, so TeaVM is
+  unaffected.
+- **Their other half is already here:** `FlightConfiguration.motors` as a
+  `LinkedHashMap`, taken 2026-10-15 (table above).
+- **Fingerprint:** `MonitorableSet.java` `2126713a6451` (14 lines). `@manifest`
+  `57a6ac369d07` and `@upstream` `5be4a457704e` unchanged.
+- **Golden:** no existing value moved. Checked by building with upstream's `HashSet`
+  against the new golden: only the new line failed. One line added, the set's
+  iteration order after inserting 30, 2 and 17 (a `HashSet` iterates 17, 2, 30), so
+  losing the patch fails the golden. `audit.mjs` now expects 407 lines.
+- **Parity:** JS and WASM agree with the JVM on all 407 lines.
+
+## `PATCH(drogue-low-speed)` retired - 2026-11-28
+
+- **Why:** the check judges a drogue set to deploy at apogee against a minimum
+  speed. At apogee the rocket is by definition near its slowest, so a clean,
+  near-vertical flight raised `RECOVERY_DROGUE_LOW_SPEED` on a textbook dual
+  deployment. Upstream ships the block commented out, and we now do the same. The
+  `setDrogue` fix in `ComponentFactory` from the 2026-09-18 entry stays; the main
+  chute thresholds and `RECOVERY_DROGUE_NO_MAIN` still depend on it.
+- **Change:** the block is back to upstream's text, comment markers included. The
+  bridge no longer reads `drogueLowSpeedWarn`, and the web app drops the setting,
+  its translations and the `.ork` `drogueLowspeedwarning` round trip.
+- **Fingerprint:** `BasicEventSimulationEngine.java` `a95d7a9feffe`: 13 -> 6 lines,
+  only `PATCH(teavm-format-g)` left. `@manifest` and `@upstream` unchanged.
+
+## Two gates tightened: LEDGER entries and the golden - 2026-11-29
+
+- **LEDGER entries:** `extract --check` took a fingerprint as explained when its 12
+  characters appeared anywhere in this file. A changed patch, a `--bless`, and the new
+  prefix pasted into an HTML comment (hidden on the rendered page) passed with nothing a
+  reviewer would read. `extract/ledgerQuote.mjs` now requires the fingerprint and the
+  file's name (or `@manifest` / `@upstream`) in one paragraph or list item, under a dated
+  `## ... - YYYY-MM-DD` heading, outside any comment. Every fingerprint the baseline holds
+  today meets that. Guard: `web/tests/scripts/ledgerQuote.test.ts`.
+- **Golden:** flight lines were compared against the golden with the cross-platform band
+  (3e-3 relative) even on the JVM that recorded it, so a blessed 0.2% change to gravity
+  passed. `test/parity/lineMatch.mjs` now requires every value to match exactly on the
+  recording platform (the golden's `# recorded on:` line) and keeps the band, as G8 set
+  it, for another platform. Guard: `web/tests/scripts/parityGolden.test.ts`.
+- **Then tightened four times more, after change audits showed both still had holes.**
+  Each round of reading Markdown more closely left another place to hide text, finding
+  code spans included, so the LEDGER check now reads the raw text of the whole section
+  and fails closed: a dated section holding `<`, `$`, a bracket, a fence with a language
+  after it, a table or a `===` / `---` line under text explains nothing. The only text
+  set aside first is a single-backtick code span that opens and closes on one line, on a
+  line with no doubled or escaped backtick, in a paragraph with no unpaired backtick. The fingerprint has
+  to be a whole code span in one paragraph, list item or table row with the file name,
+  under a real date, with no placeholder for the reason. Every section that explains a
+  fingerprint today meets that. A tag, a generic or a comparison is written as code
+  (`List<Foo>`, `a < b`), a URL bare. The golden's sha256 covers its `# recorded on:` line (`test/parity/golden.mjs`,
+  format v2), that line names the JVM that ran `parityJvm` (the task prints it), and a v1
+  golden or a run with no such line is refused.
+- **Golden re-recorded as v2** with `npm run parity:golden`: the same 407 values,
+  recorded on `win32-x64 Eclipse_Temurin_21.0.12.1+1-LTS`.
+- No patch, golden value or fingerprint changed.
+
+## Repinned to upstream `5496188d8` - 2026-12-01
+
+From `319bc7914` (2026-11-17) to `5496188d8` (2026-11-28), the head of canonical
+`unstable` on the day. 45 commits, 15 of them merges: the motor selection dialog's
+user thrust curve marking and motor source filter (PR #3504), desktop 3D fixes
+(fin decal sides and mirroring, tube fin position, canvas redraw), plot and lookup
+dialog fixes, UI fonts, macOS window repaint, translations, and the build back to
+`26.11-SNAPSHOT`. One extracted file moved:
+
+- **`motor/ThrustCurveMotor.java`** (unpatched, PR #3504). Two fields,
+  `userDefined` and `sourceFile`, with builder setters and getters: whether the motor
+  came from a user's thrust curve file, and which file. Desktop's loaders fill them
+  for the motor selection dialog. Nothing in the kernel reads them, and the thrust,
+  mass and digest code is unchanged. Taken unpatched.
+
+No patched file changed upstream in this range, so every patch fingerprint and
+divergence stands. `@upstream` moved with `ThrustCurveMotor.java` to `a2bfc3eb534b`.
+`@manifest` is unchanged at `57a6ac369d07`.
+
+Shim re-reviewed and blessed in `SHIMS.txt`: upstream's `ApplicationPreferences`
+added `EXCLUDED_MOTOR_SOURCES_KEY` with `getExcludedMotorSources` and
+`setExcludedMotorSources`, the desktop motor source filter's setting. Nothing in the
+kernel or the app calls them, so the shim needs no change.
+
+No example file changed upstream. `sync:examples` re-synced them at this pin: the 16 files
+are byte-identical inside, and the index names the new ref. The `.ork` loader
+and saver are unchanged, so the app's own file code needs nothing. The desktop 3D
+decal fixes (decal box without the tab, right side at minus u, plus z as the outside
+face) match what `rocket3d/rocketPieces.ts` already draws. `core/build.gradle`, which
+the reference harness reads, is unchanged.
+
+- **Golden:** no value moved; all 407 lines bit-identical on the recording platform.
+- **Parity:** JS and WASM agree with the JVM on all 407 lines.
+- **Reference:** the 4 fixtures agree with pristine upstream at this pin.
+- **Validation:** classic 13/135 and supersonic 61/135, both at their floors.
+- **Catalogs:** `check:digests` against the new build: all 5228 parts and 1068 of
+  1156 motors carry digests, above every floor.
+
+## One bless, and shims need a LEDGER entry - 2026-12-01
+
+`extract --bless` now records both baselines, `DIVERGENCE.txt` and `SHIMS.txt`;
+`--bless-shims` and `npm run extract:bless-shims` are gone, and the flag is refused
+with a message. Keeping the shims apart from the patches was the only thing that
+stopped a routine patch bless from also accepting upstream moving under a shim. That
+job is now the LEDGER's: `extract --check` requires, in a dated entry here that names
+the file, the hash (first 12 characters) of each upstream class a shim shadows and of
+the shim itself, as it already did for each patch, `@manifest` and `@upstream`.
+`SHIMS.txt` gains the shim's own hash as a third column. Before this, editing a shim
+passed the check with nothing recorded; now either side moving fails until someone
+writes down why the shim still fits.
+
+The five shadowed classes at the `5496188d8` pin, upstream class then our shim, as
+`SHIMS.txt` records them:
+
+- `Databases.java`: upstream `29604737dffc`, shim `4aba58bf6fe2`. Upstream unchanged
+  since its last review; the shim was not edited in this change.
+- `OpenRocketDocument.java`: upstream `f0f86a6c28d6`, shim `bccab0baef0b`. Upstream
+  unchanged since its last review; the shim was not edited in this change.
+- `Simulation.java`: upstream `90ef0d7ab84d`, shim `19cfbea73da5`. Upstream unchanged
+  since its last review; the shim was not edited in this change.
+- `ApplicationPreferences.java`: upstream `2530de63220b`, shim `9074e1a684e4`.
+  Re-read at this pin; the motor source filter setting upstream added is desktop UI
+  only, as the repin entry above says, so the shim did not change.
+- `Application.java`: upstream `9d7d25ea12fb`, shim `f491aebde148`. Upstream unchanged
+  since its last review; the shim was not edited in this change.
+
+## Removing a patch or shim needs a LEDGER entry - 2026-12-01
+
+Deleting a patch, regenerating and blessing used to pass `extract --check` with
+nothing written down, and the engine then flew plain upstream for that file. A bless
+that drops a patch from `DIVERGENCE.txt`, or a shim from `SHIMS.txt`, now keeps it
+there as a `removed` line with a removal fingerprint: a sha256 of the path and the
+last hash the baseline held for it (`extract/removals.mjs`). That fingerprint differs
+from every hash the file had while it existed, so the entry that added the file cannot
+stand for its removal. `extract --check` requires each removal fingerprint, with the
+file name, in a dated entry here, as for every other fingerprint, and keeps requiring
+it while the line stands. A path that comes back sheds its `removed` line.
+
+The bless template prints the line to write. No patch or shim is removed today, so
+neither baseline holds a `removed` line and no fingerprint moved.
+
+The declaration scanner (`extract/shimTrack.mjs`) also reads the package from code
+rather than comments, ends a text block only at an unescaped triple quote, and does so
+in linear time when a text block is left unclosed. Guards:
+`web/tests/scripts/shimTrack.test.ts` and `web/tests/scripts/removals.test.ts`.
+
+## The patch and shim lists are fingerprinted - 2026-12-01
+
+A `removed` line only exists when a bless finds the patch or shim in the baseline it
+reads. Deleting `DIVERGENCE.txt` or `SHIMS.txt` before the bless, or deleting the
+baseline line by hand, left no `removed` line and passed the check. Two fingerprints
+join `@manifest` and `@upstream` in `DIVERGENCE.txt`, and the LEDGER has to quote each:
+
+- `@patches` `5a0890a04464`: the sorted list of the 23 patched files.
+- `@shims` `d5cdc23a3792`: the sorted list of the 5 upstream classes a shim shadows.
+
+A patch or shim that leaves, or joins, by any route, moves one of them. A list that
+returns to an earlier set gets that set's fingerprint back, so a removal that undoes an
+addition is caught by its `removed` line when it goes through a bless, and otherwise
+by review of the baseline diff.

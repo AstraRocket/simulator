@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keyPan } from '../../../src/components/canvas/keyPan';
-import { ZOOM_IDENTITY } from '../../../src/tree/schematicGeometry';
+import { ZOOM_IDENTITY } from '../../../src/components/canvas/zoom';
 
 describe('keyPan', () => {
   const zoomed = { k: 2, x: 0, y: 0 };

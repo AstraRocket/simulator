@@ -21,7 +21,7 @@ const sim = (Px: (number | null)[], Py: (number | null)[]) =>
       deploymentVelocity: null,
       optimumDelay: null,
     },
-    events: [],
+    events: [{ type: 'GROUND_HIT', time: 2 }],
     series: { time: [0, 1, 2], altitude: [0, 100, 0], Px, Py },
   }) as unknown as FlightResult;
 

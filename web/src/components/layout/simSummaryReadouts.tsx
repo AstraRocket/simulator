@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { simStatusLabel, type simStatus } from '../../services/flight/simulations';
 import { stabilityState, stabilityToneOf, stabilityVerdictKey } from '../../services/flight/simReport';
-import { STABILITY_GLYPH } from '../../tree/schematicGeometry';
+import { STABILITY_GLYPH } from '../canvas/stabilityText';
 import { fmtCalibers } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import type { StaticInfo } from '../../engine/api';

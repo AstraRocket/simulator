@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode, MotorSpec } from '../../engine/openRocketEngine';
-import { findMounts } from '../../services/design/treeEdit';
 import { sameMotorSpec } from '../../services/flight/flightConfigs';
 import { otherMountOffer } from '../../services/flight/otherMounts';
 import { motorDesignation } from '../../services/motors/motorName';
 import { useWorkspaceStore, selectEditedConfig } from '../../state/store';
-import { partName } from './partName';
+import { partLabel } from '../../i18n/format';
 
 export interface PendingOffer {
   configId: string;
@@ -26,13 +25,7 @@ export function OtherMountsOffer({ pending, onDone }: { pending: PendingOffer; o
     before: Record<string, MotorSpec | null>;
     after: Record<string, MotorSpec>;
   } | null>(null);
-  const mounts = useMemo(() => findMounts(tree), [tree]);
-  const name = (node: ComponentNode) =>
-    partName(
-      node,
-      mounts.findIndex((m) => m.id === node.id),
-      t,
-    );
+  const name = (node: ComponentNode) => partLabel(t, node);
   const motor = motorDesignation(pending.spec);
 
   if (config.id !== pending.configId) return null;

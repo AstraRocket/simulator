@@ -1,5 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../../engine/openRocketEngine';
-import { findParent, findNode, isRecoveryDevice, updateNode } from '../../design/treeEdit';
+import { findParent, findNode } from '../../../tree/findParts';
+import { isRecoveryDevice } from '../../../tree/componentKinds';
+import { updateNode } from '../../design/treeEdit';
 import { effectiveDeployment, flyingNodes, stageFlies, type FlightConfig } from '../flightConfigs';
 import { bool, num, positionOf } from '../../../tree/nodeProps';
 import { kernelDefault, KERNEL_AUTO_RADIUS } from '../../../tree/kernelDefaults';

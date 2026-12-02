@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { finViewport, type Pt } from './finViewport';
-import { outlineCrossesItself } from '../../services/design/finOutline';
+import { outlineCrossesItself } from '../../tree/finOutline';
 
 const FALLBACK: Pt[] = [
   [0, 0],

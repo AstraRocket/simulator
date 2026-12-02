@@ -38,6 +38,7 @@ export { isDriftSweepStale, selectDriftSweepFor } from './driftSweepSlice';
 export { isMotorGuideStale, selectMotorGuideFor } from './motorGuideSlice';
 export { isOptimizerStale, selectOptimizerFor } from './optimizerSlice';
 import type { LoadedMeta as LoadedFileMeta } from '../services/files/wireLoadedOrk';
+import { readPartClipboard } from '../services/storage/partClipboard';
 
 type Rocket = ReturnType<typeof buildRocketTree>;
 type LoadedMeta = LoadedFileMeta | null;
@@ -236,7 +237,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     quietReplace: 0,
     selectedId: null,
     selectionSeq: 0,
-    clipboard: null,
+    // Another tab's copy pastes here too.
+    clipboard: readPartClipboard(),
     loadedMeta: null,
     repairNotes: [],
     rocket: null,

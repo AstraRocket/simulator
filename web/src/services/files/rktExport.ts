@@ -37,6 +37,7 @@ import {
 } from './rocksim/schema';
 import { overridesStages, type StageFigures } from './rocksim/stageStacks';
 import { DESKTOP_PART_NAMES } from './desktopPartNames';
+import { ignoredParts, withBaseDragHack, withoutIgnored } from '../design/engineTree';
 
 export type { StageFigures } from './rocksim/stageStacks';
 
@@ -626,10 +627,19 @@ export interface RktExportResult {
 
 export function exportRkt(
   name: string,
-  tree: RocketTree,
+  designTree: RocketTree,
   componentInfo?: ComponentFigures,
   stageFigures?: readonly StageFigures[],
 ): RktExportResult {
+  // RockSim has no ignored flag, and the stage and part weights are the build's, which leaves ignored parts out.
+  const kept = withoutIgnored(designTree.components);
+  // RockSim has no such flag either, so the file carries the cone, as the .ork does.
+  const tree = withBaseDragHack(
+    kept === designTree.components ? designTree : { ...designTree, components: kept },
+    i18n.t('baseDragHack.partName'),
+    i18n.t('baseDragHack.partComment'),
+    'rocksim',
+  );
   const lines: string[] = [];
   const w: Writer = {
     emit: (depth, s) => lines.push('  '.repeat(depth) + s),
@@ -641,6 +651,9 @@ export function exportRkt(
     splitPods: new WeakSet(),
     inSubtreeMass: false,
   };
+  for (const n of ignoredParts(designTree.components)) {
+    skip(w, { key: 'errors.rktSkip.ignored', values: { name: notePartName(n) } });
+  }
   let stageStart = 0;
 
   const stages = asStageNodes(tree);

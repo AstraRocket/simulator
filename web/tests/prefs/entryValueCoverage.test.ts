@@ -23,9 +23,13 @@ function sources(dir: string, out: { path: string; code: string }[] = []): { pat
   return out;
 }
 
-const RAW_CONVERSION_ALLOWED = ['prefs/units.ts', 'prefs/useUnits.ts', 'components/canvas/SchematicRulers.tsx'];
+const RAW_CONVERSION_ALLOWED = [
+  'prefs/units.ts',
+  'prefs/useUnits.ts',
+  'components/canvas/schematic/SchematicRulers.tsx',
+];
 
-const OR_FALLBACK_ALLOWED = ['components/canvas/flightScene.ts'];
+const OR_FALLBACK_ALLOWED = ['components/canvas/flight3d/flightScene.ts'];
 
 describe('entry-value coverage', () => {
   const files = sources(SRC);

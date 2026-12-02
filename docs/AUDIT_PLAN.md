@@ -2,7 +2,7 @@
 
 Date: 2026-11-13. Covers `docs/AUDIT.md` (F ids), `docs/AUDIT_DUPLICATION.md` (D ids) and `docs/AUDIT_ENGINE.md` (E ids), all run at 228b0a2. Where two audits report the same defect, both ids are given (for example F5 / D2) and the item is done once.
 
-Every batch goes through `docs/AUDIT_PROMPT_CHANGES.md` before it is called done, including the e2e suite, which the audits did not run. `npm run audit` in `web/` and in `engine-java/` was not run by the audits either; a failing step from either run goes in at step 1.
+Every batch goes through `docs/AUDIT_PROMPT_CHANGES.md` before it is called done, including the e2e suite, which the audits did not run. `npm run check` in `web/` and `npm run audit` in `engine-java/` were not run by the audits either; a failing step from either run goes in at step 1.
 
 ## 1. Make the gates trustworthy
 
@@ -26,7 +26,7 @@ Everything after depends on these, because the fix rule needs a test that fails 
 
 ## 3. Files desktop reads differently
 
-Each writer change runs `npm run audit` in `web/` for its `fields` step.
+Each writer change runs `npm run check -- desktop` in `web/` for its field comparison.
 
 - **F9** (gravity model and humidity always written), **F10** (fairing), **F11** (unnamed pod sets and boosters), **F12** (hex, binary and octal numbers), **D15** (wind heading not reduced to 0..360).
 

@@ -3,12 +3,13 @@ import { stageNodes } from '../../tree/treeWalk';
 import { effectiveDeployment, flyingNodes, type FlightConfig } from './flightConfigs';
 import { seatedMotors } from './powerClass';
 import { chargeRows, deviceRoles, type ChargeRole, type ChargeRow } from './recoveryCharges';
-import { isRecoveryDevice } from '../design/treeEdit';
+import { isRecoveryDevice } from '../../tree/componentKinds';
 import { curveStats, specSamples } from '../motors/motorMath';
 import { impulseClass } from '../motors/motorCombine';
 import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
 import type { LaunchConditions } from '../design/orkTree';
 import { str } from '../../tree/nodeProps';
+import { engineTree } from '../design/engineTree';
 
 export interface LaunchMotor {
   stageIndex: number;
@@ -74,7 +75,9 @@ export interface LaunchDocsInput {
 }
 
 export function launchDocs(input: LaunchDocsInput): LaunchDocs {
-  const { tree, config } = input;
+  const { config } = input;
+  // What flies: an ignored part and its motors, devices and charges are not in the build.
+  const tree = engineTree(input.tree, 'flight');
   const grounded = new Set(config.grounded ?? []);
   const flying = stageNodes(tree)
     .map((stage, stageIndex) => ({ stage, stageIndex }))

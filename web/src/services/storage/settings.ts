@@ -4,9 +4,11 @@ import { readLocalText, writeLocalJson } from './localPref';
 import type { PartKey } from '../design/partColors';
 import { readFigureStyles, type FigureStyles } from '../design/figureStyle';
 import type { CompleteLaunch } from '../flight/requiredLaunch';
+import { LAUNCHERS } from '../design/orkTree';
 import { MAX_ANGLE_STEP_RANGE, seedFromInput, stepperOf } from '../flight/simulations';
 import type { SimStepper } from '../../engine/openRocketEngine';
 import { DEFAULT_HEADING_DEG } from '../flight/windLevels';
+import { NORTH_REFERENCES, type NorthReference } from '../flight/bearing';
 import { defaultCsvFormat, type CsvFormat } from '../flight/flightColumns';
 import { usableWindLevels } from '../flight/windLevels';
 import { usableAtmosphereLevels } from '../flight/atmosphereLevels';
@@ -25,6 +27,7 @@ import { parseDefaultMaterialKey } from '../design/materialSlots';
 import { THEME_PREFS, type NonDaylightPref, type ThemePref } from '../app/theme';
 import { KERNEL_LAUNCH_SITE } from '../../tree/kernelDefaults';
 import { isRecord } from '../app/numbers';
+import { shearModulusOf } from '../materials/materialTypes';
 
 // The minimum keeps the design actions on one row.
 export const TREE_PANE_MIN = 300;
@@ -71,14 +74,13 @@ export interface SimulationSettings {
   /** Null means a random seed each run. */
   randomSeed: number | null;
   confirmDelete: boolean;
+  confirmDuplicate: boolean;
   autoRunOutdated: boolean;
   /** m/s; also replaces the kernel's hard-coded 20 m/s deployment warning. */
   deploymentSpeedWarn: number;
   /** m/s. */
   mainHighSpeedWarn: number;
   mainLowSpeedWarn: number;
-  /** m/s; enforced by PATCH(drogue-low-speed) in `BasicEventSimulationEngine`. */
-  drogueLowSpeedWarn: number;
   /** m/s. */
   railExitVelocityMin: number;
   /** Changes the flight itself; false matches OpenRocket (full rod length, buttons ignored). */
@@ -113,9 +115,18 @@ export interface Settings {
   defaultMaterials: Record<string, { name: string; density: number; group?: string; shearModulus?: number }>;
   phaseColors: { boost: string; coast: string; descent: string };
   aeroHeat: 'sky' | 'openrocket';
-  playbackSpeed: number;
+  /** Flight seconds per second. */
+  replaySpeed: number;
+  /** The 3D flight path's drawn extras. */
+  flightEffects: boolean;
+  /** The 3D flight path's event labels along the path. */
+  flightLabels: boolean;
+  /** The 3D flight path speaks the countdown and each event aloud. */
+  flightVoice: VoiceSettings;
   simulation: SimulationSettings;
   launchDefaults: CompleteLaunch;
+  /** Entry only: the launch panel converts magnetic bearings and stores them true. */
+  northReference: NorthReference;
   headerSummary: HeaderSummaryPref;
   statsLayout: StatsLayout;
   showMarkers: boolean;
@@ -207,12 +218,30 @@ export const DEFAULT_REPORT: ReportSettings = {
   orientation: 'portrait',
 };
 
-export const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 2, 4] as const;
+export const PLAYBACK_SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16] as const;
 
-export const playbackLabel = (s: number): string => (s === 0.25 ? '¼×' : s === 0.5 ? '½×' : `${s}×`);
+const SLOW_LABELS: Partial<Record<number, string>> = { 0.1: '⅒×', 0.25: '¼×', 0.5: '½×' };
+
+export const playbackLabel = (s: number): string => SLOW_LABELS[s] ?? `${s}×`;
+
+export interface VoiceSettings {
+  on: boolean;
+  /** An installed voice's name; empty, or one this device lacks, falls back to the language's default. */
+  name: string;
+  /** 1 is the voice's own pace. */
+  rate: number;
+}
+
+export const VOICE_RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+
+function parseVoice(v: unknown): VoiceSettings {
+  const o = typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
+  const rate = VOICE_RATES.find((r) => r === o['rate']) ?? 1;
+  return { on: o['on'] === true, name: typeof o['name'] === 'string' ? o['name'] : '', rate };
+}
 
 const clampPlayback = (v: unknown): number => {
-  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return DEFAULT_SETTINGS.playbackSpeed;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return DEFAULT_SETTINGS.replaySpeed;
   const gap = (s: number) => Math.abs(Math.log(v / s));
   return PLAYBACK_SPEEDS.reduce((best, s) => (gap(s) < gap(best) ? s : best), PLAYBACK_SPEEDS[0]);
 };
@@ -232,7 +261,11 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultMaterials: {},
   phaseColors: { boost: '#fb923c', coast: '#38bdf8', descent: '#34d399' },
   aeroHeat: 'sky',
-  playbackSpeed: 0.5,
+  replaySpeed: 1,
+  flightEffects: true,
+  flightLabels: true,
+  // Off until asked for: sound nobody chose would surprise.
+  flightVoice: { on: false, name: '', rate: 1 },
   simulation: {
     timeStep: 0.05,
     maxTime: 1200,
@@ -242,16 +275,17 @@ export const DEFAULT_SETTINGS: Settings = {
     stepper: 'rk6',
     randomSeed: null,
     confirmDelete: true,
+    confirmDuplicate: true,
     autoRunOutdated: false,
     deploymentSpeedWarn: 20,
     mainHighSpeedWarn: 30.48,
     mainLowSpeedWarn: 15.24,
-    drogueLowSpeedWarn: 3.048,
     railExitVelocityMin: 15,
     guideAwareRodClearance: false,
     rogersKbf: false,
   },
   launchDefaults: DEFAULT_LAUNCH,
+  northReference: 'true',
   headerSummary: 'full',
   statsLayout: 'compact',
   showMarkers: true,
@@ -369,10 +403,8 @@ export function settingsFrom(value: unknown): Settings {
         )
           return [];
         const group = typeof m.group === 'string' && m.group.trim() !== '' ? { group: m.group } : {};
-        const shear =
-          typeof m.shearModulus === 'number' && Number.isFinite(m.shearModulus) && m.shearModulus > 0
-            ? { shearModulus: m.shearModulus }
-            : {};
+        const shearModulus = shearModulusOf(m.shearModulus);
+        const shear = shearModulus === undefined ? {} : { shearModulus };
         return [[key, { name: m.name, density: m.density, ...group, ...shear }]];
       }),
     ),
@@ -392,7 +424,10 @@ export function settingsFrom(value: unknown): Settings {
     statsLayout: STATS_LAYOUTS.includes(s.statsLayout as StatsLayout)
       ? (s.statsLayout as StatsLayout)
       : DEFAULT_SETTINGS.statsLayout,
-    playbackSpeed: clampPlayback(s.playbackSpeed),
+    replaySpeed: clampPlayback(s.replaySpeed),
+    flightEffects: s.flightEffects !== false,
+    flightLabels: s.flightLabels !== false,
+    flightVoice: parseVoice(s.flightVoice),
     simulation: (() => {
       const sim = { ...DEFAULT_SETTINGS.simulation, ...(s.simulation ?? {}) };
       const pos = (v: number, d: number) => (Number.isFinite(v) && v > 0 ? v : d);
@@ -405,7 +440,6 @@ export function settingsFrom(value: unknown): Settings {
       sim.deploymentSpeedWarn = pos(sim.deploymentSpeedWarn, DEFAULT_SETTINGS.simulation.deploymentSpeedWarn);
       sim.mainHighSpeedWarn = pos(sim.mainHighSpeedWarn, DEFAULT_SETTINGS.simulation.mainHighSpeedWarn);
       sim.mainLowSpeedWarn = pos(sim.mainLowSpeedWarn, DEFAULT_SETTINGS.simulation.mainLowSpeedWarn);
-      sim.drogueLowSpeedWarn = pos(sim.drogueLowSpeedWarn, DEFAULT_SETTINGS.simulation.drogueLowSpeedWarn);
       sim.railExitVelocityMin = pos(sim.railExitVelocityMin, DEFAULT_SETTINGS.simulation.railExitVelocityMin);
       // The bridge fails the whole run on a wrong type here.
       sim.guideAwareRodClearance = sim.guideAwareRodClearance === true;
@@ -414,6 +448,7 @@ export function settingsFrom(value: unknown): Settings {
       const seed: unknown = sim.randomSeed;
       sim.randomSeed = typeof seed === 'number' && Number.isFinite(seed) ? seedFromInput(seed) : null;
       sim.confirmDelete = flag(sim.confirmDelete, DEFAULT_SETTINGS.simulation.confirmDelete);
+      sim.confirmDuplicate = flag(sim.confirmDuplicate, DEFAULT_SETTINGS.simulation.confirmDuplicate);
       sim.autoRunOutdated = flag(sim.autoRunOutdated, DEFAULT_SETTINGS.simulation.autoRunOutdated);
       return sim;
     })(),
@@ -442,6 +477,7 @@ export function settingsFrom(value: unknown): Settings {
       if (typeof l.launchIntoWind !== 'boolean' && l.launchIntoWind !== undefined) {
         l.launchIntoWind = DEFAULT_SETTINGS.launchDefaults.launchIntoWind;
       }
+      if (l.launcher !== undefined && !LAUNCHERS.includes(l.launcher)) delete l.launcher;
       if (l.geodetic !== undefined && !['flat', 'spherical', 'wgs84'].includes(l.geodetic)) {
         l.geodetic = DEFAULT_SETTINGS.launchDefaults.geodetic;
       }
@@ -479,6 +515,9 @@ export function settingsFrom(value: unknown): Settings {
       delete l.weatherSource;
       return l;
     })(),
+    northReference: NORTH_REFERENCES.includes(s.northReference as NorthReference)
+      ? (s.northReference as NorthReference)
+      : DEFAULT_SETTINGS.northReference,
     showMarkers: flag(s.showMarkers, DEFAULT_SETTINGS.showMarkers),
     showInfoCard: flag(s.showInfoCard, DEFAULT_SETTINGS.showInfoCard),
     showGrid: flag(s.showGrid, DEFAULT_SETTINGS.showGrid),

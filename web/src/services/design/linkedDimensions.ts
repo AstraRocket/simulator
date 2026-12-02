@@ -1,7 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { num } from '../../tree/nodeProps';
 import { mapTreePreserving } from '../../tree/treeWalk';
-import { COMPONENT_DEFAULTS } from './componentDefaults';
+import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 
 /**
  * Outer's floor is the inner (the kernel would pull the inner down instead): the panel writes per

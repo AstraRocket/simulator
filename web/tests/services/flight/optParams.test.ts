@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
 import { C6 } from '../../../src/engine/api';
 import { newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';
-import { findNode } from '../../../src/services/design/treeEdit';
+import { findNode } from '../../../src/tree/findParts';
 import { applyParams, optimizableParams, type OptParam } from '../../../src/services/flight/optimizer/optParams';
 
 const stage = (id: string, children: ComponentNode[]): ComponentNode => ({ type: 'stage', id, children });

@@ -1,8 +1,11 @@
+import { sharedLauncher, type LauncherKind } from '../design/launcher';
 import { chargeRows, type ChargeRow } from '../flight/recoveryCharges';
 import { designBays, type DesignBay } from '../flight/recoveryBays';
 import type { ComponentNode, OpenRocketDesign, RocketTree, StaticInfo } from '../../engine/openRocketEngine';
 import { buildConfiguredRocket, buildKey } from '../design/buildRocket';
-import { isRecoveryDevice } from '../design/treeEdit';
+import { findMounts } from '../../tree/findParts';
+import { isRecoveryDevice } from '../../tree/componentKinds';
+import { engineTree, isLeftOut } from '../design/engineTree';
 import { MATERIAL_KEYS } from '../design/materialSlots';
 import { activateThrough, stageIdsByTopStage } from '../design/stageStack';
 import { liveMotors, type FlightConfig } from '../flight/flightConfigs';
@@ -10,7 +13,7 @@ import type { Simulation } from '../flight/simulations';
 import type { LoadedMeta } from '../files/wireLoadedOrk';
 import { motorStats, type MotorStats } from './rocketReport';
 import { numOpt } from '../../tree/nodeProps';
-import { ringBoreNeedIn } from '../design/discGeometry';
+import { ringBoreNeedIn } from '../../tree/discGeometry';
 import { isFinSet, isPlanarFinSet } from '../../tree/tubefins';
 import { cantFrontShift, finMount, finSpan } from '../../tree/finPlanform';
 import { parentStartOf } from '../../tree/axialRebase';
@@ -112,6 +115,8 @@ export interface ReportModel {
   whole: Summary;
   stageSummaries: Summary[];
   configs: MotorConfig[];
+  /** What the simulations launch from, when they agree; null for the neutral wording. Absent: the design's. */
+  launcher?: LauncherKind | null;
   partsByStage: { stage: string; rows: PartRow[] }[];
   finSetsByStage: { stage: string; sets: FinSetPosition[] }[];
   charges?: ChargeRow[];
@@ -126,6 +131,8 @@ export function stageParts(
 ): PartRow[] {
   const rows: PartRow[] = [];
   const walk = (node: ComponentNode, depth: number, parent: ComponentNode | null) => {
+    // An ignored part does not fly, so it is no row, and neither is anything inside it.
+    if (isLeftOut(node)) return;
     if (node.type !== 'stage') {
       const id = node.id;
       let mass = 0;
@@ -232,8 +239,10 @@ export function configMotors(
     return mass;
   };
 
+  // A motor in an ignored mount is not in the build, so no loaded mass carries it.
+  const inBuild = new Set(findMounts(engineTree(tree, 'flight')).map((m) => m.id));
   return liveMotors(tree, config)
-    .filter(([, m]) => m.spec.times?.length)
+    .filter(([id, m]) => inBuild.has(id) && m.spec.times?.length)
     .map(([id, m]) => ({ ...motorStats(m.spec), loadedMass: massThrough(stageOf.get(id) ?? last) }));
 }
 
@@ -279,6 +288,8 @@ export function assembleReport(s: ReportSource, install?: (built: ReportBuild) =
   }));
 
   const whole: Summary = { label: name, info };
+  // Charges and bays as flown: an ignored part's charges and devices do not fly.
+  const flying = engineTree(tree, 'flight');
   const flown = s.flownConfig();
   const flownKey = buildKey(tree, flown);
 
@@ -330,8 +341,12 @@ export function assembleReport(s: ReportSource, install?: (built: ReportBuild) =
     configs,
     partsByStage,
     finSetsByStage,
-    charges: chargeRows(tree),
-    bays: designBays(tree)
+    charges: chargeRows(flying),
+    launcher: sharedLauncher(
+      s.sims.map((x) => x.launch),
+      tree,
+    ),
+    bays: designBays(flying)
       .filter((b) => b.record.tests.length || Object.keys(b.record).length > 1)
       .map(withTestsByDate),
   };

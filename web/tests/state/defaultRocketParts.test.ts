@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
-import { findNode } from '../../src/services/design/treeEdit';
+import { findNode } from '../../src/tree/findParts';
 import { DEFAULT_PRESETS } from '../../src/services/design/defaultRocket';
 import { KERNEL_MATERIALS } from '../../src/tree/kernelDefaults';
 

@@ -1,9 +1,10 @@
 import { isaAt } from './recoverySizing';
+import { ISA_PRESSURE_PA, speedOfSoundMs } from './isa';
 import { uiToSi } from '../../prefs/units';
 import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import { num, str } from '../../tree/nodeProps';
-import { walkNodes } from '../../tree/treeWalk';
 import { isPlanarFinSet } from '../../tree/tubefins';
+import { flyingNodes, type FlightConfig } from './flightConfigs';
 import {
   finMountOf,
   finPlanformArea,
@@ -13,13 +14,8 @@ import {
   type FinParent,
 } from '../../tree/finPlanform';
 
-// NACA TN 4197: the 39.3 constant carries psi, so G is converted to psi and pressure enters only as P / P0.
+// NACA TN 4197: the 39.3 constant carries psi, so G is converted to psi and pressure enters only as a fraction of sea-level standard.
 
-const GAMMA = 1.4;
-/** J/(kg.K), the kernel's own value. */
-const R_AIR = 287.053;
-/** Pa. */
-const P0 = 101325;
 const NACA_CONSTANT_PSI = 39.3;
 const PSI = uiToSi('pressure', 'psi', 1);
 
@@ -37,7 +33,7 @@ export function flutterSpeed(
   altitudeM: number,
 ): { speedMs: number; mach: number } | null {
   const { t, p } = isaAt(altitudeM);
-  return flutterSpeedIn(fin, shearModulusPa, p, Math.sqrt(GAMMA * R_AIR * t));
+  return flutterSpeedIn(fin, shearModulusPa, p, speedOfSoundMs(t));
 }
 
 export function flutterSpeedIn(
@@ -59,7 +55,8 @@ function flutterMach(fin: FlutterFin, shearModulusPa: number, pressurePa: number
   const ar = (span * span) / area;
   const taper = tip / root;
   const tc = thick / root;
-  const denominator = ((NACA_CONSTANT_PSI * ar ** 3) / (tc ** 3 * (ar + 2))) * ((taper + 1) / 2) * (pressurePa / P0);
+  const denominator =
+    ((NACA_CONSTANT_PSI * ar ** 3) / (tc ** 3 * (ar + 2))) * ((taper + 1) / 2) * (pressurePa / ISA_PRESSURE_PA);
   return Math.sqrt(shearModulusPa / PSI / denominator);
 }
 
@@ -153,7 +150,7 @@ export function worstFlutterPoint(
       air = { p, a, speedMs: Math.abs(mach) * a };
     } else {
       const { t, p: pIsa } = isaAt(siteAltitudeM + altitudeM);
-      air = { p: pIsa, a: Math.sqrt(GAMMA * R_AIR * t), speedMs: Math.abs(series.velocity[i] ?? NaN) };
+      air = { p: pIsa, a: speedOfSoundMs(t), speedMs: Math.abs(series.velocity[i] ?? NaN) };
     }
     if (!(air.speedMs > 1)) continue;
     const m = flutterMach(fin, shearModulusPa, air.p);
@@ -174,15 +171,17 @@ export interface FlutterFinding {
   verdict: Exclude<FlutterVerdict, 'ok'>;
 }
 
+/** Only the fin sets the flight carried: an ignored set, or one on a grounded stage, did not fly. */
 export function flutterFindings(
   tree: RocketTree,
+  config: FlightConfig,
   series: FlutterSeries,
   siteAltitudeM: number,
   shearModulusOf: (node: ComponentNode) => number | null,
 ): FlutterFinding[] {
   const out: FlutterFinding[] = [];
-  for (const node of walkNodes(tree.components)) {
-    if (!node.id || !isPlanarFinSet(node.type)) continue;
+  for (const node of flyingNodes(tree.components, config, (n) => isPlanarFinSet(n.type))) {
+    if (!node.id) continue;
     const shearPa = shearModulusOf(node);
     if (shearPa == null) continue;
     const fin = flutterFin(node, finMountOf(tree, node.id));
