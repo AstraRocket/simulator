@@ -219,6 +219,7 @@
     "exportRasaeroIgnitionBeforeSeparation": "The RASAero file was saved, but RASAero cannot ignite stage \"{{stage}}\" before the stage below it separates, so it was written to ignite at separation.",
     "exportRasaeroLaunchStageDelay": "The RASAero file was saved, but RASAero ignores an ignition delay on the launch stage, so stage \"{{stage}}\" was written to ignite at launch.",
     "exportRasaeroExtraMotors": "The RASAero file was saved, but RASAero flies one motor in stage \"{{stage}}\"; its other motors only count toward the stage's weight and CG.",
+    "exportRasaeroUnbuiltMotor": "The RASAero file was saved without motor \"{{motor}}\": it has no usable thrust curve, so the launch weight leaves it out. Pick a motor and export again to name one.",
     "exportRasaeroFinShape": "The RASAero file was saved, but RASAero fins are trapezoids, so fin set \"{{name}}\" was written as the trapezoid with the same root chord, span, area and area centroid.",
     "exportRasaeroExtraFins": "The RASAero file was saved, but RASAero has one fin set per part, so fin set \"{{name}}\" on \"{{part}}\" was left out.",
     "exportJson": "Could not export JSON: {{reason}}",

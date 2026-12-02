@@ -219,6 +219,7 @@
     "exportRasaeroIgnitionBeforeSeparation": "RASAero ファイルは保存されましたが、RASAero では下の段が分離する前に段「{{stage}}」を点火できないため、分離時に点火するように書き出しました。",
     "exportRasaeroLaunchStageDelay": "RASAero ファイルは保存されましたが、RASAero は打ち上げ段の点火遅延を無視するため、段「{{stage}}」は打ち上げ時に点火するように書き出しました。",
     "exportRasaeroExtraMotors": "RASAero ファイルは保存されましたが、RASAero は段「{{stage}}」でモーターを 1 つだけ飛ばします。他のモーターは段の重量と重心にのみ含まれます。",
+    "exportRasaeroUnbuiltMotor": "RASAero ファイルはモーター「{{motor}}」なしで保存されました。使用できる推力曲線がないため、打ち上げ重量に含まれていません。モーターを選んでから再度エクスポートすると記載されます。",
     "exportRasaeroFinShape": "RASAero ファイルは保存されましたが、RASAero のフィンは台形のため、フィンセット「{{name}}」はルートコード、スパン、面積、面積重心が同じ台形として書き出しました。",
     "exportRasaeroExtraFins": "RASAero ファイルは保存されましたが、RASAero では部品 1 つにつきフィンセットは 1 つだけのため、「{{part}}」のフィンセット「{{name}}」は省きました。",
     "exportJson": "JSON をエクスポートできませんでした: {{reason}}",

@@ -1022,6 +1022,25 @@ describe('staging, nozzles and the motors RASAero flies', () => {
     return { xml, doc, cell, warnings: warnings.filter((k) => k.key !== 'errors.exportRasaeroStageMass') };
   };
 
+  it('leaves out, with a warning, a motor the build skips for having no usable curve', () => {
+    const curveless = {
+      designation: 'J350W',
+      diameter: 0.038,
+      length: 0.3,
+      times: [],
+      thrusts: [],
+      masses: [],
+      cgX: 0.15,
+    };
+    const { cell, warnings } = run(staged(), {
+      sm: motor(),
+      bm: motor({ designation: 'K550W', seated: curveless as unknown as Cdx1ExportEngine['seated'] }),
+    });
+    expect(cell('SustainerEngine')).toBe('J350W  (AT)');
+    expect(cell('Booster1Engine')).toBeUndefined();
+    expect(warnings).toContainEqual({ key: 'errors.exportRasaeroUnbuiltMotor', values: { motor: 'K550W' } });
+  });
+
   it("separates on the booster's ejection charge after its motor's delay", () => {
     const { cell, warnings } = run(staged({ separationDelay: 0.5 }), {
       sm: motor({ ignitionEvent: 'ejectioncharge', ignitionDelay: 1 }),

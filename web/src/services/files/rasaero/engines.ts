@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode, MotorSpec } from '../../../engine/openRocketEngine';
 import { collectNodes } from '../../../tree/treeWalk';
 import { clusterCount } from '../../../tree/cluster';
 import { str } from '../../../tree/nodeProps';
@@ -58,6 +58,8 @@ export interface Cdx1ExportEngine {
   delay?: number;
   ignitionEvent?: string;
   ignitionDelay?: number;
+  /** The loaded motor; one without a usable curve is left out of the build and so of the launch weight. */
+  seated?: MotorSpec;
 }
 
 export interface StageEngineSlot {

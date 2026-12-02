@@ -1,9 +1,11 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
 import type { LaunchConditions } from '../design/orkTree';
 import { asStageNodes } from '../design/orkTree';
 import { escapeXml as esc } from './xmlUtil';
 import { saveText, exportFilename } from './saveFile';
-import { createCdx1Writer, fmt } from './rasaero/units';
+import { createCdx1Writer, fmt, type Cdx1Writer } from './rasaero/units';
+import { hasUsableCurve } from '../motors/motorCurve';
+import { collectNodes } from '../../tree/treeWalk';
 import { designSurface } from './rasaero/surface';
 import { CDX1_ENGINE_EXPORT, stageEngineSlots, type Cdx1ExportEngine } from './rasaero/engines';
 import { refuseAssemblies, writeSustainerChain } from './rasaero/sustainer';
@@ -53,9 +55,9 @@ export function exportCdx1({
     stageLaunch ??
     (stagesIn.length === 1 && launchMassKg !== undefined ? [{ massKg: launchMassKg, cgM: launchCgM ?? 0 }] : []);
 
-  const slots = stageEngineSlots(stagesIn, motors, engineExport ?? CDX1_ENGINE_EXPORT);
-  const nozzles = stageNozzles(stagesIn, slots);
   const w = createCdx1Writer(warnings);
+  const slots = stageEngineSlots(stagesIn, builtMotors(w, stagesIn, motors), engineExport ?? CDX1_ENGINE_EXPORT);
+  const nozzles = stageNozzles(stagesIn, slots);
   for (const n of ignoredParts(tree.components)) {
     w.warn({ key: 'errors.exportRasaeroIgnored', values: { name: notePartName(n) } });
   }
@@ -84,6 +86,24 @@ export function exportCdx1({
   writeSimulationList(w, stagesIn, slots, { stageLaunch: cells, grounded, nozzles });
   emit('</RASAeroDocument>');
   return w.lines.join('\n');
+}
+
+/**
+ * A motor the build skips (no usable curve) is not in the launch weight, and RASAero, like desktop's RASAero
+ * reader, takes a named engine's mass as part of that weight, so naming it would leave the rocket a motor short.
+ */
+function builtMotors(
+  w: Cdx1Writer,
+  stagesIn: readonly ComponentNode[],
+  motors: Record<string, Cdx1ExportEngine> | undefined,
+): Record<string, Cdx1ExportEngine> | undefined {
+  if (!motors) return motors;
+  const unbuilt = (m: Cdx1ExportEngine) => m.seated !== undefined && !hasUsableCurve(m.seated);
+  if (!Object.values(motors).some(unbuilt)) return motors;
+  for (const n of collectNodes(stagesIn, (c) => !!motors[c.id as string] && unbuilt(motors[c.id as string]!))) {
+    w.warn({ key: 'errors.exportRasaeroUnbuiltMotor', values: { motor: motors[n.id as string]!.designation } });
+  }
+  return Object.fromEntries(Object.entries(motors).filter(([, m]) => !unbuilt(m)));
 }
 
 export function downloadCdx1(input: Cdx1ExportInput): void {

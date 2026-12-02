@@ -466,6 +466,14 @@ describe('matchCatalogMotor: how sure the match is', () => {
     expect(m!.doubt).toBe('several');
   });
 
+  it("settles a tie by the file's digest, as desktop's findMotors does", () => {
+    const tied = cat.map((m) =>
+      m.manufacturer === 'AeroTech' ? { ...m, digests: [{ digest: 'abc', delays: [6] as (number | 'P')[] }] } : m,
+    );
+    expect(matchCatalogMotor(tied, 'I170', undefined, 'abc')).toEqual({ motor: tied[2] });
+    expect(matchCatalogMotor(tied, 'I170', undefined, 'zzz')!.doubt).toBe('several');
+  });
+
   it('reports SHORTENED when the name only matched once parts came off', () => {
     const m = matchCatalogMotor(cat, '26-E31-WH-15A', 'Cesaroni');
     expect(m!.motor.designation).toBe('E31');

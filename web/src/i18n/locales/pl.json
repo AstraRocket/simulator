@@ -219,6 +219,7 @@
     "exportRasaeroIgnitionBeforeSeparation": "Plik RASAero został zapisany, ale RASAero nie może zapalić stopnia „{{stage}}”, zanim odłączy się stopień poniżej, więc zapisano go z zapłonem przy odłączeniu.",
     "exportRasaeroLaunchStageDelay": "Plik RASAero został zapisany, ale RASAero pomija opóźnienie zapłonu stopnia startowego, więc stopień „{{stage}}” zapisano z zapłonem przy starcie.",
     "exportRasaeroExtraMotors": "Plik RASAero został zapisany, ale RASAero symuluje tylko jeden silnik w stopniu „{{stage}}”; pozostałe silniki liczą się tylko do masy i środka ciężkości stopnia.",
+    "exportRasaeroUnbuiltMotor": "Plik RASAero został zapisany bez silnika „{{motor}}”: nie ma on użytecznej krzywej ciągu, więc masa startowa go pomija. Wybierz silnik i wyeksportuj ponownie, aby go wpisać.",
     "exportRasaeroFinShape": "Plik RASAero został zapisany, ale stateczniki RASAero są trapezami, więc zestaw stateczników „{{name}}” zapisano jako trapez o tej samej cięciwie przykadłubowej, rozpiętości, polu i środku pola.",
     "exportRasaeroExtraFins": "Plik RASAero został zapisany, ale RASAero ma jeden zestaw stateczników na część, więc pominięto zestaw stateczników „{{name}}” w części „{{part}}”.",
     "exportJson": "Nie udało się wyeksportować JSON: {{reason}}",

@@ -180,7 +180,7 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
       return byDigest ? customMotorToSpec(byDigest, ref.delay) : unresolvedMotor(ref);
     }
     const own = () => embedded.byName.get(removeDelay(ref.designation).toUpperCase());
-    const match = matchCatalogMotor(catalog, ref.designation, ref.manufacturer);
+    const match = matchCatalogMotor(catalog, ref.designation, ref.manufacturer, ref.digest);
     // The maker is a filter (ThrustCurveMotorSetDatabase.findMotors) unless the digest confirms the motor.
     const digestConfirms = !!ref.digest && !!match?.motor.digests?.some((d) => d.digest === ref.digest);
     const otherMaker = match?.doubt === 'maker' && !digestConfirms;
