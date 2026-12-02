@@ -31,9 +31,40 @@ That clean boundary is what makes a replacement possible at all: the facade cont
 2. **Compile step:** tree plus flight configuration becomes a flat model of plain records holding only what the physics needs: positions, reference areas and the aero coefficients that do not change during flight, the mass breakdown, motors with their timing, and recovery devices. This runs once per analysis or simulation instead of re-walking the tree.
 3. **Pure functions over the flat model:** `mass/CG/inertia(t)`, `aero(mach, aoa, roll)`, `atmosphere(alt)`, `thrust(t)`.
 4. **Simulation:** a small RK4 or adaptive integrator over plain number arrays. Events and staging run as an explicit state machine, and results come out as flat channel arrays the charts consume directly.
-5. **Extensions as data, not subclasses.** The RASAero-style supersonic model, Rogers-modified Barrowman and stubby-nose drag become alternate aero functions selected by a flag, instead of calculator subclasses and patched files.
+5. **Extensions as data, not subclasses.** The RASAero-style supersonic model, Rogers-modified Barrowman and stubby-nose drag become alternate aero functions selected by a flag, instead of calculator subclasses and patched files. See [Alternative models](#alternative-models-mmrocket-sim-and-our-own).
 
 Language is a secondary question. TypeScript keeps everything in one toolchain and debuggable in the browser; Rust compiled to WASM is faster and smaller but brings back a foreign toolchain. For this workload the integrator over flat arrays is fast in either.
+
+## Alternative models (mmrocket-sim and our own)
+
+Any replacement has to carry the alternative calculations we already ship: the mmrocket-sim RASAero-style extensions (supersonic aero, Rogers Kbf, the stubby-nose drag floor, power-on base drag, airfoil fin sections) and any correction added later.
+
+**Today** they reach the kernel three ways: calculator subclasses in the shims (`RASAeroDragCalculator`, `RASAeroStabilityCalculator`), edits to OpenRocket files carried in `patches/` (`BarrowmanDragCalculator`, `BarrowmanStabilityCalculator`, `FinSetCalc`, `SymmetricComponentCalc`), and extra inputs added to OpenRocket's parts (`nozzleExitDiameter` on the stage, `airfoilSection` on fin sets). Each is behind a flag, and with every flag off the numbers are bit-identical to stock OpenRocket. See `docs/rasaero/README.md` and `engine-java/ATTRIBUTION.md`.
+
+**In a lean engine:** split aero into named terms, and let a model replace terms.
+
+1. **Separate terms**, each a pure function of the flat model and flight state: body CNα and CP, fin CNα and CP, body-fin interference, friction drag, nose and boattail pressure drag, base drag, wave drag, fin section drag.
+2. **A model is a set of term replacements:**
+   - Rogers Kbf replaces only the interference term.
+   - The supersonic model replaces body CNα/CP, fin CNα and the wave and pressure drag terms, and only above its Mach threshold.
+   - The stubby-nose floor wraps the existing pressure-drag term rather than replacing it.
+   - Power-on base drag replaces base drag when `nozzleExitDiameter` is present.
+3. **The model set is chosen per simulation**, as a list of model names (or today's flags mapped onto them). No models chosen means plain Barrowman.
+4. **Extra inputs are optional fields in the flat model.** The compile step carries `airfoilSection` or `nozzleExitDiameter` when the tree has them; terms that do not use them never look.
+5. **A new correction**, from mmrocket-sim or our own, is a new term replacement plus a name in a registry. No subclass, no patch, no `LEDGER.md` entry.
+
+**Verification with options on:**
+
+- **Against OpenRocket plus our patches.** The test-only OpenRocket build keeps today's patches, so parity scenarios run for each flag alone and for the combinations users can actually pick.
+- **Against wind-tunnel data.** The validation scorecard (`engine-java/validation/score.mjs` against `anchors.json`) compares to measured data, not to OpenRocket. It carries over unchanged, and for the supersonic model it is the better judge anyway, since that model exists to disagree with OpenRocket.
+- **The default stays a guarantee:** with no models selected, results match stock OpenRocket within tolerance.
+
+**What gets harder: tracking mmrocket-sim.**
+
+- Their changes arrive as Java edits to OpenRocket's calculator classes. Today we mostly take them across as they are; with a new engine, every review becomes a translation.
+- **Mitigation:** keep one term function per OpenRocket method it replaces, with a mapping table (for example `BarrowmanDragCalculator.pressureDrag` → `terms/pressureDrag`), so a diff on their side lands in one obvious place on ours.
+- `engine-java/extract/MMROCKET-SIM` stays as the review record, noting what was translated as well as what was taken or skipped.
+- The further our structure drifts from OpenRocket's, the more each review costs. That is the main reason to model the terms on OpenRocket's own breakdown even if everything around them is new.
 
 ## What it would buy
 

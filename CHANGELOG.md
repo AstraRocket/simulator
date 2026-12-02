@@ -65,6 +65,7 @@ so most entries describe getting a computation to match OpenRocket exactly.
 - **The drawing's info card starts off.** The static statistics under the drawing already show its length, mass, CG, CP and stability, and the card covered the drawing's top-left corner, where a caliper end often sits. **Info** in the toolbar still turns it on, and a setting you have already saved is kept.
 - **"Static statistics" is now "Information".** The strip under the drawing, and its setting in Settings, use the plainer name in every language.
 - **Engine updated to OpenRocket `unstable` of 2026-11-17.** A body tube on automatic diameter no longer reports itself linked to a neighbor that gave it no diameter. No flight moves. The bundled examples are desktop 26.11's saves, which carry their motors' thrust curves.
+- **Engine updated to OpenRocket `unstable` of 2026-11-28.** A motor now records whether it came from a user's thrust curve file, which desktop's motor selection dialog shows and filters on. No flight moves.
 
 ### Fixed
 - **Three or more recovery devices opening together give one descent every time.** The engine added their drag in an order that changed each time the design was built, so the same design could land a hair apart from one open to the next, in the last digits. It now adds them in the order they open. No flight with one or two devices open at once changes. Found by mmrocket-sim.

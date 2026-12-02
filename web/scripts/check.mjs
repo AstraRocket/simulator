@@ -1,14 +1,16 @@
-// Usage: npm run check, for every test and check in the project, then one table. `npm run test:<step>` runs one step.
+// Usage: npm run check, for every test and check in the project, then one table. `npm run check -- <step> ...`
+// runs only those steps; `npm run test:<step>` runs one (`typecheck:docs` for docs). Coverage runs only when named:
+// it repeats the unit suite.
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { auditSteps, logTo, npmRun, run, WEB } from './lib/checkSteps.mjs';
+import { extraSteps, logTo, npmRun, run, WEB } from './lib/checkSteps.mjs';
 import { failureDigest } from './lib/checkDigest.mjs';
 import { engineBuildProblem } from './lib/openrocketJava.mjs';
 
 const VITE = join(WEB, 'node_modules/vite/bin/vite.js');
 const work = mkdtempSync(join(tmpdir(), 'web-check-'));
-const audit = Object.fromEntries(auditSteps(work));
+const extra = Object.fromEntries(extraSteps(work));
 
 // `desktop` saves the sample files it then opens, so those three cannot run apart.
 const STEPS = {
@@ -16,22 +18,24 @@ const STEPS = {
   lint: [() => npmRun('lint')],
   build: [() => run(process.execPath, [VITE, 'build'])],
   docs: [() => npmRun('typecheck', join(WEB, '../website'))],
-  format: [audit.format],
-  spell: [audit.spell],
-  knip: [audit.knip],
-  dupes: [audit.dupes],
+  format: [extra.format],
+  spell: [extra.spell],
+  knip: [extra.knip],
+  dupes: [extra.dupes],
   unit: [() => npmRun('test')],
-  repo: [audit.repo],
-  desktop: [audit.samples, audit.desktop, audit.fields],
-  helpers: [audit.helpers],
+  coverage: [extra.coverage],
+  repo: [extra.repo],
+  desktop: [extra.samples, extra.desktop, extra.fields],
+  helpers: [extra.helpers],
   // Every e2e spec, and the offline and service worker checks.
   e2e: [() => npmRun('test:e2e:sections')],
   engine: [() => npmRun('audit', join(WEB, '../engine-java'))],
 };
 const NEEDS_OPENROCKET = ['desktop', 'helpers'];
+const ONLY_WHEN_NAMED = ['coverage'];
 
 const chosen = process.argv.slice(2);
-const names = chosen.length ? chosen : Object.keys(STEPS);
+const names = chosen.length ? chosen : Object.keys(STEPS).filter((n) => !ONLY_WHEN_NAMED.includes(n));
 const unknown = names.filter((n) => !STEPS[n]);
 if (unknown.length) {
   console.error(`No step named ${unknown.join(', ')}. The steps: ${Object.keys(STEPS).join(', ')}.`);

@@ -42071,6 +42071,8 @@ function iocm_ThrustCurveMotor() {
     a.$updatedOn = null;
     a.$dataSource = null;
     a.$sparky = 0;
+    a.$userDefined1 = 0;
+    a.$sourceFile = null;
     a.$maxThrust = 0.0;
     a.$burnTimeEstimate = 0.0;
     a.$averageThrust = 0.0;
@@ -42109,6 +42111,8 @@ iocm_ThrustCurveMotor__init_ = $this => {
     $this.$updatedOn = $rt_s(132);
     $this.$dataSource = $rt_s(132);
     $this.$sparky = 0;
+    $this.$userDefined1 = 0;
+    $this.$sourceFile = $rt_s(132);
     $this.$available = 1;
 },
 iocm_ThrustCurveMotor__init_0 = () => {

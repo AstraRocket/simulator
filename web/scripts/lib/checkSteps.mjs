@@ -48,8 +48,8 @@ const filesIn = (dir, ext, out = []) => {
   return out;
 };
 
-/** The checks CI does not run. `work` is an empty scratch folder the caller removes. */
-export const auditSteps = (work) => {
+/** Steps of `npm run check`: housekeeping, coverage, the repo checks and desktop OpenRocket's. `work` is an empty scratch folder the caller removes. */
+export const extraSteps = (work) => {
   const samples = join(work, 'samples');
   return [
     ['format', () => npmRun('format:check')],

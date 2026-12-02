@@ -237,10 +237,14 @@ Ours `FinSet.java:1716` / upstream `:1641` (`String.format(indent+"      ....[%2
 `extract.mjs:350-359` matches top-level types only at column 0, with an optional run of `public|final|abstract|sealed|non-sealed|strictfp`. `  public class ExtendedISAModel` (leading spaces) or `@SuppressWarnings("x") public class ExtendedISAModel` on one line compiles and is not seen. Demonstration: move `models/atmosphere/ExtendedISAModel.java` from the manifest into `src/api/java/info/openrocket/core/models/atmosphere/` with one leading space and `STANDARD_TEMPERATURE = 298.15`; `hidden` stays 0. The manifest drop still moves `@manifest`, so this also needs a bless and a LEDGER quote (E5): the scan was meant to fail regardless of a bless, and here it does not.
 **Fix:** match `^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:modifiers\s+)*(class|interface|enum|record|@interface)\s+(\w+)`, or compare the compiled class list from Gradle against the manifest.
 
+**Status: fixed 2026-12-01.** `declaredTypeNames` in `extract/shimTrack.mjs` blanks comments, strings, text blocks and char literals, then takes every type declared at brace depth 0, so an indented declaration or one behind an annotation or comment on the same line counts and a nested type does not. On the 325 Java files under `src/shims/java`, `src/api/java`, `test`, `src/jdkstubs` and `src/java` it finds the same types as the old regex. Pinned by `web/tests/scripts/shimTrack.test.ts`.
+
 ### E9 | LOW | Shim contents are never hashed | VERIFIED (code) | Was E20
 
 `extract.mjs:391-405` and `SHIMS.txt` record only the upstream file's sha. Demonstration: `ApplicationPreferences.getConstantGravityValue()` 9.807 to 9.70, or `Databases.densityFor` Cardboard 680 to 690: `--check` stays green with no bless. The material check (`:490-534`) compares upstream with the app's JSON, not with the shim the kernel uses. Densities match upstream today.
 **Fix:** a shim content sha column in `SHIMS.txt`, written by `--bless-shims` and quoted in the LEDGER like patch fingerprints.
+
+**Status: fixed 2026-12-01.** `SHIMS.txt` has a third column, the sha256 of the shim file, written by `--bless` (`--bless-shims` is gone); `extract --check` fails when it moves (`shimChanges` in `extract/shimTrack.mjs`), and the LEDGER has to quote it with the shim's file name, as for each patch. A shim edited without a bless, or blessed without a LEDGER entry, fails the check. Pinned by `web/tests/scripts/shimTrack.test.ts`.
 
 ### E10 | LOW | A golden rewrite reports in-band drift as "no values moved" | VERIFIED (code) | Was E15
 
