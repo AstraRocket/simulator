@@ -357,8 +357,8 @@ function ResultPanel({ result, busy }: { result: Optimization; busy: boolean }) 
               <th scope="col" className={`${th} text-left`}>
                 {t('optimize.colStep')}
               </th>
-              {heads.map((h) => (
-                <th key={h.title} scope="col" className={th}>
+              {heads.map((h, i) => (
+                <th key={i} scope="col" className={th}>
                   {headed(h.title, h.unit)}
                 </th>
               ))}
