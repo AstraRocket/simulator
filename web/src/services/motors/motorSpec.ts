@@ -1,6 +1,6 @@
 import { must } from '../app/must';
 import { fromCatalog } from './catalogUnits';
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import type { CatalogMotor } from './motorDb';
 import { cumulativeImpulse } from './motorMath';
 import { getMotorStore, isMotorType, MAX_MOTOR_MASS_G, motorHeaderProblem, type CustomMotor } from './motorStore';

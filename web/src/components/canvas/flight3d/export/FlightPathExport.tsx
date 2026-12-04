@@ -88,7 +88,7 @@ export function ExportDialog({
   onClose: () => void;
   meta: FlightPathMeta;
   launch: import('../../../../services/design/orkTree').LaunchConditions;
-  result: import('../../../../engine/openRocketEngine').FlightResult;
+  result: import('../../../../engine/types').FlightResult;
 }) {
   const { t, i18n } = useTranslation();
   const { opts, patchOpts, change, setUnit } = useExportOptions();

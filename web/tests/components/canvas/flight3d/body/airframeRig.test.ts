@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import type { ComponentNode } from '../../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../../src/engine/types';
 import {
   AirframeRig,
   assemblyCopies,

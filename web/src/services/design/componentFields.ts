@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { REQUIRED_COMPONENT_FIELDS } from './requiredComponent';
 import { CLUSTER_OPTIONS, clusterCount } from '../../tree/cluster';
 import type { DerivedName } from './derivedFields';
-import type { IgnitionEvent } from '../../engine/openRocketEngine';
+import type { IgnitionEvent } from '../../engine/types';
 import { KERNEL_DEPLOYMENT, KERNEL_FINISHES } from '../../tree/kernelDefaults';
 import { RAIL_BUTTON_BOUNDS, RAIL_BUTTON_FALLBACK, RING_BOUNDS, type DimensionBounds } from './linkedDimensions';
 import { OPENS_AT, OPENS_AT_KEY } from '../flight/opensAt';

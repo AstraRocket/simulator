@@ -5,7 +5,7 @@ import { repairedText, repairValues } from '../../../src/services/design/repairV
 import { fmtSymIn } from '../../../src/prefs/useUnits';
 import i18n from '../../../src/i18n';
 import { SI_LIMITS } from '../../../src/prefs/entryValue';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const tree = (density: unknown): RocketTree =>
   ({

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { StaticInfo } from '../../../engine/openRocketEngine';
+import type { StaticInfo } from '../../../engine/types';
 import { useUnits } from '../../../prefs/useUnits';
 import type { StabilityState } from '../../../services/flight/simReport.js';
 import { calloutLayout, hoverTagFor, MARKER_R, type Ctx, type HoverBox } from './schematicLayout';

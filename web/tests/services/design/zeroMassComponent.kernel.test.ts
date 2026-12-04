@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { defaultNode } from '../../../src/services/design/treeEdit';
 import { badDimensions } from '../../../src/services/design/requiredComponent';
 import { designBlocker } from '../../../src/services/flight/runnability';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';
 

@@ -5,7 +5,7 @@ import { renderWithProviders } from '../../testing/renderWithProviders';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
 
 // Desktop hides curves MotorCorrelation scores at 0.95 or more; the kernel is stubbed here.
-vi.mock('../../../src/engine/openRocketEngine', async (orig) => ({
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', async (orig) => ({
   ...(await orig<object>()),
   motorSimilarity: (_a: unknown, b: [number, number][]) => (b[1]![1] === 11 ? 0.99 : 0.5),
 }));

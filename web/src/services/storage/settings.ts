@@ -6,7 +6,7 @@ import { readFigureStyles, type FigureStyles } from '../design/figureStyle';
 import type { CompleteLaunch } from '../flight/requiredLaunch';
 import { LAUNCHERS } from '../design/orkTree';
 import { MAX_ANGLE_STEP_RANGE, seedFromInput, stepperOf } from '../flight/simulations';
-import type { SimStepper } from '../../engine/openRocketEngine';
+import type { SimStepper } from '../../engine/types';
 import { DEFAULT_HEADING_DEG } from '../flight/windLevels';
 import { NORTH_REFERENCES, type NorthReference } from '../flight/bearing';
 import { defaultCsvFormat, type CsvFormat } from '../flight/flightColumns';

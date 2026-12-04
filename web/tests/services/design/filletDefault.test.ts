@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DEFAULT_FILLET_MATERIAL, withFilletDefault } from '../../../src/services/design/filletDefault';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const fin = (extra: Record<string, unknown> = {}) =>
   ({ id: 'f', type: 'trapezoidfinset', ...extra }) as unknown as ComponentNode;

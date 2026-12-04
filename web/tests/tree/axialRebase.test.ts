@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axialFrameOf, rebasePosition } from '../../src/tree/axialRebase';
 import { rebaseTabOffset } from '../../src/tree/finPlanform';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 
 // Mirrors `RocketComponent.setAxialMethod` and `FinSet.setTabOffsetMethod`.
 describe('rebasePosition', () => {

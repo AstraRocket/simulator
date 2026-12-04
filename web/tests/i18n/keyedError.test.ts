@@ -18,12 +18,8 @@ import { exportCdx1 } from '../../src/services/files/rasaeroExport';
 import { parseEng } from '../../src/services/motors/engParser';
 import { parseRse } from '../../src/services/motors/rseParser';
 import { samplesToMotorSpec } from '../../src/services/motors/motorSpec';
-import {
-  OpenRocketDesign,
-  __setEngineForTests,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+import { OpenRocketDesign, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../src/engine/types';
 import { addPart } from '../../src/services/design/treeEdit';
 import { buildThreeMf } from '../../src/services/exports/threeMf';
 import de from '../../src/i18n/locales/de.json';

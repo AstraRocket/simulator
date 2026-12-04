@@ -10,7 +10,7 @@ import { orkArchive } from '../../../src/services/files/saveOrk';
 import { loadOrk } from '../../../src/services/files/loadOrk';
 import { parseEng } from '../../../src/services/motors/engParser';
 import { customMotorToSpec } from '../../../src/services/motors/motorSpec';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 
 const CATALOG = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/motors.generated.json'), 'utf8'),
@@ -21,8 +21,8 @@ vi.mock('../../../src/services/motors/motorDb', async (original) => ({
   loadCatalog: vi.fn(async () => CATALOG),
 }));
 
-vi.mock('../../../src/engine/openRocketEngine', async (original) => ({
-  ...(await original<typeof import('../../../src/engine/openRocketEngine')>()),
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', async (original) => ({
+  ...(await original<typeof import('../../../src/engine/backends/openrocket/openRocketEngine')>()),
   OpenRocketDesign: {
     buildTree: () => ({ setMotorById: () => {}, setMotorIgnitionById: () => {}, staticInfo: () => ({}) }),
   },

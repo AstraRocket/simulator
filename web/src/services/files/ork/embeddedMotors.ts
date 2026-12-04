@@ -1,4 +1,4 @@
-import type { MotorSpec, MotorType } from '../../../engine/openRocketEngine';
+import type { MotorSpec, MotorType } from '../../../engine/types';
 import { motorDigest } from '../../motors/motorDigest';
 import { finalizeThrustCurve, sortLists } from '../../motors/curveFinalize';
 import { escapeXml } from '../xmlUtil';

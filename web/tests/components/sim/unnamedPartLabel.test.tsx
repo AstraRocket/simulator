@@ -11,7 +11,7 @@ import { FlightCard } from '../../../src/components/sim/FlightCard';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
 import type { ResultFlight } from '../../../src/services/flight/simulations';
-import type { FlightResult, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/types';
 
 const H: CatalogMotor = {
   manufacturer: 'AeroTech',

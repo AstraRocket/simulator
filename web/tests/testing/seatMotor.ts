@@ -1,7 +1,7 @@
 import { useWorkspaceStore } from '../../src/state/store';
 import { newFlightConfig } from '../../src/services/flight/flightConfigs';
 import { findMounts } from '../../src/tree/findParts';
-import type { MotorSpec } from '../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../src/engine/types';
 
 // Configurations are shared, so the row gets its own rather than editing the one it names.
 export function seatMotor(name: string, spec: MotorSpec): void {

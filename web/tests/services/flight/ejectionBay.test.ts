@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PINS, ejectionBay, parseShearPins, PIN_STRENGTH_N } from '../../../src/services/flight/ejectionBay';
 import { uiToSi } from '../../../src/prefs/units';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 
 const LBF = uiToSi('force', 'lbf', 1);

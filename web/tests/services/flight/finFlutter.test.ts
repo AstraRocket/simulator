@@ -11,7 +11,7 @@ import {
   type FlutterFin,
 } from '../../../src/services/flight/finFlutter';
 import { uiToSi } from '../../../src/prefs/units';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { removeNode } from '../../../src/services/design/treeEdit';
 

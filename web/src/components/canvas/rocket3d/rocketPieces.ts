@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentNode, RocketTree } from '../../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../engine/types';
 import { bodyTubeRadius, countOf, finCant, noseConeAftRadius, num } from '../../../tree/nodeProps';
 import { axialChain, axialStart, motorSeatStart, partLength, podPlacement } from '../../../tree/position';
 import { FIN_DEFAULTS, KERNEL_DEFAULTS } from '../../../tree/kernelDefaults';

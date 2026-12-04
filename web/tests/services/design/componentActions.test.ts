@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { MAX_INSTANCE_COUNT } from '../../../src/tree/nodeProps';
 import {
   canConvertToFreeform,

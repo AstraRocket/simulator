@@ -10,7 +10,7 @@ import { walkNodes } from '../../../src/tree/treeWalk';
 import { specToTree, type RocketSpec } from '../../testing/specTree';
 import i18n from '../../../src/i18n';
 import es from '../../../src/i18n/locales/es.json';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 describe('importNoteText', () => {
   it('reads a note whose key this build has no text for as nothing, never the key', () => {

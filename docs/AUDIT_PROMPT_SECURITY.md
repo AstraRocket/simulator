@@ -41,10 +41,10 @@ ranked by severity, findings only, then a short list of what it checked and foun
    - spreads of file-sized arrays into `Math.min`/`Math.max` or function arguments, and loops whose bounds come from a file, on the main thread;
    - stored blobs (IndexedDB, localStorage, backups) parsed and trusted as fully typed.
 
-2. **Web platform and network**: `web/src/services/{weather,map,app,landing}/**`, `web/src/components/layout/useHelpFrame.ts`, `web/src/engine/openRocketEngine.ts` (loading only), `web/src/components/design/richText.tsx`, `web/index.html`, `web/compatibility.html`, `web/public/capability.js`, `web/vite.config.ts` (the PWA settings and the `content-security-policy` plugin). Hunt:
+2. **Web platform and network**: `web/src/services/{weather,map,app,landing}/**`, `web/src/components/layout/useHelpFrame.ts`, `web/src/engine/backends/openrocket/openRocketEngine.ts` (loading only), `web/src/components/design/richText.tsx`, `web/index.html`, `web/compatibility.html`, `web/public/capability.js`, `web/vite.config.ts` (the PWA settings and the `content-security-policy` plugin). Hunt:
    - every `postMessage` and `message` listener: origin and source checks, `targetOrigin`, and what a navigated or substituted frame could do;
    - the anonymous fetch frame (`anonymousFetch.ts`, `anonymousFrameScript.ts`): its invariants are listed below; break any of them;
-   - URL, query and hash parameters that drive behavior (`?engine=`, `?compat=skip`, pasted coordinates in `coordinateText.ts`);
+   - URL, query and hash parameters that drive behavior (`?compat=skip`, pasted coordinates in `coordinateText.ts`);
    - the help frame: which URLs it will load and which links it follows or opens;
    - the service worker: what it caches, whether an opaque or error response can be cached, and how long a poisoned entry would live (`CacheFirst` rules);
    - the CSP: whether every directive is as narrow as the app allows, whether every inline script is covered by a hash and nothing else is, and whether a new host or inline script added since is missing from it;

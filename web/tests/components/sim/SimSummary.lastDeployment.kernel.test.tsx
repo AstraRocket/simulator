@@ -4,7 +4,7 @@ import { act, screen } from '@testing-library/react';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { SimSummary } from '../../../src/components/sim/SimSummary';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 

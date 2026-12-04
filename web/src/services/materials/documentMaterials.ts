@@ -1,5 +1,5 @@
 // Desktop's document material database (`DocumentPreferences.getDatabase(type)`), in `<docprefs><docmaterials>`.
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { isMaterialFields, type MaterialType } from './materialTypes';
 import { mathEquals } from '../motors/mathEquals';
 

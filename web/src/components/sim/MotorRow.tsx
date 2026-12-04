@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../common/NumberInput';
-import { type MotorSpec, type IgnitionEvent } from '../../engine/openRocketEngine';
+import type { MotorSpec, IgnitionEvent } from '../../engine/types';
 import { MotorDialog } from './MotorDialog';
 import type { LiftoffAt } from './useLiftoffFields';
 import type { MountFit } from '../../services/motors/motorPicker';

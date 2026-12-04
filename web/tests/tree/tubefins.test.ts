@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 import {
   tubeFinCollision,
   tubeFinRadius,

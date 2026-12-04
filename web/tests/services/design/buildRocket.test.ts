@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { OpenRocketDesign, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree, StaticInfo } from '../../../src/engine/types';
 import { computeStaticInfo } from '../../../src/services/design/buildRocket';
 import { KeyedError } from '../../../src/i18n/keyedError';
 import { flightKey } from '../../../src/services/flight/simulations';

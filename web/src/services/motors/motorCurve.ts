@@ -1,4 +1,4 @@
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import type { Keyed } from '../../i18n/keyedError';
 
 /** Must match `openRocketEngine.setMotorById`. */

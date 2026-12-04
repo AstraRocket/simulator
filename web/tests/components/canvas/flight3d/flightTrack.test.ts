@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import type { FlightSeries } from '../../../../src/engine/openRocketEngine';
+import type { FlightSeries } from '../../../../src/engine/types';
 import {
   buildTrack,
   indexAtTime,

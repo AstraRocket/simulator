@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { engineRetryCanRecover, initEngine, resetEngineInit, type EngineLoadStatus } from '../engine/openRocketEngine';
+import { engine, storeBackendPref, type SelectableBackend } from '../engine/backend';
+import type { BackendId, EngineLoadStatus } from '../engine/contract';
 import { errorReason, type Keyed } from '../i18n/keyedError';
 
 // A stalled fetch neither resolves nor rejects, so the app mounts before the engine loads.
@@ -9,7 +10,7 @@ const SLOW_AFTER_MS = 15_000;
 
 interface EngineState {
   phase: EnginePhase;
-  backend: 'wasm' | 'js' | null;
+  backend: BackendId | null;
   status: EngineLoadStatus | null;
   slow: boolean;
   error: string | Keyed | null;
@@ -33,13 +34,14 @@ export const useEngineStore = create<EngineState>((set) => {
     const mine = attempt;
     clearSlowTimer();
     slowTimer = setTimeout(() => {
-      if (mine === attempt) set({ slow: true, needsReload: !engineRetryCanRecover() });
+      if (mine === attempt) set({ slow: true, needsReload: !engine().retryCanRecover() });
     }, SLOW_AFTER_MS);
     set({ phase: 'loading', status: null, error: null, slow: false });
 
-    initEngine((s) => {
-      if (mine === attempt) set({ status: s, needsReload: !engineRetryCanRecover() });
-    })
+    engine()
+      .load((s) => {
+        if (mine === attempt) set({ status: s, needsReload: !engine().retryCanRecover() });
+      })
       .then((backend) => {
         if (mine !== attempt) return;
         clearSlowTimer();
@@ -49,7 +51,7 @@ export const useEngineStore = create<EngineState>((set) => {
         if (mine !== attempt) return;
         clearSlowTimer();
         console.warn('engine load failed', e);
-        set({ phase: 'failed', error: errorReason(e), status: null, needsReload: !engineRetryCanRecover() });
+        set({ phase: 'failed', error: errorReason(e), status: null, needsReload: !engine().retryCanRecover() });
       });
   };
 
@@ -63,7 +65,7 @@ export const useEngineStore = create<EngineState>((set) => {
     start: run,
     retry: () => {
       attempt++;
-      resetEngineInit();
+      engine().resetLoad();
       run();
     },
     reload: () => location.reload(),
@@ -71,3 +73,14 @@ export const useEngineStore = create<EngineState>((set) => {
 });
 
 export const useEngineReady = (): boolean => useEngineStore((s) => s.phase === 'ready');
+
+/**
+ * Settings' engine choice. A backend is chosen once per page, the sim workers' included, so the choice is stored
+ * and the page reloads to load it; the workspace is kept by the unload flush and the reload's restore. Where the
+ * browser refuses to store it, nothing changes and this returns false.
+ */
+export function switchBackend(pref: SelectableBackend): boolean {
+  if (!storeBackendPref(pref)) return false;
+  location.reload();
+  return true;
+}

@@ -5,7 +5,7 @@ import { isValidElement, type ReactElement } from 'react';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
 import { AftView } from '../../../../src/components/canvas/schematic/AftView';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { ENGLISH_LABELS } from '../../../testing/schematicLabels';
 
 // Desktop's RocketFigure applies one `rotate_x(rotation)` to side and back views alike.

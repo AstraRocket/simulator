@@ -77,7 +77,7 @@ Group upkeep by rule, one entry per rule with every site listed, not one entry p
 
 **Codebase-specific notes: verify current state, don't blindly carry forward:**
 
-- **`web/src/engine/vendor/`** is the TeaVM-compiled OpenRocket kernel (`openrocket-engine.mjs` + `.wasm`), GENERATED; do NOT audit it. The audit boundary is the `@JSExport` facade wrapped by `web/src/engine/openRocketEngine.ts`; the facade itself is audited by `docs/AUDIT_PROMPT_ENGINE.md`.
+- **`web/src/engine/vendor/`** is the TeaVM-compiled OpenRocket kernel (`openrocket-engine.mjs` + `.wasm`), GENERATED; do NOT audit it. The audit boundary is the `@JSExport` facade wrapped by `web/src/engine/backends/openrocket/openRocketEngine.ts`; the facade itself is audited by `docs/AUDIT_PROMPT_ENGINE.md`.
 - Browser `DOMParser` does not resolve external entities → **XXE not exploitable** in `orkImport`.
 - `orkImport` mints node ids via `freshId()` (Maps/Sets), so parsed strings are not used as write keys → **no prototype-pollution write surface**; only report proto-pollution if you find an actual `obj[untrustedKey] = …` write.
 - `import './kernelLogSink.js'` (in `openRocketEngine.ts`) is a **side-effect import**; the module has no exports.

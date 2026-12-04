@@ -1,10 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  setKernelRogersKbf,
-  type RocketTree,
-  type StaticInfo,
-} from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, setKernelRogersKbf } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree, StaticInfo } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { freshWorkspace } from '../../../src/state/workspaceSelectors';
 import { findMounts } from '../../../src/tree/findParts';

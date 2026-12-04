@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import type { FlightResult } from '../../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../../src/engine/types';
 import type { ResultFlight } from '../../../../../src/services/flight/simulations';
 import { renderWithProviders } from '../../../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../../../src/state/store';

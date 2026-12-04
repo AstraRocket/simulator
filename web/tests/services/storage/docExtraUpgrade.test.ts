@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { upgradeDocExtra, upgradeNotes } from '../../../src/services/storage/docExtraUpgrade';
 import { keyedNote, noteList } from '../../../src/services/files/importNote';
 

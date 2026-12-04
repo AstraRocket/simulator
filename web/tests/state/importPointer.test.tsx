@@ -6,8 +6,8 @@ vi.mock('../../src/engine/simClient', () => ({ warmSimWorker: vi.fn() }));
 vi.mock('../../src/services/storage/persistStorage', () => ({
   requestPersistentStorage: vi.fn(() => Promise.resolve(true)),
 }));
-vi.mock('../../src/engine/openRocketEngine', async (original) => ({
-  ...(await original<typeof import('../../src/engine/openRocketEngine')>()),
+vi.mock('../../src/engine/backends/openrocket/openRocketEngine', async (original) => ({
+  ...(await original<typeof import('../../src/engine/backends/openrocket/openRocketEngine')>()),
   OpenRocketDesign: {
     buildTree: () => ({
       setMotorById: () => {},

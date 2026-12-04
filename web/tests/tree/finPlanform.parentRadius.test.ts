@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { finTabSpan, parentRadiusOf } from '../../src/tree/finPlanform';
 import { KERNEL_BODYTUBE_OUTER_RADIUS } from '../../src/tree/kernelDefaults';
 

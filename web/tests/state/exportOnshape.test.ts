@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
 import { selectConfig } from '../../src/state/workspaceSelectors';
 import { saveBlob } from '../../src/services/files/saveFile';
-import type { MotorSpec, RocketTree } from '../../src/engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../src/engine/types';
 import en from '../../src/i18n/locales/en.json';
 
 vi.mock('../../src/services/files/saveFile', async (importOriginal) => {

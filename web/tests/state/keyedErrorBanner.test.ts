@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../src/i18n';
 import { useWorkspaceStore } from '../../src/state/store';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 import de from '../../src/i18n/locales/de.json';
 import ja from '../../src/i18n/locales/ja.json';
 

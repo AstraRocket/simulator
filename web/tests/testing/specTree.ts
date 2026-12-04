@@ -1,4 +1,4 @@
-import type { ComponentNode, NoseShape, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, NoseShape, RocketTree } from '../../src/engine/types';
 import { defaultMaterialPatch } from '../../src/services/design/materialSlots';
 import { defaultDesignName } from '../../src/services/app/appInfo';
 

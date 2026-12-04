@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
 import { C6 } from '../../src/engine/api';
-import type { MotorSpec } from '../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../src/engine/types';
 import { splitCluster } from '../../src/services/design/componentActions';
 import { findMounts } from '../../src/tree/findParts';
 import { newFlightConfig } from '../../src/services/flight/flightConfigs';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 
 // Desktop's copy() carries a part's FlightConfigurableParameterSets.
 

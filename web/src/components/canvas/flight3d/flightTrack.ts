@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { FlightSeries } from '../../../engine/openRocketEngine';
+import type { FlightSeries } from '../../../engine/types';
 import { isFiniteNumber } from '../../../services/app/numbers';
 import { groundPointAt } from '../../../services/flight/groundTrack';
 

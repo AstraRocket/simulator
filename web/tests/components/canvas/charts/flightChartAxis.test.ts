@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { maxFlightTime } from '../../../../src/components/canvas/charts/flightChartAxis';
-import type { FlightSeries } from '../../../../src/engine/openRocketEngine';
+import type { FlightSeries } from '../../../../src/engine/types';
 
 const branch = (time: number[]) => ({ series: { time } as unknown as FlightSeries });
 

@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { num } from '../../../tree/nodeProps';
 import { nodeOuterProfile, profileEnds, shouldersOf, type Shoulder } from '../../../tree/shapeProfile';
 import { partLength } from '../../../tree/position';

@@ -19,7 +19,7 @@ import {
   EXPORT_FALLBACK_LATITUDE,
   EXPORT_FALLBACK_LONGITUDE,
 } from '../../../src/services/exports/flightPath/buildModel';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import en from '../../../src/i18n/locales/en.json';
 import es from '../../../src/i18n/locales/es.json';

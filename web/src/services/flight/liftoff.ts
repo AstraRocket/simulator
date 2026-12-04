@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { emptyMotorSpec } from '../motors/motorCurve';
 import type { FlightConfig } from './flightConfigs';
 import { seatedMotors } from './powerClass';

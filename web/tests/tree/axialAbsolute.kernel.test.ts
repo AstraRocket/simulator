@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentNode, ComponentPosition, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition, RocketTree } from '../../src/engine/types';
 import { axialFrameOf, axialFrames, rebasePosition } from '../../src/tree/axialRebase';
 import { parentRadiusOf } from '../../src/tree/finPlanform';
 import { axialLength } from '../../src/tree/position';

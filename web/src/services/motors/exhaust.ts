@@ -1,5 +1,5 @@
 import { must } from '../app/must';
-import type { MotorSpec, RocketTree } from '../../engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../engine/types';
 import { flyingNodes, type FlightConfig } from '../flight/flightConfigs';
 import type { CatalogMotor } from './motorDb';
 

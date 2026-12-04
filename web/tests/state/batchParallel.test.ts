@@ -11,7 +11,7 @@ import { C6 } from '../../src/engine/api';
 import { findMounts } from '../../src/tree/findParts';
 import { simStatus, type SimPrefs } from '../../src/services/flight/simulations';
 import { asFlown, isStale } from '../testing/flown';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 // The real class, so the store's `instanceof SimCanceledError` check holds.
 import { SimCanceledError } from '../../src/engine/simClient';
 import type { SimCallOptions } from '../../src/engine/simClient';

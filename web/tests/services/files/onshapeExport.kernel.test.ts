@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentInfo, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentInfo, RocketTree } from '../../../src/engine/types';
 import { importOrk } from '../../../src/services/files/orkFile';
 import { exportOnshape, type OnshapeComponent } from '../../../src/services/files/onshapeExport';
 import { kernelGeometry, loadEngine, type KernelGeometry } from '../../testing/kernelGeometry';

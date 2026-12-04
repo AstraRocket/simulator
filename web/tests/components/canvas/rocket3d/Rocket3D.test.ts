@@ -9,7 +9,7 @@ import {
 import { internalExtent } from '../../../../src/tree/partExtent';
 import { resolveDisc } from '../../../../src/tree/discGeometry';
 import { KERNEL_DEFAULTS } from '../../../../src/tree/kernelDefaults';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 
 const boxOf = (min: [number, number, number], max: [number, number, number]) =>
   new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max));

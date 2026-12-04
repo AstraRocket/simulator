@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { FlightCsvDialog } from '../../../src/components/sim/FlightCsvDialog';
 import * as saveFile from '../../../src/services/files/saveFile';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 const flight = {
   summary: {},

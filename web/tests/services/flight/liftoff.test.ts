@@ -5,7 +5,7 @@ import { findMounts } from '../../../src/tree/findParts';
 import { updateNode } from '../../../src/services/design/treeEdit';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { C6 } from '../../../src/engine/api';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const collect = (tree: RocketTree): ComponentNode[] => {
   const out: ComponentNode[] = [];

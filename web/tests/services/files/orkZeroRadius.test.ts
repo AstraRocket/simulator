@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { importOrk } from '../../../src/services/files/orkFile';
 import { exportOrk } from '../../../src/services/files/orkExport';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { walkNodes } from '../../../src/tree/treeWalk';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const doc = (parts: string) => `<?xml version='1.0' encoding='utf-8'?>
 <openrocket version="1.10" creator="test"><rocket><name>R</name><subcomponents>

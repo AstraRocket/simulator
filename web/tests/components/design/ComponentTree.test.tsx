@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { ComponentTree } from '../../../src/components/design/ComponentTree';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { SettingsProvider } from '../../../src/state/SettingsProvider';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { allowedChildren } from '../../../src/tree/componentKinds';
 
 const TREE = {

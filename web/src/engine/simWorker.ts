@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { initEngine, resetEngine, setKernelLengthUnit } from './openRocketEngine';
+import { engine } from './backend';
 import { buildConfiguredRocket } from '../services/design/buildRocket';
 import { evaluateOptPoint } from '../services/flight/optimizer/optPoint';
 import type { WorkerReady, WorkerRequest, WorkerResponse } from './simProtocol';
@@ -24,14 +24,16 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       ...(err instanceof KeyedError ? { keyed: errorReason(err) as Keyed } : {}),
       ...(isFatal ? { fatal: isFatal } : {}),
     });
-  ready ??= initEngine(undefined, req.engine).then(
-    () => {
-      ctx.postMessage({ ready: true } satisfies WorkerReady);
-    },
-    (err: unknown) => {
-      fatal = new KeyedError('errors.sim.engineLoad', { reason: errorReason(err) });
-    },
-  );
+  ready ??= engine()
+    .load(undefined, req.engine)
+    .then(
+      () => {
+        ctx.postMessage({ ready: true } satisfies WorkerReady);
+      },
+      (err: unknown) => {
+        fatal = new KeyedError('errors.sim.engineLoad', { reason: errorReason(err) });
+      },
+    );
   try {
     await ready;
     if (fatal) {
@@ -44,16 +46,25 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
         return;
       case 'simulate': {
         const { tree, config, options, lengthUnit } = req.args;
-        setKernelLengthUnit(lengthUnit ?? req.lengthUnit);
-        resetEngine();
+        engine().setLengthUnit(lengthUnit ?? req.lengthUnit);
+        engine().reset();
         const design = buildConfiguredRocket(tree, config, 'flight');
         const result = design.simulate(options);
         reply({ id, ok: true, result });
         return;
       }
+      case 'runBatch': {
+        // One compiled design per worker: every sample of this share flies it.
+        const { tree, config, request, lengthUnit } = req.args;
+        engine().setLengthUnit(lengthUnit ?? req.lengthUnit);
+        engine().reset();
+        const design = buildConfiguredRocket(tree, config, 'flight');
+        reply({ id, ok: true, result: engine().runBatch(design, request) });
+        return;
+      }
       case 'optimizePoint': {
-        setKernelLengthUnit(req.args.lengthUnit ?? req.lengthUnit);
-        resetEngine();
+        engine().setLengthUnit(req.args.lengthUnit ?? req.lengthUnit);
+        engine().reset();
         reply({ id, ok: true, result: evaluateOptPoint(req.args) });
         return;
       }

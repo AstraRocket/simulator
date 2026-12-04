@@ -7,7 +7,7 @@ import {
 } from '../../../../../src/components/canvas/flight3d/scenery/groundMapLayout';
 import { buildFlightScene } from '../../../../../src/components/canvas/flight3d/flightScene';
 import { sceneFromEnu } from '../../../../../src/components/canvas/flight3d/flightTrack';
-import type { FlightResult } from '../../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../../src/engine/types';
 import { TILE_SIZE } from '../../../../../src/services/map/slippyMap';
 import { MIN_EXTENT_M } from '../../../../../src/services/flight/groundTrack';
 

@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/types';
 import { partLabel } from '../../../i18n/format';
 import type { ExportData } from '../../../services/exports/schematicExport.js';
 import { computeSchematicLayout, RULER_H, RULER_W } from './schematicLayout';

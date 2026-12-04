@@ -1,4 +1,4 @@
-import { PLUGGED_DELAY, type ComponentNode } from '../../../engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode } from '../../../engine/types';
 import { num } from '../../../tree/nodeProps';
 import { mountIgnition } from '../../flight/flightConfigs';
 import { escapeXml } from '../xmlUtil';

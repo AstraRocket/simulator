@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFlightPathModel, defaultExportOptions } from '../../../src/services/exports/flightPathExport';
 import { renderKml } from '../../../src/services/exports/flightPath/formats';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import en from '../../../src/i18n/locales/en.json';
 import { localeTranslator } from '../../testing/localeTranslator';

@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { PrintExportDialog } from '../../../src/components/report/PrintExportDialog';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import type { PrintExportOptions } from '../../../src/services/exports/rocketPrintExport';
 
 const exportPrint = vi.fn<(opts: PrintExportOptions) => Promise<void>>();

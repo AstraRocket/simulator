@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ReactElement, ReactNode } from 'react';
 import { isValidElement } from 'react';
-import type { ComponentNode } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../src/engine/types';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
 import { KERNEL_DEFAULTS } from '../../../../src/tree/kernelDefaults.js';
 import { COMPONENT_DEFAULTS } from '../../../../src/tree/componentDefaults';

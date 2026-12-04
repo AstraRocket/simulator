@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { AppearanceSection } from '../../../src/components/design/AppearanceSection';
 import { readSettings, renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { DEFAULT_PART_COLORS } from '../../../src/services/design/partColors';
 
 const render = (node: Record<string, unknown>) => {

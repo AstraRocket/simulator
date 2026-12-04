@@ -66,7 +66,7 @@ beforeEach(() => {
   saveSync.mockReset();
   setActiveId.mockReset();
   computeStaticInfo.mockReset().mockReturnValue({ info: { length: 1 }, rocket: {} });
-  useEngineStore.setState({ phase: 'ready', backend: 'js', status: null, slow: false, error: null });
+  useEngineStore.setState({ phase: 'ready', backend: 'or-js', status: null, slow: false, error: null });
 });
 afterEach(() => {
   cleanup();

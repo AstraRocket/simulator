@@ -403,6 +403,7 @@
   "engine": {
     "wasmTip": "Physik-Engine: WebAssembly (schneller Pfad)",
     "jsTip": "Physik-Engine: JavaScript (Rückfallebene)",
+    "astraTip": "Physik-Engine: Astra",
     "slow": "Die Physik-Engine lädt länger als gewöhnlich.",
     "needsIt": "Das Konstruieren funktioniert ohne sie; Stabilitätswerte und Simulationen brauchen sie.",
     "retry": "Erneut versuchen",
@@ -672,6 +673,17 @@
     "rogersKbfConfirmTitle": "RASAero-Flosseninterferenz einschalten?",
     "rogersKbfConfirm": "Die Ergebnisse stimmen dann nicht mehr mit dem Desktop-OpenRocket überein. Jeder Flossensatz erhält 80 % mehr Reibungswiderstand, die Gipfelhöhe fällt also niedriger aus. Elliptische, Freiform- und andere Flossen außerhalb des Interferenzmodells von OpenRocket erhalten zusätzlichen Rumpfauftrieb, der den CP nach hinten verschiebt und eine höhere Stabilitätsreserve anzeigt. Keiner der beiden Terme wurde für Ihr Modell geprüft, und ein zu weit hinten liegender CP überschätzt die Stabilität einer Rakete. Ohne die Option geflogene Simulationen werden als veraltet markiert.",
     "rogersKbfConfirmLabel": "Einschalten",
+    "engine": "Engine",
+    "engineHint": "Welche Engine die Werte berechnet. „Automatisch“ und beide OpenRocket-Optionen liefern die Ergebnisse von OpenRocket; Astra ist die eigene Engine von AstraRocket, geprüft gegen OpenRocket. Ein Wechsel lädt die App neu und behält Ihr Modell. Mit OpenRocket geflogene Simulationen gelten unter Astra als veraltet und umgekehrt.",
+    "engineOption": {
+      "auto": "Automatisch (OpenRocket)",
+      "orWasm": "OpenRocket (WebAssembly)",
+      "orJs": "OpenRocket (JavaScript)",
+      "astra": "Astra"
+    },
+    "engineConfirmTitle": "Engine wechseln?",
+    "engineConfirm": "Der Wechsel zu {{name}} lädt die App neu. Ihr Modell bleibt erhalten.",
+    "engineConfirmLabel": "Wechseln und neu laden",
     "deploySpeedWarnHint": "Einfachauswurf (ohne Bremsschirm): Oberhalb dieser Geschwindigkeit droht beim Öffnen des Fallschirms ein Aufschlitzen der Zelle (Zippering) oder ein Reißen der Kappe.",
     "mainHighSpeedWarnHint": "Doppelauswurf: Oberhalb davon kommt der HAUPTSCHIRM zu schnell heraus – meist ein zu kleiner Bremsschirm, der die Rakete nicht genug verzögert, oder ein zu hoch eingestellter Auswurf des Hauptschirms.",
     "mainLowSpeedWarnHint": "Doppelauswurf: Unterhalb davon öffnet der Hauptschirm, während die Rakete kaum sinkt, was in der Regel einen Auswurf nahe dem Apogäum bedeutet: ein langsamer Abstieg aus voller Höhe mit weiter Abdrift.",

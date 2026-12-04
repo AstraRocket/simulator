@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { FlightResult, FlightSeries } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, FlightSeries } from '../../../src/engine/types';
 import {
   dynamicPressure,
   eventRows,

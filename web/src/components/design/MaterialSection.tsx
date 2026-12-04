@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MaterialPicker } from './MaterialPicker';
 import { FieldRow, type CommitEditProps } from './DimensionFields';
 import { sectionFields } from './fieldHelpers';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { MATERIAL_KEYS, type MaterialKeys } from '../../services/design/materialSlots';
 import type { MaterialType } from '../../services/materials/materialTypes';
 

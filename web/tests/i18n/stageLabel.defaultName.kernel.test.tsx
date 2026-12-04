@@ -10,7 +10,7 @@ import { EnvironmentLanding } from '../../src/components/canvas/environment/Envi
 import { FlightEventsTable } from '../../src/components/sim/FlightEventsTable';
 import { FlightCsvDialog } from '../../src/components/sim/FlightCsvDialog';
 import { exportBranchNames } from '../../src/services/exports/flightPathExport';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import type { ResultFlight } from '../../src/services/flight/simulations';
 import { renderWithProviders } from '../testing/renderWithProviders';
 import { loadEngine } from '../testing/kernelGeometry';

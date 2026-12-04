@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { DERIVED, MAX_SWEEP_ANGLE } from '../../../src/services/design/derivedFields';
 
 const node = (o: Record<string, unknown>): ComponentNode => o as unknown as ComponentNode;

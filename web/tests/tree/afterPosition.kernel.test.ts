@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { resolveFilePositions } from '../../src/tree/position';
 import { axialFrameOf } from '../../src/tree/axialRebase';
 import { loadEngine } from '../testing/kernelGeometry';

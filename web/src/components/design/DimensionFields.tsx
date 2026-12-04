@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { FieldLabel } from '../common/FieldMark';
 import { UnitChip } from '../common/UnitChip';
 import { useUnits, type FieldUnit, type Units } from '../../prefs/useUnits';

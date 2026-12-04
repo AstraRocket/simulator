@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import type { FlightConfig } from '../flight/flightConfigs';
 import { axialFrames } from '../../tree/axialRebase';
 import { innerTubeRadius, num } from '../../tree/nodeProps';

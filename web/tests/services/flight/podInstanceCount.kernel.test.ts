@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../../src/engine/types';
 import { seatedMotors } from '../../../src/services/flight/powerClass';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';

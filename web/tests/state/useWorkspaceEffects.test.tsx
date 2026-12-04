@@ -22,8 +22,8 @@ vi.mock('../../src/services/storage/persistStorage', () => ({
   requestPersistentStorage: vi.fn(() => Promise.resolve(true)),
 }));
 // Never settles, so a test can observe the gap between a retry's reset and the new engine.
-vi.mock('../../src/engine/openRocketEngine', async (orig) => ({
-  ...(await orig<typeof import('../../src/engine/openRocketEngine')>()),
+vi.mock('../../src/engine/backends/openrocket/openRocketEngine', async (orig) => ({
+  ...(await orig<typeof import('../../src/engine/backends/openrocket/openRocketEngine')>()),
   initEngine: () => new Promise<never>(() => {}),
 }));
 vi.mock('../../src/services/motors/motorDb', async (orig) => ({
@@ -99,7 +99,7 @@ beforeEach(() => {
   saveSync.mockReset();
   setActiveId.mockReset();
   computeStaticInfo.mockReset().mockReturnValue({ info: { length: 1 }, rocket: {} });
-  useEngineStore.setState({ phase: 'ready', backend: 'js', status: null, slow: false, error: null });
+  useEngineStore.setState({ phase: 'ready', backend: 'or-js', status: null, slow: false, error: null });
 });
 afterEach(() => {
   cleanup();
@@ -573,7 +573,7 @@ describe('what triggers a rebuild', () => {
     expect(s().err).toBeNull();
 
     await act(async () => {
-      useEngineStore.setState({ phase: 'ready', backend: 'wasm' });
+      useEngineStore.setState({ phase: 'ready', backend: 'or-wasm' });
       await Promise.resolve();
     });
 
@@ -602,7 +602,7 @@ describe('what triggers a rebuild', () => {
     expect(computeStaticInfo).not.toHaveBeenCalled();
 
     await act(async () => {
-      useEngineStore.setState({ phase: 'ready', backend: 'wasm' });
+      useEngineStore.setState({ phase: 'ready', backend: 'or-wasm' });
       await Promise.resolve();
     });
     expect(computeStaticInfo).toHaveBeenCalledTimes(1);
@@ -614,7 +614,7 @@ describe('what triggers a rebuild', () => {
     await mount();
     act(() => s().setErr('Could not open that file'));
     await act(async () => {
-      useEngineStore.setState({ phase: 'ready', backend: 'wasm' });
+      useEngineStore.setState({ phase: 'ready', backend: 'or-wasm' });
       await Promise.resolve();
     });
     expect(computeStaticInfo).toHaveBeenCalledTimes(1);
@@ -641,7 +641,7 @@ describe('what triggers a rebuild', () => {
       await Promise.resolve();
     });
     await act(async () => {
-      useEngineStore.setState({ phase: 'ready', backend: 'js' });
+      useEngineStore.setState({ phase: 'ready', backend: 'or-js' });
       await Promise.resolve();
     });
 

@@ -9,7 +9,7 @@ import {
   sideViewScale,
   templateFits,
 } from '../../../src/services/report/reportPdf';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const A4_PORTRAIT = pageFrame(210, 297);
 const A4_LANDSCAPE = pageFrame(297, 210);

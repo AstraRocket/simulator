@@ -4,7 +4,8 @@ import { mergePalette } from '../services/design/partColors';
 import type { DesignInfo } from '../services/files/orkTypes';
 import type { OrkImageRenderer, OrkImages, OrkImageSource } from '../services/files/saveOrk';
 import type { buildRocketTree } from '../engine/api';
-import type { ComponentInfo, OpenRocketDesign, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentInfo, RocketTree } from '../engine/types';
+import type { EngineDesign } from '../engine/contract';
 import type { StageLaunch } from '../services/files/rasaero/stageLaunch';
 import { buildDesignInfo } from '../services/report/designInfo';
 import { buildExportMotorMap, fillMotorDigests } from '../services/motors/exportMotors';
@@ -71,7 +72,7 @@ function jsonNotes(ignored: readonly NotedPart[], skipped: readonly NotedPart[])
 }
 
 export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice> = (set, get) => {
-  const rebuildNow = (tree: RocketTree, config: FlightConfig): OpenRocketDesign | undefined => {
+  const rebuildNow = (tree: RocketTree, config: FlightConfig): EngineDesign | undefined => {
     const built = computeStaticInfo(tree, config);
     if ('error' in built) return undefined;
     get().applyBuild(built.info, built.rocket);
@@ -84,7 +85,7 @@ export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice
   };
 
   // The store's build inside the rebuild debounce is stale, so check it was made from `tree`.
-  const buildFor = (tree: RocketTree): OpenRocketDesign | undefined => {
+  const buildFor = (tree: RocketTree): EngineDesign | undefined => {
     const { rocket } = get();
     if (rocket && builtFrom(rocket) === tree.components) return rocket;
     return rebuildNow(tree, selectConfig(get()));

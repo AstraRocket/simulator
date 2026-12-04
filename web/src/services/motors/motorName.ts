@@ -1,4 +1,4 @@
-import { PLUGGED_DELAY, type MotorSpec } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY, type MotorSpec } from '../../engine/types';
 import { roundTo } from '../app/numbers';
 
 /** `ThrustCurveMotor.getDelayString`. `P` is not translated: it is the letter on the casing. */

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useUnits } from '../../prefs/useUnits';
-import { type MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import { ThrustChart, SpecItem } from './MotorDetail';
 import { initialThrust } from '../../services/motors/motorPicker';
 import { curveStats, specSamples } from '../../services/motors/motorMath';
-import { motorStatistics } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import { useEngineReady } from '../../state/engineStore';
 import { Dialog } from '../common/Dialog';
 import { inUserUnit, ejectionDelayText } from './motorFormat';
@@ -20,7 +20,7 @@ export function MotorSpecDialog({ motor, onClose }: { motor: MotorSpec; onClose:
   // Burn and average are the kernel's (ThrustCurveMotor.computeStatistics).
   const engineReady = useEngineReady();
   const { impulse, max } = curveStats(samples);
-  const kernel = engineReady ? motorStatistics(samples) : null;
+  const kernel = engineReady ? engine().motorStatistics(samples) : null;
   const burn = kernel?.burnTime ?? null;
   const avg = kernel?.averageThrust ?? null;
   const init = initialThrust(samples);

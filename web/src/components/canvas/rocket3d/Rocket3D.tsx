@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Bounds } from '@react-three/drei';
-import type { RocketTree, StaticInfo } from '../../../engine/openRocketEngine';
+import type { RocketTree, StaticInfo } from '../../../engine/types';
 import type { ExportData } from '../../../services/exports/schematicExport.js';
 import { usePartPalette } from '../../common/usePartPalette';
 import { useUnits } from '../../../prefs/useUnits';

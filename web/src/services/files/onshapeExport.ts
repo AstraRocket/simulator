@@ -1,4 +1,4 @@
-import type { ComponentInfo, ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentInfo, ComponentNode, ComponentType, RocketTree } from '../../engine/types';
 import { syncAutoRadii } from '../design/autoRadius';
 import { resolveDisc } from '../../tree/discGeometry';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';

@@ -1,4 +1,4 @@
-import type { FlightEventType } from '../../engine/openRocketEngine';
+import type { FlightEventType } from '../../engine/types';
 
 /** m/s. Above 0, as the settings load keeps only a positive limit: a 0 would come back as the default. */
 export const MIN_SPEED_LIMIT = 0.1;

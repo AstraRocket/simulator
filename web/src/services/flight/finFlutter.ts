@@ -1,7 +1,7 @@
 import { isaAt } from './recoverySizing';
 import { ISA_PRESSURE_PA, speedOfSoundMs } from './isa';
 import { uiToSi } from '../../prefs/units';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { num, str } from '../../tree/nodeProps';
 import { isPlanarFinSet } from '../../tree/tubefins';
 import { flyingNodes, type FlightConfig } from './flightConfigs';

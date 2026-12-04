@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { configLabel, type FlightConfig } from '../../services/flight/flightConfigs';
 
 export interface ConfigColumn {

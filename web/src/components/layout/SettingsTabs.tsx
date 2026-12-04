@@ -14,7 +14,7 @@ import {
 import { PART_KEYS } from '../../services/design/partColors';
 import { usePartPalette } from '../common/usePartPalette';
 import type { FigureStyle } from '../../services/design/figureStyle';
-import type { ComponentType } from '../../engine/openRocketEngine';
+import type { ComponentType } from '../../engine/types';
 import { LineStyleRow } from '../design/LineStyleRow';
 import { NumberRow } from '../common/NumberRow';
 import { DefaultMaterials } from './DefaultMaterials';
@@ -41,6 +41,8 @@ import { SelectRow } from '../common/SelectRow';
 import { canSpeak } from '../canvas/flight3d/useFlightVoice';
 import { VoiceSettingsRows } from '../canvas/flight3d/VoiceControls';
 import { confirm } from '../../state/confirmStore';
+import { SELECTABLE_BACKENDS, pageBackendPref, type SelectableBackend } from '../../engine/backend';
+import { switchBackend } from '../../state/engineStore';
 
 const RULER_SIDES = ['top', 'bottom', 'left', 'right'] as const;
 
@@ -341,6 +343,7 @@ export function SimTab() {
   };
   return (
     <>
+      <EngineSelect />
       <Check
         label={t('settings.confirmDelete')}
         checked={settings.simulation.confirmDelete}
@@ -423,6 +426,56 @@ export function SimTab() {
         checked={settings.simulation.rogersKbf}
         onChange={(v) => void setRogersKbf(v)}
       />
+    </>
+  );
+}
+
+const ENGINE_OPTION_KEY: Record<SelectableBackend, string> = {
+  auto: 'settings.engineOption.auto',
+  'or-wasm': 'settings.engineOption.orWasm',
+  'or-js': 'settings.engineOption.orJs',
+  astra: 'settings.engineOption.astra',
+};
+
+const isSelectable = (pref: string): pref is SelectableBackend =>
+  (SELECTABLE_BACKENDS as readonly string[]).includes(pref);
+
+/**
+ * Not a settings field: a stored preference of its own. Shows the backend this page loaded, so it agrees with the
+ * badge whatever another tab stored; changing it stores the choice and reloads.
+ */
+function EngineSelect() {
+  const { t } = useTranslation();
+  const current = pageBackendPref();
+  // Development's compare backend answers with OpenRocket's automatic choice.
+  const shown: SelectableBackend = isSelectable(current) ? current : 'auto';
+  const change = async (next: SelectableBackend) => {
+    if (next === shown) return;
+    const ok = await confirm({
+      title: t('settings.engineConfirmTitle'),
+      message: t('settings.engineConfirm', { name: t(ENGINE_OPTION_KEY[next]) }),
+      confirmLabel: t('settings.engineConfirmLabel'),
+    });
+    if (ok && !switchBackend(next)) {
+      await confirm({ title: t('settings.engineConfirmTitle'), message: t('storage.writeRefused') });
+    }
+  };
+  return (
+    <>
+      <SelectRow<SelectableBackend>
+        label={t('settings.engine')}
+        value={shown}
+        onChange={(v) => void change(v)}
+        width="w-56"
+        labelClassName="text-sm text-ink-soft"
+      >
+        {SELECTABLE_BACKENDS.map((p) => (
+          <option key={p} value={p}>
+            {t(ENGINE_OPTION_KEY[p])}
+          </option>
+        ))}
+      </SelectRow>
+      <p className="-mt-1 text-[11px] leading-snug text-ink-faint">{t('settings.engineHint')}</p>
     </>
   );
 }

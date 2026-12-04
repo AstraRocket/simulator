@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import i18n from '../../../src/i18n';
 import de from '../../../src/i18n/locales/de.json';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { componentToDxf } from '../../../src/services/exports/dxfExport';
 import { resolveDisc } from '../../../src/tree/discGeometry';
 import { COMPONENT_DEFAULTS } from '../../../src/tree/componentDefaults';

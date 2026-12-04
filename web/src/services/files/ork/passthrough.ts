@@ -1,5 +1,5 @@
 // cspell:ignore randomseed simulationsteppermethod recoveryspeedwarning droguelowspeedwarning Lowspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning -- OpenRocket .ork element names
-import type { ComponentNode, RocketTree } from '../../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../engine/types';
 import { KeyedError } from '../../../i18n/keyedError';
 import { MAX_PASSTHROUGH } from './importLimits';
 import { BAYS_TAG, IGNORED_TAG, LAUNCHER_TAG, MAIN_TAG, NOTES_TAG, OPENS_TAG } from './appTags';

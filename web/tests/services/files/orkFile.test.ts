@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { exportOrk, importOrk, type OrkExportMotor } from '../../../src/services/files/orkFile';
 import { specToTree, type RocketSpec } from '../../testing/specTree';
-import { PLUGGED_DELAY, type ComponentNode, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode, type RocketTree } from '../../../src/engine/types';
 import type { DesignInfo } from '../../../src/services/files/orkTypes';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import { weatherKeyStore } from '../../../src/services/weather/weatherKey';

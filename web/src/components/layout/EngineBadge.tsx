@@ -6,14 +6,16 @@ export function EngineBadge() {
   const backend = useEngineStore((s) => s.backend);
 
   if (!backend) return null;
+  const label = backend === 'astra' ? 'astra' : backend === 'or-wasm' ? 'wasm' : 'js';
+  const tip =
+    backend === 'astra' ? t('engine.astraTip') : backend === 'or-wasm' ? t('engine.wasmTip') : t('engine.jsTip');
   return (
     <span
-      title={t(backend === 'wasm' ? 'engine.wasmTip' : 'engine.jsTip')}
-      className={`text-[9px] font-semibold uppercase tracking-wide ${
-        backend === 'wasm' ? 'text-ok-300' : 'text-ink-muted'
-      }`}
+      title={tip}
+      // astra in its own lower case: one letter longer than wasm, and the header's row has no room for it in capitals.
+      className={`text-[9px] font-semibold tracking-wide ${backend === 'astra' ? 'text-accent-300' : `uppercase ${backend === 'or-js' ? 'text-ink-muted' : 'text-ok-300'}`}`}
     >
-      {backend}
+      {label}
     </span>
   );
 }

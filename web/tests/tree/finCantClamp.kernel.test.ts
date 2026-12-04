@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 import { syncDerived } from '../../src/services/design/treeEdit';
 import { finMountOf, finOutlinePoints, finRootPoints } from '../../src/tree/finPlanform';
 import { kernelGeometry, loadEngine } from '../testing/kernelGeometry';

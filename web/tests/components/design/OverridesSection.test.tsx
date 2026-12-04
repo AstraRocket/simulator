@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { OverridesSection } from '../../../src/components/design/OverridesSection';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const node = {
   id: 's',

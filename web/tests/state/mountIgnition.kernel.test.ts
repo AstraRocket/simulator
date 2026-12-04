@@ -5,7 +5,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
   simulateInWorker: vi.fn(),
 }));
 
-import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/backends/openrocket/openRocketEngine';
 import { useWorkspaceStore } from '../../src/state/store';
 import { findMounts } from '../../src/tree/findParts';
 import { buildConfiguredRocket } from '../../src/services/design/buildRocket';

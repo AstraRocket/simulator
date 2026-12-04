@@ -1,4 +1,4 @@
-import type { ComponentNode, FlightSummary, MotorSpec, RocketTree, StaticInfo } from '../../engine/openRocketEngine';
+import type { ComponentNode, FlightSummary, MotorSpec, RocketTree, StaticInfo } from '../../engine/types';
 import { stageNodes } from '../../tree/treeWalk';
 import { effectiveDeployment, flyingNodes, type FlightConfig } from './flightConfigs';
 import { seatedMotors } from './powerClass';
@@ -6,7 +6,7 @@ import { chargeRows, deviceRoles, type ChargeRole, type ChargeRow } from './reco
 import { isRecoveryDevice } from '../../tree/componentKinds';
 import { curveStats, specSamples } from '../motors/motorMath';
 import { impulseClass } from '../motors/motorCombine';
-import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../engine/types';
 import type { LaunchConditions } from '../design/orkTree';
 import { str } from '../../tree/nodeProps';
 import { engineTree } from '../design/engineTree';

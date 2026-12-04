@@ -403,6 +403,7 @@
   "engine": {
     "wasmTip": "Silnik fizyki: WebAssembly (szybka ścieżka)",
     "jsTip": "Silnik fizyki: JavaScript (wariant zapasowy)",
+    "astraTip": "Silnik fizyki: Astra",
     "slow": "Silnik fizyczny ładuje się dłużej niż zwykle.",
     "needsIt": "Projektowanie działa bez niego; wartości stabilności i symulacje go wymagają.",
     "retry": "Spróbuj ponownie",
@@ -674,6 +675,17 @@
     "rogersKbfConfirmTitle": "Włączyć interferencję stateczników RASAero?",
     "rogersKbfConfirm": "Wyniki przestaną być zgodne z OpenRocket na komputer. Każdy zestaw stateczników dostaje o 80% większy opór tarcia, więc pułap wychodzi niższy. Stateczniki eliptyczne, o dowolnym kształcie i inne spoza modelu interferencji OpenRocket dostają też dodatkową siłę nośną kadłuba, która przesuwa CP do tyłu i pokazuje większy zapas stateczności. Żaden z tych członów nie został sprawdzony dla Twojego projektu, a zbyt daleko cofnięty CP zawyża stateczność rakiety. Symulacje wykonane bez tej opcji zostaną oznaczone jako nieaktualne.",
     "rogersKbfConfirmLabel": "Włącz",
+    "engine": "Silnik obliczeń",
+    "engineHint": "Który silnik liczy wyniki. Automatyczny i obie opcje OpenRocket dają wyniki OpenRocket; Astra to własny silnik AstraRocket, sprawdzany względem OpenRocket. Zmiana przeładowuje aplikację i zachowuje projekt. Symulacje wykonane w OpenRocket są w Astrze oznaczone jako nieaktualne i odwrotnie.",
+    "engineOption": {
+      "auto": "Automatyczny (OpenRocket)",
+      "orWasm": "OpenRocket (WebAssembly)",
+      "orJs": "OpenRocket (JavaScript)",
+      "astra": "Astra"
+    },
+    "engineConfirmTitle": "Zmienić silnik obliczeń?",
+    "engineConfirm": "Przejście na {{name}} przeładowuje aplikację. Projekt zostaje zachowany.",
+    "engineConfirmLabel": "Zmień i przeładuj",
     "deploySpeedWarnHint": "Otwarcie jednostopniowe (bez spadochronu hamującego): powyżej tej prędkości otwarcie spadochronu grozi podłużnym rozerwaniem kadłuba albo rozdarciem czaszy.",
     "mainHighSpeedWarnHint": "Otwarcie dwustopniowe: powyżej tej wartości GŁÓWNY spadochron wychodzi za szybko, zwykle z powodu zbyt małego spadochronu hamującego albo zbyt wysoko ustawionego otwarcia głównego.",
     "mainLowSpeedWarnHint": "Otwarcie dwustopniowe: poniżej tej wartości główny spadochron otwiera się, gdy rakieta prawie nie opada, co zwykle oznacza otwarcie blisko apogeum: wolne opadanie z pełnej wysokości i duży dryf.",

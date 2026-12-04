@@ -8,7 +8,7 @@ import { SimulationsTable } from '../../../src/components/sim/SimulationsTable';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore, selectActive } from '../../../src/state/store';
 import { asFlown } from '../../testing/flown';
-import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/types';
 
 // G10 flutters near 231 m/s at sea level on this fin.
 const fin = (materialName: string) =>

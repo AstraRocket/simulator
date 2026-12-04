@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
 
 /** Wording only: the kernel flies a rod and a rail alike (`LAUNCHROD`, `launchRodLength`). */

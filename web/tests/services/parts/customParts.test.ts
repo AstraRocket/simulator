@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import {
   customPartToRow,
   customRowsForType,
@@ -14,7 +14,7 @@ import {
 import { setPresetStore, type CustomPart, type PresetStore } from '../../../src/services/parts/presetStore';
 import { catalogPatch, syncDerived, updateNode } from '../../../src/services/design/treeEdit';
 import { findNode } from '../../../src/tree/findParts';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 class MemoryPresetStore implements PresetStore {
   parts: CustomPart[] = [];
   async list() {

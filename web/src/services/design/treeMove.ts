@@ -1,5 +1,5 @@
 import { must } from '../app/must';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { canHost } from '../../tree/componentKinds';
 import { editCopy } from './treeEdit';
 import { findNode } from '../../tree/findParts';

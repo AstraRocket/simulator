@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { FIELDS, type Field } from '../../../src/services/design/componentFields';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const TOP = new Set(['nosecone', 'transition', 'bodytube']);
 const TAB = { tabLength: 0.02, tabHeight: 0.005, tabOffset: 0.001, tabOffsetMethod: 'top' };

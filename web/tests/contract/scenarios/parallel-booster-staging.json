@@ -1,0 +1,708 @@
+{
+  "id": "parallel-booster-staging",
+  "source": "public/examples/parallel-booster-staging.ork, configuration 61807321-6072-430e-87cd-91fd258cb161",
+  "tree": {
+    "name": "Parallel booster staging",
+    "components": [
+      {
+        "type": "stage",
+        "id": "7a796bd2-2ca7-4ee4-8f3a-0fbfd5121dc8",
+        "name": "Sustainer",
+        "children": [
+          {
+            "type": "nosecone",
+            "id": "8c77b454-bbef-4413-bed5-db0bd8c0f5be",
+            "name": "Nose Cone",
+            "density": 1199.7829086600002,
+            "materialName": "Polycarbonate",
+            "materialGroup": "Custom",
+            "shearModulus": 0,
+            "appearance": {
+              "paint": "#ffffff",
+              "alpha": 255,
+              "shine": 0.3
+            },
+            "insideAppearance": {
+              "paint": "#ffffff",
+              "alpha": 255,
+              "shine": 0.3
+            },
+            "length": 0.27940000000000004,
+            "aftRadiusAuto": true,
+            "aftRadius": 0.028701999999999995,
+            "thickness": 0.0022860000000000003,
+            "shape": "ogive",
+            "shapeParameter": 1,
+            "shoulderRadius": 0.025,
+            "shoulderLength": 0.038099999999999995,
+            "shoulderCapped": true,
+            "children": [
+              {
+                "type": "masscomponent",
+                "id": "67b4531e-255f-4a24-ba03-838bcd8b1d14",
+                "name": "Mass Component",
+                "appearance": {
+                  "paint": "#010101",
+                  "alpha": 255,
+                  "shine": 0.3,
+                  "decal": {
+                    "name": "/datafiles/textures/wadding.png",
+                    "offset": [0, 0],
+                    "center": [0, 0],
+                    "scale": [1, 1],
+                    "rotation": 0,
+                    "edgeMode": "REPEAT",
+                    "hash": "229db8fq2et21ky9db2x379n3"
+                  }
+                },
+                "position": {
+                  "method": "top",
+                  "offset": 0.14223999999999998
+                },
+                "mass": 0.1417476155,
+                "length": 0.025,
+                "radius": 0.0125
+              }
+            ]
+          },
+          {
+            "type": "bodytube",
+            "id": "d85a5745-4f36-47da-8cd5-d923c144e906",
+            "name": "Body Tube",
+            "density": 855.2,
+            "materialName": "Paper, kraft glassine, LOC tube avg",
+            "materialGroup": "Custom",
+            "shearModulus": 0,
+            "appearance": {
+              "paint": "#d4b991",
+              "alpha": 255,
+              "shine": 0.3,
+              "decal": {
+                "name": "/datafiles/textures/spiral-wound-alpha.png",
+                "offset": [0, 0],
+                "center": [0, 0],
+                "scale": [1, 1],
+                "rotation": 0,
+                "edgeMode": "REPEAT",
+                "hash": "1be12hbpqr71iudjjniwa91ks"
+              }
+            },
+            "insideAppearance": {
+              "paint": "#d4b991",
+              "alpha": 255,
+              "shine": 0.3,
+              "decal": {
+                "name": "/datafiles/textures/spiral-wound-alpha.png",
+                "offset": [0, 0],
+                "center": [0, 0],
+                "scale": [1, 1],
+                "rotation": 0,
+                "edgeMode": "REPEAT",
+                "hash": "1be12hbpqr71iudjjniwa91ks"
+              }
+            },
+            "length": 0.8635999999999999,
+            "outerRadius": 0.028701999999999995,
+            "thickness": 0.0015239999999999941,
+            "motorMount": true,
+            "motorOverhang": 0.009524999999999999,
+            "ignitionEvent": "launch",
+            "children": [
+              {
+                "type": "parallelstage",
+                "id": "dc8e8667-ee98-4ac2-ad7e-734d3b0aa1bf",
+                "name": "Booster Set",
+                "position": {
+                  "method": "bottom",
+                  "offset": 0
+                },
+                "instanceCount": 2,
+                "radiusOffset": 0,
+                "radiusMethod": "relative",
+                "angleOffset": 0,
+                "angleMethod": "relative",
+                "children": [
+                  {
+                    "type": "nosecone",
+                    "id": "9c6b57a2-acc4-4d4c-bceb-d568e6a8fa09",
+                    "name": "Nose Cone",
+                    "density": 160.2,
+                    "materialName": "Balsa, bulk, Estes typical",
+                    "materialGroup": "Custom",
+                    "shearModulus": 0,
+                    "appearance": {
+                      "paint": "#ffffff",
+                      "alpha": 255,
+                      "shine": 0.3
+                    },
+                    "insideAppearance": {
+                      "paint": "#ffffff",
+                      "alpha": 255,
+                      "shine": 0.3
+                    },
+                    "length": 0.044449999999999996,
+                    "aftRadius": 0.0168275,
+                    "filled": true,
+                    "shape": "conical",
+                    "shapeParameter": 0,
+                    "shoulderRadius": 0.0162941,
+                    "shoulderLength": 0.019049999999999997,
+                    "shoulderThickness": 0.0162941
+                  },
+                  {
+                    "type": "bodytube",
+                    "id": "7f3a44b7-ffd3-41b2-8bb2-a903d83ad7ca",
+                    "name": "Booster Body Tube",
+                    "density": 894.4,
+                    "materialName": "Paper, spiral kraft glassine, Estes avg, bulk",
+                    "materialGroup": "Custom",
+                    "shearModulus": 0,
+                    "appearance": {
+                      "paint": "#d4b991",
+                      "alpha": 255,
+                      "shine": 0.3,
+                      "decal": {
+                        "name": "/datafiles/textures/spiral-wound-alpha.png",
+                        "offset": [0, 0],
+                        "center": [0, 0],
+                        "scale": [1, 1],
+                        "rotation": 0,
+                        "edgeMode": "REPEAT",
+                        "hash": "1be12hbpqr71iudjjniwa91ks"
+                      }
+                    },
+                    "insideAppearance": {
+                      "paint": "#d4b991",
+                      "alpha": 255,
+                      "shine": 0.3,
+                      "decal": {
+                        "name": "/datafiles/textures/spiral-wound-alpha.png",
+                        "offset": [0, 0],
+                        "center": [0, 0],
+                        "scale": [1, 1],
+                        "rotation": 0,
+                        "edgeMode": "REPEAT",
+                        "hash": "1be12hbpqr71iudjjniwa91ks"
+                      }
+                    },
+                    "length": 0.127,
+                    "outerRadius": 0.0168275,
+                    "thickness": 0.0005333999999999998,
+                    "children": [
+                      {
+                        "type": "trapezoidfinset",
+                        "id": "09341107-1f9d-4e2c-8d63-5eea430b2588",
+                        "name": "Trapezoidal Fin Set",
+                        "density": 630,
+                        "materialName": "Plywood (birch)",
+                        "materialGroup": "Woods",
+                        "shearModulus": 613000000,
+                        "appearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/balsa.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "24n5lsl8dmdy494frn7wv15ow"
+                          }
+                        },
+                        "insideAppearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/balsa.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "24n5lsl8dmdy494frn7wv15ow"
+                          }
+                        },
+                        "position": {
+                          "method": "bottom",
+                          "offset": 0
+                        },
+                        "finCount": 1,
+                        "rootChord": 0.07619999999999999,
+                        "tipChord": 0.05,
+                        "sweep": 0.025,
+                        "height": 0.0508,
+                        "thickness": 0.00635,
+                        "filletDensity": 680,
+                        "filletMaterialGroup": "PaperProducts",
+                        "filletMaterialName": "Cardboard",
+                        "filletShearModulus": 400000000,
+                        "rotation": 0.7853981633974483
+                      },
+                      {
+                        "type": "trapezoidfinset",
+                        "id": "33382beb-47b3-49b4-80e1-c157d527560e",
+                        "name": "Trapezoidal Fin Set",
+                        "density": 630,
+                        "materialName": "Plywood (birch)",
+                        "materialGroup": "Woods",
+                        "shearModulus": 613000000,
+                        "appearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/balsa.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "24n5lsl8dmdy494frn7wv15ow"
+                          }
+                        },
+                        "insideAppearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/balsa.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "24n5lsl8dmdy494frn7wv15ow"
+                          }
+                        },
+                        "position": {
+                          "method": "bottom",
+                          "offset": 0
+                        },
+                        "finCount": 1,
+                        "rootChord": 0.07619999999999999,
+                        "tipChord": 0.05,
+                        "sweep": 0.025,
+                        "height": 0.0508,
+                        "thickness": 0.00635,
+                        "filletDensity": 680,
+                        "filletMaterialGroup": "PaperProducts",
+                        "filletMaterialName": "Cardboard",
+                        "filletShearModulus": 400000000,
+                        "rotation": -0.7853981633974485
+                      },
+                      {
+                        "type": "centeringring",
+                        "id": "bc861aee-b200-456a-8fa1-0ca5456de506",
+                        "name": "Centering Ring",
+                        "density": 657,
+                        "materialName": "Fiber, bulk",
+                        "materialGroup": "Custom",
+                        "shearModulus": 0,
+                        "appearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/wood.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "2e8m2kdlw5a1aqayvxuj4pxex"
+                          }
+                        },
+                        "position": {
+                          "method": "bottom",
+                          "offset": 0
+                        },
+                        "length": 0.00127,
+                        "innerRadius": 0.012420599999999999,
+                        "outerRadius": 0.016268699999999997,
+                        "instanceSeparation": 0
+                      },
+                      {
+                        "type": "centeringring",
+                        "id": "e26672a6-1570-425c-9605-7ab8f0ceaad7",
+                        "name": "Centering Ring",
+                        "density": 657,
+                        "materialName": "Fiber, bulk",
+                        "materialGroup": "Custom",
+                        "shearModulus": 0,
+                        "appearance": {
+                          "paint": "#010101",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/wood.jpg",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "2e8m2kdlw5a1aqayvxuj4pxex"
+                          }
+                        },
+                        "position": {
+                          "method": "bottom",
+                          "offset": -0.07365999999999999
+                        },
+                        "length": 0.00127,
+                        "innerRadius": 0.012420599999999999,
+                        "outerRadius": 0.016268699999999997,
+                        "instanceSeparation": 0
+                      },
+                      {
+                        "type": "innertube",
+                        "id": "9a9dc7b8-61fe-46b5-9cf6-707db20f3017",
+                        "name": "Booster Motor Tube",
+                        "density": 894.4,
+                        "materialName": "Paper, spiral kraft glassine, Estes avg, bulk",
+                        "materialGroup": "Custom",
+                        "shearModulus": 0,
+                        "appearance": {
+                          "paint": "#a89274",
+                          "alpha": 255,
+                          "shine": 0.3,
+                          "decal": {
+                            "name": "/datafiles/textures/spiral-wound-alpha.png",
+                            "offset": [0, 0],
+                            "center": [0, 0],
+                            "scale": [1, 1],
+                            "rotation": 0,
+                            "edgeMode": "REPEAT",
+                            "hash": "1be12hbpqr71iudjjniwa91ks"
+                          }
+                        },
+                        "position": {
+                          "method": "bottom",
+                          "offset": 0
+                        },
+                        "length": 0.1016,
+                        "outerRadius": 0.012395199999999999,
+                        "thickness": 0.00033019999999999924,
+                        "motorMount": true,
+                        "motorOverhang": 0.009524999999999999,
+                        "children": [
+                          {
+                            "type": "engineblock",
+                            "id": "87d18798-b516-48f0-a6c5-912badb8975f",
+                            "name": "Engine Block",
+                            "density": 657,
+                            "materialName": "Fiber, bulk",
+                            "materialGroup": "Custom",
+                            "shearModulus": 0,
+                            "appearance": {
+                              "paint": "#010101",
+                              "alpha": 255,
+                              "shine": 0.3,
+                              "decal": {
+                                "name": "/datafiles/textures/hardboard.jpg",
+                                "offset": [0, 0],
+                                "center": [0, 0],
+                                "scale": [1, 1],
+                                "rotation": 0,
+                                "edgeMode": "REPEAT",
+                                "hash": "mp63dry0qo216wyuo9d7m9pz"
+                              }
+                            },
+                            "position": {
+                              "method": "bottom",
+                              "offset": -0.09398
+                            },
+                            "length": 0.00635,
+                            "thickness": 0.0026669999999999992,
+                            "outerRadius": 0.0120396
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "trapezoidfinset",
+                "id": "cf18b76c-b94d-44e7-ae25-ffa23153054f",
+                "name": "Trapezoidal Fin Set",
+                "density": 630,
+                "materialName": "Plywood (birch)",
+                "materialGroup": "Woods",
+                "shearModulus": 613000000,
+                "appearance": {
+                  "paint": "#010101",
+                  "alpha": 255,
+                  "shine": 0.3,
+                  "decal": {
+                    "name": "/datafiles/textures/balsa.jpg",
+                    "offset": [0, 0],
+                    "center": [0, 0],
+                    "scale": [1, 1],
+                    "rotation": 0,
+                    "edgeMode": "REPEAT",
+                    "hash": "24n5lsl8dmdy494frn7wv15ow"
+                  }
+                },
+                "insideAppearance": {
+                  "paint": "#010101",
+                  "alpha": 255,
+                  "shine": 0.3,
+                  "decal": {
+                    "name": "/datafiles/textures/balsa.jpg",
+                    "offset": [0, 0],
+                    "center": [0, 0],
+                    "scale": [1, 1],
+                    "rotation": 0,
+                    "edgeMode": "REPEAT",
+                    "hash": "24n5lsl8dmdy494frn7wv15ow"
+                  }
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": 0
+                },
+                "finCount": 4,
+                "rootChord": 0.07619999999999999,
+                "tipChord": 0.05,
+                "sweep": 0.025,
+                "height": 0.0508,
+                "thickness": 0.00635,
+                "filletDensity": 680,
+                "filletMaterialGroup": "PaperProducts",
+                "filletMaterialName": "Cardboard",
+                "filletShearModulus": 400000000,
+                "rotation": 0.7853981633974483
+              },
+              {
+                "type": "shockcord",
+                "id": "7fd114c2-6455-4e2f-8ad8-b41914269b06",
+                "name": "Shock Cord",
+                "appearance": {
+                  "paint": "#010101",
+                  "alpha": 255,
+                  "shine": 0.3,
+                  "decal": {
+                    "name": "/datafiles/textures/wadding.png",
+                    "offset": [0, 0],
+                    "center": [0, 0],
+                    "scale": [1, 1],
+                    "rotation": 0,
+                    "edgeMode": "REPEAT",
+                    "hash": "229db8fq2et21ky9db2x379n3"
+                  }
+                },
+                "position": {
+                  "method": "top",
+                  "offset": 0.0508
+                },
+                "length": 0.025,
+                "cordLength": 1.016,
+                "lineDensity": 0.002,
+                "lineMaterialName": "Elastic braided cord (flat 4 mm, 5/32 in)"
+              },
+              {
+                "type": "parachute",
+                "id": "45d697c9-3023-449a-a82d-c09db219c3ac",
+                "name": "Parachute, 36 in., nylon, 8 lines",
+                "appearance": {
+                  "paint": "#010101",
+                  "alpha": 255,
+                  "shine": 0.3,
+                  "decal": {
+                    "name": "/datafiles/textures/chute.jpg",
+                    "offset": [0, 0],
+                    "center": [0, 0],
+                    "scale": [1, 1],
+                    "rotation": 0,
+                    "edgeMode": "REPEAT",
+                    "hash": "1gjo33ao0fvsu4cyfouns55q"
+                  }
+                },
+                "position": {
+                  "method": "top",
+                  "offset": 0.09906
+                },
+                "length": 0.025,
+                "diameter": 0.9144,
+                "cdAuto": true,
+                "lineCount": 8,
+                "lineLength": 0.9144,
+                "surfaceDensity": 0.0527,
+                "surfaceMaterialName": "Nylon fabric, ripstop, 1.7 oz actual",
+                "lineDensity": 0.0016,
+                "lineMaterialName": "Nylon Paracord, 110 lb, 1/16 in. dia.",
+                "deployEvent": "ejection",
+                "deployAltitude": 200,
+                "deployDelay": 0
+              },
+              {
+                "type": "railbutton",
+                "id": "e46de807-9115-47d9-af3e-f72a64dffdf5",
+                "name": "Rail Button",
+                "density": 1420,
+                "materialName": "Delrin",
+                "materialGroup": "Plastics",
+                "shearModulus": 946000000,
+                "appearance": {
+                  "paint": "#ffffdc",
+                  "alpha": 255,
+                  "shine": 0.3
+                },
+                "position": {
+                  "method": "middle",
+                  "offset": 0.002539999999999991
+                },
+                "outerDiameter": 0.0097,
+                "angleOffset": -1.5707963267948966,
+                "instanceCount": 2,
+                "instanceSeparation": 0.23600000000000013
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "designer": "Stephen Heilman",
+    "designType": "original",
+    "docExtra": ["<docprefs>\n    \n  </docprefs>"],
+    "documentMaterials": [
+      {
+        "name": "Balsa, bulk, Estes typical",
+        "type": "bulk",
+        "density": 160.2,
+        "group": "Custom"
+      },
+      {
+        "name": "Delrin",
+        "type": "bulk",
+        "density": 1420,
+        "group": "Custom"
+      },
+      {
+        "name": "Elastic braided cord (flat 4 mm, 5/32 in)",
+        "type": "line",
+        "density": 0.002,
+        "group": "Custom"
+      },
+      {
+        "name": "Fiber, bulk",
+        "type": "bulk",
+        "density": 657,
+        "group": "Custom"
+      },
+      {
+        "name": "Nylon Paracord, 110 lb, 1/16 in. dia.",
+        "type": "line",
+        "density": 0.0016,
+        "group": "Custom"
+      },
+      {
+        "name": "Nylon fabric, ripstop, 1.7 oz actual",
+        "type": "surface",
+        "density": 0.0527,
+        "group": "Custom"
+      },
+      {
+        "name": "Paper, kraft glassine, LOC tube avg",
+        "type": "bulk",
+        "density": 855.2,
+        "group": "Custom"
+      },
+      {
+        "name": "Paper, spiral kraft glassine, Estes avg, bulk",
+        "type": "bulk",
+        "density": 894.4,
+        "group": "Custom"
+      },
+      {
+        "name": "Plywood (birch)",
+        "type": "bulk",
+        "density": 630,
+        "group": "Custom"
+      },
+      {
+        "name": "Polycarbonate",
+        "type": "bulk",
+        "density": 1199.7829086600002,
+        "group": "Custom"
+      }
+    ],
+    "photoStudio": {}
+  },
+  "setup": {
+    "motors": [
+      {
+        "mountId": "d85a5745-4f36-47da-8cd5-d923c144e906",
+        "motor": {
+          "designation": "I115",
+          "manufacturer": "AeroTech",
+          "diameter": 0.054,
+          "length": 0.156,
+          "times": [
+            0, 0.034, 0.177, 0.206, 1.017, 1.166, 1.257, 1.343, 1.417, 1.514, 1.617, 1.686, 1.977, 2.497, 2.68, 2.994,
+            3.103, 3.189, 3.24, 3.291, 3.331, 3.377, 3.429, 3.491, 3.514
+          ],
+          "thrusts": [
+            0, 12.095, 105.225, 113.087, 163.281, 161.466, 162.676, 166.909, 160.862, 162.676, 163.885, 160.257,
+            142.719, 106.435, 91.316, 72.569, 67.126, 65.917, 59.265, 42.937, 30.237, 20.561, 12.7, 7.257, 0
+          ],
+          "masses": [
+            0.58, 0.579889843553916, 0.5753958420014919, 0.5736999400788041, 0.5136609005226722, 0.5006993623711091,
+            0.49279800279633224, 0.48520539414350583, 0.4787081771403341, 0.47030154280783987, 0.4612915038599738,
+            0.45530036308349464, 0.4316832753517125, 0.39697793292253086, 0.38728411396810836, 0.37349951994950314,
+            0.3694207192389737, 0.3663558241952126, 0.36464566244651303, 0.36324943973845114, 0.3624653930700907,
+            0.36183945758674574, 0.3613761560164169, 0.3610447105575282, 0.361
+          ],
+          "cgX": 0.078,
+          "ejectionDelay": 10,
+          "curveSrc": "Certified · RASP",
+          "type": "reload",
+          "code": "I115W"
+        },
+        "ignition": {
+          "event": "automatic",
+          "delay": 0
+        }
+      }
+    ],
+    "groundedStages": []
+  },
+  "sweep": {
+    "machMin": 0.1,
+    "machMax": 2,
+    "machStep": 0.1
+  },
+  "flight": {
+    "launchRodLength": 1,
+    "launchRodAngle": 0,
+    "windAverage": 2,
+    "windStdDeviation": 0,
+    "randomSeed": 42,
+    "timeStep": 0.05
+  },
+  "batch": {
+    "base": {
+      "launchRodLength": 1,
+      "launchRodAngle": 0,
+      "windAverage": 2,
+      "windStdDeviation": 0,
+      "randomSeed": 42,
+      "timeStep": 0.05
+    },
+    "samples": [
+      {
+        "windAverage": 0
+      },
+      {
+        "windAverage": 4
+      },
+      {
+        "windAverage": 8,
+        "launchRodAngle": 0.05
+      }
+    ],
+    "metrics": ["maxAltitude", "maxVelocity", "timeToApogee", "flightTime", "groundHitVelocity"]
+  }
+}

@@ -1,6 +1,6 @@
 // cspell:ignore matedtpan -- desktop's MaterialEditPanel message keys
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { setMaterialStore } from '../../../src/services/materials/materialStore';
 import { listCustom } from '../../../src/services/materials/materials';
 import type { Material } from '../../../src/services/materials/materialTypes';

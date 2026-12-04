@@ -23,7 +23,7 @@ import { PROPOSAL_GROUPS } from '../../src/services/weather/weatherProposal';
 import { QUANTITIES, UNIT_CHOICES } from '../../src/prefs/units';
 import { COLUMNS } from '../../src/components/sim/motorColumns';
 import { REQUIRED_LAUNCH_KEYS } from '../../src/services/flight/requiredLaunch';
-import { DESIGN_TYPES } from '../../src/engine/openRocketEngine';
+import { DESIGN_TYPES } from '../../src/engine/types';
 import { EDGE_MODES } from '../../src/services/design/decal';
 import { BACKGROUND_TYPES, SKIES } from '../../src/services/design/photoSettings';
 import { LINE_STYLES } from '../../src/services/design/figureStyle';
@@ -89,7 +89,7 @@ const KERNEL_WARNINGS = kernelWarningKeys();
 const NOSE_SHAPES = FIELD_OPTIONS('noseShape');
 
 const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
-  // ComponentType in engine/openRocketEngine.ts is a type, not a value.
+  // ComponentType in engine/types.ts is a type, not a value.
   {
     prefix: 'part.',
     values: [

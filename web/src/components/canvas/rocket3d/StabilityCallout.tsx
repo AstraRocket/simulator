@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as THREE from 'three';
-import type { StaticInfo } from '../../../engine/openRocketEngine';
+import type { StaticInfo } from '../../../engine/types';
 import { useUnits } from '../../../prefs/useUnits';
 import { AxisCallout } from './rocketCallouts';
 import { marginText, stationLabel } from '../stabilityText';

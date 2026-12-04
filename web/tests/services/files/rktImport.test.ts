@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { importRkt } from '../../../src/services/files/rktImport';
 import { MAX_COMPONENTS } from '../../../src/services/files/ork/importLimits';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { noteTexts } from '../../testing/importNotes';
 
 // RockSim is mm and grams, and every circular dimension is a diameter.

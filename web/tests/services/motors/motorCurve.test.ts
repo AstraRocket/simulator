@@ -6,7 +6,8 @@ import { isThrustSampleArray } from '../../../src/services/motors/motorStore';
 import { C6 } from '../../../src/engine/api';
 import { buildConfiguredRocket } from '../../../src/services/design/buildRocket';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import { __setEngineForTests, type MotorSpec, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../../src/engine/types';
 const one: MotorSpec = { ...C6, times: [0], thrusts: [5], masses: [0.02] };
 
 describe('hasUsableCurve', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../../src/engine/types';
 import { newFlightConfig, type MountMotor } from '../../../src/services/flight/flightConfigs';
 import type { OrkExportMotor } from '../../../src/services/files/orkFile';
 import { buildExportMotorMap } from '../../../src/services/motors/exportMotors';

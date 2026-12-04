@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import { MotorSpecDialog } from '../../../src/components/sim/MotorSpecDialog';
 import { MotorDetail } from '../../../src/components/sim/MotorDetail';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
 
 const samples: [number, number][] = [

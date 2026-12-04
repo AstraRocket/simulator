@@ -1,6 +1,6 @@
 import i18n from '../i18n';
 import { sharedLauncher, withLauncher } from '../services/design/launcher';
-import type { RocketTree } from '../engine/openRocketEngine';
+import type { RocketTree } from '../engine/types';
 import { primaryMotor, type FlightConfig } from '../services/flight/flightConfigs';
 import { configPowerClass } from '../services/flight/powerClass';
 import { isComplete } from '../services/flight/requiredLaunch';

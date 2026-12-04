@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentType, RocketTree } from '../../engine/types';
 import { readAppearance, type PartAppearance } from '../../services/design/appearance';
 import { DECAL_DEFAULTS, EDGE_MODES, decalPath, type EdgeMode, type PartDecal } from '../../services/design/decal';
 import { getDecalImage, MAX_DECAL_BYTES, putDecalImage, sniffImageType } from '../../services/storage/decalStore';

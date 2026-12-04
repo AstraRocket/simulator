@@ -4,7 +4,7 @@ import { NumberRow } from '../common/NumberRow';
 import { smallButton } from '../common/smallButton';
 import { LAUNCH_SI } from '../../prefs/launchUnits';
 import { useEngineReady } from '../../state/engineStore';
-import { standardPressurePa } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import { seaLevelExcessPa } from '../../services/flight/sitePressure';
 import { WeatherDialog } from './WeatherDialog';
 import { WeatherSourceLine } from './WeatherSourceLine';
@@ -35,7 +35,7 @@ export function AtmosphereSection({
   const engineReady = useEngineReady();
   const pressureExcess = useMemo(() => {
     if (!engineReady || launch.pressureHPa == null || launch.launchAltitudeM == null) return null;
-    const standard = standardPressurePa(launch.launchAltitudeM);
+    const standard = engine().standardPressurePa(launch.launchAltitudeM);
     return standard == null ? null : seaLevelExcessPa(LAUNCH_SI.hPa.toSi(launch.pressureHPa), standard);
   }, [engineReady, launch.pressureHPa, launch.launchAltitudeM]);
 

@@ -5,7 +5,7 @@ import { fireEvent, screen, waitFor, act } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useConfirmStore } from '../../../src/state/confirmStore';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 
 const curve = {
   src: 'Certified · RASP',

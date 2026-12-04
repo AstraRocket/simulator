@@ -1,5 +1,5 @@
 /** Port of Transition.Shape.getRadius() and Transition.getRadius(); a nose cone is never clipped. */
-import type { ComponentNode, NoseShape } from '../engine/openRocketEngine';
+import type { ComponentNode, NoseShape } from '../engine/types';
 import { KERNEL_SHAPES } from './kernelDefaults';
 import { bodyTubeRadius, noseConeAftRadius, num, numOpt, transitionRadii } from './nodeProps';
 import { partLength } from './position';

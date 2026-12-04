@@ -1,5 +1,5 @@
 import i18n from '../../i18n';
-import type { ComponentNode, ComponentType } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../engine/types';
 import { syncAutoRadii } from '../design/autoRadius';
 import { defaultStageName, freshId } from '../design/orkTree';
 import { xmlText as text } from './xmlUtil';

@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 
 // For the flight view alone: the kernel has no airframe joints that open.
 export const OPENS_AT_KEY = 'opensAt';

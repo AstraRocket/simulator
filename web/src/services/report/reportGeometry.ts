@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { bodyTubeRadius, countOf } from '../../tree/nodeProps';
 import { isFinSet, tubeFinSeat } from '../../tree/tubefins';
 import {

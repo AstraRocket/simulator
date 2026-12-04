@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { BufferGeometry } from 'three';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 import { DEFAULT_PART_COLORS } from '../../../../src/services/design/partColors';
 import { usePieces } from '../../../../src/components/canvas/rocket3d/usePieces';
 import '../../../testing/renderWithProviders';

@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { ShapeDescription } from '../../../src/components/design/ShapeDescription';
 import { richText } from '../../../src/components/design/richText';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import en from '../../../src/i18n/locales/en.json';
 
 const part = (type: string, shape: string) => ({ id: 'x', type, shape }) as unknown as ComponentNode;

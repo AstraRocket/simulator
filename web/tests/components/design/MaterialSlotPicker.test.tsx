@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { MaterialSlotPicker } from '../../../src/components/design/MaterialSection';
 import { FILLET_MATERIAL_KEYS, MATERIAL_KEYS } from '../../../src/services/design/materialSlots';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { serveData } from '../../testing/serveData';
 

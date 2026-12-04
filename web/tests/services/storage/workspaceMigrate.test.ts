@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { migrateWorkspace } from '../../../src/services/storage/workspaceMigrate';
 import { flightKey } from '../../../src/services/flight/simulations';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { Workspace } from '../../../src/services/storage/workspaceStore';
 
 const node = (o: object) => o as unknown as ComponentNode;

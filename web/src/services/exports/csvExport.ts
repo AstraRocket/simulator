@@ -1,4 +1,4 @@
-import type { FlightResult, FlightSummary, AeroSweep } from '../../engine/openRocketEngine';
+import type { FlightResult, FlightSummary, AeroSweep } from '../../engine/types';
 import {
   branchSeries,
   defaultCsvFormat,

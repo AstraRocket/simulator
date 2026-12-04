@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { act, screen } from '@testing-library/react';
 import { MotorDetail } from '../../../src/components/sim/MotorDetail';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { useEngineStore } from '../../../src/state/engineStore';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';

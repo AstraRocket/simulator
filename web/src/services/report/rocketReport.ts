@@ -1,4 +1,5 @@
-import { motorStatistics, type MotorSpec } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
+import type { MotorSpec } from '../../engine/types';
 import { impulseClass } from '../motors/motorCombine';
 import { motorName } from '../motors/motorName';
 import { curveStats, specSamples } from '../motors/motorMath';
@@ -28,7 +29,7 @@ export interface MotorStats {
 export function motorStats(spec: MotorSpec): MotorStats {
   // Desktop ThrustCurveMotor.computeStatistics; a curve the kernel rejects has no burn or average.
   const curve = specSamples(spec);
-  const kernel = motorStatistics(curve);
+  const kernel = engine().motorStatistics(curve);
   const own = curveStats(curve);
   const impulse = kernel?.totalImpulse ?? own.impulse;
   return {

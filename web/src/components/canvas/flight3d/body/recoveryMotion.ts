@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentNode } from '../../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../../engine/types';
 import { outsideAppearance } from '../../../../services/design/appearance';
 import type { PartPalette } from '../../../../services/design/partColors';
 import type { Deployment } from '../../../../services/flight/flightSources';

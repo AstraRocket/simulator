@@ -1,6 +1,6 @@
 // The tree's Cut/Copy clipboard, in localStorage so every tab of the app pastes what any tab copied.
 // Decals and materials need nothing extra: decal images sit in the origin-wide decal store, and a part holds its own materials.
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { isRecord } from '../app/numbers';
 import { readLocalJson, writeLocalJson } from './localPref';
 import { nsKey } from './storageKeys';

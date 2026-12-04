@@ -3,8 +3,8 @@ import {
   __setEngineForTests,
   checkExpressions,
   OpenRocketDesign,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+} from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import type { CustomExpression } from '../../../src/services/flight/customExpressions';
 import {

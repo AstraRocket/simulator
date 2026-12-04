@@ -5,7 +5,7 @@ import { PropertyPanel } from '../../../src/components/design/PropertyPanel';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 

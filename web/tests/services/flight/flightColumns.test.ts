@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import en from '../../../src/i18n/locales/en.json';
 import es from '../../../src/i18n/locales/es.json';
 import { DEFAULT_CSV_COLUMNS, flightBranches, flightColumns } from '../../../src/services/flight/flightColumns';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import { flightDataCsv } from '../../../src/services/exports/csvExport';
 import { METRIC_UNITS } from '../../../src/prefs/units';
 

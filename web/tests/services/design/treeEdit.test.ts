@@ -12,9 +12,9 @@ import {
   addStage,
 } from '../../../src/services/design/treeEdit';
 import { isAxial, allowedChildren, hasCatalog, hasMaterial } from '../../../src/tree/componentKinds';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import type { Component } from '../../../src/services/parts/componentDb';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import { stageNodes } from '../../../src/tree/treeWalk';
 import { readFileSync } from 'node:fs';

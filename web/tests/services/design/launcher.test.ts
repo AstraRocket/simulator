@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import i18n from '../../../src/i18n';
 import { launcherKind, sharedLauncher, simLauncher, withLauncher } from '../../../src/services/design/launcher';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const design = (...guides: string[]): RocketTree =>
   ({

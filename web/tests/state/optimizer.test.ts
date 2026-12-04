@@ -10,7 +10,7 @@ import { useWorkspaceStore, configOf, isOptimizerStale } from '../../src/state/s
 import { optimumOf, type OptSetup } from '../../src/state/optimizerSlice';
 import { seatMotor } from '../testing/seatMotor';
 import { C6 } from '../../src/engine/api';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 import type { OptPoint } from '../../src/services/flight/optimizer/optGoals';
 import type { OptPointPayload } from '../../src/services/flight/optimizer/optPoint';
 import { optimizableParams } from '../../src/services/flight/optimizer/optParams';

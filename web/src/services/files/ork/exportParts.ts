@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition } from '../../../engine/types';
 import { nodeShape, shapeParamDefault } from '../../../tree/shapeProfile';
 import { num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';

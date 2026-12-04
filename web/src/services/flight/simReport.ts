@@ -1,4 +1,4 @@
-import type { FlightEventType } from '../../engine/openRocketEngine';
+import type { FlightEventType } from '../../engine/types';
 
 /** Calibers: stable from 1, marginal from 0.8 below that, over-stable past 6. Pad and rail exit read the same bands. */
 export const STABILITY = { marginal: 0.8, stable: 1, overStable: 6 } as const;

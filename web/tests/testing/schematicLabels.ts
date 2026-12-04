@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 import en from '../../src/i18n/locales/en.json';
 
 const TAGS: Record<string, string> = en.schematic.tag;

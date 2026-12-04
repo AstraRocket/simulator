@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { delayString, motorDesignation, motorName } from '../../../src/services/motors/motorName';
-import { PLUGGED_DELAY, type MotorSpec } from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type MotorSpec } from '../../../src/engine/types';
 const spec = (designation: string, ejectionDelay: number) => ({ designation, ejectionDelay }) as unknown as MotorSpec;
 
 describe('delayString', () => {

@@ -10,7 +10,7 @@ import {
   type Tube,
 } from '../../src/tree/discGeometry';
 import { withKernelEnds } from '../../src/services/design/autoRadius';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
 
 const node = (o: object) => o as unknown as ComponentNode;

@@ -1,5 +1,5 @@
 import { must } from '../app/must';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { reid } from './componentActions';
 import { canHost, isRecoveryDevice } from '../../tree/componentKinds';
 import { findNode, findParent, MAIN_DEVICE_KEY } from '../../tree/findParts';

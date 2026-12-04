@@ -5,7 +5,7 @@ import { smallButton } from '../common/smallButton';
 import { useUnits } from '../../prefs/useUnits';
 import { partGlyph } from '../design/partGlyph';
 import { rangeFloor, type OptParam } from '../../services/flight/optimizer/optParams';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { numCls, PARAM_LABEL, paramName, paramUnit, show, useNodeNames } from './optimizerFigures';
 
 /** A parameter in the list to optimize, with the range the search keeps to. */

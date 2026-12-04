@@ -1,0 +1,469 @@
+{
+  "id": "arc-payload-rocket",
+  "source": "public/examples/arc-payload-rocket.ork, configuration c2a3649d-3248-44e0-a5be-d50d73490c56",
+  "tree": {
+    "name": "ARC payload rocket",
+    "components": [
+      {
+        "type": "stage",
+        "id": "a7f80165-905a-476a-a9b9-1a509920e192",
+        "name": "Payload",
+        "children": [
+          {
+            "type": "nosecone",
+            "id": "c1758b64-2286-4ff2-a65c-10a68a3cd3d8",
+            "name": "Nose cone",
+            "density": 109.30545241330482,
+            "materialName": "Balsa",
+            "materialGroup": "Custom",
+            "shearModulus": 0,
+            "appearance": {
+              "paint": "#ff5500",
+              "alpha": 255,
+              "shine": 0.3
+            },
+            "length": 0.17779999999999999,
+            "aftRadiusAuto": true,
+            "aftRadius": 0.0281559,
+            "filled": true,
+            "shape": "ogive",
+            "shapeParameter": 1,
+            "shoulderRadius": 0.025,
+            "shoulderLength": 0.02032,
+            "shoulderThickness": 0.027622499999999998
+          },
+          {
+            "type": "bodytube",
+            "id": "0460d77c-2e11-4da4-b4c4-18e9856b8603",
+            "name": "Body tube",
+            "density": 1121.2924380000002,
+            "materialName": "Paper",
+            "materialGroup": "Custom",
+            "shearModulus": 0,
+            "appearance": {
+              "paint": "#e6e6e6",
+              "alpha": 255,
+              "shine": 0.15,
+              "decal": {
+                "name": "decals/spiral-wound-alpha.png",
+                "offset": [-0.5, 0],
+                "center": [0, 0],
+                "scale": [1, 0.4999999999999998],
+                "rotation": 0,
+                "edgeMode": "REPEAT",
+                "hash": "1be12hbpqr71iudjjniwa91ks"
+              }
+            },
+            "length": 0.12699999999999906,
+            "outerRadius": 0.0281559,
+            "thickness": 0.0005334000000000033,
+            "children": [
+              {
+                "type": "masscomponent",
+                "id": "2c5f9d5c-dbae-4d82-a5f7-07e7fab86530",
+                "name": "Mass component",
+                "position": {
+                  "method": "top",
+                  "offset": 0
+                },
+                "mass": 0.05,
+                "length": 0.025,
+                "radius": 0.0125
+              },
+              {
+                "type": "tubecoupler",
+                "id": "0b5d28d5-598c-4ac3-ba6f-2bb166a2d091",
+                "name": "Tube coupler",
+                "density": 1121.2924380000002,
+                "materialName": "Paper",
+                "materialGroup": "Custom",
+                "shearModulus": 0,
+                "position": {
+                  "method": "bottom",
+                  "offset": 0.0508
+                },
+                "length": 0.1016,
+                "thickness": 0.0008636000000000026,
+                "outerRadius": 0.027584400000000002,
+                "children": [
+                  {
+                    "type": "bulkhead",
+                    "id": "7fd44631-b2cd-47dc-b91e-b1b0db4f364b",
+                    "name": "Bulkhead",
+                    "density": 630,
+                    "materialName": "Plywood (birch)",
+                    "materialGroup": "Woods",
+                    "shearModulus": 613000000,
+                    "position": {
+                      "method": "bottom",
+                      "offset": 0
+                    },
+                    "length": 0.003175,
+                    "outerRadiusAuto": true,
+                    "instanceSeparation": 0,
+                    "outerRadius": 0.0267208
+                  }
+                ]
+              },
+              {
+                "type": "parachute",
+                "id": "f8d8b84c-4594-4ea0-99a0-a8b7432a84e6",
+                "name": "Elliptical 12-Gore 12\" Parachute",
+                "overrideMass": 0.009922333084999999,
+                "position": {
+                  "method": "bottom",
+                  "offset": 0.1397
+                },
+                "length": 0.02946655040295943,
+                "radiusAuto": true,
+                "radius": 0.027622499999999998,
+                "diameter": 0.30479999999999996,
+                "cd": 1.5,
+                "lineCount": 12,
+                "lineLength": 0.4572,
+                "surfaceDensity": 0.035653924,
+                "surfaceMaterialName": "Ripstop nylon, lightweight, 3 mil",
+                "lineDensity": 0.000656168,
+                "lineMaterialName": "Spectra #200 [Round 1.5 mm, 1/16 in]",
+                "deployEvent": "lower_stage_separation",
+                "deployAltitude": 200,
+                "deployDelay": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "stage",
+        "id": "4bb14c0a-d1d2-4ef9-a806-21bfbbe1c6db",
+        "name": "Booster stage",
+        "children": [
+          {
+            "type": "bodytube",
+            "id": "d61af278-117b-4420-aa60-876f1e88d164",
+            "name": "Body tube",
+            "density": 1121.2924380000002,
+            "materialName": "Paper",
+            "materialGroup": "Custom",
+            "shearModulus": 0,
+            "appearance": {
+              "paint": "#e6e6e6",
+              "alpha": 255,
+              "shine": 0.15,
+              "decal": {
+                "name": "decals/spiral-wound-alpha.png",
+                "offset": [0, 0],
+                "center": [0, 0],
+                "scale": [1, 1.9999999999999996],
+                "rotation": 0,
+                "edgeMode": "REPEAT",
+                "hash": "1be12hbpqr71iudjjniwa91ks"
+              }
+            },
+            "length": 0.762,
+            "outerRadius": 0.0281559,
+            "thickness": 0.0005334000000000033,
+            "children": [
+              {
+                "type": "parachute",
+                "id": "465054ee-7f0c-4257-a283-e3c3c519daa2",
+                "name": "Elliptical 12-Gore 15\" Parachute",
+                "overrideMass": 0.013891266319,
+                "position": {
+                  "method": "top",
+                  "offset": 0.127
+                },
+                "length": 0.03157130400317082,
+                "radiusAuto": true,
+                "radius": 0.027622499999999998,
+                "diameter": 0.381,
+                "cd": 1.5,
+                "lineCount": 12,
+                "lineLength": 0.5715,
+                "surfaceDensity": 0.035653924,
+                "surfaceMaterialName": "Ripstop nylon, lightweight, 3 mil",
+                "lineDensity": 0.000656168,
+                "lineMaterialName": "Spectra #200 [Round 1.5 mm, 1/16 in]",
+                "deployEvent": "ejection",
+                "deployAltitude": 200,
+                "deployDelay": 0
+              },
+              {
+                "type": "innertube",
+                "id": "773493c0-f8b2-4b4c-a98f-7c8fd4ff77eb",
+                "name": "Inner Tube",
+                "density": 958.7050344900001,
+                "materialName": "Kraft phenolic",
+                "materialGroup": "Custom",
+                "shearModulus": 0,
+                "appearance": {
+                  "paint": "#ffffff",
+                  "alpha": 255,
+                  "shine": 0
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": 0
+                },
+                "length": 0.2286,
+                "outerRadius": 0.0160655,
+                "thickness": 0.001524000000000001,
+                "motorMount": true
+              },
+              {
+                "type": "centeringring",
+                "id": "45448377-9c4a-4b91-a8af-693f466e15fc",
+                "name": "Centering ring",
+                "density": 680,
+                "materialName": "Cardboard",
+                "materialGroup": "PaperProducts",
+                "shearModulus": 400000000,
+                "position": {
+                  "method": "bottom",
+                  "offset": -0.127
+                },
+                "length": 0.002,
+                "outerRadiusAuto": true,
+                "innerRadiusAuto": true,
+                "instanceSeparation": 0,
+                "outerRadius": 0.027622499999999998,
+                "innerRadius": 0.0160655
+              },
+              {
+                "type": "centeringring",
+                "id": "b1901970-1d39-42c4-a1d5-7ee6d4409b28",
+                "name": "Centering ring",
+                "density": 680,
+                "materialName": "Cardboard",
+                "materialGroup": "PaperProducts",
+                "shearModulus": 400000000,
+                "appearance": {
+                  "paint": "#ffffff",
+                  "alpha": 255,
+                  "shine": 0
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": -0.0127
+                },
+                "length": 0.002,
+                "outerRadiusAuto": true,
+                "innerRadiusAuto": true,
+                "instanceSeparation": 0,
+                "outerRadius": 0.027622499999999998,
+                "innerRadius": 0.0160655
+              },
+              {
+                "type": "trapezoidfinset",
+                "id": "9cf43820-7e38-4258-a0df-275b5f48a29b",
+                "name": "Trapezoidal fin set #1",
+                "density": 500,
+                "materialName": "Basswood",
+                "materialGroup": "Woods",
+                "shearModulus": 331000000,
+                "appearance": {
+                  "paint": "#ff5500",
+                  "alpha": 255,
+                  "shine": 0
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": -0.00635
+                },
+                "finCount": 1,
+                "rootChord": 0.0754,
+                "tipChord": 0.024600000000000007,
+                "sweep": 0.025,
+                "height": 0.05539999999999999,
+                "thickness": 0.003,
+                "filletDensity": 680,
+                "filletMaterialGroup": "PaperProducts",
+                "filletMaterialName": "Cardboard",
+                "filletShearModulus": 400000000
+              },
+              {
+                "type": "trapezoidfinset",
+                "id": "ba55ceed-58e6-4ed8-b7bd-cb794804d17a",
+                "name": "Trapezoidal fin set #2",
+                "density": 500,
+                "materialName": "Basswood",
+                "materialGroup": "Woods",
+                "shearModulus": 331000000,
+                "appearance": {
+                  "paint": "#00ff01",
+                  "alpha": 255,
+                  "shine": 0
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": -0.00635
+                },
+                "finCount": 1,
+                "rootChord": 0.0754,
+                "tipChord": 0.024600000000000007,
+                "sweep": 0.025,
+                "height": 0.05539999999999999,
+                "thickness": 0.003,
+                "filletDensity": 680,
+                "filletMaterialGroup": "PaperProducts",
+                "filletMaterialName": "Cardboard",
+                "filletShearModulus": 400000000,
+                "rotation": 2.0943951023931953
+              },
+              {
+                "type": "trapezoidfinset",
+                "id": "1cfe98bc-f7dc-441b-b6d7-2e81c599f4de",
+                "name": "Trapezoidal fin set #3",
+                "density": 500,
+                "materialName": "Basswood",
+                "materialGroup": "Woods",
+                "shearModulus": 331000000,
+                "appearance": {
+                  "paint": "#ff5500",
+                  "alpha": 255,
+                  "shine": 0
+                },
+                "position": {
+                  "method": "bottom",
+                  "offset": -0.00635
+                },
+                "finCount": 1,
+                "rootChord": 0.0754,
+                "tipChord": 0.024600000000000007,
+                "sweep": 0.025,
+                "height": 0.05539999999999999,
+                "thickness": 0.003,
+                "filletDensity": 680,
+                "filletMaterialGroup": "PaperProducts",
+                "filletMaterialName": "Cardboard",
+                "filletShearModulus": 400000000,
+                "rotation": -2.0943951023931957
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "designer": "Kevin Ruland",
+    "comment": "Example rocket demonstrating payload and booster sections with individual recovery systems deployed by motor ejection.",
+    "designType": "original",
+    "docExtra": ["<docprefs>\n    \n  </docprefs>"],
+    "documentMaterials": [
+      {
+        "name": "Balsa",
+        "type": "bulk",
+        "density": 109.30545241330482,
+        "group": "Custom"
+      },
+      {
+        "name": "Basswood",
+        "type": "bulk",
+        "density": 500,
+        "group": "Custom"
+      },
+      {
+        "name": "Cardboard",
+        "type": "bulk",
+        "density": 680,
+        "group": "Custom"
+      },
+      {
+        "name": "Kraft phenolic",
+        "type": "bulk",
+        "density": 958.7050344900001,
+        "group": "Custom"
+      },
+      {
+        "name": "Paper",
+        "type": "bulk",
+        "density": 1121.2924380000002,
+        "group": "Custom"
+      },
+      {
+        "name": "Plywood (birch)",
+        "type": "bulk",
+        "density": 630,
+        "group": "Custom"
+      },
+      {
+        "name": "Ripstop nylon, lightweight, 3 mil",
+        "type": "surface",
+        "density": 0.035653924,
+        "group": "Custom"
+      },
+      {
+        "name": "Spectra #200 [Round 1.5 mm, 1/16 in]",
+        "type": "line",
+        "density": 0.000656168,
+        "group": "Custom"
+      }
+    ],
+    "photoStudio": {}
+  },
+  "setup": {
+    "motors": [
+      {
+        "mountId": "773493c0-f8b2-4b4c-a98f-7c8fd4ff77eb",
+        "motor": {
+          "designation": "F50",
+          "manufacturer": "AeroTech",
+          "diameter": 0.029,
+          "length": 0.098,
+          "times": [0, 0.013, 0.0326, 0.267, 0.518, 0.792, 0.906, 1, 1.036, 1.107, 1.199, 1.316, 1.43],
+          "thrusts": [0, 73.762, 70.383, 69.82, 67.005, 56.87, 50.676, 44.482, 39.978, 23.649, 6.194, 1.126, 0],
+          "masses": [
+            0.08979999999999999, 0.089535548485651, 0.08875639023103336, 0.07969311985398475, 0.07022182841233031,
+            0.060861216228075554, 0.057480029654951414, 0.05501317716156037, 0.054174637516935166, 0.052928775866525925,
+            0.05217159378410078, 0.05193540081529148, 0.051899999999999995
+          ],
+          "cgX": 0.049,
+          "ejectionDelay": 9,
+          "curveSrc": "User · RASP",
+          "type": "SU",
+          "code": "F50T"
+        },
+        "ignition": {
+          "event": "automatic",
+          "delay": 0
+        }
+      }
+    ],
+    "groundedStages": []
+  },
+  "sweep": {
+    "machMin": 0.1,
+    "machMax": 2,
+    "machStep": 0.1
+  },
+  "flight": {
+    "launchRodLength": 1,
+    "launchRodAngle": 0,
+    "windAverage": 2,
+    "windStdDeviation": 0,
+    "randomSeed": 42,
+    "timeStep": 0.05
+  },
+  "batch": {
+    "base": {
+      "launchRodLength": 1,
+      "launchRodAngle": 0,
+      "windAverage": 2,
+      "windStdDeviation": 0,
+      "randomSeed": 42,
+      "timeStep": 0.05
+    },
+    "samples": [
+      {
+        "windAverage": 0
+      },
+      {
+        "windAverage": 4
+      },
+      {
+        "windAverage": 8,
+        "launchRodAngle": 0.05
+      }
+    ],
+    "metrics": ["maxAltitude", "maxVelocity", "timeToApogee", "flightTime", "groundHitVelocity"]
+  }
+}

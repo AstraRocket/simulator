@@ -45,6 +45,8 @@
     "onshape/**/*.{fs,md}",
     "*.{sh,bat}",
     "engine-java/patches/LEDGER.md",
+    "engine-astra/ts/**/*.ts",
+    "engine-astra/*.md",
     ".gitattributes",
     ".gitignore"
   ],

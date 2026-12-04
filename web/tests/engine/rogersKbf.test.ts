@@ -3,10 +3,8 @@ import {
   __setEngineForTests,
   OpenRocketDesign,
   setKernelRogersKbf,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+} from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 // Off, every number is upstream's. On, PATCH (RASAero) in FinSetCalc adds 80% fin friction drag to every fin

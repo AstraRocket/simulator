@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { num } from '../../../tree/nodeProps';
 import { KERNEL_RAILBUTTON_OUTER_DIAMETER } from '../../../tree/kernelDefaults';
 import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';

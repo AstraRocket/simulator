@@ -8,8 +8,8 @@ absarc
 absb
 ACADVER
 ADOPTIUM
-aeroelastic
 Aero's
+aeroelastic
 Aeroscience
 AEROTECH
 aftersibling
@@ -38,6 +38,7 @@ Altus
 AMRS
 angleoffset
 angus
+aoas
 aopalliance
 apikey
 appname
@@ -94,6 +95,7 @@ CLDR
 clen
 clinit
 Clippable
+clippy
 clonekit
 clusterconfiguration
 clusterrotation
@@ -101,6 +103,7 @@ clusterscale
 CODATA
 codegen
 Coeff
+COEP
 commercialkit
 commonmark
 compname
@@ -112,6 +115,7 @@ constantgravity
 constructability
 cordlength
 cordlengthauto
+coslat
 cosθ
 Crêpe
 Croll
@@ -140,6 +144,8 @@ deae
 Dedup
 Degele
 Delrin
+deltax
+deltay
 deployaltitude
 deploydelay
 deployevent
@@ -158,6 +164,7 @@ desynced
 Deutsch
 devirtualizer
 dflt
+dirct
 directiondeg
 displaycolor
 dmanufacturing
@@ -193,6 +200,7 @@ ents
 EOCD
 Equirectangular
 ERESOLVE
+EROT
 esac
 Español
 evts
@@ -253,7 +261,9 @@ Geolocator
 GEOMS
 geopotential
 giantleaprocketry
+glat
 glenmarc
+glon
 GLTF
 GMTED
 Golay
@@ -320,6 +330,8 @@ javap
 JAXB
 jdkstub
 jdkstubs
+jmax
+jmin
 Jockum
 Jorgensen
 JPMS
@@ -357,6 +369,7 @@ lerp
 letterboxed
 letterlike
 Lexan
+libm
 linecount
 Linedensity
 linelength
@@ -396,6 +409,7 @@ Meteo
 Metrum
 microballoons
 MicroMaxx
+midchord
 mindia
 MINFEATURE
 Miramar
@@ -410,6 +424,8 @@ mkdtemp
 mktemp
 mlat
 mlon
+mmax
+mmin
 mmrocket
 mmrsim
 modifiedkit
@@ -435,6 +451,7 @@ nnum
 NOAA
 Nonaxial
 noninteractive
+nonoverlapping
 nosetorootbottom
 nosetoroottop
 nosuchfinish
@@ -456,8 +473,8 @@ openstreetmap
 openxmlformats
 optimumdelay
 orc
-orkengine
 Ork's
+orkengine
 outerdiameter
 outerradius
 overclaims
@@ -501,6 +518,7 @@ Pparity
 precached
 precaches
 precaching
+precomputes
 prefs
 premultiplies
 PresetDump
@@ -537,10 +555,12 @@ reloadable
 reloadables
 rels
 repointed
+repr
 reprojection
 requestfailed
 reselecting
 revisionlog
+Ribner
 rightline
 rint
 rocketcomponent
@@ -552,6 +572,7 @@ rootchord
 roughunfinished
 Runge
 runnability
+rustc
 Sampo
 Savitzky
 screenful
@@ -582,7 +603,9 @@ simfile
 simulación
 simulatable
 simulationsteppermethod
+sinc
 singlewedge
+sinlat
 sinphi
 sinθ
 sinφ
@@ -615,8 +638,8 @@ strmr
 subclassing
 subcomponent
 subcomponents
-Subfeature
 subfeature
+Subfeature
 subresource
 Substitutor
 Surfacedensity
@@ -634,8 +657,8 @@ tfins
 tform
 Tform
 thrustcurve
-thrustcurves
 thrustcurve's
+thrustcurves
 thzero
 timecode
 timeformat
@@ -721,6 +744,7 @@ USGS
 Vantor
 vels
 verts
+Vincenty
 visualização
 Vuelo
 WCAG
@@ -738,6 +762,7 @@ windturbulence
 wordmark
 worktree
 xform
+Xrotation
 xunits
 yunits
 zenrockets

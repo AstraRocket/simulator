@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
-import type { StaticInfo } from '../../src/engine/openRocketEngine';
+import type { StaticInfo } from '../../src/engine/types';
 
 const s = () => useWorkspaceStore.getState();
 

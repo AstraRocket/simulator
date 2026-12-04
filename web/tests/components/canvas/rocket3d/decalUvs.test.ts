@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 import { buildPieces, SURFACE } from '../../../../src/components/canvas/rocket3d/rocketPieces';
 
 // Each surface's texture coordinates, as desktop's `TubeGenerator` and `FinSetGenerator` give them.

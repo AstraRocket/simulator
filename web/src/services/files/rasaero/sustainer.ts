@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition } from '../../../engine/types';
 import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { nodeShape, profileEnds, shapeParamDefault } from '../../../tree/shapeProfile';
 import { IN, fmt, type Cdx1Writer } from './units';

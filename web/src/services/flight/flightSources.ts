@@ -1,4 +1,4 @@
-import type { ComponentNode, FlightEvent, FlightEventType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, FlightEvent, FlightEventType, RocketTree } from '../../engine/types';
 import { kernelComponentName } from '../app/warningText';
 import { findMounts, findRecoveryDevices, findStages } from '../../tree/findParts';
 import { walkNodes } from '../../tree/treeWalk';

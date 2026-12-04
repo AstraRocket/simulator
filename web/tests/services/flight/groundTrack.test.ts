@@ -8,7 +8,7 @@ import {
   trackExtent,
   trackPoints,
 } from '../../../src/services/flight/groundTrack';
-import type { FlightSeries } from '../../../src/engine/openRocketEngine';
+import type { FlightSeries } from '../../../src/engine/types';
 
 const series = (Px: (number | null)[], Py: (number | null)[]) => ({ Px, Py }) as unknown as FlightSeries;
 const landed = (s: FlightSeries) => ({ events: [{ type: 'GROUND_HIT' }], series: s });

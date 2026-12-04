@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../src/engine/types';
 import {
   customExpressionsOf,
   expressionUnit,

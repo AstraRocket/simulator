@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { fireEvent, screen } from '@testing-library/react';
 import type { TFunction } from 'i18next';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
 import { buildAftScene } from '../../../../src/components/canvas/schematic/aftScene';
 import { SchematicGrid } from '../../../../src/components/canvas/schematic/SchematicRulers';

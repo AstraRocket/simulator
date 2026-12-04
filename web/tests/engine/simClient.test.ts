@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SimPayload } from '../../src/engine/simProtocol';
+import type { BatchPayload, SimPayload } from '../../src/engine/simProtocol';
 
 // The client caches its worker pool, so each test resets modules and re-imports.
 
@@ -328,6 +328,21 @@ describe('simClient worker retirement', () => {
     fire(() => simulateInWorker(payload));
     expect(created[0]!.posts.map((p) => [p.method, p.engine])).toEqual([['ping', 'auto']]);
   });
+
+  it('tells a worker the backend the page loaded, not one another tab stored since', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    });
+    vi.stubGlobal('location', { search: '' });
+    const { ENGINE_PREF_KEY, pageBackendPref } = await import('../../src/engine/backend');
+    expect(pageBackendPref()).toBe('auto');
+    store.set(ENGINE_PREF_KEY, 'astra');
+    const { simulateInWorker } = await import('../../src/engine/simClient');
+    fire(() => simulateInWorker(payload));
+    expect(created[0]!.posts.map((p) => p.engine)).toEqual(['auto']);
+  });
 });
 
 describe('a call on a cold worker', () => {
@@ -381,6 +396,68 @@ describe('a call on a cold worker', () => {
     const p = simulateInWorker(payload, { timeoutMs: 1000 });
     const rejects = expect(p).rejects.toBeInstanceOf(SimTimeoutError);
     await vi.advanceTimersByTimeAsync(1000);
+    await rejects;
+  });
+});
+
+describe('a batch across the pool', () => {
+  type BatchPost = { id: number; method?: string; args?: { request: { samples: { windAverage: number }[] } } };
+  const batch = (n: number) =>
+    ({
+      tree: {},
+      config: {},
+      request: { samples: Array.from({ length: n }, (_, i) => ({ windAverage: i })), metrics: ['maxAltitude'] },
+    }) as unknown as BatchPayload;
+  // Each worker answers with its share's wind speeds, so the order of the whole is visible.
+  const answer = (w: FakeWorker) => {
+    const post = w.posts.at(-1) as BatchPost;
+    w.reply(
+      post.id,
+      post.args!.request.samples.map((s) => ({ figures: { maxAltitude: s.windAverage } })),
+    );
+  };
+
+  it('splits the samples across the pool and answers in sample order, whichever share finishes first', async () => {
+    withCores(5);
+    const { runBatchInWorkers } = await import('../../src/engine/simClient');
+    const done = runBatchInWorkers(batch(10));
+    expect(created).toHaveLength(4);
+    expect(created.map((w) => (w.posts[0] as BatchPost).args!.request.samples.length)).toEqual([3, 3, 2, 2]);
+    for (const w of [...created].reverse()) answer(w);
+    expect((await done).map((r) => ('figures' in r ? r.figures.maxAltitude : null))).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ]);
+  });
+
+  it('flies a small batch on as few workers as it has samples, and none for no samples', async () => {
+    withCores(5);
+    const { runBatchInWorkers } = await import('../../src/engine/simClient');
+    const done = runBatchInWorkers(batch(2));
+    expect(created).toHaveLength(2);
+    created.forEach(answer);
+    expect(await done).toHaveLength(2);
+    expect(await runBatchInWorkers(batch(0))).toEqual([]);
+  });
+
+  it('fails the whole batch when one share fails, and cancels the shares still flying', async () => {
+    withCores(4);
+    const { runBatchInWorkers } = await import('../../src/engine/simClient');
+    const done = runBatchInWorkers(batch(6));
+    const rejects = expect(done).rejects.toThrow('worker lost');
+    created[0]!.fail(created[0]!.posts[0]!.id, 'worker lost');
+    await rejects;
+    expect(created[1]!.terminate).toHaveBeenCalledOnce();
+    expect(created[2]!.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("times each share out at the single flight's timeout per sample", async () => {
+    withCores(2);
+    const { runBatchInWorkers, SimTimeoutError } = await import('../../src/engine/simClient');
+    const done = runBatchInWorkers(batch(3), { timeoutMs: 1000 });
+    const rejects = expect(done).rejects.toBeInstanceOf(SimTimeoutError);
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(created[0]!.terminate).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
     await rejects;
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FlightEventType, FlightResult, RocketTree } from '../../../engine/openRocketEngine';
+import type { FlightEventType, FlightResult, RocketTree } from '../../../engine/types';
 import { useSettings } from '../../../state/useSettings';
 import { fmtSpoken, withFixedUnit } from '../../../i18n/format';
 import { useUnits, type FieldUnit } from '../../../prefs/useUnits';

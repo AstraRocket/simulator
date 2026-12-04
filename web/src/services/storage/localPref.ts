@@ -7,6 +7,15 @@ export function readLocalText(key: string): string | null {
   }
 }
 
+export function writeLocalText(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function readLocalJson<T>(key: string, valid: (v: unknown) => v is T, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);

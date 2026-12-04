@@ -12,7 +12,7 @@ import { useWorkspaceStore } from '../../src/state/store';
 import { importOrk } from '../../src/services/files/orkImport';
 import { importRkt } from '../../src/services/files/rktImport';
 import { exportRkt } from '../../src/services/files/rktExport';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 
 const simName = (n: number) => es.sims.untitled.replace('{{n}}', String(n));
 

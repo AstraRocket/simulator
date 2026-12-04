@@ -1,4 +1,4 @@
-import type { FlightSeries } from '../../../engine/openRocketEngine';
+import type { FlightSeries } from '../../../engine/types';
 
 // HOST_INSET is the scroll host's px-3 left inset, added back when mapping pointer x.
 export const PAD_L = 44;

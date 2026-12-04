@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
 import { importOrk, exportOrk } from '../../../src/services/files/orkFile';
 import { importRkt } from '../../../src/services/files/rktImport';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { MAX_FIN_POINTS } from '../../../src/services/files/ork/importLimits';
 import { noteTexts } from '../../testing/importNotes';
 

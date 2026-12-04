@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../engine/types';
 import { collectNodes, findNode as findNodeIn, findSiblings, findWithParent, stageNodes } from './treeWalk';
 import { isRecoveryDevice } from './componentKinds';
 

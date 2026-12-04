@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 import type { R3fHandles } from '../../../../src/components/canvas/rocket3d/useRocketExport';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
 import { KeyedError } from '../../../../src/i18n/keyedError';

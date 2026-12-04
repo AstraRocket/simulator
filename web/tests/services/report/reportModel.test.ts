@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../../src/engine/types';
 import { stageParts, finSetPositions, restoringEngine } from '../../../src/services/report/reportModel';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import { liveMotors, newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';

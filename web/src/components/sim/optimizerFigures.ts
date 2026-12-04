@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
 import type { Units } from '../../prefs/useUnits';
 import type { Quantity } from '../../prefs/units';

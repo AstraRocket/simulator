@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { resolveFilePositions } from '../../tree/position';
 import { configLabel, newFlightConfig, reconcileConfig, type FlightConfig } from '../flight/flightConfigs';
 import { newSimulation, nextFreeName, resultKey, type Simulation, type SimPrefs } from '../flight/simulations';
@@ -41,6 +41,9 @@ export function wireLoadedOrk(res: LoadedOrk, launchDefaults: LaunchConditions, 
     };
   });
 
+  // A file's summaries were flown by desktop OpenRocket, so they are keyed as OpenRocket's whichever engine is
+  // selected: outdated under astra, up to date on either OpenRocket build.
+  const flownPrefs = simPrefs && openRocketPrefs(simPrefs);
   const sims = res.simulations?.length
     ? res.simulations.map((fs) => {
         const config = configs.find((c) => c.id === fs.configId) ?? configs[0]!;
@@ -52,7 +55,7 @@ export function wireLoadedOrk(res: LoadedOrk, launchDefaults: LaunchConditions, 
           ...(own ? { prefs: own } : {}),
         };
         if (!fs.summary) return sim;
-        const key = fs.outdated || !simPrefs ? null : resultKey(tree, config, sim, simPrefs);
+        const key = fs.outdated || !flownPrefs ? null : resultKey(tree, config, sim, flownPrefs);
         return { ...sim, fileSummary: { summary: fs.summary, key } };
       })
     : (() => {
@@ -72,6 +75,10 @@ export function wireLoadedOrk(res: LoadedOrk, launchDefaults: LaunchConditions, 
       ...(res.format ? { format: res.format } : {}),
     },
   };
+}
+
+function openRocketPrefs({ engine: _engine, ...prefs }: SimPrefs): SimPrefs {
+  return prefs;
 }
 
 function ownPrefs(file: Partial<SimPrefs>, globals: SimPrefs | undefined): Partial<SimPrefs> | undefined {

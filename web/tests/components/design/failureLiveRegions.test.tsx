@@ -11,7 +11,7 @@ import { SavedPartEditor } from '../../../src/components/design/SavedPartEditor'
 import { ComponentPicker } from '../../../src/components/design/ComponentPicker';
 import { MyMaterialsDialog } from '../../../src/components/design/MyMaterialsDialog';
 import { FreeformFinActions } from '../../../src/components/design/FreeformFinActions';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import type { CustomPart } from '../../../src/services/parts/presetStore';
 
 // Screen readers skip a `role="status"` created with its text, so each region mounts empty first.

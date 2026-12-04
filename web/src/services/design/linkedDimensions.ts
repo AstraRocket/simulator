@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { num } from '../../tree/nodeProps';
 import { mapTreePreserving } from '../../tree/treeWalk';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';

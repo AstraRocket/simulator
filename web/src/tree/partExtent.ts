@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { innerTubeRadius, numOpt } from './nodeProps';
 import { axialLength, partLength } from './position.js';
 import { kernelDefault } from './kernelDefaults.js';

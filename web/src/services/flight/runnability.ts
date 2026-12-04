@@ -1,4 +1,4 @@
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import type { Simulation } from './simulations';
 import { launchLimitViolations, limitText, type LimitViolation } from './safetyLimits';
 import type { PowerClass } from './powerClass';
@@ -9,7 +9,7 @@ import { findMounts } from '../../tree/findParts';
 import { engineTree } from '../design/engineTree';
 import { duplicateAltitudeRows } from './windLevels';
 import { hasUsableCurve } from '../motors/motorCurve';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { fmtList, partLabel } from '../../i18n/format';
 import { keyedText, type Keyed } from '../../i18n/keyedError';
 import { groupBy } from '../app/collections';

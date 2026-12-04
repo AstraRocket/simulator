@@ -1,16 +1,20 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STORAGE_PREFIX, nsKey } from '../../src/services/storage/storageKeys';
 import {
-  ENGINE_PREF_KEY,
   OpenRocketDesign,
-  PLUGGED_DELAY,
   __setEngineForTests,
-  backendPref,
   sanitizeSeries,
-  type FlightSeries,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+} from '../../src/engine/backends/openrocket/openRocketEngine';
+import {
+  ENGINE_PREF_KEY,
+  SELECTABLE_BACKENDS,
+  backendPref,
+  engine,
+  parseBackendPref,
+  storeBackendPref,
+} from '../../src/engine/backend';
+import { astraBackend } from '../../src/engine/backends/astra';
+import { PLUGGED_DELAY, type FlightSeries, type MotorSpec, type RocketTree } from '../../src/engine/types';
 
 function stub() {
   const calls: Record<string, unknown[][]> = {};
@@ -187,7 +191,7 @@ describe('a design does not outlive the engine that built it', () => {
     const d = design();
     expect(() => d.staticInfo()).not.toThrow();
 
-    const { resetEngine, StaleDesignError } = await import('../../src/engine/openRocketEngine');
+    const { resetEngine, StaleDesignError } = await import('../../src/engine/backends/openrocket/openRocketEngine');
     resetEngine();
 
     expect(() => d.staticInfo()).toThrow(StaleDesignError);
@@ -197,7 +201,7 @@ describe('a design does not outlive the engine that built it', () => {
   });
 
   it('leaves a design built AFTER the reset working', async () => {
-    const { resetEngine } = await import('../../src/engine/openRocketEngine');
+    const { resetEngine } = await import('../../src/engine/backends/openrocket/openRocketEngine');
     resetEngine();
     expect(() => design().staticInfo()).not.toThrow();
   });
@@ -243,18 +247,79 @@ describe('backendPref', () => {
     expect(backendPref()).toBe('auto');
   });
 
-  it('reads ?engine= first, then the namespaced key', () => {
+  it('reads the namespaced key only; the address never picks the engine', () => {
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null });
-    vi.stubGlobal('location', { search: '' });
+    vi.stubGlobal('location', { search: '?engine=astra' });
     expect(backendPref()).toBe('auto');
-    store.set(ENGINE_PREF_KEY, 'js');
-    expect(backendPref()).toBe('js');
+    store.set(ENGINE_PREF_KEY, 'or-js');
+    expect(backendPref()).toBe('or-js');
     expect(ENGINE_PREF_KEY).toBe(nsKey('engine'));
     expect(ENGINE_PREF_KEY.startsWith(`${STORAGE_PREFIX}:`)).toBe(true);
-    vi.stubGlobal('location', { search: '?engine=wasm' });
-    expect(backendPref()).toBe('wasm');
-    vi.stubGlobal('location', { search: '?engine=bogus' });
-    expect(backendPref()).toBe('js');
+    vi.stubGlobal('location', { search: '?engine=or-wasm' });
+    expect(backendPref()).toBe('or-js');
+  });
+
+  it('reads the names from before astra as aliases', () => {
+    const store = new Map<string, string>([[ENGINE_PREF_KEY, 'js']]);
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null });
+    expect(backendPref()).toBe('or-js');
+    store.set(ENGINE_PREF_KEY, 'wasm');
+    expect(backendPref()).toBe('or-wasm');
+  });
+
+  it('refuses a name it does not know', () => {
+    expect(parseBackendPref('bogus')).toBeNull();
+    expect(parseBackendPref('')).toBeNull();
+    expect(parseBackendPref(null)).toBeNull();
+    expect(parseBackendPref('auto')).toBe('auto');
+  });
+
+  it('reads astra, and compare only in a development build', () => {
+    expect(parseBackendPref('astra')).toBe('astra');
+    expect(import.meta.env.DEV).toBe(true);
+    expect(parseBackendPref('compare')).toBe('compare');
+  });
+
+  it('offers auto, both OpenRocket builds and astra in Settings, never compare, with auto first', () => {
+    expect(SELECTABLE_BACKENDS).toEqual(['auto', 'or-wasm', 'or-js', 'astra']);
+  });
+
+  it('stores the Settings choice under the key backendPref reads', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    });
+    expect(storeBackendPref('astra')).toBe(true);
+    expect(store.get(ENGINE_PREF_KEY)).toBe('astra');
+    expect(backendPref()).toBe('astra');
+  });
+
+  it('reports a blocked store as not stored', () => {
+    vi.stubGlobal('localStorage', {
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    expect(storeBackendPref('astra')).toBe(false);
+  });
+});
+
+describe('engine() selection', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('hands every call to astra for the astra preference', async () => {
+    const astraLoad = vi.spyOn(astraBackend, 'load').mockResolvedValue('astra');
+    const astraReady = vi.spyOn(astraBackend, 'ready').mockReturnValue(true);
+    try {
+      await expect(engine().load(undefined, 'astra')).resolves.toBe('astra');
+      expect(astraLoad).toHaveBeenCalledTimes(1);
+      expect(engine().ready()).toBe(true);
+      expect(astraReady).toHaveBeenCalled();
+    } finally {
+      astraLoad.mockRestore();
+      astraReady.mockRestore();
+    }
   });
 });

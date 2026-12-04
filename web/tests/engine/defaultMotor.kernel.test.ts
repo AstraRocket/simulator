@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { C6 } from '../../src/engine/api';
-import { __setEngineForTests, motorStatistics } from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, motorStatistics } from '../../src/engine/backends/openrocket/openRocketEngine';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 

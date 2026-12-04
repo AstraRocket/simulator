@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import type { PickerType } from '../../services/parts/componentDb';
 import { DEFAULT_CUSTOM_MFR, saveCustomPart, type PartMeta } from '../../services/parts/customParts';
 import { PartMetaFields } from './PartMetaFields';

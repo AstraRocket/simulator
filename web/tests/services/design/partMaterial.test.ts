@@ -7,7 +7,7 @@ import {
   kernelPartMaterial,
   statedMaterial,
 } from '../../../src/services/design/materialSlots';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 // Desktop refuses an empty `<filletmaterial>` as an "Illegal material specification".
 const node = (o: Record<string, unknown>) => o as unknown as ComponentNode;
