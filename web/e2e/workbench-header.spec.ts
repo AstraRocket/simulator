@@ -46,7 +46,7 @@ test('the identity block is the same at every width, and the row fits from 1180'
   const mark = header.locator('img[src$="favicon.svg"]');
   // The backend tooltip is latin in every language.
   const version = header.getByRole('button', { name: /^v\d/ });
-  const backend = header.getByTitle(/WebAssembly|JavaScript/);
+  const backend = header.getByTitle(/WebAssembly|JavaScript|Astra/);
 
   for (const width of [1440, 1280, 1180, 1120, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });

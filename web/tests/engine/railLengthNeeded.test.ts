@@ -1,12 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  OpenRocketDesign,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-  type SimulationOptions,
-} from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree, SimulationOptions } from '../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });

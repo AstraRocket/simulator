@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { num, str } from '../../tree/nodeProps';
 import { stageNodes, walkNodes } from '../../tree/treeWalk';
 import { addChild, defaultNode, removeNode, updateNode } from '../design/treeEdit';

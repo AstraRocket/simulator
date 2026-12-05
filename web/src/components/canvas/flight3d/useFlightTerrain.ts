@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FlightResult } from '../../../engine/openRocketEngine';
+import type { FlightResult } from '../../../engine/types';
 import type { EventRow } from '../../../services/flight/flightEvents';
 import { buildFlightScene, type FlightScene, type PhaseColors } from './flightScene';
 import { groundRadiusM } from './scenery/groundMapLayout';

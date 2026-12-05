@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { BAYS_KEY, baysOf, isTubeBays, type BayPins, type BayRecord, type TubeBays } from '../../flight/recoveryBays';
 import { MAIN_DEVICE_KEY } from '../../../tree/findParts';
 import { isOpensAt, opensAt, OPENS_AT_KEY, type OpensAt } from '../../flight/opensAt';

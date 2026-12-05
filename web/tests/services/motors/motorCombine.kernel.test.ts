@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { __setEngineForTests, motorStatistics } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, motorStatistics } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { finalizeSamples } from '../../../src/services/motors/curveFinalize';
 import { combineCurves, type Sample } from '../../../src/services/motors/motorCombine';
 import { loadEngine } from '../../testing/kernelGeometry';

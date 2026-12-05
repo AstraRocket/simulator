@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { dropPlace, moveNodeTo } from '../../../src/services/design/treeMove';
 import { findNode, findParent } from '../../../src/tree/findParts';
 

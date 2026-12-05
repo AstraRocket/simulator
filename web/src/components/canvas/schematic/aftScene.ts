@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { anyOuterRadius, bodyTubeRadius, countOf, finCant, num } from '../../../tree/nodeProps';
 import { FIN_DEFAULTS, KERNEL_DEFAULTS } from '../../../tree/kernelDefaults.js';
 import { railButtonSize } from '../rocket3d/railButton';

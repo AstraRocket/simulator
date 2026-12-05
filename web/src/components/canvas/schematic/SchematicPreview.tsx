@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/types';
 import { partLabel } from '../../../i18n/format';
 import { computeSchematicLayout } from './schematicLayout';
 import { type MotorDims } from '../../../tree/partExtent';

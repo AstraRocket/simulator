@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentPosition } from '../../../engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition } from '../../../engine/types';
 import { appPresetType } from './presetTypes';
 import { xmlText as text } from '../xmlUtil';
 import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';

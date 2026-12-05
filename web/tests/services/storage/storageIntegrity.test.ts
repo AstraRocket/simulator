@@ -6,7 +6,7 @@ import { KeyValueMaterialStore } from '../../../src/services/materials/materialS
 import { KeyValueTemplateStore } from '../../../src/services/exports/templateStore';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
 import type { Workspace } from '../../../src/services/storage/workspaceStore';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import 'fake-indexeddb/auto';
 
 class FakeLocal implements KeyValueStore {

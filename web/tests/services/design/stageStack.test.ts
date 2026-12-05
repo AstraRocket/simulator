@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activateThrough, stageIdsByTopStage } from '../../../src/services/design/stageStack';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const tree = {
   name: 'R',

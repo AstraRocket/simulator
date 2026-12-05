@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { ScaleDialog } from '../../../src/components/design/ScaleDialog';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const design = (child: object) =>
   ({

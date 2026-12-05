@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { findNode } from '../../tree/findParts';
 import { solidToStl, solidToObj, solidToGlb, STL_MIME, OBJ_MIME, GLB_MIME } from '../exports/meshExport';
 import { download, exportFilename } from './saveFile';

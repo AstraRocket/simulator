@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { walkNodes } from '../../../tree/treeWalk';
 import { readAppearance } from '../../design/appearance';
 import { decalHash, MAX_DECAL_BYTES, sniffImageType } from '../../storage/decalStore';

@@ -21,7 +21,7 @@ import { chainOuterRadius, num } from '../../tree/nodeProps';
 import { partLength } from '../../tree/position';
 import { finRootChord } from '../../tree/finPlanform';
 import { isPlanarFinSet } from '../../tree/tubefins';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { fmtNum, fmtPercent } from '../../i18n/format';
 import { DialogButton, DialogActions } from '../common/DialogButton';
 import { Check } from '../common/Check';

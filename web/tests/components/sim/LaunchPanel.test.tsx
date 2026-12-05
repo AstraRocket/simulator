@@ -6,7 +6,7 @@ import { LaunchPanel } from '../../../src/components/sim/LaunchPanel';
 import { readSettings, renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { launchPatchFor, type LaunchConditions, type LaunchPatch } from '../../../src/services/design/orkTree';
 import { siteDeclination } from '../../../src/services/flight/bearing';
-import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { useEngineStore } from '../../../src/state/engineStore';
 
 // WebGL does not run under jsdom.

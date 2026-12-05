@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { StaticInfo } from '../../../src/engine/types';
 import type { ReportModel } from '../../../src/services/report/reportModel';
 import { sig4, buildDesignInfo } from '../../../src/services/report/designInfo';
 import i18n from '../../../src/i18n';

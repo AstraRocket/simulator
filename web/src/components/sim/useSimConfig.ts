@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import type { FlightConfig } from '../../services/flight/flightConfigs';
 import { configOf, useWorkspaceStore } from '../../state/store';
 

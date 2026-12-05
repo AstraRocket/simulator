@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import type { RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
 import type { PartPalette } from '../../../services/design/partColors';
 import type { MotorDims } from '../../../tree/partExtent';
 import { buildPieces } from './rocketPieces';

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { samplesToMotorSpec } from '../../../src/services/motors/motorSpec';
 import { defaultNode } from '../../../src/services/design/treeEdit';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
-import type { ComponentType } from '../../../src/engine/openRocketEngine';
+import type { ComponentType } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine } from '../../testing/kernelGeometry';
 

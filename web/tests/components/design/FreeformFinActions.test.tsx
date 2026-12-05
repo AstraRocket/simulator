@@ -5,7 +5,7 @@ import { FreeformFinActions } from '../../../src/components/design/FreeformFinAc
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import * as saveFile from '../../../src/services/files/saveFile';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const fin = {
   type: 'freeformfinset',

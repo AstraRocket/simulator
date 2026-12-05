@@ -1,4 +1,4 @@
-import type { FlightSeries } from '../../engine/openRocketEngine';
+import type { FlightSeries } from '../../engine/types';
 import { radToDeg } from '../../prefs/units';
 import { roundFixed, isFiniteNumber } from '../app/numbers';
 

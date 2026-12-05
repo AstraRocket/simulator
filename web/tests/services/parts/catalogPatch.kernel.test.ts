@@ -5,7 +5,7 @@ import { catalogPatch, defaultNode, presetRef, updateNode } from '../../../src/s
 import { repairValues } from '../../../src/services/design/repairValues';
 import { isComponentRow, type Component, type ParachuteComponent } from '../../../src/services/parts/componentDb';
 import { KERNEL_MATERIALS } from '../../../src/tree/kernelDefaults';
-import type { ComponentNode, ComponentType, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine, type KernelGeometry } from '../../testing/kernelGeometry';
 

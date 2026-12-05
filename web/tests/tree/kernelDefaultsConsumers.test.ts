@@ -4,7 +4,7 @@ import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
 import { COMPONENT_DEFAULTS } from '../../src/tree/componentDefaults';
 import { discSolidForNode, solidForNode } from '../../src/services/exports/solidMesh';
 import { discDims } from '../../src/tree/discGeometry';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 
 const outerRadiusOf = (geo: THREE.BufferGeometry): number => {
   geo.computeBoundingBox();

@@ -14,7 +14,7 @@ import {
   visibleSeries,
   axisRange,
 } from '../../../../src/components/canvas/charts/flightChartTraces';
-import type { FlightResult, FlightSeries } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult, FlightSeries } from '../../../../src/engine/types';
 import { resonanceNote } from '../../../../src/components/canvas/charts/resonanceNote';
 
 const series = (time: number[]) => ({ time, altitude: time.map((t) => t) }) as unknown as FlightSeries;

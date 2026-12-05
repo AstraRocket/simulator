@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { __setEngineForTests, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { freshWorkspace } from '../../../src/state/workspaceSelectors';
 import { findMounts } from '../../../src/tree/findParts';

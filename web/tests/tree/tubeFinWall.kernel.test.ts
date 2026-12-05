@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { tubeFinRadius, tubeFinWall } from '../../src/tree/tubefins';
 import { kernelGeometry, loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';

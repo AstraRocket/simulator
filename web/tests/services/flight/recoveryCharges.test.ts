@@ -9,7 +9,7 @@ import {
   withCharges,
 } from '../../../src/services/flight/recoveryCharges';
 import { findNode, MAIN_DEVICE_KEY } from '../../../src/tree/findParts';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const tube = (id: string, name: string, children: ComponentNode[] = []) =>
   ({ id, type: 'bodytube', name, length: 0.5, outerRadius: 0.04, children }) as unknown as ComponentNode;

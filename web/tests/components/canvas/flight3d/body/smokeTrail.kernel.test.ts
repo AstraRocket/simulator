@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import type { FlightResult, RocketTree } from '../../../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../../../src/engine/types';
 import { bodyPieces, bodySpans, pieceExtent } from '../../../../../src/components/canvas/flight3d/body/bodyMotion';
 import { buildFlightScene } from '../../../../../src/components/canvas/flight3d/flightScene';
 import { airframeRadius, launchRod } from '../../../../../src/components/canvas/flight3d/launchPad';

@@ -4,7 +4,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { FlightEventsTable } from '../../../src/components/sim/FlightEventsTable';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import * as saveFile from '../../../src/services/files/saveFile';
-import type { FlightResult, FlightSeries } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, FlightSeries } from '../../../src/engine/types';
 
 function series(over: Partial<FlightSeries> = {}): FlightSeries {
   return {

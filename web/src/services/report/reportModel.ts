@@ -1,7 +1,8 @@
 import { sharedLauncher, type LauncherKind } from '../design/launcher';
 import { chargeRows, type ChargeRow } from '../flight/recoveryCharges';
 import { designBays, type DesignBay } from '../flight/recoveryBays';
-import type { ComponentNode, OpenRocketDesign, RocketTree, StaticInfo } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../engine/types';
+import type { EngineDesign } from '../../engine/contract';
 import { buildConfiguredRocket, buildKey } from '../design/buildRocket';
 import { findMounts } from '../../tree/findParts';
 import { isRecoveryDevice } from '../../tree/componentKinds';
@@ -168,7 +169,7 @@ export function stageParts(
 
 export interface ReportBuild {
   info: StaticInfo;
-  handle: OpenRocketDesign;
+  handle: EngineDesign;
 }
 
 // Every build resets the shared engine, so the whole-rocket handle is reinstalled in a finally.
@@ -199,7 +200,7 @@ function restoreWhole(
   }
 }
 
-export type MassBuild = Pick<OpenRocketDesign, 'setStageActiveById' | 'staticInfo'>;
+export type MassBuild = Pick<EngineDesign, 'setStageActiveById' | 'staticInfo'>;
 
 // Desktop design report: top stage through the motor's own stage, whatever the config grounds.
 // `build` resets the shared engine; the caller restores the live handle.
@@ -249,13 +250,13 @@ export function configMotors(
 export interface ReportSource {
   tree: RocketTree;
   info: StaticInfo | null;
-  rocket: OpenRocketDesign | null;
+  rocket: EngineDesign | null;
   loadedMeta: LoadedMeta | null;
   sims: readonly Simulation[];
   flownConfig: () => FlightConfig;
   configOf: (sim: Simulation) => FlightConfig;
   isOutdated: (sim: Simulation) => boolean;
-  applyBuild: (info: StaticInfo | null, rocket: OpenRocketDesign | null) => void;
+  applyBuild: (info: StaticInfo | null, rocket: EngineDesign | null) => void;
   setErr: (message: string) => void;
 }
 

@@ -6,7 +6,7 @@ import {
   KNOWN_DOCUMENT_TAGS,
   KNOWN_ROCKET_TAGS,
 } from '../../../src/services/files/ork/passthrough';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { noteTexts } from '../../testing/importNotes';
 import { MAX_PASSTHROUGH } from '../../../src/services/files/ork/importLimits';
 

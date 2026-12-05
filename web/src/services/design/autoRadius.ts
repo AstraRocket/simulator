@@ -1,5 +1,5 @@
 import { must } from '../app/must';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { KERNEL_AUTO_RADIUS, KERNEL_DEFAULTS, kernelLength } from '../../tree/kernelDefaults';
 import { bodyTubeRadius, noseConeAftRadius, num, str, transitionOuterRadius } from '../../tree/nodeProps';
 import { tubeFinRadius } from '../../tree/tubefins';

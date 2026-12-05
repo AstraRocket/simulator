@@ -7,7 +7,7 @@ import { useWorkspaceStore } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
 import { flySimple, simpleKey } from './simpleFlight';
 import { findSeated } from '../../services/motors/seatedMotor';
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import { loadCatalog } from '../../services/motors/motorDb';
 import { nearestDelay } from '../../services/flight/motorGuide';
 import { canopyRoundUp } from '../../services/flight/recoverySizing';

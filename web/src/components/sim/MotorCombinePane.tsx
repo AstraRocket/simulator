@@ -11,7 +11,7 @@ import { ChartAxes, CHART_HEADROOM, LegendSwatch, SeriesPath, MotorSeries } from
 import { chartScales, linePath, baselineArea, seriesFor } from './chartScales';
 import { token } from '../common/colorTokens';
 import { fmtList } from '../../i18n/format';
-import { motorStatistics } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import { useEngineReady } from '../../state/engineStore';
 import { motorName } from '../../services/motors/motorName';
 import { MotorHeading } from './MotorPanelParts';
@@ -87,7 +87,7 @@ export function MotorCombinePane({ motors }: { motors: CatalogMotor[] }) {
   // Burn time and average thrust are the kernel's (ThrustCurveMotor.computeStatistics).
   const engineReady = useEngineReady();
   const kernel = useMemo(
-    () => (engineReady && combined.samples.length >= 2 ? motorStatistics(combined.samples) : null),
+    () => (engineReady && combined.samples.length >= 2 ? engine().motorStatistics(combined.samples) : null),
     [engineReady, combined.samples],
   );
 

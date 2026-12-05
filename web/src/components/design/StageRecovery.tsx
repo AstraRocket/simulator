@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { recoveryDevices, stageMain } from '../../tree/findParts';
 import { useWorkspaceStore } from '../../state/store';
 import { partLabel } from '../../i18n/format';

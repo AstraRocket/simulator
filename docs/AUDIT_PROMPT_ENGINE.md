@@ -142,7 +142,7 @@ the browser and the kernel, and the only code here that the app calls directly.
   never freed (an unbounded map is a memory leak in a long-lived tab), reuse
   after free, integer handle collision or wraparound, and what happens when the
   app passes a stale or never-issued handle. Cross-reference against
-  `web/src/engine/openRocketEngine.ts` to see whether the wrapper guarantees
+  `web/src/engine/backends/openrocket/openRocketEngine.ts` to see whether the wrapper guarantees
   anything the facade assumes.
 - **`ComponentFactory` builds rockets from a JSON tree.** Hunt: missing or
   out-of-range fields silently defaulted into physics, unknown component types,

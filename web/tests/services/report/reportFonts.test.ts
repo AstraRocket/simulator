@@ -6,7 +6,7 @@ import en from '../../../src/i18n/locales/en.json';
 import ru from '../../../src/i18n/locales/ru.json';
 import ja from '../../../src/i18n/locales/ja.json';
 import pl from '../../../src/i18n/locales/pl.json';
-import type { RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { RocketTree, StaticInfo } from '../../../src/engine/types';
 import type { ReportModel } from '../../../src/services/report/reportModel';
 import type { ReportOptions } from '../../../src/services/report/options';
 import { METRIC_UNITS } from '../../../src/prefs/units';

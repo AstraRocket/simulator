@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { loadSettings } from '../../src/services/storage/settings';
 import { configuredTree, type FlightConfig } from '../../src/services/flight/flightConfigs';
 import { exportOrk, importOrk } from '../../src/services/files/orkFile';
@@ -11,8 +11,8 @@ import { useWorkspaceStore, workspaceSnapshot } from '../../src/state/store';
 
 // Desktop's `FlightConfigurableParameterSet.isDefault` compares by identity, so an equal override is kept.
 
-vi.mock('../../src/engine/openRocketEngine', async (original) => ({
-  ...(await original<typeof import('../../src/engine/openRocketEngine')>()),
+vi.mock('../../src/engine/backends/openrocket/openRocketEngine', async (original) => ({
+  ...(await original<typeof import('../../src/engine/backends/openrocket/openRocketEngine')>()),
   OpenRocketDesign: {
     buildTree: () => ({ setMotorById: () => {}, setMotorIgnitionById: () => {}, staticInfo: () => ({}) }),
   },

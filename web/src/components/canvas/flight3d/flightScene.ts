@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { FlightEvent, FlightResult } from '../../../engine/openRocketEngine';
+import type { FlightEvent, FlightResult } from '../../../engine/types';
 import { flightBranches } from '../../../services/flight/flightColumns';
 import { eventTime, forwardFlightEnd } from '../../../services/flight/flightEvents';
 import { buildTrack, hasAttitude, trackRows, type FlightTrack } from './flightTrack';

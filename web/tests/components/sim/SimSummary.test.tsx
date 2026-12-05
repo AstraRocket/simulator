@@ -5,7 +5,7 @@ import { useWorkspaceStore } from '../../../src/state/store';
 import { SimSummary } from '../../../src/components/sim/SimSummary';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { fmtNum, ladderDigits } from '../../../src/i18n/format';
-import type { FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../src/engine/types';
 
 const sim = (Px: (number | null)[], Py: (number | null)[]) =>
   ({

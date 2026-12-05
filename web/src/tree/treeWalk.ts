@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../engine/types';
 
 export function* walkNodes(nodes: readonly ComponentNode[]): Generator<ComponentNode> {
   for (const n of nodes) {

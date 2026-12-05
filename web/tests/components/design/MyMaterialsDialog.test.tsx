@@ -5,7 +5,7 @@ import { MyMaterialsDialog } from '../../../src/components/design/MyMaterialsDia
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { setMaterialStore } from '../../../src/services/materials/materialStore';
 import type { Material } from '../../../src/services/materials/materialTypes';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { useConfirmStore } from '../../../src/state/confirmStore';
 import { serveData } from '../../testing/serveData';

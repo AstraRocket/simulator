@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../engine/types';
 import { lineageOf } from './treeWalk';
 
 export type OverrideKind = 'mass' | 'cg' | 'cd';

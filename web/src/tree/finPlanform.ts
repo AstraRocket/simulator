@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../engine/types';
 import { bodyTubeRadius, finCant, num, positionOf } from './nodeProps';
 import { findWithParent } from './treeWalk';
 import { parentStartOf } from './axialRebase';

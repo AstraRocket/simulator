@@ -5,6 +5,9 @@ engine-java/build/
 engine-java/bin/
 !engine-java/gradle/wrapper/gradle-wrapper.jar
 
+# Cargo (engine-astra); the release .wasm is vendored into web/public/engine/
+engine-astra/kernel/target/
+
 # Node / Vite (web)
 web/node_modules/
 web/dist/

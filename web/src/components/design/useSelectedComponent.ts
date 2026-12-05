@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { findMounts, findNode, findParent, siblingIndex } from '../../tree/findParts';
 import { hasCatalog } from '../../tree/componentKinds';
 import { stageNodes } from '../../tree/treeWalk';

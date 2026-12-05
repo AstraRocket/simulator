@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { profileEnds } from '../../../tree/shapeProfile';
 import { countOf, num } from '../../../tree/nodeProps';
 import { ringInstanceOffsets } from '../../../tree/assembly.js';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { axialFrames } from '../../src/tree/axialRebase';
 import { resolveFilePositions } from '../../src/tree/position';
 import { syncDerived } from '../../src/services/design/treeEdit';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { kernelGeometry, loadEngine, walkTree, type KernelGeometry } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 

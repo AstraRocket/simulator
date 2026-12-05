@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { exportOrk } from '../../../src/services/files/orkExport';
 import { wireLoadedOrk } from '../../../src/services/files/wireLoadedOrk';
 import type { LoadedOrk } from '../../../src/services/files/loadOrk';

@@ -1,6 +1,6 @@
 // cspell:ignore simulationsteppermethod recoveryspeedwarning Lowspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning draglookup stabilitylookup stabilitylookupcsv -- OpenRocket .ork element names
 import i18n from '../../../i18n';
-import type { FlightSummary } from '../../../engine/openRocketEngine';
+import type { FlightSummary } from '../../../engine/types';
 import type { LaunchConditions } from '../../design/orkTree';
 import { xmlText as text } from '../xmlUtil';
 import { readSimulationLaunch } from './importLaunch';

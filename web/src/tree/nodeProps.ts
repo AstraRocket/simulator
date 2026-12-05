@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentPosition } from '../engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition } from '../engine/types';
 import { KERNEL_AUTO_RADIUS, KERNEL_BODYTUBE_OUTER_RADIUS, KERNEL_DEFAULTS, kernelDefault } from './kernelDefaults';
 import { degToRad } from '../prefs/units';
 

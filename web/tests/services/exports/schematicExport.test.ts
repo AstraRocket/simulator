@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { dataHeaderLines, svgWithHeader, type ExportData } from '../../../src/services/exports/schematicExport';
 import { METRIC_UNITS } from '../../../src/prefs/units';
 import { appName } from '../../../src/services/app/appInfo';
-import type { StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { StaticInfo } from '../../../src/engine/types';
 import i18n from '../../../src/i18n';
 
 const info = {

@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import {
   deployOverride,
   effectiveDeployment,

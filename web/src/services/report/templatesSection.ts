@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { finPlanformMm, profileMm, type Pt } from './reportGeometry';
 import { finMountOf } from '../../tree/finPlanform';
 import { profileEnds } from '../../tree/shapeProfile';

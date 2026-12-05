@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildFlightScene, type PhaseColors } from '../../../../src/components/canvas/flight3d/flightScene';
 import { floorY } from '../../../../src/components/canvas/flight3d/flightTrack';
 import { landedOnTerrain } from '../../../../src/components/canvas/flight3d/useFlightTerrain';
-import type { FlightResult } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../src/engine/types';
 import type { EventRow } from '../../../../src/services/flight/flightEvents';
 
 const phase: PhaseColors = { boost: '#ff0000', coast: '#00ff00', descent: '#0000ff' };

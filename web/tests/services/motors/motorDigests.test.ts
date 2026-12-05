@@ -10,12 +10,7 @@ import { orkArchive } from '../../../src/services/files/saveOrk';
 import { unpackOrk } from '../../../src/services/files/ork/importUnpack';
 import { rseDigest } from '../../testing/rseDigest';
 import { unzipSync } from 'fflate';
-import {
-  PLUGGED_DELAY,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../../src/engine/types';
 // The build's database holds no motor whose plugged entry is apart from its delayed one, so the
 // catalog's C6 is split that way here: the delay has to decide between them.
 const SPLIT_C6 = [

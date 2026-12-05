@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { certLevel, launchDocs, type LaunchDocs } from '../../../src/services/flight/launchDocs';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
-import { PLUGGED_DELAY } from '../../../src/engine/openRocketEngine';
-import type { FlightSummary, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../../src/engine/types';
+import type { FlightSummary, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/types';
 
 const motor = (thrust: number, ejectionDelay: number): MotorSpec =>
   ({

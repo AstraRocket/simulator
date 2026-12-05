@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { asStageNodes } from '../design/orkTree';
 import { finMountOf } from '../../tree/finPlanform';
 import { findNode } from '../../tree/treeWalk';

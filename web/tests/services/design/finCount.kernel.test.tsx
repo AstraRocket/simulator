@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { finCountOf } from '../../../src/tree/nodeProps';
 import { splitCount } from '../../../src/services/design/componentActions';
 import { ComponentTree } from '../../../src/components/design/ComponentTree';

@@ -9,7 +9,7 @@ import { recoveryCharges } from '../../../src/services/flight/recoveryCharges';
 import { __setBayStoreForTests, rememberBays, restoreBays, savedBays } from '../../../src/services/storage/bayStore';
 import { useBayBackup } from '../../../src/state/useBayBackup';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { separationColumns } from '../../../src/components/config/configColumns';
 import i18n from '../../../src/i18n';
 

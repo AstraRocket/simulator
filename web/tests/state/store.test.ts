@@ -24,7 +24,7 @@ import { getWorkspaceStore, type Workspace } from '../../src/services/storage/wo
 import { findMounts, findNode, findRecoveryDevices, findSeparators, findStages } from '../../src/tree/findParts';
 import { seatMotor, CURVELESS } from '../testing/seatMotor';
 import { asFlown, isStale } from '../testing/flown';
-import type { ComponentNode, FlightResult } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, FlightResult } from '../../src/engine/types';
 import { chooseFinStock, finStockChoice, stockModulus } from '../../src/state/finFlutterChoices';
 import { hasThrustCurve } from '../../src/services/flight/runnability';
 import { reconcileConfigs } from '../../src/services/flight/flightConfigs';

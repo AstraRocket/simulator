@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../src/engine/types';
 import { carrierAt, flightBodies } from '../../../src/services/flight/flightBodies';
 
 const branch = (name: string, events: object[] = []) => ({

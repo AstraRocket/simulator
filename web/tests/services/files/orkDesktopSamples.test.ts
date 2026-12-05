@@ -28,13 +28,8 @@ vi.mock('../../../src/services/files/saveOrk', async (orig) => {
   };
 });
 
-import {
-  __setEngineForTests,
-  PLUGGED_DELAY,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../../src/engine/types';
 import { buildRocketTree } from '../../../src/engine/api';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { defaultNode, syncDerived } from '../../../src/services/design/treeEdit';

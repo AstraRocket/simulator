@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
-import type { MotorSpec, RocketTree, IgnitionEvent } from '../engine/openRocketEngine';
+import type { MotorSpec, RocketTree, IgnitionEvent } from '../engine/types';
 import { findNode, findStages } from '../tree/findParts';
 import { updateNode } from '../services/design/treeEdit';
 import {

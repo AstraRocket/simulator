@@ -6,7 +6,7 @@ import { renderWithProviders, seedSettings } from '../../testing/renderWithProvi
 import { SettingsProvider } from '../../../src/state/SettingsProvider';
 import { serveData } from '../../testing/serveData';
 import { readData } from '../../testing/dataDir';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { MaterialRow } from '../../../src/services/materials/materialTypes';
 import { FIELDS, PANEL_SCOPE_KEYS } from '../../../src/services/design/componentFields';
 import { REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { importOrk } from '../../../../src/services/files/orkImport';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 
 // A field the block omits keeps the bare default (StageSeparationConfigurationHandler.getConfiguration).
 

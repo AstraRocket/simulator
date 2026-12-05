@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DESIGN_TYPES } from '../../engine/openRocketEngine';
+import { DESIGN_TYPES } from '../../engine/types';
 
 // Keeps an unrecognized imported design-type token selectable so saving can't drop it.
 export function DesignTypeOptions({ current }: { current: string }) {

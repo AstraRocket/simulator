@@ -1,4 +1,4 @@
-import type { RevisionEntry, RocketTree } from '../../../engine/openRocketEngine';
+import type { RevisionEntry, RocketTree } from '../../../engine/types';
 import { escapeXml } from '../xmlUtil';
 import { NOTES_TAG } from './appTags';
 import { childEl, childrenEl, childText, leaf, type XmlLine } from './xmlLines';

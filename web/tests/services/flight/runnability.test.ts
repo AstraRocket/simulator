@@ -6,7 +6,7 @@ import { METRIC_UNITS, unitSymbols } from '../../../src/prefs/units';
 
 const units = unitSymbols(METRIC_UNITS, {});
 import type { Simulation } from '../../../src/services/flight/simulations';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import type { PowerClass } from '../../../src/services/flight/powerClass';
 

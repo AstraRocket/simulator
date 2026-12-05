@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { importRkt } from '../../../src/services/files/rktImport';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { noteTexts } from '../../testing/importNotes';
 import { wireLoadedOrk } from '../../../src/services/files/wireLoadedOrk';
 import type { LoadedOrk } from '../../../src/services/files/loadOrk';

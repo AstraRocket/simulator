@@ -9,12 +9,8 @@ import { kernelComponentName } from '../../../src/services/app/warningText';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { seriesAt } from '../../../src/services/flight/flightEvents';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
-import {
-  __setEngineForTests,
-  type ComponentNode,
-  type FlightResult,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/types';
 import { buildRocketTree } from '../../../src/engine/api';
 import {
   airDensity,

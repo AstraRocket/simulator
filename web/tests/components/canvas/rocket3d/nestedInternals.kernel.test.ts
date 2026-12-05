@@ -5,7 +5,7 @@ import { buildSchematicShapes } from '../../../../src/components/canvas/schemati
 import { buildAftScene } from '../../../../src/components/canvas/schematic/aftScene';
 import { axialChain } from '../../../../src/tree/position';
 import { syncDerived } from '../../../../src/services/design/treeEdit';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { kernelGeometry, loadEngine, type KernelGeometry } from '../../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../../testing/kernelTimeout';
 import { ENGLISH_LABELS } from '../../../testing/schematicLabels';

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { exportRkt } from '../../../src/services/files/rktExport';
 import { importRkt } from '../../../src/services/files/rktImport';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const design: RocketTree = {
   name: 'Round Trip',

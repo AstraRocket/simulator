@@ -2,7 +2,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import type { RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
 import { RoomReflections } from '../rocket3d/RoomReflections';
 import { useReducedMotion } from '../../common/useMediaQuery';
 import { chargeMouth } from '../../../services/flight/airframe';

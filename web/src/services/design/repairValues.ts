@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { clampEntry, SI_LIMITS } from '../../prefs/entryValue';
 import type { Quantity } from '../../prefs/units';
 import { partLabel } from '../../i18n/format';

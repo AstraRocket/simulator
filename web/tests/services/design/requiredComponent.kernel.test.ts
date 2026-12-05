@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { __setEngineForTests, OpenRocketDesign, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { importOrk } from '../../../src/services/files/orkFile';
 import { findMounts } from '../../../src/tree/findParts';

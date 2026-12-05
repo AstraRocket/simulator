@@ -1,4 +1,4 @@
-import type { StaticInfo } from '../../engine/openRocketEngine';
+import type { StaticInfo } from '../../engine/types';
 import { fmtDateTime } from '../../i18n/format';
 import { siToUi, type UnitSelection } from '../../prefs/units.js';
 import { appName } from '../app/appInfo.js';

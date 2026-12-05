@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { offsetToLatLon } from '../../../src/services/map/geodesy';
 import { groundAt, terrainBounds, TERRAIN_POINTS } from '../../../src/services/landing/terrain';
 import { landingLatLon, trackPoints } from '../../../src/services/flight/groundTrack';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 

@@ -4,7 +4,7 @@ import { defaultMaterialKey, defaultMaterialPatch } from '../../../src/services/
 import { KERNEL_MATERIALS } from '../../../src/tree/kernelDefaults';
 import { addPart } from '../../../src/services/design/treeEdit';
 import { loadSettings, saveSettings, DEFAULT_SETTINGS } from '../../../src/services/storage/settings';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const PLY = { name: 'Plywood (birch)', density: 630 };
 const KEVLAR = { name: 'Kevlar 12-strand (3.2 mm, 1/8 in)', density: 0.00967306 };

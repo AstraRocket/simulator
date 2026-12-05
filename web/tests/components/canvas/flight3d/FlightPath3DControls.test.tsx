@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import type { FlightResult, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../../src/engine/types';
 import { readSettings, renderWithProviders } from '../../../testing/renderWithProviders';
 
 // jsdom has no WebGL, so only the HTML controls mount.

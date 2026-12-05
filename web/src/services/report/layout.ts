@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { isPlanarFinSet } from '../../tree/tubefins';
 import { collectNodes } from '../../tree/treeWalk';
 import { parseHexColor, rgbChannels } from '../design/colorHex';

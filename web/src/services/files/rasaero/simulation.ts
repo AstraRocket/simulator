@@ -1,5 +1,5 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
-import { PLUGGED_DELAY } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
+import { PLUGGED_DELAY } from '../../../engine/types';
 import type { Keyed } from '../../../i18n/keyedError';
 import { escapeXml as esc } from '../xmlUtil';
 import { FT, IN, LB, fmt, type Cdx1Writer } from './units';

@@ -1,15 +1,8 @@
 import { must } from '../app/must';
 import type { OrkSimulation } from './ork/importSimulations';
-import {
-  OpenRocketDesign,
-  engineActive,
-  resetEngine,
-  type StaticInfo,
-  type IgnitionEvent,
-  type RocketTree,
-  type MotorSpec,
-  type ComponentNode,
-} from '../../engine/openRocketEngine';
+import type { StaticInfo, IgnitionEvent, RocketTree, MotorSpec, ComponentNode } from '../../engine/types';
+import type { EngineDesign } from '../../engine/contract';
+import { engine } from '../../engine/backend';
 import { parseDesignFile, type DesignFormat } from './designFile';
 import type { OrkExportMotor } from './orkFile';
 import type { LaunchConditions } from '../design/orkTree';
@@ -35,7 +28,7 @@ export interface LoadedOrk {
   name: string;
   format?: DesignFormat;
   /** Null when opened before the engine loaded; the app rebuilds from `tree`. */
-  design: OpenRocketDesign | null;
+  design: EngineDesign | null;
   info: StaticInfo | null;
   notes: ImportNote[];
   tree: RocketTree;
@@ -105,14 +98,14 @@ function embeddedCurves(
 }
 
 // A self-crossing freeform fin makes the kernel refuse the tree; retry without outlines so it opens.
-export function buildForImport(tree: RocketTree): { design: OpenRocketDesign; unbuildable?: ImportNote } {
+export function buildForImport(tree: RocketTree): { design: EngineDesign; unbuildable?: ImportNote } {
   try {
-    return { design: OpenRocketDesign.buildTree(tree) };
+    return { design: engine().build(tree) };
   } catch (e) {
     const reason = errorReason(e);
     let repaired;
     try {
-      repaired = OpenRocketDesign.buildTree(withoutFreeformOutlines(tree));
+      repaired = engine().build(withoutFreeformOutlines(tree));
     } catch {
       throw e; // the original error is the useful one
     }
@@ -146,8 +139,8 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
   const res = parseDesignFile(buffer);
   // Reset only after the parse: it voids the open design's handle, which must survive a bad file.
   let built: ReturnType<typeof buildForImport> | null = null;
-  if (engineActive()) {
-    resetEngine();
+  if (engine().ready()) {
+    engine().reset();
     built = buildForImport(res.tree);
   }
   const design = built?.design ?? null;

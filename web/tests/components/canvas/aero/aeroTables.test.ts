@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fmtNum, tickDigits } from '../../../../src/i18n/format';
-import type { AeroSweep, ComponentMass } from '../../../../src/engine/openRocketEngine';
+import type { AeroSweep, ComponentMass } from '../../../../src/engine/types';
 import {
   altitudeField,
   chartDomain,

@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import { DesignWarnings } from '../../../src/components/canvas/DesignWarnings';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { StaticInfo } from '../../../src/engine/types';
 
 const setInfo = (warningTexts: string[]) =>
   useWorkspaceStore.setState({ info: { warnings: warningTexts.length, warningTexts } as StaticInfo });

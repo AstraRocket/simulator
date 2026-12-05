@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import type { LaunchConditions } from '../design/orkTree';
 import { asStageNodes } from '../design/orkTree';
 import { escapeXml as esc } from './xmlUtil';

@@ -1,7 +1,7 @@
 import type { CommitEditProps } from './DimensionFields';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentType } from '../../engine/openRocketEngine';
+import type { ComponentType } from '../../engine/types';
 import { colorForType } from '../../services/design/partColors';
 import { usePartPalette } from '../common/usePartPalette';
 import {

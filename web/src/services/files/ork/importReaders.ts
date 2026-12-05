@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType } from '../../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../../engine/types';
 import { defaultStageName, freshId } from '../../design/orkTree';
 import { shapeParamDefault } from '../../../tree/shapeProfile';
 import { xmlText as text } from '../xmlUtil';

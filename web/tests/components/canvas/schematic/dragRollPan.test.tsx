@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
 import { AftView } from '../../../../src/components/canvas/schematic/AftView';
 import { TreeSchematic } from '../../../../src/components/canvas/schematic/TreeSchematic';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 
 const tree = {
   name: 'T',

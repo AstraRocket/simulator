@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { deploymentVerdict, lastDeployment } from '../../../src/components/sim/speedWarnings';
 import { sharedDeviceNames } from '../../../src/services/flight/recoveryFlown';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { flyTwoStage, TWO_STAGE, WARN } from '../../testing/twoStageFlight';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 

@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 
 export interface KernelGeometry {
   length: number;

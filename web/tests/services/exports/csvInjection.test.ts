@@ -7,7 +7,7 @@ import {
 } from '../../../src/services/exports/flightPathExport';
 import { buildComponentCsv, buildDesignCsv } from '../../../src/services/report/reportCsv';
 import type { ReportModel } from '../../../src/services/report/reportModel';
-import type { AeroSweep, FlightResult, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { AeroSweep, FlightResult, StaticInfo } from '../../../src/engine/types';
 import type { EventRow } from '../../../src/services/flight/flightEvents';
 import { METRIC_UNITS } from '../../../src/prefs/units';
 import en from '../../../src/i18n/locales/en.json';

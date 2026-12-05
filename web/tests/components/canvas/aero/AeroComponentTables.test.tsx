@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import i18n from '../../../../src/i18n';
 import { StabilityTable } from '../../../../src/components/canvas/aero/AeroComponentTables';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
-import type { AeroSweep } from '../../../../src/engine/openRocketEngine';
+import type { AeroSweep } from '../../../../src/engine/types';
 
 const sweep = {
   machs: [0.3],

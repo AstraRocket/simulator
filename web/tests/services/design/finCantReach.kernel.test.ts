@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { overturnedFins } from '../../../src/services/design/requiredComponent';
 import { designBlocker, designBlockerText } from '../../../src/services/flight/runnability';
 import { syncDerived } from '../../../src/services/design/treeEdit';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 

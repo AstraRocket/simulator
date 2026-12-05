@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import type { TreeCommands } from './useTreeEdit';
 
 export type TreeEdit = TreeCommands & { at?: (id: string) => TreeCommands };

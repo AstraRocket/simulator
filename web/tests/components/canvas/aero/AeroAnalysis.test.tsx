@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
-import type { AeroSweep } from '../../../../src/engine/openRocketEngine';
+import type { AeroSweep } from '../../../../src/engine/types';
 
 // The 0.3 default is not a sample on this grid.
 const machs = Array.from({ length: 48 }, (_, i) => 0.05 + 0.02 * i);

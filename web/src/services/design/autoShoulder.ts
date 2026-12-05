@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { boreAt, endAt } from '../../tree/discGeometry';
 import { noseConeAftRadius, num } from '../../tree/nodeProps';
 import { KERNEL_AUTO_RADIUS } from '../../tree/kernelDefaults';

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { MotorRow } from '../../../src/components/sim/MotorRow';
 import { C6 } from '../../../src/engine/api';
-import type { IgnitionEvent } from '../../../src/engine/openRocketEngine';
+import type { IgnitionEvent } from '../../../src/engine/types';
 
 afterEach(cleanup);
 

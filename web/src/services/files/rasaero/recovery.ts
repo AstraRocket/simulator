@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { FT, IN, fmt, type Cdx1Writer } from './units';
 import { num, str } from '../../../tree/nodeProps';
 import { walkNodes } from '../../../tree/treeWalk';

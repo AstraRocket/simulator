@@ -1,6 +1,6 @@
 import { must } from '../services/app/must';
 import { useSyncExternalStore } from 'react';
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { changeSignal } from '../services/app/changeSignal';
 import { FIN_MATERIALS, finStockFor, type FinMaterialKey } from '../services/flight/finFlutter';
 

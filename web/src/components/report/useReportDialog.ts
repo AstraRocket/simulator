@@ -9,7 +9,7 @@ import { resolveUnitChoice } from '../../prefs/units';
 import { assembleReport, type ReportBuild, type ReportModel } from '../../services/report/reportModel';
 import { isPlanarFinSet } from '../../tree/tubefins';
 import { markingGuides } from '../../services/report/markingGuide';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { stageLabel } from '../../i18n/format';
 import { errorText } from '../../i18n/keyedError';
 import { useLatest } from '../common/useLatest';

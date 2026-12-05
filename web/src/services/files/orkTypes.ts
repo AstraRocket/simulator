@@ -1,6 +1,6 @@
-import type { FlightSummary } from '../../engine/openRocketEngine';
+import type { FlightSummary } from '../../engine/types';
 import type { OrkSimulation } from './ork/importSimulations';
-import { type MotorSpec, type RocketTree } from '../../engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../engine/types';
 import { type LaunchConditions } from '../design/orkTree';
 import type { EmbeddedMotorFile } from './ork/embeddedMotors';
 import type { ImportNote } from './importNote';

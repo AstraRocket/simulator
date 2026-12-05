@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { meshTolerances, triangleArea, validateSolid } from '../../../src/services/exports/meshValidate';
 import {
   countBoundaryEdges,

@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../engine/types';
 import { hexOf, parseHexColor } from './colorHex';
 import { mapTreePreserving } from '../../tree/treeWalk';
 

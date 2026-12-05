@@ -4,7 +4,7 @@ import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { findNode } from '../../src/tree/findParts';
 import { updateNode } from '../../src/services/design/treeEdit';
 import { syncAutoShoulders } from '../../src/services/design/autoShoulder';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS });
 

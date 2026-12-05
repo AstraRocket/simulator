@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
-import type { ComponentNode } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../src/engine/types';
 import { partLabel } from '../../../../src/i18n/format';
 import i18n from '../../../../src/i18n';
 

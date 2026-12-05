@@ -1,7 +1,7 @@
 // SI units throughout (m, kg/m^3).
 import { fetchCatalog } from '../app/remoteData';
 import { noteCatalogLoad } from '../app/catalogUpdates';
-import type { ComponentNode, NoseShape } from '../../engine/openRocketEngine';
+import type { ComponentNode, NoseShape } from '../../engine/types';
 import { isFiniteNumber } from '../app/numbers';
 import { PROFILE_SHAPES } from '../../tree/shapeProfile';
 

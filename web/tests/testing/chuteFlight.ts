@@ -1,4 +1,4 @@
-import type { FlightResult, FlightSeries } from '../../src/engine/openRocketEngine';
+import type { FlightResult, FlightSeries } from '../../src/engine/types';
 import { loadEngine } from './kernelGeometry';
 
 /** A single-stage C6 rocket on a chute, small enough to drift in a 4 m/s wind. */

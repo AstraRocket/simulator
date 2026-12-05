@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 import { rseDigest } from '../../testing/rseDigest';
 
 const design = {
@@ -9,7 +9,7 @@ const design = {
   staticInfo: vi.fn(() => ({ mass: 1, cgX: 0.5 })),
 };
 
-vi.mock('../../../src/engine/openRocketEngine', () => ({
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', () => ({
   engineActive: () => true,
   OpenRocketDesign: { buildTree: () => design },
   resetEngine: () => {},

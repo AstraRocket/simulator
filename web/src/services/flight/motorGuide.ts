@@ -1,5 +1,5 @@
-import type { EngineWarning, FlightResult, MotorSpec, RocketTree } from '../../engine/openRocketEngine';
-import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
+import type { EngineWarning, FlightResult, MotorSpec, RocketTree } from '../../engine/types';
+import { PLUGGED_DELAY } from '../../engine/types';
 import type { CatalogMotor } from '../motors/motorDb';
 import { keyOf } from '../motors/motorKey';
 import { parseDelays } from '../motors/motorPicker';

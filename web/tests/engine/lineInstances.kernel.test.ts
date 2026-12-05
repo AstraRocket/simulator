@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { lineInstances } from '../../src/tree/placement';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS });
 

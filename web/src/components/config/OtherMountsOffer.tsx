@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode, MotorSpec } from '../../engine/openRocketEngine';
+import type { ComponentNode, MotorSpec } from '../../engine/types';
 import { sameMotorSpec } from '../../services/flight/flightConfigs';
 import { otherMountOffer } from '../../services/flight/otherMounts';
 import { motorDesignation } from '../../services/motors/motorName';

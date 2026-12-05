@@ -1,4 +1,4 @@
-import type { FlightResult, FlightSeries } from '../../../engine/openRocketEngine';
+import type { FlightResult, FlightSeries } from '../../../engine/types';
 import { type Quantity, radToDeg, siToUiDelta, unitScope } from '../../../prefs/units';
 import type { Units } from '../../../prefs/useUnits';
 import { flightBranches, otherColumn, seriesColumn } from '../../../services/flight/flightColumns';

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { rocketSpanM } from '../../../../src/components/canvas/schematic/aftScene';
-import type { ComponentNode } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../src/engine/types';
 
 const stage = (children: unknown[]): ComponentNode[] =>
   [{ type: 'stage', id: 'st', children }] as unknown as ComponentNode[];

@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { clusterPlacesOf } from './cluster';
 import { countOf, num, positionOf } from './nodeProps';
 import { defaultSeparation } from './kernelDefaults';

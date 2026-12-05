@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { badDimensions, isDimension, REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';
 import { designBlocker, designBlockerText } from '../../../src/services/flight/runnability';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const tree = (over: Record<string, unknown> = {}): RocketTree =>
   ({

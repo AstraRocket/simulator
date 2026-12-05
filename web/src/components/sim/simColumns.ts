@@ -1,4 +1,4 @@
-import type { FlightResult, FlightSummary } from '../../engine/openRocketEngine';
+import type { FlightResult, FlightSummary } from '../../engine/types';
 import { fmtNum } from '../../i18n/format';
 import { fmtDegrees, qAlphaUnit, type FieldUnit, type Units } from '../../prefs/useUnits';
 import { unitScope, type Quantity } from '../../prefs/units';

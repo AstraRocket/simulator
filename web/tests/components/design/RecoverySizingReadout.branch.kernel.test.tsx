@@ -8,7 +8,7 @@ import { asFlown } from '../../testing/flown';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import en from '../../../src/i18n/locales/en.json';
-import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 

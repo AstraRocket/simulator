@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react';
 import i18n from '../../../src/i18n';
 import { recoveryColumns } from '../../../src/components/config/configColumns';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import type { FieldUnit } from '../../../src/prefs/useUnits';
 
 const tree = {

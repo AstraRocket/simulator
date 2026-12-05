@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../engine/types';
 import { isAssembly } from '../../tree/assembly';
 import { isChainType } from '../../tree/componentKinds';
 import { chainOuterRadius, numOpt, positionOf } from '../../tree/nodeProps';

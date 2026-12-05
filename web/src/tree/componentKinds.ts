@@ -1,4 +1,4 @@
-import type { ComponentType } from '../engine/openRocketEngine';
+import type { ComponentType } from '../engine/types';
 
 export type ComponentKind =
   | 'stage'

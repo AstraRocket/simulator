@@ -3,6 +3,7 @@ export const SECTIONS = {
   shell: [
     'smoke',
     'engine-boot',
+    'engine-picker',
     'wip-gate',
     'workbench-header',
     'daylight-toggle',

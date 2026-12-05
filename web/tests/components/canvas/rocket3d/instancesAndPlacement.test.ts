@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { buildPieces } from '../../../../src/components/canvas/rocket3d/rocketPieces';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
 import { lineInstances, placementOffsets } from '../../../../src/tree/placement';

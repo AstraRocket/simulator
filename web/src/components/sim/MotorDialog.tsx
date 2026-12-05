@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_IDX, type MountFit } from '../../services/motors/motorPicker';
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import { Dialog } from '../common/Dialog';
 import { keyOf } from '../../services/motors/motorKey';
 import { useCatalog } from './useCatalog';

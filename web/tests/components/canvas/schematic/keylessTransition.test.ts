@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
 import { buildPieces } from '../../../../src/components/canvas/rocket3d/rocketPieces';
 import { buildAftScene } from '../../../../src/components/canvas/schematic/aftScene';

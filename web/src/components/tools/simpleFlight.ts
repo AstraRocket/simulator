@@ -1,5 +1,5 @@
 import { simulateInWorker } from '../../engine/simClient';
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import {
   simpleConfig,
   simpleFigures,

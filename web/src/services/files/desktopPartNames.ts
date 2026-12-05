@@ -1,4 +1,4 @@
-import type { ComponentType } from '../../engine/openRocketEngine';
+import type { ComponentType } from '../../engine/types';
 
 /** Desktop's English name for a new part: what every writer saves for a part the user never named. */
 export const DESKTOP_PART_NAMES: Readonly<Partial<Record<ComponentType, string>>> = {

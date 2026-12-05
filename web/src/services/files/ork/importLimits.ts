@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { KeyedError } from '../../../i18n/keyedError';
 import { clusterCount } from '../../../tree/cluster';
 import {

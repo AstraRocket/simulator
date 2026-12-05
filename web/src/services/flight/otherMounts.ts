@@ -1,4 +1,4 @@
-import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../engine/types';
 import { findMounts } from '../../tree/findParts';
 import { lineageOf } from '../../tree/treeWalk';
 import { toCatalogMm } from '../motors/catalogUnits';

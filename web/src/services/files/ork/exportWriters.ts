@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType } from '../../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../../engine/types';
 import { nodeShape, shapeIsClippable } from '../../../tree/shapeProfile';
 import { noseConeAftRadius, num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';

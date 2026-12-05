@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { TreePanel } from '../../../src/components/design/TreePanel';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const TREE = {
   name: 'Test',

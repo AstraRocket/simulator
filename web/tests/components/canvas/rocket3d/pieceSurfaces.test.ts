@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { buildPieces, isSurfaced, SURFACE, type Piece } from '../../../../src/components/canvas/rocket3d/rocketPieces';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 
 // One geometry group per desktop `Geometry.Surface` (OUTSIDE, INSIDE, EDGES).
 

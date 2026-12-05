@@ -5,7 +5,7 @@ import { RecoverySizingReadout } from '../../../src/components/design/RecoverySi
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore, selectActive } from '../../../src/state/store';
 import { asFlown } from '../../testing/flown';
-import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, FlightResult, RocketTree } from '../../../src/engine/types';
 
 const CHUTE = { id: 'chute', type: 'parachute', name: 'Main', diameter: 0.5, cd: 0.8 } as unknown as ComponentNode;
 

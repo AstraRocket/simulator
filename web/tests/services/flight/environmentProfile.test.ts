@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlightSeries } from '../../../src/engine/openRocketEngine';
+import type { FlightSeries } from '../../../src/engine/types';
 import { environmentProfile, MAX_POINTS_PER_LEG } from '../../../src/services/flight/environmentProfile';
 
 function series(n = 101, over: Record<string, number[]> = {}): FlightSeries {

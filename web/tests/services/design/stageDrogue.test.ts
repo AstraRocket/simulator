@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { MAIN_DEVICE_KEY, recoveryDevices, stageMain } from '../../../src/tree/findParts';
 import { setStageDrogue, setStageMain } from '../../../src/services/design/treeEdit';
 

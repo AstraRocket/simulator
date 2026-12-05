@@ -6,7 +6,7 @@ import { catalogDigest, loadCatalog, type CatalogMotor } from '../../../src/serv
 import { buildExportMotorMap, fillMotorDigests } from '../../../src/services/motors/exportMotors';
 import { newFlightConfig, type MountMotor } from '../../../src/services/flight/flightConfigs';
 import { exportOrk, importOrk, type OrkExportMotor } from '../../../src/services/files/orkFile';
-import { PLUGGED_DELAY, type MotorSpec } from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type MotorSpec } from '../../../src/engine/types';
 import { loadOrk } from '../../../src/services/files/loadOrk';
 
 // MotorHandler.getMotor (MotorHandler.java:65) into ThrustCurveMotorSetDatabase.findMotors
@@ -19,8 +19,8 @@ vi.mock('../../../src/services/motors/motorDb', async (original) => ({
   ...(await original<typeof import('../../../src/services/motors/motorDb')>()),
   loadCatalog: vi.fn(async () => CATALOG),
 }));
-vi.mock('../../../src/engine/openRocketEngine', async (original) => ({
-  ...(await original<typeof import('../../../src/engine/openRocketEngine')>()),
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', async (original) => ({
+  ...(await original<typeof import('../../../src/engine/backends/openrocket/openRocketEngine')>()),
   OpenRocketDesign: {
     buildTree: () => ({ setMotorById: () => {}, setMotorIgnitionById: () => {}, staticInfo: () => ({}) }),
   },

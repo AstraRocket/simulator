@@ -11,7 +11,7 @@ import { chartScales, linePath, baselineArea, highestSample } from './chartScale
 import { inUserUnit, motorTypeLabel } from './motorFormat';
 import { withFixedUnit } from '../../i18n/format';
 import { token } from '../common/colorTokens';
-import { motorSimilarity } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import { useEngineReady } from '../../state/engineStore';
 import { loadHideSimilar, saveHideSimilar } from './motorPrefs';
 import { finalizeSamples } from '../../services/motors/curveFinalize';
@@ -53,7 +53,7 @@ export function MotorDetail({
         .filter((i) => {
           if (!hideSimilar || !engineReady || i === curveIndex || !curves[curveIndex]) return true;
           try {
-            const score = motorSimilarity(
+            const score = engine().motorSimilarity(
               finalizeSamples(curves[curveIndex].samples),
               finalizeSamples(curves[i]!.samples),
             );

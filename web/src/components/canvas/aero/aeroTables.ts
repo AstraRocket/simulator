@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { AeroSweep, ComponentMass } from '../../../engine/openRocketEngine';
+import type { AeroSweep, ComponentMass } from '../../../engine/types';
 import { polylinePath } from '../../common/svgPath';
 import { niceStep } from '../../../prefs/units';
 import { componentName, isDefaultComponentName } from '../../../services/app/warningText';

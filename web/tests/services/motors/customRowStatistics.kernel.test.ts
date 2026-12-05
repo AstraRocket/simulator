@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { loadCatalog } from '../../../src/services/motors/motorDb';
 import { avgThrustOf } from '../../../src/services/motors/motorMath';
 import type { CustomMotor } from '../../../src/services/motors/motorStore';

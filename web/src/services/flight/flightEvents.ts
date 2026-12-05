@@ -1,4 +1,4 @@
-import type { FlightEventType, FlightResult, FlightSeries } from '../../engine/openRocketEngine';
+import type { FlightEventType, FlightResult, FlightSeries } from '../../engine/types';
 import { finiteOr } from '../app/numbers';
 import { lerpAt } from './interpolate';
 import { flightBranches } from './flightColumns';

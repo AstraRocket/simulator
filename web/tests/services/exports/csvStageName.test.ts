@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { flightDataCsv } from '../../../src/services/exports/csvExport';
 import { kernelComponentName } from '../../../src/services/app/warningText';
 import { METRIC_UNITS } from '../../../src/prefs/units';
-import type { ComponentNode, FlightResult } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, FlightResult } from '../../../src/engine/types';
 
 const result = (name: string) =>
   ({

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { CustomExpressionsDialog } from '../../../src/components/sim/CustomExpressionsDialog';
-import { __setEngineForTests } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { useEngineStore } from '../../../src/state/engineStore';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { withCustomExpressions, type CustomExpression } from '../../../src/services/flight/customExpressions';

@@ -9,7 +9,7 @@ import { wireLoadedOrk } from '../../../src/services/files/wireLoadedOrk';
 import { defaultRocketTree } from '../../../src/services/design/defaultRocket';
 import { isOutdated, simStatus, type SimPrefs } from '../../../src/services/flight/simulations';
 import { aeroTablesOf } from '../../../src/services/flight/aeroTables';
-import type { FlightSummary } from '../../../src/engine/openRocketEngine';
+import type { FlightSummary } from '../../../src/engine/types';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import type { LoadedOrk } from '../../../src/services/files/loadOrk';
 import type { OrkExportSimulation } from '../../../src/services/files/orkTypes';
@@ -145,6 +145,15 @@ describe('opening a file with simulations', () => {
     expect(status(calm)).toBe('fromFile');
     expect(status(windy)).toBe('outdated');
     expect(status({ ...calm!, launch: { ...calm!.launch, windAverage: 9 } })).toBe('outdated');
+  });
+
+  it('keys the summaries as OpenRocket flew them, so they read outdated under astra and current back on OpenRocket', () => {
+    const astra: SimPrefs = { ...prefs, engine: 'astra' };
+    const w = wireLoadedOrk(loaded, launch, astra);
+    const calm = w.sims[0]!;
+    const cfg = w.configs.find((c) => c.id === calm.configId)!;
+    expect(isOutdated(calm, w.tree, cfg, astra)).toBe(true);
+    expect(isOutdated(calm, w.tree, cfg, prefs)).toBe(false);
   });
 
   it('falls back to one simulation per configuration for a file with none', () => {

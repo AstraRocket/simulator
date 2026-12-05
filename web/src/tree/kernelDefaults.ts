@@ -1,4 +1,4 @@
-import type { ComponentType } from '../engine/openRocketEngine';
+import type { ComponentType } from '../engine/types';
 
 /** `SymmetricComponent.DEFAULT_RADIUS` (m). */
 export const KERNEL_AUTO_RADIUS = 0.025;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import type { FlightEvent } from '../../../../src/engine/openRocketEngine';
+import type { FlightEvent } from '../../../../src/engine/types';
 import { directedView, directorCuts } from '../../../../src/components/canvas/flight3d/flightDirector';
 import { flightBranches } from '../../../../src/services/flight/flightColumns';
 import { flyTwoStage } from '../../../testing/twoStageFlight';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { retryUrl } from '../../src/engine/openRocketEngine';
+import { retryUrl } from '../../src/engine/backends/openrocket/openRocketEngine';
 
 // Workbox strips params matching `ignoreURLParametersMatching` before a precache lookup.
 

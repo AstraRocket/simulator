@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { bodyTubeRadius, noseConeAftRadius, transitionRadii } from '../../tree/nodeProps';
 
 /** On a part: left out of every build the engine sees. The part and its contents stay in the design and the file. */

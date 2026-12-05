@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import type { Keyed } from '../../../i18n/keyedError';
 import type { Cdx1Writer } from './units';
 import { bodyTubeRadius, finCountOf, str } from '../../../tree/nodeProps';

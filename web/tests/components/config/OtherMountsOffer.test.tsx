@@ -6,7 +6,7 @@ import { OtherMountsOffer } from '../../../src/components/config/OtherMountsOffe
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/types';
 
 const st = () => useWorkspaceStore.getState();
 const node = (o: object) => o as unknown as ComponentNode;

@@ -18,7 +18,7 @@ import { useWorkspaceStore, isMotorGuideStale } from '../../src/state/store';
 import { seatMotor } from '../testing/seatMotor';
 import { C6 } from '../../src/engine/api';
 import type { SimPrefs } from '../../src/services/flight/simulations';
-import { PLUGGED_DELAY, type FlightResult, type MotorSpec } from '../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type FlightResult, type MotorSpec } from '../../src/engine/types';
 import type { SimPayload } from '../../src/engine/simProtocol';
 import type { CatalogMotor } from '../../src/services/motors/motorDb';
 import { findMounts } from '../../src/tree/findParts';

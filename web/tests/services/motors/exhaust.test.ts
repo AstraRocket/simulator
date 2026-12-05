@@ -9,7 +9,7 @@ import {
 } from '../../../src/services/motors/exhaust';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../../src/engine/types';
 
 const look = (propInfo?: string, extra: Partial<CatalogMotor> = {}) => exhaustFor({ propInfo, ...extra });
 

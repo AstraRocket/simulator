@@ -4,7 +4,7 @@ import { useLatest } from '../common/useLatest';
 import { hasLocalCurve, importCustomMotors, deleteCustomMotor, type CatalogMotor } from '../../services/motors/motorDb';
 import { catalogMotorSpec } from '../../services/motors/motorSpec';
 import { parseDelays } from '../../services/motors/motorPicker';
-import { PLUGGED_DELAY, type MotorSpec } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY, type MotorSpec } from '../../engine/types';
 import { keyOf } from '../../services/motors/motorKey';
 import { errorText } from '../../i18n/keyedError';
 import { fmtList } from '../../i18n/format';

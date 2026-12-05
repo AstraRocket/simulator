@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentPosition, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, ComponentPosition, RocketTree } from '../engine/types';
 import { axialLength, axialStart, layStages, partLength, stacksInParent, startFromPosition } from './position';
 
 // A method change keeps the part in place, as `setAxialMethod` and `setTabOffsetMethod` do.

@@ -3,7 +3,7 @@ import { KeyedError } from '../../../src/i18n/keyedError';
 
 const resetEngine = vi.hoisted(() => vi.fn());
 const buildTree = vi.hoisted(() => vi.fn());
-vi.mock('../../../src/engine/openRocketEngine', () => ({
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', () => ({
   engineActive: () => false,
   resetEngine,
   OpenRocketDesign: { buildTree },

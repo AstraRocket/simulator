@@ -3,7 +3,7 @@ import { fromCatalog } from '../../services/motors/catalogUnits';
 import { NumberInput } from '../common/NumberInput';
 import { hasCurve, hasLocalCurve, type CatalogMotor } from '../../services/motors/motorDb';
 import { parseDelays } from '../../services/motors/motorPicker';
-import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../engine/types';
 import { useUnits } from '../../prefs/useUnits';
 import { MotorCatalogGate } from './MotorCatalogGate';
 import { MotorDetail } from './MotorDetail';

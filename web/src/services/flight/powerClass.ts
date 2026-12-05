@@ -1,7 +1,7 @@
-import type { ComponentNode, MotorSpec, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../engine/types';
 import { clusterCount } from '../../tree/cluster';
 import { curveStats, specSamples } from '../motors/motorMath';
-import { motorStatistics } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import type { FlightConfig } from './flightConfigs';
 import { propellantMass } from './recoverySizing';
 import { countOf } from '../../tree/nodeProps';
@@ -66,7 +66,7 @@ const averages = new WeakMap<MotorSpec, number>();
 function kernelAverage(spec: MotorSpec, curve: [number, number][]): number | null {
   const kept = averages.get(spec);
   if (kept !== undefined) return kept;
-  const avg = motorStatistics(curve)?.averageThrust ?? null;
+  const avg = engine().motorStatistics(curve)?.averageThrust ?? null;
   if (avg !== null) averages.set(spec, avg);
   return avg;
 }

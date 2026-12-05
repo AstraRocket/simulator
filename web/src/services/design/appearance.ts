@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../engine/types';
 import { hexOf, packRgb, parseHexColor, rgbChannels } from './colorHex';
 import { colorForType, DEFAULT_PART_COLORS, type PartPalette } from './partColors';
 import { EXTERNAL_COMPONENT_TYPES } from '../../tree/componentKinds';

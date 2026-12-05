@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { anyOuterRadius, bodyTubeRadius, chainOuterRadius, noseConeAftRadius } from '../../src/tree/nodeProps';
 import { KERNEL_AUTO_RADIUS } from '../../src/tree/kernelDefaults';
 import { axialChain, motorSeatStart } from '../../src/tree/position';

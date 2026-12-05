@@ -2,13 +2,11 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   EngineCallError,
   OpenRocketDesign,
-  PLUGGED_DELAY,
   StaleDesignError,
   __setEngineForTests,
   resetEngine,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+} from '../../src/engine/backends/openrocket/openRocketEngine';
+import { PLUGGED_DELAY, type MotorSpec, type RocketTree } from '../../src/engine/types';
 import { KeyedError, errorReason } from '../../src/i18n/keyedError';
 
 const stubApi = (over: Record<string, unknown> = {}) => ({

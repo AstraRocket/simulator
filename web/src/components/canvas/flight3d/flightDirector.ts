@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { FlightEvent, FlightEventType } from '../../../engine/openRocketEngine';
+import type { FlightEvent, FlightEventType } from '../../../engine/types';
 import type { FlightView } from './flightCamera';
 import { trackPositionAt, type FlightTrack } from './flightTrack';
 

@@ -3,9 +3,8 @@ import {
   __setEngineForTests,
   OpenRocketDesign,
   standardPressurePa,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+} from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../src/engine/types';
 import { outlineCrossesItself } from '../../src/tree/finOutline';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import {

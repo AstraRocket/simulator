@@ -5,7 +5,7 @@ import { SimSummary } from '../../../src/components/sim/SimSummary';
 import { ConfirmDialog } from '../../../src/components/common/ConfirmDialog';
 import { useConfirmStore } from '../../../src/state/confirmStore';
 import { renderWithProviders, readSettings, seedSettings } from '../../testing/renderWithProviders';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 function panel() {
   return (

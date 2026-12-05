@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { FIELDS, type Field, type PanelSection } from '../../services/design/componentFields';
 import { fieldApplies } from '../../services/design/fieldRange';
 import type { NodeEditProps } from './DimensionFields';

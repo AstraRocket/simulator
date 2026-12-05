@@ -6,7 +6,7 @@ import { useWorkspaceStore } from '../../../src/state/store';
 import { FlightCard } from '../../../src/components/sim/FlightCard';
 import type { ResultFlight } from '../../../src/services/flight/simulations';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { FlightResult, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, MotorSpec, RocketTree, StaticInfo } from '../../../src/engine/types';
 import { METRIC_UNITS } from '../../../src/prefs/units';
 
 const spec = {

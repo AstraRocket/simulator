@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';
 import { findNode } from '../../../src/tree/findParts';

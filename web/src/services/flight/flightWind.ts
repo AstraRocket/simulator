@@ -1,4 +1,4 @@
-import type { FlightSeries } from '../../engine/openRocketEngine';
+import type { FlightSeries } from '../../engine/types';
 import { seriesAt } from './flightEvents';
 
 /** Below this a wind (m/s) has no direction to report: the recorded angle of a zero vector is not one. */
