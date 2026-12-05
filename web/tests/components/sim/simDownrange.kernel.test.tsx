@@ -9,7 +9,7 @@ import { METRIC_UNITS } from '../../../src/prefs/units';
 import { SettingsProvider } from '../../../src/state/SettingsProvider';
 import i18n from '../../../src/i18n';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 import { flyChuteRocket, lastGroundSample } from '../../testing/chuteFlight';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 

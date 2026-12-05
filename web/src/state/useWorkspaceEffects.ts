@@ -11,7 +11,8 @@ import {
   unchangedSinceWrite,
   writeWorkspace,
 } from './writtenWorkspace';
-import { setKernelLengthUnit, setKernelRogersKbf, type RocketTree } from '../engine/openRocketEngine';
+import { engine } from '../engine/backend';
+import type { RocketTree } from '../engine/types';
 
 import { useEngineStore } from './engineStore';
 import { getWorkspaceStore, pickWorkspace } from '../services/storage/workspaceStore';
@@ -213,8 +214,8 @@ export function useWorkspaceEffects() {
       return;
     }
     const build = () => {
-      setKernelLengthUnit(lengthUnit);
-      setKernelRogersKbf(rogersKbf);
+      engine().setLengthUnit(lengthUnit);
+      engine().setRogersKbfDefault(rogersKbf);
       const store = useWorkspaceStore.getState();
       // Read from the store, not closed over: the deps are only narrow rebuild keys.
       const res = computeStaticInfo(store.tree, selectConfig(store));

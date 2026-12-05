@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { kernelDefault } from '../../tree/kernelDefaults';
 import { ringInstanceOffsets } from '../../tree/assembly';
 import { bodyTubeRadius, bool, countOf, finCant, num } from '../../tree/nodeProps';

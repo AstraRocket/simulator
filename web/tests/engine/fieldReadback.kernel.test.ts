@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ComponentNode, ComponentType, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../src/engine/types';
 import { FIELDS, type Field } from '../../src/services/design/componentFields';
 import {
   isKernelAutoKey,

@@ -1,4 +1,4 @@
-import type { StaticInfo } from '../../engine/openRocketEngine';
+import type { StaticInfo } from '../../engine/types';
 import type { ReportModel } from './reportModel';
 import type { DesignInfo, DesignFinSet, DesignStat, DesignStatGroup } from '../files/orkTypes';
 import i18n from '../../i18n';

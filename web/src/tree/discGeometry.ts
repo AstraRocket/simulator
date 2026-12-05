@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../engine/types';
 import { innerTubeRadius, noseConeAftRadius, num, positionOf, transitionOuterRadius } from './nodeProps';
 import { KERNEL_DEFAULTS } from './kernelDefaults';
 import { partLength, startFromPosition } from './position';

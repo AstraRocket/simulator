@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import type { LaunchConditions } from '../../../../src/services/design/orkTree';
 import { updateNode } from '../../../../src/services/design/treeEdit';
 import { configuredTree } from '../../../../src/services/flight/flightConfigs';
@@ -11,8 +11,8 @@ import { wireLoadedOrk } from '../../../../src/services/files/wireLoadedOrk';
 // A configuration with no entry falls back to the default (FlightConfigurableParameterSet.java:142-150);
 // savers then write only the bare default (RecoveryDeviceSaver.java:31-45, AxialStageSaver.java:48-64).
 
-vi.mock('../../../../src/engine/openRocketEngine', async (original) => ({
-  ...(await original<typeof import('../../../../src/engine/openRocketEngine')>()),
+vi.mock('../../../../src/engine/backends/openrocket/openRocketEngine', async (original) => ({
+  ...(await original<typeof import('../../../../src/engine/backends/openrocket/openRocketEngine')>()),
   OpenRocketDesign: {
     buildTree: () => ({ setMotorById: () => {}, setMotorIgnitionById: () => {}, staticInfo: () => ({}) }),
   },

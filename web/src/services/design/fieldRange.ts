@@ -1,4 +1,4 @@
-import type { ComponentInfo, ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentInfo, ComponentNode, RocketTree } from '../../engine/types';
 import { KERNEL_DEFAULTS, KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
 import { MAX_CANT, MAX_FIN_COUNT, MAX_INSTANCE_COUNT, MAX_LINE_COUNT, num, str } from '../../tree/nodeProps';
 import {

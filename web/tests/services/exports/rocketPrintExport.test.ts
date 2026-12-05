@@ -4,7 +4,7 @@ import { unzipSync } from 'fflate';
 import { downloadRocket3mf, solidFor } from '../../../src/services/exports/rocketPrintExport';
 import { makeWatertight } from '../../../src/services/exports/solidMesh';
 import * as saveFile from '../../../src/services/files/saveFile';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const tree = {
   name: 'Bertha',

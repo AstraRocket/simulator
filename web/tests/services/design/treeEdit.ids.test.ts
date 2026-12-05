@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { addPart, defaultNode, updateNode } from '../../../src/services/design/treeEdit';
 import { findNode } from '../../../src/tree/findParts';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 describe('treeEdit node ids survive a reload', () => {
   it('a new node never reuses an id already in the tree, even when the tree came from an earlier session', async () => {

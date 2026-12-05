@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { defaultNode } from '../../../src/services/design/treeEdit';
 import { defaultMaterialPatch } from '../../../src/services/design/materialSlots';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
-import type { ComponentNode, ComponentType } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine } from '../../testing/kernelGeometry';
 

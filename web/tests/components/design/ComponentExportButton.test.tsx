@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { ComponentExportButton } from '../../../src/components/design/ComponentExportButton';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const fin = { type: 'trapezoidfinset', id: 'f1' } as unknown as ComponentNode;
 

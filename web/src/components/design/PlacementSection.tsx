@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ComponentPosition } from '../../engine/openRocketEngine';
+import type { ComponentPosition } from '../../engine/types';
 import { UnitChip } from '../common/UnitChip';
 import { SelectRow } from '../common/SelectRow';
 import { useUnits } from '../../prefs/useUnits';

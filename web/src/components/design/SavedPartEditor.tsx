@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { hasMaterial, isRecoveryDevice } from '../../tree/componentKinds';
 import { pinSavedSize, statesRadius, updateCustomPart, type PartMeta } from '../../services/parts/customParts';
 import type { CustomPart } from '../../services/parts/presetStore';

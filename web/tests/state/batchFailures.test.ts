@@ -10,7 +10,7 @@ import { useWorkspaceStore } from '../../src/state/store';
 import i18n from '../../src/i18n';
 import { KeyedError } from '../../src/i18n/keyedError';
 import { seatMotor, CURVELESS } from '../testing/seatMotor';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import type { SimPrefs } from '../../src/services/flight/simulations';
 
 const st = () => useWorkspaceStore.getState();

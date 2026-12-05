@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { innerTubeRadius, num } from '../../tree/nodeProps';
 import { degToRad } from '../../prefs/units';
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { __setEngineForTests, OpenRocketDesign, type RocketTree } from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 import { FIELDS, type Field } from '../../src/services/design/componentFields';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deviceDescent, sustainerDescentMass } from '../../../src/services/flight/recoveryFlown';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 const branch = (name: string, mass: number) => ({
   name,

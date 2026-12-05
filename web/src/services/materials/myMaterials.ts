@@ -1,5 +1,5 @@
 // Desktop's material manager (`MaterialEditPanel`, `CustomMaterialDialog`).
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import {
   documentMaterialsOf,
   withDocumentMaterial,

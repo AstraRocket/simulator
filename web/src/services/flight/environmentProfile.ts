@@ -1,4 +1,4 @@
-import type { FlightSeries } from '../../engine/openRocketEngine';
+import type { FlightSeries } from '../../engine/types';
 
 // Ascent and descent stay separate: turbulent wind differs between the two passes through each altitude.
 

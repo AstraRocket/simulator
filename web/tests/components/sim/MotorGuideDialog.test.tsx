@@ -7,7 +7,7 @@ import { configOf, useWorkspaceStore } from '../../../src/state/store';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { resultKey, simInputs } from '../../../src/services/flight/simulations';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
-import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/types';
 import type { GuideRow, MotorGuide } from '../../../src/services/flight/motorGuide';
 
 const curve = {

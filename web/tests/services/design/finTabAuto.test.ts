@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { autoFinTab, canAutoFinTab } from '../../../src/services/design/finTabAuto';
 import { kernelLength } from '../../../src/tree/kernelDefaults';
 

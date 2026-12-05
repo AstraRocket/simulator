@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import type { ComponentNode, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { embeddedMotorFile } from '../../../../src/services/files/ork/embeddedMotors';
 import { importOrk } from '../../../../src/services/files/orkFile';
 import { orkArchive } from '../../../../src/services/files/saveOrk';

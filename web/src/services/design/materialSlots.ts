@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { KERNEL_MATERIALS } from '../../tree/kernelDefaults';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { isMaterialType, type MaterialType } from '../materials/materialTypes';

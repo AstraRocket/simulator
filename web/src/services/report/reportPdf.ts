@@ -1,5 +1,5 @@
 import { saveBlob, exportFilename } from '../files/saveFile';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
 import { launcherKind, withLauncher } from '../design/launcher';
 import type { ReportModel } from './reportModel';

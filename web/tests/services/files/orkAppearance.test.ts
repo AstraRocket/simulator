@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
 import { walkNodes } from '../../../src/tree/treeWalk';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { BUILDER_DEFAULT, INSIDE_COLOR_TYPES, partLooks } from '../../../src/services/design/appearance';
 import { noteTexts } from '../../testing/importNotes';
 import { DEFAULT_PART_COLORS } from '../../../src/services/design/partColors';

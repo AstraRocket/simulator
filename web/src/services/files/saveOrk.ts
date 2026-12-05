@@ -2,7 +2,7 @@
 import { zipSync, strToU8, type Zippable } from 'fflate';
 import { exportOrk, type OrkTreeExportInput } from './orkFile';
 import { saveBlob, saveText, exportFilename } from './saveFile';
-import type { RocketTree, StaticInfo } from '../../engine/openRocketEngine';
+import type { RocketTree, StaticInfo } from '../../engine/types';
 import type { FlightConfig } from '../flight/flightConfigs';
 import type { Keyed } from '../../i18n/keyedError';
 import type { ComponentFigures, StageFigures } from './rktExport';

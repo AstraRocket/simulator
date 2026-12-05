@@ -1,6 +1,5 @@
 # AstraRocket - Architecture & internals
 
-
 > The developer/architecture reference: the extracted engine, the WASM/JS build pipeline and backend
 > selection, threading (the simulation Web Worker), and the motor / material / component / `.ork`
 > data flows.
@@ -13,7 +12,7 @@
 AstraRocket runs the **OpenRocket physics kernel** in the browser, compiled to **WebAssembly** (with a **JavaScript fallback**). It's a monorepo:
 
 - `engine-java/` - the OpenRocket physics core (from its **unstable** branch), extracted + minimally patched for TeaVM, compiled to **two** targets: a WebAssembly (WASM-GC) module and a JavaScript module (GPL-3.0; see `engine-java/ATTRIBUTION.md`).
-- `web/` - the responsive UI: Vite + React + TypeScript + Tailwind CSS. Consumes the engine through a typed wrapper (`web/src/engine/openRocketEngine.ts`), which picks the backend at load and shows which one is active in the header.
+- `web/` - the responsive UI: Vite + React + TypeScript + Tailwind CSS. Reaches the engine only through `engine()` in `web/src/engine/backend.ts`, which implements the contract in `web/src/engine/contract.ts` over the OpenRocket wrapper (`web/src/engine/backends/openrocket/openRocketEngine.ts`) or, when chosen in Settings, astra (`web/src/engine/backends/astra.ts` over `engine-astra/`). The shapes the app and the engine share live in `web/src/engine/types.ts`. See [ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md).
 
 ## Where code goes in `web/src`
 
@@ -37,17 +36,17 @@ The same goes for the models `SimulationConditions` holds: the atmosphere, wind,
 
 Extracted sources by area:
 
-| files | package | what it is |
-|------:|---------|------------|
-| 73 | `rocketcomponent` | rocket model: nose cone, body tube, fins, stages, motor mounts, flight configs |
-| 60 | `util` | math/geometry helpers (Coordinate, quaternions, interpolation) |
-| 42 | `simulation` | flight simulator: RK4/RK6 integrators, steppers, tumble detection, flight events/data |
-| 19 | `aerodynamics` | Extended Barrowman + RASAero CP / drag / stability (force breakdown) |
-| 16 | `unit` | unit system (SI internally) |
-| 12 | `models` | atmosphere (ISA), gravity models, wind |
-| 10 | `motor` | thrust-curve motor model |
-| 4 | `masscalc` | CG / mass / moment-of-inertia |
-| … | rest | logging, i18n, materials, presets, appearance |
+| files | package           | what it is                                                                            |
+| ----: | ----------------- | ------------------------------------------------------------------------------------- |
+|    73 | `rocketcomponent` | rocket model: nose cone, body tube, fins, stages, motor mounts, flight configs        |
+|    60 | `util`            | math/geometry helpers (Coordinate, quaternions, interpolation)                        |
+|    42 | `simulation`      | flight simulator: RK4/RK6 integrators, steppers, tumble detection, flight events/data |
+|    19 | `aerodynamics`    | Extended Barrowman + RASAero CP / drag / stability (force breakdown)                  |
+|    16 | `unit`            | unit system (SI internally)                                                           |
+|    12 | `models`          | atmosphere (ISA), gravity models, wind                                                |
+|    10 | `motor`           | thrust-curve motor model                                                              |
+|     4 | `masscalc`        | CG / mass / moment-of-inertia                                                         |
+|     … | rest              | logging, i18n, materials, presets, appearance                                         |
 
 (about 270 kernel files under `src/java/`, plus `src/shims/`, `src/jdkstubs/` and the `src/api/` facade: about 290 Java files in all.)
 
@@ -81,7 +80,7 @@ The worked example is the parachute panel's **Descent sizing** block and the **M
 
 `services/flight/recoveryFlown.ts` is the other half: it reads what a run recorded for a named recovery device - the mass series at its deployment event, and the velocity at the END of its descent phase (the next chute, or the ground) where the rate has settled. The readout switches to those figures and says so, naming the branch when the flight had more than one. An **outdated** run falls back to the estimate rather than quoting a rocket that has since moved.
 
-The two suggested diameters stay an estimate permanently and are marked as one, because *what size should I use* is a question about a design that has not flown and no simulation answers it. The marker goes on a readout's **label**, never in place of a unit chip: that chip is the control that sets the readout's unit, and a marker is not worth a control.
+The two suggested diameters stay an estimate permanently and are marked as one, because _what size should I use_ is a question about a design that has not flown and no simulation answers it. The marker goes on a readout's **label**, never in place of a unit chip: that chip is the control that sets the readout's unit, and a marker is not worth a control.
 
 ## Build → run pipeline
 
@@ -89,13 +88,13 @@ The two suggested diameters stay an estimate permanently and are marked as one, 
 2. The built artifacts are committed so the web app builds without a JDK:
    - JS → `web/src/engine/vendor/openrocket-engine.mjs`
    - WASM → `web/public/engine/openrocket-engine.wasm` (+ its `*.wasm-runtime.js`)
-3. `web/` imports them through the typed `openRocketEngine.ts` wrapper; React never touches the raw modules.
+3. `web/` imports them through the typed `backends/openrocket/openRocketEngine.ts` wrapper, which only `engine/backend.ts` imports; React never touches the raw modules.
 
-**Backend selection.** `initEngine()` loads **WASM-GC by default** (faster) and falls back to the **JS** build when the browser lacks WASM support or a load fails. Both are loaded **dynamically** (a separate chunk / fetch), so only one is ever downloaded, never both. Override with `?engine=js` / `?engine=wasm` (or `localStorage.setItem('astrarocket:engine', …)`); the header badge shows which is live. The two backends are verified **bit-identical**.
+**Backend selection.** Settings ▸ Simulation ▸ Engine picks the backend: Automatic (the default), OpenRocket (WebAssembly), OpenRocket (JavaScript) or Astra. Automatic is OpenRocket: `engine().load()` loads **WASM-GC** (faster) and falls back to the **JS** build when the browser lacks WASM support or a load fails. Both are loaded **dynamically** (a separate chunk / fetch), so only one is ever downloaded, never both. Astra is `engine-astra/` (the Rust kernel in `web/public/engine/astra-kernel.wasm` and its TypeScript front end): it answers every read itself and never falls back to OpenRocket, so a kernel that fails to load fails the engine's load, with Retry. The choice is stored under `astrarocket:engine` (`storeBackendPref` in `web/src/engine/backend.ts`), and the page reloads to apply it, since the backend is chosen once per page, the sim workers' included; the workspace is kept by the unload flush and restored on load. Settings is the only way to choose; the address never picks the engine. A stored `js` / `wasm` from before astra still reads as the OpenRocket builds, and a stored `compare` works in development builds only. The header badge shows which is live (`wasm`, `js` or `astra`). A run flown on OpenRocket shows as outdated on Astra, and the other way around: on Astra the result key carries `engine: 'astra'` (`simPrefsOf`), which OpenRocket's keys leave out, so saved runs keep their keys. The end-to-end suite runs on any backend with `E2E_ENGINE=astra` (or `or-js`, `or-wasm`), which seeds the stored choice (`web/e2e/base.ts`). The two backends are not bit-identical. The JS build drops parentheses from some expressions where the right operand has the same precedence (`offset + (outer - inner)` compiles to `offset + outer - inner`; also `a * (b / c)`), so it rounds differently from the Java source in places, while the WASM build follows the source. Static figures and sweeps differ by 1 or 2 ulp and flights by small integrated drift. Where a 1-ulp position decides a discrete choice (the slice count of a canted fin root) the JS build can differ by much more, about 1e-5 relative in the one case found. The parity test (`engine-java/README.md`) and the contract scenarios (`web/tests/contract/`) hold them to bands; the astra mass model matches the WASM build exactly.
 
 TeaVM requires `optimization = NONE` + `fastGlobalAnalysis = true` (see `engine-java/build.gradle`) - its default optimizer miscompiles the kernel (zeroes masses / collapses fin instances). WASM-GC additionally needs the copy-constructor `ArrayList.clone()` patch (its strict casts reject the JVM's `(ArrayList) super.clone()`).
 
-**Threading.** The **interactive** engine calls - live CG/CP/stability on every edit (`staticInfo`), the aero sweep (`getAeroSweep`), component info - run **synchronously on the main thread** (they're fast, ~ms, and want to be instant). The **flight simulation** (`simulate`, ~500 ms) runs in a **Web Worker** with its own engine instance, so a run never freezes the UI (`engine/simClient.ts` + `engine/simWorker.ts`; the worker builds the identical rocket via the shared `services/design/buildRocket.ts`). Running several simulations is a **pool** of those workers, up to one per core less one and capped at four, so a batch flies several at a time rather than one after another; the rest queue, and idle workers are reaped. `simulate()` inside a worker is a synchronous engine call, so one request per worker is what lets a hung simulation be killed on its own without disturbing the others.
+**Threading.** The **interactive** engine calls - live CG/CP/stability on every edit (`staticInfo`), the aero sweep (`getAeroSweep`), component info - run **synchronously on the main thread** (they're fast, ~ms, and want to be instant). The **flight simulation** (`simulate`, ~500 ms) runs in a **Web Worker** with its own engine instance, so a run never freezes the UI (`engine/simClient.ts` + `engine/simWorker.ts`; the worker builds the identical rocket via the shared `services/design/buildRocket.ts`). Running several simulations is a **pool** of those workers, up to one per core less one and capped at four, so a batch flies several at a time rather than one after another; the rest queue, and idle workers are reaped. A `runBatch` request is split the same way (`runBatchInWorkers`): each worker builds the design once and flies its share of the samples on it, dealt out in turn so a sweep loads every worker alike, and the shares come back merged in sample order, the same answer for any number of workers. `simulate()` inside a worker is a synchronous engine call, so one request per worker is what lets a hung simulation be killed on its own without disturbing the others.
 
 **App state.** The app has one Zustand store, `useWorkspaceStore` in `web/src/state/store.ts`, composed of slices. `store.ts` is the editing core: the design tree, the simulations and flight configurations, and undo history. `state/viewSlice.ts` holds navigation (which tab and pane are open, the center view, the schematic's controls), which is not part of the design and is not in undo history. `state/fileSlice.ts` holds opening, importing and replacing the workspace, including `openOrkFile`, `openExample` and `homeForImport`. `state/designLibrarySlice.ts` holds the saved designs (`openDesign`, `saveDesignAs`, `renameDesign`, `deleteDesign`), and `state/exportSlice.ts` holds saving and exporting (`saveOrk`, `saveRkt`, `exportPrint`, `saveRasaero`, `exportJson`, `exportComponent`). `state/workspaceHandoff.ts` holds what they share: the claim tokens that make an overtaken action stop, and the flush of the outgoing design. `state/workspaceSelectors.ts` holds the store's pure helpers and selectors (`selectActive`, `selectConfig`, `selectDesignName`), outside `store.ts` because the slices read them while `store.ts` is still loading. `state/workInProgress.ts` answers whether a reload now would interrupt something: a batch of flights, a drift sweep, or a dialog waiting on an answer.
 
@@ -124,7 +123,7 @@ Everything the app needs is static (the WASM kernel runs the physics in-browser 
 
 Two deliberate exclusions and additions:
 
-- The **JS fallback engine** (~1.1 MB, emitted twice - main thread and sim worker) is kept *out* of the precache and runtime-cached on first use instead. WASM-GC is the path essentially every current browser takes, so precaching ~2.2 MB of unused fallback on every install is a bad trade.
+- The **JS fallback engine** (~1.1 MB, emitted twice - main thread and sim worker) is kept _out_ of the precache and runtime-cached on first use instead. WASM-GC is the path essentially every current browser takes, so precaching ~2.2 MB of unused fallback on every install is a bad trade.
 - The **`data`-branch catalogs** get a `StaleWhileRevalidate` rule, so they render instantly from cache and refresh in the background - which is how a weekly catalog refresh reaches an installed copy.
 
 The worker is registered with `registerType: 'prompt'`, not `autoUpdate`: a silent activation reloads the page, which would interrupt an edit in progress. `components/layout/UpdateToast.tsx` asks instead. A waiting worker activates only when the page posts `SKIP_WAITING`, so an offer that is never answered would hold the tab on the old build for the life of the tab; the toast therefore applies the update itself once the tab has been hidden for `UPDATE_APPLY_HIDDEN_MS` with no simulation in flight.
@@ -135,7 +134,7 @@ Icons are generated from `web/public/favicon.svg` by `npm run gen:icons` (rerun 
 
 ## The guide, and searching it
 
-`website/` is a Docusaurus site and the only copy of the documentation. The deploy builds it once and uses it twice: published at the docs URL, and copied into `web/public/docs` so the app carries it. The in-app **Help** dialog (`components/layout/HelpDialog.tsx`) is a second *renderer* over those built pages, never a second copy: it frames them and strips the site chrome with an embed stylesheet that ships with the docs (`website/src/css/custom.css`). `web/public/docs` is gitignored, so a dev build has no docs until `npm run docs:build` has been run, and the dialog offers the docs site instead.
+`website/` is a Docusaurus site and the only copy of the documentation. The deploy builds it once and uses it twice: published at the docs URL, and copied into `web/public/docs` so the app carries it. The in-app **Help** dialog (`components/layout/HelpDialog.tsx`) is a second _renderer_ over those built pages, never a second copy: it frames them and strips the site chrome with an embed stylesheet that ships with the docs (`website/src/css/custom.css`). `web/public/docs` is gitignored, so a dev build has no docs until `npm run docs:build` has been run, and the dialog offers the docs site instead.
 
 Addressing is the whole offline story. `docs/<slug>/index.html` is the exact key Workbox precaches each page under; `docs/<slug>/` is not (`directoryIndex` is off), so every link inside the frame is intercepted and re-opened as a file. `npm run e2e:offline-help` proves it against a real build and a real worker.
 
@@ -144,7 +143,7 @@ The contents rail, the page headings and the search index are all read out of th
 **Two searches, because there are two places to search from.**
 
 - The published site uses `@easyops-cn/docusaurus-search-local`, whose index is built with the site and fetched with a `?_=<hash>` of the sources behind it, so a deploy cannot be answered from a cached old index. That hash is what `docsDir` is for in this plugin and nothing else, which is why it lists `i18n` as well: the default is the English sources alone, so a Spanish-only change would not move it. That index is kept out of the app precache (`globIgnores` in `web/vite.config.ts`): it is about 1 MB per language, and the dialog could not use the plugin anyway, because the embed stylesheet hides the navbar its search box lives in.
-- The dialog searches the built pages themselves (`services/app/helpSearch.ts`). The first search fetches every page the rail lists, splits each at its `h2`/`h3` anchors, and keeps that for the session. A section matches only if *every* word typed appears in it, ranked heading over body over page title, and opening a result marks the words in the frame and scrolls to the first one. Because it reads the same precached files the frame renders, it works offline with nothing extra shipped and no index that can drift from the pages it describes.
+- The dialog searches the built pages themselves (`services/app/helpSearch.ts`). The first search fetches every page the rail lists, splits each at its `h2`/`h3` anchors, and keeps that for the session. A section matches only if _every_ word typed appears in it, ranked heading over body over page title, and opening a result marks the words in the frame and scrolls to the first one. Because it reads the same precached files the frame renders, it works offline with nothing extra shipped and no index that can drift from the pages it describes.
 
 ## Motor data & thrust-curve caching
 
@@ -162,7 +161,7 @@ Motors come from [thrustcurve.org](https://www.thrustcurve.org), in two tiers th
 
    **Imported motors.** A user can import a `.eng` (RASP) or `.rse` (RockSim) file - each carries its own thrust curve, so neither needs a thrustcurve lookup: `engParser.ts` / `rseParser.ts` parse them, the `MotorStore` persists the result (`motors:custom`), `loadCatalog()` merges it into the picker (flagged, deletable), and `catalogMotorSpec` builds its `MotorSpec` from the stored samples. `motorDb.importCustomMotors` picks the parser from the file's bytes rather than its extension, the way `designFile.ts` does for `.ork`/`.rkt`. This is user content, symmetric to custom materials.
 
-   **`.rse` is the richer of the two**, and `rseParser.ts` is a TypeScript PORT of `file/motor/RockSimMotorLoader.java`, not an extraction of it, for the reason the `.rkt` reader is one: that class is SAX-based and pulls in SimpleSAX, WarningSet, MotorDigest, Manufacturer and ThrustCurveMotor.Builder, which is the file-loading machinery the extraction leaves behind. What the format adds over RASP is the motor TYPE (a hybrid imports as a hybrid), a delay list that can say *plugged*, the real launch CG, and a per-sample mass column - so `samplesToMotorSpec` flies the measured mass curve instead of reconstructing one from cumulative impulse. Three upstream pieces are deliberately not ported, each documented at the top of the file: `MotorDigest` (nothing here de-duplicates motors across files), manufacturer-based type inference (no `Manufacturer` table on this side), and `AbstractMotorLoader.calculateMass` - that last one because `samplesToMotorSpec` already does the identical arithmetic for every motor without a mass column, which `rseParser.test.ts` holds the two to.
+   **`.rse` is the richer of the two**, and `rseParser.ts` is a TypeScript PORT of `file/motor/RockSimMotorLoader.java`, not an extraction of it, for the reason the `.rkt` reader is one: that class is SAX-based and pulls in SimpleSAX, WarningSet, MotorDigest, Manufacturer and ThrustCurveMotor.Builder, which is the file-loading machinery the extraction leaves behind. What the format adds over RASP is the motor TYPE (a hybrid imports as a hybrid), a delay list that can say _plugged_, the real launch CG, and a per-sample mass column - so `samplesToMotorSpec` flies the measured mass curve instead of reconstructing one from cumulative impulse. Three upstream pieces are deliberately not ported, each documented at the top of the file: `MotorDigest` (nothing here de-duplicates motors across files), manufacturer-based type inference (no `Manufacturer` table on this side), and `AbstractMotorLoader.calculateMass` - that last one because `samplesToMotorSpec` already does the identical arithmetic for every motor without a mass column, which `rseParser.test.ts` holds the two to.
 
    The catalog mirror, per-motor entries, and imported motors all persist through the swappable **`MotorStore`** (`web/src/services/motors/motorStore.ts`; default `KeyValueMotorStore` over IndexedDB), which owns the freshness policy (catalog signature, per-entry TTL). Replace it with `setMotorStore(...)` to move motor data elsewhere - see **Where user data lives** below.
 
@@ -198,6 +197,7 @@ Real manufacturer parts (Estes/Apogee/LOC/BlueTube/…), the third and last refe
   npm run sync:preset-digests
   npm run check:digests
   ```
+
 - **`web/src/services/parts/componentDb.ts`** loads it (a discriminated union by `type`) and filters.
 - **UI:** contextual **"Select a part…"** pickers in the editor for every type with a catalog (`componentKinds.hasCatalog`; an inner tube picks from the body tube rows). `treeEdit.catalogPatch` turns a row into node fields: geometry, material and density, a nose cone's or transition's shoulders (`presetShoulder`, as `Transition.loadFromPreset` applies them), a parachute's diameter, Cd, lines, packed size, canopy and line materials and mass override (anything the row leaves unstated goes back to a new parachute's value), a rail button's dimensions and its mass and drag overrides. Applying a part is pure app-side; the engine is unchanged.
 - **The default design** is built from catalog rows (`DEFAULT_PRESETS` in `services/design/defaultRocket.ts`). Its nose cone, Estes PNC-50KA, takes the row's stated wall and shoulder and the density that spreads its stated 3.7 g over its volume, so it weighs what a picked PNC-50KA weighs.
@@ -225,7 +225,7 @@ Neither side is lossless in general, and both say so: RockSim has ring tails, de
 
 ## Example rockets
 
-The sixteen designs OpenRocket ships and opens from *File → Open Example*, bundled with the app under `web/public/examples/` and listed by a generated `examples.generated.json`.
+The sixteen designs OpenRocket ships and opens from _File → Open Example_, bundled with the app under `web/public/examples/` and listed by a generated `examples.generated.json`.
 
 `web/scripts/sync-examples.mjs` (`npm run sync:examples`) pulls them from the **same commit `engine-java/extract/UPSTREAM` pins for the engine**, so an example can never demonstrate a feature the bundled kernel does not have. It also **strips each file's stored `<flightdata>`**: 90% of the bytes - 2.9 MB of the 3.3 MB across the set - and dead weight here, because `orkImport` never reads it (the app runs its own simulations). Stripped, the set is ~330 kB. Designs, appearances, decals and embedded thrust curves are untouched.
 
@@ -271,12 +271,12 @@ A run's numbers are kept and the row reads **outdated** rather than being thrown
 
 Outdated is **derived, never stored**. When a run is dispatched, the row records `resultKey` (`services/flight/simulations.ts`): one comparable string over everything the flight is computed from. `isOutdated` compares it with the key of the current inputs, so there is no trigger to forget, an edit undone back to the flown value reads current again, and the comparison survives a reload. The key covers four inputs:
 
-| input | in the key as |
-|-------|---------------|
-| the design tree | `flightKey(tree)`: every component, less the root's descriptive fields and part names (a renamed recovery device still counts, because a run names the device each deployment came from) |
-| the flight configuration (motor, ignition, deployment, separation, stage active) | the configuration less its id and name |
-| the simulation's launch conditions | `launch`, less where the weather came from |
-| the run preferences in Settings ▸ Simulation | `effectivePrefs`: the row's own overrides over the globals, read in `SIM_PREF_KEYS` order |
+| input                                                                            | in the key as                                                                                                                                                                            |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the design tree                                                                  | `flightKey(tree)`: every component, less the root's descriptive fields and part names (a renamed recovery device still counts, because a run names the device each deployment came from) |
+| the flight configuration (motor, ignition, deployment, separation, stage active) | the configuration less its id and name                                                                                                                                                   |
+| the simulation's launch conditions                                               | `launch`, less where the weather came from                                                                                                                                               |
+| the run preferences in Settings ▸ Simulation                                     | `effectivePrefs`: the row's own overrides over the globals, read in `SIM_PREF_KEYS` order                                                                                                |
 
 **A new flight input has to go into `resultKey`**, or a change to it never ages a result. Results are **persisted** (`workspaceStore` splits them out to their own storage key), so a missing input does not merely mislead for a session: the row still claims to be current after a reload. A summary read from a `.ork` (`fileSummary`) carries a key and ages the same way.
 
@@ -290,7 +290,7 @@ Outdated is **derived, never stored**. When a run is dispatched, the row records
 .ork (zip)  →  orkFile.importOrk()  →  RocketTree  →  OpenRocketDesign.buildTree()  →  staticInfo() / simulate()
 ```
 
-- **`web/src/services/files/orkFile.ts`** re-exports the reader (`orkImport.ts`) and the writer (`orkExport.ts`); the reader unzips with `fflate` (`ork/importUnpack.ts`, with a zip-bomb guard) and parses the OpenRocket XML with `DOMParser`. No Java loader, no network - OpenRocket's own `.ork` loader lives in *core* (`core/.../file/openrocket`), but parsing in JS is far lighter than dragging it through TeaVM.
+- **`web/src/services/files/orkFile.ts`** re-exports the reader (`orkImport.ts`) and the writer (`orkExport.ts`); the reader unzips with `fflate` (`ork/importUnpack.ts`, with a zip-bomb guard) and parses the OpenRocket XML with `DOMParser`. No Java loader, no network - OpenRocket's own `.ork` loader lives in _core_ (`core/.../file/openrocket`), but parsing in JS is far lighter than dragging it through TeaVM.
 - **`web/src/services/files/loadOrk.ts`** orchestrates: `parseDesignFile` (either format, `designFile.ts`) → `buildForImport` → resolve EVERY flight configuration's motors against our catalog (`matchCatalogMotor` → `catalogMotorSpec`, one resolution per distinct motor however many configurations use it, falling back to a curve the file embeds) → `staticInfo` on the one the file marks default. `wireLoadedOrk` then turns each configuration into a `FlightConfig`, keeping the file's own `configid`, with a simulation to fly it. Unresolved motors / unsupported components surface as notes on the loaded-design banner.
 - **Import notes are keyed** (`services/files/importNote.ts`). An `ImportNote` is either `{ key, values? }`, naming an `importNote.*` translation (present in all ten locales) and the data it interpolates, or a plain string, which is final text: a repair note the app translated when it made it, or a note a workspace saved by an older build already holds. The `.ork` and `.rkt` importers emit keyed notes, and `LoadedBanner` renders each with `importNoteText(n, t)`, so a note reads in the language the app is showing now, not the one it had when the file was opened.
 
@@ -429,16 +429,16 @@ Small UI preferences (dashboard columns, picker filters) also stay on localStora
 
 The engine, the component tree and every saved file are **pure SI / radians**. Units are a display-and-entry concern that lives only at the UI edge - a unit that leaks inward is how upstream OpenRocket got bugs like #2475, and `.ork` round-trips have to stay byte-stable.
 
-- **`web/src/prefs/units.ts`** - the unit groups (mirroring the desktop's `UnitGroup`), their SI factors, and the pure conversion functions. The convention matches the desktop: `si = (ui + offset) * toSI`, with `offset` used only by temperature. `siToUiDelta` converts a *difference* rather than a reading, so a 1 K spinner step is 1 °C and not −272.15.
+- **`web/src/prefs/units.ts`** - the unit groups (mirroring the desktop's `UnitGroup`), their SI factors, and the pure conversion functions. The convention matches the desktop: `si = (ui + offset) * toSI`, with `offset` used only by temperature. `siToUiDelta` converts a _difference_ rather than a reading, so a 1 K spinner step is 1 °C and not −272.15.
 - **`web/src/prefs/useUnits.ts`** - the React hook everything that puts a number on screen goes through: `sym / toUi / fromUi / fmt / step / factor` for the preference-level units, plus `at(scope, quantity)` for one field's own. `at` is a plain function rather than its own hook because fields are rendered in loops. `fmt` is locale-aware (it routes through `i18n/format`).
 - **`web/src/components/common/UnitChip.tsx`** - the unit printed beside a value, as a picker for that field.
 
 Two layers, both persisted in `settings.ts`, resolved by `unitFor(units, unitOverrides, quantity, scope)`:
 
-| field | keyed by | written by | reach |
-| --- | --- | --- | --- |
-| `units` | quantity | the Units tab only | everything without an override of its own |
-| `unitOverrides` | field (`unitScope(…)`) | `UnitChip` only | that one field |
+| field           | keyed by               | written by         | reach                                     |
+| --------------- | ---------------------- | ------------------ | ----------------------------------------- |
+| `units`         | quantity               | the Units tab only | everything without an override of its own |
+| `unitOverrides` | field (`unitScope(…)`) | `UnitChip` only    | that one field                            |
 
 **A chip changes its own field and stops there.** Re-basing every length in the app is too big an effect to hang off a small control beside one number. Component fields are scoped by component TYPE, not per instance, so selecting another body tube does not forget the unit just set on that card.
 

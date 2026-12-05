@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { importOrk } from '../../../src/services/files/orkFile';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const ork = (rocket: string, parts: string): string => `<?xml version='1.0' encoding='utf-8'?>
 <openrocket version="1.10" creator="test"><rocket><name>R</name>${rocket}

@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { bodyRadiusAt } from '../../../tree/finPlanform';
 import { isChainType } from '../../../tree/componentKinds';
 import { hasShoulder, profileEnds, shouldersOf, type Shoulder } from '../../../tree/shapeProfile';

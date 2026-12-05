@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { DeploymentSection } from '../../../src/components/config/DeploymentSection';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
 import { recoveryColumns } from '../../../src/components/config/configColumns';
 import i18n from '../../../src/i18n';

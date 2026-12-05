@@ -3,7 +3,7 @@ import i18n from '../i18n';
 import { confirm } from './confirmStore';
 import { prompt } from './promptStore';
 import { sharedLauncher } from '../services/design/launcher';
-import type { RocketTree } from '../engine/openRocketEngine';
+import type { RocketTree } from '../engine/types';
 import type { LaunchConditions } from '../services/design/orkTree';
 import { repairValues } from '../services/design/repairValues';
 import { wireLoadedOrk } from '../services/files/wireLoadedOrk';

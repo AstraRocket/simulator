@@ -4,7 +4,7 @@ import { buildPieces, piecesBounds } from '../../../../src/components/canvas/roc
 import { buildSchematicShapes } from '../../../../src/components/canvas/schematic/schematicShapes';
 import { axialChain } from '../../../../src/tree/position';
 import { syncDerived } from '../../../../src/services/design/treeEdit';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 import { kernelGeometry, loadEngine } from '../../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../../testing/kernelTimeout';
 import { ENGLISH_LABELS } from '../../../testing/schematicLabels';

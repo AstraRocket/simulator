@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { tubeRadii } from '../../tree/discGeometry';
 import { hasShoulder, shouldersOf } from '../../tree/shapeProfile';
 import { axialFrames, type AxialFrame } from '../../tree/axialRebase';

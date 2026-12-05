@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from 'react';
 import type { Simulation, SimPrefs, SimStatus, SimRun } from '../../services/flight/simulations';
 import { isOutdated, simStatus, simStatusLabel } from '../../services/flight/simulations';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { useUnits } from '../../prefs/useUnits';
 import { DEFAULT_SIM_COLS, resultCell, simColumnLabel } from './simColumns';
 import { NO_VALUE } from '../../i18n/noValue';

@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  OpenRocketDesign,
-  type MotorSpec,
-  type SimulationOptions,
-} from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, SimulationOptions } from '../../../src/engine/types';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
 import { wireLoadedOrk } from '../../../src/services/files/wireLoadedOrk';
 import { simConditions } from '../../../src/services/flight/simulations';

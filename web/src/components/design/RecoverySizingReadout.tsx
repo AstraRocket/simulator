@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode, FlightResult } from '../../engine/openRocketEngine';
+import type { ComponentNode, FlightResult } from '../../engine/types';
 import { useUnits } from '../../prefs/useUnits';
 import { unitScope } from '../../prefs/units';
 import { num } from '../../tree/nodeProps';

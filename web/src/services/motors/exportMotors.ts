@@ -1,4 +1,4 @@
-import type { MotorSpec, RocketTree } from '../../engine/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../engine/types';
 import { catalogDigest, loadCatalog, matchCatalogMotor, sameMaker } from './motorDb';
 import { liveMotors, type FlightConfig } from '../flight/flightConfigs';
 import type { OrkExportMotor } from '../files/orkFile';

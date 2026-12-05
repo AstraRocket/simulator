@@ -1,11 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  OpenRocketDesign,
-  type MotorSpec,
-  type RocketTree,
-  type SimulationOptions,
-} from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree, SimulationOptions } from '../../src/engine/types';
 import { simConditions } from '../../src/services/flight/simulations';
 import { airDensity } from '../../src/services/flight/recoverySizing';
 import type { AtmosphereLevel } from '../../src/services/design/orkTree';

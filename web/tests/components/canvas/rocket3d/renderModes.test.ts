@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../src/engine/types';
 import { figureLooks } from '../../../../src/services/design/appearance';
 import { DEFAULT_PART_COLORS } from '../../../../src/services/design/partColors';
 import { drawnOpacity } from '../../../../src/components/canvas/rocket3d/drawnOpacity';

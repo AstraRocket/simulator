@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { catalogDigest, type CatalogMotor } from '../../../src/services/motors/motorDb';
-import { PLUGGED_DELAY } from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../../src/engine/types';
 
 // Desktop masses are `ThrustCurveMotor.getLaunchMass` from the engine commit's OpenRocket build (scripts/motor-digests/MotorDump.java), keyed by digest.
 const CATALOG = JSON.parse(

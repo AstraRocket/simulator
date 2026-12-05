@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { specToTree, type RocketSpec } from '../testing/specTree';
-import type { ComponentNode, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { KERNEL_MATERIALS } from '../../src/tree/kernelDefaults';
 
 const baseSpec = {

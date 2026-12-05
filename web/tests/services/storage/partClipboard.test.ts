@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { nsKey } from '../../../src/services/storage/storageKeys';
 import { onPartClipboard, readPartClipboard, writePartClipboard } from '../../../src/services/storage/partClipboard';
 

@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import { findStages } from '../../tree/findParts';
 import { stageNodes } from '../../tree/treeWalk';
 import { engineTree } from './engineTree';

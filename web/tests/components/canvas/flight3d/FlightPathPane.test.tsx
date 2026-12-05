@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { FlightPathPane } from '../../../../src/components/canvas/flight3d/FlightPathPane';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
-import type { FlightResult, RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../../src/engine/types';
 import type { ResultFlight } from '../../../../src/services/flight/simulations';
 
 // WebGL does not run under jsdom: each view stands in as a marker.

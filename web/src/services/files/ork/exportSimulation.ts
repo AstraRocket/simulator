@@ -4,7 +4,7 @@ import { escapeXml } from '../xmlUtil';
 import { isWeatherSource, sourceStatus } from '../../weather/weatherSource';
 import { turbulenceIntensity } from '../../flight/windTurbulence';
 import type { OrkWriter } from './exportWriter';
-import type { FlightSummary } from '../../../engine/openRocketEngine';
+import type { FlightSummary } from '../../../engine/types';
 import type { OrkExportSimulation, OrkSimPrefs } from '../orkTypes';
 import { unwrapConditionsChild } from './passthrough';
 import { LAUNCHER_TAG } from './appTags';

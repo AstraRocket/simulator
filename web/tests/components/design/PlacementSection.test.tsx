@@ -6,7 +6,7 @@ import { FieldRow } from '../../../src/components/design/DimensionFields';
 import { FIELDS } from '../../../src/services/design/componentFields';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const RING = {
   id: 'r',

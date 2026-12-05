@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlightSummary } from '../../../src/engine/openRocketEngine';
+import type { FlightSummary } from '../../../src/engine/types';
 import {
   DEFAULT_SIM_COLS,
   RESULT_COLUMNS,

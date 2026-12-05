@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/types';
 import { anyOuterRadius, num } from '../../../tree/nodeProps';
 import { axialChain, axialLength, axialStart, partLength } from '../../../tree/position.js';
 import { finSpan } from '../../../tree/finPlanform.js';

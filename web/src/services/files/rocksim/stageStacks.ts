@@ -1,4 +1,5 @@
-import type { OpenRocketDesign, RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
+import type { EngineDesign } from '../../../engine/contract';
 import { asStageNodes } from '../../design/orkTree';
 import { findStages } from '../../../tree/findParts';
 import { engineTree } from '../../design/engineTree';
@@ -17,7 +18,7 @@ export function overridesStages(tree: RocketTree): boolean {
     .some((s) => numOpt(s, 'overrideMass') !== undefined || numOpt(s, 'overrideCGX') !== undefined);
 }
 
-type StageBuild = Pick<OpenRocketDesign, 'setStageActiveById' | 'rockSimStageFigures'>;
+type StageBuild = Pick<EngineDesign, 'setStageActiveById' | 'stageFigures'>;
 
 /** Weighed with every stage on, as desktop opens the file; `grounded` stages are grounded again afterward. */
 export function stageStacks(
@@ -31,7 +32,7 @@ export function stageStacks(
   );
   try {
     for (const stage of stages) build.setStageActiveById(stage.id, true);
-    return build.rockSimStageFigures();
+    return build.stageFigures();
   } catch {
     return undefined;
   } finally {

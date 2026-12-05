@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { __setEngineForTests } from '../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { loadEngine } from '../testing/kernelGeometry';
 
@@ -22,7 +22,7 @@ vi.mock('../../src/services/motors/exportMotors', async (orig) => ({
 import { useWorkspaceStore, selectConfig, workspaceSnapshot } from '../../src/state/store';
 import { computeStaticInfo } from '../../src/services/design/buildRocket';
 import { updateNode } from '../../src/services/design/treeEdit';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 import type { ComponentFigures, StageFigures } from '../../src/services/files/rktExport';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });

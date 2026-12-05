@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { catalogPatch } from '../../../src/services/design/treeEdit';
 import { isComponentRow, type Component } from '../../../src/services/parts/componentDb';
 import { shapeSelect, stationRadius } from '../../../src/tree/shapeProfile';

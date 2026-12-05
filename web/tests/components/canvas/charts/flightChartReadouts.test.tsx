@@ -8,7 +8,7 @@ import { FlightChartPanel } from '../../../../src/components/canvas/charts/Fligh
 import { FlightXYPanel } from '../../../../src/components/canvas/charts/FlightXYPanel';
 import { SERIES, type Branch } from '../../../../src/components/canvas/charts/flightChartTraces';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
-import type { FlightSeries } from '../../../../src/engine/openRocketEngine';
+import type { FlightSeries } from '../../../../src/engine/types';
 import { NO_VALUE } from '../../../../src/i18n/noValue';
 
 afterEach(() => localStorage.clear());

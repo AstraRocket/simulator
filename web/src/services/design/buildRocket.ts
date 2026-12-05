@@ -1,5 +1,6 @@
 import { buildRocketTree } from '../../engine/api';
-import type { OpenRocketDesign, RocketTree, StaticInfo } from '../../engine/openRocketEngine';
+import type { IgnitionEvent, MotorSpec, RocketTree, StaticInfo } from '../../engine/types';
+import type { EngineDesign } from '../../engine/contract';
 import { configuredTree, liveMotors, seatedMotorsKey, stageFlies, type FlightConfig } from '../flight/flightConfigs';
 import { findStages } from '../../tree/findParts';
 import { badDimensions, overturnedFins, type BadDimension, type NamedPart } from './requiredComponent';
@@ -19,7 +20,7 @@ export function buildConfiguredRocket(
   tree: RocketTree,
   config: FlightConfig,
   purpose: BuildPurpose = 'static',
-): OpenRocketDesign {
+): EngineDesign {
   const flown = engineTree(configuredTree(tree, config), 'flight');
   const sent = purpose === 'static' ? withBaseDragHack(flown, BASE_DRAG_HACK_ENGINE_NAME) : flown;
   // First, and read at once: the next build resets the engine and voids this handle.
@@ -30,23 +31,47 @@ export function buildConfiguredRocket(
   return r;
 }
 
-function assemble(tree: RocketTree, config: FlightConfig, sent: RocketTree): OpenRocketDesign {
-  const r = buildRocketTree(sent);
+/** What a configuration puts on a built design: the motors it flies and the stages it leaves on the pad. */
+export interface DesignSetup {
+  motors: { mountId: string; motor: MotorSpec; ignition?: { event: IgnitionEvent; delay: number } }[];
+  groundedStages: string[];
+}
+
+/** `sent` is the tree the engine builds, which leaves out ignored parts. */
+export function designSetup(tree: RocketTree, config: FlightConfig, sent: RocketTree): DesignSetup {
   // An ignored mount or booster is not in the build, so its motor and activeness have nowhere to go.
   const present = new Set<string>();
   for (const n of walkNodes(sent.components)) if (typeof n.id === 'string') present.add(n.id);
-  for (const [id, m] of liveMotors(tree, config)) {
+  const motors: DesignSetup['motors'] = [];
+  for (const [mountId, m] of liveMotors(tree, config)) {
     // Skipped rather than letting the engine throw "Too short thrust-curve".
-    if (!present.has(id) || !hasUsableCurve(m.spec)) continue;
-    r.setMotorById(id, m.spec);
-    if (m.ignitionEvent || m.ignitionDelay)
-      r.setMotorIgnitionById(id, m.ignitionEvent ?? 'automatic', m.ignitionDelay ?? 0);
+    if (!present.has(mountId) || !hasUsableCurve(m.spec)) continue;
+    motors.push({
+      mountId,
+      motor: m.spec,
+      ...(m.ignitionEvent || m.ignitionDelay
+        ? { ignition: { event: m.ignitionEvent ?? 'automatic', delay: m.ignitionDelay ?? 0 } }
+        : {}),
+    });
+  }
+  const groundedStages = findStages(tree)
+    .map((stage) => stage.id as string)
+    .filter((id) => present.has(id) && !stageFlies(config, id));
+  return { motors, groundedStages };
+}
+
+function applySetup(r: EngineDesign, setup: DesignSetup): void {
+  for (const { mountId, motor, ignition } of setup.motors) {
+    r.setMotorById(mountId, motor);
+    if (ignition) r.setMotorIgnitionById(mountId, ignition.event, ignition.delay);
   }
   // After the motors: a motor seated later would put a grounded stage's engine back.
-  for (const stage of findStages(tree)) {
-    const id = stage.id as string;
-    if (present.has(id) && !stageFlies(config, id)) r.setStageActiveById(id, false);
-  }
+  for (const id of setup.groundedStages) r.setStageActiveById(id, false);
+}
+
+function assemble(tree: RocketTree, config: FlightConfig, sent: RocketTree): EngineDesign {
+  const r = buildRocketTree(sent);
+  applySetup(r, designSetup(tree, config, sent));
   return r;
 }
 
@@ -55,7 +80,7 @@ function assemble(tree: RocketTree, config: FlightConfig, sent: RocketTree): Ope
  * sticking out of the tail sits inside the cone, so subtracting its length would come up short, and its join with the
  * tail reads as a diameter discontinuity, which is the hack, not a fault in the design. Per-part rows drop it.
  */
-function hideHackCone(r: OpenRocketDesign, drawn: StaticInfo): void {
+function hideHackCone(r: EngineDesign, drawn: StaticInfo): void {
   const staticInfo = r.staticInfo.bind(r);
   r.staticInfo = () => ({
     ...staticInfo(),
@@ -73,15 +98,15 @@ function hideHackCone(r: OpenRocketDesign, drawn: StaticInfo): void {
   };
 }
 
-const sources = new WeakMap<OpenRocketDesign, RocketTree['components']>();
+const sources = new WeakMap<EngineDesign, RocketTree['components']>();
 
 // A stored handle can describe an earlier design while a rebuild waits out its debounce.
-export function builtFrom(rocket: OpenRocketDesign): RocketTree['components'] | undefined {
+export function builtFrom(rocket: EngineDesign): RocketTree['components'] | undefined {
   return sources.get(rocket);
 }
 
 export type StaticInfoResult =
-  { info: StaticInfo; rocket: OpenRocketDesign } | { error: string | Keyed; bad?: BadDimension[]; fins?: NamedPart[] };
+  { info: StaticInfo; rocket: EngineDesign } | { error: string | Keyed; bad?: BadDimension[]; fins?: NamedPart[] };
 
 export function computeStaticInfo(
   tree: RocketTree,

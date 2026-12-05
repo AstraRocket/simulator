@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { FlightResult } from '../../../engine/openRocketEngine';
+import type { FlightResult } from '../../../engine/types';
 import { fmtDegrees, fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
 import { unitScope } from '../../../prefs/units';
 import { flightBranches } from '../../../services/flight/flightColumns';

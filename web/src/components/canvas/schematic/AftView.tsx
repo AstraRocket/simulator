@@ -1,7 +1,7 @@
 import { must } from '../../../services/app/must';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
 import { MAX_ZOOM, WHEEL_ZOOM_FACTOR, ZOOM_IDENTITY, zoomStep } from '../zoom';
 import { type MotorDims } from '../../../tree/partExtent';
 import { ZoomButtons } from '../ZoomButtons';

@@ -3,6 +3,13 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 const SETTINGS_KEY = nsKey('settings:v1');
 
+/**
+ * E2E_ENGINE=astra (or or-js, or-wasm) runs the suite on that backend through the stored preference Settings writes
+ * (src/engine/backend.ts). Seeded only where none is stored, so a test that switches the engine keeps its choice
+ * across the reload. Unset, the app's default.
+ */
+const E2E_ENGINE = process.env.E2E_ENGINE;
+
 export type WipState = 'acknowledged' | 'shown';
 
 // The seed merges, not overwrites: it reruns on every `page.reload()`.
@@ -43,6 +50,18 @@ export const test = base.extend<{ wip: WipState }>({
         // No usable storage on about:blank.
       }
     }, `${STORAGE_PREFIX}:graphics`);
+    if (E2E_ENGINE) {
+      await page.addInitScript(
+        ([key, value]: [string, string]) => {
+          try {
+            if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+          } catch {
+            // No usable storage on about:blank.
+          }
+        },
+        [nsKey('engine'), E2E_ENGINE] as [string, string],
+      );
+    }
     await page.route(/arcgisonline\.com/, (route) =>
       route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL_PNG }),
     );

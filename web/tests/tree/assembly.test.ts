@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
 import {
   assemblyChainLength,

@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { countOf, num } from '../../tree/nodeProps';
 import { finCutContour, finMountOf, finRootPoints, type FinParent } from '../../tree/finPlanform';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';

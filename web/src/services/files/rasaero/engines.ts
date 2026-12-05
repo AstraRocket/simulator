@@ -1,4 +1,4 @@
-import type { ComponentNode, MotorSpec } from '../../../engine/openRocketEngine';
+import type { ComponentNode, MotorSpec } from '../../../engine/types';
 import { collectNodes } from '../../../tree/treeWalk';
 import { clusterCount } from '../../../tree/cluster';
 import { str } from '../../../tree/nodeProps';

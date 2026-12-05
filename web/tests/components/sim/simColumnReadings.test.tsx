@@ -14,7 +14,7 @@ import {
 import { useUnits, type Units } from '../../../src/prefs/useUnits';
 import { METRIC_UNITS } from '../../../src/prefs/units';
 import { nsKey } from '../../../src/services/storage/storageKeys';
-import type { FlightResult, FlightSeries, FlightSummary } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, FlightSeries, FlightSummary } from '../../../src/engine/types';
 import i18n from '../../../src/i18n';
 
 const wrapper = ({ children }: { children: ReactNode }) => <SettingsProvider>{children}</SettingsProvider>;

@@ -1,4 +1,4 @@
-import type { MotorType } from '../../engine/openRocketEngine';
+import type { MotorType } from '../../engine/types';
 import type { KeyValueStore } from '../storage/keyValueStore';
 import { IndexedDbKeyValueStore } from '../storage/idbKeyValueStore';
 import { JsonListStore } from '../storage/jsonListStore';

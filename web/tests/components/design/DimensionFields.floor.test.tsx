@@ -10,7 +10,7 @@ import { defaultNode } from '../../../src/services/design/treeEdit';
 import { useUnits, type Units } from '../../../src/prefs/useUnits';
 import { unitScope, type Quantity } from '../../../src/prefs/units';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { ComponentNode, ComponentType } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../../src/engine/types';
 
 const SEED: Partial<ComponentNode> = {
   deployEvent: 'altitude',

@@ -6,7 +6,7 @@ import { orkArchive } from '../../../src/services/files/saveOrk';
 import { decalFiles, decalPaths } from '../../../src/services/files/ork/exportDecals';
 import { decalHash } from '../../../src/services/storage/decalStore';
 import { readAppearance } from '../../../src/services/design/appearance';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { noteTexts } from '../../testing/importNotes';
 
 // jsdom, because importing a design parses XML.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { exportOrk, importOrk } from '../../../src/services/files/orkFile';
 import { designNotesXml, readDesignNotes } from '../../../src/services/files/ork/orkDesignNotes';
 import { KNOWN_ROCKET_TAGS } from '../../../src/services/files/ork/passthrough';

@@ -13,7 +13,7 @@ import {
   shouldersOf,
 } from '../../src/tree/shapeProfile';
 import { KERNEL_DEFAULTS, KERNEL_SHAPES } from '../../src/tree/kernelDefaults';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
 
 describe('shape parameter metadata', () => {
   // defaultParameter() overrides: OGIVE 1.0 (Transition.java:1039-1041), POWER 0.5

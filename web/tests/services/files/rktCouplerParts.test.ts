@@ -5,7 +5,7 @@ import { importRkt } from '../../../src/services/files/rktImport';
 import { axialLength, partLength, resolveFilePositions, startFromPosition } from '../../../src/tree/position';
 import { positionOf } from '../../../src/tree/nodeProps';
 import { isChainType } from '../../../src/tree/componentKinds';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 // Our reader keeps parts nested in a `<Ring>` and desktop drops them, so these read the XML, not a round trip.
 

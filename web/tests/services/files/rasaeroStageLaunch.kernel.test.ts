@@ -1,12 +1,8 @@
 // @vitest-environment jsdom
 // cspell:ignore sfins smount bmount
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  OpenRocketDesign,
-  type MotorSpec,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../../src/engine/types';
 import { exportCdx1 } from '../../../src/services/files/rasaeroExport';
 import { cumulativeStageLaunch } from '../../../src/services/files/rasaero/stageLaunch';
 import { RASAERO_STAGE_MASS_WARNING } from '../../../src/services/files/rasaero/simulation';

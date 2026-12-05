@@ -5,7 +5,7 @@ import { saveSettings, loadSettings, DEFAULT_SETTINGS } from '../../../src/servi
 import { KeyValueMotorStore, type CustomMotor } from '../../../src/services/motors/motorStore';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
 import { scaleNode } from '../../../src/services/design/scaleRocket';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 describe('saveSettings reports a refused write', () => {
   afterEach(() => {

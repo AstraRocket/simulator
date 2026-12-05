@@ -1,10 +1,4 @@
-import type {
-  ComponentNode,
-  FlightResult,
-  MotorSpec,
-  RocketTree,
-  SimulationOptions,
-} from '../../engine/openRocketEngine';
+import type { ComponentNode, FlightResult, MotorSpec, RocketTree, SimulationOptions } from '../../engine/types';
 import { LAUNCH_SI } from '../../prefs/launchUnits';
 import { toCatalogMm } from '../motors/catalogUnits';
 import type { CatalogMotor } from '../motors/motorDb';

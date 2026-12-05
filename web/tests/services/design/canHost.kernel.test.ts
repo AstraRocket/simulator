@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { allowedChildren, canHost } from '../../../src/tree/componentKinds';
 import { defaultNode } from '../../../src/services/design/treeEdit';
-import type { ComponentNode, ComponentType } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine } from '../../testing/kernelGeometry';
 

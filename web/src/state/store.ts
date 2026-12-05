@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { WorkspaceFields } from '../services/storage/workspaceStore';
 import i18n from '../i18n';
 import { buildRocketTree, type StaticInfo } from '../engine/api';
-import type { RocketTree, ComponentNode } from '../engine/openRocketEngine';
+import type { RocketTree, ComponentNode } from '../engine/types';
 import { carryToCopies, reconcileConfigs, type FlightConfig } from '../services/flight/flightConfigs';
 import { repairValues } from '../services/design/repairValues';
 import { withKernelEnds } from '../services/design/autoRadius';

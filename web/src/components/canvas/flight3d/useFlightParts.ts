@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import type { RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
 import { airframes, type Airframe } from '../../../services/flight/airframe';
 import type { FlightBody } from '../../../services/flight/flightBodies';
 import { deployments, flightPops, mountBurns } from '../../../services/flight/flightSources';

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import type { CatalogMotor } from '../../../src/services/motors/motorDb';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 import type {
   SimpleFigures,
   SimpleGuide,

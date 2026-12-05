@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import en from '../../../src/i18n/locales/en.json';
 import fr from '../../../src/i18n/locales/fr.json';
 import ru from '../../../src/i18n/locales/ru.json';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import type { ReportModel } from '../../../src/services/report/reportModel';
 import type { ReportOptions } from '../../../src/services/report/options';
 import type { Col, T } from '../../../src/services/report/pdfPage';

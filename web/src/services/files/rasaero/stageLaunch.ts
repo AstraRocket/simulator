@@ -1,4 +1,5 @@
-import type { OpenRocketDesign, RocketTree } from '../../../engine/openRocketEngine';
+import type { RocketTree } from '../../../engine/types';
+import type { EngineDesign } from '../../../engine/contract';
 import { activateThrough, stageIdsByTopStage } from '../../design/stageStack';
 
 /** Cumulative from the sustainer through this stage; CG from the nose tip. */
@@ -7,7 +8,7 @@ export interface StageLaunch {
   cgM: number;
 }
 
-export type StageMassBuild = Pick<OpenRocketDesign, 'setStageActiveById' | 'staticInfo'>;
+export type StageMassBuild = Pick<EngineDesign, 'setStageActiveById' | 'staticInfo'>;
 
 /** Building resets the shared engine, so the caller restores the live handle afterward. */
 export function cumulativeStageLaunch(tree: RocketTree, rocket: StageMassBuild): StageLaunch[] {

@@ -1,5 +1,5 @@
 import { must } from '../../app/must';
-import type { ComponentType } from '../../../engine/openRocketEngine';
+import type { ComponentType } from '../../../engine/types';
 
 // Code tables are in the reader's order (code = index); some writer maps are deliberately asymmetric.
 

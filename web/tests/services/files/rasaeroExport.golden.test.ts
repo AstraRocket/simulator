@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { exportCdx1 } from '../../../src/services/files/rasaeroExport';
 import { RASAERO_SURFACE_WARNING } from '../../../src/services/files/rasaero/surface';
 import type { Keyed } from '../../../src/i18n/keyedError';

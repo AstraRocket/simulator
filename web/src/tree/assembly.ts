@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { ASSEMBLY_TYPES, isChainType, type AssemblyType } from './componentKinds';
 import { kernelLength } from './kernelDefaults';
 import { bodyTubeRadius, chainOuterRadius, num } from './nodeProps';

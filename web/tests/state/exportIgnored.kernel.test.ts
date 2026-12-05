@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { __setEngineForTests, type ComponentNode, type RocketTree } from '../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { buildRocketTree } from '../../src/engine/api';
 import { saveBlob } from '../../src/services/files/saveFile';
 import { useWorkspaceStore, selectConfig, workspaceSnapshot } from '../../src/state/store';

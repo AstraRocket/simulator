@@ -2,7 +2,7 @@ import type { FieldUnit } from '../../prefs/useUnits';
 import { onSi } from '../../prefs/entryValue';
 import { SIM_BOUNDS } from '../../services/storage/settings';
 import { degToRad } from '../../prefs/units';
-import type { SimStepper } from '../../engine/openRocketEngine';
+import type { SimStepper } from '../../engine/types';
 
 /**
  * Keys stay literal for the i18n key scan. `maxTime / timeStep` is the iteration

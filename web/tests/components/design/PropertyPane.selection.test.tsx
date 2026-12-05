@@ -4,7 +4,7 @@ import { act, screen } from '@testing-library/react';
 import { PropertyPane } from '../../../src/components/design/PropertyPane';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 describe('the property editor and the selection', () => {
   const tree = {

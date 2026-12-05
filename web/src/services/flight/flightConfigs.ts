@@ -2,7 +2,7 @@ import { C6 } from '../../engine/api';
 import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
 import { updateNode } from '../design/treeEdit';
 import { uuid } from '../app/uuid';
-import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, IgnitionEvent, MotorSpec, RocketTree } from '../../engine/types';
 import { KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
 import { motorFullName } from '../motors/motorName';
 import { hasUsableCurve } from '../motors/motorCurve';

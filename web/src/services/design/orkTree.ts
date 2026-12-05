@@ -1,6 +1,6 @@
 import i18n from '../../i18n';
 import { uuid } from '../app/uuid';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 
 /** Not a counter: imported ids persist in saved workspaces, and a counter restarts on page load. */
 export function freshId(): string {

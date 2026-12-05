@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { FIN_SET_TYPES, PLANAR_FIN_TYPES, type FinSetType, type PlanarFinSetType } from './componentKinds';
 import { KERNEL_DEFAULTS } from './kernelDefaults';
 import { countOf, num, numOpt } from './nodeProps';

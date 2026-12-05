@@ -10,7 +10,7 @@ import {
 import type { GuideRow } from '../../../src/services/flight/motorGuide';
 import type { SimpleGuideRow } from '../../../src/services/flight/simpleRocket';
 import { METRIC_UNITS, IMPERIAL_UNITS, UNITS } from '../../../src/prefs/units';
-import type { FlightResult, AeroSweep } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, AeroSweep } from '../../../src/engine/types';
 import en from '../../../src/i18n/locales/en.json';
 import de from '../../../src/i18n/locales/de.json';
 import { localeTranslator } from '../../testing/localeTranslator';

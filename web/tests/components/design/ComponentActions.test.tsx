@@ -4,7 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { ComponentActions } from '../../../src/components/design/ComponentActions';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const node = (o: Record<string, unknown>): ComponentNode => o as unknown as ComponentNode;
 

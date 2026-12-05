@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import i18n from '../../../src/i18n';
-import { __setEngineForTests, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { computeStaticInfo } from '../../../src/services/design/buildRocket';
 import { syncDerived } from '../../../src/services/design/treeEdit';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';

@@ -241,6 +241,13 @@ describe('the Rogers Kbf setting', () => {
       resultKey(tree, config, sim(), PREFS),
     );
   });
+
+  it('keys a run flown on astra apart from one flown on OpenRocket, whose key is unchanged', () => {
+    const onAstra = resultKey(tree, config, sim(), { ...PREFS, engine: 'astra' });
+    expect(onAstra).not.toBe(resultKey(tree, config, sim(), PREFS));
+    const { engine: _none, ...older } = { ...PREFS, engine: undefined };
+    expect(resultKey(tree, config, sim(), PREFS)).toBe(resultKey(tree, config, sim(), older as SimPrefs));
+  });
 });
 
 describe('nextFreeName', () => {

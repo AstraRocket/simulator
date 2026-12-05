@@ -1,4 +1,4 @@
-import type { FlightResult, FlightEvent, FlightSeries } from '../../../engine/openRocketEngine';
+import type { FlightResult, FlightEvent, FlightSeries } from '../../../engine/types';
 import type { LaunchConditions } from '../../design/orkTree';
 import { componentName, isDefaultComponentName } from '../../app/warningText';
 import { siToUi, degToRad } from '../../../prefs/units';

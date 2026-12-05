@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { deployOverride, designDeployment, type FlightConfig } from '../../services/flight/flightConfigs';
 import { useWorkspaceStore } from '../../state/store';
 import { OverrideCard, OverrideNumber, OverrideSelect, OverrideAltitude } from './OverrideFields';

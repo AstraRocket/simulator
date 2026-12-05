@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { AeroSweep } from '../../../../src/engine/openRocketEngine';
+import type { AeroSweep } from '../../../../src/engine/types';
 import { useAeroSweep } from '../../../../src/components/canvas/aero/useAeroSweep';
 
 const fakeSweep = (machMax: number) => ({ machs: [0.05, machMax] }) as unknown as AeroSweep;

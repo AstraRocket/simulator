@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 import { overriddenBy } from '../../src/tree/overriddenBy';
 
 const tree = (stage: Record<string, unknown>, tube: Record<string, unknown>): RocketTree =>

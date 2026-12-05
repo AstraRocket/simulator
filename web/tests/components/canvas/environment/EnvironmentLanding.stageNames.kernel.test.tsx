@@ -4,7 +4,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { EnvironmentLanding } from '../../../../src/components/canvas/environment/EnvironmentLanding';
 import { buildTraces } from '../../../../src/components/canvas/charts/flightChartTraces';
 import { stageLabel } from '../../../../src/i18n/format';
-import type { FlightResult } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../src/engine/types';
 import type { ResultFlight } from '../../../../src/services/flight/simulations';
 import { renderWithProviders } from '../../../testing/renderWithProviders';
 import { loadEngine } from '../../../testing/kernelGeometry';

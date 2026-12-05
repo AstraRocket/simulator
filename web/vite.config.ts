@@ -1,6 +1,6 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -162,8 +162,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,json,ork}'],
         // The JS engine fallback is runtime-cached on use; the docs search index is hidden in Help.
+        // The astra kernel is cached on first use too, once a backend loads it (docs/ENGINE_PROPOSAL.md).
         globIgnores: [
           '**/openrocket-engine-*.js',
+          '**/astra-kernel.wasm',
           '**/search-index*.json',
           '**/sw-build-*.js',
           ...hostedCatalogs.map((file) => `**/${file}`),
@@ -216,6 +218,17 @@ export default defineConfig({
             options: {
               cacheName: CATALOG_CACHE,
               expiration: { maxEntries: 16 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // Not hashed, so never cache-first: a stale kernel would fail the front end's layout check.
+            urlPattern: /\/engine\/astra-kernel\.wasm$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'astra-kernel',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 2 },
               cacheableResponse: { statuses: [200] },
             },
           },
@@ -292,5 +305,7 @@ export default defineConfig({
     },
   },
   // The sim worker dynamic-imports the engine; only ES format can code-split.
+  // The astra front end is source in ../engine-astra; without this the dev server refuses files outside web/.
+  server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), resolvePath(process.cwd(), '../engine-astra')] } },
   worker: { format: 'es' },
 });

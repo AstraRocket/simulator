@@ -1,4 +1,4 @@
-import type { FlightResult } from '../../../engine/openRocketEngine';
+import type { FlightResult } from '../../../engine/types';
 import { landingPoint } from '../groundTrack';
 
 // Worker-safe: no i18n, no store. The semantics are desktop's `rocketoptimization` package.

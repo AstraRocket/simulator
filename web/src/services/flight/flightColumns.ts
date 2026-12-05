@@ -1,4 +1,4 @@
-import type { FlightBranch, FlightResult, FlightSeries } from '../../engine/openRocketEngine';
+import type { FlightBranch, FlightResult, FlightSeries } from '../../engine/types';
 import type { Quantity } from '../../prefs/units';
 import i18n from '../../i18n';
 import { expressionKey, expressionUnit, isExpressionKey } from './customExpressions';

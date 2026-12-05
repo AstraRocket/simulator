@@ -5,7 +5,7 @@ import { useSelectedComponent } from '../../../src/components/design/useSelected
 import { useWorkspaceStore } from '../../../src/state/store';
 import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, renderHook, screen } from '@testing-library/react';
-import { __setEngineForTests, type ComponentNode, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { findNode } from '../../../src/tree/findParts';
 import { updateNode } from '../../../src/services/design/treeEdit';

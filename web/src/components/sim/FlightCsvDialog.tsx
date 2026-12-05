@@ -8,7 +8,7 @@ import { useWorkspaceStore, selectDesignName } from '../../state/store';
 import { flightDataCsv, CSV_MIME } from '../../services/exports/csvExport';
 import { exportFilename } from '../../services/files/saveFile';
 import { download } from '../../services/files/saveFile';
-import type { FlightResult } from '../../engine/openRocketEngine';
+import type { FlightResult } from '../../engine/types';
 import { stageLabel } from '../../i18n/format';
 import { Check } from '../common/Check';
 import { NumberInput } from '../common/NumberInput';

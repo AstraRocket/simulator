@@ -9,7 +9,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 import { useWorkspaceStore, selectActive, configOf } from '../../src/state/store';
 import { SimCanceledError, SimTimeoutError, type SimCallOptions } from '../../src/engine/simClient';
 import type { SimPayload } from '../../src/engine/simProtocol';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import { seatMotor, CURVELESS } from '../testing/seatMotor';
 import { isOutdated, resultFlight, withoutResults } from '../../src/services/flight/simulations';
 

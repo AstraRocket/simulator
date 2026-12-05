@@ -1,4 +1,4 @@
-import type { ComponentNode, MotorSpec } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, MotorSpec } from '../../src/engine/types';
 import { C6 } from '../../src/engine/api';
 import { defaultRocketTree } from '../../src/services/design/defaultRocket';
 import { addChild, removeNode } from '../../src/services/design/treeEdit';

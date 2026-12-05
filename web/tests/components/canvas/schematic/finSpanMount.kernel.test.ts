@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TFunction } from 'i18next';
 import { buildAftScene } from '../../../../src/components/canvas/schematic/aftScene';
 import { syncDerived } from '../../../../src/services/design/treeEdit';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../../src/engine/types';
 import { kernelGeometry, loadEngine, type KernelGeometry } from '../../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../../testing/kernelTimeout';
 

@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { ComponentNode } from '../../src/engine/openRocketEngine';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../src/engine/types';
+import type { RocketTree } from '../../src/engine/types';
 import {
   KERNEL_ELLIPSE_POINTS,
   ellipticalFinPoints,

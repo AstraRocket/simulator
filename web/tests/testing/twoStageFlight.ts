@@ -1,4 +1,4 @@
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import { loadEngine } from './kernelGeometry';
 
 export async function flyTwoStage(options: object = {}): Promise<FlightResult> {

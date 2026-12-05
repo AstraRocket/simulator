@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KERNEL_DEFAULTS, KERNEL_SHAPES, kernelLength } from '../../src/tree/kernelDefaults';
 import { defaultNode } from '../../src/services/design/treeEdit';
-import type { ComponentNode, ComponentType } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType } from '../../src/engine/types';
 import { loadEngine } from '../testing/kernelGeometry';
 
 type Engine = Awaited<ReturnType<typeof loadEngine>>;

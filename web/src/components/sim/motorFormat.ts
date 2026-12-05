@@ -3,7 +3,7 @@ import { NO_VALUE } from '../../i18n/noValue';
 import type { TFunction } from 'i18next';
 import type { Units } from '../../prefs/useUnits';
 import type { Quantity } from '../../prefs/units';
-import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../engine/types';
 
 /** `scale` lifts a catalog field (mm / g) to SI; MotorSpec fields are already SI and pass 1. */
 export const inUserUnit = (

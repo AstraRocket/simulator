@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 
 /** The hidden parts plus everything inside them: a stage never reaches the drawing code, only its parts do. */
 export function hiddenPartIds(components: ComponentNode[], hidden: ReadonlySet<string>): ReadonlySet<string> {

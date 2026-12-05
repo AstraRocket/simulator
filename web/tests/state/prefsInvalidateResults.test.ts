@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
 import { SIM_PREF_KEYS, changedPrefKeys, type SimPrefs } from '../../src/services/flight/simulations';
 import { DEFAULT_SETTINGS } from '../../src/services/storage/settings';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import { asFlown, isStale } from '../testing/flown';
 
 const RESULT = { summary: { maxAltitude: 100 }, events: [], series: {} } as unknown as FlightResult;
@@ -40,6 +40,7 @@ describe('changedPrefKeys', () => {
     expect([...SIM_PREF_KEYS].sort()).toEqual(
       [
         'deploymentSpeedWarn',
+        'engine',
         'guideAwareRodClearance',
         'lengthUnit',
         'mainHighSpeedWarn',

@@ -9,7 +9,7 @@ import { DeploymentSection } from '../../../src/components/config/DeploymentSect
 import { SeparationSection } from '../../../src/components/config/SeparationSection';
 import { motorColumns, recoveryColumns, separationColumns } from '../../../src/components/config/configColumns';
 import { newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { FieldUnit } from '../../../src/prefs/useUnits';
 
 const LANGS = ['de', 'en', 'es', 'fr', 'ja', 'nl', 'pl', 'pt-BR', 'pt-PT', 'ru'];

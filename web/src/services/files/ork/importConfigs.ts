@@ -1,4 +1,4 @@
-import { PLUGGED_DELAY, type ComponentNode } from '../../../engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode } from '../../../engine/types';
 import { xmlText as text } from '../xmlUtil';
 import { type OrkMotorRef, type OrkFlightConfig, defaultOrkConfig } from '../orkTypes';
 import { nonNegTag, numTag, optNonNegTag, readDeploymentTags, readSeparationTags } from './importTags';

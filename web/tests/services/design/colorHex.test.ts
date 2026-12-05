@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { hexOf, parseHexColor } from '../../../src/services/design/colorHex';
 import { exportOrk } from '../../../src/services/files/orkFile';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 describe('parseHexColor', () => {
   it('reads six digits, with or without the hash, in either case', () => {

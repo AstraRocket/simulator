@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { jsPDF } from 'jspdf';
 import i18n from '../../../src/i18n';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { ReportOptions } from '../../../src/services/report/options';
 import { createPdfPage, type T } from '../../../src/services/report/pdfPage';
 import { writeTemplatesSection } from '../../../src/services/report/templatesSection';

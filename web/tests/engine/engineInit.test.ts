@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const jsEngine = vi.hoisted(() => ({ setLengthUnit: () => {}, buildRocket: () => 0 }));
 vi.mock('../../src/engine/vendor/openrocket-engine.mjs', () => jsEngine);
 
-type EngineModule = typeof import('../../src/engine/openRocketEngine');
+type EngineModule = typeof import('../../src/engine/backends/openrocket/openRocketEngine');
 type Wasm = { load: (bytes: ArrayBuffer, options?: unknown) => Promise<{ exports: unknown }> };
 
 const g = globalThis as unknown as { TeaVM?: { wasmGC?: Wasm } };
 
 async function freshEngine(): Promise<EngineModule> {
   vi.resetModules();
-  return await import('../../src/engine/openRocketEngine');
+  return await import('../../src/engine/backends/openrocket/openRocketEngine');
 }
 
 function stalledFetch(): typeof fetch {

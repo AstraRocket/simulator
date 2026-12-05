@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../../../src/i18n';
 import { asStageNodes, defaultStageName } from '../../../src/services/design/orkTree';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import de from '../../../src/i18n/locales/de.json';
 
 afterEach(async () => {

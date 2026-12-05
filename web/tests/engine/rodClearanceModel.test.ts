@@ -1,11 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import {
-  __setEngineForTests,
-  OpenRocketDesign,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-} from '../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../src/engine/backends/openrocket/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 // Off, upstream compares travel with the full rod length. On, a rail guides until

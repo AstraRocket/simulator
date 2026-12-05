@@ -1,0 +1,52 @@
+// Custom expressions the astra tests fly: every operator, function, index and range, earlier expressions read later.
+import type { CustomExpression } from '../../src/services/flight/customExpressions';
+
+export const expr = (symbol: string, expression: string): CustomExpression => ({
+  name: symbol,
+  symbol,
+  unit: '',
+  expression,
+});
+
+/** Flown over the designs; none reads `tc`, the wall clock, so a flight of them is the same every run. */
+export const FLOWN: CustomExpression[] = [
+  expr('KE', '0.5*m*Vt^2'),
+  expr('A', 'h+Vz*t-At/2'),
+  expr('B', '-Vt^2'),
+  expr('C', '2^-t'),
+  expr('D', 'h%7'),
+  expr('E', 'abs(Az)+sqrt(abs(Ay))+floor(h)+ceil(h)'),
+  expr('F', 'sin(α)+cos(θl)+tan(Θ)+asin(0.5)+acos(0.5)+atan(Vz)'),
+  expr('G', 'exp(-t)+log(h+1)'),
+  expr('LG', 'log10(h+1)'),
+  expr('CB', 'cbrt(h)'),
+  expr('HY', 'sinh(t/10)+cosh(t/10)+tanh(t/10)'),
+  expr('EM', 'expm1(t/10)'),
+  expr('RD', 'round(h)'),
+  expr('MM', 'KE*2+A'),
+  expr('N', 'h[t-1]'),
+  expr('O', 'Vt[0.5]'),
+  expr('PM', 'mean(At[0:t])'),
+  expr('Q', 'max(h[0:t])-min(h[0:t])'),
+  expr('RV', 'var(Vt[t-2:t])+stdev(Vt[t-2:t])+rms(Vt[t-2:t])'),
+  expr('SS', 'trapz(Vz[0:t])'),
+  expr('TN', 'tnear(h[0:t],50)'),
+  expr('U', 'binf(Vt[0:t],10,50)'),
+  expr('V', 'lclip(h,5)+1'),
+  expr('W', 'uclip(Vz,0)*2'),
+  expr('XX', 'mean(KE[0:t])'),
+  expr('Y', 'KE[t-0.5]'),
+  expr('Z', 'S*Cp+CNα'),
+  expr('AA', 'h[0:t]*2'),
+  expr('AB', 'Vt[0:t]+h'),
+  expr('AC', 'dt*1000'),
+  expr('AD', 'Cd+Cdm+Ccm+ζ+ωn'),
+  expr('AE', 'h[:]'),
+  expr('AF', 'mean(h[1:0.5])'),
+  expr('AG', '(1)(2)'),
+  expr('AH', 'h[h]'),
+  expr('AI', 'mean(CτΨ[0:t])'),
+  expr('AJ', 'random(0)'),
+  expr('AK', 'tnear(S[0:t],0)+mean(Cp[0:t])'),
+  expr('AL', 'Ac+Abx+Twr+mp+Il+Ir+R+Lr+Ar+T+P+Vs+Vw'),
+];

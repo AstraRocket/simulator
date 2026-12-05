@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import type { FlightResult, RocketTree } from '../../../../../src/engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../../../src/engine/types';
 import {
   bodyPieces,
   bodySpans,

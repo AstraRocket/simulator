@@ -5,7 +5,7 @@ import { FieldRow } from '../../../src/components/design/DimensionFields';
 import { FIELDS } from '../../../src/services/design/componentFields';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 // Lengths are typed in centimeters, the panel's default length unit.
 

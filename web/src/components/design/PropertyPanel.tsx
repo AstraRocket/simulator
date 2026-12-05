@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { isAxial, hasMaterial, isRecoveryDevice } from '../../tree/componentKinds';
 import type { FitContext } from '../../services/parts/componentFilter';
 import { AppearanceSection } from './AppearanceSection';

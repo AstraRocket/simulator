@@ -1,5 +1,5 @@
 // cspell:ignore recoveryspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning -- OpenRocket .ork element names
-import type { FlightSummary } from '../../../engine/openRocketEngine';
+import type { FlightSummary } from '../../../engine/types';
 import type { SimPrefs } from '../../flight/simulations';
 import type { OrkSimPrefs } from '../orkTypes';
 

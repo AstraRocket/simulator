@@ -1,4 +1,4 @@
-import type { ComponentNode, FlightBranch, FlightResult, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, FlightBranch, FlightResult, RocketTree } from '../../engine/types';
 import { kernelComponentName } from '../app/warningText';
 import { flightBranches } from './flightColumns';
 

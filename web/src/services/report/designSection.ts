@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import type { ReportModel } from './reportModel';
 import { rocketSideView } from './reportGeometry';
 import { pageFrame, sideViewOrigin, sideViewScale } from './layout';

@@ -33,6 +33,65 @@ const banLayers = (...layers) => {
   };
 };
 
+/**
+ * The type-aware set every TypeScript file gets. Its project is web's `tsconfig.json`, which also holds
+ * engine-astra's TypeScript.
+ * @param {string[]} files
+ * @returns {import('typescript-eslint').ConfigWithExtends}
+ */
+const typeChecked = (files) => ({
+  extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],
+  files,
+  languageOptions: {
+    ecmaVersion: 2020,
+    globals: { ...globals.browser, ...globals.worker },
+    // Not `projectService`: it finds only the nearest `tsconfig.json` and fails on e2e specs and root configs.
+    parserOptions: {
+      project: ['./tsconfig.json', './tsconfig.e2e.json', './tsconfig.node.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+});
+
+/**
+ * What the app's own source is held to beyond the type-aware set.
+ * @param {string[]} files
+ * @param {{ selector: string, message: string }} [nonNull]
+ * @returns {import('typescript-eslint').ConfigWithExtends}
+ */
+const productionCode = (files, nonNull = NON_NULL_OUTSIDE_INDEX) => ({
+  files,
+  // A function over a limit takes a disable with its reason; one that shrinks back fails on the stale disable.
+  linterOptions: { reportUnusedDisableDirectives: 'error' },
+  rules: {
+    'no-restricted-syntax': ['error', nonNull],
+    'max-lines-per-function': ['error', { max: 200, IIFEs: true }],
+    complexity: ['error', { max: 30 }],
+  },
+});
+
+/**
+ * engine-astra's TypeScript ships in the app (backends/astra.ts imports it), so it is held to what web's source is.
+ * ESLint lints a file with the config nearest to it, and only files under that config's directory, so
+ * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts.
+ */
+export const engineAstraConfig = tseslint.config(
+  {
+    ...typeChecked(['ts/**/*.ts']),
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+    },
+  },
+  // engine-astra imports nothing from the app, so `must` is not there to use.
+  productionCode(['ts/**/*.ts'], {
+    ...NON_NULL_OUTSIDE_INDEX,
+    message: 'Narrow the value, or throw where the code guarantees it.',
+  }),
+  prettier,
+);
+
 export default tseslint.config(
   {
     ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'public', 'src/engine/vendor'],
@@ -43,17 +102,7 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
   },
   {
-    extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],
-    files: ['**/*.{ts,tsx}'],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: { ...globals.browser, ...globals.worker },
-      // Not `projectService`: it finds only the nearest `tsconfig.json` and fails on e2e specs and root configs.
-      parserOptions: {
-        project: ['./tsconfig.json', './tsconfig.e2e.json', './tsconfig.node.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
+    ...typeChecked(['**/*.{ts,tsx}']),
     plugins: {
       'react-hooks': reactHooks,
     },
@@ -142,16 +191,7 @@ export default tseslint.config(
     },
   },
   // Before the layer blocks, which replace `no-restricted-syntax` on their files and so carry it themselves.
-  {
-    files: ['src/**/*.{ts,tsx}'],
-    // A function over a limit takes a disable with its reason; one that shrinks back fails on the stale disable.
-    linterOptions: { reportUnusedDisableDirectives: 'error' },
-    rules: {
-      'no-restricted-syntax': ['error', NON_NULL_OUTSIDE_INDEX],
-      'max-lines-per-function': ['error', { max: 200, IIFEs: true }],
-      complexity: ['error', { max: 30 }],
-    },
-  },
+  productionCode(['src/**/*.{ts,tsx}']),
   {
     files: ['src/{engine,services,tree,i18n,prefs}/**/*.{ts,tsx}'],
     // The hook that binds units to the settings provider, so it is UI-side despite its folder.

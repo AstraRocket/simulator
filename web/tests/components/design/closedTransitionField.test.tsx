@@ -6,7 +6,7 @@ import { FieldRow } from '../../../src/components/design/DimensionFields';
 import { FIELDS, type Field } from '../../../src/services/design/componentFields';
 import { badDimensions, REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 afterEach(cleanup);
 

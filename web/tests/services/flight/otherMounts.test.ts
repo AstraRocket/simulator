@@ -1,12 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { otherMountOffer } from '../../../src/services/flight/otherMounts';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import {
-  PLUGGED_DELAY,
-  type ComponentNode,
-  type MotorSpec,
-  type RocketTree,
-} from '../../../src/engine/openRocketEngine';
+import { PLUGGED_DELAY, type ComponentNode, type MotorSpec, type RocketTree } from '../../../src/engine/types';
 
 const node = (o: object) => o as unknown as ComponentNode;
 const spec = (designation: string, ejectionDelay = 7): MotorSpec =>

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
 import { selectConfig } from '../../src/state/workspaceSelectors';
 import { saveBlob } from '../../src/services/files/saveFile';
-import type { RocketTree } from '../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../src/engine/types';
 
 // saveBlob needs a browser; the test reads the blob it was handed.
 vi.mock('../../src/services/files/saveFile', async (importOriginal) => {

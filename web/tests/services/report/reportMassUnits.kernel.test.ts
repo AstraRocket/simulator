@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { jsPDF } from 'jspdf';
 import i18n from '../../../src/i18n';
-import { __setEngineForTests, motorStatistics } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, motorStatistics } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { C6 } from '../../../src/engine/api';
 import { buildConfiguredRocket } from '../../../src/services/design/buildRocket';
 import { defaultRocketTree } from '../../../src/services/design/defaultRocket';

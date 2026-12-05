@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEngineStore } from '../../state/engineStore';
-import { checkExpressions } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import {
   nameFault,
   type CustomExpression,
@@ -33,7 +33,7 @@ const FORMULA_FAULT: Record<FormulaFault, string | null> = {
 /** Null until the engine can say. */
 export function useListFaults(list: readonly CustomExpression[]): ExpressionFault[] | null {
   const ready = useEngineStore((s) => s.phase === 'ready');
-  return useMemo(() => (ready && list.length ? checkExpressions(list) : null), [ready, list]);
+  return useMemo(() => (ready && list.length ? engine().checkExpressions(list) : null), [ready, list]);
 }
 
 /** What is wrong with a draft whose formula can use the expressions `before` it, beside all the `others`. */

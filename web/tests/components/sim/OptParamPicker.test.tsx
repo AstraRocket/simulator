@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { OptParamPicker, type ParamPick } from '../../../src/components/sim/OptParamPicker';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import { optimizableParams } from '../../../src/services/flight/optimizer/optParams';

@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import type { FlightConfig } from '../flight/flightConfigs';
 import { toCatalogMm } from '../motors/catalogUnits';
 import { motorFitsMount, mountFit } from '../motors/motorPicker';

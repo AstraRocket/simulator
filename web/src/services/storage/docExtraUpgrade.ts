@@ -1,4 +1,4 @@
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import type { ImportNote } from '../files/importNote';
 import { readPhotoStudio } from '../files/ork/photoStudio';
 import { readCustomExpressions } from '../files/ork/dataTypes';

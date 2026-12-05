@@ -7,10 +7,17 @@ const engine = vi.hoisted(() => ({
   initEngine: vi.fn(),
   resetEngine: vi.fn(),
   setKernelLengthUnit: vi.fn(),
+  engineActive: vi.fn(() => true),
 }));
-vi.mock('../../src/engine/openRocketEngine', () => engine);
+vi.mock('../../src/engine/backends/openrocket/openRocketEngine', () => engine);
 vi.mock('../../src/services/design/buildRocket', () => ({
-  buildConfiguredRocket: () => ({ simulate: () => ({ summary: {}, events: [], series: {} }) }),
+  buildConfiguredRocket: () => ({
+    simulate: (o?: { windAverage?: number }) => ({
+      summary: { maxAltitude: 100 - (o?.windAverage ?? 0) },
+      events: [],
+      series: {},
+    }),
+  }),
 }));
 
 const posted: WorkerResponse[] = [];
@@ -34,6 +41,7 @@ beforeEach(async () => {
   engine.initEngine.mockReset();
   engine.resetEngine.mockReset();
   engine.setKernelLengthUnit.mockReset();
+  engine.engineActive.mockReset().mockReturnValue(true);
   vi.resetModules();
   await import('../../src/engine/simWorker');
 });
@@ -49,9 +57,9 @@ const send = (
 describe('simWorker', () => {
   it("answers ping once the engine is up, passing the main thread's backend preference through", async () => {
     engine.initEngine.mockResolvedValue('js');
-    await send({ id: 1, method: 'ping', args: null, engine: 'js' });
+    await send({ id: 1, method: 'ping', args: null, engine: 'or-js' });
     expect(posted).toEqual([{ id: 1, ok: true, result: 'ok' }]);
-    // A worker cannot read the page's `?engine=` or localStorage.
+    // A worker cannot read the page's localStorage.
     expect(engine.initEngine).toHaveBeenCalledWith(undefined, 'js');
     expect(engine.initEngine).toHaveBeenCalledTimes(1);
   });
@@ -85,6 +93,16 @@ describe('simWorker', () => {
         expect(m.error).toContain('WASM and JS both failed');
       }
     }
+  });
+
+  it('flies its share of a batch on one design built from the payload, the samples in order', async () => {
+    engine.initEngine.mockResolvedValue('js');
+    const request = { samples: [{ windAverage: 1 }, { windAverage: 2 }], metrics: ['maxAltitude'] as const };
+    await send({ id: 9, method: 'runBatch', args: { tree: {}, config: {}, request } as never });
+    expect(posted).toEqual([
+      { id: 9, ok: true, result: [{ figures: { maxAltitude: 99 } }, { figures: { maxAltitude: 98 } }] },
+    ]);
+    expect(engine.resetEngine).toHaveBeenCalledOnce();
   });
 
   it('reports a thrown simulate as a plain (non-fatal) error', async () => {
@@ -137,6 +155,16 @@ describe('simWorker', () => {
     await send({ id: 1, method: 'ping', args: null });
     await send({ id: 2, method: 'ping', args: null });
     expect(readies).toEqual([{ ready: true }]);
+  });
+
+  it('loads again after a request leaves its engine dropped (an astra kernel that trapped)', async () => {
+    engine.initEngine.mockResolvedValue('js');
+    engine.engineActive.mockReturnValueOnce(false);
+    await send({ id: 1, method: 'ping', args: null });
+    await send({ id: 2, method: 'ping', args: null });
+    await send({ id: 3, method: 'ping', args: null });
+    expect(engine.initEngine).toHaveBeenCalledTimes(2);
+    expect(posted.map((m) => m.ok)).toEqual([true, true, true]);
   });
 
   it('does not say ready when the engine failed to load', async () => {

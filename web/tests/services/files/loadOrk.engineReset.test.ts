@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const order = vi.hoisted(() => [] as string[]);
 const resetEngine = vi.hoisted(() => vi.fn(() => order.push('reset')));
-vi.mock('../../../src/engine/openRocketEngine', () => ({
+vi.mock('../../../src/engine/backends/openrocket/openRocketEngine', () => ({
   engineActive: () => true,
   OpenRocketDesign: {
     buildTree: () => {

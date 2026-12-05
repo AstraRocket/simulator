@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { OptPointPayload } from '../../../src/services/flight/optimizer/optPoint';
 import type { OptPoint } from '../../../src/services/flight/optimizer/optGoals';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 
 const pointMock = vi.hoisted(() => vi.fn<(p: OptPointPayload) => Promise<OptPoint>>());
 vi.mock('../../../src/engine/simClient', async (orig) => ({

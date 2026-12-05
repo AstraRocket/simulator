@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { finRootChord } from '../../tree/finPlanform';
 import { countOf, innerTubeRadius, num, positionOf } from '../../tree/nodeProps';
 import { clusterPlacesOf } from '../../tree/cluster';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { tooWideMotors } from '../../../src/services/design/motorWidth';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
-import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/types';
 
 const node = (o: object) => o as unknown as ComponentNode;
 const spec = (designation: string, diameter: number, length = 0.124): MotorSpec =>

@@ -1,5 +1,5 @@
 import { must } from '../app/must';
-import type { ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../engine/types';
 import { defaultStageName } from './orkTree';
 import type { Component, ParachuteComponent, TubeComponent } from '../parts/componentDb';
 import { pinSavedSize, presetNode } from '../parts/customParts';

@@ -3,7 +3,9 @@
 > **Status: exploration only. Nothing here is planned or scheduled.** This records what replacing
 > the extracted OpenRocket kernel with an engine of our own would involve, so the idea has a
 > starting point if it comes back. Read [ARCHITECTURE.md](./ARCHITECTURE.md) and
-> `engine-java/README.md` first for how the engine works today.
+> `engine-java/README.md` first for how the engine works today. The concrete plan built on this is
+> [ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md), whose engine, `astra`, now answers every read and is
+> selectable in Settings beside the OpenRocket backends (its Phase 6); the default stays OpenRocket.
 
 ## Why consider it at all
 
@@ -33,7 +35,7 @@ That clean boundary is what makes a replacement possible at all: the facade cont
 4. **Simulation:** a small RK4 or adaptive integrator over plain number arrays. Events and staging run as an explicit state machine, and results come out as flat channel arrays the charts consume directly.
 5. **Extensions as data, not subclasses.** The RASAero-style supersonic model, Rogers-modified Barrowman and stubby-nose drag become alternate aero functions selected by a flag, instead of calculator subclasses and patched files. See [Alternative models](#alternative-models-mmrocket-sim-and-our-own).
 
-Language is a secondary question. TypeScript keeps everything in one toolchain and debuggable in the browser; Rust compiled to WASM is faster and smaller but brings back a foreign toolchain. For this workload the integrator over flat arrays is fast in either.
+**Language:** speed for Monte Carlo, optimization and sweeps decides it. The hot path (aero terms, integrator, events, batch runner) is a Rust kernel compiled to WASM, with deterministic math through the `libm` crate; the compile step and result shaping stay in TypeScript, where they share the app's types. Rust over Zig for stability (Zig is pre-1.0 and breaks between releases) and a larger pool of people who know it. Details in [ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md#5-inside-astra).
 
 ## Alternative models (mmrocket-sim and our own)
 

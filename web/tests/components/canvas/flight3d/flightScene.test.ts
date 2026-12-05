@@ -7,7 +7,7 @@ import {
   flightVideoNaming,
   type PhaseColors,
 } from '../../../../src/components/canvas/flight3d/flightScene';
-import type { FlightResult } from '../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../src/engine/types';
 import { stageLabel } from '../../../../src/i18n/format';
 import { designNameOf } from '../../../../src/services/app/appInfo';
 import { exportFilename } from '../../../../src/services/files/saveFile';

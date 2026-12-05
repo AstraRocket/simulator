@@ -1,4 +1,4 @@
-import type { FlightResult, RocketTree, FlightSummary, SimStepper } from '../../engine/openRocketEngine';
+import type { FlightResult, RocketTree, FlightSummary, SimStepper } from '../../engine/types';
 import type { FlightConfig } from './flightConfigs';
 import type { LaunchConditions } from '../design/orkTree';
 import type { CompleteLaunch } from './requiredLaunch';
@@ -101,8 +101,10 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
   const prefs = effectivePrefs(globals, sim.prefs);
   // None is flown.
   const { weatherSource: _source, keptWindLevels: _kept, launcher: _launcher, ...launch } = sim.launch;
-  // Off adds nothing, so a run saved before the setting existed keeps its key.
-  const keyed = SIM_PREF_KEYS.filter((k) => k !== 'rogersKbf' || prefs.rogersKbf);
+  // Off adds nothing, so a run saved before the setting existed keeps its key; OpenRocket's engine likewise.
+  const keyed = SIM_PREF_KEYS.filter(
+    (k) => (k !== 'rogersKbf' || prefs.rogersKbf) && (k !== 'engine' || prefs.engine !== undefined),
+  );
   // Only a tabled simulation adds them, so every other key stays as it was.
   const tables = aeroTablesOf(sim.xmlExtra);
   const flownTables = hasAeroTables(tables) ? [tables] : [];
@@ -228,6 +230,8 @@ export interface SimPrefs {
   rogersKbf: boolean;
   // The kernel compares lengths as text in this unit, so a unit switch changes what a run records.
   lengthUnit?: string;
+  // Set only on astra: a run flown on OpenRocket (either build) keeps its key, and one flown on the other engine is outdated.
+  engine?: 'astra';
 }
 
 // A key missing here would never invalidate results; `EXHAUSTIVE` fails to compile then.
@@ -244,6 +248,7 @@ export const SIM_PREF_KEYS = [
   'railExitVelocityMin',
   'rogersKbf',
   'lengthUnit',
+  'engine',
 ] as const satisfies readonly (keyof SimPrefs)[];
 
 type EXHAUSTIVE =

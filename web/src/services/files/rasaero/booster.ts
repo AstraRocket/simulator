@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../../engine/openRocketEngine';
+import type { ComponentNode } from '../../../engine/types';
 import { IN, fmt, type Cdx1Writer } from './units';
 import { aftRadius, finXml, partName } from './sustainer';
 import { KeyedError } from '../../../i18n/keyedError';

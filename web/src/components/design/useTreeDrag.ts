@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
-import type { RocketTree } from '../../engine/openRocketEngine';
+import type { RocketTree } from '../../engine/types';
 import type { PastePlace } from '../../services/design/clipboard';
 import { dropPlace, type DropZone } from '../../services/design/treeMove';
 

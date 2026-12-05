@@ -13,7 +13,7 @@ import i18n from '../../../src/i18n';
 import en from '../../../src/i18n/locales/en.json';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { localeTranslator } from '../../testing/localeTranslator';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 const t = i18n.t as unknown as (key: string, options?: Record<string, unknown>) => string;
 const wrapper = ({ children }: { children: ReactNode }) => <SettingsProvider>{children}</SettingsProvider>;

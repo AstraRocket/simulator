@@ -4,7 +4,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { buildThreeMf, threeMfModelXml } from '../../../src/services/exports/threeMf';
 import { makeWatertight, solidForNode } from '../../../src/services/exports/solidMesh';
 import { printableParts } from '../../../src/services/exports/printableParts';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const nose = (): THREE_GEOMETRY =>
   makeWatertight(

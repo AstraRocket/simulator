@@ -5,7 +5,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { SimulationsTable } from '../../../src/components/sim/SimulationsTable';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 describe('SimulationsTable warning count', () => {
   it('is a button that opens the results and describes each warning', () => {

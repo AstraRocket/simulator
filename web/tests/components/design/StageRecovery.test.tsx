@@ -5,7 +5,7 @@ import { StageRecovery } from '../../../src/components/design/StageRecovery';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { recoveryDevices } from '../../../src/tree/findParts';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const chute = (id: string, name: string): ComponentNode =>
   ({ id, type: 'parachute', name, diameter: 0.4, lineCount: 6 }) as unknown as ComponentNode;

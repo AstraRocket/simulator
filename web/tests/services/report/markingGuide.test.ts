@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import {
   GUIDE_WIDTH_MM,

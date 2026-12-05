@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import type { RocketTree } from '../engine/openRocketEngine';
+import type { RocketTree } from '../engine/types';
 import { optimizePointInWorker, SimCanceledError } from '../engine/simClient';
 import { reconcileConfigs } from '../services/flight/flightConfigs';
 import { simConditions, type SimInputs } from '../services/flight/simulations';

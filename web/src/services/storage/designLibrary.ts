@@ -3,7 +3,7 @@ import type { KeyValueStore } from './keyValueStore';
 import { IndexedDbKeyValueStore } from './idbKeyValueStore';
 import { parseJsonList } from './jsonListStore';
 import type { Workspace } from './workspaceStore';
-import type { FlightResult } from '../../engine/openRocketEngine';
+import type { FlightResult } from '../../engine/types';
 import { nsKey } from './storageKeys';
 import { isFiniteNumber, isRecord } from '../app/numbers';
 import { shortId } from '../app/uuid';

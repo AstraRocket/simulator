@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { __setEngineForTests, type MotorSpec, type RocketTree } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
+import type { MotorSpec, RocketTree } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import { buildConfiguredRocket } from '../../../src/services/design/buildRocket';
 import { newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';

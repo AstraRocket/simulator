@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resultFlight, type Simulation } from '../../../src/services/flight/simulations';
-import type { FlightResult } from '../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../src/engine/types';
 
 const flown = (id: string, name: string, apogee: number): Simulation =>
   ({ id, name, result: { summary: { maxAltitude: apogee } } as unknown as FlightResult }) as Simulation;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 import { fitContextFor } from '../../../src/services/parts/componentFit';
 import { fitRuleFor } from '../../../src/services/parts/componentFilter';
 

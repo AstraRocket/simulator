@@ -1,5 +1,5 @@
 // cspell:ignore HDPE -- a catalog material name, matched as written
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { defaultDesignName } from '../app/appInfo';
 import { defaultStageName } from './orkTree';
 import { defaultMaterialPatch } from './materialSlots';

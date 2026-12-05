@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { ExportDialog } from '../../../../../src/components/canvas/flight3d/export/FlightPathExport';
 import { readSettings, renderWithProviders, seedSettings } from '../../../../testing/renderWithProviders';
-import type { FlightResult } from '../../../../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../../../../src/engine/types';
 import type { LaunchConditions } from '../../../../../src/services/design/orkTree';
 
 const series = {

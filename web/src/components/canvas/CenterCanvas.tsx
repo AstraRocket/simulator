@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { configOf, selectMotorDims, selectShownSim, useWorkspaceStore } from '../../state/store';
 import type { ResultFlight } from '../../services/flight/simulations';
-import type { FlightResult } from '../../engine/openRocketEngine';
+import type { FlightResult } from '../../engine/types';
 import { TreeSchematic } from './schematic/TreeSchematic';
 import { AftView } from './schematic/AftView';
 import { FlightChart } from './charts/FlightChart';

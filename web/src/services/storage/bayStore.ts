@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
 import { BAYS_KEY, baysOf, hasBayRecords, isTubeBays, type TubeBays } from '../flight/recoveryBays';
 import { IndexedDbKeyValueStore } from './idbKeyValueStore';

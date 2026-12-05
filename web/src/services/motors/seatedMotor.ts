@@ -1,5 +1,5 @@
 import type { CatalogMotor } from './motorDb';
-import type { MotorSpec } from '../../engine/openRocketEngine';
+import type { MotorSpec } from '../../engine/types';
 import { roundTo } from '../app/numbers';
 import { toCatalogMm } from './catalogUnits';
 

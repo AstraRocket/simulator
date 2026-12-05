@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AeroSweep, OpenRocketDesign } from '../../../engine/openRocketEngine';
+import type { AeroSweep } from '../../../engine/types';
+import type { EngineDesign } from '../../../engine/contract';
 
 // `aeroSweep` is a slow synchronous kernel call, so it runs one macrotask after render to let `pending` paint.
 
@@ -11,7 +12,7 @@ export interface AeroSweepInputs {
   altitudeM: number;
 }
 
-type SweepSource = Pick<OpenRocketDesign, 'aeroSweep'>;
+type SweepSource = Pick<EngineDesign, 'aeroSweep'>;
 
 type Run = AeroSweepInputs & { rocket: SweepSource | null };
 

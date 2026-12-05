@@ -1,6 +1,6 @@
 import { must } from '../app/must';
 import { freshId, getDesignLibrary, type DesignLibrary, type DesignMeta, type StoredResults } from './designLibrary';
-import type { FlightResult, RocketTree } from '../../engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../engine/types';
 import { withoutResults, type Simulation } from '../flight/simulations';
 import type { FlightConfig } from '../flight/flightConfigs';
 import { migrateWorkspace } from './workspaceMigrate';

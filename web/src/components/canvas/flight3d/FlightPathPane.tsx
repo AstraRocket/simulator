@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { selectActive, useWorkspaceStore } from '../../../state/store';
 import type { ResultFlight } from '../../../services/flight/simulations';
-import type { FlightResult, RocketTree } from '../../../engine/openRocketEngine';
+import type { FlightResult, RocketTree } from '../../../engine/types';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
 import { padWindFromDeg } from '../../../services/flight/bearing';

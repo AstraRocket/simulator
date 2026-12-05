@@ -1,6 +1,8 @@
-import { OpenRocketDesign, resetEngine, type MotorSpec, type RocketTree } from './openRocketEngine';
+import { engine } from './backend';
+import type { EngineDesign } from './contract';
+import type { MotorSpec, RocketTree } from './types';
 
-export type { StaticInfo, FlightResult } from './openRocketEngine';
+export type { StaticInfo, FlightResult } from './types';
 
 /** Must match the catalog row (`motorSpec.samplesToMotorSpec`) exactly so both fly the same. */
 export const C6: MotorSpec = {
@@ -25,8 +27,9 @@ export const C6: MotorSpec = {
   ejectionDelay: 5.0,
 };
 
-/** resetEngine() frees the previous design's handles, so always rebuild before reading or simulating. */
-export function buildRocketTree(tree: RocketTree): OpenRocketDesign {
-  resetEngine();
-  return OpenRocketDesign.buildTree(tree);
+/** The reset voids the previous design, so always rebuild before reading or simulating. */
+export function buildRocketTree(tree: RocketTree): EngineDesign {
+  const backend = engine();
+  backend.reset();
+  return backend.build(tree);
 }

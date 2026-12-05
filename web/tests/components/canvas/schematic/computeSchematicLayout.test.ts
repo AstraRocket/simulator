@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode } from '../../../../src/engine/openRocketEngine';
-import type { RocketTree } from '../../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../../src/engine/types';
+import type { RocketTree } from '../../../../src/engine/types';
 import {
   snapNear,
   collect,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // GLTFExporter's binary path uses FileReader/Blob, so this suite needs a DOM.
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode } from '../../../src/engine/types';
 import { solidForNode } from '../../../src/services/exports/solidMesh';
 import { solidToObj, solidToStl, solidToGlb } from '../../../src/services/exports/meshExport';
 

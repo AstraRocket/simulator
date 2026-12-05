@@ -4,12 +4,12 @@ import { parseEng } from './engParser';
 import { totalImpulse } from './motorMath';
 import { parseRse } from './rseParser';
 import { finalizeCurve } from './curveFinalize';
-import { motorStatistics } from '../../engine/openRocketEngine';
+import { engine } from '../../engine/backend';
 import { impulseClass } from './motorCombine';
 import { formatDelays, motorFitsMount, offersPlugged, parseDelays, type MountFit } from './motorPicker';
 import { fetchCatalog } from '../app/remoteData';
 import { noteCatalogLoad } from '../app/catalogUpdates';
-import { PLUGGED_DELAY } from '../../engine/openRocketEngine';
+import { PLUGGED_DELAY } from '../../engine/types';
 import { keyOf } from './motorKey';
 import { toError } from '../app/errorMessage';
 import { assertImportSize, readFileText } from '../files/decodeText';
@@ -70,7 +70,7 @@ function customToRow(cm: CustomMotor): CatalogMotor {
   const last = samples[samples.length - 1];
   const impulse = totalImpulse(samples);
   // Null before the engine loads; the next picker open fills them.
-  const kernel = motorStatistics(samples.map((p) => [p.time, p.thrust] as const));
+  const kernel = engine().motorStatistics(samples.map((p) => [p.time, p.thrust] as const));
   return {
     designation: cm.designation,
     manufacturer: cm.manufacturer,

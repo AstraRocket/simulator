@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { importOrk } from '../../../src/services/files/orkFile';
 import { matchCatalogMotor, type CatalogMotor } from '../../../src/services/motors/motorDb';
-import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/openRocketEngine';
+import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });

@@ -3,7 +3,7 @@
 > How to build the project, run it, and submit a change. Internal documentation: it assumes a
 > source checkout, so it lives in the repo rather than in the app's Help.
 
-AstraRocket is a monorepo: a **web app** (`web/`) and the **OpenRocket engine** (`engine-java/`) compiled to WebAssembly + JavaScript by TeaVM. This page is how to build it, run it and submit a change.
+AstraRocket is a monorepo: a **web app** (`web/`), the **OpenRocket engine** (`engine-java/`) compiled to WebAssembly + JavaScript by TeaVM, and **astra** (`engine-astra/`), the project's own engine, a Rust kernel compiled to WebAssembly with a TypeScript front end ([engine-astra/README.md](../engine-astra/README.md)). This page is how to build it, run it and submit a change.
 
 - **[Architecture & internals](./ARCHITECTURE.md)** - how it all fits together: the extracted engine, the WASM/JS build pipeline and backend selection, threading (the simulation Web Worker), and the motor / material / component / `.ork` data flows.
 - **[Contributing](../CONTRIBUTING.md)**: reporting bugs, suggesting features, translating, and the docs.
@@ -11,11 +11,12 @@ AstraRocket is a monorepo: a **web app** (`web/`) and the **OpenRocket engine** 
 
 ## Project layout
 
-It's a monorepo with two halves:
+It's a monorepo with three parts:
 
 - **`web/`** - the app: **Vite + React + TypeScript + Tailwind CSS**. This is where the vast majority of contributions happen (UI, 2D/3D views, `.ork` import/export, editor, simulation setup).
   Colors come from the semantic tokens in `web/src/index.css` (`bg-surface`, `text-ink-muted`, `ring-line/10`, `text-accent-300`, `text-warn-400`), never a Tailwind palette class such as `bg-slate-800`. A color set in code (an SVG `stroke`, a gradient stop, an inline style) uses `token('name')` from `web/src/components/common/colorTokens.ts`, and the name is defined on `:root` in `index.css`. The 3D views read `scene-*` tokens through `useSceneColors()` (`web/src/components/canvas/rocket3d/sceneColors.ts`), because three.js and a canvas need a value rather than a variable; the schematic draws with `sch-*` tokens on screen, and `PRINT_COLORS` in `services/exports/schematicExport.ts` gives each its color in a downloaded SVG. Hex colors are kept only where the color is not the interface's: part paint, the motor flame, file formats and print output. `tests/colorTokens.test.ts` enforces all three. The themes are those tokens with other values: dark is the base `:root` block, and light and daylight are `:root[data-theme='light']` and `:root[data-theme='daylight']` blocks below it, which may only set tokens the base defines (`tests/services/app/theme.test.ts`). `services/app/theme.ts` turns the setting into the `data-theme` attribute and the `theme-color` meta; an inline script in `index.html` sets the attribute before the first paint, and `main.tsx` applies it again. A new color token needs a value in the base block, and in the light blocks when the dark value does not read on white.
-- **`engine-java/`** - OpenRocket's physics `core`, extracted and compiled by **TeaVM** to **WebAssembly + JavaScript**. The app loads the committed build (WASM by default, JS as a fallback) through the typed wrapper `web/src/engine/openRocketEngine.ts`.
+- **`engine-java/`** - OpenRocket's physics `core`, extracted and compiled by **TeaVM** to **WebAssembly + JavaScript**. The app loads the committed build (WASM by default, JS as a fallback) through the typed wrapper `web/src/engine/backends/openrocket/openRocketEngine.ts`.
+- **`engine-astra/`** - astra, AstraRocket's own engine: a Rust kernel compiled to WASM (committed at `web/public/engine/astra-kernel.wasm`) and a TypeScript front end, behind the same contract ([ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md)); building, testing and its rules are in [engine-astra/README.md](../engine-astra/README.md). Users pick it in Settings ▸ Simulation ▸ Engine; the default stays OpenRocket. `npm run contract`, `npm run score:astra` and `npm run compare:astra` (astra against OpenRocket over every `.ork` in the repo) check it against OpenRocket; `E2E_ENGINE=astra npm run gate:e2e` runs the end-to-end suite on it.
 
 For the full architecture - engine build pipeline, WASM/JS backend selection, threading (the sim Web Worker), and the motor/materials/`.ork` data flows - see **[Architecture & internals](./ARCHITECTURE.md)** in the repo.
 
@@ -25,8 +26,9 @@ For the full architecture - engine build pipeline, WASM/JS backend selection, th
 
 - **Node 24+** (npm ships with Node) - for the web app and the catalog tools.
 - **Only if you rebuild the engine or refresh the parts catalog:** a **JDK** (the engine builds with Temurin **21**; CI pins 21.0.12). You don't need to install Gradle - it's bundled via the wrapper (`engine-java/gradlew`). The catalog's digest step (`sync:preset-digests`) compiles a small Java program against the OpenRocket jar. Most contributors never need this; the built engine and the catalogs are committed.
+- **Only if you change the astra kernel:** [rustup](https://rustup.rs/). `engine-astra/rust-toolchain.toml` pins the Rust version and the `wasm32-unknown-unknown` target, and rustup installs them the first time `cargo` runs there. The built kernel (`web/public/engine/astra-kernel.wasm`) is committed, so the app and astra's TypeScript front end build without Rust.
 
-**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies. `engine-java/` has **no** `npm install` (it uses the bundled Gradle wrapper + plain-Node scripts):
+**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies. `engine-java/` and `engine-astra/` have **no** `npm install` (they use the bundled Gradle wrapper or cargo, plus plain-Node scripts):
 
 ```bash
 cd web
@@ -173,6 +175,7 @@ Most contributions don't touch the engine. If you do:
   ```
 
 - **Keep the Java change and _both_ regenerated artifacts (`.mjs` + `.wasm`) in the same PR**: they must stay in sync, or the app runs stale physics (and the two backends must match).
+- **astra** (`engine-astra/`) has its own guide, [engine-astra/README.md](../engine-astra/README.md): the Rust toolchain, building and vendoring the kernel, the saved answers it is held to, and the checks a change needs before it counts as done. A kernel change ships with its rebuilt `astra-kernel.wasm`. CI runs the Rust checks and the byte comparison of the vendored kernel (the `astra` and `astra-wasm` jobs below); the compare run, `npm run score:astra` and the bench are run by hand.
 
 ## Catalog tools
 
@@ -291,15 +294,17 @@ Make sure `npm run check` passes (every test and check in the project), and that
 
 What CI gates on the PR itself (`.github/workflows/gates.yml`):
 
-| Job              | Runs                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                             |
-| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                  |
-| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                     |
-| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`         |
-| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways |
-| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                    |
-| `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                 |
+| Job              | Runs                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                              |
+| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                   |
+| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                      |
+| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`          |
+| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways  |
+| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                     |
+| `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                  |
+| `astra`          | `cargo fmt --check`, `cargo clippy` (warnings as errors) and `npm run check` (`cargo test`) in `engine-astra/` |
+| `astra-wasm`     | on Windows: the kernel's release build must equal the vendored `web/public/engine/astra-kernel.wasm`           |
 
 Parity and the engine rebuild are not CI gates. After a change under `engine-java/` or to the vendored engine, run `npm run audit` in `engine-java/` (needs a JDK): parity, a rebuild that fails if the vendored engine binaries are not a build of the source, the extraction check, the pinned upstream date, and the aero scorecards. It stops at the first failure and names the step.
 
@@ -319,7 +324,9 @@ The service worker checks (`npm run e2e:update`, `npm run e2e:offline-data` and 
 
 The axe scans (`a11y.spec.ts`, `a11y-phone.spec.ts`) are not in `CORE_SPECS`. There are about 300 of them, and on a runner's two workers they take longer than a pull request should wait. They run in the full suite.
 
-Each `gates.yml` job restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed.
+Each `gates.yml` job that installs npm dependencies restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed. The `astra` jobs install the toolchain `engine-astra/rust-toolchain.toml` pins with rustup and cache the crates.io downloads keyed on `Cargo.lock`; `astra-wasm` builds clean.
+
+`astra-wasm` runs on Windows because the kernel's build is byte-reproducible across machines and paths but not across operating systems: each panic location in the `.wasm` holds a source path with the host's separator. Vendor the kernel with `npm run build` in `engine-astra/` on Windows, after any kernel edit, even one that only moves lines. The compare run, `npm run score:astra` and the bench stay manual (`engine-astra/README.md`, "Before a change counts as done").
 
 `gates.yml` is a reusable workflow, which `ci.yml` calls on a PR. Add a gate to `gates.yml`, not to `ci.yml`.
 

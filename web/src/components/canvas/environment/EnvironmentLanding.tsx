@@ -23,7 +23,7 @@ import { unitScope } from '../../../prefs/units';
 import { weatherErrorText } from '../../../services/weather/weatherErrorText';
 import { fmtSiteTime, stageLabel } from '../../../i18n/format';
 import { NO_VALUE } from '../../../i18n/noValue';
-import { type FlightSeries } from '../../../engine/openRocketEngine';
+import type { FlightSeries } from '../../../engine/types';
 import { useLatest } from '../../common/useLatest';
 import { TermRow } from '../../common/TermRow';
 import { flightBranches } from '../../../services/flight/flightColumns';

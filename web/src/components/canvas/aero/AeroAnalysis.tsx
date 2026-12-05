@@ -4,7 +4,7 @@ import { useWorkspaceStore, selectActive } from '../../../state/store';
 import { aeroTablesOf, calcMethodKey, hasAeroTables } from '../../../services/flight/aeroTables';
 import { fmtNum } from '../../../i18n/format';
 import { useUnits } from '../../../prefs/useUnits';
-import type { ComponentMass } from '../../../engine/openRocketEngine';
+import type { ComponentMass } from '../../../engine/types';
 import type { CpMode } from './aeroTables';
 import { cpDivisor, cpModesFor, nearestSampleIndex } from './aeroTables';
 import { useAeroSweep } from './useAeroSweep';

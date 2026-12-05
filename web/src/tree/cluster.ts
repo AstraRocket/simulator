@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../engine/openRocketEngine';
+import type { ComponentNode } from '../engine/types';
 import { innerTubeRadius, num } from './nodeProps';
 
 // Exact mirror of kernel ClusterConfiguration; separation is 2 × tubeOuterRadius × clusterScale.

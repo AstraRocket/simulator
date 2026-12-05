@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { FlightResult, StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { FlightResult, StaticInfo } from '../../../src/engine/types';
 import { C6 } from '../../../src/engine/api';
 import {
   SIMPLE_FIN_SHAPES,

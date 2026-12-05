@@ -1,7 +1,7 @@
 // cspell:ignore cmap -- jsPDF's name for a TrueType font's character map
 import { must } from '../app/must';
 import type { jsPDF } from 'jspdf';
-import type { StaticInfo } from '../../engine/openRocketEngine';
+import type { StaticInfo } from '../../engine/types';
 import type { Pt } from './reportGeometry';
 import { fmtCalibers, fmtNum, fmtPercent, fmtSig, ladderDigits } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';

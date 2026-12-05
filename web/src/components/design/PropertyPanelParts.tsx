@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { hasCatalog } from '../../tree/componentKinds';
 import { catalogPatch, presetRef } from '../../services/design/treeEdit';
 import type { PickerType } from '../../services/parts/componentDb';

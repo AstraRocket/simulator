@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 
 /** Must match the `materials.generated.json` entry (a test holds them equal). */
 export const DEFAULT_FILLET_MATERIAL = {

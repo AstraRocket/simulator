@@ -1,4 +1,4 @@
-import type { ComponentNode } from '../../engine/openRocketEngine';
+import type { ComponentNode } from '../../engine/types';
 import { catalogTypeFor, isComponentRow, type Component, type ComponentType, type PickerType } from './componentDb';
 import { getPresetStore, type CustomPart } from './presetStore';
 import { KeyedError } from '../../i18n/keyedError';

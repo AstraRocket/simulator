@@ -1,6 +1,6 @@
 // cspell:ignore Rumpfrohr
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { RocketTree } from '../../../src/engine/openRocketEngine';
+import type { RocketTree } from '../../../src/engine/types';
 
 const downloads = vi.hoisted(() => [] as string[]);
 vi.mock('../../../src/services/files/saveFile', async (orig) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ComponentNode, ComponentType, RocketTree } from '../../src/engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../src/engine/types';
 import { defaultNode, syncDerived } from '../../src/services/design/treeEdit';
 import { findNode } from '../../src/tree/findParts';
 import { stageParts } from '../../src/services/report/reportModel';

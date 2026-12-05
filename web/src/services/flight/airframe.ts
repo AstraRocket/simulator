@@ -1,4 +1,4 @@
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { isAssembly } from '../../tree/assembly.js';
 import { axialFrames, type AxialFrame } from '../../tree/axialRebase';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';

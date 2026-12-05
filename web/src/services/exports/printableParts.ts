@@ -1,4 +1,4 @@
-import type { ComponentNode, ComponentType, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, ComponentType, RocketTree } from '../../engine/types';
 import { asStageNodes } from '../design/orkTree';
 import { isPrintable } from '../files/componentFormats';
 

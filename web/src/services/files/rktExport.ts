@@ -1,6 +1,6 @@
 import { must } from '../app/must';
 import i18n from '../../i18n';
-import type { ComponentNode, RocketTree } from '../../engine/openRocketEngine';
+import type { ComponentNode, RocketTree } from '../../engine/types';
 import { clusterCount, clusterPlacesOf } from '../../tree/cluster';
 import { isChainType, rollAngleKey, rollAngleOf } from '../../tree/componentKinds';
 import { countOf, numOpt, positionOf } from '../../tree/nodeProps';

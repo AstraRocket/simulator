@@ -6,7 +6,7 @@ import { unzipSync, strToU8 } from 'fflate';
 import { md5Hex } from '../../../src/services/motors/md5';
 import { embeddedMotorFile, rowsDigest } from '../../../src/services/files/ork/embeddedMotors';
 import { rseDigest } from '../../testing/rseDigest';
-import type { MotorSpec } from '../../../src/engine/openRocketEngine';
+import type { MotorSpec } from '../../../src/engine/types';
 
 describe('md5Hex', () => {
   it('matches the RFC 1321 test suite', () => {

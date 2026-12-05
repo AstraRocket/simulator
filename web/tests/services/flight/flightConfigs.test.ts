@@ -23,7 +23,7 @@ import { C6 } from '../../../src/engine/api';
 import { parseDelays } from '../../../src/services/motors/motorPicker';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/openRocketEngine';
+import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/types';
 
 const node = (o: object) => o as unknown as ComponentNode;
 const spec = (designation: string): MotorSpec =>

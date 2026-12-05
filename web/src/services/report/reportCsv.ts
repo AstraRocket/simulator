@@ -1,4 +1,4 @@
-import type { StaticInfo } from '../../engine/openRocketEngine';
+import type { StaticInfo } from '../../engine/types';
 import type { MaterialDensity, ReportModel } from './reportModel';
 import { exportFilename, saveText } from '../files/saveFile';
 import { siToUi, type Quantity, type UnitSelection } from '../../prefs/units';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { StaticInfo } from '../../../src/engine/openRocketEngine';
+import type { StaticInfo } from '../../../src/engine/types';
 import { withTestsByDate, type ReportModel } from '../../../src/services/report/reportModel';
 import { buildComponentCsv, buildDesignCsv } from '../../../src/services/report/reportCsv';
 import { METRIC_UNITS, IMPERIAL_UNITS } from '../../../src/prefs/units';

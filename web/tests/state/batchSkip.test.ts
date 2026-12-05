@@ -9,7 +9,7 @@ vi.mock('../../src/engine/simClient', async (orig) => ({
 import { useWorkspaceStore } from '../../src/state/store';
 import { seatMotor, CURVELESS } from '../testing/seatMotor';
 import { MAX_WIND_SPEED_MS } from '../../src/services/flight/safetyLimits';
-import type { FlightResult } from '../../src/engine/openRocketEngine';
+import type { FlightResult } from '../../src/engine/types';
 import type { SimPrefs } from '../../src/services/flight/simulations';
 
 const st = () => useWorkspaceStore.getState();

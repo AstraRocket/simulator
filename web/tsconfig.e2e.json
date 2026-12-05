@@ -9,7 +9,7 @@
   // DOM stays in `lib` because code inside `page.evaluate()` runs in the
   // browser; Playwright types those callbacks itself.
   //
-  // The ambient declarations are what `src/engine/openRocketEngine.ts` and
+  // The ambient declarations are what `src/engine/types.ts` and
   // `src/services/storage/storageKeys.ts` need to typecheck; a spec keyed on
   // the engine's `ComponentType` reaches the one, `e2e/base.ts` the other.
   "extends": "./tsconfig.json",
