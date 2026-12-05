@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Moteur physique : WebAssembly (voie rapide)",
     "jsTip": "Moteur physique : JavaScript (solution de repli)",
-    "astraTip": "Moteur physique : Astra",
+    "astraTip": "Moteur physique : Astra (bêta)",
     "slow": "Le moteur physique met plus de temps que d’habitude à charger.",
     "needsIt": "La conception fonctionne sans lui ; les valeurs de stabilité et les simulations en ont besoin.",
     "retry": "Réessayer",
@@ -675,12 +675,12 @@
     "rogersKbfConfirm": "Les résultats ne correspondront plus à OpenRocket bureau. Chaque jeu d'ailerons reçoit 80 % de traînée de frottement en plus, donc l'apogée est plus bas. Les ailerons elliptiques, de forme libre et les autres hors du modèle d'interférence d'OpenRocket reçoivent aussi une portance de fuselage supplémentaire, qui recule le CP et affiche une marge de stabilité plus élevée. Aucun des deux termes n'a été vérifié pour votre fusée, et un CP placé trop en arrière surestime sa stabilité. Les simulations volées sans l'option sont marquées comme périmées.",
     "rogersKbfConfirmLabel": "Activer",
     "engine": "Moteur de calcul",
-    "engineHint": "Le moteur qui calcule les valeurs. Automatique et les deux choix OpenRocket donnent les résultats d’OpenRocket ; Astra est le moteur propre d’AstraRocket, vérifié par rapport à OpenRocket. Le changer recharge l’application et conserve votre conception. Les simulations faites avec OpenRocket apparaissent comme obsolètes sous Astra, et inversement.",
+    "engineHint": "Le moteur qui calcule les valeurs. Automatique et les deux choix OpenRocket donnent les résultats d’OpenRocket ; Astra est le moteur propre d’AstraRocket, en bêta et vérifié par rapport à OpenRocket. Le changer recharge l’application et conserve votre conception. Les simulations faites avec OpenRocket apparaissent comme obsolètes sous Astra, et inversement.",
     "engineOption": {
       "auto": "Automatique (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (bêta)"
     },
     "engineConfirmTitle": "Changer de moteur de calcul ?",
     "engineConfirm": "Passer à {{name}} recharge l’application. Votre conception est conservée.",

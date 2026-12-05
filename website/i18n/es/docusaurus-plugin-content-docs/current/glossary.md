@@ -392,7 +392,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 ## W {#w}
 
-**WASM-GC / respaldo en JS**: Las dos formas en que se distribuye el motor. WebAssembly es la vía rápida que toma prácticamente todo navegador actual; la compilación en JavaScript es el respaldo para el resto. *En la aplicación:* la cabecera dice cuál está en uso.
+**WASM-GC / respaldo en JS**: Las dos formas en que se distribuye el motor de OpenRocket. WebAssembly es la vía rápida que toma prácticamente todo navegador actual; la compilación en JavaScript es el respaldo para el resto. *En la aplicación:* la cabecera dice cuál está en uso, o **astra** cuando se elige el motor propio de AstraRocket (beta) en [Ajustes](./settings.md#engine).
 
 ## Tipos de archivo {#file-types}
 

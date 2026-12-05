@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Silnik fizyki: WebAssembly (szybka ścieżka)",
     "jsTip": "Silnik fizyki: JavaScript (wariant zapasowy)",
-    "astraTip": "Silnik fizyki: Astra",
+    "astraTip": "Silnik fizyki: Astra (beta)",
     "slow": "Silnik fizyczny ładuje się dłużej niż zwykle.",
     "needsIt": "Projektowanie działa bez niego; wartości stabilności i symulacje go wymagają.",
     "retry": "Spróbuj ponownie",
@@ -676,12 +676,12 @@
     "rogersKbfConfirm": "Wyniki przestaną być zgodne z OpenRocket na komputer. Każdy zestaw stateczników dostaje o 80% większy opór tarcia, więc pułap wychodzi niższy. Stateczniki eliptyczne, o dowolnym kształcie i inne spoza modelu interferencji OpenRocket dostają też dodatkową siłę nośną kadłuba, która przesuwa CP do tyłu i pokazuje większy zapas stateczności. Żaden z tych członów nie został sprawdzony dla Twojego projektu, a zbyt daleko cofnięty CP zawyża stateczność rakiety. Symulacje wykonane bez tej opcji zostaną oznaczone jako nieaktualne.",
     "rogersKbfConfirmLabel": "Włącz",
     "engine": "Silnik obliczeń",
-    "engineHint": "Który silnik liczy wyniki. Automatyczny i obie opcje OpenRocket dają wyniki OpenRocket; Astra to własny silnik AstraRocket, sprawdzany względem OpenRocket. Zmiana przeładowuje aplikację i zachowuje projekt. Symulacje wykonane w OpenRocket są w Astrze oznaczone jako nieaktualne i odwrotnie.",
+    "engineHint": "Który silnik liczy wyniki. Automatyczny i obie opcje OpenRocket dają wyniki OpenRocket; Astra to własny silnik AstraRocket w wersji beta, sprawdzany względem OpenRocket. Zmiana przeładowuje aplikację i zachowuje projekt. Symulacje wykonane w OpenRocket są w Astrze oznaczone jako nieaktualne i odwrotnie.",
     "engineOption": {
       "auto": "Automatyczny (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (beta)"
     },
     "engineConfirmTitle": "Zmienić silnik obliczeń?",
     "engineConfirm": "Przejście na {{name}} przeładowuje aplikację. Projekt zostaje zachowany.",

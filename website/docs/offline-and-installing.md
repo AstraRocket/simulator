@@ -6,7 +6,7 @@ AstraRocket works with **no internet connection** once you've opened it, and can
 
 ## Why it can work offline
 
-The physics isn't running on a server. OpenRocket's engine is compiled to WebAssembly and runs inside your browser, so once the app and its data are on your device it needs no server. That means you can design, edit, and run full flight simulations at a launch site with no signal.
+The physics isn't running on a server. OpenRocket's engine, and AstraRocket's own engine if you choose it, are compiled to WebAssembly and run inside your browser, so once the app and its data are on your device it needs no server. That means you can design, edit, and run full flight simulations at a launch site with no signal.
 
 ## What gets saved for offline use
 
@@ -21,6 +21,8 @@ On your first visit the browser quietly stores, in the background:
 About 16 MB in total. You don't need to do anything to trigger it: just let the first load finish.
 
 The motor catalog carries each motor's **thrust curve** with it, so simulating offline works for motors you've never opened before: 1,063 of the 1,156 motors. The remaining 93 have no published curve to bundle. The picker lists them with their specs, but they can't be flown unless you import an `.eng` or `.rse` file for them.
+
+**The Astra engine is kept once you use it.** The [Astra engine](./settings.md#engine) (beta, ~390 kB) is not downloaded up front. It is fetched the first time you switch to it and kept from then on, so switch to it once while online if you plan to fly it offline.
 
 **Map imagery is the exception.** It is fetched as you look at it rather than downloaded up front, and the tiles you have viewed are kept, so a field you checked at home still shows at the launch with no signal. Ground you have never viewed cannot be drawn offline: the launch-site map falls back to a coordinate grid, and the ground track and 3D path to their plain plots, which carry the measurements anyway. The 3D path's [terrain](./views-and-analysis.md#terrain) is kept only for the session, so it needs a connection.
 
