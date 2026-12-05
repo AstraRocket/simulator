@@ -6,7 +6,7 @@ export const MIN_CURVE_SAMPLES = 2;
 
 const finiteArray = (xs: unknown): xs is number[] => Array.isArray(xs) && xs.every((x) => Number.isFinite(x));
 
-/** A NaN scalar surfaces in TeaVM as an opaque BigInt error. The delay may be Infinity (plugged) but not NaN. */
+/** The bridge's own refusal is untranslated English and it does not check the delay. The delay may be Infinity (plugged) but not NaN. */
 export function curveProblem(motor: MotorSpec): Keyed | null {
   const name = motor.designation;
   const scalars: [Keyed, number][] = [
