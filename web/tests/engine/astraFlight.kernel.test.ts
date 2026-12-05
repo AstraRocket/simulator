@@ -1333,7 +1333,7 @@ const slug = (id: string): string =>
 
 /**
  * kernel/tests/flight_golden.rs's line: FNV-1a over the whole answer but each point's computation time (wall-clock, so
- * no two runs agree), the apogee's bits.
+ * no two runs agree) and, when it flew, the header's failure weight (only a failed flight sets it), the apogee's bits.
  */
 function goldenLine(name: string, bytes: Uint8Array): string {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -1342,10 +1342,11 @@ function goldenLine(name: string, bytes: Uint8Array): string {
   const rows = FlightHeader.size + u32('branchCount') * FlightBranchRow.size;
   const end = rows + u32('rowCount') * FlightRow.size;
   const clock = FlightRow.fields.computationTime.offset;
+  const weight = header('failureW');
   const ok = u32('status') === STATUS_OK;
   const skipped = (i: number) => {
     const at = (i - rows) % FlightRow.size;
-    return ok && i >= rows && i < end && at >= clock && at < clock + 8;
+    return ok && ((i >= weight && i < weight + 8) || (i >= rows && i < end && at >= clock && at < clock + 8));
   };
   let h = 0xcbf29ce484222325n;
   bytes.forEach((b, i) => {

@@ -50,6 +50,7 @@
     "e2e:update": "node scripts/check-update-flow.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "fuzz:astra": "node scripts/astra-fuzz.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "knip": "knip",
     "lint": "eslint . ../engine-astra/ts --max-warnings 0",

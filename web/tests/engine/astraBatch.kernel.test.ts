@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
 import { buildAstraDesign } from '../../../engine-astra/ts/design';
-import { BatchResultRow } from '../../../engine-astra/ts/layout.generated';
+import { BatchResultRow, STATUS_OK } from '../../../engine-astra/ts/layout.generated';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { batchBySimulating, batchChunks, mergeBatchChunks } from '../../src/engine/batch';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -191,13 +191,25 @@ const batchesDir = fileURLToPath(new URL('../../../engine-astra/kernel/tests/bat
 /** A recorded batch whose samples also reduce the flown expressions. */
 const EXPRESSION_BATCH = 'two-stage-high-power-rocket';
 
-/** kernel/tests/batch_golden.rs's line: each sample's status, how many were flown again, FNV-1a over the answer. */
+/**
+ * kernel/tests/batch_golden.rs's line: each sample's status, how many were flown again, FNV-1a over the answer but the
+ * failure weight of each row that flew (only a failed sample sets it).
+ */
 function goldenLine(name: string, bytes: Uint8Array, count: number): string {
-  let h = 0xcbf29ce484222325n;
-  for (const b of bytes) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const field = (i: number, f: keyof typeof BatchResultRow.fields) =>
     view.getUint32(i * BatchResultRow.size + BatchResultRow.fields[f].offset, true);
+  const size = BatchResultRow.size;
+  const weight = BatchResultRow.fields.failureW.offset;
+  const skipped = (i: number) =>
+    i < count * size &&
+    i % size >= weight &&
+    i % size < weight + 8 &&
+    field(Math.floor(i / size), 'status') === STATUS_OK;
+  let h = 0xcbf29ce484222325n;
+  bytes.forEach((b, i) => {
+    if (!skipped(i)) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
+  });
   const statuses = Array.from({ length: count }, (_, i) => field(i, 'status'));
   const flownAgain = Array.from({ length: count }, (_, i) => field(i, 'flownAgain')).filter((r) => r !== 0).length;
   return `${name} samples=${count} statuses=${statuses.join(',')} flown_again=${flownAgain} fnv=${h.toString(16).padStart(16, '0')}`;

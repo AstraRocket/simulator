@@ -175,7 +175,7 @@ Most contributions don't touch the engine. If you do:
   ```
 
 - **Keep the Java change and _both_ regenerated artifacts (`.mjs` + `.wasm`) in the same PR**: they must stay in sync, or the app runs stale physics (and the two backends must match).
-- **astra** (`engine-astra/`) has its own guide, [engine-astra/README.md](../engine-astra/README.md): the Rust toolchain, building and vendoring the kernel, the saved answers it is held to, and the checks a change needs before it counts as done. A kernel change ships with its rebuilt `astra-kernel.wasm`. CI runs none of the Rust checks, so they are run by hand.
+- **astra** (`engine-astra/`) has its own guide, [engine-astra/README.md](../engine-astra/README.md): the Rust toolchain, building and vendoring the kernel, the saved answers it is held to, and the checks a change needs before it counts as done. A kernel change ships with its rebuilt `astra-kernel.wasm`. CI runs the Rust checks and the byte comparison of the vendored kernel (the `astra` and `astra-wasm` jobs below); the compare run, `npm run score:astra` and the bench are run by hand.
 
 ## Catalog tools
 
@@ -294,15 +294,17 @@ Make sure `npm run check` passes (every test and check in the project), and that
 
 What CI gates on the PR itself (`.github/workflows/gates.yml`):
 
-| Job              | Runs                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                             |
-| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                  |
-| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                     |
-| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`         |
-| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways |
-| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                    |
-| `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                 |
+| Job              | Runs                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                              |
+| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                   |
+| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                      |
+| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`          |
+| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways  |
+| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                     |
+| `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                  |
+| `astra`          | `cargo fmt --check`, `cargo clippy` (warnings as errors) and `npm run check` (`cargo test`) in `engine-astra/` |
+| `astra-wasm`     | on Windows: the kernel's release build must equal the vendored `web/public/engine/astra-kernel.wasm`           |
 
 Parity and the engine rebuild are not CI gates. After a change under `engine-java/` or to the vendored engine, run `npm run audit` in `engine-java/` (needs a JDK): parity, a rebuild that fails if the vendored engine binaries are not a build of the source, the extraction check, the pinned upstream date, and the aero scorecards. It stops at the first failure and names the step.
 
@@ -322,7 +324,9 @@ The service worker checks (`npm run e2e:update`, `npm run e2e:offline-data` and 
 
 The axe scans (`a11y.spec.ts`, `a11y-phone.spec.ts`) are not in `CORE_SPECS`. There are about 300 of them, and on a runner's two workers they take longer than a pull request should wait. They run in the full suite.
 
-Each `gates.yml` job restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed.
+Each `gates.yml` job that installs npm dependencies restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed. The `astra` jobs install the toolchain `engine-astra/rust-toolchain.toml` pins with rustup and cache the crates.io downloads keyed on `Cargo.lock`; `astra-wasm` builds clean.
+
+`astra-wasm` runs on Windows because the kernel's build is byte-reproducible across machines and paths but not across operating systems: each panic location in the `.wasm` holds a source path with the host's separator. Vendor the kernel with `npm run build` in `engine-astra/` on Windows, after any kernel edit, even one that only moves lines. The compare run, `npm run score:astra` and the bench stay manual (`engine-astra/README.md`, "Before a change counts as done").
 
 `gates.yml` is a reusable workflow, which `ci.yml` calls on a PR. Add a gate to `gates.yml`, not to `ci.yml`.
 
