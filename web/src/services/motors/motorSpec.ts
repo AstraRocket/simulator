@@ -37,7 +37,7 @@ export function samplesToMotorSpec(
   }
   const pts = finalizeCurve(samples.map((s, i) => ({ ...s, mass: measured?.[i] })));
 
-  // Missing weights make TeaVM throw "cannot be converted to a BigInt" in the kernel.
+  // Missing weights give NaN masses, which the bridge refuses in English without saying the weights are missing.
   if (!Number.isFinite(motor.totalWeightG) || !Number.isFinite(motor.propWeightG)) {
     throw new KeyedError('errors.thrustcurve.noWeight', { motor: motor.designation });
   }
