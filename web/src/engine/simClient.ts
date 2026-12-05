@@ -1,7 +1,7 @@
 // One request per worker at a time, so a timeout terminates exactly the worker that hung.
 import { engine, pageBackendPref } from './backend';
 import { isKeyed, KeyedError } from '../i18n/keyedError';
-import { batchChunks } from './batch';
+import { batchChunks, mergeBatchChunks } from './batch';
 import type {
   BatchPayload,
   SimPayload,
@@ -300,7 +300,7 @@ export async function runBatchInWorkers(
         }),
       ),
     );
-    return parts.flat();
+    return mergeBatchChunks(parts);
   } finally {
     opts.signal?.removeEventListener('abort', onAbort);
   }

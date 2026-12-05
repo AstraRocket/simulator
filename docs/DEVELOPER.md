@@ -3,7 +3,7 @@
 > How to build the project, run it, and submit a change. Internal documentation: it assumes a
 > source checkout, so it lives in the repo rather than in the app's Help.
 
-AstraRocket is a monorepo: a **web app** (`web/`) and the **OpenRocket engine** (`engine-java/`) compiled to WebAssembly + JavaScript by TeaVM. This page is how to build it, run it and submit a change.
+AstraRocket is a monorepo: a **web app** (`web/`), the **OpenRocket engine** (`engine-java/`) compiled to WebAssembly + JavaScript by TeaVM, and **astra** (`engine-astra/`), the project's own engine, a Rust kernel compiled to WebAssembly with a TypeScript front end ([engine-astra/README.md](../engine-astra/README.md)). This page is how to build it, run it and submit a change.
 
 - **[Architecture & internals](./ARCHITECTURE.md)** - how it all fits together: the extracted engine, the WASM/JS build pipeline and backend selection, threading (the simulation Web Worker), and the motor / material / component / `.ork` data flows.
 - **[Contributing](../CONTRIBUTING.md)**: reporting bugs, suggesting features, translating, and the docs.
@@ -16,7 +16,7 @@ It's a monorepo with three parts:
 - **`web/`** - the app: **Vite + React + TypeScript + Tailwind CSS**. This is where the vast majority of contributions happen (UI, 2D/3D views, `.ork` import/export, editor, simulation setup).
   Colors come from the semantic tokens in `web/src/index.css` (`bg-surface`, `text-ink-muted`, `ring-line/10`, `text-accent-300`, `text-warn-400`), never a Tailwind palette class such as `bg-slate-800`. A color set in code (an SVG `stroke`, a gradient stop, an inline style) uses `token('name')` from `web/src/components/common/colorTokens.ts`, and the name is defined on `:root` in `index.css`. The 3D views read `scene-*` tokens through `useSceneColors()` (`web/src/components/canvas/rocket3d/sceneColors.ts`), because three.js and a canvas need a value rather than a variable; the schematic draws with `sch-*` tokens on screen, and `PRINT_COLORS` in `services/exports/schematicExport.ts` gives each its color in a downloaded SVG. Hex colors are kept only where the color is not the interface's: part paint, the motor flame, file formats and print output. `tests/colorTokens.test.ts` enforces all three. The themes are those tokens with other values: dark is the base `:root` block, and light and daylight are `:root[data-theme='light']` and `:root[data-theme='daylight']` blocks below it, which may only set tokens the base defines (`tests/services/app/theme.test.ts`). `services/app/theme.ts` turns the setting into the `data-theme` attribute and the `theme-color` meta; an inline script in `index.html` sets the attribute before the first paint, and `main.tsx` applies it again. A new color token needs a value in the base block, and in the light blocks when the dark value does not read on white.
 - **`engine-java/`** - OpenRocket's physics `core`, extracted and compiled by **TeaVM** to **WebAssembly + JavaScript**. The app loads the committed build (WASM by default, JS as a fallback) through the typed wrapper `web/src/engine/backends/openrocket/openRocketEngine.ts`.
-- **`engine-astra/`** - astra, AstraRocket's own engine: a Rust kernel compiled to WASM (committed at `web/public/engine/astra-kernel.wasm`) and a TypeScript front end, behind the same contract ([ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md)). Users pick it in Settings ▸ Simulation ▸ Engine; the default stays OpenRocket. `npm run contract`, `npm run score:astra` and `npm run compare:astra` (astra against OpenRocket over every `.ork` in the repo) check it against OpenRocket; `E2E_ENGINE=astra npm run gate:e2e` runs the end-to-end suite on it.
+- **`engine-astra/`** - astra, AstraRocket's own engine: a Rust kernel compiled to WASM (committed at `web/public/engine/astra-kernel.wasm`) and a TypeScript front end, behind the same contract ([ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md)); building, testing and its rules are in [engine-astra/README.md](../engine-astra/README.md). Users pick it in Settings ▸ Simulation ▸ Engine; the default stays OpenRocket. `npm run contract`, `npm run score:astra` and `npm run compare:astra` (astra against OpenRocket over every `.ork` in the repo) check it against OpenRocket; `E2E_ENGINE=astra npm run gate:e2e` runs the end-to-end suite on it.
 
 For the full architecture - engine build pipeline, WASM/JS backend selection, threading (the sim Web Worker), and the motor/materials/`.ork` data flows - see **[Architecture & internals](./ARCHITECTURE.md)** in the repo.
 
@@ -26,8 +26,9 @@ For the full architecture - engine build pipeline, WASM/JS backend selection, th
 
 - **Node 24+** (npm ships with Node) - for the web app and the catalog tools.
 - **Only if you rebuild the engine or refresh the parts catalog:** a **JDK** (the engine builds with Temurin **21**; CI pins 21.0.12). You don't need to install Gradle - it's bundled via the wrapper (`engine-java/gradlew`). The catalog's digest step (`sync:preset-digests`) compiles a small Java program against the OpenRocket jar. Most contributors never need this; the built engine and the catalogs are committed.
+- **Only if you change the astra kernel:** [rustup](https://rustup.rs/). `engine-astra/rust-toolchain.toml` pins the Rust version and the `wasm32-unknown-unknown` target, and rustup installs them the first time `cargo` runs there. The built kernel (`web/public/engine/astra-kernel.wasm`) is committed, so the app and astra's TypeScript front end build without Rust.
 
-**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies. `engine-java/` has **no** `npm install` (it uses the bundled Gradle wrapper + plain-Node scripts):
+**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies. `engine-java/` and `engine-astra/` have **no** `npm install` (they use the bundled Gradle wrapper or cargo, plus plain-Node scripts):
 
 ```bash
 cd web
@@ -174,6 +175,7 @@ Most contributions don't touch the engine. If you do:
   ```
 
 - **Keep the Java change and _both_ regenerated artifacts (`.mjs` + `.wasm`) in the same PR**: they must stay in sync, or the app runs stale physics (and the two backends must match).
+- **astra** (`engine-astra/`) has its own guide, [engine-astra/README.md](../engine-astra/README.md): the Rust toolchain, building and vendoring the kernel, the saved answers it is held to, and the checks a change needs before it counts as done. A kernel change ships with its rebuilt `astra-kernel.wasm`. CI runs none of the Rust checks, so they are run by hand.
 
 ## Catalog tools
 

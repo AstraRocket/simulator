@@ -55,6 +55,11 @@ export interface EngineBackend {
   retryCanRecover(): boolean;
   /** False until the backend has loaded; the calls below need it. */
   ready(): boolean;
+  /**
+   * Calls `listener` each time the loaded backend is lost and a fresh load has started in its place (astra drops a
+   * kernel that trapped); `load` then answers with that load. Returns the unsubscribe.
+   */
+  onLost(listener: () => void): () => void;
   /** Not formatting only: OpenRocket compares airframe step and gap warnings as text in this unit, as desktop does. */
   setLengthUnit(symbol: string): void;
   lengthUnit(): string;

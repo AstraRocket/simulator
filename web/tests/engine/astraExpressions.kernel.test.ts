@@ -1,4 +1,4 @@
-// astra's custom expressions (engine-astra/ts/expressions/, kernel/src/sim/expressions.rs) against OpenRocket's, live
+// astra's custom expressions (engine-astra/ts/expressions/, kernel/src/sim/expressions/) against OpenRocket's, live
 // on or-js, and on or-wasm too with CONTRACT_WASM=1:
 //   - the grammar: checkExpressions on lists of symbols and formulas, every answer OpenRocket's;
 //   - the calculation: the kernel's evaluator replayed over OpenRocket's own flight data gives OpenRocket's series to

@@ -24,6 +24,7 @@ export const useEngineStore = create<EngineState>((set) => {
   // An abandoned (stalled) load keeps running; its callbacks must not overwrite a newer attempt.
   let attempt = 0;
   let slowTimer: ReturnType<typeof setTimeout> | null = null;
+  let offLost: (() => void) | null = null;
 
   const clearSlowTimer = () => {
     if (slowTimer !== null) clearTimeout(slowTimer);
@@ -46,6 +47,13 @@ export const useEngineStore = create<EngineState>((set) => {
         if (mine !== attempt) return;
         clearSlowTimer();
         set({ phase: 'ready', backend, status: null, error: null, slow: false });
+        // A loaded engine that is lost (astra's kernel trapped) is loading again: this waits for that load, through
+        // `load`, as for the first; a failed reload ends `failed`, with Retry.
+        offLost?.();
+        offLost = engine().onLost(() => {
+          attempt++;
+          run();
+        });
       })
       .catch((e: unknown) => {
         if (mine !== attempt) return;

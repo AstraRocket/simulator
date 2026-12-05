@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AstraNotImplemented } from '../../../engine-astra/ts/design';
+import { AstraKernelUnavailable, AstraNotImplemented } from '../../../engine-astra/ts/design';
 import { compareBackend } from '../../src/engine/backends/compare';
 import type { EngineBackend, EngineDesign } from '../../src/engine/contract';
 import type { Difference } from '../../src/engine/compareResults';
@@ -73,6 +73,40 @@ describe('compareBackend', () => {
         .aeroSweep(),
     ).toEqual({ rows: [] });
     expect(reports).toEqual([]);
+  });
+
+  it('reports a read the candidate cannot answer while its kernel is not loaded, unlike one it does not implement', () => {
+    const reports: [string, Difference[]][] = [];
+    const ref = backend({ staticInfo: () => ({ cg: 0.5 }) });
+    const unavailable = new AstraKernelUnavailable('staticInfo');
+    const other = backend({
+      staticInfo: () => {
+        throw unavailable;
+      },
+    });
+    const d = compareBackend(ref, other, [], (m, diffs) => reports.push([m, diffs])).build(tree);
+    expect(d.staticInfo()).toEqual({ cg: 0.5 });
+    expect(reports.map(([m]) => m)).toEqual(['staticInfo']);
+    expect(reports[0]![1]).toContainEqual({ path: 'error', golden: undefined, actual: unavailable.message });
+  });
+
+  it('tells a listener when either backend is lost, until it unsubscribes', () => {
+    const listeners: (() => void)[] = [];
+    const losing = () =>
+      ({
+        ...backend({}),
+        onLost: (l: () => void) => {
+          listeners.push(l);
+          return () => listeners.splice(listeners.indexOf(l), 1);
+        },
+      }) as EngineBackend;
+    const lost = vi.fn();
+    const off = compareBackend(losing(), losing(), [], () => {}).onLost(lost);
+    expect(listeners).toHaveLength(2);
+    listeners[1]!();
+    expect(lost).toHaveBeenCalledOnce();
+    off();
+    expect(listeners).toHaveLength(0);
   });
 
   it("checks expressions on both, answering with the reference's faults", () => {

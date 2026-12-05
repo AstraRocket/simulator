@@ -1,4 +1,4 @@
-// astra's motors (kernel/src/sim/motor.rs) against what OpenRocket shows of them without a flight: or-js always and
+// astra's motors (kernel/src/sim/motor/) against what OpenRocket shows of them without a flight: or-js always and
 // or-wasm with CONTRACT_WASM=1. At launch the kernel's rocket (the structure plus the motors at motor time 0, added as
 // the simulation adds them) must carry staticInfo's mass and CG, and each placement's cluster must make
 // componentMasses' motor rows; both are held to the bit on or-wasm and to 1e-12 relative on or-js, as the mass model

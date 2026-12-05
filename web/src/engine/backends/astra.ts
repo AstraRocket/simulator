@@ -12,24 +12,46 @@ import type { EngineBackend, EngineDesign } from '../contract';
 import type { BatchRequest, BatchSummary } from '../types';
 import { errorMessage } from '../../services/app/errorMessage';
 
-export { AstraNotImplemented } from '../../../../engine-astra/ts/design';
+export { AstraKernelUnavailable, AstraNotImplemented } from '../../../../engine-astra/ts/design';
 
 // In web/public/ beside the TeaVM modules; runtime-cached network first (vite.config.ts), so offline needs one visit.
 const KERNEL_URL = `${import.meta.env.BASE_URL}engine/astra-kernel.wasm`;
 
 let kernel: Promise<AstraKernel> | null = null;
 let loaded: AstraKernel | null = null;
+/** Bumped by each load, so a trap in a kernel already dropped drops nothing newer. */
+let loads = 0;
+/** Told when a trapped kernel is dropped: on the main thread, the engine store, which then waits for the reload. */
+const lostListeners = new Set<() => void>();
 
-/** One kernel per page or worker. A failed load is forgotten so the next call tries again. */
+/**
+ * One kernel per page or worker. A failed load is forgotten so the next call tries again, and so is a kernel that
+ * trapped (KernelTrapped): its memory may be broken, so it is dropped, `ready()` is false until a fresh one loads,
+ * that load starts at once, and `onLost` listeners are told.
+ */
 export function loadAstraKernel(): Promise<AstraKernel> {
-  kernel ??= loadKernel(fetch(KERNEL_URL)).then(
-    (k) => (loaded = k),
-    (e: unknown) => {
-      kernel = null;
-      throw e;
-    },
-  );
+  if (kernel === null) {
+    const load = ++loads;
+    kernel = loadKernel(fetch(KERNEL_URL), { onTrap: () => dropTrapped(load) }).then(
+      (k) => (loaded = k),
+      (e: unknown) => {
+        kernel = null;
+        throw e;
+      },
+    );
+  }
   return kernel;
+}
+
+function dropTrapped(load: number): void {
+  if (load !== loads) return;
+  kernel = null;
+  loaded = null;
+  // A failed reload is forgotten as any failed load is; the next load tries again. A listener (the engine store)
+  // waits for this same load through `load` and reports its failure; a worker has none, and its next request waits.
+  loadAstraKernel().catch(() => undefined);
+  // After the read that trapped has thrown: a trap can come in the middle of a render, where no store may change.
+  queueMicrotask(() => lostListeners.forEach((listener) => listener()));
 }
 
 /** Tests load the kernel from bytes, where there is no page to fetch it from. */
@@ -101,6 +123,12 @@ export const astraBackend: EngineBackend = {
   },
   retryCanRecover: () => true,
   ready: () => loaded !== null,
+  onLost: (listener) => {
+    lostListeners.add(listener);
+    return () => {
+      lostListeners.delete(listener);
+    };
+  },
   setLengthUnit: (symbol) => {
     if (isLengthUnit(symbol)) lengthUnit = symbol;
   },
@@ -109,7 +137,13 @@ export const astraBackend: EngineBackend = {
     rogersKbfDefault = enabled;
   },
   build: (tree) => {
-    const design = buildAstraDesign(tree, { kernel: loaded, lengthUnit: () => lengthUnit });
+    // The kernel is read at each call, so a design built before a trap flies on the kernel loaded after it.
+    const design = buildAstraDesign(tree, {
+      get kernel() {
+        return loaded;
+      },
+      lengthUnit: () => lengthUnit,
+    });
     if (rogersKbfDefault) design.setRogersKbf(true);
     return astraDesign(design);
   },
@@ -127,8 +161,9 @@ export const astraBackend: EngineBackend = {
     }
     return loaded.standardPressure(altitudeM);
   },
-  // api/OpenRocketEngine's free motor reads; no kernel needed. A curve OpenRocket cannot read fails similarity with
-  // its message, and gives statistics no answer, as the OpenRocket adapter does.
+  // api/OpenRocketEngine's free motor reads, worked out in TypeScript (motorCurve.ts calls no kernel); still null
+  // until the backend is ready, as the contract has every backend answer. A curve OpenRocket cannot read fails
+  // similarity with its message, and gives statistics no answer, as the OpenRocket adapter does.
   motorSimilarity: (a, b) => (loaded === null ? null : motorSimilarity(a, b)),
   motorStatistics: (curve) => {
     if (loaded === null) return null;

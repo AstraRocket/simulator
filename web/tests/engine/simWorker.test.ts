@@ -7,6 +7,7 @@ const engine = vi.hoisted(() => ({
   initEngine: vi.fn(),
   resetEngine: vi.fn(),
   setKernelLengthUnit: vi.fn(),
+  engineActive: vi.fn(() => true),
 }));
 vi.mock('../../src/engine/backends/openrocket/openRocketEngine', () => engine);
 vi.mock('../../src/services/design/buildRocket', () => ({
@@ -40,6 +41,7 @@ beforeEach(async () => {
   engine.initEngine.mockReset();
   engine.resetEngine.mockReset();
   engine.setKernelLengthUnit.mockReset();
+  engine.engineActive.mockReset().mockReturnValue(true);
   vi.resetModules();
   await import('../../src/engine/simWorker');
 });
@@ -153,6 +155,16 @@ describe('simWorker', () => {
     await send({ id: 1, method: 'ping', args: null });
     await send({ id: 2, method: 'ping', args: null });
     expect(readies).toEqual([{ ready: true }]);
+  });
+
+  it('loads again after a request leaves its engine dropped (an astra kernel that trapped)', async () => {
+    engine.initEngine.mockResolvedValue('js');
+    engine.engineActive.mockReturnValueOnce(false);
+    await send({ id: 1, method: 'ping', args: null });
+    await send({ id: 2, method: 'ping', args: null });
+    await send({ id: 3, method: 'ping', args: null });
+    expect(engine.initEngine).toHaveBeenCalledTimes(2);
+    expect(posted.map((m) => m.ok)).toEqual([true, true, true]);
   });
 
   it('does not say ready when the engine failed to load', async () => {

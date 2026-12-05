@@ -5,11 +5,16 @@ import {
   KERNEL_IMPORTS,
   loadKernel,
   KernelLayoutMismatch,
+  KernelOutOfMemory,
+  KernelRefused,
+  KernelTrapped,
   writeStruct,
   type AstraKernel,
   type ModelHeaderValues,
+  type ReplayRow,
 } from '../../../engine-astra/ts/kernel';
 import {
+  FlightRow,
   LAYOUT_VERSION,
   MODEL_MAGIC,
   ModelHeader,
@@ -19,6 +24,11 @@ import {
 
 // The committed build (engine-astra: `npm run build`), the bytes the app will serve.
 const bytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+/** A flight's buffers the kernel's native golden flies (engine-astra/kernel/tests/flights). */
+const recorded = (name: string) =>
+  new Uint8Array(
+    readFileSync(fileURLToPath(new URL(`../../../engine-astra/kernel/tests/flights/${name}`, import.meta.url))),
+  );
 
 let kernel: AstraKernel;
 beforeAll(async () => {
@@ -149,5 +159,109 @@ describe('astra kernel', () => {
     const exports = { ...real.exports, astra_layout_version: () => LAYOUT_VERSION + 1 };
     vi.spyOn(WebAssembly, 'instantiate').mockResolvedValue({ exports } as unknown as WebAssembly.Instance);
     await expect(loadKernel(module)).rejects.toBeInstanceOf(KernelLayoutMismatch);
+  });
+});
+
+type Exported = Record<string, (...args: number[]) => number> & { memory: WebAssembly.Memory };
+
+/** The committed kernel's own exports, with `override` in place of some; every call counted by name. */
+async function instrumented(override: (real: Exported) => Partial<Exported> = () => ({})) {
+  const module = new WebAssembly.Module(bytes);
+  const real = (await WebAssembly.instantiate(module, KERNEL_IMPORTS)).exports as unknown as Exported;
+  const calls: Record<string, number> = {};
+  const counted: Record<string, unknown> = { memory: real.memory };
+  for (const [name, f] of Object.entries({ ...real, ...override(real) })) {
+    if (typeof f !== 'function') continue;
+    counted[name] = (...args: number[]) => {
+      calls[name] = (calls[name] ?? 0) + 1;
+      return (f as (...a: number[]) => number)(...args);
+    };
+  }
+  vi.spyOn(WebAssembly, 'instantiate').mockResolvedValue({ exports: counted } as unknown as WebAssembly.Instance);
+  return { module, real, calls };
+}
+
+describe('astra kernel answers and failures', () => {
+  it('frees each flight answer by the size the kernel stored with it, refused or flown', () => {
+    const model = recorded('a-simple-model-rocket.model.bin');
+    const options = recorded('a-simple-model-rocket.options.bin');
+    const first = kernel.flight(model, options);
+    expect(first.header.status).toBe(STATUS_OK);
+    expect(() => kernel.flight(model, options.slice(0, 8))).toThrow(KernelRefused);
+    const before = kernel.memoryBytes();
+    for (let i = 0; i < 20; i++) expect(kernel.flight(model, options).bytes).toEqual(first.bytes);
+    for (let i = 0; i < 2000; i++) expect(() => kernel.flight(model, options.slice(0, 8))).toThrow(KernelRefused);
+    expect(kernel.memoryBytes()).toBe(before);
+  });
+
+  it('frees each replay answer by the size the kernel stored with it', () => {
+    const options = recorded('custom-expressions-dual-parachute-deployment.options.bin');
+    const row = Object.fromEntries(Object.keys(FlightRow.fields).map((f) => [f, 0])) as ReplayRow['row'];
+    const rows: ReplayRow[] = Array.from({ length: 50 }, (_v, i) => ({
+      row: { ...row, time: i * 0.01 },
+      stored: 0xffff,
+      posted: true,
+      timeStep: 0.01,
+    }));
+    const first = kernel.replayExpressions(options, rows);
+    expect(first).not.toBeNull();
+    expect(first!.expressions.length).toBeGreaterThan(0);
+    expect(first!.expressions.every((e) => e.length === rows.length)).toBe(true);
+    const before = kernel.memoryBytes();
+    for (let i = 0; i < 2000; i++) kernel.replayExpressions(options, rows);
+    expect(kernel.memoryBytes()).toBe(before);
+  });
+
+  it('answers a size no allocation can have with a null pointer, not a trap', async () => {
+    const { real } = await instrumented();
+    expect(real.astra_alloc!(0xffff_fff0)).toBe(0);
+  });
+
+  it('throws on memory the kernel could not hand out, writing nothing and freeing nothing', async () => {
+    const { module, real, calls } = await instrumented(() => ({ astra_alloc: () => 0 }));
+    const k = await loadKernel(module);
+    const front = new Uint8Array(real.memory.buffer, 0, ModelHeader.size).slice();
+    expect(() => k.checkModel(header({ componentCount: 3 }))).toThrow(KernelOutOfMemory);
+    expect(new Uint8Array(real.memory.buffer, 0, ModelHeader.size)).toEqual(front);
+    expect(calls.astra_free).toBeUndefined();
+    expect(calls.astra_check_model).toBeUndefined();
+  });
+
+  it('marks a kernel that trapped dead: that call and every later one throw, and nothing is freed into it', async () => {
+    // A real trap in the committed build: astra_check_model told to write its answer past the end of memory.
+    const { module, calls } = await instrumented((real) => ({
+      astra_check_model: (model, len) => real.astra_check_model!(model, len, 0xffff_fff0),
+    }));
+    const onTrap = vi.fn();
+    const k = await loadKernel(module, { onTrap });
+    const trapped = (() => {
+      try {
+        k.checkModel(header());
+      } catch (e) {
+        return e;
+      }
+      return null;
+    })();
+    expect(trapped).toBeInstanceOf(KernelTrapped);
+    expect((trapped as KernelTrapped).trap).toBeInstanceOf(WebAssembly.RuntimeError);
+    expect(onTrap).toHaveBeenCalledExactlyOnceWith(trapped);
+    const entered = { ...calls };
+    expect(entered.astra_free).toBeUndefined();
+    expect(() => k.aeroForces(emptyModel(), 0.3, 0, 0)).toThrow(KernelTrapped);
+    expect(() => k.standardPressure(0)).toThrow(KernelTrapped);
+    expect(calls).toEqual(entered);
+    expect(onTrap).toHaveBeenCalledOnce();
+    // A fresh kernel is whole.
+    vi.restoreAllMocks();
+    const fresh = await loadKernel(bytes);
+    expect(fresh.checkModel(header({ componentCount: 2 })).componentCount).toBe(2);
+  });
+
+  it('refuses a kernel that predates the answer exports', async () => {
+    const module = new WebAssembly.Module(bytes);
+    const real = await WebAssembly.instantiate(module, KERNEL_IMPORTS);
+    const exports = { ...real.exports, astra_free_answer: undefined };
+    vi.spyOn(WebAssembly, 'instantiate').mockResolvedValue({ exports } as unknown as WebAssembly.Instance);
+    await expect(loadKernel(module)).rejects.toThrow('astra_free_answer');
   });
 });

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KERNEL_IMPORTS } from '../../../engine-astra/ts/kernel';
 import type { RocketTree, SimulationOptions } from '../../src/engine/types';
 
 const bytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
@@ -67,6 +68,32 @@ describe('astra backend', () => {
     await expect(loadAstraKernel()).rejects.toThrow('404');
     await expect(loadAstraKernel()).resolves.toBeTruthy();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a kernel that trapped and loads a fresh one, which designs built before the trap fly on', async () => {
+    const fetchSpy = vi.fn(() => Promise.resolve(wasmResponse()));
+    vi.stubGlobal('fetch', fetchSpy);
+    // The first kernel traps for real on its standard pressure: astra_check_model told to write past memory's end.
+    const module = new WebAssembly.Module(bytes);
+    const real = (await WebAssembly.instantiate(module, KERNEL_IMPORTS)).exports as Record<string, unknown>;
+    const checkModel = real.astra_check_model as (model: number, len: number, out: number) => number;
+    const exports = { ...real, astra_standard_pressure: () => checkModel(0, 0, 0xffff_fff0) };
+    vi.spyOn(WebAssembly, 'instantiateStreaming').mockResolvedValueOnce({
+      module,
+      instance: { exports } as unknown as WebAssembly.Instance,
+    });
+    const { astraBackend, loadAstraKernel } = await import('../../src/engine/backends/astra');
+    await astraBackend.load();
+    const design = astraBackend.build(tree);
+    expect(() => astraBackend.standardPressurePa(0)).toThrow(/trapped/);
+    expect(astraBackend.ready()).toBe(false);
+    // The fresh load started when the kernel trapped.
+    await loadAstraKernel();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(astraBackend.ready()).toBe(true);
+    expect(astraBackend.standardPressurePa(0)).toBeCloseTo(101_325, 6);
+    expect(design.staticInfo().cna).toBeGreaterThan(2);
+    vi.restoreAllMocks();
   });
 
   it('answers the static and aerodynamic reads from astra alone, the fairing included', async () => {

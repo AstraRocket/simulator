@@ -1,7 +1,8 @@
 // Development only (stored engine preference `compare`): OpenRocket with a checker. Every design read, checkExpressions and the motor
 // statistics and similarity run on both backends, the reference answers, and any difference beyond the bands is
 // reported; the backend's other reads are the reference's alone. A read the candidate does not implement yet
-// (AstraNotImplemented) is skipped, not reported. Doubles the work, so it is never offered to users.
+// (AstraNotImplemented) is skipped, not reported; any other failure, a kernel not loaded (AstraKernelUnavailable)
+// included, is reported. Doubles the work, so it is never offered to users.
 import { compareResults, type Bands, type Difference } from '../compareResults';
 import type { EngineBackend, EngineDesign } from '../contract';
 
@@ -82,6 +83,13 @@ export function compareBackend(
     load: async (onStatus) => {
       const [id] = await Promise.all([reference.load(onStatus, 'auto'), candidate.load()]);
       return id;
+    },
+    // Either one lost is the pair lost; the next load waits for both again.
+    onLost: (listener) => {
+      const offs = [reference.onLost(listener), candidate.onLost(listener)];
+      return () => {
+        for (const off of offs) off();
+      };
     },
     setLengthUnit: (symbol) => {
       reference.setLengthUnit(symbol);

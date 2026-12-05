@@ -73,5 +73,9 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
     }
   } catch (err) {
     fail(err);
+  } finally {
+    // A backend that loaded and is no longer ready dropped its engine (astra's kernel trapped): the next request
+    // waits for the fresh one the backend is loading.
+    if (fatal === null && !engine().ready()) ready = null;
   }
 };

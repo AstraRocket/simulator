@@ -19,7 +19,7 @@ import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
 import { buildAstraDesign } from '../../../engine-astra/ts/design';
 import { BatchResultRow } from '../../../engine-astra/ts/layout.generated';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
-import { batchBySimulating, batchChunks } from '../../src/engine/batch';
+import { batchBySimulating, batchChunks, mergeBatchChunks } from '../../src/engine/batch';
 import type { EngineDesign } from '../../src/engine/contract';
 import type {
   BatchExpression,
@@ -136,7 +136,7 @@ describe('an astra batch', () => {
     for (const workers of [2, 3, 4, 7, SAMPLES.length, 64]) {
       const shares = batchChunks(request, workers);
       expect(shares.length).toBe(Math.min(workers, SAMPLES.length));
-      expect(shares.flatMap((share) => astraBackend.runBatch(fresh(s), share))).toEqual(whole);
+      expect(mergeBatchChunks(shares.map((share) => astraBackend.runBatch(fresh(s), share)))).toEqual(whole);
     }
   });
 

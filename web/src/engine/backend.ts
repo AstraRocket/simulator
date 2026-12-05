@@ -77,6 +77,8 @@ const openRocketBackend: EngineBackend = {
   resetLoad: () => resetEngineInit(),
   retryCanRecover: () => engineRetryCanRecover(),
   ready: () => engineActive(),
+  // A loaded OpenRocket engine is never dropped.
+  onLost: () => () => undefined,
   setLengthUnit: (symbol) => setKernelLengthUnit(symbol),
   lengthUnit: () => kernelLengthUnit(),
   setRogersKbfDefault: (enabled) => setKernelRogersKbf(enabled),
@@ -112,6 +114,7 @@ const selected: EngineBackend = {
   resetLoad: () => current.resetLoad(),
   retryCanRecover: () => current.retryCanRecover(),
   ready: () => current.ready(),
+  onLost: (listener) => current.onLost(listener),
   setLengthUnit: (symbol) => current.setLengthUnit(symbol),
   lengthUnit: () => current.lengthUnit(),
   setRogersKbfDefault: (enabled) => current.setRogersKbfDefault(enabled),

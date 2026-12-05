@@ -31,12 +31,12 @@ interface Budget {
 
 /**
  * About three times what was measured (Node, one worker, an otherwise idle machine; docs/ENGINE_PROPOSAL.md, slice
- * 4g), rounded up: 7.5 ms, 638 ms and 6.4 s; 8.1 ms, 420 ms and 4.2 s; 18.6 ms, 663 ms and 6.8 s.
+ * 4g), rounded up: 2.6 ms, 221 ms and 2.2 s; 2.9 ms, 175 ms and 1.7 s; 4.5 ms, 260 ms and 2.6 s.
  */
 const BUDGETS: Record<string, Budget> = {
-  'a-simple-model-rocket': { flight: 25, batch100: 2000, batch1000: 20_000 },
-  'dual-parachute-deployment': { flight: 25, batch100: 1300, batch1000: 13_000 },
-  'two-stage-high-power-rocket': { flight: 60, batch100: 2000, batch1000: 21_000 },
+  'a-simple-model-rocket': { flight: 8, batch100: 700, batch1000: 7000 },
+  'dual-parachute-deployment': { flight: 9, batch100: 550, batch1000: 5200 },
+  'two-stage-high-power-rocket': { flight: 14, batch100: 800, batch1000: 8100 },
 };
 
 const METRICS: readonly BatchMetric[] = [

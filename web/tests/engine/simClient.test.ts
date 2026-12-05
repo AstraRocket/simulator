@@ -422,7 +422,13 @@ describe('a batch across the pool', () => {
     const { runBatchInWorkers } = await import('../../src/engine/simClient');
     const done = runBatchInWorkers(batch(10));
     expect(created).toHaveLength(4);
-    expect(created.map((w) => (w.posts[0] as BatchPost).args!.request.samples.length)).toEqual([3, 3, 2, 2]);
+    // Dealt out in turn, so a sweep's longer flights spread over every worker.
+    expect(created.map((w) => (w.posts[0] as BatchPost).args!.request.samples.map((s) => s.windAverage))).toEqual([
+      [0, 4, 8],
+      [1, 5, 9],
+      [2, 6],
+      [3, 7],
+    ]);
     for (const w of [...created].reverse()) answer(w);
     expect((await done).map((r) => ('figures' in r ? r.figures.maxAltitude : null))).toEqual([
       0, 1, 2, 3, 4, 5, 6, 7, 8, 9,

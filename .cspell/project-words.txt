@@ -86,6 +86,7 @@ Cascadia
 caseairframe
 catchable
 ccna
+cdylib
 centeringring
 Cesaroni
 checkcast
@@ -167,6 +168,7 @@ dflt
 dirct
 directiondeg
 displaycolor
+dlmalloc
 dmanufacturing
 dmodel
 docblocks
@@ -319,6 +321,7 @@ interp
 isdrogue
 isflipped
 isignored
+isize
 ismain
 istack
 Itot
@@ -563,6 +566,7 @@ revisionlog
 Ribner
 rightline
 rint
+rlib
 rocketcomponent
 Rocketman
 rocketoptimization
@@ -573,6 +577,7 @@ roughunfinished
 Runge
 runnability
 rustc
+rustup
 Sampo
 Savitzky
 screenful

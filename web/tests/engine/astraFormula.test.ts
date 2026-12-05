@@ -1,6 +1,6 @@
 // astra's formula reader (engine-astra/ts/expressions/formula.ts) on its own: precedence, signs, brackets, functions
 // and what does not build or compute, read through the postfix order it gives. The calculation runs in the kernel
-// (kernel/src/sim/expressions.rs, with its own tests); astraExpressions.kernel.test.ts holds the whole of
+// (kernel/src/sim/expressions/, with its own tests); astraExpressions.kernel.test.ts holds the whole of
 // checkExpressions and the flown series to OpenRocket's.
 import { describe, expect, it } from 'vitest';
 import { buildFormula, computes, FormulaError, type Token } from '../../../engine-astra/ts/expressions/formula';

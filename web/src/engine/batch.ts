@@ -94,10 +94,11 @@ export function batchBySimulating(design: EngineDesign, request: BatchRequest): 
 }
 
 /**
- * A batch split into at most `parts` runs of consecutive samples, near equal in size, for workers to fly apart: in
- * order, every chunk's results concatenated are the whole batch's. A sample's `rogersKbf` stays set on the design for
- * the samples after it, so each sample that sets none is given the one an earlier sample left, and a chunk flown on a
- * fresh design flies as it would have in one run.
+ * A batch split into at most `parts` chunks, near equal in size, for workers to fly apart; mergeBatchChunks puts their
+ * results back in sample order. The samples are dealt out in turn (chunk k flies samples k, k + parts, ...), so a
+ * sweep whose flights grow longer or shorter along the list loads every chunk alike. A sample's `rogersKbf` stays set
+ * on the design for the samples after it, so each sample that sets none is given the one an earlier sample left, and
+ * a chunk flown on a fresh design flies each sample as one run would.
  */
 export function batchChunks(request: BatchRequest, parts: number): BatchRequest[] {
   const n = request.samples.length;
@@ -109,10 +110,19 @@ export function batchChunks(request: BatchRequest, parts: number): BatchRequest[
     return own === undefined && carried !== undefined ? { ...sample, rogersKbf: carried } : sample;
   });
   const chunks: BatchRequest[] = [];
-  for (let k = 0, at = 0; k < count && at < n; k++) {
-    const size = Math.floor(n / count) + (k < n % count ? 1 : 0);
-    chunks.push({ ...request, samples: samples.slice(at, at + size) });
-    at += size;
+  for (let k = 0; k < count && k < n; k++) {
+    chunks.push({ ...request, samples: samples.filter((_, i) => i % count === k) });
   }
   return chunks;
+}
+
+/** batchChunks' chunks' results, each in its chunk's order, back in the order of the samples they were dealt from. */
+export function mergeBatchChunks<T>(results: readonly (readonly T[])[]): T[] {
+  const count = results.length;
+  const merged: T[] = [];
+  for (let k = 0; k < count; k++) {
+    const chunk = results[k]!;
+    for (let j = 0; j < chunk.length; j++) merged[j * count + k] = chunk[j]!;
+  }
+  return merged;
 }
