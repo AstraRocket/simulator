@@ -84,7 +84,7 @@ describe('samplesToMotorSpec', () => {
     expect(() => samplesToMotorSpec(motor(), [], 0)).toThrow(/no thrust samples/i);
   });
 
-  it('throws on non-finite catalog weights (guards a TeaVM BigInt crash)', () => {
+  it('throws a keyed error naming the motor on non-finite catalog weights', () => {
     expect(() =>
       samplesToMotorSpec(
         motor({ totalWeightG: NaN }),

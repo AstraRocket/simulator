@@ -630,20 +630,20 @@ describe('where the TeaVM builds part from java.lang.Math (engine-astra/DIVERGEN
   const first = (r: FlightResult, symbol: string) =>
     (r.series as unknown as Record<string, (number | null)[]>)[`$${symbol}`]?.[0];
 
-  it('rounds a half toward positive infinity and a NaN to 0, and the hyperbolic tangent of a large value is 1', () => {
+  it('rounds as java.lang.Math does, and the hyperbolic tangent of a large value is 1', () => {
     const list = [expr('RA', 'round(-2.5)'), expr('TA', 'tanh(1000)'), expr('RN', 'round(0/0)')];
-    expect(checkExpressions(list)[2]).toEqual({ symbol: null, expression: 'formula' });
+    expect(checkExpressions(list)[2]).toEqual({ symbol: null, expression: null });
     expect(astraCheck(list)[2]).toEqual({ symbol: null, expression: null });
     const { theirs, mine } = fly(list);
     const or = theirs();
     const astra = mine();
-    expect([first(or, 'RA'), first(or, 'TA')]).toEqual([-3, null]);
+    expect([first(or, 'RA'), first(or, 'TA'), first(or, 'RN')]).toEqual([-2, null, 0]);
     expect([first(astra, 'RA'), first(astra, 'TA'), first(astra, 'RN')]).toEqual([-2, 1, 0]);
   });
 
-  it('a NaN rounded in flight fails the TeaVM flight', () => {
+  it('a NaN rounded in flight rounds to 0 in both', () => {
     const { theirs, mine } = fly([expr('N', 'round(dt*0/0)')]);
-    expect(theirs).toThrow('cannot be converted to a BigInt');
+    expect(first(theirs(), 'N')).toBe(0);
     expect(first(mine(), 'N')).toBe(0);
   });
 });

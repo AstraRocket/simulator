@@ -294,7 +294,7 @@ export function resetEngineInit(): void {
 
 const toKernelDelay = (d: number): number => (d >= PLUGGED_DELAY ? Infinity : d);
 
-/** TeaVM reports a non-finite number as an opaque BigInt RangeError. */
+/** The bridge refuses a bad curve in untranslated English, and takes a NaN delay without a word; this names the value. */
 function assertFiniteCurve(motor: MotorSpec): void {
   const problem = curveProblem(motor);
   if (problem) throw new KeyedError(problem.key, problem.values);

@@ -76,7 +76,7 @@ describe('computeStaticInfo', () => {
       ],
     } as unknown as RocketTree;
     const res = computeStaticInfo(zeroTubeFin, config, () => {
-      throw new Error('The number NaN cannot be converted to a BigInt');
+      throw new Error('BUG: Simulation resulted in not-a-number (NaN) value');
     });
     expect('error' in res && res.bad).toEqual([{ id: 'tf', type: 'tubefinset', name: 'Tube fins', field: 'length' }]);
   });

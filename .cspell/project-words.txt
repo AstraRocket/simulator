@@ -338,6 +338,7 @@ jmin
 Jockum
 Jorgensen
 JPMS
+jvmsemantics
 Kalman
 Karman
 Kármán
