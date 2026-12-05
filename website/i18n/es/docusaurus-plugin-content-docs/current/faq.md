@@ -37,8 +37,11 @@ Las unidades solo afectan a lo que se muestra y se escribe: tu diseño se guarda
 ### ¿Funciona sin conexión? {#does-it-work-offline}
 Sí. Tras la primera visita, la aplicación conserva en tu dispositivo tanto la propia aplicación como el motor de física y los dos catálogos, así que se abre y ejecuta una simulación completa sin conexión: útil en un campo de vuelo sin cobertura. Tu navegador también te ofrecerá **instalarla**. Consulta **[Sin conexión e instalación](./offline-and-installing.md)**.
 
-### ¿Qué es la insignia `WASM` / `JS` de la cabecera? {#whats-the-wasm--js-badge-in-the-header}
-Indica qué motor se ha cargado: **WASM** (WebAssembly, el rápido por defecto) o **JS** (JavaScript, la alternativa para navegadores sin soporte de WASM GC). Ambos producen resultados idénticos.
+### ¿Qué es la insignia `WASM` / `JS` / `astra` de la cabecera? {#whats-the-wasm--js-badge-in-the-header}
+Indica qué motor está en uso. **WASM** (WebAssembly, el rápido por defecto) y **JS** (JavaScript, la alternativa para navegadores sin soporte de WASM GC) son el motor de OpenRocket, y ambos producen resultados idénticos. **astra** es el motor propio de AstraRocket, en beta, que puedes elegir en **[Ajustes ▸ Simulación ▸ Motor de cálculo](./settings.md#engine)**.
+
+### ¿Qué es el motor Astra? {#what-is-the-astra-engine}
+Un motor de física escrito para AstraRocket, ofrecido junto al de OpenRocket como **beta**. Se verifica frente a OpenRocket en cada cifra y coincide de cerca, pero es nuevo, así que OpenRocket sigue siendo el predeterminado. Un vuelo con Astra puede diferir ligeramente del de OpenRocket, sobre todo en las cifras de estabilidad y actitud de un cohete que se orienta al viento o gira. Elígelo, o vuelve atrás, en **[Ajustes ▸ Simulación ▸ Motor de cálculo](./settings.md#engine)**.
 
 ### ¿Sobrevive un material personalizado al guardar en `.ork`? {#does-a-custom-material-survive-saving-to-a-ork}
 Sí, el nombre y la densidad, para todos los materiales que el editor ofrece: el material de volumen de una pieza estructural, el material del filete de una aleta y los materiales de tela y de cuerda de un dispositivo de recuperación. Eso importa sobre todo para los materiales que esta aplicación tiene y OpenRocket de escritorio no, los [adhesivos y los cordones elásticos corregidos](./designing-a-rocket.md#adhesives): el nombre se escribe en el elemento `<material>` del archivo tal y como lo elegiste.

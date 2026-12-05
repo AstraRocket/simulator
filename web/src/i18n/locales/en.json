@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Physics engine: WebAssembly (fast path)",
     "jsTip": "Physics engine: JavaScript (fallback)",
-    "astraTip": "Physics engine: Astra",
+    "astraTip": "Physics engine: Astra (beta)",
     "slow": "The physics engine is taking longer than usual to load.",
     "needsIt": "Designing works without it; stability figures and simulations need it.",
     "retry": "Retry",
@@ -674,12 +674,12 @@
     "rogersKbfConfirm": "Results will no longer match desktop OpenRocket. Every fin set gets 80% more friction drag, so apogee reads lower. Elliptical, freeform and other fins outside OpenRocket's interference model also get extra body lift, which moves the CP aft and shows a higher stability margin. Neither term has been checked against your design, and a CP placed too far aft overstates how stable a rocket is. Runs flown without it are marked outdated.",
     "rogersKbfConfirmLabel": "Turn on",
     "engine": "Engine",
-    "engineHint": "Which engine computes the numbers. Automatic and both OpenRocket choices give OpenRocket's results; Astra is AstraRocket's own engine, checked against OpenRocket. Changing it reloads the app and keeps your design. Runs flown on OpenRocket show as outdated on Astra, and the other way around.",
+    "engineHint": "Which engine computes the numbers. Automatic and both OpenRocket choices give OpenRocket's results; Astra is AstraRocket's own engine, in beta and checked against OpenRocket. Changing it reloads the app and keeps your design. Runs flown on OpenRocket show as outdated on Astra, and the other way around.",
     "engineOption": {
       "auto": "Automatic (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (beta)"
     },
     "engineConfirmTitle": "Switch the engine?",
     "engineConfirm": "Switching to {{name}} reloads the app. Your design is kept.",

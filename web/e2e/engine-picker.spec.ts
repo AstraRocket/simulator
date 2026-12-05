@@ -3,7 +3,7 @@ import { test, expect, ready, type Locator, type Page } from './base';
 // The engine picker in Settings: the choice is stored, the page reloads onto that backend, and the design is kept.
 // Each test starts from whichever engine the run uses (E2E_ENGINE), so it passes on every backend.
 
-const ASTRA = 'Astra';
+const ASTRA = 'Astra (beta)';
 const AUTO = 'Automatic (OpenRocket)';
 
 // A select's accessible name carries its chosen option after the label's text.
@@ -37,7 +37,7 @@ const badge = (page: Page) => page.locator('header [title^="Physics engine: "]')
 
 const expectEngine = async (page: Page, option: string) => {
   if (option === ASTRA) {
-    await expect(badge(page)).toHaveAttribute('title', 'Physics engine: Astra');
+    await expect(badge(page)).toHaveAttribute('title', 'Physics engine: Astra (beta)');
     await expect(badge(page)).toHaveText(/^astra$/i);
   } else {
     await expect(badge(page)).toHaveText(/^(wasm|js)$/i);

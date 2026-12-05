@@ -11,6 +11,7 @@ The UI is **responsive**: the workbench has five tabs (Design · Configurations 
 **Real OpenRocket physics, fast, in the browser**
 - The actual OpenRocket core (extended Barrowman aerodynamics, mass/CG, RK4/RK6 flight), compiled to **WebAssembly** (JavaScript fallback) via TeaVM. The kernel is upstream OpenRocket at a pinned commit with a small set of patches (`engine-java/patches`), and parity tests check that the browser builds return numbers identical to the same kernel run on the JVM.
 - Flight simulations run in a **Web Worker**, off the main thread, so the UI stays responsive during a run.
+- **Astra engine (beta)** - AstraRocket's own engine, a TypeScript front end over a Rust kernel compiled to WebAssembly, offered beside OpenRocket's in **Settings ▸ Simulation ▸ Engine**. It answers everything the app asks of an engine, is checked against OpenRocket on every figure, and records each measured difference in [engine-astra/DIVERGENCE.md](engine-astra/DIVERGENCE.md). OpenRocket stays the default.
 
 **Design & analyze**
 - Component-tree editor with **live CG / CP / stability** as you edit - calibers, % of length, **on-pad *and* launcher-exit** margins, and fineness ratio.
@@ -54,6 +55,7 @@ Full setup (dev server, build, engine rebuild, catalog tools, and tests) is in t
 
 - `web/` - the app: Vite + React + TypeScript + Tailwind CSS.
 - `engine-java/` - OpenRocket's physics core, extracted + patched for TeaVM and compiled to the WebAssembly + JavaScript modules the app loads (GPL-3.0).
+- `engine-astra/` - astra, AstraRocket's own engine (beta): a TypeScript front end and a Rust kernel compiled to WebAssembly (GPL-3.0). See [engine-astra/README.md](engine-astra/README.md).
 
 ## Documentation
 
@@ -70,7 +72,7 @@ Contributions are very welcome - code, bug reports, translations, docs, and more
 
 ## Status
 
-Engine: working. Parity tests check that the TeaVM JavaScript and WASM-GC builds return numbers identical to the same patched kernel on the JVM. UI: actively developed - component-tree editor, stability, 2D/3D views, motor picker, `.ork` import/export, and flight simulation with charts (run off the main thread in a Web Worker to keep the UI responsive).
+Engine: working. Parity tests check that the TeaVM JavaScript and WASM-GC builds return numbers identical to the same patched kernel on the JVM. Astra: beta, opt-in in Settings; it passes the contract suite, the validation scorecard floors and the full e2e suite, and is compared against OpenRocket over every example and test `.ork`. UI: actively developed - component-tree editor, stability, 2D/3D views, motor picker, `.ork` import/export, and flight simulation with charts (run off the main thread in a Web Worker to keep the UI responsive).
 
 ## Safety and disclaimer
 

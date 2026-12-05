@@ -386,7 +386,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 ## W
 
-**WASM-GC / JS fallback**: The two forms the engine ships in. WebAssembly is the fast path essentially every current browser takes; the JavaScript build is the fallback for the rest. *In the app:* the header says which one is running.
+**WASM-GC / JS fallback**: The two forms OpenRocket's engine ships in. WebAssembly is the fast path essentially every current browser takes; the JavaScript build is the fallback for the rest. *In the app:* the header says which one is running, or **astra** when AstraRocket's own engine (beta) is chosen in [Settings](./settings.md#engine).
 
 **Weathercocking**: A stable rocket turning into the wind as it leaves the guide, which costs altitude and moves the landing point upwind. A low rail-exit velocity and a large stability margin both make it worse.
 

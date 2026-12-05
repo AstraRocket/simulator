@@ -10,7 +10,7 @@ After that first visit it keeps working **offline**, so you can design and simul
 
 > **Your work stays on this device.** The app has no accounts and does not sync. To work on another computer or your phone, and to keep a backup, save your designs into a Google Drive, OneDrive, Dropbox or iCloud Drive folder: see **[Syncing your work](./syncing-your-work.md)**.
 
-When you open it, you'll see a brief splash screen while the physics engine loads, then a starter rocket. The header shows a small **`WASM`** or **`JS`** badge indicating which engine backend loaded (WebAssembly is the fast default; JavaScript is the fallback).
+When you open it, you'll see a brief splash screen while the physics engine loads, then a starter rocket. The header shows a small **`WASM`** or **`JS`** badge indicating which engine backend loaded (WebAssembly is the fast default; JavaScript is the fallback). If you have switched to AstraRocket's own engine, still in beta, under **[Settings ▸ Simulation ▸ Engine](./settings.md#engine)**, the badge reads **`astra`**.
 
 ### What your browser needs {#browser-requirements}
 

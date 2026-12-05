@@ -205,6 +205,18 @@ También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa*
 
   Activarlo marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Desactivarlo de nuevo devuelve el estado anterior de los resultados.
 
+## Motor de cálculo {#engine}
+
+También en la pestaña **Simulación**. **Motor de cálculo** elige qué motor de física calcula todos los números de la aplicación: la estabilidad, las masas, los barridos aerodinámicos, los vuelos y las ejecuciones del optimizador.
+
+- **Automático (OpenRocket)**: el predeterminado. El motor de OpenRocket compilado a WebAssembly, con su versión en JavaScript como alternativa en un navegador sin soporte de WebAssembly GC.
+- **OpenRocket (WebAssembly)** y **OpenRocket (JavaScript)**: siempre una de esas dos versiones. Ambas dan los mismos resultados.
+- **Astra (beta)**: el motor propio de AstraRocket, un motor nuevo escrito para esta aplicación. Se verifica frente a OpenRocket en cada cifra que calcula y coincide con él de cerca, pero es más reciente y se ha usado mucho menos en la práctica, así que se ofrece como beta. Un vuelo puede diferir ligeramente del de OpenRocket, sobre todo en las cifras que dependen del ángulo de ataque (la estabilidad, el CP y la actitud) de un cohete que se orienta al viento o gira; el apogeo, las velocidades y los tiempos de los eventos se mantienen cercanos. Si necesitas resultados que coincidan con OpenRocket de escritorio, quédate en una opción de OpenRocket.
+
+Cambiar el motor pide confirmación y después recarga la aplicación. Tu diseño se conserva. La insignia de la cabecera muestra qué motor está en uso: **WASM** o **JS** para OpenRocket, **astra** para Astra. Una simulación volada con un motor aparece como **desactualizada** en el otro, así que vuelve a ejecutarla para obtener los números de ese motor.
+
+La elección se guarda en este navegador. Si Astra no puede cargarse, la aplicación lo indica y ofrece Reintentar, como con OpenRocket; nunca cambia de motor por su cuenta.
+
 ## General {#general}
 
 - **Tema**: Oscuro, Claro, Según el sistema (claro u oscuro según esté configurado tu dispositivo, y cambia cuando él cambia) o Luz de día (alto contraste), un tema claro con texto negro y colores más oscuros para leer la pantalla al sol en el campo. Oscuro por defecto. Las vistas 3D y el esquema siguen el tema; un esquema descargado o impreso conserva sus propios colores de impresión sea cual sea el tema. El botón ☀ de la cabecera cambia a Luz de día con un toque, y un segundo toque vuelve al tema que tenías.

@@ -1,7 +1,7 @@
 # AstraRocket - Proposal: a pluggable engine contract and a lean native engine
 
 > **Status: Phases 0 to 6 done.** `astra` answers every contract read and is selectable in
-> Settings ▸ Simulation ▸ Engine; OpenRocket stays the default. To work on it, start with
+> Settings ▸ Simulation ▸ Engine as a beta; OpenRocket stays the default. To work on it, start with
 > [engine-astra/README.md](../engine-astra/README.md). This page is the plan and its record: what
 > was built, in what order, and how it was verified. The reasoning behind it is in
 > [ENGINE_REWRITE.md](./ENGINE_REWRITE.md).
@@ -14,7 +14,7 @@ Put a typed **engine contract** between the app and the physics, and make the en
 | --------- | --------------------------------------------------------------------- | --------------- |
 | `or-wasm` | the extracted OpenRocket kernel, TeaVM WASM-GC                        | ships, default  |
 | `or-js`   | the same kernel, TeaVM JavaScript                                     | ships, fallback |
-| `astra`   | a new lean engine: TypeScript front end, Rust kernel compiled to WASM | ships, opt-in   |
+| `astra`   | a new lean engine: TypeScript front end, Rust kernel compiled to WASM | ships, beta     |
 
 The OpenRocket backends keep shipping and keep being the reference the new engine is checked against. `astra` is built in slices behind the contract. It answers only from itself and never hands a read to OpenRocket, so it became selectable beside them only once it answered every read (Phase 6, done); before that only the tests and the development-only `compare` backend ran it. The default backend does not change: Automatic stays OpenRocket.
 

@@ -10,7 +10,7 @@ Tras esa primera visita sigue funcionando **sin conexión**, así que puedes dis
 
 > **Tu trabajo se queda en este dispositivo.** La app no tiene cuentas y no sincroniza. Para trabajar en otro ordenador o en tu teléfono, y para tener una copia de seguridad, guarda tus diseños en una carpeta de Google Drive, OneDrive, Dropbox o iCloud Drive: consulta **[Sincronizar tu trabajo](./syncing-your-work.md)**.
 
-Al abrirla verás una breve pantalla de inicio mientras se carga el motor de física, y después un cohete de ejemplo. La cabecera muestra una pequeña insignia **`WASM`** o **`JS`** que indica qué versión del núcleo de simulación se ha cargado (WebAssembly es la rápida por defecto; JavaScript es la alternativa).
+Al abrirla verás una breve pantalla de inicio mientras se carga el motor de física, y después un cohete de ejemplo. La cabecera muestra una pequeña insignia **`WASM`** o **`JS`** que indica qué versión del núcleo de simulación se ha cargado (WebAssembly es la rápida por defecto; JavaScript es la alternativa). Si has cambiado al motor propio de AstraRocket, todavía en beta, en **[Ajustes ▸ Simulación ▸ Motor de cálculo](./settings.md#engine)**, la insignia dice **`astra`**.
 
 ### Qué necesita tu navegador {#browser-requirements}
 

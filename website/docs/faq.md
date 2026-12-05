@@ -37,8 +37,11 @@ Units only affect what's shown and typed: your design is always stored in SI, so
 ### Does it work offline?
 Yes. After your first visit the app keeps itself, the physics engine and both catalogs on your device, so it opens and runs a full simulation with no connection: useful at a launch site with no signal. Your browser will also offer to **install** it. See **[Offline & Installing](./offline-and-installing.md)**.
 
-### What's the `WASM` / `JS` badge in the header?
-Which engine backend loaded: **WASM** (WebAssembly, the fast default) or **JS** (JavaScript, the fallback for browsers without WASM GC support). Both produce identical results.
+### What's the `WASM` / `JS` / `astra` badge in the header? {#whats-the-wasm--js-badge-in-the-header}
+Which engine is running. **WASM** (WebAssembly, the fast default) and **JS** (JavaScript, the fallback for browsers without WASM GC support) are OpenRocket's engine, and both produce identical results. **astra** is AstraRocket's own engine, in beta, which you can choose under **[Settings ▸ Simulation ▸ Engine](./settings.md#engine)**.
+
+### What is the Astra engine? {#what-is-the-astra-engine}
+A physics engine written for AstraRocket, offered beside OpenRocket's as a **beta**. It is checked against OpenRocket on every figure and agrees closely, but it is new, so OpenRocket stays the default. A flight on Astra can differ slightly from OpenRocket's, mostly in the stability and attitude figures of a rocket that weathercocks or rolls. Pick it, or go back, under **[Settings ▸ Simulation ▸ Engine](./settings.md#engine)**.
 
 ### Does a custom material survive saving to a `.ork`?
 Yes, name and density both, for every material the editor offers one for: the bulk material of a structural part, a fin's fillet material, and a recovery device's canopy and line materials. That matters most for the materials this app has and desktop OpenRocket does not, the [adhesives and the corrected elastic cords](./designing-a-rocket.md#adhesives): the name is written into the file's `<material>` element exactly as you picked it.

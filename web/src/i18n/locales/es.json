@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Motor de física: WebAssembly (ruta rápida)",
     "jsTip": "Motor de física: JavaScript (alternativa)",
-    "astraTip": "Motor de física: Astra",
+    "astraTip": "Motor de física: Astra (beta)",
     "slow": "El motor de física está tardando más de lo habitual en cargarse.",
     "needsIt": "El diseño funciona sin él; las cifras de estabilidad y las simulaciones lo necesitan.",
     "retry": "Reintentar",
@@ -675,12 +675,12 @@
     "rogersKbfConfirm": "Los resultados dejarán de coincidir con OpenRocket de escritorio. Cada juego de aletas recibe un 80 % más de resistencia de fricción, así que el apogeo sale más bajo. Las aletas elípticas, de forma libre y otras fuera del modelo de interferencia de OpenRocket reciben además sustentación extra en el fuselaje, que desplaza el CP hacia atrás y muestra un margen de estabilidad mayor. Ninguno de los dos términos se ha comprobado para tu diseño, y un CP demasiado atrasado sobrestima la estabilidad de un cohete. Las simulaciones voladas sin la opción se marcan como desactualizadas.",
     "rogersKbfConfirmLabel": "Activar",
     "engine": "Motor de cálculo",
-    "engineHint": "Qué motor calcula los números. Automático y las dos opciones de OpenRocket dan los resultados de OpenRocket; Astra es el motor propio de AstraRocket, verificado frente a OpenRocket. Cambiarlo recarga la aplicación y conserva tu diseño. Las simulaciones voladas con OpenRocket aparecen como desactualizadas en Astra, y al revés.",
+    "engineHint": "Qué motor calcula los números. Automático y las dos opciones de OpenRocket dan los resultados de OpenRocket; Astra es el motor propio de AstraRocket, en beta y verificado frente a OpenRocket. Cambiarlo recarga la aplicación y conserva tu diseño. Las simulaciones voladas con OpenRocket aparecen como desactualizadas en Astra, y al revés.",
     "engineOption": {
       "auto": "Automático (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (beta)"
     },
     "engineConfirmTitle": "¿Cambiar el motor de cálculo?",
     "engineConfirm": "Cambiar a {{name}} recarga la aplicación. Tu diseño se conserva.",

@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Fysicamotor: WebAssembly (snelle route)",
     "jsTip": "Fysicamotor: JavaScript (terugvaloptie)",
-    "astraTip": "Fysicamotor: Astra",
+    "astraTip": "Fysicamotor: Astra (bèta)",
     "slow": "De natuurkundemotor laadt langer dan gebruikelijk.",
     "needsIt": "Ontwerpen werkt zonder; stabiliteitswaarden en simulaties hebben hem nodig.",
     "retry": "Opnieuw proberen",
@@ -674,12 +674,12 @@
     "rogersKbfConfirm": "De resultaten komen dan niet meer overeen met OpenRocket voor desktop. Elke vinset krijgt 80% meer wrijvingsweerstand, dus het apogeum valt lager uit. Elliptische, vrije-vorm- en andere vinnen buiten het interferentiemodel van OpenRocket krijgen ook extra romplift, die het CP naar achteren schuift en een hogere stabiliteitsmarge toont. Geen van beide termen is voor uw ontwerp gecontroleerd, en een te ver naar achteren geplaatst CP overschat hoe stabiel een raket is. Vluchten zonder de optie worden als verouderd gemarkeerd.",
     "rogersKbfConfirmLabel": "Inschakelen",
     "engine": "Rekenmotor",
-    "engineHint": "Welke motor de getallen berekent. Automatisch en beide OpenRocket-keuzes geven de resultaten van OpenRocket; Astra is de eigen motor van AstraRocket, gecontroleerd tegen OpenRocket. Wijzigen herlaadt de app en behoudt uw ontwerp. Vluchten met OpenRocket staan onder Astra als verouderd, en omgekeerd.",
+    "engineHint": "Welke motor de getallen berekent. Automatisch en beide OpenRocket-keuzes geven de resultaten van OpenRocket; Astra is de eigen motor van AstraRocket, in bèta en gecontroleerd tegen OpenRocket. Wijzigen herlaadt de app en behoudt uw ontwerp. Vluchten met OpenRocket staan onder Astra als verouderd, en omgekeerd.",
     "engineOption": {
       "auto": "Automatisch (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (bèta)"
     },
     "engineConfirmTitle": "Van rekenmotor wisselen?",
     "engineConfirm": "Wisselen naar {{name}} herlaadt de app. Uw ontwerp blijft behouden.",

@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "Motor de física: WebAssembly (via rápida)",
     "jsTip": "Motor de física: JavaScript (alternativa)",
-    "astraTip": "Motor de física: Astra",
+    "astraTip": "Motor de física: Astra (beta)",
     "slow": "O motor de física está a demorar mais do que o habitual a carregar.",
     "needsIt": "O projeto funciona sem ele; os valores de estabilidade e as simulações precisam dele.",
     "retry": "Tentar novamente",
@@ -675,12 +675,12 @@
     "rogersKbfConfirm": "Os resultados deixarão de corresponder ao OpenRocket para computador. Cada conjunto de alhetas recebe mais 80% de arrasto de atrito, pelo que o apogeu fica mais baixo. As alhetas elípticas, de forma livre e outras fora do modelo de interferência do OpenRocket recebem também sustentação extra na fuselagem, que desloca o CP para trás e mostra uma margem de estabilidade maior. Nenhum dos dois termos foi verificado para o seu projeto, e um CP demasiado recuado sobrestima a estabilidade de um foguetão. As simulações voadas sem a opção ficam marcadas como desatualizadas.",
     "rogersKbfConfirmLabel": "Ligar",
     "engine": "Motor de cálculo",
-    "engineHint": "Que motor calcula os números. Automático e as duas opções do OpenRocket dão os resultados do OpenRocket; o Astra é o motor próprio do AstraRocket, verificado face ao OpenRocket. Mudá-lo recarrega a aplicação e mantém o seu projeto. As simulações feitas no OpenRocket aparecem como desatualizadas no Astra, e vice-versa.",
+    "engineHint": "Que motor calcula os números. Automático e as duas opções do OpenRocket dão os resultados do OpenRocket; o Astra é o motor próprio do AstraRocket, em beta e verificado face ao OpenRocket. Mudá-lo recarrega a aplicação e mantém o seu projeto. As simulações feitas no OpenRocket aparecem como desatualizadas no Astra, e vice-versa.",
     "engineOption": {
       "auto": "Automático (OpenRocket)",
       "orWasm": "OpenRocket (WebAssembly)",
       "orJs": "OpenRocket (JavaScript)",
-      "astra": "Astra"
+      "astra": "Astra (beta)"
     },
     "engineConfirmTitle": "Mudar o motor de cálculo?",
     "engineConfirm": "Mudar para {{name}} recarrega a aplicação. O seu projeto é mantido.",

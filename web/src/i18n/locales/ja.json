@@ -403,7 +403,7 @@
   "engine": {
     "wasmTip": "物理エンジン：WebAssembly（高速版）",
     "jsTip": "物理エンジン：JavaScript（代替版）",
-    "astraTip": "物理エンジン：Astra",
+    "astraTip": "物理エンジン：Astra（ベータ版）",
     "slow": "物理エンジンの読み込みにいつもより時間がかかっています。",
     "needsIt": "設計はエンジンなしでも使えます。安定性の数値とシミュレーションには必要です。",
     "retry": "再試行",
@@ -673,12 +673,12 @@
     "rogersKbfConfirm": "結果はデスクトップ版 OpenRocket と一致しなくなります。各フィンセットの摩擦抵抗が 80% 増えるため、最高高度は低く出ます。楕円、自由形状など OpenRocket の干渉モデルの対象外のフィンには胴体の揚力も加わり、CP が後方へ移って安定余裕が大きく表示されます。どちらの項もあなたの設計に対して検証されておらず、CP が後方すぎるとロケットの安定性を過大評価します。この設定なしで実行したシミュレーションは「古い」と表示されます。",
     "rogersKbfConfirmLabel": "オンにする",
     "engine": "エンジン",
-    "engineHint": "数値を計算するエンジンです。「自動」と 2 つの OpenRocket の選択肢は OpenRocket の結果を返します。Astra は AstraRocket 独自のエンジンで、OpenRocket と照合して検証されています。変更するとアプリが再読み込みされ、設計はそのまま残ります。OpenRocket で実行したシミュレーションは Astra では「古い」と表示され、その逆も同様です。",
+    "engineHint": "数値を計算するエンジンです。「自動」と 2 つの OpenRocket の選択肢は OpenRocket の結果を返します。Astra は AstraRocket 独自のエンジン（ベータ版）で、OpenRocket と照合して検証されています。変更するとアプリが再読み込みされ、設計はそのまま残ります。OpenRocket で実行したシミュレーションは Astra では「古い」と表示され、その逆も同様です。",
     "engineOption": {
       "auto": "自動（OpenRocket）",
       "orWasm": "OpenRocket（WebAssembly）",
       "orJs": "OpenRocket（JavaScript）",
-      "astra": "Astra"
+      "astra": "Astra（ベータ版）"
     },
     "engineConfirmTitle": "エンジンを切り替えますか？",
     "engineConfirm": "{{name}} に切り替えるとアプリが再読み込みされます。設計はそのまま残ります。",

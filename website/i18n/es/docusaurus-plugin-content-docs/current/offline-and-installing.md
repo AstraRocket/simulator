@@ -6,7 +6,7 @@ AstraRocket funciona **sin conexión a internet** una vez que la has abierto, y 
 
 ## Por qué puede funcionar sin conexión {#why-it-can-work-offline}
 
-La física no se ejecuta en un servidor. El motor de OpenRocket está compilado a WebAssembly y se ejecuta dentro de tu navegador, así que una vez que la aplicación y sus datos están en tu dispositivo no necesita ningún servidor. Eso significa que puedes diseñar, editar y ejecutar simulaciones de vuelo completas en un campo de vuelo sin cobertura.
+La física no se ejecuta en un servidor. El motor de OpenRocket, y el motor propio de AstraRocket si lo eliges, están compilados a WebAssembly y se ejecutan dentro de tu navegador, así que una vez que la aplicación y sus datos están en tu dispositivo no necesita ningún servidor. Eso significa que puedes diseñar, editar y ejecutar simulaciones de vuelo completas en un campo de vuelo sin cobertura.
 
 ## Qué se guarda para el uso sin conexión {#what-gets-saved-for-offline-use}
 
@@ -21,6 +21,8 @@ En tu primera visita, el navegador almacena discretamente, en segundo plano:
 Unos 16 MB en total. No tienes que hacer nada para activarlo: basta con dejar que termine la primera carga.
 
 El catálogo de motores lleva consigo la **curva de empuje** de cada motor, así que simular sin conexión funciona incluso con motores que nunca has abierto: 1.063 de los 1.156. Los 93 restantes no tienen curva publicada que incluir. El selector los muestra con sus datos, pero no se pueden volar salvo que importes un archivo `.eng` o `.rse` para ellos.
+
+**El motor Astra se guarda en cuanto lo usas.** El [motor Astra](./settings.md#engine) (beta, ~390 kB) no se descarga de antemano. Se descarga la primera vez que cambias a él y se conserva desde entonces, así que cambia a él una vez con conexión si piensas volarlo sin conexión.
 
 **Las imágenes de mapa son la excepción.** Se descargan según las miras, no de antemano, y las teselas que ya has visto se conservan, así que un campo que consultaste en casa sigue mostrándose en el lanzamiento sin cobertura. Un terreno que no has visto nunca no se puede dibujar sin conexión: el mapa del lugar de lanzamiento recurre a una retícula de coordenadas, y la traza en tierra y la trayectoria 3D a sus gráficos simples, que de todos modos llevan la medida. El [terreno](./views-and-analysis.md#terrain) de la trayectoria 3D solo se conserva durante la sesión, así que necesita conexión.
 

@@ -205,6 +205,18 @@ Also on the **Simulation** tab. Everything above decides when a flight *warns*. 
 
   Turning it on marks every simulation that has already run as **outdated**. Turning it off again brings back the earlier results' status.
 
+## Engine {#engine}
+
+Also on the **Simulation** tab. **Engine** picks which physics engine computes every number in the app: stability, masses, the aero sweeps, flights and optimizer runs.
+
+- **Automatic (OpenRocket)**: the default. OpenRocket's engine compiled to WebAssembly, falling back to its JavaScript build in a browser without WebAssembly GC support.
+- **OpenRocket (WebAssembly)** and **OpenRocket (JavaScript)**: one of those two builds, always. Both give the same results.
+- **Astra (beta)**: AstraRocket's own engine, a new engine written for this app. It is checked against OpenRocket on every figure it computes and agrees with it closely, but it is newer and has seen far less real-world use, so it is offered as a beta. A flight can differ slightly from OpenRocket's, most of all in the angle-of-attack figures (stability, CP and the attitude) of a rocket that weathercocks or rolls; apogee, speeds and event times stay close. If you need results that match desktop OpenRocket, stay on an OpenRocket choice.
+
+Changing the engine asks you to confirm, then reloads the app. Your design is kept. The header badge shows which engine is running: **WASM** or **JS** for OpenRocket, **astra** for Astra. A simulation flown on one engine shows as **outdated** on the other, so run it again to get that engine's numbers.
+
+The choice is kept in this browser. If Astra cannot load, the app says so and offers Retry, as it does for OpenRocket; it never quietly switches engines.
+
 ## General
 
 - **Theme**: Dark, Light, Follow system (light or dark as your device is set, changing when it does) or Daylight (high contrast), a light theme with black text and darker colors for reading a screen in sunlight at the field. Dark by default. The 3D views and the schematic follow the theme; a downloaded or printed schematic keeps its own print colors whatever the theme. The ☀ button in the header switches to Daylight in one tap, and a second tap goes back to the theme you had.
