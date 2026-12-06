@@ -11,7 +11,8 @@ import {
   unchangedSinceWrite,
   writeWorkspace,
 } from './writtenWorkspace';
-import { engine } from '../engine/backend';
+import { engine, pageBackendPref } from '../engine/backend';
+import { flownAeroModel } from '../services/flight/aeroModel';
 import type { RocketTree } from '../engine/types';
 
 import { useEngineStore } from './engineStore';
@@ -129,7 +130,7 @@ export function useWorkspaceEffects() {
   const buildInputs = useWorkspaceStore((s) => buildKey(s.tree, selectConfig(s)));
   const enginePhase = useEngineStore((s) => s.phase);
   const lengthUnit = useSettings().settings.units.length;
-  const rogersKbf = useSettings().settings.simulation.rogersKbf;
+  const aeroModel = useSettings().settings.simulation.aeroModel;
   const rebuildSeq = useWorkspaceStore((s) => s.rebuildSeq);
 
   useEffect(() => {
@@ -215,7 +216,7 @@ export function useWorkspaceEffects() {
     }
     const build = () => {
       engine().setLengthUnit(lengthUnit);
-      engine().setRogersKbfDefault(rogersKbf);
+      engine().setAeroModelDefault(flownAeroModel(aeroModel, pageBackendPref() === 'astra'));
       const store = useWorkspaceStore.getState();
       // Read from the store, not closed over: the deps are only narrow rebuild keys.
       const res = computeStaticInfo(store.tree, selectConfig(store));
@@ -235,7 +236,7 @@ export function useWorkspaceEffects() {
     }
     const id = setTimeout(build, REBUILD_DEBOUNCE_MS);
     return () => clearTimeout(id);
-  }, [ready, enginePhase, components, buildInputs, lengthUnit, rogersKbf, rebuildSeq]);
+  }, [ready, enginePhase, components, buildInputs, lengthUnit, aeroModel, rebuildSeq]);
 
   const { settings } = useSettings();
   useEffect(() => {

@@ -33,6 +33,8 @@ export const KERNEL_DEFAULTS = {
   // No `length`: a rail button's axial length stays 0 (RocketComponent.java:91). Separation set before the diameter.
   railbutton: { outerDiameter: 0.0097, instanceCount: 1, instanceSeparation: 0.0582, angleOffset: Math.PI },
   fairing: { length: 0.08, mass: 0.03, width: 0.025, height: 0.02 },
+  // mmrocket-sim's defaults (schema.ts defaultParams).
+  protuberance: { length: 0.06, mass: 0, width: 0.02, height: 0.01, count: 1, plateAngle: Math.PI / 4 },
   parachute: { length: 0.025, diameter: 0.3, lineLength: 0.3, cd: 0.8, lineCount: 6, radius: 0.0125 },
   streamer: { length: 0.025, stripLength: 0.5, stripWidth: 0.05, radius: 0.0125 },
   shockcord: { length: 0.025, cordLength: 0.4, radius: 0.0125 },

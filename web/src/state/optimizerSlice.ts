@@ -2,7 +2,7 @@ import type { StateCreator } from 'zustand';
 import type { RocketTree } from '../engine/types';
 import { optimizePointInWorker, SimCanceledError } from '../engine/simClient';
 import { reconcileConfigs } from '../services/flight/flightConfigs';
-import { simConditions, type SimInputs } from '../services/flight/simulations';
+import { astraFlightOf, simConditions, type SimInputs } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import {
   feasible,
@@ -110,7 +110,7 @@ export const createOptimizerSlice =
 
       const { ranOn, flownFrom, flownKey, runPrefs, seed } = batchBasis(s, sim, config);
       const options = {
-        ...simConditions(launch, { ...runPrefs, randomSeed: seed }, aeroTablesOf(sim.xmlExtra)),
+        ...simConditions(launch, { ...runPrefs, randomSeed: seed }, aeroTablesOf(sim.xmlExtra), astraFlightOf(sim)),
         series: 'summary' as const,
         railExitMinSpeed: undefined,
       };

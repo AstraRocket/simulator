@@ -198,7 +198,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Intensidad de turbulencia**: La σ de las rachas expresada como porcentaje del viento medio, que a menudo es la forma más fácil de pensarla. *En la aplicación:* **Intensidad de turbulencia** en las condiciones de lanzamiento y en el editor del perfil de viento, donde ella y la desviación estándar se siguen.
 
-**Interferencia de aletas**: El arrastre y la sustentación adicionales donde una aleta se une al cuerpo. OpenRocket cuenta la sustentación que las aletas transmiten al cuerpo en aletas trapezoidales sobre un tubo de cuerpo (NACA Report 1307). *En la aplicación:* el ajuste opcional **Interferencia de aletas de RASAero (de Kbf)** añade un 80 % al arrastre por fricción de cada juego de aletas, y la misma sustentación transmitida a las aletas que el modelo de OpenRocket deja fuera. Ver [Ajustes → Modelo de vuelo](./settings.md#flight-model).
+**Interferencia de aletas**: El arrastre y la sustentación adicionales donde una aleta se une al cuerpo. OpenRocket cuenta la sustentación que las aletas transmiten al cuerpo en aletas trapezoidales sobre un tubo de cuerpo (NACA Report 1307). *En la aplicación:* el modelo aerodinámico opcional **MMRocket** añade un 80 % al arrastre por fricción de cada juego de aletas, y la misma sustentación transmitida a las aletas que el modelo de OpenRocket deja fuera. Ver [Ajustes → Modelo de vuelo](./settings.md#flight-model).
 
 **ISA**: La Atmósfera Estándar Internacional: un modelo acordado de cómo cambian la temperatura, la presión y la densidad con la altitud. *En la aplicación:* lo que vuela un vuelo cuando las condiciones de lanzamiento dejan la temperatura y la presión en blanco.
 

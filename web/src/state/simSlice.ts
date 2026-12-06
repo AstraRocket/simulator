@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand';
+import { migrateAeroModel } from '../services/flight/aeroModel';
 import i18n from '../i18n';
 import {
   launchPatchFor,
@@ -18,6 +19,10 @@ import {
 } from '../services/flight/simulations';
 import { loadSettings } from '../services/storage/settings';
 import { withAeroTable, type AeroTableKind } from '../services/flight/aeroTables';
+import { withFlightExtension, type FlightExtensionKind } from '../services/flight/flightExtensions';
+import { sanitizeRules } from '../services/flight/flightRules';
+import { stableJson } from '../services/app/stableJson';
+import type { AirStart, FlightRule, RollControl, StopSimulation } from '../engine/types';
 import { holdsKey, nonEmpty, withKey } from '../services/app/objectKeys';
 import type { WorkspaceState } from './store';
 import { configOf, defaultConfig, firstSim, selectActive, simPrefsOf } from './workspaceSelectors';
@@ -49,6 +54,10 @@ export interface SimSlice {
   renameSim: (id: string, name: string) => void;
   /** The active simulation's drag or stability table, from an uploaded CSV; null removes it. */
   setAeroTable: (kind: AeroTableKind, table: { file: string; rows: string[] } | null) => void;
+  /** The active simulation's AirStart, StopSimulation or RollControl extension, or none; one undo step until `commitEdit`. */
+  setFlightExtension: (kind: FlightExtensionKind, value: AirStart | StopSimulation | RollControl | null) => void;
+  /** The active simulation's event rules, an empty list removing them; one undo step until `commitEdit`. */
+  setSimRules: (rules: FlightRule[]) => void;
   setSimPref: <K extends keyof SimPrefs>(key: K, value: SimPrefs[K] | null) => void;
   clearSimPrefs: () => void;
   setResultSimId: (id: string | null) => void;
@@ -114,14 +123,31 @@ export function sanitizeSims(sims: Simulation[], configs: FlightConfig[]): Simul
   const fallback = configs[0]!.id;
   const safe = (Array.isArray(sims) ? sims : []).filter((s) => s && typeof s.id === 'string');
   if (!safe.length) return [firstSim(fallback)];
-  return safe.map((s) => ({
+  return safe.map(({ rules, ...s }) => ({
     ...s,
+    ...withPrefsModel(s.prefs),
+    ...withRules(sanitizeRules(rules)),
     launch: overLaunchDefaults(launchDefaults, s.launch),
     configId: known.has(s.configId) ? s.configId : fallback,
     // Re-attached by the workspace store before this sees them (workspaceStore.withResults).
     result: s.result ?? null,
   }));
 }
+
+/** Own settings saved before the model choice: either RASAero switch on read as MMRocket. */
+function withPrefsModel(prefs: Simulation['prefs']): { prefs?: Simulation['prefs'] } {
+  if (!prefs || !('rogersKbf' in prefs || 'supersonicAero' in prefs)) return prefs ? { prefs } : {};
+  const migrated: Record<string, unknown> = { ...prefs };
+  migrateAeroModel(migrated);
+  return { prefs: migrated };
+}
+
+/** The simulations with one's passthrough XML replaced, the key left out when there is none. */
+const withXmlExtra = (sims: Simulation[], id: string, xmlExtra: string[] | undefined): Simulation[] =>
+  replaceById(sims, id, ({ xmlExtra: _, ...x }) => ({ ...x, ...(xmlExtra ? { xmlExtra } : {}) }));
+
+/** The rules field as a simulation stores it: absent when there are none. */
+const withRules = (rules: FlightRule[] | undefined): { rules?: FlightRule[] } => (rules?.length ? { rules } : {});
 
 /** Names are never reused, even after deletions. */
 function uniqueSimName(sims: Simulation[], label: (n: number) => string, start: number): string {
@@ -238,11 +264,21 @@ export const createSimSlice =
         const xmlExtra = withAeroTable(active.xmlExtra, kind, table);
         if (!table && (xmlExtra?.length ?? 0) === (active.xmlExtra?.length ?? 0)) return;
         recordStep();
+        set((s) => ({ sims: withXmlExtra(s.sims, active.id, xmlExtra) }));
+      },
+      setFlightExtension: (kind, value) => {
+        const active = selectActive(get());
+        const xmlExtra = withFlightExtension(active.xmlExtra, kind, value);
+        if (stableJson(xmlExtra ?? []) === stableJson(active.xmlExtra ?? [])) return;
+        beginEdit();
+        set((s) => ({ sims: withXmlExtra(s.sims, active.id, xmlExtra) }));
+      },
+      setSimRules: (rules) => {
+        const active = selectActive(get());
+        if (stableJson(rules) === stableJson(active.rules ?? [])) return;
+        beginEdit();
         set((s) => ({
-          sims: replaceById(s.sims, active.id, ({ xmlExtra: _, ...x }) => ({
-            ...x,
-            ...(xmlExtra ? { xmlExtra } : {}),
-          })),
+          sims: replaceById(s.sims, active.id, ({ rules: _, ...x }) => ({ ...x, ...withRules(rules) })),
         }));
       },
       setSimPref: (key, value) => {

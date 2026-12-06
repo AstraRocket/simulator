@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useEngineStore } from '../../state/engineStore';
+import { AERO_MODEL_LABELS, AERO_MODELS, type AeroModel } from '../../services/flight/aeroModel';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../state/useSettings';
 import {
@@ -329,17 +331,20 @@ export function SimTab() {
   // Stored in radians, edited in the user's angle unit.
   const angle = u.at(unitScope('settings', 'maxAngleStep'), 'angle');
   const setSim = (patch: Partial<SimulationSettings>) => updateSection('simulation', patch);
-  // Only turning it on asks: off is OpenRocket again.
-  const setRogersKbf = async (on: boolean) => {
-    if (on) {
+  // The MMRocket model runs on astra only; elsewhere the choice is not shown.
+  const onAstra = useEngineStore((s) => s.backend) === 'astra';
+  // Only the MMRocket model asks: OpenRocket's own model is desktop's again.
+  const setAeroModel = async (model: AeroModel) => {
+    if (model === settings.simulation.aeroModel) return;
+    if (model === 'mmrocket') {
       const ok = await confirm({
-        title: t('settings.rogersKbfConfirmTitle'),
-        message: t('settings.rogersKbfConfirm'),
-        confirmLabel: t('settings.rogersKbfConfirmLabel'),
+        title: t('settings.aeroModelConfirmTitle'),
+        message: t('settings.aeroModelConfirm'),
+        confirmLabel: t('settings.aeroModelConfirmLabel'),
       });
       if (!ok) return;
     }
-    setSim({ rogersKbf: on });
+    setSim({ aeroModel: model });
   };
   return (
     <>
@@ -360,7 +365,7 @@ export function SimTab() {
         onChange={(v) => setSim({ autoRunOutdated: v })}
       />
       <SubHeading>{t('settings.simOptions')}</SubHeading>
-      <KernelMethodRows />
+      <KernelMethodRows mmrocket={onAstra && settings.simulation.aeroModel === 'mmrocket'} />
       <StepperSelect
         value={settings.simulation.stepper}
         onChange={(v) => setSim({ stepper: stepperOf(v, DEFAULT_SETTINGS.simulation.stepper) })}
@@ -420,12 +425,25 @@ export function SimTab() {
         checked={settings.simulation.guideAwareRodClearance}
         onChange={(v) => setSim({ guideAwareRodClearance: v })}
       />
-      <Check
-        label={t('settings.rogersKbf')}
-        hint={t('settings.rogersKbfHint')}
-        checked={settings.simulation.rogersKbf}
-        onChange={(v) => void setRogersKbf(v)}
-      />
+      {/* Only astra flies the MMRocket model, so only astra offers the choice. */}
+      {onAstra && (
+        <>
+          <SelectRow<AeroModel>
+            label={t('settings.aeroModel')}
+            value={settings.simulation.aeroModel}
+            onChange={(v) => void setAeroModel(v)}
+            width="w-56"
+            labelClassName="text-sm text-ink-soft"
+          >
+            {AERO_MODELS.map((m) => (
+              <option key={m} value={m}>
+                {t(AERO_MODEL_LABELS[m])}
+              </option>
+            ))}
+          </SelectRow>
+          <p className="-mt-1 text-[11px] leading-snug text-ink-faint">{t('settings.aeroModelHint')}</p>
+        </>
+      )}
     </>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDegrees, fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
 import { configOf, selectOutdated, useWorkspaceStore } from '../../../state/store';
-import { effectivePrefs, type ResultFlight } from '../../../services/flight/simulations';
+import { astraFlightOf, effectivePrefs, type ResultFlight } from '../../../services/flight/simulations';
 import { aeroTablesOf } from '../../../services/flight/aeroTables';
 import {
   type GroundPoint,
@@ -92,6 +92,7 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
           source,
           prefs: effectivePrefs(simPrefs, sim.prefs),
           aeroTables: aeroTablesOf(sim.xmlExtra),
+          astra: astraFlightOf(sim),
           apiKey: readWeatherKey(),
           onProgress: (done, total) => {
             if (!signal.aborted) setRun({ kind: 'running', done, total }, forResult);

@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
-import { simConditions } from '../services/flight/simulations';
+import { astraFlightOf, simConditions } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import { simulateInWorker } from '../engine/simClient';
 import { landedPoint } from '../services/flight/groundTrack';
@@ -73,6 +73,7 @@ export const createDriftSweepSlice: StateCreator<WorkspaceState, [], [], DriftSw
                     sweepLaunch(launch, point),
                     { ...runPrefs, randomSeed: seed },
                     aeroTablesOf(sim.xmlExtra),
+                    astraFlightOf(sim),
                   ),
                   series: 'summary',
                   railExitMinSpeed: undefined,

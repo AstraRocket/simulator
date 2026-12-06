@@ -44,6 +44,7 @@ import {
   MODEL_DROGUE_WITHOUT_MAIN,
   MODEL_HAS_RECOVERY,
   MODEL_MAGIC,
+  NO_CONTROL_FIN,
   MODEL_ROGERS_KBF,
   MODEL_STUBBY_NOSE_FLOOR,
   MODEL_SUPERSONIC_AERO,
@@ -82,6 +83,9 @@ const AERO_MODELS = {
 } as const;
 
 export type AeroModel = keyof typeof AERO_MODELS;
+
+/** Every term replacement by name, in the registry's order. */
+export const AERO_MODEL_NAMES = Object.keys(AERO_MODELS) as AeroModel[];
 
 /** The models a design evaluates with; none is plain Barrowman. */
 export interface AeroOptions {
@@ -127,6 +131,8 @@ export interface FlightModelSetup {
    * which its pressure drag raises for each part whose drag is not overridden).
    */
   tables: { drag: boolean; stability: boolean };
+  /** The fin set desktop's RollControl extension turns, if the flight runs it: its fin row goes in the header. */
+  controlFin?: RocketComponent | null;
 }
 
 interface PartValues {
@@ -138,6 +144,10 @@ interface PartValues {
   cdOverriddenByAncestor: number;
   overrideCd: number;
   roughness: number;
+  cdBodyMode: number;
+  cdBodyIncludesBase: number;
+  cdBodyRatio: number;
+  cdReferenceRadius: number;
 }
 
 interface InstanceValues {
@@ -359,6 +369,8 @@ export function compileAero(
 
   const parts: PartValues[] = [];
   const compiledParts: CompiledPart[] = [];
+  // The controlled fin set's row, when this stage set has it.
+  let controlFinRow = NO_CONTROL_FIN;
   const bodies: BodyValues[] = [];
   const bodyComponents: RocketComponent[] = [];
   const fins: FinGeometry[] = [];
@@ -390,6 +402,7 @@ export function compileAero(
       case 'fin':
         kind = KIND_FIN;
         index = fins.push(g.values) - 1;
+        if (component === flight?.controlFin) controlFinRow = index;
         finOffsets.push(pool.length);
         pool.push(...g.values.chordLengths);
         break;
@@ -421,6 +434,10 @@ export function compileAero(
       cdOverriddenByAncestor: component.isCDOverriddenByAncestor() ? 1 : 0,
       overrideCd: component.getOverrideCD(),
       roughness: component instanceof ExternalComponent ? component.roughness : 0,
+      cdBodyMode: component.cdBody.mode,
+      cdBodyIncludesBase: component.cdBody.includesBase ? 1 : 0,
+      cdBodyRatio: component.cdBody.ratio,
+      cdReferenceRadius: component.cdBody.referenceRadius,
     });
     compiledParts.push({ component, aerodynamic: g.kind !== 'assembly' });
     if (g.kind !== 'body' && g.kind !== 'fin' && g.kind !== 'tubeFin') continue;
@@ -570,6 +587,8 @@ export function compileAero(
     flags,
     topStage: config.getActiveStages()[0]?.getStageNumber() ?? NO_STAGE,
     guideOverhang: guides.overhang,
+    controlFinRow,
+    reserved: 0,
   });
   let at = ModelHeader.size;
   const put = <F extends string>(layout: Parameters<typeof writeStruct<F>>[2], values: Record<F, number>) => {

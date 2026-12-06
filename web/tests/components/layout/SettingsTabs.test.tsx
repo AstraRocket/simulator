@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, cleanup } from '@testing-library/react';
 import { PlaybackTab, SimTab } from '../../../src/components/layout/SettingsTabs';
 import { useConfirmStore } from '../../../src/state/confirmStore';
+import { useEngineStore } from '../../../src/state/engineStore';
 import { readSettings, renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 
 beforeEach(() => localStorage.clear());
@@ -61,34 +62,57 @@ describe('a speed warning limit', () => {
   });
 });
 
-describe('RASAero fin interference', () => {
-  const kbf = () => (readSettings()['simulation'] as Record<string, unknown> | undefined)?.['rogersKbf'];
-  const box = () => screen.getByRole('checkbox', { name: /RASAero fin interference/ });
+describe('the aerodynamic model', () => {
+  const model = () => (readSettings()['simulation'] as Record<string, unknown> | undefined)?.['aeroModel'];
+  const select = () => screen.getByRole('combobox', { name: /Aerodynamic model/ });
   const asked = () => useConfirmStore.getState().request;
 
-  beforeEach(() => useConfirmStore.getState().settle(false));
+  beforeEach(() => {
+    useConfirmStore.getState().settle(false);
+    // The MMRocket model runs on astra only.
+    useEngineStore.setState({ backend: 'astra' });
+  });
+  afterEach(() => useEngineStore.setState({ backend: null }));
 
-  it('asks first, and stays off when the warning is canceled', async () => {
+  it('is not offered on OpenRocket', () => {
+    useEngineStore.setState({ backend: 'or-wasm' });
     renderWithProviders(<SimTab />);
-    fireEvent.click(box());
+    expect(screen.queryByRole('combobox', { name: /Aerodynamic model/ })).toBeNull();
+  });
+
+  it('asks before the MMRocket model, and stays on OpenRocket when the warning is canceled', async () => {
+    renderWithProviders(<SimTab />);
+    fireEvent.change(select(), { target: { value: 'mmrocket' } });
     expect(asked()?.message).toMatch(/no longer match desktop OpenRocket/);
     useConfirmStore.getState().settle(false);
     await waitFor(() => expect(asked()).toBeNull());
-    expect(kbf()).not.toBe(true);
+    expect(model()).not.toBe('mmrocket');
   });
 
-  it('turns on once confirmed', async () => {
+  it('switches once confirmed', async () => {
     renderWithProviders(<SimTab />);
-    fireEvent.click(box());
+    fireEvent.change(select(), { target: { value: 'mmrocket' } });
     useConfirmStore.getState().settle(true);
-    await waitFor(() => expect(kbf()).toBe(true));
+    await waitFor(() => expect(model()).toBe('mmrocket'));
   });
 
-  it('turns off without asking', () => {
-    seedSettings({ simulation: { rogersKbf: true } });
+  it('goes back to OpenRocket without asking', () => {
+    seedSettings({ simulation: { aeroModel: 'mmrocket' } });
     renderWithProviders(<SimTab />);
-    fireEvent.click(box());
+    fireEvent.change(select(), { target: { value: 'openrocket' } });
     expect(asked()).toBeNull();
-    expect(kbf()).toBe(false);
+    expect(model()).toBe('openrocket');
+  });
+
+  it('reads settings saved with either RASAero switch on as the MMRocket model', () => {
+    for (const old of [{ rogersKbf: true }, { supersonicAero: true }]) {
+      seedSettings({ simulation: old });
+      renderWithProviders(<SimTab />);
+      expect((select() as HTMLSelectElement).value).toBe('mmrocket');
+      cleanup();
+    }
+    seedSettings({ simulation: { rogersKbf: false } });
+    renderWithProviders(<SimTab />);
+    expect((select() as HTMLSelectElement).value).toBe('openrocket');
   });
 });

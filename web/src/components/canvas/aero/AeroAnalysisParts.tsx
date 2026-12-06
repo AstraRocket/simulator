@@ -15,6 +15,8 @@ import { Segmented } from '../../common/Segmented';
 import type { AeroPane } from '../../../state/tabs';
 import { roundTo } from '../../../services/app/numbers';
 import { smallButton } from '../../common/smallButton';
+import { useSettings } from '../../../state/useSettings';
+import { useEngineStore } from '../../../state/engineStore';
 
 type Sweep = NonNullable<ReturnType<typeof useAeroSweep>['sweep']>;
 type Setter<T> = (value: T) => void;
@@ -175,6 +177,10 @@ export function AeroChartsPane({
 }) {
   const { t } = useTranslation();
   const u = useUnits();
+  // The design panel builds with the global setting; the note names the model the chart shows.
+  const onAstra = useEngineStore((s) => s.backend) === 'astra';
+  const picked = useSettings().settings.simulation.aeroModel === 'mmrocket';
+  const mmrocket = onAstra && picked;
   return (
     <>
       <ChartCard
@@ -210,7 +216,7 @@ export function AeroChartsPane({
         digits={1}
         hoverM={hoverM}
         setHoverM={setHover}
-        note={t('aero.supersonicNote')}
+        note={t(mmrocket ? 'aero.supersonicNoteMmrocket' : 'aero.supersonicNote')}
         right={
           <Segmented
             options={cpModes}

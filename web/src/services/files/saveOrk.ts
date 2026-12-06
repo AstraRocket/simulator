@@ -65,7 +65,7 @@ export function orkArchive(input: OrkTreeExportInput, images: OrkImages = {}): U
 
 /** Parts desktop has no element for: its `ComponentHandler` skips them, mass and all, when it opens the file. */
 export function partsDesktopDrops(tree: RocketTree): (string | Keyed)[] {
-  return collectNodes(tree.components, (n) => n.type === 'fairing').map(notePartName);
+  return collectNodes(tree.components, (n) => n.type === 'fairing' || n.type === 'protuberance').map(notePartName);
 }
 
 function orkBlob(input: OrkTreeExportInput, images?: OrkImages): Blob {

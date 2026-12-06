@@ -182,6 +182,8 @@ export function NumberField({
 // Mirrors FinSet.setTabOffsetMethod (tab stays in place) and Transition.setShapeType (new parameter and clip).
 function selectPatch(node: ComponentNode, key: string, value: string): Partial<ComponentNode> {
   if (key === 'tabOffsetMethod') return rebaseTabOffset(node, value);
+  // None is no key: the engines and the .ork read an absent section as the cross-section alone.
+  if (key === 'airfoilSection' && value === 'none') return { airfoilSection: undefined };
   if (key === 'shape' && (node.type === 'nosecone' || node.type === 'transition')) return shapeSelect(node, value);
   return { [key]: value };
 }

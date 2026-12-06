@@ -1,4 +1,5 @@
 import type { ComponentNode, ComponentType } from '../../../engine/types';
+import { PROTUBERANCE_CLASSES } from '../../design/componentFields';
 import { defaultStageName, freshId } from '../../design/orkTree';
 import { shapeParamDefault } from '../../../tree/shapeProfile';
 import { xmlText as text } from '../xmlUtil';
@@ -348,7 +349,38 @@ const readFairing: NodeReader = (ctx, el) => {
   n['height'] = nonNegTag(el, 'height', fr.height);
   const fs = text(el, ':scope > fairingshape');
   if (fs) n['fairingShape'] = fs;
+  // mmrocket-sim's own ends and surface fit, kept only when the file has them.
+  const fore = text(el, ':scope > fairingforeshape');
+  if (fore) n['fairingForeShape'] = fore;
+  const aft = text(el, ':scope > fairingaftshape');
+  if (aft) n['fairingAftShape'] = aft;
+  if (text(el, ':scope > conformal')?.trim() === 'false') n['conformal'] = false;
   n['mass'] = nonNegTag(el, 'mass', fr.mass);
+  if (el.querySelector(':scope > angleoffset')) n['angleOffset'] = readAngleAroundBody(el);
+  return n;
+};
+
+const PROTUBERANCE_CLASS_SET: ReadonlySet<string> = new Set(PROTUBERANCE_CLASSES);
+
+/** mmrocket-sim's protuberance, read as its orkFile reads one. */
+const readProtuberance: NodeReader = (ctx, el) => {
+  const n = base(ctx, el, 'protuberance', true);
+  const pr = COMPONENT_DEFAULTS.protuberance;
+  const cls = text(el, ':scope > dragclass')?.trim() ?? '';
+  n['dragClass'] = PROTUBERANCE_CLASS_SET.has(cls) ? cls : 'streamlinedbase';
+  const hardware = text(el, ':scope > rasaerohardware')?.trim();
+  if (hardware === 'railguide' || hardware === 'launchshoe') n['rasaeroHardware'] = hardware;
+  n['width'] = nonNegTag(el, 'width', pr.width);
+  n['height'] = nonNegTag(el, 'height', pr.height);
+  n['length'] = nonNegTag(el, 'length', pr.length);
+  const count = Math.round(numTag(el, 'count', pr.count));
+  n['count'] = count >= 1 && count <= 1000 ? count : 1;
+  const plate = numTag(el, 'plateangle', pr.plateAngle);
+  n['plateAngle'] = Number.isFinite(plate) ? Math.min(Math.PI / 2, Math.max(0, plate)) : pr.plateAngle;
+  const cd = numTag(el, 'cdfrontal', Number.NaN);
+  if (Number.isFinite(cd) && cd >= 0) n['cdFrontal'] = cd;
+  n['mass'] = nonNegTag(el, 'mass', pr.mass);
+  if (el.querySelector(':scope > angleoffset')) n['angleOffset'] = readAngleAroundBody(el);
   return n;
 };
 
@@ -440,6 +472,9 @@ const readAssembly =
       }
     }
     if (asmType === 'parallelstage') {
+      // Meters, as on a stage.
+      const nozzle = numTag(el, 'nozzleexitdiameter', NaN);
+      if (!Number.isNaN(nozzle) && nozzle > 0) n['nozzleExitDiameter'] = nozzle;
       readSeparation(el, n, undeclaredSeparation(ctx, el), ctx.notes);
       captureSeparations(ctx, el, n);
     }
@@ -462,6 +497,7 @@ const NODE_READERS: Record<string, NodeReader> = {
   launchlug: readLaunchlug,
   railbutton: readRailbutton,
   fairing: readFairing,
+  protuberance: readProtuberance,
   parachute: readParachute,
   streamer: readStreamer,
   shockcord: readShockcord,

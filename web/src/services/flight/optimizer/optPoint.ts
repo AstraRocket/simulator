@@ -10,12 +10,12 @@ export interface OptPointPayload extends SimPayload {
 
 /** Desktop checks the limits before flying, so a point outside them costs no flight. */
 export function evaluateOptPoint(p: OptPointPayload): OptPoint {
-  // The design panel's readout: a static build (base drag hack cone included) with the run's Rogers setting.
-  // The kernel default is the worker's own, never the main thread's, so the setting comes from the options.
+  // The design panel's readout: a static build (base drag hack cone included) on the run's aerodynamic model.
+  // The kernel default is the worker's own, never the main thread's, so the model comes from the options.
   const hack = p.tree.baseDragHack === true;
   const read = buildConfiguredRocket(p.tree, p.config, hack ? 'static' : 'flight');
   // Omitted follows the kernel default, as `simulate` does.
-  if (p.options.rogersKbf !== undefined) read.setRogersKbf(p.options.rogersKbf);
+  if (p.options.aeroModel !== undefined) read.setAeroModel(p.options.aeroModel);
   const info = read.staticInfo();
   const st = { cp: info.cp, cg: info.cg, calibers: info.stabilityCalibers };
   const distance = domainDistance(p.limits, st);

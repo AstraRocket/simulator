@@ -1,4 +1,5 @@
 import type { ComponentNode, ComponentType } from '../../../engine/types';
+import { fairingEnds } from '../../../tree/fairingEnds';
 import { nodeShape, shapeIsClippable } from '../../../tree/shapeProfile';
 import { noseConeAftRadius, num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';
@@ -256,8 +257,33 @@ const writeFairing: NodeWriter = (w, node, d) => {
   w.emit(d, `<length>${num(node, 'length', fr.length)}</length>`);
   w.emit(d, `<width>${num(node, 'width', fr.width)}</width>`);
   w.emit(d, `<height>${num(node, 'height', fr.height)}</height>`);
-  w.emit(d, `<fairingshape>${escapeXml(str(node, 'fairingShape', 'halfround'))}</fairingshape>`);
+  // mmrocket-sim's ends: each its own, the legacy single shape written too when they agree.
+  const { fore, aft } = fairingEnds(node);
+  w.emit(d, `<fairingforeshape>${escapeXml(fore)}</fairingforeshape>`);
+  w.emit(d, `<fairingaftshape>${escapeXml(aft)}</fairingaftshape>`);
+  if (fore === aft) w.emit(d, `<fairingshape>${escapeXml(fore)}</fairingshape>`);
+  w.emit(d, `<conformal>${node['conformal'] === false ? 'false' : 'true'}</conformal>`);
   w.emit(d, `<mass>${num(node, 'mass', fr.mass)}</mass>`);
+  w.emit(d, `<angleoffset method="relative">${radToDeg(num(node, 'angleOffset', 0))}</angleoffset>`);
+};
+
+/** mmrocket-sim's protuberance, as its orkFile writes one; desktop drops the element. */
+const writeProtuberance: NodeWriter = (w, node, d) => {
+  header(w, d, node, 'Protuberance');
+  position(w, d, node, 'middle');
+  const pr = COMPONENT_DEFAULTS.protuberance;
+  w.emit(d, `<dragclass>${escapeXml(str(node, 'dragClass', 'streamlinedbase'))}</dragclass>`);
+  const hardware = str(node, 'rasaeroHardware', '');
+  if (hardware) w.emit(d, `<rasaerohardware>${escapeXml(hardware)}</rasaerohardware>`);
+  w.emit(d, `<width>${num(node, 'width', pr.width)}</width>`);
+  w.emit(d, `<height>${num(node, 'height', pr.height)}</height>`);
+  w.emit(d, `<length>${num(node, 'length', pr.length)}</length>`);
+  w.emit(d, `<count>${Math.round(num(node, 'count', pr.count))}</count>`);
+  w.emit(d, `<plateangle>${num(node, 'plateAngle', pr.plateAngle)}</plateangle>`);
+  w.emit(d, `<angleoffset method="relative">${radToDeg(num(node, 'angleOffset', 0))}</angleoffset>`);
+  const cd = node['cdFrontal'];
+  if (typeof cd === 'number' && Number.isFinite(cd) && cd >= 0) w.emit(d, `<cdfrontal>${cd}</cdfrontal>`);
+  w.emit(d, `<mass>${num(node, 'mass', pr.mass)}</mass>`);
 };
 
 const writeLaunchlug: NodeWriter = (w, node, d) => {
@@ -375,6 +401,7 @@ const writePodset: NodeWriter = (w, node, d) => {
 
 const writeParallelstage: NodeWriter = (w, node, d) => {
   assemblyHead(w, node, d);
+  nozzleXml(w, d, node);
   separationXml(w, d, node);
 };
 
@@ -393,6 +420,7 @@ const NODE_WRITERS: Record<ComponentType, NodeWriter | null> = {
   bulkhead: writeBulkhead,
   engineblock: writeEngineblock,
   fairing: writeFairing,
+  protuberance: writeProtuberance,
   launchlug: writeLaunchlug,
   railbutton: writeRailbutton,
   parachute: writeParachute,
@@ -422,14 +450,18 @@ function emitNode(w: OrkWriter, node: ComponentNode, depth: number): void {
   w.emit(depth, `</${node.type}>`);
 }
 
+/** Meters; only when > 0 so a plain design round-trips exactly. A stage's or a parallel stage's. */
+function nozzleXml(w: OrkWriter, depth: number, st: ComponentNode): void {
+  if (typeof st['nozzleExitDiameter'] === 'number' && st['nozzleExitDiameter'] > 0) {
+    w.emit(depth, `<nozzleexitdiameter>${st['nozzleExitDiameter']}</nozzleexitdiameter>`);
+  }
+}
+
 export function stageXml(w: OrkWriter, depth: number, st: ComponentNode, i: number): void {
   const { emit } = w;
   emit(depth, '<stage>');
   header(w, depth + 1, { ...st, name: stageFileName(st, i) }, '');
-  // Meters; only when > 0 so a plain design round-trips exactly.
-  if (typeof st['nozzleExitDiameter'] === 'number' && st['nozzleExitDiameter'] > 0) {
-    emit(depth + 1, `<nozzleexitdiameter>${st['nozzleExitDiameter']}</nozzleexitdiameter>`);
-  }
+  nozzleXml(w, depth + 1, st);
   if (i > 0) {
     separationXml(w, depth + 1, st);
   }

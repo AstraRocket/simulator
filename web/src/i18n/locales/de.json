@@ -603,6 +603,7 @@
     "calcMethod": "Berechnungsverfahren",
     "simMethod": "Simulationsverfahren",
     "calcMethodValue": "Barrowman (erweitert)",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Widerstandstabelle, Extended-Barrowman-Stabilität",
     "calcMethodStabilityTable": "Extended-Barrowman-Widerstand, Stabilitätstabelle",
     "calcMethodTables": "Widerstands- und Stabilitätstabelle",
@@ -668,11 +669,15 @@
     "simModel": "Flugmodell",
     "guideAwareRodClearance": "Startführung berücksichtigen",
     "guideAwareRodClearanceHint": "OpenRocket führt die Rakete über die volle Länge der Startvorrichtung, egal wo ihre Startösen oder Schienenknöpfe sitzen. Wenn an, führt eine Startöse, bis ihr hinteres Ende den Stab verlässt, und eine Schiene, bis der vorletzte Knopf sie verlässt; ein einzelner Knopf führt also gar nicht. Rechnen Sie mit einem früheren Verlassen und einer etwas geringeren Austrittsgeschwindigkeit. Wenn aus, entsprechen die Ergebnisse OpenRocket.",
-    "rogersKbf": "RASAero-Flosseninterferenz (aus Kbf)",
-    "rogersKbfHint": "Zwei Terme aus dem Rogers-Modified-Barrowman-Patch (Kbf) von mmrocket-sim. Der Reibungswiderstand jedes Flossensatzes steigt um 80 % für die Interferenz zwischen Flosse und Rumpf, wie RASAero II sie zählt; die Gipfelhöhe fällt daher niedriger aus. Flossen, die das eigene Interferenzmodell von OpenRocket nicht abdeckt (elliptische, Freiform- oder nicht auf einem Rumpfrohr sitzende Flossen), erhalten zudem den Auftrieb, den die Flossen auf den Rumpf übertragen (NACA Report 1307). Das verschiebt den CP nach hinten und erhöht die Stabilitätsreserve; trapezförmige Flossen auf einem Rumpfrohr erhalten ihn bereits von OpenRocket. CP und Stabilitätsreserve im Tab „Entwurf“ folgen der Einstellung ebenso wie Flüge, die „Werkbank“ nicht. Wenn aus, entsprechen die Ergebnisse OpenRocket.",
-    "rogersKbfConfirmTitle": "RASAero-Flosseninterferenz einschalten?",
-    "rogersKbfConfirm": "Die Ergebnisse stimmen dann nicht mehr mit dem Desktop-OpenRocket überein. Jeder Flossensatz erhält 80 % mehr Reibungswiderstand, die Gipfelhöhe fällt also niedriger aus. Elliptische, Freiform- und andere Flossen außerhalb des Interferenzmodells von OpenRocket erhalten zusätzlichen Rumpfauftrieb, der den CP nach hinten verschiebt und eine höhere Stabilitätsreserve anzeigt. Keiner der beiden Terme wurde für Ihr Modell geprüft, und ein zu weit hinten liegender CP überschätzt die Stabilität einer Rakete. Ohne die Option geflogene Simulationen werden als veraltet markiert.",
-    "rogersKbfConfirmLabel": "Einschalten",
+    "aeroModel": "Aerodynamikmodell",
+    "aeroModelHint": "Das Extended Barrowman von OpenRocket, wie Desktop-OpenRocket fliegt, oder MMRocket, das Modell von mmrocket-sim auf Grundlage von RASAero II, an Windkanaldaten angepasst. Es korrigiert Druckpunkt, Normalkraft und Widerstand über Mach 1, ergänzt bei jeder Geschwindigkeit den Flossen-Interferenzwiderstand von RASAero (80 % mehr Flossenreibung), setzt eine Untergrenze für den Widerstand einer kurzen, stumpfen Spitze und liest das RASAero-Profil jedes Flossensatzes. Druckpunkt und Stabilitätsmaß im Design-Tab folgen ihm, wie die Flüge. Eine Simulation kann in ihren Optionen ihr eigenes wählen.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (Extended Barrowman)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Zu MMRocket wechseln?",
+    "aeroModelConfirm": "Die Ergebnisse stimmen dann nicht mehr mit Desktop-OpenRocket überein. Flossen haben bei jeder Geschwindigkeit mehr Widerstand, das Apogäum fällt also niedriger aus; über Mach 1 liegt der Druckpunkt meist weiter hinten, das Stabilitätsmaß wird also höher angezeigt. Elliptische, freie und andere Flossen außerhalb des Interferenzmodells von OpenRocket erhalten zusätzlich Rumpfauftrieb. Die Korrekturen wurden an wenige Windkanalmodelle angepasst, nicht an Ihr Modell, und ein zu weit hinten liegender Druckpunkt überschätzt die Stabilität einer Rakete. Mit dem OpenRocket-Modell geflogene Simulationen gelten als veraltet.",
+    "aeroModelConfirmLabel": "Wechseln",
     "engine": "Engine",
     "engineHint": "Welche Engine die Werte berechnet. „Automatisch“ und beide OpenRocket-Optionen liefern die Ergebnisse von OpenRocket; Astra ist die eigene Engine von AstraRocket, noch in der Beta und geprüft gegen OpenRocket. Ein Wechsel lädt die App neu und behält Ihr Modell. Mit OpenRocket geflogene Simulationen gelten unter Astra als veraltet und umgekehrt.",
     "engineOption": {
@@ -975,6 +980,7 @@
     "TUBE_OVERLAP": "Rohrfinnen überlappen sich",
     "SEPARATION_ORDER": "Stufen trennten sich in falscher Reihenfolge",
     "EARLY_SEPARATION": "Stufe trennte sich zu früh",
+    "SEPARATION_UNDER_THRUST": "Stufe trennte sich, während ein Motor noch brannte (nur von Astra geprüft)",
     "EMPTY_BRANCH": "Flugzweig enthält keine Daten",
     "RECOVERY_HIGH_SPEED": "Bergungssystem bei hoher Geschwindigkeit ausgelöst",
     "RECOVERY_MAIN_HIGH_SPEED": "Hauptschirm bei hoher Geschwindigkeit ausgelöst",
@@ -1532,6 +1538,7 @@
     "pctBody": "% Rumpf",
     "pctLength": "% Länge",
     "supersonicNote": "Erweitertes Barrowman-Verfahren – oberhalb von etwa Mach 1,5 nur näherungsweise gültig.",
+    "supersonicNoteMmrocket": "MMRocket: über Mach 1 an Windkanaldaten angepasst, weiterhin eine Näherung.",
     "tablesNote": "{{name}} fliegt mit eigenen aerodynamischen Daten ({{method}}). Die Werte hier sind Extended Barrowman aus der Konstruktion, nicht das, was die Simulation fliegt.",
     "unavailable": "Bauen Sie eine gültige Rakete, um ihren Widerstand zu sehen.",
     "crosshairHint": "Widerstandskurven. Fokussieren und mit den Pfeiltasten das Fadenkreuz bewegen; Umschalt für größere Schritte, Pos1 und Ende für die Enden, Esc zum Zurücksetzen.",
@@ -1559,6 +1566,7 @@
     "decalsMissing": "Aufkleberbilder fehlen in der Datei, daher zeigen diese Teile nur die Lackierung: {{items}}. Beim Speichern bleiben die Verweise erhalten.",
     "decalsNotStored": "Dieser Browser hat das Speichern der Aufkleberbilder verweigert; sie erscheinen nur, bis dieser Tab geschlossen wird.",
     "extensions": "Simulationserweiterungen laufen in dieser App nicht, daher berücksichtigen diese Flüge sie nicht: {{names}}. Sie bleiben erhalten, sodass Speichern sie bewahrt.",
+    "astraExtensions": "Diese Simulationserweiterungen laufen nur mit der Astra-Engine (Einstellungen ▸ Simulation ▸ Engine); OpenRocket-Flüge ignorieren sie: {{names}}. Sie bleiben erhalten, Speichern bewahrt sie.",
     "notRead": "Nicht aus der Datei gelesen: {{items}}.",
     "noEditor": "Diese App hat keinen Editor für: {{items}}. Sie bleiben erhalten, sodass ein Speichern sie behält.",
     "docMaterialsSkipped": "Übersprungene, nicht lesbare Entwurfsmaterialien: {{count}}.",
@@ -1614,6 +1622,7 @@
     "transition": "Übergang",
     "bodytube": "Rumpfrohr",
     "fairing": "Verkleidung",
+    "protuberance": "Anbauteil",
     "trapezoidfinset": "Trapezförmiger Finnensatz",
     "ellipticalfinset": "Elliptischer Finnensatz",
     "freeformfinset": "Freiform-Finnensatz",
@@ -1722,6 +1731,13 @@
     "filletDensity": "Dichte der Hohlkehle",
     "instanceCount": "Anzahl der Instanzen",
     "crossSection": "Querschnitt",
+    "airfoil": "RASAero-Flossenprofil",
+    "airfoilSection": "Profilform",
+    "airfoilLeDiamond": "Fase an der Vorderkante",
+    "airfoilTeDiamond": "Fase an der Hinterkante",
+    "finLeRadius": "Vorderkantenradius",
+    "nozzleExitDiameter": "Düsenaustrittsdurchmesser",
+    "airfoilHint": "Wird nur vom MMRocket-Modell gelesen. Die Fasen formen sechseckige und keilförmige Profile; 0 verwendet die Standardproportionen.",
     "clipped": "Beschnittenes Profil",
     "flipped": "Umgedreht (Heckkonus)",
     "clusterScale": "Cluster-Abstand",
@@ -1848,7 +1864,14 @@
     "autoFinTab": "Automatisch berechnen",
     "autoFinTabTip": "Ermittelt Höhe und Länge der Lasche aus den Innenrohren und Zentrierringen im Rohr, auf dem die Finne sitzt",
     "ignore": "Dieses Bauteil ignorieren",
-    "ignoreHint": "Bleibt im Entwurf und in der .ork-Datei, wird aber bei allen Berechnungen der App weggelassen: Masse, Schwerpunkt, Druckpunkt, Widerstand und jede Simulation. Enthaltene Bauteile werden ebenfalls weggelassen. Desktop-OpenRocket bezieht es weiterhin ein."
+    "ignoreHint": "Bleibt im Entwurf und in der .ork-Datei, wird aber bei allen Berechnungen der App weggelassen: Masse, Schwerpunkt, Druckpunkt, Widerstand und jede Simulation. Enthaltene Bauteile werden ebenfalls weggelassen. Desktop-OpenRocket bezieht es weiterhin ein.",
+    "fairingForeShape": "Form vorne",
+    "fairingAftShape": "Form hinten",
+    "clocking": "Drehlage",
+    "dragClass": "Widerstandsart",
+    "bumpCount": "Anzahl",
+    "plateAngle": "Plattenwinkel",
+    "cdFrontal": "Stirn-Cd (0: nach Art)"
   },
   "opensAt": {
     "auto": "Automatisch",
@@ -2286,6 +2309,7 @@
     "resetToDefault": "Auf Standard zurücksetzen",
     "saveAsDefault": "Als Standard speichern",
     "stepperDefault": "Standard ({{method}})",
+    "aeroModelDefault": "Standard ({{model}})",
     "saveAsDefaultMixed": "Die markierten Simulationen laufen mit unterschiedlichen Optionen, daher gibt es keinen einheitlichen Satz zum Speichern. Markiere eine, um ihre Optionen als Standard zu speichern.",
     "optionsHint": "Leer folgt der globalen Einstellung (Einstellungen › Simulation).",
     "aeroTablesTag": "Eigene Aerodaten",
@@ -2657,6 +2681,25 @@
     "square": "Rechteckig",
     "rounded": "Abgerundet",
     "airfoil": "Tragflächenprofil"
+  },
+  "fairingShape": {
+    "streamlined": "Stromlinienförmig",
+    "halfround": "Halbrund",
+    "box": "Eckig"
+  },
+  "dragClass": {
+    "streamlined": "Stromlinienförmig",
+    "streamlinedbase": "Stromlinienförmig, stumpfes Ende",
+    "plate": "Platte"
+  },
+  "airfoilSection": {
+    "none": "Keins (Querschnitt verwenden)",
+    "hexagonal": "Sechseckig",
+    "naca": "NACA",
+    "doublewedge": "Doppelkeil",
+    "biconvex": "Bikonvex",
+    "hexbluntbase": "Sechseckig, stumpfes Ende",
+    "singlewedge": "Einfachkeil"
   },
   "massComponentType": {
     "masscomponent": "Massekomponente",
@@ -3319,5 +3362,68 @@
     "partComment": "Heckwiderstand-Trick: ein Konus ohne Masse und Widerstand, der den Druckpunkt um den Heckwiderstand korrigiert. Kein echtes Bauteil.",
     "statsTag": "Heckwiderstand-Trick",
     "statsTagHint": "Stabilität, Druckpunkt und Cd enthalten den Heckkonus des Heckwiderstand-Tricks. Simulationen nicht."
+  },
+  "rules": {
+    "title": "Flugregeln (Astra)",
+    "astraHint": "Nur die Astra-Engine fliegt das. OpenRocket-Flüge ignorieren alles hier.",
+    "rollControl": "Rollregelung",
+    "rollControlHint": "Die Roll-Control-Erweiterung von Desktop-OpenRocket: Ab der Startzeit stellt ein PI-Regler den Anstellwinkel des genannten Flossensatzes so ein, dass die Ziel-Rollrate gehalten wird, nicht schneller als die Flossenrate und innerhalb des größten Flossenwinkels (ein Flossensatz dreht höchstens 15°). Wird in der .ork gespeichert.",
+    "controlFin": "Flossensatz",
+    "missingFin": "{{name}} (fehlt)",
+    "missingFinNote": "Kein Flossensatz im Modell hat diesen Namen. Der Flug wird abgelehnt, bis Sie einen wählen.",
+    "rollStart": "Startzeit",
+    "rollSetPoint": "Ziel-Rollrate",
+    "finRate": "Flossenrate",
+    "maxFinAngle": "Größter Flossenwinkel",
+    "kp": "Proportionalverstärkung (KP)",
+    "ki": "Integralverstärkung (KI)",
+    "airStart": "Luftstart",
+    "airStartHint": "Die Luftstart-Erweiterung von Desktop-OpenRocket: Der Flug beginnt über dem Startplatz, schon in Bewegung entlang der Rakete. Wird in der .ork gespeichert.",
+    "airStartAltitude": "Starthöhe",
+    "airStartVelocity": "Startgeschwindigkeit",
+    "stop": "Simulation beenden",
+    "stopHint": "Die Erweiterung „Stop Simulation“ von Desktop-OpenRocket: Der Flug endet zu dieser Zeit in ganzen Sekunden oder nach so vielen Schritten, je nachdem, was zuerst eintritt. Wird in der .ork gespeichert.",
+    "stopTime": "Beenden bei Zeit",
+    "stopStep": "Beenden nach Schritten",
+    "eventRules": "Ereignisregeln",
+    "eventRulesHint": "Wird mit dieser Simulation in der App gespeichert, nicht in der .ork. Eine Zünd- oder Auslöseregel greift, wenn Höhe oder Geschwindigkeit ihren Wert überschreitet, nachdem die Rakete die Startführung verlassen hat, und ersetzt die eigene Zündung dieser Stufe oder die eigene Auslösung dieses Geräts.",
+    "noRules": "Keine Ereignisregeln.",
+    "actionLabel": "Regelaktion",
+    "eventLabel": "Ereignis",
+    "stageLabel": "Stufe",
+    "deviceLabel": "Bergungsgerät",
+    "remove": "Regel entfernen",
+    "missingOption": "(fehlendes Teil)",
+    "missingPart": "Das Teil, das diese Regel nennt, ist nicht im Modell. Der Flug wird abgelehnt, bis Sie ein anderes wählen.",
+    "when": "wenn",
+    "quantityLabel": "Messgröße",
+    "comparisonLabel": "Richtung",
+    "value": "Wert",
+    "delay": "Verzögerung",
+    "action": {
+      "stop": "Flug beenden bei",
+      "ignite": "Stufe zünden",
+      "deploy": "Auslösen"
+    },
+    "add": {
+      "stop": "+ Beenden",
+      "ignite": "+ Zünden",
+      "deploy": "+ Auslösen"
+    },
+    "event": {
+      "LAUNCHROD": "Verlassen der Startführung",
+      "BURNOUT": "Brennschluss",
+      "STAGE_SEPARATION": "Stufentrennung",
+      "APOGEE": "Apogäum",
+      "RECOVERY_DEVICE_DEPLOYMENT": "Auslösung der Bergung"
+    },
+    "quantity": {
+      "altitude": "Höhe",
+      "speed": "Geschwindigkeit"
+    },
+    "comparison": {
+      "above": "steigt über",
+      "below": "fällt unter"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { NORTH_REFERENCES } from '../../src/services/flight/bearing';
+import { RULE_ACTIONS, RULE_EVENTS } from '../../src/services/flight/flightRules';
 import { LAUNCHERS } from '../../src/services/design/orkTree';
 import { describe, it, expect, vi } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -82,6 +83,9 @@ function kernelWarningKeys(): string[] {
     }
   };
   walk(root);
+  // astra's own warnings, which no Java source names: the keys its front end gives the kernel's warning kinds.
+  const astra = readFileSync(join(__dirname, '../../../engine-astra/ts/sim/flight.ts'), 'utf8');
+  for (const m of astra.matchAll(/fixed\('([A-Z_]+)'/g)) keys.add(m[1]!);
   return [...keys];
 }
 const KERNEL_WARNINGS = kernelWarningKeys();
@@ -94,6 +98,7 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
     prefix: 'part.',
     values: [
       'stage',
+      'protuberance',
       'nosecone',
       'transition',
       'bodytube',
@@ -180,6 +185,9 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
   { prefix: 'deployEvent.', values: [...FIELD_OPTIONS('deployEvent'), ...DEPLOY_EVENTS] },
   { prefix: 'opensAt.', values: FIELD_OPTIONS('opensAt') },
   { prefix: 'crossSection.', values: FIELD_OPTIONS('crossSection') },
+  { prefix: 'airfoilSection.', values: FIELD_OPTIONS('airfoilSection') },
+  { prefix: 'fairingShape.', values: FIELD_OPTIONS('fairingShape') },
+  { prefix: 'dragClass.', values: FIELD_OPTIONS('dragClass') },
   { prefix: 'finish.', values: FIELD_OPTIONS('finish') },
   { prefix: 'prop.lineStyle_', values: LINE_STYLES },
   { prefix: 'massComponentType.', values: FIELD_OPTIONS('massComponentType') },
@@ -281,6 +289,9 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
     ],
   },
   { prefix: 'warn.', values: KERNEL_WARNINGS },
+  { prefix: 'rules.action.', values: RULE_ACTIONS },
+  { prefix: 'rules.add.', values: RULE_ACTIONS },
+  { prefix: 'rules.event.', values: RULE_EVENTS },
   { prefix: 'warnHelp.', values: KERNEL_WARNINGS },
   { prefix: 'backup.lib.', values: ['materials', 'parts', 'locations', 'motors', 'templates', 'settings'] },
   { prefix: 'myMaterials.type.', values: ['bulk', 'surface', 'line'] },

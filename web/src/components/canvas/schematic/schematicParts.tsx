@@ -1,4 +1,5 @@
 import type { ComponentNode } from '../../../engine/types';
+import { fairingEnds } from '../../../tree/fairingEnds';
 import {
   FREEFORM_FALLBACK,
   finPlacement,
@@ -9,7 +10,7 @@ import {
   finTabPoints,
   type FinPose,
 } from '../../../tree/finPlanform';
-import { finCant, num, str } from '../../../tree/nodeProps';
+import { finCant, num } from '../../../tree/nodeProps';
 import { KERNEL_DEFAULTS } from '../../../tree/kernelDefaults.js';
 import { railButtonSize } from '../rocket3d/railButton';
 import { placementOffsets, turnedOffset } from '../../../tree/placement';
@@ -194,7 +195,7 @@ export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode
   const grab = paint.clickable(child);
   const len = num(child, 'length', KERNEL_DEFAULTS.fairing.length);
   const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
-  const fshape = str(child, 'fairingShape', 'halfround');
+  const { fore, aft } = fairingEnds(child);
   const start = axialStart(child, len, pStart, pLen);
   const X = ctx.x0 + start * ctx.scale;
   // It stands along the part's +y, as a lug at angle 0, so the view roll and pod angles turn it the same way.
@@ -205,32 +206,24 @@ export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode
   const yTop = Math.min(y0, yh);
   const Xe = X + len * ctx.scale;
   noteHover(child, X, yTop, Xe, yTop + Math.max(1, Math.abs(y0 - yh)));
+  // Each end its own: a streamlined ramp over 0.3 of the length, a rounded corner, or a square edge.
+  const ramp = 0.3 * len * ctx.scale;
+  const corner = Math.min(8, len * ctx.scale * 0.25);
+  const shoulder = yh + 0.35 * (y0 - yh);
+  const front =
+    fore === 'streamlined'
+      ? `L ${X + ramp} ${yh}`
+      : fore === 'halfround'
+        ? `L ${X} ${shoulder} Q ${X} ${yh} ${X + corner} ${yh}`
+        : `L ${X} ${yh}`;
+  const back =
+    aft === 'streamlined'
+      ? `L ${Xe - ramp} ${yh} L ${Xe} ${y0}`
+      : aft === 'halfround'
+        ? `L ${Xe - corner} ${yh} Q ${Xe} ${yh} ${Xe} ${shoulder} L ${Xe} ${y0}`
+        : `L ${Xe} ${yh} L ${Xe} ${y0}`;
   shapes.push(
-    fshape === 'streamlined' ? (
-      <polygon
-        key={nextKey()}
-        points={`${X},${y0} ${X + 0.3 * len * ctx.scale},${yh} ${X + 0.7 * len * ctx.scale},${yh} ${Xe},${y0}`}
-        {...partLine(child, figureInk(child))}
-        {...grab}
-      />
-    ) : fshape === 'halfround' ? (
-      <path
-        key={nextKey()}
-        d={`M ${X} ${y0} L ${X} ${yh + 0.35 * (y0 - yh)} Q ${X} ${yh} ${X + Math.min(8, len * ctx.scale * 0.25)} ${yh} L ${Xe - Math.min(8, len * ctx.scale * 0.25)} ${yh} Q ${Xe} ${yh} ${Xe} ${yh + 0.35 * (y0 - yh)} L ${Xe} ${y0} Z`}
-        {...partLine(child, figureInk(child))}
-        {...grab}
-      />
-    ) : (
-      <rect
-        key={nextKey()}
-        x={X}
-        y={yTop}
-        width={Math.max(2, len * ctx.scale)}
-        height={Math.max(2, Math.abs(y0 - yh))}
-        {...partLine(child, figureInk(child))}
-        {...grab}
-      />
-    ),
+    <path key={nextKey()} d={`M ${X} ${y0} ${front} ${back} Z`} {...partLine(child, figureInk(child))} {...grab} />,
   );
 }
 

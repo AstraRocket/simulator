@@ -17,8 +17,11 @@ import {
   resetEngineInit,
   setKernelLengthUnit,
   setKernelRogersKbf,
+  setKernelStubbyNoseFloor,
+  setKernelSupersonicAero,
   standardPressurePa,
 } from './backends/openrocket/openRocketEngine';
+import { AstraOnlyOptionError } from './astraOnly';
 import type { BackendPref, EngineBackend } from './contract';
 import { batchBySimulating } from './batch';
 import { astraBackend } from './backends/astra';
@@ -81,7 +84,13 @@ const openRocketBackend: EngineBackend = {
   onLost: () => () => undefined,
   setLengthUnit: (symbol) => setKernelLengthUnit(symbol),
   lengthUnit: () => kernelLengthUnit(),
-  setRogersKbfDefault: (enabled) => setKernelRogersKbf(enabled),
+  // OpenRocket flies only its own model.
+  setAeroModelDefault: (model) => {
+    if (model !== 'openrocket') throw new AstraOnlyOptionError('aeroModel');
+    setKernelRogersKbf(false);
+    setKernelSupersonicAero(false);
+    setKernelStubbyNoseFloor(false);
+  },
   build: (tree) => OpenRocketDesign.buildTree(tree),
   reset: () => resetEngine(),
   runBatch: (design, request) => batchBySimulating(design, request),
@@ -117,7 +126,7 @@ const selected: EngineBackend = {
   onLost: (listener) => current.onLost(listener),
   setLengthUnit: (symbol) => current.setLengthUnit(symbol),
   lengthUnit: () => current.lengthUnit(),
-  setRogersKbfDefault: (enabled) => current.setRogersKbfDefault(enabled),
+  setAeroModelDefault: (model) => current.setAeroModelDefault(model),
   build: (tree) => current.build(tree),
   reset: () => current.reset(),
   runBatch: (design, request) => current.runBatch(design, request),

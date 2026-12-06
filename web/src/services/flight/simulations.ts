@@ -1,4 +1,11 @@
-import type { FlightResult, RocketTree, FlightSummary, SimStepper } from '../../engine/types';
+import type {
+  FlightResult,
+  FlightRule,
+  RocketTree,
+  FlightSummary,
+  SimStepper,
+  SimulationOptions,
+} from '../../engine/types';
 import type { FlightConfig } from './flightConfigs';
 import type { LaunchConditions } from '../design/orkTree';
 import type { CompleteLaunch } from './requiredLaunch';
@@ -16,6 +23,8 @@ import { BAYS_KEY } from './recoveryBays';
 import { OPENS_AT_KEY } from './opensAt';
 import { aeroTablesOf, hasAeroTables, type AeroTables } from './aeroTables';
 import { customExpressionsOf } from './customExpressions';
+import { flightExtensionsOf } from './flightExtensions';
+import { aeroModelOptions, flownAeroModel, type AeroModel } from './aeroModel';
 
 // Radians, as `SimulationOptions.setMaximumStepAngle` clamps; the bridge's `SimulationConditions` has no clamp.
 export const MAX_ANGLE_STEP_RANGE = { min: degToRad(1), max: degToRad(20) } as const;
@@ -43,6 +52,8 @@ export interface Simulation {
   resultKey?: string;
   resultLaunch?: LaunchConditions;
   prefs?: Partial<SimPrefs>;
+  // Astra only, and the app's own: no .ork holds them.
+  rules?: FlightRule[];
 }
 
 // Compared by reference: store actions replace rather than mutate.
@@ -50,15 +61,39 @@ export interface SimInputs {
   config: FlightConfig;
   launch: LaunchConditions;
   prefs: Partial<SimPrefs> | undefined;
+  // The custom aerodynamic data and desktop's extensions live here.
+  xmlExtra: string[] | undefined;
+  rules: FlightRule[] | undefined;
 }
 
 export function simInputs(sim: Simulation, config: FlightConfig): SimInputs {
-  return { config, launch: sim.launch, prefs: sim.prefs };
+  return { config, launch: sim.launch, prefs: sim.prefs, xmlExtra: sim.xmlExtra, rules: sim.rules };
 }
 
 export function sameSimInputs(a: SimInputs, b: SimInputs): boolean {
-  return a.config === b.config && a.launch === b.launch && a.prefs === b.prefs;
+  return (
+    a.config === b.config &&
+    a.launch === b.launch &&
+    a.prefs === b.prefs &&
+    a.xmlExtra === b.xmlExtra &&
+    a.rules === b.rules
+  );
 }
+
+/** What only astra flies of a simulation: desktop's AirStart, StopSimulation and RollControl extensions, and its event rules. */
+export function astraFlightOf(sim: Pick<Simulation, 'xmlExtra' | 'rules'>): AstraFlight {
+  const { airStart, stopSimulation, rollControl } = flightExtensionsOf(sim.xmlExtra);
+  return {
+    ...(airStart ? { airStart } : {}),
+    ...(stopSimulation ? { stopSimulation } : {}),
+    ...(rollControl ? { rollControl } : {}),
+    ...(sim.rules?.length ? { rules: sim.rules } : {}),
+  };
+}
+
+export type AstraFlight = Pick<SimulationOptions, 'airStart' | 'stopSimulation' | 'rules' | 'rollControl'>;
+
+const hasAstraFlight = (a: AstraFlight): boolean => !!(a.airStart || a.stopSimulation || a.rules || a.rollControl);
 
 export function effectivePrefs(globals: SimPrefs, own: Partial<SimPrefs> | undefined): SimPrefs {
   return { ...globals, ...own };
@@ -101,9 +136,11 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
   const prefs = effectivePrefs(globals, sim.prefs);
   // None is flown.
   const { weatherSource: _source, keptWindLevels: _kept, launcher: _launcher, ...launch } = sim.launch;
-  // Off adds nothing, so a run saved before the setting existed keeps its key; OpenRocket's engine likewise.
+  // OpenRocket's model and OpenRocket's engine add nothing, so a run saved before either choice existed keeps its key.
   const keyed = SIM_PREF_KEYS.filter(
-    (k) => (k !== 'rogersKbf' || prefs.rogersKbf) && (k !== 'engine' || prefs.engine !== undefined),
+    (k) =>
+      (k !== 'aeroModel' || flownAeroModel(prefs.aeroModel, prefs.engine === 'astra') === 'mmrocket') &&
+      (k !== 'engine' || prefs.engine !== undefined),
   );
   // Only a tabled simulation adds them, so every other key stays as it was.
   const tables = aeroTablesOf(sim.xmlExtra);
@@ -111,6 +148,9 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
   // Likewise. Named in it: a result carries its expressions' names and units.
   const expressions = customExpressionsOf(tree);
   const flownExpressions = expressions.length ? [{ expressions }] : [];
+  // Only astra flies them, and only a simulation with one adds them.
+  const astra = prefs.engine === 'astra' ? astraFlightOf(sim) : {};
+  const flownAstra = hasAstraFlight(astra) ? [{ astra }] : [];
   return stableJson([
     flightKey(tree),
     flown,
@@ -118,6 +158,7 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
     keyed.map((k) => prefs[k] ?? null),
     ...flownTables,
     ...flownExpressions,
+    ...flownAstra,
   ]);
 }
 
@@ -210,6 +251,7 @@ export function copySim(src: Simulation, name: string, configId: string): Simula
     ...newSimulation(name, configId, src.launch),
     prefs: src.prefs,
     ...(src.xmlExtra ? { xmlExtra: src.xmlExtra } : {}),
+    ...(src.rules ? { rules: src.rules } : {}),
   };
 }
 
@@ -227,7 +269,7 @@ export interface SimPrefs {
   guideAwareRodClearance: boolean;
   // m/s.
   railExitVelocityMin: number;
-  rogersKbf: boolean;
+  aeroModel: AeroModel;
   // The kernel compares lengths as text in this unit, so a unit switch changes what a run records.
   lengthUnit?: string;
   // Set only on astra: a run flown on OpenRocket (either build) keeps its key, and one flown on the other engine is outdated.
@@ -246,7 +288,7 @@ export const SIM_PREF_KEYS = [
   'mainLowSpeedWarn',
   'guideAwareRodClearance',
   'railExitVelocityMin',
-  'rogersKbf',
+  'aeroModel',
   'lengthUnit',
   'engine',
 ] as const satisfies readonly (keyof SimPrefs)[];
@@ -272,9 +314,16 @@ export function seedFromInput(v: number | null): number | null {
   return Math.max(-(2 ** 31), Math.min(2 ** 31 - 1, Math.trunc(v)));
 }
 
-// Radians, kelvin, Pa. `tables` are the simulation's desktop CSV tables (`aeroTablesOf`).
-export function simConditions(launch: CompleteLaunch, prefs?: SimPrefs, tables: AeroTables = {}) {
+// Radians, kelvin, Pa. `tables` are the simulation's desktop CSV tables (`aeroTablesOf`); `astra` what only astra
+// flies (`astraFlightOf`), passed on only when the run is on astra.
+export function simConditions(
+  launch: CompleteLaunch,
+  prefs?: SimPrefs,
+  tables: AeroTables = {},
+  astra: AstraFlight = {},
+) {
   return {
+    ...(prefs?.engine === 'astra' ? astra : {}),
     launchRodLength: launch.launchRodLengthM,
     launchRodAngle: degToRad(launch.launchRodAngleDeg),
     launchRodDirection: degToRad(rodHeadingDeg(launch)),
@@ -317,7 +366,8 @@ export function simConditions(launch: CompleteLaunch, prefs?: SimPrefs, tables: 
     mainLowSpeedWarn: prefs?.mainLowSpeedWarn,
     guideAwareRodClearance: prefs?.guideAwareRodClearance,
     railExitMinSpeed: prefs?.railExitVelocityMin,
-    rogersKbf: prefs?.rogersKbf,
+    // Only astra flies the MMRocket model.
+    ...aeroModelOptions(prefs && flownAeroModel(prefs.aeroModel, prefs.engine === 'astra')),
     dragLookup: tables.dragLookup,
     stabilityLookup: tables.stabilityLookup,
     // All series, not `summary`'s 17: the app can only plot or export what it asked for.

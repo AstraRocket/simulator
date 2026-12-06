@@ -1,13 +1,18 @@
 import { errorMessage } from '../services/app/errorMessage';
+import { AstraOnlyReductionError } from './astraOnly';
 import type { EngineDesign } from './contract';
-import type {
-  BatchExpression,
-  BatchRequest,
-  BatchSummary,
-  ExpressionReduction,
-  FlightResult,
-  SimulationOptions,
+import {
+  ASTRA_ONLY_REDUCTIONS,
+  type AstraOnlyReduction,
+  type BatchExpression,
+  type BatchRequest,
+  type BatchSummary,
+  type ExpressionReduction,
+  type FlightResult,
+  type SimulationOptions,
 } from './types';
+
+const isAstraOnly = (r: ExpressionReduction): boolean => (ASTRA_ONLY_REDUCTIONS as readonly string[]).includes(r);
 
 /** A sample's flight as a batch flies it: over the base, in summary mode, with the batch's expressions and no others. */
 function batchSampleOptions(request: BatchRequest, sample: SimulationOptions): SimulationOptions {
@@ -78,9 +83,14 @@ function javaTrim(s: string): string {
   return s.slice(start, end);
 }
 
-/** `runBatch` for a backend with no batch runner of its own: one full simulation per sample, summaries kept. */
+/**
+ * `runBatch` for a backend with no batch runner of its own: one full simulation per sample, summaries kept. A request
+ * for an astra-only reduction is refused whole, before any sample flies.
+ */
 export function batchBySimulating(design: EngineDesign, request: BatchRequest): BatchSummary[] {
   const expressions = request.expressions ?? [];
+  const astraOnly = expressions.find((e) => isAstraOnly(e.reduction));
+  if (astraOnly !== undefined) throw new AstraOnlyReductionError(astraOnly.reduction as AstraOnlyReduction);
   return request.samples.map((sample) => {
     try {
       const result = design.simulate(batchSampleOptions(request, sample));
@@ -96,18 +106,26 @@ export function batchBySimulating(design: EngineDesign, request: BatchRequest): 
 /**
  * A batch split into at most `parts` chunks, near equal in size, for workers to fly apart; mergeBatchChunks puts their
  * results back in sample order. The samples are dealt out in turn (chunk k flies samples k, k + parts, ...), so a
- * sweep whose flights grow longer or shorter along the list loads every chunk alike. A sample's `rogersKbf` stays set
- * on the design for the samples after it, so each sample that sets none is given the one an earlier sample left, and
+ * sweep whose flights grow longer or shorter along the list loads every chunk alike. A sample's `aeroModel` stays set on the design for the samples after it, so each sample that sets none is given the one an earlier sample left, and
  * a chunk flown on a fresh design flies each sample as one run would.
  */
+/** The options a flight leaves set on its design. */
+const STICKY = ['aeroModel'] as const;
+
 export function batchChunks(request: BatchRequest, parts: number): BatchRequest[] {
   const n = request.samples.length;
   const count = Math.max(1, Math.min(Math.floor(parts), n));
-  let carried: boolean | undefined;
+  // Each sticky setting carried alike: a sample that sets none flies the one an earlier sample left.
+  const carried: Pick<SimulationOptions, (typeof STICKY)[number]> = {};
   const samples = request.samples.map((sample) => {
-    const own = { ...request.base, ...sample }.rogersKbf;
-    if (own !== undefined) carried = own;
-    return own === undefined && carried !== undefined ? { ...sample, rogersKbf: carried } : sample;
+    const merged = { ...request.base, ...sample };
+    let out = sample;
+    for (const key of STICKY) {
+      const own = merged[key];
+      if (own !== undefined) Object.assign(carried, { [key]: own });
+      else if (carried[key] !== undefined) out = { ...out, [key]: carried[key] };
+    }
+    return out;
   });
   const chunks: BatchRequest[] = [];
   for (let k = 0; k < count && k < n; k++) {

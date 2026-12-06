@@ -168,15 +168,18 @@ describe('desktop simulation extensions', () => {
   const res = importOrk(example.buffer.slice(example.byteOffset, example.byteOffset + example.byteLength));
   const carried = res.simulations!.flatMap((s) => s.xmlExtra ?? []);
 
-  it('reads every extension as raw XML, and says they are not run', () => {
+  it('reads every extension as raw XML, and says they run only on Astra', () => {
     expect(carried.filter((x) => x.startsWith('<extension ')).length).toBe(3);
-    expect(noteTexts(res.notes).some((n) => /Simulation extensions do not run in this app/.test(n))).toBe(true);
+    // Air start and roll control: both run on Astra, so nothing is noted as not run.
+    expect(noteTexts(res.notes).some((n) => /Simulation extensions do not run in this app/.test(n))).toBe(false);
+    expect(noteTexts(res.notes).some((n) => /run only on the Astra engine/.test(n))).toBe(true);
   });
 
   it('names them as desktop does, and an unknown id as it stands', () => {
-    const note = noteTexts(res.notes).find((n) => /Simulation extensions do not run in this app/.test(n))!;
-    expect(note).toContain('Air-start');
-    expect(note).not.toMatch(/AirStart|RollControl/);
+    const astra = noteTexts(res.notes).find((n) => /run only on the Astra engine/.test(n))!;
+    expect(astra).toContain('Air-start');
+    expect(astra).toContain('Roll Control');
+    expect(astra).not.toMatch(/AirStart|RollControl/);
     // An Object.prototype member name as the id reads as itself.
     const odd = importOrk(
       new TextDecoder()

@@ -4,7 +4,7 @@ sidebar_position: 2
 ---
 ## Physics
 - Runs OpenRocket's **physics core**: Extended Barrowman aerodynamics, mass/CG, and RK6 (or RK4) flight.
-- **Astra engine** *(beta)*: AstraRocket's own physics engine, checked against OpenRocket on every figure, as an alternative to OpenRocket's. OpenRocket stays the default; switch under **[Settings ▸ Simulation ▸ Engine](./settings.md#engine)**.
+- **Astra engine** *(beta)*: AstraRocket's own physics engine, checked against OpenRocket on every figure, as an alternative to OpenRocket's. OpenRocket stays the default; switch under **[Settings ▸ Simulation ▸ Engine](./settings.md#engine)**. On Astra a simulation can also fly desktop's Air-start and Stop Simulation extensions and its own **[event rules](./running-a-simulation.md#flight-rules)**: stop at an event, light a stage or deploy a recovery device when the altitude or speed crosses a value.
 - Flight simulations run in a **Web Worker**, off the main thread, so the interface stays responsive during a run.
 
 ## Design & analysis

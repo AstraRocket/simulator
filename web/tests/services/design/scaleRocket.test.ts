@@ -488,6 +488,7 @@ const DESKTOP_SCALES: Record<ComponentType, readonly string[]> = {
   shockcord: [...MASS_OBJECT, 'cordLength'],
   masscomponent: MASS_OBJECT,
   fairing: [],
+  protuberance: [],
   podset: ['radiusOffset'],
   parallelstage: ['radiusOffset'],
   stage: [],

@@ -2,6 +2,7 @@
 // the facade's static reads (OpenRocketEngine.getComponentMasses, getComponentInfo and getStaticInfo). The design keeps
 // its state between reads, as OpenRocket's does: a read can settle an automatic radius that the next read sees.
 import type {
+  AeroModelId,
   AeroSweep,
   AeroSweepOptions,
   BatchRequest,
@@ -24,22 +25,27 @@ import {
   type MotorTiming,
 } from '../design';
 import { checkGeometry } from '../aero/checkGeometry';
-import { compileAero, type AeroModel, type AeroOptions } from '../aero/compile';
+import { AERO_MODEL_NAMES, compileAero, type AeroModel, type AeroOptions } from '../aero/compile';
+import { AERO_MODEL_TERMS } from '../aero/models';
 import { aeroSweep, finiteArg, toDegrees, toRadians } from '../aero/sweep';
 import { aoaGrid, machGrid } from '../aero/table';
 import { FlightWarningList, warningPriority, warningText } from '../aero/warnings';
 import { FlightFailed, type AstraKernel, type FlightOutput } from '../kernel';
 import type { CompiledMotors, MassBodyValues } from '../sim/motors';
 import { failureMessage, flightSetup, shapeFlight, type AstraFlight, type FlightSetup } from '../sim/flight';
+import type { RuleTargets } from '../sim/rules';
 import { batchBuffers, batchReductions, batchSummary, type BatchFlight } from '../sim/batch';
 import { STATUS_OK } from '../layout.generated';
 import { SymmetricComponent } from './body';
+import { FinSet } from './finSet';
+import { ParallelStage } from './assemblies';
 import { AxialStage, FlightConfiguration, isMotorMount, type Rocket, type RocketComponent } from './component';
 import { buildRocket, ignitionEventOf } from './factory';
 import { calculateLaunch, calculateStructure, componentMassRows } from './massCalculation';
 import { MassObject, Parachute, RecoveryDevice, ShockCord } from './massObjects';
 import { CurveMotor } from './motor';
 import { mmax, must } from './math';
+import { withAttachmentCarriers } from './bodyAttachments';
 
 /** The contract's PLUGGED_DELAY (web/src/engine/types.ts): an ejection delay at or above it means a plugged motor. */
 const PLUGGED_DELAY = 1e9;
@@ -136,9 +142,8 @@ function configurationOf(rocket: Rocket, active: readonly boolean[]): FlightConf
 
 class Design implements AstraDesign {
   private readonly appIds = new Map<RocketComponent, string>();
-  private rogersKbf = false;
-  private supersonicAero = false;
-  private stubbyNoseFloor = false;
+  /** The kernel's term replacements this design evaluates with; none is OpenRocket's Extended Barrowman. */
+  private readonly models = new Set<AeroModel>();
   /**
    * The flight model last compiled and what it was compiled for (flightModelKey): a flight while the design stands
    * still flies it again. Every setter and every other read voids it, since a read can settle an automatic radius.
@@ -195,31 +200,44 @@ class Design implements AstraDesign {
     this.rocket.config.setStageActive(stage.getStageNumber(), active);
   }
 
-  /** RASAeroStabilityCalculator.setRogersKbf: read each time the aerodynamics are evaluated. */
+  /** One term replacement on or off: read each time the aerodynamics are evaluated. */
+  private setModel(model: AeroModel, enabled: boolean): void {
+    if (enabled === this.models.has(model)) return;
+    this.compiledModel = null;
+    if (enabled) this.models.add(model);
+    else this.models.delete(model);
+  }
+
+  /** The app's aerodynamic model: exactly its term replacements (aero/models.ts), every other one off. */
+  setAeroModel(model: AeroModelId): void {
+    const terms = AERO_MODEL_TERMS[model] as readonly AeroModel[] | undefined;
+    if (terms === undefined) throw new Error(`Unknown aerodynamic model '${String(model)}'`);
+    for (const m of AERO_MODEL_NAMES) this.setModel(m, terms.includes(m));
+  }
+
+  /** RASAeroStabilityCalculator.setRogersKbf. */
   setRogersKbf(enabled: boolean): void {
-    if (enabled !== this.rogersKbf) this.compiledModel = null;
-    this.rogersKbf = enabled;
+    this.setModel('rogersKbf', enabled);
   }
 
   /** RASAeroStabilityCalculator.setSupersonicAero. */
   setSupersonicAero(enabled: boolean): void {
-    if (enabled !== this.supersonicAero) this.compiledModel = null;
-    this.supersonicAero = enabled;
+    this.setModel('supersonicAero', enabled);
   }
 
   /** RASAeroDragCalculator.setStubbyNoseFloor. */
   setStubbyNoseFloor(enabled: boolean): void {
-    if (enabled !== this.stubbyNoseFloor) this.compiledModel = null;
-    this.stubbyNoseFloor = enabled;
+    this.setModel('stubbyNoseFloor', enabled);
   }
 
-  /** The models the flags select, in the registry's order. */
+  /** A flight's or a sample's model; it stays set on the design, as OpenRocket's does. */
+  private applyAero(options: SimulationOptions): void {
+    if (options.aeroModel !== undefined) this.setAeroModel(options.aeroModel);
+  }
+
+  /** The replacements set, in the registry's order. */
   private aeroOptions(): AeroOptions {
-    const models: AeroModel[] = [];
-    if (this.rogersKbf) models.push('rogersKbf');
-    if (this.supersonicAero) models.push('supersonicAero');
-    if (this.stubbyNoseFloor) models.push('stubbyNoseFloor');
-    return { models };
+    return { models: AERO_MODEL_NAMES.filter((m) => this.models.has(m)) };
   }
 
   /** OpenRocketEngine.getAeroSweep. Parts are keyed by the app's node ids, as componentMasses keys them. */
@@ -406,28 +424,65 @@ class Design implements AstraDesign {
    * with the launch configuration's motors and recovery devices numbered alike.
    */
   private flightInput(options: SimulationOptions) {
-    // As the app's OpenRocket backend: a flight's rogersKbf stays set on the design.
-    if (options.rogersKbf !== undefined) this.setRogersKbf(options.rogersKbf);
-    const setup = flightSetup(options);
-    return { setup, ...this.flightModel(setup.tables) };
+    this.applyAero(options);
+    const setup = flightSetup(options, this.ruleTargets());
+    return { setup, ...this.flightModel(setup.tables, options.rollControl?.controlFinName) };
+  }
+
+  /**
+   * What the event rules name, as the kernel numbers it: a stage by its place among the rocket's stages, a recovery
+   * device by its place among the launch configuration's active devices (compileFlightModel's recovery ids).
+   */
+  private ruleTargets(): RuleTargets {
+    const idOf = (c: RocketComponent) => this.appIds.get(c);
+    const stages = this.rocket.getStages();
+    const devices = this.rocket.config.getActiveComponents().filter((c) => c instanceof RecoveryDevice);
+    const at = (list: readonly RocketComponent[], id: string) => {
+      const i = list.findIndex((c) => idOf(c) === id);
+      return i < 0 ? undefined : i;
+    };
+    // The core stage the rocket lifts off on: its motors light at launch, before a rule could ever act.
+    const launch = this.rocket.config
+      .getActiveStages()
+      .filter((s) => !(s instanceof ParallelStage))
+      .at(-1);
+    return {
+      stage: (id) => at(stages, id),
+      device: (id) => at(devices, id),
+      isLaunchStage: (id) => launch !== undefined && idOf(launch) === id,
+    };
   }
 
   /** What a flight's model depends on besides the design: its aerodynamic models, the unit, the lookup tables. */
-  private flightModelKey(tables: FlightSetup['tables']): string {
-    return JSON.stringify([this.aeroOptions(), this.env.lengthUnit(), tables]);
+  private flightModelKey(tables: FlightSetup['tables'], controlFin?: string): string {
+    return JSON.stringify([this.aeroOptions(), this.env.lengthUnit(), tables, controlFin ?? null]);
   }
 
   /** The flight's model for the lookup tables in use: the one last compiled while the design has stood still. */
-  private flightModel(tables: FlightSetup['tables']): ReturnType<Design['compileFlightModel']> {
-    const key = this.flightModelKey(tables);
+  private flightModel(tables: FlightSetup['tables'], controlFin?: string): ReturnType<Design['compileFlightModel']> {
+    const key = this.flightModelKey(tables, controlFin);
     if (this.compiledModel?.key === key) return this.compiledModel.model;
-    const model = this.compileFlightModel(tables);
+    const model = this.compileFlightModel(tables, controlFin);
     this.compiledModel = { key, model };
     return model;
   }
 
-  /** The flight's model buffer over the stage sets, compiled for the lookup tables in use, and who its rows name. */
-  private compileFlightModel(tables: FlightSetup['tables']) {
+  /**
+   * RollControl.startSimulation: the first fin set (not a tube fin set) of the launch configuration's active parts, in
+   * the order getActiveComponents gives, whose name is exactly the one given; none at all fails the flight.
+   */
+  private controlFinSet(name: string): RocketComponent {
+    const found = this.rocket.config.getActiveComponents().find((c) => c instanceof FinSet && c.getName() === name);
+    if (found === undefined) throw new Error(`A fin set with name '${name}' was not found`);
+    return found;
+  }
+
+  /**
+   * The flight's model buffer over the stage sets, compiled for the lookup tables in use and RollControl's fin set, and
+   * who its rows name.
+   */
+  private compileFlightModel(tables: FlightSetup['tables'], controlFinName?: string) {
+    const controlFin = controlFinName === undefined ? null : this.controlFinSet(controlFinName);
     const unit = this.env.lengthUnit();
     const listed = new FlightWarningList();
     const recoveryIds = new Map<RocketComponent, number>();
@@ -456,6 +511,7 @@ class Design implements AstraDesign {
             recoveryIds,
             stageSetCount: i === 0 ? sets.length - 1 : 0,
             tables,
+            controlFin,
           }),
         );
       });
@@ -558,13 +614,13 @@ class Design implements AstraDesign {
         expressions,
       };
       try {
-        if (options.rogersKbf !== undefined) this.setRogersKbf(options.rogersKbf);
-        const setup = flightSetup(options);
-        const key = this.flightModelKey(setup.tables);
+        this.applyAero(options);
+        const setup = flightSetup(options, this.ruleTargets());
+        const key = this.flightModelKey(setup.tables, options.rollControl?.controlFinName);
         let model = modelOf.get(key);
         if (model === undefined) {
           try {
-            const compiled = this.flightModel(setup.tables);
+            const compiled = this.flightModel(setup.tables, options.rollControl?.controlFinName);
             models.push(compiled.model);
             structures.push(compiled.structures);
             model = models.length - 1;
@@ -645,11 +701,14 @@ class Design implements AstraDesign {
   }
 }
 
-/** With no kernel, the reads that need it (staticInfo) throw AstraKernelUnavailable. */
+/**
+ * With no kernel, the reads that need it (staticInfo) throw AstraKernelUnavailable. mmrocket-sim's camera shrouds
+ * and drag bumps are built as the carriers mmrocket-sim flies (bodyAttachments.ts).
+ */
 export function buildAstraDesign(
   tree: RocketTree,
   env: DesignEnvironment = { kernel: null, lengthUnit: () => 'cm' },
 ): AstraDesign {
-  const { rocket, ids } = buildRocket(tree);
+  const { rocket, ids } = buildRocket(withAttachmentCarriers(tree));
   return new Design(rocket, ids, env);
 }

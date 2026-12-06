@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, selectConfig } from '../../state/store';
+import { useEngineStore } from '../../state/engineStore';
 import { launchDiffKeys, prefDiffKeys } from '../../services/flight/simDiff';
 import { configFor, configLabel, loadoutLabel } from '../../services/flight/flightConfigs';
 import { configPowerClass } from '../../services/flight/powerClass';
@@ -18,9 +19,11 @@ import { NumberRow } from '../common/NumberRow';
 import { fmtUpTo } from '../../i18n/format';
 import { MIN_SPEED_LIMIT, SPEED_WARNINGS } from './speedWarnings';
 import { SIM_OPTION_FIELDS, STEPPER_LABELS, simOptionUnit } from './simOptionFields';
-import { KernelMethodRows, StepperSelect } from './SimOptionRows';
+import { AeroModelSelect, KernelMethodRows, StepperSelect } from './SimOptionRows';
+import { AERO_MODEL_LABELS, aeroModelOf } from '../../services/flight/aeroModel';
 import { aeroTablesOf } from '../../services/flight/aeroTables';
 import { AeroTableRows } from './AeroTableRows';
+import { FlightRulesCard } from './FlightRulesCard';
 import { CardGroup } from '../common/CardGroup';
 import { smallButton } from '../common/smallButton';
 import { FieldLabel } from '../common/FieldMark';
@@ -162,6 +165,7 @@ export function SimEditor() {
           powerClass={powerClass}
         />
         <SimOptions diff={prefDiff} targets={targets} />
+        <FlightRulesCard key={activeId} multi={multi} />
       </div>
     </div>
   );
@@ -190,6 +194,8 @@ function SimOptions({ diff, targets }: { diff?: ReadonlySet<keyof SimPrefs>; tar
   const angle = u.at(unitScope('settings', 'maxAngleStep'), 'angle');
 
   const eff = { ...g, ...(prefs ?? {}) };
+  // The MMRocket model runs on astra only.
+  const onAstra = useEngineStore((s) => s.backend) === 'astra';
   const mixed = (k: keyof SimPrefs) => diff?.has(k) ?? false;
   const overridden = targets.some((x) => Object.keys(x.prefs ?? {}).length > 0);
   const mixedOptions = (diff?.size ?? 0) > 0;
@@ -203,7 +209,12 @@ function SimOptions({ diff, targets }: { diff?: ReadonlySet<keyof SimPrefs>; tar
 
   return (
     <CardGroup title={t('sims.options')}>
-      <KernelMethodRows size="xs" className="mb-3 space-y-1" tables={tables} />
+      <KernelMethodRows
+        size="xs"
+        className="mb-3 space-y-1"
+        tables={tables}
+        mmrocket={onAstra && eff.aeroModel === 'mmrocket'}
+      />
       <AeroTableRows key={activeId} multi={targets.length > 1} />
 
       <StepperSelect
@@ -217,6 +228,20 @@ function SimOptions({ diff, targets }: { diff?: ReadonlySet<keyof SimPrefs>; tar
         size="xs"
         className="mb-2"
       />
+      {onAstra && (
+        <>
+          <AeroModelSelect
+            defaultLabel={t('sims.aeroModelDefault', { model: t(AERO_MODEL_LABELS[g.aeroModel]) })}
+            mixed={mixed('aeroModel')}
+            value={prefs?.aeroModel ?? ''}
+            onChange={(v) => {
+              setSimPref('aeroModel', v ? aeroModelOf(v) : null);
+              onCommit();
+            }}
+          />
+          <div className="mb-2" />
+        </>
+      )}
 
       <div className="space-y-2">
         {SIM_OPTION_FIELDS.map((f) => {

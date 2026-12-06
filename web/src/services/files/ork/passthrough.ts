@@ -114,6 +114,15 @@ export const KNOWN_COMPONENT_TAGS: ReadonlySet<string> = new Set([
   'finleradius',
   'caseairframe',
   'fairingshape',
+  // mmrocket-sim's fairing ends and fit, and its protuberance.
+  'fairingforeshape',
+  'fairingaftshape',
+  'conformal',
+  'dragclass',
+  'rasaerohardware',
+  'count',
+  'plateangle',
+  'cdfrontal',
 ]);
 
 export const KNOWN_ROCKET_TAGS: ReadonlySet<string> = new Set([

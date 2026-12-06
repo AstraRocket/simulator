@@ -168,7 +168,7 @@ export function computeSchematicLayout(
   };
 
   const protuberanceSpan = (n: ComponentNode): number =>
-    n.type === 'fairing' ? num(n, 'height', KERNEL_DEFAULTS.fairing.height) : 0;
+    n.type === 'fairing' || n.type === 'protuberance' ? num(n, 'height', KERNEL_DEFAULTS.fairing.height) : 0;
   const finH = Math.max(0, ...collectFinSpans(tree.components, maxR), ...collect(tree.components, protuberanceSpan));
   totalLen = Math.max(totalLen, 0.05);
 
@@ -248,6 +248,7 @@ const FIGURE_TOKEN: Partial<Record<string, string>> = {
   freeformfinset: 'sch-part',
   tubefinset: 'sch-part-light',
   fairing: 'sch-part-light',
+  protuberance: 'sch-part-light',
   launchlug: 'sch-part-light',
   railbutton: 'sch-part-light',
   parachute: 'sch-parachute',

@@ -6,7 +6,7 @@ import { proposalFor, proposalPatch } from '../weather/weatherProposal';
 import type { FlightConfig } from './flightConfigs';
 import { landedPoint, type GroundPoint } from './groundTrack';
 import type { CompleteLaunch } from './requiredLaunch';
-import { freshSeed, simConditions, type SimPrefs } from './simulations';
+import { freshSeed, simConditions, type AstraFlight, type SimPrefs } from './simulations';
 import type { AeroTables } from './aeroTables';
 import { flightBranches } from './flightColumns';
 import { launchLimitViolations, type LimitViolation } from './safetyLimits';
@@ -33,6 +33,8 @@ export async function flyForecastHours(
     source: WeatherSource;
     prefs: SimPrefs;
     aeroTables?: AeroTables;
+    /** What only astra flies (`astraFlightOf`). */
+    astra?: AstraFlight;
     powerClass: PowerClass;
     apiKey?: string;
     onProgress?: (done: number, total: number) => void;
@@ -83,7 +85,10 @@ export async function flyForecastHours(
       {
         tree: q.tree,
         config: q.config,
-        options: { ...simConditions(launch, { ...q.prefs, randomSeed: seed }, q.aeroTables), series: 'summary' },
+        options: {
+          ...simConditions(launch, { ...q.prefs, randomSeed: seed }, q.aeroTables, q.astra),
+          series: 'summary',
+        },
         // The worker's unit must not depend on the main-thread build having caught up.
         lengthUnit: q.prefs.lengthUnit,
       },

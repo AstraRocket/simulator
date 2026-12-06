@@ -132,7 +132,7 @@ export interface OnshapeExport {
   ignored: SkippedPart[];
 }
 
-const UNSUPPORTED: ReadonlySet<ComponentType> = new Set(['fairing']);
+const UNSUPPORTED: ReadonlySet<ComponentType> = new Set(['fairing', 'protuberance']);
 
 const LINE_TYPES: ReadonlySet<string> = new Set(['centeringring', 'bulkhead', 'launchlug', 'railbutton']);
 

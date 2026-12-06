@@ -603,6 +603,7 @@
     "calcMethod": "計算方式",
     "simMethod": "シミュレーション方式",
     "calcMethodValue": "拡張Barrowman",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "抗力テーブル、Extended Barrowman 安定性",
     "calcMethodStabilityTable": "Extended Barrowman 抗力、安定性テーブル",
     "calcMethodTables": "抗力・安定性テーブル",
@@ -667,11 +668,15 @@
     "simModel": "飛行モデル",
     "guideAwareRodClearance": "ガイド位置を考慮したランチャー離脱",
     "guideAwareRodClearanceHint": "OpenRocket は、ラグやレールボタンの位置にかかわらず、ランチャーの全長にわたってロケットを誘導します。オンの場合、ラグはその後端がロッドを離れるまで、レールは後ろから 2 番目のボタンが離れるまで誘導するため、ボタンが 1 個だけでは誘導距離はありません。離脱はやや早く、離脱速度はやや低くなります。オフの場合、結果は OpenRocket と同じです。",
-    "rogersKbf": "RASAero フィン干渉（Kbf より）",
-    "rogersKbfHint": "mmrocket-sim の Rogers 修正 Barrowman（Kbf）パッチに含まれる 2 つの項です。RASAero II と同様に、フィンと胴体の干渉として各フィンセットの摩擦抵抗を 80% 増やすため、最高高度は低く出ます。OpenRocket 自身のフィン・胴体干渉モデルが扱わないフィン（楕円、自由形状、胴体チューブ以外に付いたフィン）には、フィンが胴体に及ぼす揚力（NACA Report 1307）も加わり、CP が後方へ移って安定余裕が大きくなります。胴体チューブ上の台形フィンは、すでに OpenRocket がこれを含めています。設計タブの CP と安定余裕もフライトと同様にこの設定に従いますが、ベンチトップは従いません。オフの場合、結果は OpenRocket と同じです。",
-    "rogersKbfConfirmTitle": "RASAero フィン干渉をオンにしますか？",
-    "rogersKbfConfirm": "結果はデスクトップ版 OpenRocket と一致しなくなります。各フィンセットの摩擦抵抗が 80% 増えるため、最高高度は低く出ます。楕円、自由形状など OpenRocket の干渉モデルの対象外のフィンには胴体の揚力も加わり、CP が後方へ移って安定余裕が大きく表示されます。どちらの項もあなたの設計に対して検証されておらず、CP が後方すぎるとロケットの安定性を過大評価します。この設定なしで実行したシミュレーションは「古い」と表示されます。",
-    "rogersKbfConfirmLabel": "オンにする",
+    "aeroModel": "空力モデル",
+    "aeroModelHint": "デスクトップ版 OpenRocket と同じ OpenRocket 独自の拡張バローマン、または MMRocket：RASAero II をもとにした mmrocket-sim のモデルで、風洞データに合わせてあります。マッハ 1 を超えたところの CP・法線力・抵抗を補正し、どの速度でも RASAero のフィン干渉抵抗（フィン摩擦 80% 増）を加え、短く丸いノーズの抵抗に下限を設け、各フィンセットの RASAero 断面を読み込みます。設計タブの CP と安定余裕も、飛行と同様にこれに従います。シミュレーションごとにオプションで選ぶこともできます。",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket（拡張バローマン）",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "MMRocket に切り替えますか？",
+    "aeroModelConfirm": "結果はデスクトップ版 OpenRocket と一致しなくなります。フィンはどの速度でも抵抗が増えるため最高到達点は低めになり、マッハ 1 を超えると CP は後方に来ることが多いため安定余裕は大きく表示されます。楕円形・自由形状など OpenRocket の干渉モデル外のフィンには胴体揚力も加わります。補正は少数の風洞模型に合わせたもので、あなたの設計に合わせたものではありません。CP が後方すぎるとロケットの安定性を過大に見積もります。OpenRocket のモデルで実行したシミュレーションは「古い」と表示されます。",
+    "aeroModelConfirmLabel": "切り替える",
     "engine": "エンジン",
     "engineHint": "数値を計算するエンジンです。「自動」と 2 つの OpenRocket の選択肢は OpenRocket の結果を返します。Astra は AstraRocket 独自のエンジン（ベータ版）で、OpenRocket と照合して検証されています。変更するとアプリが再読み込みされ、設計はそのまま残ります。OpenRocket で実行したシミュレーションは Astra では「古い」と表示され、その逆も同様です。",
     "engineOption": {
@@ -973,6 +978,7 @@
     "TUBE_OVERLAP": "チューブフィンが重なっています",
     "SEPARATION_ORDER": "段の分離順序が違っています",
     "EARLY_SEPARATION": "段の分離が早すぎます",
+    "SEPARATION_UNDER_THRUST": "モーターの燃焼中に段が分離しました（Astra のみが確認）",
     "EMPTY_BRANCH": "飛行の分岐にデータがありません",
     "RECOVERY_HIGH_SPEED": "高速で回収装置が展開しました",
     "RECOVERY_MAIN_HIGH_SPEED": "高速でメインが展開しました",
@@ -1528,6 +1534,7 @@
     "pctBody": "機体比 %",
     "pctLength": "全長比 %",
     "supersonicNote": "拡張バロウマン法：マッハ 1.5 程度を超えると近似になります。",
+    "supersonicNoteMmrocket": "MMRocket：マッハ 1 以上は風洞データに合わせてありますが、近似です。",
     "tablesNote": "{{name}} はカスタム空力データ（{{method}}）で飛行します。ここの数値は設計から求めた Extended Barrowman で、実際に飛行に使う値ではありません。",
     "unavailable": "抗力を見るには有効なロケットを組み立ててください。",
     "crosshairHint": "抗力曲線。フォーカスして矢印キーで十字線を動かします。Shift で大きく移動、Home と End で両端へ、Esc で解除します。",
@@ -1554,6 +1561,7 @@
     "decalsMissing": "ファイルにデカール画像がないため、次の部品は塗装のみで表示されます：{{items}}。保存時は参照を保持します。",
     "decalsNotStored": "このブラウザーがデカール画像の保存を拒否したため、このタブを閉じるまでしか表示されません。",
     "extensions": "シミュレーション拡張はこのアプリでは実行されないため、ここでの飛行には反映されません：{{names}}。拡張は保持されるので、保存しても残ります。",
+    "astraExtensions": "これらのシミュレーション拡張機能は Astra エンジンでのみ動作し（設定 ▸ シミュレーション ▸ エンジン）、OpenRocket の飛行では無視されます：{{names}}。保持されるため、保存しても残ります。",
     "notRead": "ファイルから読み込まなかった項目：{{items}}。",
     "noEditor": "このアプリには次の編集機能がありません：{{items}}。保持されるので保存しても残ります。",
     "docMaterialsSkipped": "読み取れないため読み込まなかった設計の材料：{{count}}。",
@@ -1609,6 +1617,7 @@
     "transition": "トランジション",
     "bodytube": "ボディチューブ",
     "fairing": "フェアリング",
+    "protuberance": "突起物",
     "trapezoidfinset": "台形フィンセット",
     "ellipticalfinset": "楕円フィンセット",
     "freeformfinset": "自由形状フィンセット",
@@ -1717,6 +1726,13 @@
     "filletDensity": "フィレットの密度",
     "instanceCount": "配置数",
     "crossSection": "断面形状",
+    "airfoil": "RASAero フィン断面",
+    "airfoilSection": "断面形状",
+    "airfoilLeDiamond": "前縁の面取り",
+    "airfoilTeDiamond": "後縁の面取り",
+    "finLeRadius": "前縁半径",
+    "nozzleExitDiameter": "ノズル出口直径",
+    "airfoilHint": "MMRocket のときだけ読み込まれます。面取りは六角形とくさび形の断面の形を決めます。0 は既定の比率を使います。",
     "clipped": "クリップ形状",
     "flipped": "反転（テールコーン）",
     "clusterScale": "クラスター間隔",
@@ -1843,7 +1859,14 @@
     "autoFinTab": "自動的に計算",
     "autoFinTabTip": "フィンが付いている本体内のインナーチューブとセンタリングリングからタブの高さと長さを算出します",
     "ignore": "この部品を無視",
-    "ignoreHint": "設計と .ork ファイルには残りますが、アプリの計算すべてから除外されます：質量、重心、圧力中心、抗力、すべてのシミュレーション。中に含まれる部品も除外されます。デスクトップ版 OpenRocket では引き続き含まれます。"
+    "ignoreHint": "設計と .ork ファイルには残りますが、アプリの計算すべてから除外されます：質量、重心、圧力中心、抗力、すべてのシミュレーション。中に含まれる部品も除外されます。デスクトップ版 OpenRocket では引き続き含まれます。",
+    "fairingForeShape": "前端形状",
+    "fairingAftShape": "後端形状",
+    "clocking": "取付角度",
+    "dragClass": "抵抗の種類",
+    "bumpCount": "個数",
+    "plateAngle": "板の角度",
+    "cdFrontal": "前面 Cd（0：種類どおり）"
   },
   "opensAt": {
     "auto": "自動",
@@ -2278,6 +2301,7 @@
     "resetToDefault": "既定値に戻す",
     "saveAsDefault": "既定値として保存",
     "stepperDefault": "既定 ({{method}})",
+    "aeroModelDefault": "既定 ({{model}})",
     "saveAsDefaultMixed": "チェックしたシミュレーションはオプションが異なるため、保存する設定を 1 つに決められません。1 つだけチェックすると、そのオプションを既定値として保存できます。",
     "optionsHint": "空欄のときは全体の設定（設定 › シミュレーション）に従います。",
     "aeroTablesTag": "カスタム空力",
@@ -2646,6 +2670,25 @@
     "square": "角型",
     "rounded": "丸型",
     "airfoil": "翼型"
+  },
+  "fairingShape": {
+    "streamlined": "流線形",
+    "halfround": "半円",
+    "box": "角形"
+  },
+  "dragClass": {
+    "streamlined": "流線形",
+    "streamlinedbase": "流線形・平らな後端",
+    "plate": "板"
+  },
+  "airfoilSection": {
+    "none": "なし（断面設定を使用）",
+    "hexagonal": "六角形",
+    "naca": "NACA",
+    "doublewedge": "ダブルウェッジ",
+    "biconvex": "両凸",
+    "hexbluntbase": "六角形・平らな後端",
+    "singlewedge": "シングルウェッジ"
   },
   "massComponentType": {
     "masscomponent": "質量コンポーネント",
@@ -3300,5 +3343,68 @@
     "partComment": "ベース抗力ハック：ベース抗力の分だけ圧力中心を補正する、質量も抗力もないコーンです。実際の部品ではありません。",
     "statsTag": "ベース抗力ハック",
     "statsTagHint": "安定性、圧力中心、Cd にはベース抗力ハックのテールコーンが含まれます。シミュレーションには含まれません。"
+  },
+  "rules": {
+    "title": "飛行ルール（Astra）",
+    "astraHint": "Astra エンジンだけが飛行に使います。OpenRocket の飛行はここの設定をすべて無視します。",
+    "rollControl": "ロール制御",
+    "rollControlHint": "デスクトップ版 OpenRocket の Roll Control 拡張機能：開始時刻から PI 制御器が指定のフィンセットの取付角を回し、目標ロールレートを保ちます。回す速さはフィンレート以下、角度は最大フィン角以内です（フィンセットは最大 15° まで回ります）。.ork に保存されます。",
+    "controlFin": "フィンセット",
+    "missingFin": "{{name}}（なし）",
+    "missingFinNote": "設計にこの名前のフィンセットがありません。選び直すまで飛行は拒否されます。",
+    "rollStart": "開始時刻",
+    "rollSetPoint": "目標ロールレート",
+    "finRate": "フィンレート",
+    "maxFinAngle": "最大フィン角",
+    "kp": "比例ゲイン (KP)",
+    "ki": "積分ゲイン (KI)",
+    "airStart": "空中スタート",
+    "airStartHint": "デスクトップ版 OpenRocket のエアスタート拡張機能：飛行は発射場の上空から、ロケットの軸方向にすでに動いている状態で始まります。.ork に保存されます。",
+    "airStartAltitude": "開始高度",
+    "airStartVelocity": "開始速度",
+    "stop": "シミュレーションを停止",
+    "stopHint": "デスクトップ版 OpenRocket の Stop Simulation 拡張機能：飛行はこの時刻（整数秒）か、このステップ数のどちらか早いほうで終わります。.ork に保存されます。",
+    "stopTime": "停止時刻",
+    "stopStep": "停止ステップ数",
+    "eventRules": "イベントルール",
+    "eventRulesHint": ".ork ではなく、アプリ内でこのシミュレーションと一緒に保存されます。点火・展開ルールは、ロケットが発射ガイドを離れた後に高度または速度が値を横切ったときに働き、その段の点火設定やその装置の展開設定に代わります。",
+    "noRules": "イベントルールはありません。",
+    "actionLabel": "ルールの動作",
+    "eventLabel": "イベント",
+    "stageLabel": "段",
+    "deviceLabel": "回収装置",
+    "remove": "ルールを削除",
+    "missingOption": "（存在しない部品）",
+    "missingPart": "このルールが指定する部品は設計にありません。別の部品を選ぶまで飛行は拒否されます。",
+    "when": "条件",
+    "quantityLabel": "読み取り値",
+    "comparisonLabel": "方向",
+    "value": "値",
+    "delay": "遅延",
+    "action": {
+      "stop": "飛行を停止：",
+      "ignite": "段に点火",
+      "deploy": "展開"
+    },
+    "add": {
+      "stop": "+ 停止",
+      "ignite": "+ 点火",
+      "deploy": "+ 展開"
+    },
+    "event": {
+      "LAUNCHROD": "発射ガイド離脱",
+      "BURNOUT": "燃焼終了",
+      "STAGE_SEPARATION": "段分離",
+      "APOGEE": "最高到達点",
+      "RECOVERY_DEVICE_DEPLOYMENT": "回収装置展開"
+    },
+    "quantity": {
+      "altitude": "高度",
+      "speed": "速度"
+    },
+    "comparison": {
+      "above": "を上回る",
+      "below": "を下回る"
+    }
   }
 }

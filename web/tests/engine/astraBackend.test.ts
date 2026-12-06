@@ -221,14 +221,19 @@ describe('astra backend', () => {
     astraBackend.setLengthUnit('cm');
   });
 
-  it('applies the Rogers Kbf default to designs built after it, and voids designs on reset', async () => {
+  it('applies the aerodynamic model default to designs built after it, and voids designs on reset', async () => {
     const { astraBackend } = await loadedBackend();
     const plain = astraBackend.build(tree).staticInfo();
-    astraBackend.setRogersKbfDefault(true);
+    astraBackend.setAeroModelDefault('mmrocket');
     const kbf = astraBackend.build(tree);
-    astraBackend.setRogersKbfDefault(false);
-    // The default trapezoid sweeps its trailing edge aft, outside the NACA 1307 charts, so the carryover applies.
-    expect(kbf.staticInfo().cna).toBeGreaterThan(plain.cna);
+    astraBackend.setAeroModelDefault('openrocket');
+    const set = astraBackend.build(tree);
+    set.setAeroModel('mmrocket');
+    expect(kbf.staticInfo()).toEqual(set.staticInfo());
+    expect(kbf.staticInfo().cna).not.toBe(plain.cna);
+    // Back to OpenRocket's model: every replacement off again.
+    set.setAeroModel('openrocket');
+    expect(set.staticInfo()).toEqual(plain);
     astraBackend.reset();
     expect(() => kbf.staticInfo()).toThrow('before the last reset');
   });

@@ -78,8 +78,12 @@ const built = (fins: object = TRAPEZOID) => {
 
 const cd = (fins: object) => built(fins).aeroSweep({ machMin: 0.3, machMax: 0.3, machStep: 0.1 }).powerOff.total[0]!;
 
-const apogee = (rogersKbf?: boolean) =>
-  built().simulate({ launchRodLength: 1, randomSeed: 1, maxTime: 20, rogersKbf }).summary.maxAltitude;
+/** A flight's apogee, the design's own switch set first when given. */
+const apogee = (rogersKbf?: boolean) => {
+  const d = built();
+  if (rogersKbf !== undefined) d.setRogersKbf(rogersKbf);
+  return d.simulate({ launchRodLength: 1, randomSeed: 1, maxTime: 20 }).summary.maxAltitude;
+};
 
 /** Static figures and Mach 0.3 drag with the kernel default off, then on. */
 function both(fins: object) {
@@ -112,7 +116,7 @@ describe('the Rogers Kbf setting', () => {
     expect(on.stabilityCalibers).toBeGreaterThan(off.stabilityCalibers);
   });
 
-  it('a flight given the option flies it, whatever the kernel default', () => {
+  it('a design given the switch flies it, whatever the kernel default', () => {
     const off = apogee(false);
     expect(apogee()).toBe(off);
     const on = apogee(true);

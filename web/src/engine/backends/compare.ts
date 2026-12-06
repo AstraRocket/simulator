@@ -53,9 +53,9 @@ function compareDesign(ref: EngineDesign, other: EngineDesign, bands: Bands, rep
       ref.setStageActiveById(id, active);
       other.setStageActiveById(id, active);
     },
-    setRogersKbf: (enabled) => {
-      ref.setRogersKbf(enabled);
-      other.setRogersKbf(enabled);
+    setAeroModel: (model) => {
+      ref.setAeroModel(model);
+      other.setAeroModel(model);
     },
     staticInfo: () => both('staticInfo', (d) => d.staticInfo()),
     componentInfo: (id) => both('componentInfo', (d) => d.componentInfo(id)),
@@ -64,8 +64,8 @@ function compareDesign(ref: EngineDesign, other: EngineDesign, bands: Bands, rep
     aeroSweep: (options) => both('aeroSweep', (d) => d.aeroSweep(options)),
     worstThetaDeg: (mach, aoaDeg) => both('worstThetaDeg', (d) => d.worstThetaDeg(mach, aoaDeg)),
     simulate: (options) => {
-      // A flight's own Rogers Kbf choice stays on OpenRocket's design afterward; the candidate follows it.
-      if (options?.rogersKbf !== undefined) other.setRogersKbf(options.rogersKbf);
+      // A flight's own model stays on OpenRocket's design afterward; the candidate follows it.
+      if (options?.aeroModel !== undefined) other.setAeroModel(options.aeroModel);
       return both('simulate', (d) => d.simulate(options));
     },
   };
@@ -95,9 +95,9 @@ export function compareBackend(
       reference.setLengthUnit(symbol);
       candidate.setLengthUnit(symbol);
     },
-    setRogersKbfDefault: (enabled) => {
-      reference.setRogersKbfDefault(enabled);
-      candidate.setRogersKbfDefault(enabled);
+    setAeroModelDefault: (model) => {
+      reference.setAeroModelDefault(model);
+      candidate.setAeroModelDefault(model);
     },
     reset: () => {
       reference.reset();

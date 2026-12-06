@@ -10,7 +10,16 @@ import { num } from '../../tree/nodeProps';
 import { shapeOptions } from '../../tree/shapeProfile';
 
 export type PanelSection =
-  'placement' | 'finTab' | 'motor' | 'fillet' | 'shoulder' | 'foreShoulder' | 'aftShoulder' | 'material' | 'comment';
+  | 'placement'
+  | 'finTab'
+  | 'motor'
+  | 'fillet'
+  | 'airfoil'
+  | 'shoulder'
+  | 'foreShoulder'
+  | 'aftShoulder'
+  | 'material'
+  | 'comment';
 
 type FieldFlags = {
   /** A zero here is unflyable; it does not mean the box can be empty. */
@@ -106,6 +115,34 @@ const FIN_CROSS_SECTION: Field = {
   options: ['square', 'rounded', 'airfoil'],
   optI18n: 'crossSection',
 };
+
+/** mmrocket-sim's fairing ends, each with its own drag (Hoerner, on the frontal area). */
+const FAIRING_SHAPES = ['streamlined', 'halfround', 'box'] as const;
+
+/** mmrocket-sim's protuberance drag classes: a streamlined bump, one with a blunt base, or a plate at an angle. */
+export const PROTUBERANCE_CLASSES = ['streamlined', 'streamlinedbase', 'plate'] as const;
+
+/** mmrocket-sim's RASAero fin sections (FinSet.airfoilSection); `none` leaves the cross-section to decide. */
+const AIRFOIL_SECTIONS = ['none', 'hexagonal', 'naca', 'doublewedge', 'biconvex', 'hexbluntbase', 'singlewedge'];
+
+// Read only with Rogers Kbf or supersonic aero on (FinSetCalc), so plain runs match desktop OpenRocket.
+const FIN_AIRFOIL: Field[] = [
+  {
+    key: 'airfoilSection',
+    label: 'airfoilSection',
+    kind: 'select',
+    options: AIRFOIL_SECTIONS,
+    optI18n: 'airfoilSection',
+    fallback: 'none',
+    section: 'airfoil',
+  },
+  { key: 'airfoilLeDiamond', label: 'airfoilLeDiamond', kind: 'length', section: 'airfoil' },
+  { key: 'airfoilTeDiamond', label: 'airfoilTeDiamond', kind: 'length', section: 'airfoil' },
+  { key: 'finLeRadius', label: 'finLeRadius', kind: 'length', section: 'airfoil' },
+];
+
+// Power-on base drag and the thrust's pressure correction; 0 is none, as the .ork leaves it out.
+const NOZZLE_EXIT: Field = { key: 'nozzleExitDiameter', label: 'nozzleExitDiameter', kind: 'length' };
 
 const FINISH: Field = {
   key: 'finish',
@@ -203,6 +240,7 @@ const PLANAR_FIN: Field[] = [
   FIN_ROTATION,
   FIN_FILLET,
   ...FIN_TABS,
+  ...FIN_AIRFOIL,
 ];
 
 // radiusMethod 'relative' measures from the parent surface, 'free' from its centerline.
@@ -250,7 +288,7 @@ export const PANEL_SCOPE_KEYS = ['overrideMass', 'overrideCGX', 'offset'] as con
 
 // Unit scopes are built from (type, key), so a duplicated key would silently share one unit choice.
 const RAW_FIELDS: Record<string, Field[]> = {
-  stage: SEPARATION_FIELDS,
+  stage: [...SEPARATION_FIELDS, NOZZLE_EXIT],
   nosecone: [
     { key: 'shape', label: 'shape', kind: 'select', options: shapeOptions('nosecone'), optI18n: 'noseShape' },
     { key: 'shapeParameter', label: 'shapeParameter', kind: 'number', step: 0.05 },
@@ -461,6 +499,48 @@ const RAW_FIELDS: Record<string, Field[]> = {
     ...PACKED,
     ...RADIAL_PLACEMENT,
   ],
+  // mmrocket-sim's camera shroud and drag bump; the Astra engine flies their drag.
+  fairing: [
+    { key: 'length', label: 'length', kind: 'length' },
+    { key: 'width', label: 'width', kind: 'length' },
+    { key: 'height', label: 'height', kind: 'length' },
+    {
+      key: 'fairingForeShape',
+      label: 'fairingForeShape',
+      kind: 'select',
+      options: [...FAIRING_SHAPES],
+      optI18n: 'fairingShape',
+      fallback: 'halfround',
+    },
+    {
+      key: 'fairingAftShape',
+      label: 'fairingAftShape',
+      kind: 'select',
+      options: [...FAIRING_SHAPES],
+      optI18n: 'fairingShape',
+      fallback: 'halfround',
+    },
+    { key: 'mass', label: 'mass', kind: 'mass' },
+    { key: 'angleOffset', label: 'clocking', kind: 'angle', step: 15, section: 'placement' },
+  ],
+  protuberance: [
+    {
+      key: 'dragClass',
+      label: 'dragClass',
+      kind: 'select',
+      options: [...PROTUBERANCE_CLASSES],
+      optI18n: 'dragClass',
+      fallback: 'streamlinedbase',
+    },
+    { key: 'width', label: 'width', kind: 'length' },
+    { key: 'height', label: 'height', kind: 'length' },
+    { key: 'length', label: 'length', kind: 'length' },
+    { key: 'count', label: 'bumpCount', kind: 'count' },
+    { key: 'plateAngle', label: 'plateAngle', kind: 'angle', step: 5 },
+    { key: 'cdFrontal', label: 'cdFrontal', kind: 'number', step: 0.05 },
+    { key: 'mass', label: 'mass', kind: 'mass' },
+    { key: 'angleOffset', label: 'clocking', kind: 'angle', step: 15, section: 'placement' },
+  ],
   masscomponent: [
     { key: 'mass', label: 'mass', kind: 'mass' },
     // Divides by the packed volume, not the part's own.
@@ -481,7 +561,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
     ...RADIAL_PLACEMENT,
   ],
   podset: ASSEMBLY_FIELDS,
-  parallelstage: [...ASSEMBLY_FIELDS, ...SEPARATION_FIELDS],
+  parallelstage: [...ASSEMBLY_FIELDS, ...SEPARATION_FIELDS, NOZZLE_EXIT],
 };
 
 export const FIELDS: Record<string, Field[]> = Object.fromEntries(

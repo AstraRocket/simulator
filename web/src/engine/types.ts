@@ -32,6 +32,13 @@ export const PLUGGED_DELAY = 1e9;
 
 export type SimStepper = 'rk4' | 'rk6';
 
+/**
+ * The aerodynamic models, by the id the app stores: OpenRocket's own Extended Barrowman, or MMRocket, mmrocket-sim's
+ * model built on RASAero II's methods. Astra flies each (engine-astra/ts/aero/models.ts); OpenRocket only its own.
+ */
+export const AERO_MODEL_IDS = ['openrocket', 'mmrocket'] as const;
+export type AeroModelId = (typeof AERO_MODEL_IDS)[number];
+
 export interface SimulationOptions {
   launchRodLength?: number;
   /** Radians from vertical. */
@@ -76,8 +83,11 @@ export interface SimulationOptions {
   guideAwareRodClearance?: boolean;
   /** m/s. */
   railExitMinSpeed?: number;
-  /** Omitted follows {@link setKernelRogersKbf}. Off keeps the flight bit-identical to upstream (`FinSetCalc`). */
-  rogersKbf?: boolean;
+  /**
+   * Omitted follows the backend's default (`setAeroModelDefault`); it stays set on the design afterward. A backend
+   * that does not fly the model refuses it.
+   */
+  aeroModel?: AeroModelId;
   /** CSV rows, header first (`mach[,aoa],cd`): flies this drag table in place of Barrowman. */
   dragLookup?: string[];
   /** CSV rows, header first (`mach[,aoa],cn,cm,cp`, CP in m): flies this table in place of Barrowman. */
@@ -85,7 +95,73 @@ export interface SimulationOptions {
   series?: 'summary' | 'full';
   /** Recorded as series keyed by `$` and the symbol. One with a fault is left out. */
   expressions?: CustomExpression[];
+  /** Astra only ({@link ASTRA_ONLY_OPTIONS}): desktop's AirStart extension. */
+  airStart?: AirStart;
+  /** Astra only: desktop's StopSimulation extension. */
+  stopSimulation?: StopSimulation;
+  /** Astra only: the event rules, in order. */
+  rules?: FlightRule[];
+  /** Astra only: desktop's RollControl extension. */
+  rollControl?: RollControl;
 }
+
+/** The options only astra flies; the OpenRocket backends refuse a flight that sets one. */
+export const ASTRA_ONLY_OPTIONS = [
+  'airStart',
+  'stopSimulation',
+  'rules',
+  'rollControl',
+] as const satisfies readonly (keyof SimulationOptions)[];
+
+/** Desktop OpenRocket's AirStart extension: the flight starts this far above the launch site (m), moving this fast (m/s) along the rocket's axis. */
+export interface AirStart {
+  altitude: number;
+  velocity: number;
+}
+
+/**
+ * Desktop OpenRocket's StopSimulation extension: the flight ends once its time reaches `time` (s, a whole number, as
+ * desktop reads it) or its steps, over every branch, reach `step`.
+ */
+export interface StopSimulation {
+  time: number;
+  step: number;
+}
+
+/**
+ * Desktop OpenRocket's RollControl extension: from `startTime` (s) a PI controller (gains `kp`, `ki`) turns the fin
+ * set named `controlFinName` toward a roll rate of `setPoint` (rad/s), at no more than `finRate` (rad/s) and within
+ * `maxFinAngle` (rad).
+ */
+export interface RollControl {
+  controlFinName: string;
+  startTime: number;
+  setPoint: number;
+  finRate: number;
+  maxFinAngle: number;
+  kp: number;
+  ki: number;
+}
+
+/** The events a stop rule can end a flight at. */
+export type FlightRuleEvent = 'LAUNCHROD' | 'BURNOUT' | 'STAGE_SEPARATION' | 'APOGEE' | 'RECOVERY_DEVICE_DEPLOYMENT';
+
+/** What a rule waits for: the altitude above the launch site (m) or the total speed (m/s) going above or below a value. */
+export interface RuleCondition {
+  quantity: 'altitude' | 'speed';
+  comparison: 'above' | 'below';
+  value: number;
+}
+
+/**
+ * An event rule, astra's own. A stop rule ends each branch at the first such event it handles. An ignite or deploy rule
+ * acts once its condition first holds after the rocket has left the launch guide, `delay` seconds later, and the stage
+ * or device it names no longer follows its own configured ignition or deployment.
+ */
+export type FlightRule =
+  | { action: 'stop'; event: FlightRuleEvent }
+  | { action: 'ignite'; stageId: string; when: RuleCondition; delay?: number }
+  | { action: 'deploy'; deviceId: string; when: RuleCondition; delay?: number };
 
 export interface StaticInfo {
   length: number;
@@ -131,8 +207,10 @@ export type ComponentType =
   | 'engineblock'
   | 'launchlug'
   | 'railbutton'
-  // .ork extension element: mass only, drag not modeled.
+  // mmrocket-sim's .ork extension elements. A fairing (camera shroud) flies as mass alone on OpenRocket and with
+  // mmrocket-sim's drag and strake lift on astra; a protuberance flies on astra only.
   | 'fairing'
+  | 'protuberance'
   | 'parachute'
   | 'streamer'
   | 'shockcord'
@@ -395,9 +473,19 @@ export type BatchMetric =
 /**
  * How a batch reduces a custom expression's series to one figure, over the first branch's points that have a value:
  * the largest, the smallest, the last, or the value at apogee (the first point whose altitude equals the highest
- * within MathUtil.EPSILON, the point the summary's time to apogee reads).
+ * within MathUtil.EPSILON, the point the summary's time to apogee reads). The event-based ones
+ * ({@link AstraOnlyReduction}) are astra's alone.
  */
-export type ExpressionReduction = 'max' | 'min' | 'final' | 'apogee';
+export type ExpressionReduction = 'max' | 'min' | 'final' | 'apogee' | AstraOnlyReduction;
+
+/**
+ * The value at the first branch's first burnout, recovery device deployment or stage separation, interpolated at the
+ * event's time as the summary reads the speed at a deployment; none when the event never happens. Only astra
+ * computes these: the OpenRocket backends refuse a batch that asks for one (`batchBySimulating`).
+ */
+export type AstraOnlyReduction = 'atBurnout' | 'atDeployment' | 'atSeparation';
+
+export const ASTRA_ONLY_REDUCTIONS: readonly AstraOnlyReduction[] = ['atBurnout', 'atDeployment', 'atSeparation'];
 
 /** A custom expression a batch calculates in every sample, and how it is reduced. */
 export interface BatchExpression extends CustomExpression {

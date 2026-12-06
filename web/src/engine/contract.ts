@@ -2,6 +2,7 @@
 // app reaches the physics through `engine/backend.ts`, never through a backend module.
 import type { CustomExpression, ExpressionFault } from '../services/flight/customExpressions';
 import type {
+  AeroModelId,
   AeroSweep,
   AeroSweepOptions,
   BatchRequest,
@@ -23,7 +24,8 @@ export interface EngineDesign {
   /** Call after setMotorById. */
   setMotorIgnitionById(componentId: string, event: IgnitionEvent, delayS?: number): void;
   setStageActiveById(componentId: string, active: boolean): void;
-  setRogersKbf(enabled: boolean): void;
+  /** Every later read uses this model; a backend that does not fly it throws. */
+  setAeroModel(model: AeroModelId): void;
   staticInfo(): StaticInfo;
   componentInfo(componentId: string): ComponentInfo;
   componentMasses(): ComponentMass[];
@@ -63,8 +65,11 @@ export interface EngineBackend {
   /** Not formatting only: OpenRocket compares airframe step and gap warnings as text in this unit, as desktop does. */
   setLengthUnit(symbol: string): void;
   lengthUnit(): string;
-  /** The aerodynamics every design built from now on reports, and flights given no `rogersKbf`. */
-  setRogersKbfDefault(enabled: boolean): void;
+  /**
+   * The aerodynamic model every design built from now on reports, and flights given no `aeroModel`. A backend that
+   * does not fly the model throws.
+   */
+  setAeroModelDefault(model: AeroModelId): void;
   build(tree: RocketTree): EngineDesign;
   /** Voids every design built so far. */
   reset(): void;

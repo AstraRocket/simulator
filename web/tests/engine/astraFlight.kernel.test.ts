@@ -58,7 +58,8 @@ const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
 const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
 let kernel: AstraKernel;
 
-type Setup = Scenario['setup'];
+/** A scenario's setup, and Rogers Kbf set on the design: each engine's own switch, which the contract does not carry. */
+type Setup = Scenario['setup'] & { rogersKbf?: boolean };
 
 function setUp<D extends EngineDesign | AstraDesign>(design: D, setup: Setup): D {
   for (const { mountId, motor, ignition } of setup.motors) {
@@ -66,6 +67,7 @@ function setUp<D extends EngineDesign | AstraDesign>(design: D, setup: Setup): D
     if (ignition) design.setMotorIgnitionById(mountId, ignition.event, ignition.delay);
   }
   for (const id of setup.groundedStages) design.setStageActiveById(id, false);
+  if (setup.rogersKbf) (design as unknown as { setRogersKbf(on: boolean): void }).setRogersKbf(true);
   return design;
 }
 
@@ -280,8 +282,8 @@ const FOCUSED: Case[] = [
   {
     id: 'Rogers Kbf in flight',
     tree: byId('clustered-motors').tree,
-    setup: byId('clustered-motors').setup,
-    options: { ...byId('clustered-motors').flight, rogersKbf: true },
+    setup: { ...byId('clustered-motors').setup, rogersKbf: true },
+    options: byId('clustered-motors').flight,
   },
 ];
 
@@ -781,6 +783,33 @@ function compareWarnings(mine: FlightResult, theirs: FlightResult, diffs: [strin
   });
 }
 
+/** astra's own warnings, which OpenRocket never raises: each a check at a stage separation. */
+const ASTRA_OWN_WARNINGS = new Set(['SEPARATION_UNDER_THRUST']);
+
+/**
+ * A flight without astra's own warnings, for comparing with OpenRocket's: each left out of the warnings and their
+ * texts, with one SIM_WARN of the first branch at a stage separation's time (a SIM_WARN names no source, so any of
+ * those at that instant is the same).
+ */
+function withoutOwnWarnings(f: AstraFlight): AstraFlight {
+  const own = (f.warnings ?? []).filter((w) => ASTRA_OWN_WARNINGS.has(w.key)).length;
+  if (own === 0) return f;
+  const separations = new Set(f.events.filter((e) => e.type === 'STAGE_SEPARATION').map((e) => e.time));
+  const drop = (events: FlightEvent[]): FlightEvent[] => {
+    let left = own;
+    return events.filter((e) => !(left > 0 && e.type === 'SIM_WARN' && separations.has(e.time) && left-- > 0));
+  };
+  const warnings = (f.warnings ?? []).filter((w) => !ASTRA_OWN_WARNINGS.has(w.key));
+  const branches = f.branches?.map((b, i) => (i === 0 ? { ...b, events: drop(b.events) } : b));
+  return {
+    ...f,
+    warnings,
+    warningTexts: warnings.map((w) => w.message),
+    events: drop(f.events),
+    ...(branches === undefined ? {} : { branches }),
+  };
+}
+
 /** Every comparison of one case, as figure name and difference; `bad` lists what cannot be banded at all. */
 function compare(
   mine: AstraFlight,
@@ -789,6 +818,7 @@ function compare(
 ): { diffs: [string, number][]; bad: string[] } {
   const diffs: [string, number][] = [];
   const bad: string[] = [];
+  mine = withoutOwnWarnings(mine);
   compareBranch(mine, theirs, '', diffs, bad);
   const branches = mine.branches ?? [];
   const theirBranches = theirs.branches ?? [];
@@ -1254,6 +1284,42 @@ describe.each(TARGETS)('astra flights on $id', (target) => {
       .filter(([k, v]) => !(v <= (BANDS[k] ?? Number.NEGATIVE_INFINITY)))
       .map(([k, v]) => `${k}: ${v.toExponential(2)} over ${BANDS[k] ?? 'no band'}`);
     expect(over).toEqual([]);
+  });
+
+  // astra's own check: the middle stage separates on the guide with its motor burning, which OpenRocket never flags.
+  it('warns of a stage separating under thrust, which OpenRocket does not', () => {
+    const c = CASES.find((k) => k.id === 'warning: a middle stage separating first, on the launch guide')!;
+    const flight = setUp(buildAstraDesign(c.tree, { kernel, lengthUnit: () => 'cm' }), c.setup).flight({
+      ...c.options,
+      series: 'full',
+    });
+    const own = flight.warnings!.filter((w) => w.key === 'SEPARATION_UNDER_THRUST');
+    expect(own).toEqual([
+      {
+        key: 'SEPARATION_UNDER_THRUST',
+        message: '[Warning.SEPARATION_UNDER_THRUST]',
+        priority: 'HIGH',
+      },
+    ]);
+    engine().reset();
+    const theirs = setUp(engine().build(c.tree), c.setup).simulate({ ...c.options, series: 'full' });
+    expect((theirs.warnings ?? []).some((w) => w.key === 'SEPARATION_UNDER_THRUST')).toBe(false);
+    // Staged flights that separate once a stage burns out never warn of it.
+    for (const id of [
+      'RK6: two-stage-high-power-rocket',
+      'three stages separating at each lower stage ejection charge',
+    ]) {
+      const staged = CASES.find((k) => k.id === id)!;
+      const quiet = setUp(buildAstraDesign(staged.tree, { kernel, lengthUnit: () => 'cm' }), staged.setup).flight({
+        ...staged.options,
+        series: 'full',
+      });
+      expect(quiet.branches!.length, id).toBeGreaterThan(1);
+      expect(
+        quiet.warnings!.some((w) => w.key === 'SEPARATION_UNDER_THRUST'),
+        id,
+      ).toBe(false);
+    }
   });
 
   it("leaves the design's static reads as OpenRocket's simulate leaves them: it flies a copy", () => {

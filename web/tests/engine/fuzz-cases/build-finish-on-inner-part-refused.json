@@ -481,7 +481,6 @@
       "temperature": 260.36900006234646,
       "launchLongitude": 76.66605016216636,
       "maxTime": 75.39338487200439,
-      "rogersKbf": false,
       "dragLookup": [
         "Mach\tAoA\tCD",
         "0\t0\t1.136",
@@ -529,7 +528,6 @@
         "temperature": 260.36900006234646,
         "launchLongitude": 76.66605016216636,
         "maxTime": 75.39338487200439,
-        "rogersKbf": false,
         "dragLookup": [
           "Mach\tAoA\tCD",
           "0\t0\t1.136",

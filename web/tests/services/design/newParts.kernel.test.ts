@@ -35,7 +35,9 @@ const APP_CHOICES: Partial<Record<ComponentType, string[]>> = {
   parallelstage: ['length', 'positionX', 'instanceRadius', 'overrideCD'],
 };
 
-const TYPES = (Object.keys(KERNEL_DEFAULTS) as ComponentType[]).filter((t) => t !== 'stage' && t !== 'fairing');
+const TYPES = (Object.keys(KERNEL_DEFAULTS) as ComponentType[]).filter(
+  (t) => t !== 'stage' && t !== 'fairing' && t !== 'protuberance',
+);
 
 const CHAIN: ReadonlySet<ComponentType> = new Set(['nosecone', 'bodytube', 'transition']);
 

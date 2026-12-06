@@ -6,9 +6,13 @@ import { errorMessage } from '../../../services/app/errorMessage';
 import { KeyedError } from '../../../i18n/keyedError';
 import type { CustomExpression, ExpressionFault } from '../../../services/flight/customExpressions';
 import { curveProblem } from '../../../services/motors/motorCurve';
+import { AstraOnlyOptionError, refuseAstraOnlyOptions } from '../../astraOnly';
+import { withoutNoneSections } from '../../noneSection';
+import { withoutProtuberances } from '../../protuberances';
 import type { EngineDesign, EngineLoadStatus } from '../../contract';
 import {
   PLUGGED_DELAY,
+  type AeroModelId,
   type AeroSweep,
   type AeroSweepOptions,
   type ComponentInfo,
@@ -315,15 +319,37 @@ export class OpenRocketDesign implements EngineDesign {
   }
 
   static buildTree(tree: RocketTree): OpenRocketDesign {
-    const handle = callEngine('buildRocket', () => eng().buildRocket(JSON.stringify(tree)));
+    const handle = callEngine('buildRocket', () =>
+      eng().buildRocket(JSON.stringify(withoutNoneSections(withoutProtuberances(tree)))),
+    );
     const design = new OpenRocketDesign(handle);
     if (rogersKbf) design.setRogersKbf(true);
+    if (supersonicAero) design.setSupersonicAero(true);
+    if (stubbyNoseFloor) design.setStubbyNoseFloor(true);
     return design;
+  }
+
+  /** OpenRocket flies only its own model: every switch off. */
+  setAeroModel(model: AeroModelId): void {
+    if (model !== 'openrocket') throw new AstraOnlyOptionError('aeroModel');
+    this.setRogersKbf(false);
+    this.setSupersonicAero(false);
+    this.setStubbyNoseFloor(false);
   }
 
   /** Per handle; the bridge reads it each time it builds the aerodynamic calculators. */
   setRogersKbf(enabled: boolean): void {
     callEngine('setRogersModifiedBarrowman', () => eng().setRogersModifiedBarrowman(this.handle, enabled));
+  }
+
+  /** Per handle, as Rogers Kbf. */
+  setSupersonicAero(enabled: boolean): void {
+    callEngine('setSupersonicAero', () => eng().setSupersonicAero(this.handle, enabled));
+  }
+
+  /** Per handle, as Rogers Kbf. */
+  setStubbyNoseFloor(enabled: boolean): void {
+    callEngine('setStubbyNoseDrag', () => eng().setStubbyNoseDrag(this.handle, enabled));
   }
 
   setMotorById(componentId: string, motor: MotorSpec): void {
@@ -401,7 +427,8 @@ export class OpenRocketDesign implements EngineDesign {
   }
 
   simulate(options: SimulationOptions = {}): FlightResult {
-    if (options.rogersKbf !== undefined) this.setRogersKbf(options.rogersKbf);
+    refuseAstraOnlyOptions(options);
+    if (options.aeroModel !== undefined) this.setAeroModel(options.aeroModel);
     const raw = callEngine('simulate', () =>
       eng().simulateJson(
         this.handle,
@@ -510,6 +537,20 @@ let rogersKbf = false;
 /** The aerodynamics every design built from now on reports: static CP and margin, sweeps, and flights given no `rogersKbf`. */
 export function setKernelRogersKbf(enabled: boolean): void {
   rogersKbf = enabled;
+}
+
+let supersonicAero = false;
+
+/** Likewise for supersonic aero, and flights given no `supersonicAero`. */
+export function setKernelSupersonicAero(enabled: boolean): void {
+  supersonicAero = enabled;
+}
+
+let stubbyNoseFloor = false;
+
+/** Likewise for the stubby-nose floor, and flights given no `stubbyNoseFloor`. */
+export function setKernelStubbyNoseFloor(enabled: boolean): void {
+  stubbyNoseFloor = enabled;
 }
 
 export function standardPressurePa(altitudeM: number): number | null {

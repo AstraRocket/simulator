@@ -603,6 +603,7 @@
     "calcMethod": "Méthode de calcul",
     "simMethod": "Méthode de simulation",
     "calcMethodValue": "Barrowman étendu",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Table de traînée, stabilité Extended Barrowman",
     "calcMethodStabilityTable": "Traînée Extended Barrowman, table de stabilité",
     "calcMethodTables": "Tables de traînée et de stabilité",
@@ -669,11 +670,15 @@
     "simModel": "Modèle de vol",
     "guideAwareRodClearance": "Sortie selon les guides",
     "guideAwareRodClearanceHint": "OpenRocket guide la fusée sur toute la longueur de la rampe, où que soient ses anneaux ou ses patins. Activé : un anneau guide jusqu'à ce que son extrémité arrière quitte la tige, et un rail jusqu'à ce que son avant-dernier patin le quitte, de sorte qu'un patin seul ne guide pas du tout. Attendez-vous à une sortie plus tôt et à une vitesse de sortie un peu plus faible. Désactivé, les résultats correspondent à OpenRocket.",
-    "rogersKbf": "Interférence des ailerons RASAero (de Kbf)",
-    "rogersKbfHint": "Deux termes du correctif Barrowman modifié de Rogers (Kbf) de mmrocket-sim. La traînée de frottement de chaque jeu d'ailerons augmente de 80 % pour l'interférence aileron-fuselage, comme la compte RASAero II, donc l'apogée est plus bas. Les ailerons que le modèle d'interférence d'OpenRocket ne couvre pas (elliptiques, de forme libre, ou non montés sur un tube) reçoivent aussi la portance que les ailerons reportent sur le fuselage (NACA Report 1307), ce qui recule le CP et augmente la marge ; les ailerons trapézoïdaux sur un tube la reçoivent déjà d'OpenRocket. Le CP et la marge de l'onglet Conception la suivent, comme les vols ; l'Établi non. Désactivé, les résultats correspondent à OpenRocket.",
-    "rogersKbfConfirmTitle": "Activer l'interférence des ailerons RASAero ?",
-    "rogersKbfConfirm": "Les résultats ne correspondront plus à OpenRocket bureau. Chaque jeu d'ailerons reçoit 80 % de traînée de frottement en plus, donc l'apogée est plus bas. Les ailerons elliptiques, de forme libre et les autres hors du modèle d'interférence d'OpenRocket reçoivent aussi une portance de fuselage supplémentaire, qui recule le CP et affiche une marge de stabilité plus élevée. Aucun des deux termes n'a été vérifié pour votre fusée, et un CP placé trop en arrière surestime sa stabilité. Les simulations volées sans l'option sont marquées comme périmées.",
-    "rogersKbfConfirmLabel": "Activer",
+    "aeroModel": "Modèle aérodynamique",
+    "aeroModelHint": "Le Barrowman étendu d'OpenRocket, tel que le vole OpenRocket bureau, ou MMRocket, le modèle de mmrocket-sim fondé sur RASAero II, ajusté sur des données de soufflerie. Il corrige le CP, la force normale et la traînée au-delà de Mach 1, ajoute à toute vitesse la traînée d'interférence des ailerons de RASAero (80 % de frottement en plus sur les ailerons), fixe un plancher à la traînée d'une ogive courte et émoussée, et lit le profil RASAero de chaque jeu d'ailerons. Le CP et la marge de l'onglet Conception le suivent, comme les vols. Une simulation peut choisir le sien dans ses options.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (Barrowman étendu)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Passer à MMRocket ?",
+    "aeroModelConfirm": "Les résultats ne correspondront plus à OpenRocket bureau. Les ailerons ont plus de traînée à toute vitesse, donc l'apogée est plus bas ; au-delà de Mach 1 le CP se place souvent plus en arrière, donc la marge de stabilité paraît plus élevée. Les ailerons elliptiques, libres et les autres hors du modèle d'interférence d'OpenRocket reçoivent aussi une portance supplémentaire du corps. Les corrections ont été ajustées sur quelques modèles de soufflerie, pas sur votre conception, et un CP placé trop en arrière surestime la stabilité d'une fusée. Les simulations faites avec le modèle d'OpenRocket apparaissent comme obsolètes.",
+    "aeroModelConfirmLabel": "Changer",
     "engine": "Moteur de calcul",
     "engineHint": "Le moteur qui calcule les valeurs. Automatique et les deux choix OpenRocket donnent les résultats d’OpenRocket ; Astra est le moteur propre d’AstraRocket, en bêta et vérifié par rapport à OpenRocket. Le changer recharge l’application et conserve votre conception. Les simulations faites avec OpenRocket apparaissent comme obsolètes sous Astra, et inversement.",
     "engineOption": {
@@ -977,6 +982,7 @@
     "TUBE_OVERLAP": "Les ailerons tubulaires se chevauchent",
     "SEPARATION_ORDER": "Les étages se sont séparés dans le désordre",
     "EARLY_SEPARATION": "Séparation d'étage prématurée",
+    "SEPARATION_UNDER_THRUST": "Séparation d'étage alors qu'un moteur brûlait encore (vérifié par Astra uniquement)",
     "EMPTY_BRANCH": "La branche de vol ne contient aucune donnée",
     "RECOVERY_HIGH_SPEED": "Système de récupération déployé à grande vitesse",
     "RECOVERY_MAIN_HIGH_SPEED": "Principal déployé à grande vitesse",
@@ -1536,6 +1542,7 @@
     "pctBody": "% corps",
     "pctLength": "% longueur",
     "supersonicNote": "Barrowman étendu – approximatif au-delà d'environ Mach 1,5.",
+    "supersonicNoteMmrocket": "MMRocket : ajusté sur des données de soufflerie au-delà de Mach 1, toujours approximatif.",
     "tablesNote": "{{name}} vole avec des données aérodynamiques personnalisées ({{method}}). Les valeurs ici sont Extended Barrowman issues de la conception, pas ce qu'elle fait voler.",
     "unavailable": "Construisez une fusée valide pour voir sa traînée.",
     "crosshairHint": "Courbes de traînée. Placez le focus et utilisez les flèches pour déplacer le réticule ; Maj pour un pas plus grand, Origine et Fin pour les extrémités, Échap pour effacer.",
@@ -1564,6 +1571,7 @@
     "decalsMissing": "Images de décalcomanies absentes du fichier, donc ces pièces n'affichent que leur peinture : {{items}}. L'enregistrement conserve les références.",
     "decalsNotStored": "Ce navigateur a refusé de stocker les images des décalcomanies ; elles ne s'affichent que jusqu'à la fermeture de cet onglet.",
     "extensions": "Les extensions de simulation ne sont pas exécutées dans cette application, ces vols n'en tiennent donc pas compte : {{names}}. Elles sont conservées et restent dans le fichier à l'enregistrement.",
+    "astraExtensions": "Ces extensions de simulation ne fonctionnent qu'avec le moteur Astra (Réglages ▸ Simulation ▸ Moteur de calcul), et les vols OpenRocket les ignorent : {{names}}. Elles sont conservées, donc l'enregistrement les garde.",
     "notRead": "Non lu depuis le fichier : {{items}}.",
     "noEditor": "Cette application n'a pas d'éditeur pour : {{items}}. Ils sont conservés, donc un enregistrement les garde.",
     "docMaterialsSkipped": "Matériaux de la conception ignorés car illisibles : {{count}}.",
@@ -1619,6 +1627,7 @@
     "transition": "Transition",
     "bodytube": "Tube de corps",
     "fairing": "Carénage",
+    "protuberance": "Protubérance",
     "trapezoidfinset": "Jeu d'ailerons trapézoïdaux",
     "ellipticalfinset": "Jeu d'ailerons elliptiques",
     "freeformfinset": "Jeu d'ailerons de forme libre",
@@ -1727,6 +1736,13 @@
     "filletDensity": "Masse volumique du congé",
     "instanceCount": "Nombre d'instances",
     "crossSection": "Section",
+    "airfoil": "Profil d'aileron RASAero",
+    "airfoilSection": "Forme du profil",
+    "airfoilLeDiamond": "Chanfrein du bord d'attaque",
+    "airfoilTeDiamond": "Chanfrein du bord de fuite",
+    "finLeRadius": "Rayon du bord d'attaque",
+    "nozzleExitDiameter": "Diamètre de sortie de tuyère",
+    "airfoilHint": "Lu seulement par le modèle MMRocket. Les chanfreins forment les profils hexagonaux et en coin ; 0 garde les proportions par défaut.",
     "clipped": "Profil tronqué",
     "flipped": "Inversée (cône de queue)",
     "clusterScale": "Espacement du groupe",
@@ -1853,7 +1869,14 @@
     "autoFinTab": "Calculer automatiquement",
     "autoFinTabTip": "Détermine la hauteur et la longueur de la languette d'après les tubes internes et les anneaux de centrage du corps où se trouve l'aileron",
     "ignore": "Ignorer cette pièce",
-    "ignoreHint": "Conservée dans la conception et le fichier .ork, mais exclue de tout ce que l’application calcule : masse, CG, CP, traînée et chaque simulation. Les pièces qu’elle contient sont aussi exclues. OpenRocket bureau l’inclut toujours."
+    "ignoreHint": "Conservée dans la conception et le fichier .ork, mais exclue de tout ce que l’application calcule : masse, CG, CP, traînée et chaque simulation. Les pièces qu’elle contient sont aussi exclues. OpenRocket bureau l’inclut toujours.",
+    "fairingForeShape": "Forme avant",
+    "fairingAftShape": "Forme arrière",
+    "clocking": "Orientation",
+    "dragClass": "Type de traînée",
+    "bumpCount": "Nombre",
+    "plateAngle": "Angle de la plaque",
+    "cdFrontal": "Cd frontal (0 : selon le type)"
   },
   "opensAt": {
     "auto": "Automatique",
@@ -2294,6 +2317,7 @@
     "resetToDefault": "Rétablir la valeur par défaut",
     "saveAsDefault": "Enregistrer comme valeur par défaut",
     "stepperDefault": "Par défaut ({{method}})",
+    "aeroModelDefault": "Par défaut ({{model}})",
     "saveAsDefaultMixed": "Les simulations cochées utilisent des options différentes : il n'y a donc pas un seul jeu à enregistrer. Cochez-en une pour enregistrer ses options par défaut.",
     "optionsHint": "Vide suit le réglage global (Réglages › Simulation).",
     "aeroTablesTag": "Aéro personnalisée",
@@ -2668,6 +2692,25 @@
     "square": "Carrée",
     "rounded": "Arrondie",
     "airfoil": "Profil d'aile"
+  },
+  "fairingShape": {
+    "streamlined": "Profilée",
+    "halfround": "Demi-ronde",
+    "box": "Carrée"
+  },
+  "dragClass": {
+    "streamlined": "Profilée",
+    "streamlinedbase": "Profilée, culot plat",
+    "plate": "Plaque"
+  },
+  "airfoilSection": {
+    "none": "Aucun (utiliser la section)",
+    "hexagonal": "Hexagonal",
+    "naca": "NACA",
+    "doublewedge": "Double coin",
+    "biconvex": "Biconvexe",
+    "hexbluntbase": "Hexagonal, culot plat",
+    "singlewedge": "Coin simple"
   },
   "massComponentType": {
     "masscomponent": "Composant de masse",
@@ -3338,5 +3381,68 @@
     "partComment": "Astuce de traînée de culot : un cône sans masse ni traînée qui corrige le CP pour la traînée de culot. Ce n’est pas une vraie pièce.",
     "statsTag": "Astuce de traînée de culot",
     "statsTagHint": "La stabilité, le CP et le Cd incluent le cône de queue de l’astuce de traînée de culot. Les simulations non."
+  },
+  "rules": {
+    "title": "Règles de vol (Astra)",
+    "astraHint": "Seul le moteur Astra les vole. Les vols OpenRocket ignorent tout ce qui est ici.",
+    "rollControl": "Contrôle du roulis",
+    "rollControlHint": "L'extension Roll Control d'OpenRocket bureau : dès l'heure de départ, un régulateur PI tourne le calage du jeu d'ailerons nommé pour tenir la vitesse de roulis visée, sans dépasser la vitesse d'aileron et dans l'angle d'aileron maximal (un jeu d'ailerons tourne au plus de 15°). Enregistré dans le .ork.",
+    "controlFin": "Jeu d'ailerons",
+    "missingFin": "{{name}} (absent)",
+    "missingFinNote": "Aucun jeu d'ailerons de la conception ne porte ce nom. Le vol est refusé tant que vous n'en choisissez pas un.",
+    "rollStart": "Heure de départ",
+    "rollSetPoint": "Roulis visé",
+    "finRate": "Vitesse d'aileron",
+    "maxFinAngle": "Angle d'aileron maximal",
+    "kp": "Gain proportionnel (KP)",
+    "ki": "Gain intégral (KI)",
+    "airStart": "Départ en vol",
+    "airStartHint": "L'extension Air-start d'OpenRocket bureau : le vol commence au-dessus du site de lancement, déjà en mouvement le long de la fusée. Enregistré dans le .ork.",
+    "airStartAltitude": "Altitude de départ",
+    "airStartVelocity": "Vitesse de départ",
+    "stop": "Arrêter la simulation",
+    "stopHint": "L'extension Stop Simulation d'OpenRocket bureau : le vol s'arrête à ce temps, en secondes entières, ou après ce nombre de pas, au premier atteint. Enregistré dans le .ork.",
+    "stopTime": "Arrêt au temps",
+    "stopStep": "Arrêt après pas",
+    "eventRules": "Règles d'événement",
+    "eventRulesHint": "Conservées avec cette simulation dans l'application, pas dans le .ork. Une règle d'allumage ou de déploiement agit quand l'altitude ou la vitesse franchit sa valeur après que la fusée a quitté le guide de lancement, et remplace l'allumage propre de cet étage ou le déploiement propre de ce dispositif.",
+    "noRules": "Aucune règle d'événement.",
+    "actionLabel": "Action de la règle",
+    "eventLabel": "Événement",
+    "stageLabel": "Étage",
+    "deviceLabel": "Dispositif de récupération",
+    "remove": "Supprimer la règle",
+    "missingOption": "(pièce absente)",
+    "missingPart": "La pièce que nomme cette règle n'est pas dans la conception. Le vol est refusé tant que vous n'en choisissez pas une autre.",
+    "when": "quand",
+    "quantityLabel": "Mesure",
+    "comparisonLabel": "Sens",
+    "value": "Valeur",
+    "delay": "Délai",
+    "action": {
+      "stop": "Arrêter le vol à",
+      "ignite": "Allumer l'étage",
+      "deploy": "Déployer"
+    },
+    "add": {
+      "stop": "+ Arrêt",
+      "ignite": "+ Allumage",
+      "deploy": "+ Déploiement"
+    },
+    "event": {
+      "LAUNCHROD": "sortie du guide",
+      "BURNOUT": "fin de combustion",
+      "STAGE_SEPARATION": "séparation d'étage",
+      "APOGEE": "apogée",
+      "RECOVERY_DEVICE_DEPLOYMENT": "déploiement de récupération"
+    },
+    "quantity": {
+      "altitude": "altitude",
+      "speed": "vitesse"
+    },
+    "comparison": {
+      "above": "passe au-dessus de",
+      "below": "passe sous"
+    }
   }
 }

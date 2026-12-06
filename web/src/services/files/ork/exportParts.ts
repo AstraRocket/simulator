@@ -1,4 +1,5 @@
 import type { ComponentNode, ComponentPosition } from '../../../engine/types';
+import { NO_AIRFOIL_SECTION } from '../../../engine/noneSection';
 import { nodeShape, shapeParamDefault } from '../../../tree/shapeProfile';
 import { num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';
@@ -184,7 +185,7 @@ function overrides(w: OrkWriter, depth: number, node: ComponentNode): void {
 // Written only when set: desktop warns on these extension tags.
 export function airfoilXml(w: OrkWriter, depth: number, node: ComponentNode): void {
   const section = node['airfoilSection'];
-  if (typeof section === 'string' && section) {
+  if (typeof section === 'string' && section && section !== NO_AIRFOIL_SECTION) {
     w.emit(depth, `<airfoilsection>${escapeXml(section)}</airfoilsection>`);
   }
   for (const [key, tag] of [
