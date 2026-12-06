@@ -10,7 +10,7 @@ import { isLengthUnit } from '../../../../engine-astra/ts/aero/units';
 import { checkExpressions } from '../../../../engine-astra/ts/expressions/expressions';
 import { motorSimilarity, motorStatistics } from '../../../../engine-astra/ts/sim/motorCurve';
 import type { EngineBackend, EngineDesign } from '../contract';
-import type { BatchRequest, BatchSummary } from '../types';
+import type { AeroModelId, BatchRequest, BatchSummary } from '../types';
 import { errorMessage } from '../../services/app/errorMessage';
 
 export { AstraKernelUnavailable, AstraNotImplemented } from '../../../../engine-astra/ts/design';
@@ -63,9 +63,7 @@ export function __setAstraKernelForTests(k: AstraKernel | null): void {
 
 /** OpenRocket's default display unit; setLengthUnit ignores a symbol it does not know, as OpenRocket does. */
 let lengthUnit = 'cm';
-let rogersKbfDefault = false;
-let supersonicAeroDefault = false;
-let stubbyNoseFloorDefault = false;
+let aeroModelDefault: AeroModelId = 'openrocket';
 /** Bumped by reset: every design built before it is void. */
 let generation = 0;
 
@@ -98,9 +96,7 @@ function astraDesign(design: AstraDesign): EngineDesign {
     setMotorById: (id, motor) => live().setMotorById(id, motor),
     setMotorIgnitionById: (id, event, delayS) => live().setMotorIgnitionById(id, event, delayS),
     setStageActiveById: (id, active) => live().setStageActiveById(id, active),
-    setRogersKbf: (enabled) => live().setRogersKbf(enabled),
-    setSupersonicAero: (enabled) => live().setSupersonicAero(enabled),
-    setStubbyNoseFloor: (enabled) => live().setStubbyNoseFloor(enabled),
+    setAeroModel: (model) => live().setAeroModel(model),
     staticInfo: () => live().staticInfo(),
     componentInfo: (id) => live().componentInfo(id),
     componentMasses: () => live().componentMasses(),
@@ -138,14 +134,8 @@ export const astraBackend: EngineBackend = {
     if (isLengthUnit(symbol)) lengthUnit = symbol;
   },
   lengthUnit: () => lengthUnit,
-  setRogersKbfDefault: (enabled) => {
-    rogersKbfDefault = enabled;
-  },
-  setSupersonicAeroDefault: (enabled) => {
-    supersonicAeroDefault = enabled;
-  },
-  setStubbyNoseFloorDefault: (enabled) => {
-    stubbyNoseFloorDefault = enabled;
+  setAeroModelDefault: (model) => {
+    aeroModelDefault = model;
   },
   build: (tree) => {
     // The kernel is read at each call, so a design built before a trap flies on the kernel loaded after it.
@@ -155,9 +145,7 @@ export const astraBackend: EngineBackend = {
       },
       lengthUnit: () => lengthUnit,
     });
-    if (rogersKbfDefault) design.setRogersKbf(true);
-    if (supersonicAeroDefault) design.setSupersonicAero(true);
-    if (stubbyNoseFloorDefault) design.setStubbyNoseFloor(true);
+    design.setAeroModel(aeroModelDefault);
     return astraDesign(design);
   },
   reset: () => {

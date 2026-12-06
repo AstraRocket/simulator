@@ -836,7 +836,7 @@ describe.each(TARGETS)('on $id', (target) => {
     const or = setUp(backend.build(tree), s);
     const astra = setUp(buildAstra(tree), s);
     if (o.rogersKbf) {
-      or.setRogersKbf(true);
+      raw.setRogersModifiedBarrowman((or as unknown as { rawHandle: number }).rawHandle, true);
       astra.setRogersKbf(true);
     }
     if (o.supersonicAero) {
@@ -894,7 +894,7 @@ describe.each(TARGETS)('on $id', (target) => {
         const or = setUp(backend.build(s.tree), s);
         const astra = setUp(buildAstra(s.tree), s);
         if ('rogersKbf' in options) {
-          or.setRogersKbf(true);
+          raw.setRogersModifiedBarrowman((or as unknown as { rawHandle: number }).rawHandle, true);
           astra.setRogersKbf(true);
         }
         if ('supersonicAero' in options) {

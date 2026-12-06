@@ -6,12 +6,13 @@ import { errorMessage } from '../../../services/app/errorMessage';
 import { KeyedError } from '../../../i18n/keyedError';
 import type { CustomExpression, ExpressionFault } from '../../../services/flight/customExpressions';
 import { curveProblem } from '../../../services/motors/motorCurve';
-import { refuseAstraOnlyOptions } from '../../astraOnly';
+import { AstraOnlyOptionError, refuseAstraOnlyOptions } from '../../astraOnly';
 import { withoutNoneSections } from '../../noneSection';
 import { withoutProtuberances } from '../../protuberances';
 import type { EngineDesign, EngineLoadStatus } from '../../contract';
 import {
   PLUGGED_DELAY,
+  type AeroModelId,
   type AeroSweep,
   type AeroSweepOptions,
   type ComponentInfo,
@@ -328,6 +329,14 @@ export class OpenRocketDesign implements EngineDesign {
     return design;
   }
 
+  /** OpenRocket flies only its own model: every switch off. */
+  setAeroModel(model: AeroModelId): void {
+    if (model !== 'openrocket') throw new AstraOnlyOptionError('aeroModel');
+    this.setRogersKbf(false);
+    this.setSupersonicAero(false);
+    this.setStubbyNoseFloor(false);
+  }
+
   /** Per handle; the bridge reads it each time it builds the aerodynamic calculators. */
   setRogersKbf(enabled: boolean): void {
     callEngine('setRogersModifiedBarrowman', () => eng().setRogersModifiedBarrowman(this.handle, enabled));
@@ -419,9 +428,7 @@ export class OpenRocketDesign implements EngineDesign {
 
   simulate(options: SimulationOptions = {}): FlightResult {
     refuseAstraOnlyOptions(options);
-    if (options.rogersKbf !== undefined) this.setRogersKbf(options.rogersKbf);
-    if (options.supersonicAero !== undefined) this.setSupersonicAero(options.supersonicAero);
-    if (options.stubbyNoseFloor !== undefined) this.setStubbyNoseFloor(options.stubbyNoseFloor);
+    if (options.aeroModel !== undefined) this.setAeroModel(options.aeroModel);
     const raw = callEngine('simulate', () =>
       eng().simulateJson(
         this.handle,

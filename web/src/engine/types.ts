@@ -32,6 +32,13 @@ export const PLUGGED_DELAY = 1e9;
 
 export type SimStepper = 'rk4' | 'rk6';
 
+/**
+ * The aerodynamic models, by the id the app stores: OpenRocket's own Extended Barrowman, or MMRocket, mmrocket-sim's
+ * model built on RASAero II's methods. Astra flies each (engine-astra/ts/aero/models.ts); OpenRocket only its own.
+ */
+export const AERO_MODEL_IDS = ['openrocket', 'mmrocket'] as const;
+export type AeroModelId = (typeof AERO_MODEL_IDS)[number];
+
 export interface SimulationOptions {
   launchRodLength?: number;
   /** Radians from vertical. */
@@ -76,12 +83,11 @@ export interface SimulationOptions {
   guideAwareRodClearance?: boolean;
   /** m/s. */
   railExitMinSpeed?: number;
-  /** Omitted follows {@link setKernelRogersKbf}. Off keeps the flight bit-identical to upstream (`FinSetCalc`). */
-  rogersKbf?: boolean;
-  /** Omitted follows the backend's default. Off keeps the flight to upstream's Extended Barrowman. */
-  supersonicAero?: boolean;
-  /** Omitted follows the backend's default. Off keeps the nose drag upstream's. */
-  stubbyNoseFloor?: boolean;
+  /**
+   * Omitted follows the backend's default (`setAeroModelDefault`); it stays set on the design afterward. A backend
+   * that does not fly the model refuses it.
+   */
+  aeroModel?: AeroModelId;
   /** CSV rows, header first (`mach[,aoa],cd`): flies this drag table in place of Barrowman. */
   dragLookup?: string[];
   /** CSV rows, header first (`mach[,aoa],cn,cm,cp`, CP in m): flies this table in place of Barrowman. */

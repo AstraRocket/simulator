@@ -1,13 +1,13 @@
-import type { SimulationOptions } from '../../engine/types';
+import { AERO_MODEL_IDS, type AeroModelId, type SimulationOptions } from '../../engine/types';
 
 /**
  * Which aerodynamics a flight uses: OpenRocket's own Extended Barrowman, or MMRocket, mmrocket-sim's model built on
  * RASAero II's methods (supersonic corrections, fin interference and the stubby-nose floor) as one choice. The
- * engines keep the three switches apart; the app offers them only together.
+ * engine maps a model to its parts (engine-astra/ts/aero/models.ts).
  */
-export type AeroModel = 'openrocket' | 'mmrocket';
+export type AeroModel = AeroModelId;
 
-export const AERO_MODELS: readonly AeroModel[] = ['openrocket', 'mmrocket'];
+export const AERO_MODELS: readonly AeroModel[] = AERO_MODEL_IDS;
 
 /** Each model's name. */
 export const AERO_MODEL_LABELS: Record<AeroModel, string> = {
@@ -19,15 +19,11 @@ export const AERO_MODEL_LABELS: Record<AeroModel, string> = {
 export const flownAeroModel = (model: AeroModel, onAstra: boolean): AeroModel => (onAstra ? model : 'openrocket');
 
 export const aeroModelOf = (v: unknown, fallback: AeroModel = 'openrocket'): AeroModel =>
-  v === 'openrocket' || v === 'mmrocket' ? v : fallback;
+  AERO_MODELS.find((m) => m === v) ?? fallback;
 
-/** The engines' switches for a model; none at all when there is no model, so the backend default applies. */
-export function aeroModelOptions(
-  model: AeroModel | undefined,
-): Pick<SimulationOptions, 'rogersKbf' | 'supersonicAero' | 'stubbyNoseFloor'> {
-  if (model === undefined) return {};
-  const on = model === 'mmrocket';
-  return { rogersKbf: on, supersonicAero: on, stubbyNoseFloor: on };
+/** A flight's model; none at all when there is no model, so the backend default applies. */
+export function aeroModelOptions(model: AeroModel | undefined): Pick<SimulationOptions, 'aeroModel'> {
+  return model === undefined ? {} : { aeroModel: model };
 }
 
 /**

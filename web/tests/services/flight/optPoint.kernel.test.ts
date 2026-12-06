@@ -31,8 +31,8 @@ describe('one optimizer point, through the kernel', () => {
     expect(p.figures?.landingDistance).toBeGreaterThanOrEqual(0);
   });
 
-  it('reads the stability the design panel shows with Rogers Kbf and the base drag hack on', () => {
-    // Elliptical fins: Kbf adds body carryover there, so the setting moves the CP.
+  it("reads the stability the design panel shows with the base drag hack on, on the run's model whatever the worker's default", () => {
+    // Elliptical fins: Kbf adds body carryover there, so a stray kernel default would move the CP.
     const hacked = {
       baseDragHack: true,
       components: [
@@ -57,23 +57,24 @@ describe('one optimizer point, through the kernel', () => {
       ],
     } as unknown as RocketTree;
     const cfg = newFlightConfig({ tube: { spec: C6 } });
-    // The design panel's own path: the kernel default set, then a static build's readout.
+    // The design panel's own path: OpenRocket's model, then a static build's readout.
+    const res = computeStaticInfo(hacked, cfg);
+    if ('error' in res) throw new Error(JSON.stringify(res.error));
+    const shown: StaticInfo = res.info;
+    // A worker whose kernel default differs: the run's model, from the options, wins.
     setKernelRogersKbf(true);
-    let shown: StaticInfo;
+    let p: ReturnType<typeof evaluateOptPoint>;
     try {
-      const res = computeStaticInfo(hacked, cfg);
-      if ('error' in res) throw new Error(JSON.stringify(res.error));
-      shown = res.info;
+      p = evaluateOptPoint({
+        tree: hacked,
+        config: cfg,
+        options: { ...options, aeroModel: 'openrocket' },
+        limits: null,
+        fly: false,
+      });
     } finally {
       setKernelRogersKbf(false);
     }
-    const p = evaluateOptPoint({
-      tree: hacked,
-      config: cfg,
-      options: { ...options, rogersKbf: true },
-      limits: null,
-      fly: false,
-    });
     expect(p.static.cp).toBe(shown.cp);
     expect(p.static.cg).toBe(shown.cg);
     expect(p.static.calibers).toBe(shown.stabilityCalibers);

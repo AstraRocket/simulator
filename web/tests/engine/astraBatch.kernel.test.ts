@@ -64,16 +64,16 @@ const METRICS: readonly BatchMetric[] = [
   'optimumDelay',
 ];
 
-/** What samples of one design vary. Rogers Kbf set by one sample stays set for those after it, as on a design. */
+/** What samples of one design vary. A model set by one sample stays set for those after it, as on a design. */
 const SAMPLES: SimulationOptions[] = [
   {},
   { windAverage: 0 },
   { windAverage: 6, windStdDeviation: 1.5, randomSeed: 7 },
   { launchRodAngle: 0.08, launchRodDirection: 1.2 },
   { launchRodLength: 2.5, timeStep: 0.02 },
-  { rogersKbf: true },
+  { aeroModel: 'mmrocket' },
   { windAverage: 3 },
-  { rogersKbf: false, stepper: 'rk6' },
+  { aeroModel: 'openrocket', stepper: 'rk6' },
   { stepper: 'rk9' as SimulationOptions['stepper'] },
   { railExitMinSpeed: 15 },
   { dragLookup: ['Mach,AoA,CD', '0,0,0.5', '0,10,0.8', '1,0,0.7', '1,10,1.1', '3,0,0.4'] },

@@ -67,7 +67,7 @@ export interface EngineDesign {
     delayS?: number,
   ): void;
   setStageActiveById(componentId: string, active: boolean): void;
-  setRogersKbf(enabled: boolean): void;
+  setAeroModel(model: AeroModelId): void;
   staticInfo(): StaticInfo;
   componentInfo(componentId: string): ComponentInfo;
   componentMasses(): ComponentMass[];
@@ -91,7 +91,7 @@ export interface EngineBackend {
   onLost(listener: () => void): () => void;
   setLengthUnit(symbol: string): void;
   lengthUnit(): string;
-  setRogersKbfDefault(enabled: boolean): void;
+  setAeroModelDefault(model: AeroModelId): void; // 'openrocket' | 'mmrocket'
   build(tree: RocketTree): EngineDesign;
   reset(): void; // voids every design built so far
   runBatch(design: EngineDesign, request: BatchRequest): BatchSummary[];

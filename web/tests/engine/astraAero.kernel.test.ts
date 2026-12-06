@@ -302,7 +302,7 @@ describe.each(TARGETS)('on $id', (target) => {
     const astra = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s);
     const handle = (or as unknown as { rawHandle: number }).rawHandle;
     if (flags.rogersKbf) {
-      or.setRogersKbf(true);
+      raw.setRogersModifiedBarrowman(handle, true);
       astra.setRogersKbf(true);
     }
     if (flags.supersonicAero) {

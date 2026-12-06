@@ -893,7 +893,6 @@ function drawFlight(d: Draw, tree: RocketTree, expressions: CustomExpression[]):
   if (d.chance(0.1)) o.mainLowSpeedWarn = d.num(1, 10);
   if (d.chance(0.15)) o.guideAwareRodClearance = true;
   if (d.chance(0.15)) o.railExitMinSpeed = d.num(5, 25);
-  if (d.chance(0.15)) o.rogersKbf = d.chance(0.5);
   if (d.chance(0.07)) o.dragLookup = dragTable(d);
   if (d.chance(0.05)) o.stabilityLookup = stabilityTable(d, treeLength(tree));
   if (d.chance(0.5)) o.series = d.pick(['summary', 'full']);

@@ -81,17 +81,24 @@ describe('batchChunks', () => {
     expect(batchChunks({ samples: [], metrics }, 4)).toEqual([]);
   });
 
-  it("carries a sample's rogersKbf to the samples after it that set none, as one design would keep it", () => {
+  it("carries a sample's aeroModel to the samples after it that set none, as one design would keep it", () => {
     const chunks = batchChunks(
       {
-        samples: [{}, { rogersKbf: true }, {}, { windAverage: 3 }, { rogersKbf: false }, {}],
+        samples: [{}, { aeroModel: 'mmrocket' }, {}, { windAverage: 3 }, { aeroModel: 'openrocket' }, {}],
         metrics,
       },
       6,
     );
-    expect(chunks.map((c) => c.samples[0]!.rogersKbf)).toEqual([undefined, true, true, true, false, false]);
+    expect(chunks.map((c) => c.samples[0]!.aeroModel)).toEqual([
+      undefined,
+      'mmrocket',
+      'mmrocket',
+      'mmrocket',
+      'openrocket',
+      'openrocket',
+    ]);
     // The base's own setting is every sample's already.
-    const based = batchChunks({ base: { rogersKbf: true }, samples: [{}, {}], metrics }, 2);
+    const based = batchChunks({ base: { aeroModel: 'mmrocket' }, samples: [{}, {}], metrics }, 2);
     expect(based.map((c) => c.samples[0])).toEqual([{}, {}]);
   });
 });

@@ -216,10 +216,7 @@ export function useWorkspaceEffects() {
     }
     const build = () => {
       engine().setLengthUnit(lengthUnit);
-      const mmrocket = flownAeroModel(aeroModel, pageBackendPref() === 'astra') === 'mmrocket';
-      engine().setRogersKbfDefault(mmrocket);
-      engine().setSupersonicAeroDefault(mmrocket);
-      engine().setStubbyNoseFloorDefault(mmrocket);
+      engine().setAeroModelDefault(flownAeroModel(aeroModel, pageBackendPref() === 'astra'));
       const store = useWorkspaceStore.getState();
       // Read from the store, not closed over: the deps are only narrow rebuild keys.
       const res = computeStaticInfo(store.tree, selectConfig(store));

@@ -18,7 +18,7 @@ function spied(loaded: string) {
   const spies = {
     load: vi.fn(() => Promise.resolve(loaded)),
     setLengthUnit: vi.fn(),
-    setRogersKbfDefault: vi.fn(),
+    setAeroModelDefault: vi.fn(),
     reset: vi.fn(),
   };
   return { spies, backend: { ...backend({}), ...spies } as unknown as EngineBackend };
@@ -137,12 +137,12 @@ describe('compareBackend', () => {
     const c = compareBackend(ref.backend, other.backend, [], () => {});
     await expect(c.load()).resolves.toBe('or-wasm');
     c.setLengthUnit('in');
-    c.setRogersKbfDefault(true);
+    c.setAeroModelDefault('mmrocket');
     c.reset();
     for (const { spies } of [ref, other]) {
       expect(spies.load).toHaveBeenCalledOnce();
       expect(spies.setLengthUnit).toHaveBeenCalledWith('in');
-      expect(spies.setRogersKbfDefault).toHaveBeenCalledWith(true);
+      expect(spies.setAeroModelDefault).toHaveBeenCalledWith('mmrocket');
       expect(spies.reset).toHaveBeenCalledOnce();
     }
   });

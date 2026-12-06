@@ -226,13 +226,13 @@ describe('the aerodynamic model', () => {
   const config = newFlightConfig();
   const sim = () => newSimulation('A', config.id, base);
 
-  it('passes the MMRocket model to astra as all three of its switches, and never to OpenRocket', () => {
-    const on = { rogersKbf: true, supersonicAero: true, stubbyNoseFloor: true };
-    const off = { rogersKbf: false, supersonicAero: false, stubbyNoseFloor: false };
-    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket', engine: 'astra' })).toMatchObject(on);
-    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket' })).toMatchObject(off);
-    expect(simConditions(base, PREFS)).toMatchObject(off);
-    expect('rogersKbf' in simConditions(base)).toBe(false);
+  it('passes the MMRocket model to astra, and never to OpenRocket', () => {
+    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket', engine: 'astra' })).toMatchObject({
+      aeroModel: 'mmrocket',
+    });
+    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket' })).toMatchObject({ aeroModel: 'openrocket' });
+    expect(simConditions(base, PREFS)).toMatchObject({ aeroModel: 'openrocket' });
+    expect('aeroModel' in simConditions(base)).toBe(false);
   });
 
   it("on OpenRocket's model, keys a result as before the choice existed, so saved runs stay current", () => {

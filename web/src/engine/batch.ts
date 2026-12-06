@@ -106,21 +106,23 @@ export function batchBySimulating(design: EngineDesign, request: BatchRequest): 
 /**
  * A batch split into at most `parts` chunks, near equal in size, for workers to fly apart; mergeBatchChunks puts their
  * results back in sample order. The samples are dealt out in turn (chunk k flies samples k, k + parts, ...), so a
- * sweep whose flights grow longer or shorter along the list loads every chunk alike. A sample's `rogersKbf`, `supersonicAero` or `stubbyNoseFloor` stays set
- * on the design for the samples after it, so each sample that sets none is given the one an earlier sample left, and
+ * sweep whose flights grow longer or shorter along the list loads every chunk alike. A sample's `aeroModel` stays set on the design for the samples after it, so each sample that sets none is given the one an earlier sample left, and
  * a chunk flown on a fresh design flies each sample as one run would.
  */
+/** The options a flight leaves set on its design. */
+const STICKY = ['aeroModel'] as const;
+
 export function batchChunks(request: BatchRequest, parts: number): BatchRequest[] {
   const n = request.samples.length;
   const count = Math.max(1, Math.min(Math.floor(parts), n));
   // Each sticky setting carried alike: a sample that sets none flies the one an earlier sample left.
-  const carried: { rogersKbf?: boolean; supersonicAero?: boolean; stubbyNoseFloor?: boolean } = {};
+  const carried: Pick<SimulationOptions, (typeof STICKY)[number]> = {};
   const samples = request.samples.map((sample) => {
     const merged = { ...request.base, ...sample };
     let out = sample;
-    for (const key of ['rogersKbf', 'supersonicAero', 'stubbyNoseFloor'] as const) {
+    for (const key of STICKY) {
       const own = merged[key];
-      if (own !== undefined) carried[key] = own;
+      if (own !== undefined) Object.assign(carried, { [key]: own });
       else if (carried[key] !== undefined) out = { ...out, [key]: carried[key] };
     }
     return out;

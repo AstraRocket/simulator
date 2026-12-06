@@ -75,8 +75,12 @@ const atMach2 = (f?: object) => {
   return { cp: s.cp[0]!, cd: s.powerOff.total[0]! };
 };
 
-const apogee = (supersonicAero?: boolean) =>
-  built().simulate({ launchRodLength: 1, randomSeed: 1, maxTime: 20, supersonicAero }).summary.maxAltitude;
+/** A flight's apogee, the design's own switch set first when given. */
+const apogee = (supersonicAero?: boolean) => {
+  const d = built();
+  if (supersonicAero !== undefined) d.setSupersonicAero(supersonicAero);
+  return d.simulate({ launchRodLength: 1, randomSeed: 1, maxTime: 20 }).summary.maxAltitude;
+};
 
 describe('the supersonic aero setting', () => {
   it('moves the CP and the drag at Mach 2 once the kernel default is on', () => {
@@ -95,7 +99,7 @@ describe('the supersonic aero setting', () => {
     expect(atMach2(wedge).cd).not.toBe(atMach2(plain).cd);
   });
 
-  it('a flight given the option flies it, whatever the kernel default', () => {
+  it('a design given the switch flies it, whatever the kernel default', () => {
     const off = apogee(false);
     expect(apogee()).toBe(off);
     const on = apogee(true);

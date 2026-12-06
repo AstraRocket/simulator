@@ -58,7 +58,8 @@ const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
 const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
 let kernel: AstraKernel;
 
-type Setup = Scenario['setup'];
+/** A scenario's setup, and Rogers Kbf set on the design: each engine's own switch, which the contract does not carry. */
+type Setup = Scenario['setup'] & { rogersKbf?: boolean };
 
 function setUp<D extends EngineDesign | AstraDesign>(design: D, setup: Setup): D {
   for (const { mountId, motor, ignition } of setup.motors) {
@@ -66,6 +67,7 @@ function setUp<D extends EngineDesign | AstraDesign>(design: D, setup: Setup): D
     if (ignition) design.setMotorIgnitionById(mountId, ignition.event, ignition.delay);
   }
   for (const id of setup.groundedStages) design.setStageActiveById(id, false);
+  if (setup.rogersKbf) (design as unknown as { setRogersKbf(on: boolean): void }).setRogersKbf(true);
   return design;
 }
 
@@ -280,8 +282,8 @@ const FOCUSED: Case[] = [
   {
     id: 'Rogers Kbf in flight',
     tree: byId('clustered-motors').tree,
-    setup: byId('clustered-motors').setup,
-    options: { ...byId('clustered-motors').flight, rogersKbf: true },
+    setup: { ...byId('clustered-motors').setup, rogersKbf: true },
+    options: byId('clustered-motors').flight,
   },
 ];
 

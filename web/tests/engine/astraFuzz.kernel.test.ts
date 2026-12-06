@@ -178,9 +178,7 @@ function delegate(d: EngineDesign, side: 'or' | 'astra'): EngineDesign {
     setMotorById: (id, m) => unwrapped(() => d.setMotorById(id, m)),
     setMotorIgnitionById: (id, e, s) => unwrapped(() => d.setMotorIgnitionById(id, e, s)),
     setStageActiveById: (id, a) => unwrapped(() => d.setStageActiveById(id, a)),
-    setRogersKbf: (e) => unwrapped(() => d.setRogersKbf(e)),
-    setSupersonicAero: (e) => unwrapped(() => d.setSupersonicAero(e)),
-    setStubbyNoseFloor: (e) => unwrapped(() => d.setStubbyNoseFloor(e)),
+    setAeroModel: (m) => unwrapped(() => d.setAeroModel(m)),
     staticInfo: () => unwrapped(() => d.staticInfo()),
     componentInfo: (id) => unwrapped(() => d.componentInfo(id)),
     componentMasses: () => unwrapped(() => d.componentMasses()),
@@ -199,7 +197,7 @@ function orSide(c: FuzzCase): EngineBackend {
     build: (tree) => {
       const d = unwrapped(() => base.build(tree));
       const handle = (d as unknown as { rawHandle: number }).rawHandle;
-      if (c.models.rogersKbf) d.setRogersKbf(true);
+      if (c.models.rogersKbf) raw.setRogersModifiedBarrowman(handle, true);
       if (c.models.supersonicAero) raw.setSupersonicAero(handle, true);
       if (c.models.stubbyNoseFloor) raw.setStubbyNoseDrag(handle, true);
       return delegate(d, 'or');
@@ -224,9 +222,7 @@ function astraSide(c: FuzzCase): EngineBackend {
           setMotorById: (id, m) => a.setMotorById(id, m),
           setMotorIgnitionById: (id, e, s) => a.setMotorIgnitionById(id, e, s),
           setStageActiveById: (id, on) => a.setStageActiveById(id, on),
-          setRogersKbf: (e) => a.setRogersKbf(e),
-          setSupersonicAero: (e) => a.setSupersonicAero(e),
-          setStubbyNoseFloor: (e) => a.setStubbyNoseFloor(e),
+          setAeroModel: (m) => a.setAeroModel(m),
           staticInfo: () => a.staticInfo(),
           componentInfo: (id) => a.componentInfo(id),
           componentMasses: () => a.componentMasses(),
