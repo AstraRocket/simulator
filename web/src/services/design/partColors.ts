@@ -34,6 +34,7 @@ const TYPE_TO_KEY: Partial<Record<ComponentType, PartKey>> = {
   transition: 'nose',
   bodytube: 'body',
   fairing: 'body',
+  protuberance: 'body',
   trapezoidfinset: 'fins',
   ellipticalfinset: 'fins',
   freeformfinset: 'fins',

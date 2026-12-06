@@ -4,7 +4,7 @@ sidebar_position: 2
 ---
 ## Física {#physics}
 - Ejecuta el **núcleo de física** de OpenRocket: aerodinámica Barrowman extendido, masa y CG, y vuelo RK6 (o RK4).
-- **Motor Astra** *(beta)*: el motor de física propio de AstraRocket, verificado frente a OpenRocket en cada cifra, como alternativa al de OpenRocket. OpenRocket sigue siendo el predeterminado; cámbialo en **[Ajustes ▸ Simulación ▸ Motor de cálculo](./settings.md#engine)**.
+- **Motor Astra** *(beta)*: el motor de física propio de AstraRocket, verificado frente a OpenRocket en cada cifra, como alternativa al de OpenRocket. OpenRocket sigue siendo el predeterminado; cámbialo en **[Ajustes ▸ Simulación ▸ Motor de cálculo](./settings.md#engine)**. Con Astra una simulación también puede volar las extensiones de arranque en el aire y Stop Simulation del escritorio y sus propias **[reglas de eventos](./running-a-simulation.md#flight-rules)**: detenerse en un evento, encender una etapa o desplegar un dispositivo de recuperación cuando la altitud o la velocidad cruza un valor.
 - Las simulaciones de vuelo se ejecutan en un **Web Worker**, fuera del hilo principal, así que la interfaz sigue respondiendo durante el cálculo.
 
 ## Diseño y análisis {#design--analysis}

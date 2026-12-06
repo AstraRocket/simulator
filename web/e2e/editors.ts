@@ -2,7 +2,7 @@ import { expect, openTab, type Page } from './base';
 import type { ComponentType } from '../src/engine/types';
 import en from '../src/i18n/locales/en.json' with { type: 'json' };
 
-type EditorType = Exclude<ComponentType, 'fairing'>;
+type EditorType = Exclude<ComponentType, 'fairing' | 'protuberance'>;
 
 const EDITORS: Record<EditorType, 'default' | 'stage' | 'body'> = {
   stage: 'default',

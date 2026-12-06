@@ -4,6 +4,7 @@
 // Phase 6); the compare backend and the tests use it too.
 // The front end lives in engine-astra/ and imports nothing from the app but the contract's types.
 import { loadKernel, type AstraKernel } from '../../../../engine-astra/ts/kernel';
+import { withoutNoneSections } from '../noneSection';
 import { buildAstraDesign, type AstraDesign } from '../../../../engine-astra/ts/design';
 import { isLengthUnit } from '../../../../engine-astra/ts/aero/units';
 import { checkExpressions } from '../../../../engine-astra/ts/expressions/expressions';
@@ -63,6 +64,8 @@ export function __setAstraKernelForTests(k: AstraKernel | null): void {
 /** OpenRocket's default display unit; setLengthUnit ignores a symbol it does not know, as OpenRocket does. */
 let lengthUnit = 'cm';
 let rogersKbfDefault = false;
+let supersonicAeroDefault = false;
+let stubbyNoseFloorDefault = false;
 /** Bumped by reset: every design built before it is void. */
 let generation = 0;
 
@@ -96,6 +99,8 @@ function astraDesign(design: AstraDesign): EngineDesign {
     setMotorIgnitionById: (id, event, delayS) => live().setMotorIgnitionById(id, event, delayS),
     setStageActiveById: (id, active) => live().setStageActiveById(id, active),
     setRogersKbf: (enabled) => live().setRogersKbf(enabled),
+    setSupersonicAero: (enabled) => live().setSupersonicAero(enabled),
+    setStubbyNoseFloor: (enabled) => live().setStubbyNoseFloor(enabled),
     staticInfo: () => live().staticInfo(),
     componentInfo: (id) => live().componentInfo(id),
     componentMasses: () => live().componentMasses(),
@@ -136,15 +141,23 @@ export const astraBackend: EngineBackend = {
   setRogersKbfDefault: (enabled) => {
     rogersKbfDefault = enabled;
   },
+  setSupersonicAeroDefault: (enabled) => {
+    supersonicAeroDefault = enabled;
+  },
+  setStubbyNoseFloorDefault: (enabled) => {
+    stubbyNoseFloorDefault = enabled;
+  },
   build: (tree) => {
     // The kernel is read at each call, so a design built before a trap flies on the kernel loaded after it.
-    const design = buildAstraDesign(tree, {
+    const design = buildAstraDesign(withoutNoneSections(tree), {
       get kernel() {
         return loaded;
       },
       lengthUnit: () => lengthUnit,
     });
     if (rogersKbfDefault) design.setRogersKbf(true);
+    if (supersonicAeroDefault) design.setSupersonicAero(true);
+    if (stubbyNoseFloorDefault) design.setStubbyNoseFloor(true);
     return astraDesign(design);
   },
   reset: () => {

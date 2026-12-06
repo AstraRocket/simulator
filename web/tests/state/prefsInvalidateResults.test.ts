@@ -39,6 +39,7 @@ describe('changedPrefKeys', () => {
   it('covers every key a flight reads', () => {
     expect([...SIM_PREF_KEYS].sort()).toEqual(
       [
+        'aeroModel',
         'deploymentSpeedWarn',
         'engine',
         'guideAwareRodClearance',
@@ -49,7 +50,6 @@ describe('changedPrefKeys', () => {
         'maxTime',
         'railExitVelocityMin',
         'randomSeed',
-        'rogersKbf',
         'stepper',
         'timeStep',
       ].sort(),
@@ -87,9 +87,9 @@ describe('a change to the global run preferences', () => {
     expect(isStale(row('plain'))).toBe(true);
   });
 
-  it('ages a row when the Rogers Kbf model turns on, and not when it goes back off', () => {
-    setGlobals({ rogersKbf: true });
-    expect(isStale(row('plain'))).toBe(true);
+  it('leaves a row flown on OpenRocket current when the MMRocket model, which only astra flies, is picked', () => {
+    setGlobals({ aeroModel: 'mmrocket' });
+    expect(isStale(row('plain'))).toBe(false);
     setGlobals({});
     expect(isStale(row('plain'))).toBe(false);
   });

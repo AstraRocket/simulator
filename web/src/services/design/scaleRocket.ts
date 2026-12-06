@@ -75,6 +75,7 @@ const LENGTH_KEYS: Record<ComponentType, readonly string[]> = {
   shockcord: ['length', 'radius', 'radialPosition', 'cordLength'],
   masscomponent: ['length', 'radius', 'radialPosition'],
   fairing: [],
+  protuberance: [],
   podset: ['radiusOffset'],
   parallelstage: ['radiusOffset'],
   stage: [],

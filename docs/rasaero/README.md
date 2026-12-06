@@ -47,8 +47,11 @@ Three independent opt-ins, off by default:
 | `airfoilSection` (per fin set) | RASAero fin cross-sections | `FinSet` property |
 
 `BarrowmanCalculator` threads the two booleans into each per-component calculator when it builds
-its calc map (`createCalcObject`), and preserves them across `newInstance()`. Only `rogersKbf` is
-reachable from the app, as an opt-in setting (see Feature #3); `supersonicAero` is not exposed. Validate any change
+its calc map (`createCalcObject`), and preserves them across `newInstance()`. The app offers them
+together, as the opt-in **MMRocket** aerodynamic model (Settings → Simulation → Flight model, or per
+simulation): it sets `rogersKbf`, `supersonicAero` and the stubby-nose floor all on, on the astra engine
+only. The OpenRocket backends still carry the flags (their tests use them), but the app never sets them there. A fin set's `airfoilSection`, its chamfers and
+leading-edge radius, and a stage's `nozzleExitDiameter` are edited in the Design tab. Validate any change
 with `node validation/score.mjs [--supersonic]` (scores vs `validation/anchors.json`).
 
 ---

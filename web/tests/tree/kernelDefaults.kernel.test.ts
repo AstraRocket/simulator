@@ -631,6 +631,8 @@ describe('every KERNEL_DEFAULTS entry has a behavioral case above', () => {
     const labels = new Set(CASES.map(([label]) => label));
     const missing: string[] = [];
     for (const [type, row] of Object.entries(KERNEL_DEFAULTS)) {
+      // mmrocket-sim's drag bump: no OpenRocket kernel builds one (bodyAttachments.test holds its defaults).
+      if (type === 'protuberance') continue;
       for (const field of Object.keys(row)) {
         if (!labels.has(`${type}.${field}`)) missing.push(`${type}.${field}`);
       }

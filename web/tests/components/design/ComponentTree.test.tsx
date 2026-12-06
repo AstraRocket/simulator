@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { useEngineStore } from '../../../src/state/engineStore';
 import { fireEvent, screen } from '@testing-library/react';
 import { ComponentTree } from '../../../src/components/design/ComponentTree';
 import { renderWithProviders } from '../../testing/renderWithProviders';
@@ -73,7 +74,8 @@ describe('ComponentTree add list', () => {
   });
 
   const NOT_OFFERED: Record<string, string> = {
-    fairing: 'not an OpenRocket component: a file-only part the kernel builds as a mass component',
+    fairing: "mmrocket-sim's shroud, offered on the Astra engine only",
+    protuberance: "mmrocket-sim's drag bump, offered on the Astra engine only",
   };
 
   it('offers every part a body tube may hold', () => {
@@ -85,6 +87,17 @@ describe('ComponentTree add list', () => {
       .filter(Boolean);
     const expected = allowedChildren('bodytube').filter((type) => !(type in NOT_OFFERED));
     expect([...offered].sort()).toEqual([...expected].sort());
+  });
+
+  it("offers mmrocket-sim's shroud and drag bump on the Astra engine", () => {
+    useEngineStore.setState({ backend: 'astra' });
+    try {
+      renderWithProviders(<ComponentTree tree={TREE} selectedId="b1" onSelect={() => {}} onAdd={() => {}} />);
+      const offered = screen.getAllByRole('option').map((o) => (o as HTMLOptionElement).value);
+      expect(offered).toEqual(expect.arrayContaining(['fairing', 'protuberance']));
+    } finally {
+      useEngineStore.setState({ backend: null });
+    }
   });
 
   it('adds a rail button and a shock cord', () => {

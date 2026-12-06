@@ -95,6 +95,17 @@ export const COMPONENT_DEFAULTS = {
     width: KERNEL_DEFAULTS.fairing.width,
     height: KERNEL_DEFAULTS.fairing.height,
     mass: KERNEL_DEFAULTS.fairing.mass,
+    // mmrocket-sim's new shroud: a streamlined front and a square back.
+    fairingForeShape: 'streamlined',
+    fairingAftShape: 'box',
+  },
+  protuberance: {
+    length: KERNEL_DEFAULTS.protuberance.length,
+    width: KERNEL_DEFAULTS.protuberance.width,
+    height: KERNEL_DEFAULTS.protuberance.height,
+    mass: KERNEL_DEFAULTS.protuberance.mass,
+    count: KERNEL_DEFAULTS.protuberance.count,
+    plateAngle: KERNEL_DEFAULTS.protuberance.plateAngle,
   },
   recovery: {
     packedLength: KERNEL_DEFAULTS.parachute.length,

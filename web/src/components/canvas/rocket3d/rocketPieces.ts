@@ -542,7 +542,7 @@ function addChildren(b: PieceBuild, at: PieceParent) {
     b.curId = child.id;
     if (isPlanarFinSet(child.type)) addFins(b, child, at);
     else if (child.type === 'tubefinset') addTubeFins(b, child, at);
-    else if (child.type === 'fairing') addFairing(b, child, at);
+    else if (child.type === 'fairing' || child.type === 'protuberance') addFairing(b, child, at);
     else if (child.type === 'launchlug') addLaunchLug(b, child, at);
     else if (child.type === 'railbutton') addRailButton(b, child, at);
     else if (child.type === 'innertube') addInnerTube(b, child, at);

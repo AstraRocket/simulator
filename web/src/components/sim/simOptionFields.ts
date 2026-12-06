@@ -23,7 +23,7 @@ export const SIM_OPTION_FIELDS = [
 
 export type SimOptionField = (typeof SIM_OPTION_FIELDS)[number];
 
-/** Fixed: the bridge always builds a BarrowmanCalculator, with no supersonic-aero extensions. */
+/** The bridge always builds a BarrowmanCalculator; the MMRocket model adds its corrections. */
 export const KERNEL_METHOD_ROWS = [{ label: 'settings.calcMethod', value: 'settings.calcMethodValue' }] as const;
 
 export const STEPPER_LABELS: Record<SimStepper, string> = {

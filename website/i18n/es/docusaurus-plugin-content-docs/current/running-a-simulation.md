@@ -108,6 +108,26 @@ Los campos se separan con comas, puntos y comas o tabuladores, según la primera
 
 La tabla se guarda dentro del `.ork`, en la forma en que la escribe OpenRocket de escritorio, así que un archivo abierto en cualquiera de los dos vuela igual. Una simulación que vuela con una tabla lleva la etiqueta **Aero propia** en la tabla de simulaciones, y su **Método de cálculo** nombra lo que sustituye la tabla. Un archivo de escritorio que solo nombra su CSV mediante una ruta de ese ordenador, sin copia dentro, se abre marcado como desactualizado y con la ruta a la vista; sube ese CSV para volarlo aquí.
 
+## Reglas de vuelo (Astra) {#flight-rules}
+
+La tarjeta **Reglas de vuelo (Astra)**, debajo de las opciones de simulación, reúne lo que solo vuela el [motor Astra](./settings.md#engine). Astra está en beta. La tarjeta solo aparece con Astra: con un motor de OpenRocket seleccionado se oculta, y los vuelos de OpenRocket ignoran todo lo que contiene, así que el vuelo es el mismo que sin ella.
+
+- **Arranque en el aire**: la extensión de arranque en el aire de OpenRocket de escritorio. El vuelo empieza a la **altitud inicial** por encima del lugar de lanzamiento, ya moviéndose a la **velocidad inicial** a lo largo del cohete. Un arranque en el aire vacío de un archivo de escritorio empieza a 100 m y 50 m/s, como en el escritorio.
+- **Detener la simulación**: la extensión Stop Simulation de OpenRocket de escritorio. El vuelo termina en el **tiempo de parada**, en segundos enteros como lo lee el escritorio, o tras el número de **pasos**, lo que llegue antes. Ambos se aplican siempre; los valores por defecto del escritorio son 10 s y 5.000 pasos.
+- **Control de alabeo**: la extensión Roll Control de OpenRocket de escritorio. Desde el **tiempo de inicio**, un controlador PI gira la inclinación del **conjunto de aletas** que nombres (el escritorio lo busca por su nombre exacto) para mantener el **alabeo objetivo**, no más rápido que la **velocidad de aleta** y dentro del **ángulo máximo de aleta**; un conjunto de aletas gira como mucho 15°. **KP** y **KI** son sus ganancias, y se rellenan los valores por defecto del escritorio. Si ningún conjunto de aletas tiene ese nombre, el vuelo se rechaza.
+
+Las tres se guardan en el `.ork` tal como las guarda OpenRocket de escritorio, así que un archivo que las usa vuela igual en el escritorio y aquí con Astra. Un archivo de escritorio que las tiene se abre con una nota que indica que solo funcionan con Astra; las demás extensiones de escritorio, como los scripts, siguen sin funcionar en ningún motor aquí.
+
+Las **reglas de eventos** son propias de esta aplicación y se guardan con la simulación, no en el `.ork`. Añade una con **+ Detener**, **+ Encender** o **+ Desplegar**:
+
+- **Detener el vuelo en** un evento: la salida de la guía de lanzamiento, el fin de combustión, la separación de etapa, el apogeo o un despliegue de recuperación. El vuelo de cada etapa se detiene en su propio primer evento de ese tipo.
+- **Encender etapa**: una etapa por encima de aquella con la que despega el cohete (esa se enciende en el lanzamiento, antes de que ninguna regla pueda actuar, así que no se ofrece): los motores de la etapa se encienden cuando la altitud **sube por encima de** o **baja de** un valor, o la velocidad lo hace, más un retardo opcional. Es un arranque en el aire para una etapa superior, como encender una etapa sustentadora cuando el planeo la ha frenado a una velocidad dada.
+- **Desplegar** un dispositivo de recuperación cuando la altitud o la velocidad cruza un valor, más un retardo opcional.
+
+Una regla actúa cuando la lectura **cruza** su valor después de que el cohete deja la guía de lanzamiento, una vez por vuelo: «la velocidad baja de 50 m/s» espera a que el cohete vaya antes más rápido, así que nunca se dispara en la rampa. Una regla para una etapa o un dispositivo de recuperación **sustituye** el encendido propio de esa etapa o el evento de despliegue propio de ese dispositivo, de modo que vuela lo que dice la regla. Si se borra la pieza que nombra una regla, la regla lo indica y el vuelo se rechaza hasta que elijas otra.
+
+Cambiar cualquier cosa de la tarjeta marca como desactualizados los resultados de Astra de la simulación. Los resultados volados con OpenRocket no se ven afectados.
+
 ## Ejecútala {#run-it}
 
 Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Ruta 3D**, **Traza en tierra** y **Entorno** (consulta [Vistas y análisis](./views-and-analysis.md)).

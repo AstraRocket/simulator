@@ -68,6 +68,22 @@ const NO_KEY = new Set(['text', 'bore', 'derived']);
 // Drawn in the flight view; the kernel has none.
 const APP_ONLY = new Set(['opensAt']);
 
+/**
+ * mmrocket-sim's parts, which no OpenRocket kernel builds as the panel shows them: a fairing is a mass component there,
+ * a protuberance nothing. Astra flies both as carriers (engine-astra/ts/mass/bodyAttachments.ts, bodyAttachments.test).
+ */
+const CARRIED = new Set(['fairing', 'protuberance']);
+const OPENROCKET_FIELDS = Object.entries(FIELDS).filter(([type]) => !CARRIED.has(type));
+
+/** Flown, but not among the fields the bridge's getComponentFields reports, so other tests hold them. */
+const NOT_REPORTED: Record<string, string> = {
+  airfoilSection: 'a RASAero section: supersonicAero.test reads it through the drag',
+  airfoilLeDiamond: 'a RASAero section chamfer, read with its section',
+  airfoilTeDiamond: 'a RASAero section chamfer, read with its section',
+  finLeRadius: 'a RASAero section leading edge, read with its section',
+  nozzleExitDiameter: 'applied to each motor of the stage; the .ork field coverage and flights hold it',
+};
+
 const NOSE: ComponentNode = {
   type: 'nosecone',
   id: 'nose',
@@ -218,7 +234,7 @@ describe('the panel shows what the kernel flies', () => {
     const misses: Miss[] = [];
     const compared = new Set<string>();
     const boundedPastKernel = new Set<string>();
-    for (const [type, fields] of Object.entries(FIELDS)) {
+    for (const [type, fields] of OPENROCKET_FIELDS) {
       for (const [seedLabel, seed] of seeds(type)) {
         for (const c of cases(type, fields, seedLabel, seed)) {
           const tree = syncDerived(host(c.node));
@@ -282,9 +298,15 @@ describe('the panel shows what the kernel flies', () => {
     expect(report, report.join('\n')).toEqual([]);
     expect(Object.keys(KNOWN).filter((rule) => !matched.has(rule))).toEqual([]);
     expect(Object.keys(BOUNDED_PAST_KERNEL).filter((rule) => !boundedPastKernel.has(rule))).toEqual([]);
-    const never = Object.entries(FIELDS).flatMap(([type, fields]) =>
+    const never = OPENROCKET_FIELDS.flatMap(([type, fields]) =>
       fields
-        .filter((f) => !NO_KEY.has(f.kind) && !APP_ONLY.has(f.key) && !compared.has(`${type}.${f.key}`))
+        .filter(
+          (f) =>
+            !NO_KEY.has(f.kind) &&
+            !APP_ONLY.has(f.key) &&
+            !(f.key in NOT_REPORTED) &&
+            !compared.has(`${type}.${f.key}`),
+        )
         .map((f) => `${type}.${f.key}`),
     );
     expect(never).toEqual([]);
@@ -325,7 +347,7 @@ describe('the overrides and materials the panel edits are what the kernel flies'
 
   it('for the mass, CG and drag overrides and the flags that spread them over the parts below', async () => {
     const misses: string[] = [];
-    for (const type of Object.keys(FIELDS).filter((t) => t !== 'stage')) {
+    for (const [type] of OPENROCKET_FIELDS.filter(([t]) => t !== 'stage')) {
       const { app, built } = await build({ ...defaultNode(type as ComponentType), id: 'p', ...OVERRIDES });
       if (typeof built.error === 'string') {
         misses.push(`${type} builds: ${built.error}`);
@@ -355,7 +377,7 @@ describe('the overrides and materials the panel edits are what the kernel flies'
   it('for every material name and density the part carries', async () => {
     const misses: string[] = [];
     let compared = 0;
-    for (const type of Object.keys(FIELDS).filter((t) => t !== 'stage')) {
+    for (const [type] of OPENROCKET_FIELDS.filter(([t]) => t !== 'stage')) {
       const keys = type === 'shockcord' ? SHOCK_CORD_KEYS : MATERIAL_KEYS;
       const base = { ...defaultNode(type as ComponentType), id: 'p' } as ComponentNode;
       const { built: probe } = await build(base);

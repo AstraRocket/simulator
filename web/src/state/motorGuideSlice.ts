@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import { newFlightConfig, primaryMotor, type FlightConfig } from '../services/flight/flightConfigs';
-import { copySim, nextFreeName, simConditions } from '../services/flight/simulations';
+import { astraFlightOf, copySim, nextFreeName, simConditions } from '../services/flight/simulations';
 import { aeroTablesOf } from '../services/flight/aeroTables';
 import { simulateInWorker, SimCanceledError } from '../engine/simClient';
 import { flyGuideBatch, guideConfig, guideRow, type GuideRow, type MotorGuide } from '../services/flight/motorGuide';
@@ -86,7 +86,12 @@ export const createMotorGuideSlice =
             tree: ranOn,
             config: cfg,
             // Full series: rail-exit thrust-to-weight is not in the summary set.
-            options: simConditions(launch, { ...runPrefs, randomSeed: seed }, aeroTablesOf(sim.xmlExtra)),
+            options: simConditions(
+              launch,
+              { ...runPrefs, randomSeed: seed },
+              aeroTablesOf(sim.xmlExtra),
+              astraFlightOf(sim),
+            ),
             lengthUnit: runPrefs.lengthUnit,
           },
           { signal: job.signal },

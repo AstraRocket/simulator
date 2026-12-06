@@ -603,6 +603,7 @@
     "calcMethod": "Calculation method",
     "simMethod": "Simulation method",
     "calcMethodValue": "Extended Barrowman",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Drag table, Extended Barrowman stability",
     "calcMethodStabilityTable": "Extended Barrowman drag, stability table",
     "calcMethodTables": "Drag and stability tables",
@@ -668,11 +669,15 @@
     "simModel": "Flight model",
     "guideAwareRodClearance": "Guide-aware launcher clearance",
     "guideAwareRodClearanceHint": "OpenRocket guides the rocket for the launcher's full length, wherever its lugs or rail buttons sit. When on, a lug guides until its aft end leaves the rod, and a rail until its second-to-last button leaves it, so one button gives no guided travel. Expect an earlier exit and a slightly lower exit velocity. When off, results match OpenRocket.",
-    "rogersKbf": "RASAero fin interference (from Kbf)",
-    "rogersKbfHint": "Two terms from mmrocket-sim's Rogers Modified Barrowman (Kbf) patch. Every fin set's friction drag rises 80% for fin-body interference, as RASAero II counts it, so apogee reads lower. Fins OpenRocket's own fin-body interference model does not cover (elliptical, freeform, or fins not on a body tube) also get the lift the fins carry onto the body (NACA Report 1307), which moves the CP aft and raises the margin; trapezoidal fins on a body tube already get it from OpenRocket. The Design tab's CP and margin follow it, as flights do; the Benchtop does not. When off, results match OpenRocket.",
-    "rogersKbfConfirmTitle": "Turn on RASAero fin interference?",
-    "rogersKbfConfirm": "Results will no longer match desktop OpenRocket. Every fin set gets 80% more friction drag, so apogee reads lower. Elliptical, freeform and other fins outside OpenRocket's interference model also get extra body lift, which moves the CP aft and shows a higher stability margin. Neither term has been checked against your design, and a CP placed too far aft overstates how stable a rocket is. Runs flown without it are marked outdated.",
-    "rogersKbfConfirmLabel": "Turn on",
+    "aeroModel": "Aerodynamic model",
+    "aeroModelHint": "OpenRocket's own Extended Barrowman, as desktop OpenRocket flies, or MMRocket: mmrocket-sim's model, built on RASAero II's methods and fitted to wind-tunnel data. It corrects the CP, normal force and drag past Mach 1, adds RASAero's fin interference drag (80% more fin friction drag) at every speed, puts a floor under a short, blunt nose's drag, and reads each fin set's RASAero section. The Design tab's CP and margin follow it, as flights do. A simulation can pick its own in its options.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (Extended Barrowman)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Switch to MMRocket?",
+    "aeroModelConfirm": "Results will no longer match desktop OpenRocket. Fins get more drag at every speed, so apogee reads lower; past Mach 1 the CP usually sits farther aft, so the stability margin reads higher. Elliptical, freeform and other fins outside OpenRocket's interference model also get extra body lift. The corrections were fitted to a few wind-tunnel models, not to your design, and a CP placed too far aft overstates how stable a rocket is. Runs flown on OpenRocket's model are marked outdated.",
+    "aeroModelConfirmLabel": "Switch",
     "engine": "Engine",
     "engineHint": "Which engine computes the numbers. Automatic and both OpenRocket choices give OpenRocket's results; Astra is AstraRocket's own engine, in beta and checked against OpenRocket. Changing it reloads the app and keeps your design. Runs flown on OpenRocket show as outdated on Astra, and the other way around.",
     "engineOption": {
@@ -975,6 +980,7 @@
     "TUBE_OVERLAP": "Tube fins overlap",
     "SEPARATION_ORDER": "Stages separated out of order",
     "EARLY_SEPARATION": "Stage separated early",
+    "SEPARATION_UNDER_THRUST": "Stage separated while a motor was still burning (checked by Astra only)",
     "EMPTY_BRANCH": "Flight branch carries no data",
     "RECOVERY_HIGH_SPEED": "Recovery device deployed at high speed",
     "RECOVERY_MAIN_HIGH_SPEED": "Main deployed at high speed",
@@ -1532,6 +1538,7 @@
     "pctBody": "% body",
     "pctLength": "% length",
     "supersonicNote": "Extended Barrowman, approximate above ~Mach 1.5.",
+    "supersonicNoteMmrocket": "MMRocket: fitted to wind-tunnel data past Mach 1, still approximate.",
     "tablesNote": "{{name}} flies custom aerodynamic data ({{method}}). The figures here are Extended Barrowman from the design, not what it flies.",
     "unavailable": "Build a valid rocket to see its drag.",
     "crosshairHint": "Drag curves. Focus and use the arrow keys to move the crosshair; Shift for a larger step, Home and End for the ends, Escape to clear.",
@@ -1559,6 +1566,7 @@
     "decalsMissing": "Decal images not in the file, so those parts show bare paint: {{items}}. A save keeps the references.",
     "decalsNotStored": "This browser refused to store the decal images, so they show only until this tab closes.",
     "extensions": "Simulation extensions do not run in this app, so these flights ignore them: {{names}}. They are kept, so saving preserves them.",
+    "astraExtensions": "These simulation extensions run only on the Astra engine (Settings ▸ Simulation ▸ Engine), and OpenRocket flights ignore them: {{names}}. They are kept, so saving preserves them.",
     "notRead": "Not read from the file: {{items}}.",
     "noEditor": "This app has no editor for: {{items}}. They are preserved, so a save keeps them.",
     "docMaterialsSkipped": "Design materials skipped as unreadable: {{count}}.",
@@ -1614,6 +1622,7 @@
     "transition": "Transition",
     "bodytube": "Body tube",
     "fairing": "Fairing",
+    "protuberance": "Protuberance",
     "trapezoidfinset": "Trapezoidal fin set",
     "ellipticalfinset": "Elliptical fin set",
     "freeformfinset": "Freeform fin set",
@@ -1722,6 +1731,13 @@
     "filletDensity": "Fillet density",
     "instanceCount": "Instance count",
     "crossSection": "Cross-section",
+    "airfoil": "RASAero fin section",
+    "airfoilSection": "Section shape",
+    "airfoilLeDiamond": "Leading-edge chamfer",
+    "airfoilTeDiamond": "Trailing-edge chamfer",
+    "finLeRadius": "Leading-edge radius",
+    "nozzleExitDiameter": "Nozzle exit diameter",
+    "airfoilHint": "Read only by the MMRocket model. The chamfers shape hexagonal and wedge sections; 0 uses the default proportions.",
     "clipped": "Clipped profile",
     "flipped": "Flipped (tail cone)",
     "clusterScale": "Cluster spacing",
@@ -1848,7 +1864,14 @@
     "autoFinTab": "Calculate automatically",
     "autoFinTabTip": "Works out the tab's height and length from the inner tubes and centering rings inside the body the fin is on",
     "ignore": "Ignore this part",
-    "ignoreHint": "Kept in the design and the .ork file, but left out of everything the app calculates: mass, CG, CP, drag and every simulation. Parts inside it are left out too. Desktop OpenRocket still includes it."
+    "ignoreHint": "Kept in the design and the .ork file, but left out of everything the app calculates: mass, CG, CP, drag and every simulation. Parts inside it are left out too. Desktop OpenRocket still includes it.",
+    "fairingForeShape": "Front shape",
+    "fairingAftShape": "Back shape",
+    "clocking": "Clocking",
+    "dragClass": "Drag type",
+    "bumpCount": "Count",
+    "plateAngle": "Plate angle",
+    "cdFrontal": "Frontal Cd (0: by type)"
   },
   "opensAt": {
     "auto": "Automatic",
@@ -2286,6 +2309,7 @@
     "resetToDefault": "Reset to default",
     "saveAsDefault": "Save as default",
     "stepperDefault": "Default ({{method}})",
+    "aeroModelDefault": "Default ({{model}})",
     "saveAsDefaultMixed": "The checked simulations run with different options, so there is no one set to save. Check one to save its options as the default.",
     "optionsHint": "Empty follows the global setting (Settings › Simulation).",
     "aeroTablesTag": "Custom aero",
@@ -2657,6 +2681,25 @@
     "square": "Square",
     "rounded": "Rounded",
     "airfoil": "Airfoil"
+  },
+  "fairingShape": {
+    "streamlined": "Streamlined",
+    "halfround": "Half-round",
+    "box": "Square"
+  },
+  "dragClass": {
+    "streamlined": "Streamlined",
+    "streamlinedbase": "Streamlined, blunt base",
+    "plate": "Plate"
+  },
+  "airfoilSection": {
+    "none": "None (use the cross-section)",
+    "hexagonal": "Hexagonal",
+    "naca": "NACA",
+    "doublewedge": "Double wedge",
+    "biconvex": "Biconvex",
+    "hexbluntbase": "Hexagonal, blunt base",
+    "singlewedge": "Single wedge"
   },
   "massComponentType": {
     "masscomponent": "Mass component",
@@ -3319,5 +3362,68 @@
     "partComment": "Base drag hack: a cone with no mass or drag that corrects the CP for base drag. Not a real part.",
     "statsTag": "Base drag hack",
     "statsTagHint": "Stability, CP and Cd include the base drag hack tail cone. Simulations do not."
+  },
+  "rules": {
+    "title": "Flight rules (Astra)",
+    "astraHint": "Flown only by the Astra engine. OpenRocket flights ignore everything here.",
+    "rollControl": "Roll control",
+    "rollControlHint": "Desktop OpenRocket's Roll Control extension: from the start time, a PI controller turns the named fin set's cant to hold the target roll rate, no faster than the fin rate and within the largest fin angle (a fin set turns at most 15°). Saved in the .ork.",
+    "controlFin": "Fin set",
+    "missingFin": "{{name}} (missing)",
+    "missingFinNote": "No fin set in the design has this name. The flight is refused until you pick one.",
+    "rollStart": "Start time",
+    "rollSetPoint": "Target roll rate",
+    "finRate": "Fin rate",
+    "maxFinAngle": "Largest fin angle",
+    "kp": "Proportional gain (KP)",
+    "ki": "Integral gain (KI)",
+    "airStart": "Air start",
+    "airStartHint": "Desktop OpenRocket's Air-start extension: the flight starts above the launch site, already moving along the rocket. Saved in the .ork.",
+    "airStartAltitude": "Start altitude",
+    "airStartVelocity": "Start speed",
+    "stop": "Stop simulation",
+    "stopHint": "Desktop OpenRocket's Stop Simulation extension: the flight ends at this time, in whole seconds, or after this many steps, whichever comes first. Saved in the .ork.",
+    "stopTime": "Stop at time",
+    "stopStep": "Stop after steps",
+    "eventRules": "Event rules",
+    "eventRulesHint": "Kept with this simulation in the app, not in the .ork. An ignite or deploy rule acts when the altitude or speed crosses its value after the rocket leaves the launch guide, and replaces that stage's own ignition or that device's own deployment.",
+    "noRules": "No event rules.",
+    "actionLabel": "Rule action",
+    "eventLabel": "Event",
+    "stageLabel": "Stage",
+    "deviceLabel": "Recovery device",
+    "remove": "Remove rule",
+    "missingOption": "(missing part)",
+    "missingPart": "The part this rule names is not in the design. The flight is refused until you pick another.",
+    "when": "when",
+    "quantityLabel": "Reading",
+    "comparisonLabel": "Direction",
+    "value": "Value",
+    "delay": "Delay",
+    "action": {
+      "stop": "Stop the flight at",
+      "ignite": "Ignite stage",
+      "deploy": "Deploy"
+    },
+    "add": {
+      "stop": "+ Stop",
+      "ignite": "+ Ignite",
+      "deploy": "+ Deploy"
+    },
+    "event": {
+      "LAUNCHROD": "launch guide clearance",
+      "BURNOUT": "burnout",
+      "STAGE_SEPARATION": "stage separation",
+      "APOGEE": "apogee",
+      "RECOVERY_DEVICE_DEPLOYMENT": "recovery deployment"
+    },
+    "quantity": {
+      "altitude": "altitude",
+      "speed": "speed"
+    },
+    "comparison": {
+      "above": "rises above",
+      "below": "drops below"
+    }
   }
 }

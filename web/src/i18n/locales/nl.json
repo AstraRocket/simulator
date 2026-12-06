@@ -603,6 +603,7 @@
     "calcMethod": "Rekenmethode",
     "simMethod": "Simulatiemethode",
     "calcMethodValue": "Uitgebreide Barrowman",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Weerstandstabel, Extended Barrowman-stabiliteit",
     "calcMethodStabilityTable": "Extended Barrowman-weerstand, stabiliteitstabel",
     "calcMethodTables": "Weerstands- en stabiliteitstabel",
@@ -668,11 +669,15 @@
     "simModel": "Vluchtmodel",
     "guideAwareRodClearance": "Verlaten volgens de geleiders",
     "guideAwareRodClearanceHint": "OpenRocket houdt de raket over de volle lengte van de lanceerinrichting geleid, waar de lugs of railknoppen ook zitten. Aan: een lug geleidt tot het achtereinde de stang verlaat, en een rail tot de op een na laatste knop hem verlaat, dus één knop geeft geen geleiding. Reken op een vroeger vertrek en een iets lagere uittreesnelheid. Uit: de resultaten komen overeen met OpenRocket.",
-    "rogersKbf": "RASAero-vininterferentie (uit Kbf)",
-    "rogersKbfHint": "Twee termen uit de Rogers Modified Barrowman-patch (Kbf) van mmrocket-sim. De wrijvingsweerstand van elke vinset stijgt met 80% voor de interferentie tussen vin en romp, zoals RASAero II die telt, dus het apogeum valt lager uit. Vinnen die het eigen interferentiemodel van OpenRocket niet dekt (elliptische, vrije vorm, of vinnen die niet op een rompbuis zitten) krijgen ook de lift die de vinnen op de romp overdragen (NACA Report 1307). Dat schuift het CP naar achteren en verhoogt de marge; trapeziumvormige vinnen op een rompbuis krijgen die al van OpenRocket. Het CP en de marge op het tabblad Ontwerp volgen de instelling, net als vluchten; de Werkbank niet. Uit: de resultaten komen overeen met OpenRocket.",
-    "rogersKbfConfirmTitle": "RASAero-vininterferentie inschakelen?",
-    "rogersKbfConfirm": "De resultaten komen dan niet meer overeen met OpenRocket voor desktop. Elke vinset krijgt 80% meer wrijvingsweerstand, dus het apogeum valt lager uit. Elliptische, vrije-vorm- en andere vinnen buiten het interferentiemodel van OpenRocket krijgen ook extra romplift, die het CP naar achteren schuift en een hogere stabiliteitsmarge toont. Geen van beide termen is voor uw ontwerp gecontroleerd, en een te ver naar achteren geplaatst CP overschat hoe stabiel een raket is. Vluchten zonder de optie worden als verouderd gemarkeerd.",
-    "rogersKbfConfirmLabel": "Inschakelen",
+    "aeroModel": "Aerodynamisch model",
+    "aeroModelHint": "De eigen Extended Barrowman van OpenRocket, zoals desktop-OpenRocket vliegt, of MMRocket: het model van mmrocket-sim, gebaseerd op RASAero II en afgestemd op windtunnelgegevens. Het corrigeert drukpunt, normaalkracht en weerstand boven Mach 1, voegt bij elke snelheid de vininterferentieweerstand van RASAero toe (80% meer wrijving van de vinnen), legt een ondergrens onder de weerstand van een korte, stompe neus en leest het RASAero-profiel van elke vinnenset. Drukpunt en marge op het tabblad Ontwerp volgen het, net als de vluchten. Een simulatie kan in haar opties een eigen model kiezen.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (Extended Barrowman)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Naar MMRocket overschakelen?",
+    "aeroModelConfirm": "De resultaten komen dan niet meer overeen met desktop-OpenRocket. Vinnen krijgen bij elke snelheid meer weerstand, dus het apogeum valt lager uit; boven Mach 1 ligt het drukpunt meestal verder naar achteren, dus de stabiliteitsmarge lijkt hoger. Elliptische, vrije en andere vinnen buiten het interferentiemodel van OpenRocket krijgen ook extra romplift. De correcties zijn afgestemd op een paar windtunnelmodellen, niet op uw ontwerp, en een te ver naar achteren gelegd drukpunt overschat hoe stabiel een raket is. Vluchten met het OpenRocket-model staan als verouderd.",
+    "aeroModelConfirmLabel": "Overschakelen",
     "engine": "Rekenmotor",
     "engineHint": "Welke motor de getallen berekent. Automatisch en beide OpenRocket-keuzes geven de resultaten van OpenRocket; Astra is de eigen motor van AstraRocket, in bèta en gecontroleerd tegen OpenRocket. Wijzigen herlaadt de app en behoudt uw ontwerp. Vluchten met OpenRocket staan onder Astra als verouderd, en omgekeerd.",
     "engineOption": {
@@ -975,6 +980,7 @@
     "TUBE_OVERLAP": "Buisvinnen overlappen",
     "SEPARATION_ORDER": "Trappen zijn in de verkeerde volgorde gescheiden",
     "EARLY_SEPARATION": "Trap is te vroeg gescheiden",
+    "SEPARATION_UNDER_THRUST": "Trap gescheiden terwijl een motor nog brandde (alleen door Astra gecontroleerd)",
     "EMPTY_BRANCH": "De vluchttak bevat geen gegevens",
     "RECOVERY_HIGH_SPEED": "Bergingsmiddel geopend bij hoge snelheid",
     "RECOVERY_MAIN_HIGH_SPEED": "Hoofdparachute geopend bij hoge snelheid",
@@ -1532,6 +1538,7 @@
     "pctBody": "% romp",
     "pctLength": "% lengte",
     "supersonicNote": "Uitgebreide Barrowman: een benadering boven ongeveer mach 1,5.",
+    "supersonicNoteMmrocket": "MMRocket: boven Mach 1 afgestemd op windtunnelgegevens, nog steeds een benadering.",
     "tablesNote": "{{name}} vliegt met eigen aerodynamische gegevens ({{method}}). De waarden hier zijn Extended Barrowman uit het ontwerp, niet wat de simulatie vliegt.",
     "unavailable": "Bouw een geldige raket om de weerstand ervan te zien.",
     "crosshairHint": "Weerstandscurven. Focus en gebruik de pijltjestoetsen om het kruispunt te verplaatsen; Shift voor een grotere stap, Home en End voor de uiteinden, Esc om te wissen.",
@@ -1559,6 +1566,7 @@
     "decalsMissing": "Stickerafbeeldingen ontbreken in het bestand, dus deze onderdelen tonen alleen de lak: {{items}}. Bij opslaan blijven de verwijzingen behouden.",
     "decalsNotStored": "Deze browser weigerde de stickerafbeeldingen op te slaan, dus die zijn alleen zichtbaar tot dit tabblad sluit.",
     "extensions": "Simulatie-extensies draaien niet in deze app, dus deze vluchten negeren ze: {{names}}. Ze blijven bewaard, dus opslaan behoudt ze.",
+    "astraExtensions": "Deze simulatie-extensies werken alleen met de Astra-motor (Instellingen ▸ Simulatie ▸ Rekenmotor), en OpenRocket-vluchten negeren ze: {{names}}. Ze blijven bewaard, dus opslaan houdt ze.",
     "notRead": "Niet uit het bestand gelezen: {{items}}.",
     "noEditor": "Deze app heeft geen editor voor: {{items}}. Ze blijven bewaard, dus opslaan houdt ze.",
     "docMaterialsSkipped": "Ontwerpmaterialen overgeslagen omdat ze onleesbaar zijn: {{count}}.",
@@ -1614,6 +1622,7 @@
     "transition": "Overgang",
     "bodytube": "Rompbuis",
     "fairing": "Stroomlijnkap",
+    "protuberance": "Uitsteeksel",
     "trapezoidfinset": "Trapeziumvormige vinnenset",
     "ellipticalfinset": "Elliptische vinnenset",
     "freeformfinset": "Vrije-vormvinnenset",
@@ -1722,6 +1731,13 @@
     "filletDensity": "Dichtheid van de afronding",
     "instanceCount": "Aantal exemplaren",
     "crossSection": "Doorsnedevorm",
+    "airfoil": "RASAero-vinprofiel",
+    "airfoilSection": "Profielvorm",
+    "airfoilLeDiamond": "Afschuining voorrand",
+    "airfoilTeDiamond": "Afschuining achterrand",
+    "finLeRadius": "Voorrandstraal",
+    "nozzleExitDiameter": "Diameter van de straalpijpuitlaat",
+    "airfoilHint": "Alleen gelezen met MMRocket. De afschuiningen vormen zeshoekige en wigprofielen; 0 gebruikt de standaardverhoudingen.",
     "clipped": "Bijgesneden profiel",
     "flipped": "Omgekeerd (staartkegel)",
     "clusterScale": "Clusterafstand",
@@ -1848,7 +1864,14 @@
     "autoFinTab": "Bereken automatisch",
     "autoFinTabTip": "Berekent de hoogte en lengte van de lip uit de binnenbuizen en centreerringen in de body waarop de vin zit",
     "ignore": "Dit onderdeel negeren",
-    "ignoreHint": "Blijft in het ontwerp en het .ork-bestand, maar wordt weggelaten uit alles wat de app berekent: massa, zwaartepunt, drukpunt, weerstand en elke simulatie. Onderdelen erin worden ook weggelaten. Desktop-OpenRocket neemt het nog wel mee."
+    "ignoreHint": "Blijft in het ontwerp en het .ork-bestand, maar wordt weggelaten uit alles wat de app berekent: massa, zwaartepunt, drukpunt, weerstand en elke simulatie. Onderdelen erin worden ook weggelaten. Desktop-OpenRocket neemt het nog wel mee.",
+    "fairingForeShape": "Vorm voorkant",
+    "fairingAftShape": "Vorm achterkant",
+    "clocking": "Draaistand",
+    "dragClass": "Weerstandstype",
+    "bumpCount": "Aantal",
+    "plateAngle": "Plaathoek",
+    "cdFrontal": "Frontale Cd (0: per type)"
   },
   "opensAt": {
     "auto": "Automatisch",
@@ -2286,6 +2309,7 @@
     "resetToDefault": "Terug naar de standaard",
     "saveAsDefault": "Als standaard opslaan",
     "stepperDefault": "Standaard ({{method}})",
+    "aeroModelDefault": "Standaard ({{model}})",
     "saveAsDefaultMixed": "De aangevinkte simulaties gebruiken verschillende opties, dus er is niet één set om op te slaan. Vink er één aan om de opties daarvan als standaard op te slaan.",
     "optionsHint": "Leeg volgt de algemene instelling (Instellingen › Simulatie).",
     "aeroTablesTag": "Eigen aerodata",
@@ -2657,6 +2681,25 @@
     "square": "Recht",
     "rounded": "Afgerond",
     "airfoil": "Vleugelprofiel"
+  },
+  "fairingShape": {
+    "streamlined": "Gestroomlijnd",
+    "halfround": "Halfrond",
+    "box": "Recht"
+  },
+  "dragClass": {
+    "streamlined": "Gestroomlijnd",
+    "streamlinedbase": "Gestroomlijnd, stompe basis",
+    "plate": "Plaat"
+  },
+  "airfoilSection": {
+    "none": "Geen (doorsnede gebruiken)",
+    "hexagonal": "Zeshoekig",
+    "naca": "NACA",
+    "doublewedge": "Dubbele wig",
+    "biconvex": "Biconvex",
+    "hexbluntbase": "Zeshoekig, stompe basis",
+    "singlewedge": "Enkele wig"
   },
   "massComponentType": {
     "masscomponent": "Massacomponent",
@@ -3319,5 +3362,68 @@
     "partComment": "Bodemweerstand-truc: een kegel zonder massa en weerstand die het drukpunt corrigeert voor bodemweerstand. Geen echt onderdeel.",
     "statsTag": "Bodemweerstand-truc",
     "statsTagHint": "Stabiliteit, drukpunt en Cd bevatten de staartkegel van de bodemweerstand-truc. Simulaties niet."
+  },
+  "rules": {
+    "title": "Vluchtregels (Astra)",
+    "astraHint": "Alleen de Astra-motor vliegt dit. OpenRocket-vluchten negeren alles hier.",
+    "rollControl": "Rolregeling",
+    "rollControlHint": "De Roll Control-extensie van desktop-OpenRocket: vanaf de starttijd draait een PI-regelaar de instelhoek van de genoemde vinnenset om de doelrolsnelheid vast te houden, niet sneller dan de vinsnelheid en binnen de grootste vinhoek (een vinnenset draait hooguit 15°). Opgeslagen in de .ork.",
+    "controlFin": "Vinnenset",
+    "missingFin": "{{name}} (ontbreekt)",
+    "missingFinNote": "Geen vinnenset in het ontwerp heeft deze naam. De vlucht wordt geweigerd tot u er een kiest.",
+    "rollStart": "Starttijd",
+    "rollSetPoint": "Doelrolsnelheid",
+    "finRate": "Vinsnelheid",
+    "maxFinAngle": "Grootste vinhoek",
+    "kp": "Proportionele versterking (KP)",
+    "ki": "Integrerende versterking (KI)",
+    "airStart": "Luchtstart",
+    "airStartHint": "De Air-start-extensie van desktop-OpenRocket: de vlucht begint boven de lanceerplaats, al in beweging langs de raket. Opgeslagen in de .ork.",
+    "airStartAltitude": "Starthoogte",
+    "airStartVelocity": "Startsnelheid",
+    "stop": "Simulatie stoppen",
+    "stopHint": "De Stop Simulation-extensie van desktop-OpenRocket: de vlucht stopt op dit tijdstip, in hele seconden, of na zoveel stappen, wat het eerst komt. Opgeslagen in de .ork.",
+    "stopTime": "Stoppen op tijd",
+    "stopStep": "Stoppen na stappen",
+    "eventRules": "Gebeurtenisregels",
+    "eventRulesHint": "Bewaard bij deze simulatie in de app, niet in de .ork. Een ontstekings- of ontplooiingsregel werkt wanneer de hoogte of snelheid de waarde passeert nadat de raket de lanceergeleiding heeft verlaten, en vervangt de eigen ontsteking van die trap of de eigen ontplooiing van dat apparaat.",
+    "noRules": "Geen gebeurtenisregels.",
+    "actionLabel": "Regelactie",
+    "eventLabel": "Gebeurtenis",
+    "stageLabel": "Trap",
+    "deviceLabel": "Bergingsapparaat",
+    "remove": "Regel verwijderen",
+    "missingOption": "(ontbrekend onderdeel)",
+    "missingPart": "Het onderdeel dat deze regel noemt, zit niet in het ontwerp. De vlucht wordt geweigerd tot u een ander kiest.",
+    "when": "wanneer",
+    "quantityLabel": "Meetwaarde",
+    "comparisonLabel": "Richting",
+    "value": "Waarde",
+    "delay": "Vertraging",
+    "action": {
+      "stop": "Vlucht stoppen bij",
+      "ignite": "Trap ontsteken",
+      "deploy": "Ontplooien"
+    },
+    "add": {
+      "stop": "+ Stoppen",
+      "ignite": "+ Ontsteken",
+      "deploy": "+ Ontplooien"
+    },
+    "event": {
+      "LAUNCHROD": "verlaten van de geleiding",
+      "BURNOUT": "brandeinde",
+      "STAGE_SEPARATION": "trapscheiding",
+      "APOGEE": "apogeum",
+      "RECOVERY_DEVICE_DEPLOYMENT": "ontplooiing van de berging"
+    },
+    "quantity": {
+      "altitude": "hoogte",
+      "speed": "snelheid"
+    },
+    "comparison": {
+      "above": "stijgt boven",
+      "below": "daalt onder"
+    }
   }
 }

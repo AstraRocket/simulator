@@ -31,6 +31,8 @@ export const COMPONENT_KIND = {
   railbutton: 'external',
   // The kernel models it as a mass component, but it rides on the surface.
   fairing: 'external',
+  // mmrocket-sim's drag bump (a raceway, a camera, a launch shoe): drag and mass only.
+  protuberance: 'external',
   parachute: 'recovery',
   streamer: 'recovery',
   shockcord: 'recovery',
@@ -112,6 +114,7 @@ const INTERNAL: ReadonlySet<string> = new Set([
   'shockcord',
   'masscomponent',
   'fairing',
+  'protuberance',
 ]);
 const BODY: ReadonlySet<string> = new Set(['nosecone', 'bodytube', 'transition'] satisfies ChainType[]);
 const ON_BODY: ReadonlySet<string> = new Set([...EXTERNAL_COMPONENT_TYPES].filter((t) => !BODY.has(t)));

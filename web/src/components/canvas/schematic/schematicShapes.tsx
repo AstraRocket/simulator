@@ -51,7 +51,8 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
       }
       if (t === 'freeformfinset' || t === 'trapezoidfinset' || t === 'ellipticalfinset') finSetShapes(p, at, child);
       else if (t === 'tubefinset') tubeFinShapes(p, at, child);
-      else if (t === 'fairing') fairingShape(p, at, child);
+      // A protuberance is drawn as the box a fairing is.
+      else if (t === 'fairing' || t === 'protuberance') fairingShape(p, at, child);
       else if (t === 'launchlug' || t === 'railbutton') lugShape(p, at, child);
       else internalShapes(p, at, child, renderChildren);
     }

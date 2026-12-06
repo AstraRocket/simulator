@@ -603,6 +603,7 @@
     "calcMethod": "Método de cálculo",
     "simMethod": "Método de simulação",
     "calcMethodValue": "Barrowman estendido",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Tabela de arrasto, estabilidade Extended Barrowman",
     "calcMethodStabilityTable": "Arrasto Extended Barrowman, tabela de estabilidade",
     "calcMethodTables": "Tabelas de arrasto e de estabilidade",
@@ -669,11 +670,15 @@
     "simModel": "Modelo de voo",
     "guideAwareRodClearance": "Saída conforme as guias",
     "guideAwareRodClearanceHint": "O OpenRocket guia o foguetão ao longo de todo o comprimento da guia, onde quer que estejam as argolas ou os botões de calha. Ligado: uma argola guia até a sua extremidade traseira deixar a haste, e uma calha até o penúltimo botão a deixar, pelo que um único botão não dá percurso guiado. Conte com uma saída mais cedo e uma velocidade de saída um pouco menor. Desligado, os resultados correspondem ao OpenRocket.",
-    "rogersKbf": "Interferência de alhetas do RASAero (do Kbf)",
-    "rogersKbfHint": "Dois termos do patch Barrowman modificado de Rogers (Kbf) do mmrocket-sim. O arrasto de atrito de cada conjunto de alhetas aumenta 80% pela interferência alheta-fuselagem, tal como o RASAero II a conta, pelo que o apogeu fica mais baixo. As alhetas que o próprio modelo de interferência do OpenRocket não cobre (elípticas, de forma livre ou fora de um tubo) recebem também a sustentação que as alhetas transmitem à fuselagem (NACA Report 1307), o que desloca o CP para trás e aumenta a margem; as alhetas trapezoidais num tubo já a recebem do OpenRocket. O CP e a margem do separador Projeto seguem a opção, tal como os voos; a Bancada não. Desligado, os resultados correspondem ao OpenRocket.",
-    "rogersKbfConfirmTitle": "Ligar a interferência de alhetas do RASAero?",
-    "rogersKbfConfirm": "Os resultados deixarão de corresponder ao OpenRocket para computador. Cada conjunto de alhetas recebe mais 80% de arrasto de atrito, pelo que o apogeu fica mais baixo. As alhetas elípticas, de forma livre e outras fora do modelo de interferência do OpenRocket recebem também sustentação extra na fuselagem, que desloca o CP para trás e mostra uma margem de estabilidade maior. Nenhum dos dois termos foi verificado para o seu projeto, e um CP demasiado recuado sobrestima a estabilidade de um foguetão. As simulações voadas sem a opção ficam marcadas como desatualizadas.",
-    "rogersKbfConfirmLabel": "Ligar",
+    "aeroModel": "Modelo aerodinâmico",
+    "aeroModelHint": "O Barrowman estendido do próprio OpenRocket, tal como o OpenRocket para computador voa, ou o MMRocket, o modelo do mmrocket-sim baseado no RASAero II, ajustado a dados de túnel de vento. Corrige o CP, a força normal e o arrasto acima de Mach 1, acrescenta a qualquer velocidade o arrasto de interferência das alhetas do RASAero (mais 80% de atrito nas alhetas), põe um mínimo no arrasto de uma ogiva curta e romba e lê o perfil RASAero de cada conjunto de alhetas. O CP e a margem do separador Projeto seguem-no, tal como os voos. Uma simulação pode escolher o seu nas suas opções.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (Barrowman estendido)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Mudar para o MMRocket?",
+    "aeroModelConfirm": "Os resultados deixarão de coincidir com o OpenRocket para computador. As alhetas têm mais arrasto a qualquer velocidade, pelo que o apogeu fica mais baixo; acima de Mach 1 o CP fica normalmente mais atrás, pelo que a margem de estabilidade parece maior. Alhetas elípticas, livres e outras fora do modelo de interferência do OpenRocket recebem também sustentação extra do corpo. As correções foram ajustadas a poucos modelos de túnel de vento, não ao seu projeto, e um CP colocado demasiado atrás sobrestima a estabilidade de um foguete. As simulações feitas com o modelo do OpenRocket aparecem como desatualizadas.",
+    "aeroModelConfirmLabel": "Mudar",
     "engine": "Motor de cálculo",
     "engineHint": "Que motor calcula os números. Automático e as duas opções do OpenRocket dão os resultados do OpenRocket; o Astra é o motor próprio do AstraRocket, em beta e verificado face ao OpenRocket. Mudá-lo recarrega a aplicação e mantém o seu projeto. As simulações feitas no OpenRocket aparecem como desatualizadas no Astra, e vice-versa.",
     "engineOption": {
@@ -977,6 +982,7 @@
     "TUBE_OVERLAP": "Aletas tubulares sobrepõem-se",
     "SEPARATION_ORDER": "Andares separados fora de ordem",
     "EARLY_SEPARATION": "Andar separado demasiado cedo",
+    "SEPARATION_UNDER_THRUST": "Andar separado com um motor ainda a queimar (verificado apenas pelo Astra)",
     "EMPTY_BRANCH": "O ramo de voo não tem dados",
     "RECOVERY_HIGH_SPEED": "Dispositivo de recuperação aberto a alta velocidade",
     "RECOVERY_MAIN_HIGH_SPEED": "Principal aberto a alta velocidade",
@@ -1536,6 +1542,7 @@
     "pctBody": "% do corpo",
     "pctLength": "% do comprimento",
     "supersonicNote": "Barrowman estendido: aproximado acima de ~Mach 1,5.",
+    "supersonicNoteMmrocket": "MMRocket: ajustado a dados de túnel de vento acima de Mach 1, ainda aproximado.",
     "tablesNote": "{{name}} voa com dados aerodinâmicos próprios ({{method}}). Os valores aqui são Extended Barrowman do projeto, não o que ela voa.",
     "unavailable": "Monte um foguetão válido para ver a resistência dele.",
     "crosshairHint": "Curvas de resistência. Foque e use as teclas de setas para mover a mira; Shift para um passo maior, Home e End para os extremos, Esc para limpar.",
@@ -1564,6 +1571,7 @@
     "decalsMissing": "Faltam imagens de autocolantes no ficheiro, por isso essas peças mostram só a pintura: {{items}}. Ao guardar, as referências mantêm-se.",
     "decalsNotStored": "Este navegador recusou guardar as imagens dos autocolantes, por isso só aparecem até fechar este separador.",
     "extensions": "As extensões de simulação não são executadas nesta aplicação, pelo que estes voos as ignoram: {{names}}. São mantidas, pelo que guardar as preserva.",
+    "astraExtensions": "Estas extensões de simulação só funcionam com o motor Astra (Definições ▸ Simulação ▸ Motor de cálculo), e os voos do OpenRocket ignoram-nas: {{names}}. São mantidas, pelo que guardar preserva-as.",
     "notRead": "Não lido do ficheiro: {{items}}.",
     "noEditor": "Esta aplicação não tem editor para: {{items}}. São preservados, pelo que guardar os mantém.",
     "docMaterialsSkipped": "Materiais do projeto ignorados por serem ilegíveis: {{count}}.",
@@ -1619,6 +1627,7 @@
     "transition": "Transição",
     "bodytube": "Tubo do corpo",
     "fairing": "Carenagem",
+    "protuberance": "Protuberância",
     "trapezoidfinset": "Conjunto de aletas trapezoidais",
     "ellipticalfinset": "Conjunto de aletas elípticas",
     "freeformfinset": "Conjunto de aletas livres",
@@ -1727,6 +1736,13 @@
     "filletDensity": "Densidade do filete",
     "instanceCount": "Número de instâncias",
     "crossSection": "Secção",
+    "airfoil": "Perfil de alheta RASAero",
+    "airfoilSection": "Forma do perfil",
+    "airfoilLeDiamond": "Chanfro do bordo de ataque",
+    "airfoilTeDiamond": "Chanfro do bordo de fuga",
+    "finLeRadius": "Raio do bordo de ataque",
+    "nozzleExitDiameter": "Diâmetro de saída da tubeira",
+    "airfoilHint": "Lido só no modelo MMRocket. Os chanfros dão forma aos perfis hexagonais e em cunha; 0 usa as proporções predefinidas.",
     "clipped": "Perfil recortado",
     "flipped": "Invertida (cone de cauda)",
     "clusterScale": "Espaçamento do grupo",
@@ -1853,7 +1869,14 @@
     "autoFinTab": "Calcular automaticamente",
     "autoFinTabTip": "Calcula a altura e o comprimento da lingueta a partir dos tubos internos e anéis de centragem do corpo onde a aleta está",
     "ignore": "Ignorar esta peça",
-    "ignoreHint": "Mantida no projeto e no ficheiro .ork, mas deixada de fora de tudo o que a aplicação calcula: massa, CG, CP, arrasto e cada simulação. As peças dentro dela também ficam de fora. O OpenRocket para computador continua a incluí-la."
+    "ignoreHint": "Mantida no projeto e no ficheiro .ork, mas deixada de fora de tudo o que a aplicação calcula: massa, CG, CP, arrasto e cada simulação. As peças dentro dela também ficam de fora. O OpenRocket para computador continua a incluí-la.",
+    "fairingForeShape": "Forma dianteira",
+    "fairingAftShape": "Forma traseira",
+    "clocking": "Orientação",
+    "dragClass": "Tipo de arrasto",
+    "bumpCount": "Quantidade",
+    "plateAngle": "Ângulo da placa",
+    "cdFrontal": "Cd frontal (0: pelo tipo)"
   },
   "opensAt": {
     "auto": "Automático",
@@ -2294,6 +2317,7 @@
     "resetToDefault": "Repor a predefinição",
     "saveAsDefault": "Guardar como predefinição",
     "stepperDefault": "Predefinição ({{method}})",
+    "aeroModelDefault": "Predefinição ({{model}})",
     "saveAsDefaultMixed": "As simulações assinaladas usam opções diferentes, pelo que não há um único conjunto para guardar. Assinale uma para guardar as opções dela como predefinição.",
     "optionsHint": "Vazio segue a definição global (Definições › Simulação).",
     "aeroTablesTag": "Aero própria",
@@ -2668,6 +2692,25 @@
     "square": "Quadrada",
     "rounded": "Arredondada",
     "airfoil": "Perfil de asa"
+  },
+  "fairingShape": {
+    "streamlined": "Aerodinâmica",
+    "halfround": "Semicircular",
+    "box": "Reta"
+  },
+  "dragClass": {
+    "streamlined": "Aerodinâmica",
+    "streamlinedbase": "Aerodinâmica, base romba",
+    "plate": "Placa"
+  },
+  "airfoilSection": {
+    "none": "Nenhum (usar a secção)",
+    "hexagonal": "Hexagonal",
+    "naca": "NACA",
+    "doublewedge": "Cunha dupla",
+    "biconvex": "Biconvexo",
+    "hexbluntbase": "Hexagonal, base romba",
+    "singlewedge": "Cunha simples"
   },
   "massComponentType": {
     "masscomponent": "Componente de massa",
@@ -3338,5 +3381,68 @@
     "partComment": "Truque do arrasto de base: um cone sem massa e sem arrasto que corrige o CP pelo arrasto de base. Não é uma peça real.",
     "statsTag": "Truque do arrasto de base",
     "statsTagHint": "A estabilidade, o CP e o Cd incluem o cone de cauda do truque do arrasto de base. As simulações não."
+  },
+  "rules": {
+    "title": "Regras de voo (Astra)",
+    "astraHint": "Só o motor Astra voa isto. Os voos do OpenRocket ignoram tudo aqui.",
+    "rollControl": "Controlo de rolamento",
+    "rollControlHint": "A extensão Roll Control do OpenRocket para computador: a partir do tempo de início, um controlador PI roda a inclinação do conjunto de alhetas indicado para manter a taxa de rolamento alvo, não mais depressa que a taxa da alheta e dentro do maior ângulo de alheta (um conjunto de alhetas roda no máximo 15°). Guardado no .ork.",
+    "controlFin": "Conjunto de alhetas",
+    "missingFin": "{{name}} (em falta)",
+    "missingFinNote": "Nenhum conjunto de alhetas do projeto tem esse nome. O voo é recusado até escolher um.",
+    "rollStart": "Tempo de início",
+    "rollSetPoint": "Taxa de rolamento alvo",
+    "finRate": "Taxa da alheta",
+    "maxFinAngle": "Maior ângulo de alheta",
+    "kp": "Ganho proporcional (KP)",
+    "ki": "Ganho integral (KI)",
+    "airStart": "Arranque no ar",
+    "airStartHint": "A extensão Air-start do OpenRocket para computador: o voo começa acima do local de lançamento, já em movimento ao longo do foguete. Guardado no .ork.",
+    "airStartAltitude": "Altitude inicial",
+    "airStartVelocity": "Velocidade inicial",
+    "stop": "Parar a simulação",
+    "stopHint": "A extensão Stop Simulation do OpenRocket para computador: o voo termina neste tempo, em segundos inteiros, ou após este número de passos, o que vier primeiro. Guardado no .ork.",
+    "stopTime": "Parar no tempo",
+    "stopStep": "Parar após passos",
+    "eventRules": "Regras de eventos",
+    "eventRulesHint": "Guardadas com esta simulação na aplicação, não no .ork. Uma regra de ignição ou de abertura atua quando a altitude ou a velocidade cruza o valor depois de o foguete deixar a guia de lançamento, e substitui a ignição própria desse andar ou a abertura própria desse dispositivo.",
+    "noRules": "Nenhuma regra de evento.",
+    "actionLabel": "Ação da regra",
+    "eventLabel": "Evento",
+    "stageLabel": "Andar",
+    "deviceLabel": "Dispositivo de recuperação",
+    "remove": "Remover regra",
+    "missingOption": "(peça em falta)",
+    "missingPart": "A peça que esta regra indica não está no projeto. O voo é recusado até escolher outra.",
+    "when": "quando",
+    "quantityLabel": "Leitura",
+    "comparisonLabel": "Sentido",
+    "value": "Valor",
+    "delay": "Atraso",
+    "action": {
+      "stop": "Parar o voo em",
+      "ignite": "Acender andar",
+      "deploy": "Abrir"
+    },
+    "add": {
+      "stop": "+ Parar",
+      "ignite": "+ Acender",
+      "deploy": "+ Abrir"
+    },
+    "event": {
+      "LAUNCHROD": "saída da guia",
+      "BURNOUT": "fim da queima",
+      "STAGE_SEPARATION": "separação de andar",
+      "APOGEE": "apogeu",
+      "RECOVERY_DEVICE_DEPLOYMENT": "abertura da recuperação"
+    },
+    "quantity": {
+      "altitude": "altitude",
+      "speed": "velocidade"
+    },
+    "comparison": {
+      "above": "sobe acima de",
+      "below": "desce abaixo de"
+    }
   }
 }

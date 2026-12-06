@@ -39,7 +39,7 @@ const PREFS: SimPrefs = {
   mainLowSpeedWarn: 15.24,
   guideAwareRodClearance: false,
   railExitVelocityMin: 15,
-  rogersKbf: false,
+  aeroModel: 'openrocket',
 };
 
 describe('simConditions', () => {
@@ -221,23 +221,31 @@ describe('a profile kept under the Average model', () => {
   });
 });
 
-describe('the Rogers Kbf setting', () => {
+describe('the aerodynamic model', () => {
   const tree = { components: [{ type: 'nosecone', id: 'n', length: 0.1 }] } as never;
   const config = newFlightConfig();
   const sim = () => newSimulation('A', config.id, base);
 
-  it('is passed to the engine', () => {
-    expect(simConditions(base, { ...PREFS, rogersKbf: true }).rogersKbf).toBe(true);
-    expect(simConditions(base, PREFS).rogersKbf).toBe(false);
+  it('passes the MMRocket model to astra as all three of its switches, and never to OpenRocket', () => {
+    const on = { rogersKbf: true, supersonicAero: true, stubbyNoseFloor: true };
+    const off = { rogersKbf: false, supersonicAero: false, stubbyNoseFloor: false };
+    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket', engine: 'astra' })).toMatchObject(on);
+    expect(simConditions(base, { ...PREFS, aeroModel: 'mmrocket' })).toMatchObject(off);
+    expect(simConditions(base, PREFS)).toMatchObject(off);
+    expect('rogersKbf' in simConditions(base)).toBe(false);
   });
 
-  it('off, keys a result as before the setting existed, so saved runs stay current', () => {
-    const { rogersKbf: _off, ...older } = PREFS;
+  it("on OpenRocket's model, keys a result as before the choice existed, so saved runs stay current", () => {
+    const { aeroModel: _off, ...older } = PREFS;
     expect(resultKey(tree, config, sim(), PREFS)).toBe(resultKey(tree, config, sim(), older as SimPrefs));
   });
 
-  it('on, keys a result apart from off', () => {
-    expect(resultKey(tree, config, sim(), { ...PREFS, rogersKbf: true })).not.toBe(
+  it('on the MMRocket model, keys an astra result apart, and leaves an OpenRocket one as it was', () => {
+    const astra = { ...PREFS, engine: 'astra' as const };
+    expect(resultKey(tree, config, sim(), { ...astra, aeroModel: 'mmrocket' })).not.toBe(
+      resultKey(tree, config, sim(), astra),
+    );
+    expect(resultKey(tree, config, sim(), { ...PREFS, aeroModel: 'mmrocket' })).toBe(
       resultKey(tree, config, sim(), PREFS),
     );
   });

@@ -16,7 +16,7 @@ Checked **2026-11-09**, comparing **AstraRocket <AppVersion />** (engine built f
 
 Both run OpenRocket's own kernel, compiled out of Java with TeaVM. mmrocket-sim builds from OpenRocket 24.12 and compiles to JavaScript. AstraRocket builds from the newer **unstable** branch and compiles to WebAssembly, with a JavaScript fallback. Two cores on different OpenRocket commits can give different numbers without either being wrong.
 
-mmrocket-sim also offers its own aerodynamics models beside OpenRocket's, including a supersonic model (beta) calibrated against published wind-tunnel and free-flight data. AstraRocket flies OpenRocket's Extended Barrowman model unchanged by default. One opt-in setting, [RASAero fin interference](./settings.md#flight-model), switches on two terms from mmrocket-sim's Rogers Modified Barrowman (Kbf) model. It is not their Kbf model as a whole: the newer OpenRocket core already counts the fin-body carryover for trapezoidal fins, so on those fins it adds only the interference drag.
+mmrocket-sim also offers its own aerodynamics models beside OpenRocket's, including a supersonic model (beta) calibrated against published wind-tunnel and free-flight data. AstraRocket flies OpenRocket's Extended Barrowman model unchanged by default. An opt-in aerodynamic model on the Astra engine, the [MMRocket model](./settings.md#flight-model), flies the RASAero-style extensions mmrocket-sim's authors wrote for OpenRocket's kernel, as one choice: their supersonic corrections, their fin interference (from their Rogers Modified Barrowman, Kbf, work), the stubby-nose drag floor and their RASAero fin sections. The newer OpenRocket core already counts the fin-body carryover for trapezoidal fins on a body tube, so on those fins the fin interference adds only its drag.
 
 ## The product
 
@@ -26,9 +26,9 @@ Both are browser apps from independent authors, with no install, an installable 
 
 | mmrocket-sim feature | Here |
 | --- | --- |
-| **Selectable aerodynamics models, including supersonic (beta)** | Not available. This app flies OpenRocket's Extended Barrowman model, with one opt-in setting, [RASAero fin interference](./settings.md#flight-model), taken from their Kbf model. |
-| **Camera shrouds** | Not available. |
-| **Protuberances** (drag-only bumps such as raceways) | Not available. |
+| **Selectable aerodynamics models, including supersonic (beta)** | Partly. On the Astra engine this app offers two: OpenRocket's Extended Barrowman and the [MMRocket model](./settings.md#flight-model), which flies their RASAero-style extensions (supersonic corrections, fin interference, stubby-nose floor, fin sections) together. Their other models are not here. |
+| **Camera shrouds** | On the Astra engine: a **Fairing** with mmrocket-sim's drag (Hoerner, by its front and back shape) and slender-strake lift, saved in the `.ork` as mmrocket-sim saves it. On OpenRocket it flies as mass alone. See [Designing a Rocket](./designing-a-rocket.md#shrouds-and-protuberances). |
+| **Protuberances** (drag-only bumps such as raceways) | On the Astra engine, with mmrocket-sim's drag classes, saved in the `.ork` as mmrocket-sim saves them. OpenRocket does not fly them. See [Designing a Rocket](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Vent and marking holes on a tube** | Not available, and not planned. |
 | **Measured mass and CG matching** | Available, through mass and CG overrides. There is no suggested ballast mass. |
 | **Batch simulation across the motor catalog** | Available as the **[motor guide](./motors.md#motor-guide)**: up to 8 filtered motors in one mount at a time, one motor choice for a whole cluster. |

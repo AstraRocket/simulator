@@ -16,7 +16,7 @@ Revisado el **2026-11-09**, comparando **AstraRocket <AppVersion />** (motor com
 
 Ambos ejecutan el propio núcleo de OpenRocket, compilado desde Java con TeaVM. mmrocket-sim parte de OpenRocket 24.12 y compila a JavaScript. AstraRocket parte de la rama **unstable**, más reciente, y compila a WebAssembly, con JavaScript como alternativa. Dos núcleos sobre commits distintos de OpenRocket pueden dar números distintos sin que ninguno esté equivocado.
 
-mmrocket-sim ofrece además sus propios modelos aerodinámicos junto al de OpenRocket, entre ellos un modelo supersónico (beta) calibrado con datos publicados de túnel de viento y de vuelo libre. AstraRocket vuela el modelo de Barrowman extendido de OpenRocket sin cambios.
+mmrocket-sim ofrece además sus propios modelos aerodinámicos junto al de OpenRocket, entre ellos un modelo supersónico (beta) calibrado con datos publicados de túnel de viento y de vuelo libre. AstraRocket vuela por defecto el modelo de Barrowman extendido de OpenRocket sin cambios. Un modelo aerodinámico opcional del motor Astra, el [modelo MMRocket](./settings.md#flight-model), vuela juntas las extensiones al estilo RASAero que los autores de mmrocket-sim escribieron para el núcleo de OpenRocket: sus correcciones supersónicas, su interferencia de aletas (de su trabajo sobre el Barrowman modificado de Rogers, Kbf), el mínimo de resistencia de ojivas cortas y sus perfiles de aleta RASAero. El núcleo más reciente de OpenRocket ya cuenta la sustentación transmitida al cuerpo por aletas trapezoidales sobre un tubo, así que en esas aletas la interferencia solo añade su resistencia.
 
 ## El producto {#the-product}
 
@@ -26,9 +26,9 @@ Ambos son aplicaciones de navegador de autores independientes, sin instalación,
 
 | Función de mmrocket-sim | Aquí |
 | --- | --- |
-| **Modelos aerodinámicos seleccionables, incluido el supersónico (beta)** | No disponible. Esta aplicación vuela el modelo de Barrowman extendido de OpenRocket. |
-| **Carenados de cámara** | No disponible. |
-| **Protuberancias** (bultos que solo aportan resistencia, como canaletas) | No disponible. |
+| **Modelos aerodinámicos seleccionables, incluido el supersónico (beta)** | En parte. Con el motor Astra esta aplicación ofrece dos: el Barrowman extendido de OpenRocket y el [modelo MMRocket](./settings.md#flight-model), que vuela juntas sus extensiones al estilo RASAero (correcciones supersónicas, interferencia de aletas, mínimo para ojivas cortas, perfiles de aleta). Sus otros modelos no están aquí. |
+| **Carenados de cámara** | Con el motor Astra: un **Carenado** con la resistencia de mmrocket-sim (Hoerner, según su forma delantera y trasera) y la sustentación de banda delgada, guardado en el `.ork` como lo guarda mmrocket-sim. Con OpenRocket vuela solo como masa. Ver [Diseñar un cohete](./designing-a-rocket.md#shrouds-and-protuberances). |
+| **Protuberancias** (bultos que solo aportan resistencia, como canaletas) | Con el motor Astra, con las clases de resistencia de mmrocket-sim, guardadas en el `.ork` como las guarda mmrocket-sim. OpenRocket no las vuela. Ver [Diseñar un cohete](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Orificios de ventilación y de marcado en un tubo** | No disponible, ni previsto. |
 | **Ajuste a la masa y el CG medidos** | Disponible, mediante las sustituciones de masa y CG. No hay una masa de lastre sugerida. |
 | **Simulación por lotes sobre el catálogo de motores** | Disponible como la **[guía de motores](./motors.md#motor-guide)**: hasta 8 motores filtrados en un soporte a la vez, con una sola elección de motor para todo un racimo. |

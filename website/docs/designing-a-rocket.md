@@ -125,6 +125,19 @@ The material matters because a fillet is rarely the fin's own. A 6 mm bead on th
 
 **A fillet's material list holds every bulk material**, adhesives included. A structural part's list leaves the adhesives out. A material a part already uses stays in its list either way.
 
+## Shrouds and protuberances {#shrouds-and-protuberances}
+
+On the [Astra engine](./settings.md#engine), **＋ Add ▸ Other** on a body part also offers mmrocket-sim's two surface parts. Both are saved in the `.ork` as mmrocket-sim saves them, so a design moves between the two apps; desktop OpenRocket drops them when it opens the file.
+
+- **Fairing** (a camera shroud): a **length**, **width** and **height**, a **front shape** and **back shape** (streamlined, half-round or square), its **mass** and its **clocking** around the body. It flies as mmrocket-sim flies it: its drag comes from its frontal area (the box plus the crescent under it) and Hoerner's coefficient for its two ends, and follows the airframe's own drag across Mach; its lift is that of a slender strake of its outline, which moves the CP only when the shroud is turned off the wind's plane. On OpenRocket a fairing flies as its mass alone, as before.
+- **Protuberance** (a raceway, a launch shoe, a camera bump): a **drag type**, a **width**, **height** and **length**, a **count** of identical bumps, a **plate angle** for a plate, an optional **frontal Cd**, its **mass** and its **clocking**. A streamlined bump has the airframe's own drag per unit of frontal area, without or with its base drag ("blunt base"); a plate has 1.17·sin²(angle); a frontal Cd you enter replaces the type's. It adds drag and mass only, no lift. OpenRocket does not fly a protuberance.
+
+## RASAero fin sections {#rasaero-fin-sections}
+
+A fin set's **RASAero fin section** group picks one of RASAero's fin cross-sections: **Hexagonal**, **NACA**, **Double wedge**, **Biconvex**, **Hexagonal, blunt base** or **Single wedge**, with the **leading-edge** and **trailing-edge chamfers** that shape the hexagonal and wedge sections and an optional **leading-edge radius**. A chamfer of 0 uses the default proportions. They come from mmrocket-sim's RASAero extensions and are saved in the `.ork`.
+
+A section changes only the fins' drag, and only with **MMRocket** picked as the aerodynamic model in **[Settings ▸ Simulation ▸ Flight model](./settings.md#flight-model)** or in a simulation's options. On OpenRocket's model, the **Cross-section** above decides, as in desktop OpenRocket, and the group is hidden; it shows on the Astra engine once the settings or any simulation picks the MMRocket model. A section already set keeps its value while hidden. **None** removes the section.
+
 ## Freeform fins {#freeform-fins}
 
 A **freeform** fin set is shaped point by point instead of from a trapezoid's dimensions. Select one and the property panel shows a **Fin outline** editor.
@@ -163,6 +176,7 @@ The margin is graded as in the tool: below 1 the flight is past the flutter spee
 A rocket can have more than one stage. **＋ Stage** (in the row above the component list) appends a **booster** below the current bottom stage; its parts (body, fins, motor mount, recovery) are built and edited exactly like the sustainer's. Select a **stage** node to set how it leaves the stack:
 
 - **Stage separation**: the event that releases the booster, one of **Upper-stage ejection charge**, **Upper-stage burnout**, **Launch**, **Upper-stage ignition**, **Next-stage ignition**, **Apogee**, **Altitude (ascending)**, **Altitude (descending)** or **Never**. A stage set to **Never** stays attached and comes down with the stage above it. An optional **delay** or **altitude** refines the trigger.
+- **Nozzle exit diameter**: the stage's motor nozzle exit, also on a booster. While the stage's motor burns, its plume fills that much of the base, which lowers base drag, and the thrust gets its air-pressure correction. Leave it at 0 for none, which flies as desktop OpenRocket does without one. It is saved in the `.ork`.
 - **Ignition**: a motor lights on **Automatic**, **Launch**, **Ejection of stage below** or **Burnout of stage below** (or **Never**). The two stage-below events fire from the stage under the motor's own (a strap-on booster counts), so on the bottom stage they never fire. Each configuration's motor has its own, set on the motor card on the Configurations tab (see **[Flight Configurations](./flight-configurations.md#motors)**). The mount's **Ignition at** and its delay, in the **Motor** section of the Design tab, appear once the tube is a motor mount and are the ignition a motor new to that mount starts with. Changing them also changes each configuration's motor there that is still on the mount's previous ignition; a motor whose ignition was set to something else keeps it.
 
 With a body tube selected, **＋ Add ▸ Assembly** adds a **Pod** or a **Booster** (a parallel, strap-on stage). Each starts with one body tube to build on, and a booster starts as two copies, as on desktop. After a staged flight, the **[Flight charts](./views-and-analysis.md#flight-after-a-simulation)** plot each stage's own trajectory.

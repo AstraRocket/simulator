@@ -108,6 +108,26 @@ Fields are separated by commas, semicolons or tabs, read off the first row; colu
 
 The table is saved inside the `.ork`, in the form desktop OpenRocket writes, so a file opened in either flies the same. A simulation flying a table carries a **Custom aero** tag in the simulations table, and its **Calculation method** names what the table replaces. A desktop file that only names its CSV by a path on that computer, with no copy inside, opens marked outdated with the path shown; upload that CSV to fly it here.
 
+## Flight rules (Astra) {#flight-rules}
+
+The **Flight rules (Astra)** card, below the simulation options, holds what only the [Astra engine](./settings.md#engine) flies. Astra is in beta. The card shows only on Astra: with an OpenRocket engine selected it is hidden, and OpenRocket flights ignore everything in it, so the flight is the same as without it.
+
+- **Air start**: desktop OpenRocket's Air-start extension. The flight starts at the **start altitude** above the launch site, already moving at the **start speed** along the rocket. An empty Air-start from a desktop file starts at 100 m and 50 m/s, as desktop does.
+- **Stop simulation**: desktop OpenRocket's Stop Simulation extension. The flight ends at the **stop time**, in whole seconds as desktop reads it, or after the **stop after steps** count, whichever comes first. Both always apply; desktop's defaults are 10 s and 5,000 steps.
+- **Roll control**: desktop OpenRocket's Roll Control extension. From the **start time**, a PI controller turns the cant of the **fin set** you name (desktop finds it by its exact name) to hold the **target roll rate**, no faster than the **fin rate** and within the **largest fin angle**; a fin set turns at most 15°. **KP** and **KI** are its gains, and desktop's defaults are filled in. If no fin set has the name, the flight is refused.
+
+All three are saved in the `.ork` exactly as desktop OpenRocket saves them, so a file that uses them flies the same in desktop and here on Astra. A file from desktop that has them opens with a note saying they run only on Astra; other desktop extensions, such as scripts, still run in no engine here.
+
+**Event rules** are this app's own and are kept with the simulation, not in the `.ork`. Add one with **+ Stop**, **+ Ignite** or **+ Deploy**:
+
+- **Stop the flight at** an event: the launch guide clearance, burnout, stage separation, apogee or a recovery deployment. Each stage's flight stops at its own first such event.
+- **Ignite stage**: a stage above the one the rocket lifts off on (that one lights at launch, before any rule could act, so it is not offered): the stage's motors light when the altitude **rises above** or **drops below** a value, or the speed does, plus an optional delay. This is an air start for an upper stage, such as lighting a sustainer once the coast has slowed it to a set speed.
+- **Deploy** a recovery device when the altitude or speed crosses a value, plus an optional delay.
+
+A rule acts when the reading **crosses** its value after the rocket leaves the launch guide, once per flight: "speed drops below 50 m/s" waits for the rocket to go faster than that first, so it never fires on the pad. A rule for a stage or a recovery device **replaces** that stage's own ignition or that device's own deployment event, so what the rule says is what flies. If the part a rule names is deleted, the rule says so and the flight is refused until you pick another.
+
+Changing anything on the card marks the simulation's Astra results outdated. Results flown on OpenRocket are not affected.
+
 ## Run it
 
 Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **3D path**, **Ground track** and **Environment** views (see [Views & Analysis](./views-and-analysis.md)).

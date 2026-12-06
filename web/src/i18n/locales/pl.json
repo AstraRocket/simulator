@@ -603,6 +603,7 @@
     "calcMethod": "Metoda obliczeń",
     "simMethod": "Metoda symulacji",
     "calcMethodValue": "Rozszerzona metoda Barrowmana",
+    "calcMethodMmrocket": "MMRocket",
     "calcMethodDragTable": "Tabela oporu, stateczność Extended Barrowman",
     "calcMethodStabilityTable": "Opór Extended Barrowman, tabela stateczności",
     "calcMethodTables": "Tabele oporu i stateczności",
@@ -670,11 +671,15 @@
     "simModel": "Model lotu",
     "guideAwareRodClearance": "Uwzględniaj położenie prowadnic",
     "guideAwareRodClearanceHint": "OpenRocket prowadzi rakietę przez całą długość prowadnicy, niezależnie od położenia uszu startowych czy guzików szynowych. Włączone: ucho prowadzi, dopóki jego tylny koniec nie zejdzie z pręta, a szyna do zejścia przedostatniego guzika, więc pojedynczy guzik nie daje żadnego prowadzenia. Spodziewaj się wcześniejszego zejścia i nieco niższej prędkości na końcu prowadnicy. Wyłączone: wyniki zgodne z OpenRocket.",
-    "rogersKbf": "Interferencja stateczników RASAero (z Kbf)",
-    "rogersKbfHint": "Dwa człony z łatki Zmodyfikowany Barrowman Rogersa (Kbf) projektu mmrocket-sim. Opór tarcia każdego zestawu stateczników rośnie o 80% z tytułu interferencji statecznik-kadłub, tak jak liczy ją RASAero II, więc pułap wychodzi niższy. Stateczniki, których nie obejmuje własny model interferencji OpenRocket (eliptyczne, o dowolnym kształcie lub niezamocowane na rurze kadłuba), dostają też siłę nośną przenoszoną przez stateczniki na kadłub (NACA Report 1307), co przesuwa CP do tyłu i zwiększa zapas stateczności; stateczniki trapezowe na rurze kadłuba dostają ją już od OpenRocket. CP i zapas na karcie Projekt podążają za tym ustawieniem tak jak loty; Warsztat nie. Wyłączone: wyniki zgodne z OpenRocket.",
-    "rogersKbfConfirmTitle": "Włączyć interferencję stateczników RASAero?",
-    "rogersKbfConfirm": "Wyniki przestaną być zgodne z OpenRocket na komputer. Każdy zestaw stateczników dostaje o 80% większy opór tarcia, więc pułap wychodzi niższy. Stateczniki eliptyczne, o dowolnym kształcie i inne spoza modelu interferencji OpenRocket dostają też dodatkową siłę nośną kadłuba, która przesuwa CP do tyłu i pokazuje większy zapas stateczności. Żaden z tych członów nie został sprawdzony dla Twojego projektu, a zbyt daleko cofnięty CP zawyża stateczność rakiety. Symulacje wykonane bez tej opcji zostaną oznaczone jako nieaktualne.",
-    "rogersKbfConfirmLabel": "Włącz",
+    "aeroModel": "Model aerodynamiczny",
+    "aeroModelHint": "Własny rozszerzony Barrowman z OpenRocket, tak jak w OpenRocket na komputer, albo MMRocket: model mmrocket-sim oparty na RASAero II, dopasowany do danych z tunelu aerodynamicznego. Koryguje CP, siłę normalną i opór powyżej Mach 1, przy każdej prędkości dodaje opór interferencji stateczników z RASAero (80% więcej tarcia stateczników), ustala dolną granicę oporu krótkiego, tępego nosa i odczytuje profil RASAero każdego zespołu stateczników. CP i zapas stateczności na karcie Projekt podążają za nim, tak jak loty. Symulacja może wybrać własny w swoich opcjach.",
+    "aeroModelOption": {
+      "openrocket": "OpenRocket (rozszerzony Barrowman)",
+      "mmrocket": "MMRocket (Astra)"
+    },
+    "aeroModelConfirmTitle": "Przełączyć na MMRocket?",
+    "aeroModelConfirm": "Wyniki przestaną zgadzać się z OpenRocket na komputer. Stateczniki mają większy opór przy każdej prędkości, więc apogeum wychodzi niżej; powyżej Mach 1 CP zwykle leży dalej z tyłu, więc zapas stateczności wygląda na większy. Stateczniki eliptyczne, dowolne i inne spoza modelu interferencji OpenRocket dostają też dodatkową siłę nośną kadłuba. Poprawki dopasowano do kilku modeli z tunelu aerodynamicznego, nie do twojego projektu, a CP umieszczony zbyt daleko z tyłu zawyża stateczność rakiety. Symulacje wykonane z modelem OpenRocket są oznaczone jako nieaktualne.",
+    "aeroModelConfirmLabel": "Przełącz",
     "engine": "Silnik obliczeń",
     "engineHint": "Który silnik liczy wyniki. Automatyczny i obie opcje OpenRocket dają wyniki OpenRocket; Astra to własny silnik AstraRocket w wersji beta, sprawdzany względem OpenRocket. Zmiana przeładowuje aplikację i zachowuje projekt. Symulacje wykonane w OpenRocket są w Astrze oznaczone jako nieaktualne i odwrotnie.",
     "engineOption": {
@@ -979,6 +984,7 @@
     "TUBE_OVERLAP": "Stateczniki rurowe nachodzą na siebie",
     "SEPARATION_ORDER": "Stopnie rozdzieliły się w złej kolejności",
     "EARLY_SEPARATION": "Stopień rozdzielił się za wcześnie",
+    "SEPARATION_UNDER_THRUST": "Stopień rozdzielił się, gdy silnik jeszcze pracował (sprawdza tylko Astra)",
     "EMPTY_BRANCH": "Gałąź lotu nie zawiera danych",
     "RECOVERY_HIGH_SPEED": "Układ ratunkowy otworzył się przy dużej prędkości",
     "RECOVERY_MAIN_HIGH_SPEED": "Główny spadochron otworzył się przy dużej prędkości",
@@ -1540,6 +1546,7 @@
     "pctBody": "% korpusu",
     "pctLength": "% długości",
     "supersonicNote": "Rozszerzona metoda Barrowmana: powyżej około 1,5 liczby Macha to przybliżenie.",
+    "supersonicNoteMmrocket": "MMRocket: powyżej Mach 1 dopasowany do danych z tunelu, nadal przybliżony.",
     "tablesNote": "{{name}} korzysta z własnych danych aerodynamicznych ({{method}}). Wartości tutaj to Extended Barrowman z projektu, nie to, czym leci symulacja.",
     "unavailable": "Zbuduj poprawną rakietę, aby zobaczyć jej opór.",
     "crosshairHint": "Krzywe oporu. Ustaw fokus i przesuwaj celownik strzałkami; Shift dla większego kroku, Home i End na końce, Esc aby wyczyścić.",
@@ -1569,6 +1576,7 @@
     "decalsMissing": "W pliku brakuje obrazów naklejek, więc te części pokazują sam lakier: {{items}}. Zapis zachowuje odwołania.",
     "decalsNotStored": "Ta przeglądarka odmówiła zapisania obrazów naklejek, więc są widoczne tylko do zamknięcia tej karty.",
     "extensions": "Rozszerzenia symulacji nie działają w tej aplikacji, więc te loty je pomijają: {{names}}. Zostają zachowane, więc zapis ich nie usuwa.",
+    "astraExtensions": "Te rozszerzenia symulacji działają tylko z silnikiem Astra (Ustawienia ▸ Symulacja ▸ Silnik obliczeń), a loty w OpenRocket je pomijają: {{names}}. Są zachowane, więc zapis je utrzymuje.",
     "notRead": "Nie odczytano z pliku: {{items}}.",
     "noEditor": "Ta aplikacja nie ma edytora dla: {{items}}. Zostają zachowane, więc zapis je utrzyma.",
     "docMaterialsSkipped": "Pominięte nieczytelne materiały projektu: {{count}}.",
@@ -1624,6 +1632,7 @@
     "transition": "Przejście",
     "bodytube": "Rura korpusu",
     "fairing": "Osłona aerodynamiczna",
+    "protuberance": "Występ",
     "trapezoidfinset": "Zestaw stateczników trapezowych",
     "ellipticalfinset": "Zestaw stateczników eliptycznych",
     "freeformfinset": "Zestaw stateczników o dowolnym kształcie",
@@ -1732,6 +1741,13 @@
     "filletDensity": "Gęstość zaokrąglenia",
     "instanceCount": "Liczba egzemplarzy",
     "crossSection": "Przekrój",
+    "airfoil": "Profil statecznika RASAero",
+    "airfoilSection": "Kształt profilu",
+    "airfoilLeDiamond": "Fazowanie krawędzi natarcia",
+    "airfoilTeDiamond": "Fazowanie krawędzi spływu",
+    "finLeRadius": "Promień krawędzi natarcia",
+    "nozzleExitDiameter": "Średnica wylotu dyszy",
+    "airfoilHint": "Odczytywany tylko w modelu MMRocket. Fazowania kształtują profile sześciokątne i klinowe; 0 używa domyślnych proporcji.",
     "clipped": "Profil przycięty",
     "flipped": "Odwrócony (stożek ogonowy)",
     "clusterScale": "Rozstaw wiązki",
@@ -1858,7 +1874,14 @@
     "autoFinTab": "Oblicz automatycznie",
     "autoFinTabTip": "Wyznacza wysokość i długość wypustu na podstawie rur wewnętrznych i pierścieni centrujących w rurze, na której osadzony jest statecznik",
     "ignore": "Ignoruj tę część",
-    "ignoreHint": "Zostaje w projekcie i w pliku .ork, ale jest pomijana we wszystkim, co oblicza aplikacja: masie, środku ciężkości, środku ciśnienia, oporze i każdej symulacji. Części w niej zawarte także są pomijane. Desktopowy OpenRocket nadal ją uwzględnia."
+    "ignoreHint": "Zostaje w projekcie i w pliku .ork, ale jest pomijana we wszystkim, co oblicza aplikacja: masie, środku ciężkości, środku ciśnienia, oporze i każdej symulacji. Części w niej zawarte także są pomijane. Desktopowy OpenRocket nadal ją uwzględnia.",
+    "fairingForeShape": "Kształt przodu",
+    "fairingAftShape": "Kształt tyłu",
+    "clocking": "Położenie kątowe",
+    "dragClass": "Rodzaj oporu",
+    "bumpCount": "Liczba",
+    "plateAngle": "Kąt płytki",
+    "cdFrontal": "Czołowy Cd (0: wg rodzaju)"
   },
   "opensAt": {
     "auto": "Automatycznie",
@@ -2302,6 +2325,7 @@
     "resetToDefault": "Przywróć wartość domyślną",
     "saveAsDefault": "Zapisz jako wartość domyślną",
     "stepperDefault": "Domyślna ({{method}})",
+    "aeroModelDefault": "Domyślny ({{model}})",
     "saveAsDefaultMixed": "Zaznaczone symulacje mają różne opcje, więc nie ma jednego zestawu do zapisania. Zaznacz jedną, aby zapisać jej opcje jako domyślne.",
     "optionsHint": "Puste pole podąża za ustawieniem ogólnym (Ustawienia › Symulacja).",
     "aeroTablesTag": "Własna aerodynamika",
@@ -2679,6 +2703,25 @@
     "square": "Prostokątny",
     "rounded": "Zaokrąglony",
     "airfoil": "Profil lotniczy"
+  },
+  "fairingShape": {
+    "streamlined": "Opływowy",
+    "halfround": "Półokrągły",
+    "box": "Prostokątny"
+  },
+  "dragClass": {
+    "streamlined": "Opływowy",
+    "streamlinedbase": "Opływowy, tępa podstawa",
+    "plate": "Płytka"
+  },
+  "airfoilSection": {
+    "none": "Brak (użyj przekroju)",
+    "hexagonal": "Sześciokątny",
+    "naca": "NACA",
+    "doublewedge": "Podwójny klin",
+    "biconvex": "Dwuwypukły",
+    "hexbluntbase": "Sześciokątny, tępa podstawa",
+    "singlewedge": "Pojedynczy klin"
   },
   "massComponentType": {
     "masscomponent": "Element masowy",
@@ -3357,5 +3400,68 @@
     "partComment": "Trik z oporem dna: stożek bez masy i oporu, który koryguje środek ciśnienia o opór dna. To nie jest prawdziwa część.",
     "statsTag": "Trik z oporem dna",
     "statsTagHint": "Stateczność, środek ciśnienia i Cd uwzględniają stożek ogonowy triku z oporem dna. Symulacje nie."
+  },
+  "rules": {
+    "title": "Reguły lotu (Astra)",
+    "astraHint": "Używa ich tylko silnik Astra. Loty w OpenRocket pomijają wszystko tutaj.",
+    "rollControl": "Sterowanie przechyleniem",
+    "rollControlHint": "Rozszerzenie Roll Control z OpenRocket na komputer: od czasu startu regulator PI obraca kąt ustawienia wskazanego zespołu stateczników, by utrzymać docelową prędkość przechylenia, nie szybciej niż prędkość statecznika i w granicach największego kąta (zespół stateczników obraca się najwyżej o 15°). Zapisywane w pliku .ork.",
+    "controlFin": "Zespół stateczników",
+    "missingFin": "{{name}} (brak)",
+    "missingFinNote": "Żaden zespół stateczników w projekcie nie ma tej nazwy. Lot jest odrzucany, dopóki nie wybierzesz innego.",
+    "rollStart": "Czas startu",
+    "rollSetPoint": "Docelowa prędkość przechylenia",
+    "finRate": "Prędkość statecznika",
+    "maxFinAngle": "Największy kąt statecznika",
+    "kp": "Wzmocnienie proporcjonalne (KP)",
+    "ki": "Wzmocnienie całkujące (KI)",
+    "airStart": "Start w powietrzu",
+    "airStartHint": "Rozszerzenie Air-start z OpenRocket na komputer: lot zaczyna się nad miejscem startu, już w ruchu wzdłuż rakiety. Zapisywane w pliku .ork.",
+    "airStartAltitude": "Wysokość początkowa",
+    "airStartVelocity": "Prędkość początkowa",
+    "stop": "Zatrzymaj symulację",
+    "stopHint": "Rozszerzenie Stop Simulation z OpenRocket na komputer: lot kończy się w tym czasie, w pełnych sekundach, albo po tylu krokach, zależnie od tego, co nastąpi wcześniej. Zapisywane w pliku .ork.",
+    "stopTime": "Zatrzymaj w czasie",
+    "stopStep": "Zatrzymaj po krokach",
+    "eventRules": "Reguły zdarzeń",
+    "eventRulesHint": "Zapisywane z tą symulacją w aplikacji, nie w pliku .ork. Reguła zapłonu lub otwarcia działa, gdy wysokość lub prędkość przekroczy jej wartość po opuszczeniu prowadnicy startowej, i zastępuje własny zapłon tego stopnia lub własne otwarcie tego urządzenia.",
+    "noRules": "Brak reguł zdarzeń.",
+    "actionLabel": "Działanie reguły",
+    "eventLabel": "Zdarzenie",
+    "stageLabel": "Stopień",
+    "deviceLabel": "Urządzenie odzysku",
+    "remove": "Usuń regułę",
+    "missingOption": "(brakująca część)",
+    "missingPart": "Części wskazanej przez tę regułę nie ma w projekcie. Lot jest odrzucany, dopóki nie wybierzesz innej.",
+    "when": "gdy",
+    "quantityLabel": "Odczyt",
+    "comparisonLabel": "Kierunek",
+    "value": "Wartość",
+    "delay": "Opóźnienie",
+    "action": {
+      "stop": "Zakończ lot przy",
+      "ignite": "Zapal stopień",
+      "deploy": "Otwórz"
+    },
+    "add": {
+      "stop": "+ Zakończ",
+      "ignite": "+ Zapal",
+      "deploy": "+ Otwórz"
+    },
+    "event": {
+      "LAUNCHROD": "opuszczenie prowadnicy",
+      "BURNOUT": "koniec pracy silnika",
+      "STAGE_SEPARATION": "rozdzielenie stopni",
+      "APOGEE": "apogeum",
+      "RECOVERY_DEVICE_DEPLOYMENT": "otwarcie systemu odzysku"
+    },
+    "quantity": {
+      "altitude": "wysokość",
+      "speed": "prędkość"
+    },
+    "comparison": {
+      "above": "wzrośnie powyżej",
+      "below": "spadnie poniżej"
+    }
   }
 }

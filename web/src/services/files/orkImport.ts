@@ -164,6 +164,9 @@ const EXTENSION_NAMES: Readonly<Record<string, string | { key: string }>> = {
   ScriptingExtension: { key: 'importNote.extensionName.script' },
 };
 
+/** Desktop's extensions the Astra engine flies (services/flight/flightExtensions.ts). */
+const ASTRA_EXTENSIONS = new Set(['AirStart', 'StopSimulation', 'RollControl']);
+
 function extensionName(id: string, el: Element): string | Keyed {
   const cls = id.trim().split('.').pop() || 'unnamed';
   // Own keys only: "constructor" from the file must not read Object.prototype.
@@ -182,9 +185,13 @@ function archiveNotes(doc: Document, dropped: string[]): ImportNote[] {
       'openrocket > simulations > simulation > extension, openrocket > simulations > simulation > listener',
     ),
   ];
-  if (extensions.length) {
+  // The Astra engine flies these two; every other extension runs in no engine here.
+  const isAstraFlown = (e: Element) =>
+    e.tagName.toLowerCase() === 'extension' &&
+    ASTRA_EXTENSIONS.has((e.getAttribute('extensionid') ?? '').trim().split('.').pop() ?? '');
+  const namesOf = (list: Element[]) => {
     const seen = new Set<string>();
-    const names = extensions
+    return list
       .map((e) => extensionName(e.getAttribute('extensionid') ?? e.textContent ?? '', e))
       .filter((n) => {
         const id = JSON.stringify(n);
@@ -192,8 +199,11 @@ function archiveNotes(doc: Document, dropped: string[]): ImportNote[] {
         seen.add(id);
         return true;
       });
-    out.push(keyedNote('importNote.extensions', { names: noteList(names) }));
-  }
+  };
+  const astra = extensions.filter(isAstraFlown);
+  const others = extensions.filter((e) => !isAstraFlown(e));
+  if (astra.length) out.push(keyedNote('importNote.astraExtensions', { names: noteList(namesOf(astra)) }));
+  if (others.length) out.push(keyedNote('importNote.extensions', { names: noteList(namesOf(others)) }));
   if (dropped.length) {
     out.push(keyedNote('importNote.notRead', { items: noteList(dropped.slice(0, 6), { more: dropped.length > 6 }) }));
   }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEngineStore } from '../../state/engineStore';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { ComponentNode, ComponentType, RocketTree } from '../../engine/types';
@@ -27,9 +28,12 @@ const ADD_GROUPS: { group: string; items: ComponentType[] }[] = [
   { group: 'groupFins', items: ['trapezoidfinset', 'ellipticalfinset', 'freeformfinset', 'tubefinset'] },
   { group: 'groupInner', items: ['innertube', 'tubecoupler', 'centeringring', 'bulkhead', 'engineblock'] },
   { group: 'groupRecovery', items: ['parachute', 'streamer', 'shockcord'] },
-  { group: 'groupOther', items: ['launchlug', 'railbutton', 'masscomponent'] },
+  { group: 'groupOther', items: ['launchlug', 'railbutton', 'masscomponent', 'fairing', 'protuberance'] },
   { group: 'groupAssembly', items: ['podset', 'parallelstage'] },
 ];
+
+/** mmrocket-sim's parts, whose drag only the Astra engine flies: offered on Astra alone. */
+const ASTRA_ONLY_PARTS: ReadonlySet<ComponentType> = new Set(['fairing', 'protuberance']);
 
 // `treeitem`s, not `role="button"` rows: a button may not contain the expand toggle or export button.
 
@@ -266,7 +270,10 @@ function TreeToolbar({
   const { t } = useTranslation();
   const parentType = selectedNode?.type ?? 'stage';
   const parentLabel = typeLabel(parentType, t);
-  const allowed = new Set<ComponentType>(allowedChildren(parentType));
+  const onAstra = useEngineStore((s) => s.backend) === 'astra';
+  const allowed = new Set<ComponentType>(
+    allowedChildren(parentType).filter((ty) => onAstra || !ASTRA_ONLY_PARTS.has(ty)),
+  );
   const groups = ADD_GROUPS.map((g) => ({ group: g.group, items: g.items.filter((ty) => allowed.has(ty)) })).filter(
     (g) => g.items.length > 0,
   );

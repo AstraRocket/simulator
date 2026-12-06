@@ -50,6 +50,16 @@ const NO_STATIC_EFFECT: Record<string, string> = {
   'centeringring.radialDirection': 'ring part flies on the axis',
   'bulkhead.radialDirection': 'ring part flies on the axis',
   'engineblock.radialDirection': 'ring part flies on the axis',
+  // FinSetCalc reads a RASAero section only with Rogers Kbf or supersonic aero on: plain runs stay desktop's.
+  ...Object.fromEntries(
+    ['trapezoidfinset', 'ellipticalfinset', 'freeformfinset'].flatMap((type) =>
+      ['airfoilSection', 'airfoilLeDiamond', 'airfoilTeDiamond', 'finLeRadius'].map((key) => [
+        `${type}.${key}`,
+        'fin drag with Kbf or supersonic aero only',
+      ]),
+    ),
+  ),
+  'parallelstage.nozzleExitDiameter': 'power-on base drag and thrust, in flight only',
 };
 
 const TOP = new Set(['nosecone', 'transition', 'bodytube']);
@@ -169,6 +179,9 @@ describe('every Design tab field reaches the kernel', () => {
   });
 
   it('covers every component type the Design tab offers', () => {
-    expect(Object.keys(FIELDS).filter((t) => t !== 'stage' && !BASE[t])).toEqual([]);
+    // mmrocket-sim's parts: a fairing builds as a mass component here and a protuberance not at all; astra flies both
+    // (bodyAttachments.test).
+    const carried = new Set(['fairing', 'protuberance']);
+    expect(Object.keys(FIELDS).filter((t) => t !== 'stage' && !BASE[t] && !carried.has(t))).toEqual([]);
   });
 });

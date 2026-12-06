@@ -17,6 +17,8 @@ import {
   resetEngineInit,
   setKernelLengthUnit,
   setKernelRogersKbf,
+  setKernelStubbyNoseFloor,
+  setKernelSupersonicAero,
   standardPressurePa,
 } from './backends/openrocket/openRocketEngine';
 import type { BackendPref, EngineBackend } from './contract';
@@ -82,6 +84,8 @@ const openRocketBackend: EngineBackend = {
   setLengthUnit: (symbol) => setKernelLengthUnit(symbol),
   lengthUnit: () => kernelLengthUnit(),
   setRogersKbfDefault: (enabled) => setKernelRogersKbf(enabled),
+  setSupersonicAeroDefault: (enabled) => setKernelSupersonicAero(enabled),
+  setStubbyNoseFloorDefault: (enabled) => setKernelStubbyNoseFloor(enabled),
   build: (tree) => OpenRocketDesign.buildTree(tree),
   reset: () => resetEngine(),
   runBatch: (design, request) => batchBySimulating(design, request),
@@ -118,6 +122,8 @@ const selected: EngineBackend = {
   setLengthUnit: (symbol) => current.setLengthUnit(symbol),
   lengthUnit: () => current.lengthUnit(),
   setRogersKbfDefault: (enabled) => current.setRogersKbfDefault(enabled),
+  setSupersonicAeroDefault: (enabled) => current.setSupersonicAeroDefault(enabled),
+  setStubbyNoseFloorDefault: (enabled) => current.setStubbyNoseFloorDefault(enabled),
   build: (tree) => current.build(tree),
   reset: () => current.reset(),
   runBatch: (design, request) => current.runBatch(design, request),

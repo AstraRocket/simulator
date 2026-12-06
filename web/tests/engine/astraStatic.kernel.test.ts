@@ -587,7 +587,7 @@ const FOCUSED: FocusedDesign[] = [
     grounded: ['lower'],
   },
   {
-    id: 'overrides on parts, subtrees and a stage, with a fairing',
+    id: 'overrides on parts, subtrees and a stage',
     tree: {
       name: 'Overrides',
       components: [
@@ -607,7 +607,14 @@ const FOCUSED: FocusedDesign[] = [
               overrideMass: 0.2,
               overrideSubcomponentsMass: true,
               children: [
-                { type: 'fairing', id: 'fairing', mass: 0.02, width: 0.03, position: { method: 'top', offset: 0.05 } },
+                {
+                  type: 'masscomponent',
+                  id: 'camera',
+                  mass: 0.02,
+                  length: 0.08,
+                  radius: 0.015,
+                  position: { method: 'top', offset: 0.05 },
+                },
                 {
                   type: 'tubecoupler',
                   id: 'coupler',

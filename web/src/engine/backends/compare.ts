@@ -57,6 +57,14 @@ function compareDesign(ref: EngineDesign, other: EngineDesign, bands: Bands, rep
       ref.setRogersKbf(enabled);
       other.setRogersKbf(enabled);
     },
+    setSupersonicAero: (enabled) => {
+      ref.setSupersonicAero(enabled);
+      other.setSupersonicAero(enabled);
+    },
+    setStubbyNoseFloor: (enabled) => {
+      ref.setStubbyNoseFloor(enabled);
+      other.setStubbyNoseFloor(enabled);
+    },
     staticInfo: () => both('staticInfo', (d) => d.staticInfo()),
     componentInfo: (id) => both('componentInfo', (d) => d.componentInfo(id)),
     componentMasses: () => both('componentMasses', (d) => d.componentMasses()),
@@ -66,6 +74,8 @@ function compareDesign(ref: EngineDesign, other: EngineDesign, bands: Bands, rep
     simulate: (options) => {
       // A flight's own Rogers Kbf choice stays on OpenRocket's design afterward; the candidate follows it.
       if (options?.rogersKbf !== undefined) other.setRogersKbf(options.rogersKbf);
+      if (options?.supersonicAero !== undefined) other.setSupersonicAero(options.supersonicAero);
+      if (options?.stubbyNoseFloor !== undefined) other.setStubbyNoseFloor(options.stubbyNoseFloor);
       return both('simulate', (d) => d.simulate(options));
     },
   };
@@ -98,6 +108,14 @@ export function compareBackend(
     setRogersKbfDefault: (enabled) => {
       reference.setRogersKbfDefault(enabled);
       candidate.setRogersKbfDefault(enabled);
+    },
+    setSupersonicAeroDefault: (enabled) => {
+      reference.setSupersonicAeroDefault(enabled);
+      candidate.setSupersonicAeroDefault(enabled);
+    },
+    setStubbyNoseFloorDefault: (enabled) => {
+      reference.setStubbyNoseFloorDefault(enabled);
+      candidate.setStubbyNoseFloorDefault(enabled);
     },
     reset: () => {
       reference.reset();

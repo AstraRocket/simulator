@@ -21,6 +21,7 @@ import { OverridesSection } from './OverridesSection';
 import { ShapeDescription } from './ShapeDescription';
 import { PlacementSection } from './PlacementSection';
 import { FilletSection, PanelHeader, PartSection, RingBoreTooSmall, TubeFinCollision } from './PropertyPanelParts';
+import { AirfoilSection } from './AirfoilSection';
 import { Check } from '../common/Check';
 import { canIgnore, IGNORED_KEY, isIgnored } from '../../services/design/engineTree';
 
@@ -120,6 +121,8 @@ export function PropertyPanel({
       </FieldSection>
 
       <FilletSection node={node} onChange={onChange} onCommit={onCommit} commitChange={commitChange} />
+
+      <AirfoilSection node={node} onChange={onChange} onCommit={onCommit} />
 
       <TubeFinCollision node={node} parentRadius={parentRadius} />
       <RingBoreTooSmall node={node} />

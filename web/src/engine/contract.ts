@@ -24,6 +24,10 @@ export interface EngineDesign {
   setMotorIgnitionById(componentId: string, event: IgnitionEvent, delayS?: number): void;
   setStageActiveById(componentId: string, active: boolean): void;
   setRogersKbf(enabled: boolean): void;
+  /** mmrocket-sim's RASAero-style supersonic aerodynamics: CP, CNa and drag past Mach 1 corrected toward wind-tunnel data. */
+  setSupersonicAero(enabled: boolean): void;
+  /** mmrocket-sim's floor under a short, blunt nose's pressure drag. */
+  setStubbyNoseFloor(enabled: boolean): void;
   staticInfo(): StaticInfo;
   componentInfo(componentId: string): ComponentInfo;
   componentMasses(): ComponentMass[];
@@ -65,6 +69,10 @@ export interface EngineBackend {
   lengthUnit(): string;
   /** The aerodynamics every design built from now on reports, and flights given no `rogersKbf`. */
   setRogersKbfDefault(enabled: boolean): void;
+  /** Likewise for supersonic aero, and flights given no `supersonicAero`. */
+  setSupersonicAeroDefault(enabled: boolean): void;
+  /** Likewise for the stubby-nose floor, and flights given no `stubbyNoseFloor`. */
+  setStubbyNoseFloorDefault(enabled: boolean): void;
   build(tree: RocketTree): EngineDesign;
   /** Voids every design built so far. */
   reset(): void;

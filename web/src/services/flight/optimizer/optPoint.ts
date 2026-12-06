@@ -16,6 +16,8 @@ export function evaluateOptPoint(p: OptPointPayload): OptPoint {
   const read = buildConfiguredRocket(p.tree, p.config, hack ? 'static' : 'flight');
   // Omitted follows the kernel default, as `simulate` does.
   if (p.options.rogersKbf !== undefined) read.setRogersKbf(p.options.rogersKbf);
+  if (p.options.supersonicAero !== undefined) read.setSupersonicAero(p.options.supersonicAero);
+  if (p.options.stubbyNoseFloor !== undefined) read.setStubbyNoseFloor(p.options.stubbyNoseFloor);
   const info = read.staticInfo();
   const st = { cp: info.cp, cg: info.cg, calibers: info.stabilityCalibers };
   const distance = domainDistance(p.limits, st);

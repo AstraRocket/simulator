@@ -19,13 +19,16 @@ import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
 import { buildAstraDesign } from '../../../engine-astra/ts/design';
 import { BatchResultRow, STATUS_OK } from '../../../engine-astra/ts/layout.generated';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
+import { AstraOnlyReductionError } from '../../src/engine/astraOnly';
 import { batchBySimulating, batchChunks, mergeBatchChunks } from '../../src/engine/batch';
 import type { EngineDesign } from '../../src/engine/contract';
 import type {
+  AstraOnlyReduction,
   BatchExpression,
   BatchMetric,
   BatchRequest,
   ExpressionReduction,
+  FlightEventType,
   SimulationOptions,
 } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
@@ -173,7 +176,80 @@ describe('an astra batch', () => {
       expect(astraBackend.runBatch(fresh(s), request)).toEqual(batchBySimulating(fresh(s), request));
     }
   });
+
+  // astra's own reductions: no other engine computes them, so each figure is held to astra's single flight, its series
+  // interpolated at the first branch's first event of the kind, to the bit.
+  const read: Record<AstraOnlyReduction, number> = { atBurnout: 0, atDeployment: 0, atSeparation: 0 };
+  it.each(scenarios.map((s) => [s.id, s] as const))(
+    "reduces each expression at its events to the single flight's series there, to the bit: %s",
+    (id, s) => {
+      const samples = SAMPLES.slice(0, 3);
+      for (const [reduction, type] of AT_EVENTS) {
+        const expressions = FLOWN.map((e) => ({ ...e, reduction }));
+        const mine = astraBackend.runBatch(fresh(s), { ...requestFor(s, samples), expressions });
+        samples.forEach((sample, j) => {
+          const row = mine[j]!;
+          if (!('figures' in row)) throw new Error(`${id} sample ${j}: ${row.error}`);
+          const flight = fresh(s).simulate({ ...s.flight, ...sample, series: 'full', expressions: FLOWN });
+          const at = flight.events.find((e) => e.type === type)?.time;
+          const series = flight.series as unknown as Record<string, readonly (number | null)[] | undefined>;
+          FLOWN.forEach((e, k) => {
+            const values = series[`$${e.symbol}`] ?? [];
+            const want = at === undefined ? null : valueAt(flight.series.time, values, at);
+            expect(row.expressions![k] ?? null, `${id} sample ${j} ${reduction} ${e.symbol}`).toBe(want);
+            if (want !== null) read[reduction]++;
+          });
+        });
+      }
+    },
+  );
+
+  it('read a value at every kind of event', () => {
+    expect(
+      Object.values(read).every((n) => n > 0),
+      JSON.stringify(read),
+    ).toBe(true);
+  });
+
+  it("is refused by OpenRocket's batch when it asks for astra's own reductions", () => {
+    for (const [reduction] of AT_EVENTS) {
+      const request: BatchRequest = { samples: [{}], metrics: [], expressions: [{ ...expr('H', 'h'), reduction }] };
+      expect(() => batchBySimulating({} as EngineDesign, request)).toThrow(AstraOnlyReductionError);
+    }
+  });
 });
+
+/** astra's own reductions and the event each reads. */
+const AT_EVENTS: readonly (readonly [AstraOnlyReduction, FlightEventType])[] = [
+  ['atBurnout', 'BURNOUT'],
+  ['atDeployment', 'RECOVERY_DEVICE_DEPLOYMENT'],
+  ['atSeparation', 'STAGE_SEPARATION'],
+];
+
+/** MathUtil.EPSILON. */
+const EPSILON = 1e-8;
+
+/**
+ * A series' value at time `t`, as the kernel reads an expression at an event (reduce.rs `at_time`): between the first
+ * point at or after it (within EPSILON) and the one before; null where either value is missing or the result is not
+ * finite.
+ */
+function valueAt(time: readonly number[], values: readonly (number | null)[], t: number): number | null {
+  const n = time.length;
+  if (n <= 1 || t < time[0]! || t > time[n - 1]! + EPSILON) return null;
+  let right = 1;
+  while (t > time[right]! + EPSILON) right++;
+  const left = right - 1;
+  const a = values[left];
+  const b = values[right];
+  if (a === null || a === undefined || b === null || b === undefined) return null;
+  const dx = time[right]! - time[left]!;
+  const dy = b - a;
+  let v: number;
+  if (Math.abs(dx) < EPSILON) v = dy < -EPSILON ? -Infinity : dy > EPSILON ? Infinity : 0;
+  else v = a + ((t - time[left]!) * dy) / dx;
+  return Number.isFinite(v) ? v : null;
+}
 
 /** The batches the kernel's golden records, by scenario: one stage, dual deploy, staged, boosters, pods, a cluster. */
 const GOLDEN = [

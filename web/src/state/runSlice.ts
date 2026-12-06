@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import {
+  astraFlightOf,
   effectivePrefs,
   resultKey,
   simConditions,
@@ -118,7 +119,12 @@ export const createRunSlice: StateCreator<WorkspaceState, [], [], RunSlice> = (s
                 tree: ranOn,
                 config,
                 options: {
-                  ...simConditions(launch, effectivePrefs(prefs, sim.prefs), aeroTablesOf(sim.xmlExtra)),
+                  ...simConditions(
+                    launch,
+                    effectivePrefs(prefs, sim.prefs),
+                    aeroTablesOf(sim.xmlExtra),
+                    astraFlightOf(sim),
+                  ),
                   ...(expressions.length ? { expressions } : {}),
                 },
                 // Sent per flight: the main-thread build may not have caught up.

@@ -72,6 +72,8 @@ const header = (over: Partial<ModelHeaderValues> = {}): ModelHeaderValues => ({
   flags: 0,
   topStage: 0,
   guideOverhang: 0,
+  controlFinRow: 0xffffffff,
+  reserved: 0,
   ...over,
 });
 

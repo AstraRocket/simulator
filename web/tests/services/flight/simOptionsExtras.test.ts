@@ -31,7 +31,7 @@ const prefs: SimPrefs = {
   mainLowSpeedWarn: 15.24,
   guideAwareRodClearance: false,
   railExitVelocityMin: 15,
-  rogersKbf: false,
+  aeroModel: 'openrocket',
 };
 
 describe('simConditions carries humidity, gravity and the angle step', () => {

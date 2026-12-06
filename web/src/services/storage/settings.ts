@@ -1,4 +1,5 @@
 import { DEFAULT_FLYER, flyerFrom, type Flyer } from './flyer';
+import { withAeroModel, type AeroModel } from '../flight/aeroModel';
 import { nsKey } from './storageKeys';
 import { readLocalText, writeLocalJson } from './localPref';
 import type { PartKey } from '../design/partColors';
@@ -86,10 +87,10 @@ export interface SimulationSettings {
   /** Changes the flight itself; false matches OpenRocket (full rod length, buttons ignored). */
   guideAwareRodClearance: boolean;
   /**
-   * The kernel's Kbf flag: +80% fin friction drag on every fin set, and body carryover on fins upstream's
-   * NACA 1307 model skips (it already gives trapezoidal fins on a body tube theirs). Static CP and margin follow it.
+   * OpenRocket's Extended Barrowman, or the MMRocket model from mmrocket-sim (supersonic
+   * corrections, fin interference, the stubby-nose floor). Static CP and margin follow it.
    */
-  rogersKbf: boolean;
+  aeroModel: AeroModel;
 }
 
 interface RulerSides {
@@ -282,7 +283,7 @@ export const DEFAULT_SETTINGS: Settings = {
     mainLowSpeedWarn: 15.24,
     railExitVelocityMin: 15,
     guideAwareRodClearance: false,
-    rogersKbf: false,
+    aeroModel: 'openrocket',
   },
   launchDefaults: DEFAULT_LAUNCH,
   northReference: 'true',
@@ -429,7 +430,7 @@ export function settingsFrom(value: unknown): Settings {
     flightLabels: s.flightLabels !== false,
     flightVoice: parseVoice(s.flightVoice),
     simulation: (() => {
-      const sim = { ...DEFAULT_SETTINGS.simulation, ...(s.simulation ?? {}) };
+      const sim = { ...DEFAULT_SETTINGS.simulation, ...withAeroModel(s.simulation) };
       const pos = (v: number, d: number) => (Number.isFinite(v) && v > 0 ? v : d);
       sim.timeStep = pos(sim.timeStep, DEFAULT_SETTINGS.simulation.timeStep);
       sim.maxTime = pos(sim.maxTime, DEFAULT_SETTINGS.simulation.maxTime);
@@ -443,7 +444,6 @@ export function settingsFrom(value: unknown): Settings {
       sim.railExitVelocityMin = pos(sim.railExitVelocityMin, DEFAULT_SETTINGS.simulation.railExitVelocityMin);
       // The bridge fails the whole run on a wrong type here.
       sim.guideAwareRodClearance = sim.guideAwareRodClearance === true;
-      sim.rogersKbf = sim.rogersKbf === true;
       sim.stepper = stepperOf(sim.stepper, DEFAULT_SETTINGS.simulation.stepper);
       const seed: unknown = sim.randomSeed;
       sim.randomSeed = typeof seed === 'number' && Number.isFinite(seed) ? seedFromInput(seed) : null;
