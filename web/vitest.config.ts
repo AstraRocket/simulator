@@ -9,7 +9,9 @@ export default defineConfig({
     __APP_CHANNEL__: JSON.stringify(''),
     __HELP_URL__: JSON.stringify('https://example.test/docs'),
     __CONTRIBUTORS_URL__: JSON.stringify('https://example.test/graphs/contributors'),
+    __ASTRA__: JSON.stringify({ version: '0.0.0-astra' }),
     __UPSTREAM__: JSON.stringify({
+      version: '0.0-test',
       ref: '0'.repeat(40),
       shortRef: '0'.repeat(9),
       date: '2000-01-01',

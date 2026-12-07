@@ -39,7 +39,8 @@ on:
       - 'web/scripts/**'
       - '.github/workflows/sync-catalogs.yml'
       - 'web/src/engine/vendor/**'
-      - 'engine-java/extract/UPSTREAM'
+      # The engine-java submodule: a pin move in its extract/UPSTREAM reaches this repo as a new submodule commit.
+      - 'engine-java'
   schedule:
     # Mondays 06:00 UTC. Scheduled runs always use the default branch (master).
     - cron: '0 6 * * 1'
@@ -81,6 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          submodules: recursive
           # Nothing in this job pushes; keep the token out of .git/config.
           persist-credentials: false
 

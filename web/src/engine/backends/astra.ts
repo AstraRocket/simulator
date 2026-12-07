@@ -1,6 +1,6 @@
 // The astra backend: the Rust kernel (fetched once per page or worker) and the TypeScript front end that builds designs.
 // It answers only from astra, every contract read; nothing is handed to OpenRocket, and a failed kernel load fails
-// the engine's load rather than falling back. Selected in Settings (docs/ENGINE_PROPOSAL.md,
+// the engine's load rather than falling back. Selected in Settings (docs/ENGINE.md,
 // Phase 6); the compare backend and the tests use it too.
 // The front end lives in engine-astra/ and imports nothing from the app but the contract's types.
 import { loadKernel, type AstraKernel } from '../../../../engine-astra/ts/kernel';

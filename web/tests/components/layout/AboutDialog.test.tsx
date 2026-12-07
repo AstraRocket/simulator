@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import { UPSTREAM } from '../../../src/services/app/appInfo';
+import { ASTRA, UPSTREAM } from '../../../src/services/app/appInfo';
 import { AboutDialog } from '../../../src/components/layout/AboutDialog';
 
 let contributorsFile: unknown = { contributors: [] };
@@ -24,6 +24,12 @@ describe('AboutDialog', () => {
   it('dates the commit beside it', () => {
     renderWithProviders(<AboutDialog onClose={() => {}} />);
     expect(document.body.textContent).toContain(UPSTREAM.date);
+  });
+
+  it('names each engine with its version', () => {
+    renderWithProviders(<AboutDialog onClose={() => {}} />);
+    expect(document.body.textContent).toContain(`OpenRocket engine ${UPSTREAM.version}`);
+    expect(document.body.textContent).toContain(`Astra engine ${ASTRA.version}`);
   });
 });
 

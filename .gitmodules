@@ -1,0 +1,8 @@
+[submodule "engine-astra"]
+	path = engine-astra
+	url = https://github.com/AstraRocket/engine-astra.git
+	branch = dev
+[submodule "engine-java"]
+	path = engine-java
+	url = https://github.com/AstraRocket/engine-java.git
+	branch = dev

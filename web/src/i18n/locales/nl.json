@@ -418,8 +418,8 @@
     "wip": "⚠️ In ontwikkeling (vóór 1.0): functies kunnen onvolledig zijn, veranderen of stukgaan.",
     "contributors": "Gemaakt door deze bijdragers:",
     "contributorsAll": "Alle bijdragers op GitHub bekijken",
-    "credits": "Fysica door OpenRocket (GPL-3.0), met TeaVM gecompileerd naar WASM en JavaScript.",
     "enginePin": "Motor gelicht uit OpenRocket-commit <commitLink>{{ref}}</commitLink> van {{date}}.",
+    "engines": "OpenRocket-motor {{openrocket}} · Astra-motor {{astra}}",
     "compatibility": "Browsercompatibiliteit",
     "privacy": "Privacy",
     "close": "Sluiten"

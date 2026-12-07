@@ -1,5 +1,13 @@
 import { useTranslation, Trans } from 'react-i18next';
-import { appName, APP_VERSION, CONTRIBUTORS_URL, isPreRelease, LOGO_URL, UPSTREAM } from '../../services/app/appInfo';
+import {
+  appName,
+  APP_VERSION,
+  ASTRA,
+  CONTRIBUTORS_URL,
+  isPreRelease,
+  LOGO_URL,
+  UPSTREAM,
+} from '../../services/app/appInfo';
 import { fetchCatalog } from '../../services/app/remoteData';
 import { useCatalogInfo } from '../sim/useCatalogInfo';
 import { fmtNum } from '../../i18n/format';
@@ -57,6 +65,9 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         <p className="text-center text-xs text-ink-muted">
           {t('about.tagline')} · v{APP_VERSION}
         </p>
+        <p className="text-center text-xs text-ink-muted">
+          {t('about.engines', { openrocket: UPSTREAM.version, astra: ASTRA.version })}
+        </p>
       </div>
 
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
@@ -85,8 +96,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="mt-4 border-t border-line/10 pt-3 text-xs leading-relaxed text-ink-faint">
-        <p>{t('about.credits')}</p>
-        <p className="mt-1">
+        <p>
           <Trans
             i18nKey="about.enginePin"
             values={{ ref: UPSTREAM.shortRef, date: UPSTREAM.date }}

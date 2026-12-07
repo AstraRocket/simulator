@@ -12,7 +12,7 @@
 AstraRocket runs the **OpenRocket physics kernel** in the browser, compiled to **WebAssembly** (with a **JavaScript fallback**). It's a monorepo:
 
 - `engine-java/` - the OpenRocket physics core (from its **unstable** branch), extracted + minimally patched for TeaVM, compiled to **two** targets: a WebAssembly (WASM-GC) module and a JavaScript module (GPL-3.0; see `engine-java/ATTRIBUTION.md`).
-- `web/` - the responsive UI: Vite + React + TypeScript + Tailwind CSS. Reaches the engine only through `engine()` in `web/src/engine/backend.ts`, which implements the contract in `web/src/engine/contract.ts` over the OpenRocket wrapper (`web/src/engine/backends/openrocket/openRocketEngine.ts`) or, when chosen in Settings, astra (`web/src/engine/backends/astra.ts` over `engine-astra/`), offered to users as a beta. The shapes the app and the engine share live in `web/src/engine/types.ts`. See [ENGINE_PROPOSAL.md](./ENGINE_PROPOSAL.md).
+- `web/` - the responsive UI: Vite + React + TypeScript + Tailwind CSS. Reaches the engine only through `engine()` in `web/src/engine/backend.ts`, which implements the contract in `web/src/engine/contract.ts` over the OpenRocket wrapper (`web/src/engine/backends/openrocket/openRocketEngine.ts`) or, when chosen in Settings, astra (`web/src/engine/backends/astra.ts` over `engine-astra/`), offered to users as a beta. The shapes the app and the engine share live in `web/src/engine/types.ts`. See [ENGINE.md](./ENGINE.md).
 
 ## Where code goes in `web/src`
 

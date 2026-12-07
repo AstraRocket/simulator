@@ -104,6 +104,19 @@ Estos valores están en la pestaña **Simulación** e inicializan cada nueva sim
 - **Confirmar la duplicación de simulaciones**: pregunta antes de duplicar las simulaciones seleccionadas. Activado por defecto.
 - **Ejecutar automáticamente las simulaciones desactualizadas**: cuando la pestaña Resultados muestra una simulación que nunca se ha ejecutado o cuyo resultado está desactualizado, la ejecuta. Desactivado por defecto.
 
+En **Opciones del simulador**:
+
+- **Modelo aerodinámico**: el primero bajo el encabezado, y solo se muestra con el [motor Astra](#engine). **OpenRocket (Barrowman extendido)** por defecto, que es la aerodinámica propia de OpenRocket, o **MMRocket (Astra)**, que solo vuela Astra: con OpenRocket la opción no se muestra y todos los vuelos usan Barrowman extendido. Elegir RASAero pide confirmación, porque los resultados dejan de coincidir con OpenRocket de escritorio. Es el modelo al estilo RASAero de mmrocket-sim, ajustado a datos de túnel de viento (ARCAS, Basic Finner y HB-2), tomado entero:
+
+  - **Por encima de Mach 1**, el CP y la fuerza normal del cuerpo crecen con el Mach en lugar de quedarse en sus valores de Mach 1, la sustentación de las aletas sigue la teoría supersónica 2D, y la resistencia de onda de la ojiva, el estrechamiento y las aletas, la de base y la de fricción disminuyen con el Mach según lo medido. El CP suele desplazarse hacia atrás, así que el margen se ve mayor a alta velocidad.
+  - **A cualquier velocidad**, la resistencia por fricción de las aletas sube un 80 %, la parte que RASAero II asigna a la interferencia aleta-cuerpo, así que el apogeo sale más bajo. Las aletas inducen sustentación en el cuerpo junto a ellas (NACA Report 1307): OpenRocket ya la cuenta para aletas trapezoidales sobre un tubo, y el modelo MMRocket la cuenta también para las demás (aletas elípticas y de forma libre, aletas que no están sobre un tubo), lo que desplaza su CP hacia atrás.
+  - La resistencia de presión de una ojiva corta y roma recibe el mínimo de RASAero.
+  - El **[perfil de aleta RASAero](./designing-a-rocket.md#rasaero-fin-sections)** de un conjunto de aletas fija su resistencia.
+
+  El CP y el margen de la pestaña Diseño, los gráficos aerodinámicos, los vuelos, los informes y el optimizador lo siguen con Astra, y la fila **Método de cálculo** lo nombra. El Banco no. Cada simulación puede elegir su propio modelo en sus opciones, o seguir este. Las correcciones se ajustaron a unos pocos modelos de túnel de viento, no a tu diseño, y un CP situado demasiado atrás exagera lo estable que es un cohete, así que un margen que solo supera tu mínimo con el modelo MMRocket trátalo como si no lo superara.
+
+  Elegir MMRocket marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Volver a OpenRocket devuelve el estado anterior de los resultados.
+
 - **Paso de tiempo**: el tamaño de paso del integrador. Más pequeño es más preciso pero más lento.
 - **Tiempo máx. de sim.**: un límite de seguridad sobre el tiempo de vuelo simulado, que corta una ejecución que nunca aterriza. 1200 s (20 minutos) por defecto, como en OpenRocket de escritorio, y como máximo 2400 s (40 minutos).
 - **Paso angular máximo**: lo máximo que el cohete puede girar en un paso de integración. Más pequeño es más preciso en un cabeceo rápido, y más lento.
@@ -196,17 +209,6 @@ También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa*
 
   Cambiarlo marca como **desactualizadas** todas las simulaciones que ya se han ejecutado.
 
-- **Modelo aerodinámico**: **OpenRocket (Barrowman extendido)** por defecto, que es la aerodinámica propia de OpenRocket, o **MMRocket (Astra)**, que solo vuela el [motor Astra](#engine): con OpenRocket la opción no se muestra y todos los vuelos usan Barrowman extendido. Elegir RASAero pide confirmación, porque los resultados dejan de coincidir con OpenRocket de escritorio. Es el modelo al estilo RASAero de mmrocket-sim, ajustado a datos de túnel de viento (ARCAS, Basic Finner y HB-2), tomado entero:
-
-  - **Por encima de Mach 1**, el CP y la fuerza normal del cuerpo crecen con el Mach en lugar de quedarse en sus valores de Mach 1, la sustentación de las aletas sigue la teoría supersónica 2D, y la resistencia de onda de la ojiva, el estrechamiento y las aletas, la de base y la de fricción disminuyen con el Mach según lo medido. El CP suele desplazarse hacia atrás, así que el margen se ve mayor a alta velocidad.
-  - **A cualquier velocidad**, la resistencia por fricción de las aletas sube un 80 %, la parte que RASAero II asigna a la interferencia aleta-cuerpo, así que el apogeo sale más bajo. Las aletas inducen sustentación en el cuerpo junto a ellas (NACA Report 1307): OpenRocket ya la cuenta para aletas trapezoidales sobre un tubo, y el modelo MMRocket la cuenta también para las demás (aletas elípticas y de forma libre, aletas que no están sobre un tubo), lo que desplaza su CP hacia atrás.
-  - La resistencia de presión de una ojiva corta y roma recibe el mínimo de RASAero.
-  - El **[perfil de aleta RASAero](./designing-a-rocket.md#rasaero-fin-sections)** de un conjunto de aletas fija su resistencia.
-
-  El CP y el margen de la pestaña Diseño, los gráficos aerodinámicos, los vuelos, los informes y el optimizador lo siguen con Astra, y la fila **Método de cálculo** lo nombra. El Banco no. Cada simulación puede elegir su propio modelo en sus opciones, o seguir este. Las correcciones se ajustaron a unos pocos modelos de túnel de viento, no a tu diseño, y un CP situado demasiado atrás exagera lo estable que es un cohete, así que un margen que solo supera tu mínimo con el modelo MMRocket trátalo como si no lo superara.
-
-  Elegir MMRocket marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Volver a OpenRocket devuelve el estado anterior de los resultados.
-
 ## Motor de cálculo {#engine}
 
 También en la pestaña **Simulación**. **Motor de cálculo** elige qué motor de física calcula todos los números de la aplicación: la estabilidad, las masas, los barridos aerodinámicos, los vuelos y las ejecuciones del optimizador.
@@ -220,6 +222,8 @@ Cambiar el motor pide confirmación y después recarga la aplicación. Tu diseñ
 Astra también vuela lo que OpenRocket no puede: las extensiones de arranque en el aire y Stop Simulation del escritorio, y las reglas de eventos, todo ajustado por simulación en [Reglas de vuelo (Astra)](./running-a-simulation.md#flight-rules), además de un aviso cuando una etapa se separa con un motor suyo todavía encendido.
 
 La elección se guarda en este navegador. Si Astra no puede cargarse, la aplicación lo indica y ofrece Reintentar, como con OpenRocket; nunca cambia de motor por su cuenta.
+
+**Menú ▸ Acerca de** muestra la versión de cada motor bajo la de la aplicación: la de OpenRocket como la versión publicada en la que se basa y los commits posteriores (por ejemplo **24.12-2533**, la versión 24.12 más 2533 commits), con el commit exacto enlazado más abajo, y la de Astra como su propio número de versión.
 
 ## General {#general}
 

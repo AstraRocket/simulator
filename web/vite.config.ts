@@ -67,11 +67,22 @@ const upstreamField = (key: string): string => {
 const upstreamRef = upstreamField('ref');
 const upstreamRepo = upstreamField('repo').replace(/\.git$/, '');
 const upstream = {
+  // `git describe` of the pin, less its hash and tag prefix: release-24.12-2533-g5496188d8 is 24.12-2533.
+  version: upstreamField('describe')
+    .replace(/-g[0-9a-f]+$/, '')
+    .replace(/^release-/, ''),
   ref: upstreamRef,
   shortRef: upstreamRef.slice(0, 9),
   date: upstreamField('date'),
   commitUrl: `${upstreamRepo}/commit/${upstreamRef}`,
 };
+
+// astra's version is its kernel crate's: engine-astra/kernel/Cargo.toml is the only copy.
+const astraVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(
+  readFileSync(new URL('../engine-astra/kernel/Cargo.toml', import.meta.url), 'utf-8'),
+)?.[1];
+if (!astraVersion) throw new Error('engine-astra/kernel/Cargo.toml has no [package] version');
+const astra = { version: astraVersion };
 
 const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
   ? ['data/motors.generated.json', 'data/components.generated.json']
@@ -162,7 +173,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,json,ork}'],
         // The JS engine fallback is runtime-cached on use; the docs search index is hidden in Help.
-        // The astra kernel is cached on first use too, once a backend loads it (docs/ENGINE_PROPOSAL.md).
+        // The astra kernel is cached on first use too, once a backend loads it (docs/ENGINE.md).
         globIgnores: [
           '**/openrocket-engine-*.js',
           '**/astra-kernel.wasm',
@@ -294,6 +305,7 @@ export default defineConfig({
     __HELP_URL__: JSON.stringify(helpUrl),
     __CONTRIBUTORS_URL__: JSON.stringify(contributorsUrl),
     __UPSTREAM__: JSON.stringify(upstream),
+    __ASTRA__: JSON.stringify(astra),
   },
   build: {
     // compatibility.html is its own page: it must still load in a browser the app cannot run in.

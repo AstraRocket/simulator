@@ -1,10 +1,10 @@
 {
   "name": "astrarocket-web",
-  "version": "0.5.57",
+  "version": "0.5.59",
   "version_major": 0,
   "version_minor": 5,
-  "version_patch": 57,
-  "version_date": "12/05/2026",
+  "version_patch": 59,
+  "version_date": "12/06/2026",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -53,7 +53,7 @@
     "fuzz:astra": "node scripts/astra-fuzz.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "knip": "knip",
-    "lint": "eslint . ../engine-astra/ts --max-warnings 0",
+    "lint": "eslint . ../engine-astra/ts ../engine-astra/contract --max-warnings 0",
     "metrics": "node scripts/quality-metrics.mjs",
     "preview": "vite preview",
     "score:astra": "node scripts/astra-score.mjs",

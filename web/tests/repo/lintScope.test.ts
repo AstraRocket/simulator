@@ -72,18 +72,19 @@ describe('the rules that are enabled are enabled on real files', () => {
 });
 
 // engine-astra's TypeScript ships in the app, and takes web's rules through engine-astra/eslint.config.js.
-describe("engine-astra's TypeScript is linted as web's sources are", () => {
-  const file = '../engine-astra/ts/design.ts';
+describe.each(['../engine-astra/ts/design.ts', '../engine-astra/contract/types.ts'])(
+  "engine-astra's TypeScript is linted as web's sources are: %s",
+  (file) => {
+    it('is not ignored', async () => {
+      expect(await eslint.isPathIgnored(file)).toBe(false);
+    });
 
-  it('is not ignored', async () => {
-    expect(await eslint.isPathIgnored(file)).toBe(false);
-  });
-
-  it('resolves the type-aware rules, the size limits and the non-null ban', async () => {
-    const cfg = await eslint.calculateConfigForFile(file);
-    expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(2);
-    expect(severity(cfg.rules, 'complexity')).toBe(2);
-    expect(severity(cfg.rules, 'max-lines-per-function')).toBe(2);
-    expect(JSON.stringify(cfg.rules?.['no-restricted-syntax'])).toContain('TSNonNullExpression');
-  });
-});
+    it('resolves the type-aware rules, the size limits and the non-null ban', async () => {
+      const cfg = await eslint.calculateConfigForFile(file);
+      expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(2);
+      expect(severity(cfg.rules, 'complexity')).toBe(2);
+      expect(severity(cfg.rules, 'max-lines-per-function')).toBe(2);
+      expect(JSON.stringify(cfg.rules?.['no-restricted-syntax'])).toContain('TSNonNullExpression');
+    });
+  },
+);

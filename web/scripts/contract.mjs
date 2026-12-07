@@ -1,4 +1,4 @@
-// The engine contract scenarios (tests/contract/, docs/ENGINE_PROPOSAL.md).
+// The engine contract scenarios (tests/contract/, docs/ENGINE.md).
 //   npm run contract             every scenario on or-js against the golden files
 //   npm run contract -- --wasm   or-wasm too
 //   npm run contract:gen         rewrite tests/contract/scenarios/ from public/examples/

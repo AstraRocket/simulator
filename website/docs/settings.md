@@ -104,6 +104,19 @@ These are on the **Simulation** tab, and seed each new simulation's run (you can
 - **Confirm duplication of simulations**: ask before duplicating the selected simulations. On by default.
 - **Run outdated simulations automatically**: when the Results tab shows a simulation that has never run or whose result is outdated, run it. Off by default.
 
+Under **Simulator options**:
+
+- **Aerodynamic model**: first under the heading, and shown only on the [Astra engine](#engine). **OpenRocket (Extended Barrowman)** by default, which is OpenRocket's own aerodynamics, or **MMRocket (Astra)**, which only Astra flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner and HB-2), taken as a whole:
+
+  - **Past Mach 1**, the body's CP and normal force grow with Mach instead of staying at their Mach 1 values, fin lift follows 2D supersonic theory, and nose, boattail and fin wave drag, base drag and skin friction fall off with Mach as measured. The CP usually moves aft, so the margin reads higher at speed.
+  - **At every speed**, fin friction drag rises 80%, the share RASAero II books as fin-body interference, so apogee comes out lower. Fins induce lift on the body beside them (NACA Report 1307): OpenRocket already counts it for trapezoidal fins on a body tube, and the MMRocket model counts it for the rest too (elliptical and freeform fins, fins not on a body tube), which moves their CP aft.
+  - A short, blunt nose's pressure drag gets RASAero's floor.
+  - A fin set's **[RASAero fin section](./designing-a-rocket.md#rasaero-fin-sections)** sets its fin drag.
+
+  The Design tab's CP and margin, the aero charts, flights, reports and the optimizer follow it on Astra, and the **Calculation method** row names it. The Benchtop does not. Each simulation can pick its own model in its options, or follow this one. The corrections were fitted to a few wind-tunnel models, not to your design, and a CP placed too far aft overstates how stable a rocket is, so treat a margin that only clears your minimum on the MMRocket model as not clearing it.
+
+  Picking the MMRocket model marks every simulation that has already run as **outdated**. Going back to OpenRocket brings back the earlier results' status.
+
 - **Time step**: the integrator step size. Smaller is more accurate but slower.
 - **Max sim time**: a safety cap on simulated flight time, which ends a run that never lands. 1,200 s (20 minutes) by default, as in desktop OpenRocket, and at most 2,400 s (40 minutes).
 - **Max angle step**: the most the rocket may rotate in one integration step. Smaller is more accurate through a fast pitch-over, and slower.
@@ -186,7 +199,7 @@ Changing any of those four marks every simulation that has already run as **outd
 
 ## Flight model
 
-Also on the **Simulation** tab. Everything above decides when a flight *warns*. These change what the flight does.
+Also on the **Simulation** tab. Everything above decides when a flight *warns*. This changes what the flight does.
 
 - **Guide-aware launcher clearance**: off by default, which is OpenRocket's own behavior: the rocket stays on the launcher for its full length wherever its launch lugs or rail buttons sit. OpenRocket computes a guide-aware length and then never uses it, so a guide mounted above the rocket's aft end is credited with guided travel it does not have, and rail buttons are not considered at all.
 
@@ -195,17 +208,6 @@ Also on the **Simulation** tab. Everything above decides when a flight *warns*. 
   It is a setting rather than a correction because the engine is tested to match desktop OpenRocket flight for flight. Left off, a run matches OpenRocket exactly.
 
   Changing it marks every simulation that has already run as **outdated**.
-
-- **Aerodynamic model**: **OpenRocket (Extended Barrowman)** by default, which is OpenRocket's own aerodynamics, or **MMRocket (Astra)**, which only the [Astra engine](#engine) flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner and HB-2), taken as a whole:
-
-  - **Past Mach 1**, the body's CP and normal force grow with Mach instead of staying at their Mach 1 values, fin lift follows 2D supersonic theory, and nose, boattail and fin wave drag, base drag and skin friction fall off with Mach as measured. The CP usually moves aft, so the margin reads higher at speed.
-  - **At every speed**, fin friction drag rises 80%, the share RASAero II books as fin-body interference, so apogee comes out lower. Fins induce lift on the body beside them (NACA Report 1307): OpenRocket already counts it for trapezoidal fins on a body tube, and the MMRocket model counts it for the rest too (elliptical and freeform fins, fins not on a body tube), which moves their CP aft.
-  - A short, blunt nose's pressure drag gets RASAero's floor.
-  - A fin set's **[RASAero fin section](./designing-a-rocket.md#rasaero-fin-sections)** sets its fin drag.
-
-  The Design tab's CP and margin, the aero charts, flights, reports and the optimizer follow it on Astra, and the **Calculation method** row names it. The Benchtop does not. Each simulation can pick its own model in its options, or follow this one. The corrections were fitted to a few wind-tunnel models, not to your design, and a CP placed too far aft overstates how stable a rocket is, so treat a margin that only clears your minimum on the MMRocket model as not clearing it.
-
-  Picking the MMRocket model marks every simulation that has already run as **outdated**. Going back to OpenRocket brings back the earlier results' status.
 
 ## Engine {#engine}
 
@@ -220,6 +222,8 @@ Changing the engine asks you to confirm, then reloads the app. Your design is ke
 Astra also flies what OpenRocket cannot: desktop's Air-start and Stop Simulation extensions, and event rules, all set per simulation under [Flight rules (Astra)](./running-a-simulation.md#flight-rules), plus a warning when a stage separates while a motor in it is still burning.
 
 The choice is kept in this browser. If Astra cannot load, the app says so and offers Retry, as it does for OpenRocket; it never quietly switches engines.
+
+**Menu ▸ About** shows each engine's version under the app's own: OpenRocket's as the release it builds on and the commits past it (for example **24.12-2533**, the 24.12 release plus 2533 commits), with the exact commit linked below, and Astra's as its own version number.
 
 ## General
 
