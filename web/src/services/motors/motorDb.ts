@@ -30,6 +30,8 @@ export interface CatalogMotor {
   mass: number;
   /** `id` is the CustomMotor id. */
   custom?: boolean;
+  /** An imported motor's file format. */
+  fileType?: CustomMotor['source'];
   id?: string;
   length?: number; // mm
   propWeightG?: number; // g
@@ -81,6 +83,7 @@ function customToRow(cm: CustomMotor): CatalogMotor {
     ...(kernel ? { avgThrust: kernel.averageThrust } : {}),
     mass: cm.totalWeightG,
     custom: true,
+    fileType: cm.source,
     id: cm.id,
     length: cm.length,
     propWeightG: cm.propWeightG,
@@ -197,6 +200,28 @@ export async function deleteCustomMotor(id: string): Promise<CatalogMotor[]> {
 export const SPARKY_CHOICES = ['any', 'only', 'none'] as const;
 export type SparkyChoice = (typeof SPARKY_CHOICES)[number];
 
+/** Catalog or imported motors; an imported one by the file format it came in. */
+export const SOURCE_CHOICES = ['any', 'catalog', 'imported', 'eng', 'rse'] as const;
+export type SourceChoice = (typeof SOURCE_CHOICES)[number];
+
+function passesSource(m: CatalogMotor, source: SourceChoice): boolean {
+  if (source === 'any') return true;
+  if (source === 'catalog') return !m.custom;
+  if (source === 'imported') return !!m.custom;
+  return !!m.custom && m.fileType === source;
+}
+
+/** How many imported motors the catalog holds, in all and by file format. */
+export function importedCounts(catalog: readonly CatalogMotor[]): { total: number; eng: number; rse: number } {
+  const out = { total: 0, eng: 0, rse: 0 };
+  for (const m of catalog) {
+    if (!m.custom) continue;
+    out.total++;
+    if (m.fileType) out[m.fileType]++;
+  }
+  return out;
+}
+
 export interface MotorFilter {
   classes: Set<string>;
   manufacturers: Set<string>;
@@ -214,6 +239,7 @@ export interface MotorFilter {
   /** Motors the manufacturer lists as plugged, not merely flyable plugged. */
   plugged?: boolean;
   sparky?: SparkyChoice;
+  source?: SourceChoice;
   hideOop?: boolean;
   hide?: ReadonlySet<string>;
 }
@@ -233,6 +259,7 @@ export function filterMotors(catalog: CatalogMotor[], filter: MotorFilter): Cata
     if (filter.plugged && !offersPlugged(m)) return false;
     if (filter.sparky === 'only' && !m.sparky) return false;
     if (filter.sparky === 'none' && m.sparky) return false;
+    if (filter.source && !passesSource(m, filter.source)) return false;
     if (filter.hideOop && m.oop) return false;
     if (filter.hide && filter.hide.has(keyOf(m))) return false;
     if (text && !m.designation.toLowerCase().includes(text) && !(m.code ?? '').toLowerCase().includes(text))

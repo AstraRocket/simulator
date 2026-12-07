@@ -193,6 +193,15 @@ Under it, results are shown as tiles, in roughly chronological flight order, inc
 - **Max q·α**, the largest dynamic pressure times angle of attack while the rocket still flies forward (up to deployment, else apogee), in the Max q pressure unit times your angle unit (kPa·° or psi·°, for example). The side load on fins and couplers follows it. Derived the same way as Max-Q.
 - **Max roll rate**, the fastest the rocket rolled during the flight, read from the engine's roll rate series.
 
+### Plugged motors {#plugged-motors}
+
+A plugged motor has no ejection charge. When every motor that could fire a part is plugged, that part never fires, and the Results tab raises a **Serious** warning naming it and the plugged motors' mounts:
+
+- **A parachute or streamer set to deploy on the ejection charge.** A charge opens only the devices in its own motor's stage, booster or pod set, so a plugged motor elsewhere does not matter. The rocket can come down far too fast. Deploy it at apogee or at an altitude instead, or fly a motor with a delay.
+- **An upper-stage motor set to Automatic or Ejection of stage below**, over a stage whose motors are all plugged. The rocket carries that motor up unburned. Set it to **Burnout of stage below**, or fly a motor with a delay under it. A stage with strap-on boosters below it is not checked.
+
+The warning follows the flight itself: it appears only when the run shows the part did not deploy or the motor did not light, on either engine. The simulations table counts it with the other warnings. A result read from a file is not checked, because its events do not say which part they belong to. Before you fly, the motor's card in the [flight configuration](./flight-configurations.md#motors) gives the same caution.
+
 ### Flight events
 
 Under the tiles, the **Flight events** table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.

@@ -16,6 +16,7 @@ import {
   PerfFilters,
   PluggedFilter,
   SparkyFilter,
+  SourceFilter,
 } from './MotorFilterBar';
 import { MotorSearch } from './MotorPanelParts';
 import type { useMotorFilter } from './useMotorFilter';
@@ -156,6 +157,7 @@ export function GuideFilterPanel({
         {f.mount && <FitsMount mount={f.mount} fits={f.fits} onChange={f.setFits} />}
         <PluggedFilter plugged={f.plugged} onChange={f.setPlugged} />
         <SparkyFilter value={f.sparky} onChange={f.setSparky} />
+        <SourceFilter value={f.source} onChange={f.setSource} imported={f.imported} />
         <OopFilter on={f.hideOop} onChange={f.setHideOop} />
       </div>
       <PerfFilters perf={f.perf} onChange={f.setPerf} onClear={f.clearPerf} fields={f.perfFields} />

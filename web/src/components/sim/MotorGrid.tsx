@@ -154,7 +154,7 @@ export function MotorGrid({
                           }}
                           className="rounded-sm text-left font-data font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                         >
-                          {m.custom && <ImportedStar />}
+                          {m.custom && <ImportedStar fileType={m.fileType} />}
                           {c.cell(m, u, t)}
                         </button>
                       ) : (

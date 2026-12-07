@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/types';
-import { useSettings } from '../../state/useSettings';
-import { useWorkspaceStore } from '../../state/store';
-import { useEngineStore } from '../../state/engineStore';
+import { useMmrocketInUse } from './useMmrocketInUse';
 import { FieldSection } from './DimensionFields';
 import { sectionFields } from './fieldHelpers';
 
@@ -21,11 +19,7 @@ export function AirfoilSection({
   onCommit?: () => void;
 }) {
   const { t } = useTranslation();
-  // Only astra flies the MMRocket model.
-  const onAstra = useEngineStore((s) => s.backend) === 'astra';
-  const global = useSettings().settings.simulation.aeroModel === 'mmrocket';
-  const anySim = useWorkspaceStore((s) => s.sims.some((x) => x.prefs?.aeroModel === 'mmrocket'));
-  if (!onAstra || (!global && !anySim)) return null;
+  if (!useMmrocketInUse()) return null;
   return (
     <FieldSection
       node={node}

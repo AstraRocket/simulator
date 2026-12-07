@@ -70,7 +70,8 @@ test('"fits the mount" pulls the diameter ceiling down to the mount, and gives i
   const fits = dialog.getByRole('checkbox', { name: /Fits the mount/ });
 
   await expect(fits).toBeChecked();
-  await expect(dialog.getByText(/Fits the mount \(\d+(\.\d+)? mm\)/)).toBeVisible();
+  // The bore, then the room ahead of the seat the mount's parts leave.
+  await expect(dialog.getByText(/Fits the mount \(\d+(\.\d+)? mm, up to \d+(\.\d+)? mm long\)/)).toBeVisible();
 
   await expect(maxThumb).toHaveValue('2'); // STD_DIAMS [6, 13, 18, …] → 18 mm
   await expect(dialog.getByText(/Any–18\.0 mm/)).toBeVisible();

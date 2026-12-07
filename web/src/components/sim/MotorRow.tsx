@@ -27,6 +27,7 @@ export function MotorRow({
   soloEdit,
   used,
   liftoff,
+  pluggedNote,
 }: {
   motor: MotorSpec | null;
   onChange: (m: MotorSpec) => void;
@@ -41,6 +42,8 @@ export function MotorRow({
   soloEdit?: boolean;
   used?: MotorSpec[];
   liftoff?: LiftoffAt;
+  /** Why a plugged motor here leaves something unfired, if it does. */
+  pluggedNote?: string | null;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -73,6 +76,7 @@ export function MotorRow({
               ) : (
                 <div className="mt-0.5 text-xs text-warn-400">{t('sims.motorNotFound')}</div>
               )}
+              {hasCurve && pluggedNote && <div className="mt-1 text-xs leading-snug text-warn-400">{pluggedNote}</div>}
             </>
           ) : (
             <div className="mt-0.5 text-sm text-ink-faint">{t('sims.noMotor')}</div>

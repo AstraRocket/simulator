@@ -67,6 +67,12 @@ Ordered by plausibility: how much stands between the entry and a working change,
 
   So: only if OpenRocket carries a motor mass AND CG override of its own. Then it is a per-mount field, the value passed through, and the usual ten translations.
 
+- **Published nozzle exits from ThrustCurve - waiting on its API.** ThrustCurve.org now shows each AeroTech motor's nozzle type and exit diameter on its motor pages (Sweeny183's extraction, for example `thrustcurve.org/motors/AeroTech/J250FJ/`). Today the exit we fly on the MMRocket model when a stage leaves its nozzle blank comes from mmrocket-sim's table, bundled as `web/src/services/motors/nozzleExits.generated.json` by `npm run sync:nozzle-exits` (284 AeroTech and Loki motors).
+
+  **The blocker:** the API does not carry it. As of 2026-12-07, API version 1.0.4 has no nozzle field in `search.json` or `download.json`; a live `search.json` for J250FJ returned none. John Coker is the API contact (`thrustcurve.org/info/api.html`); asking for nozzle type and exit diameter on the search results is the way to unblock it.
+
+  **What to check:** whether the API spec or a `search.json` result has gained a nozzle field, at each catalog sync. **Once it has:** `web/scripts/sync-motors.mjs` reads the field into the catalog, `publishedExit` (`services/motors/nozzleExits.ts`) takes it from the catalog motor first, and the mmrocket-sim table stays only for what ThrustCurve lacks (Loki, at least until it is added); compare the two sources' figures on the motors both give before switching.
+
 ## Watch
 
 Not planned. Each entry says what would make it worth doing.

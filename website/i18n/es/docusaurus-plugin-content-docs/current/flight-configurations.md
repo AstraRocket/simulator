@@ -30,6 +30,8 @@ La opción bajo el encendido indica a qué configuraciones llega un cambio. **Es
 
 Cambiar un motor aquí lo cambia para **todas** las simulaciones que vuelan esta configuración. Eso es lo que significa compartir una preparación, y por eso los motores se editan aquí y en ningún otro sitio: editar los motores en un solo lugar evita que las simulaciones que comparten una preparación no coincidan.
 
+La tarjeta de un motor taponado dice qué deja sin disparar su carga de eyección ausente, por ejemplo «Este motor está taponado y no tiene carga de eyección. Queda sin activar: Main chute.»: un dispositivo de recuperación de su etapa, propulsor lateral o grupo de cápsulas que se abre con la carga de eyección, o una etapa superior que se enciende con ella. Solo lo dice cuando ningún otro motor de allí tiene carga. Después de una simulación lo mismo es un aviso en la pestaña Resultados (ver [Motores taponados](./running-a-simulation.md#plugged-motors)).
+
 ## Recuperación {#recovery}
 
 Cuándo se abre cada dispositivo de recuperación **en este vuelo**. Cada campo toma por defecto el valor del diseño: si lo dejas vacío se aplica el valor de la propia pieza. Ese valor se muestra como marcador de posición, para que el campo muestre el número que el vuelo va a usar de verdad.

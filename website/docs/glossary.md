@@ -240,7 +240,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Nose cone**: The rocket's front, shaped to cut drag. Its **profile** is the curve of its outline. See **Ogive**, **Haack**, **Shape parameter**.
 
-**Nozzle**: The motor's throat and bell, which accelerate the exhaust. *In the app:* a stage's nozzle exit diameter, when a `.ork` file sets one, lowers the base drag while the motor burns, and the Aero view then shows a power-on drag curve.
+**Nozzle**: The motor's throat and bell, which accelerate the exhaust. *In the app:* a stage's nozzle exit diameter, when set (or a motor's published exit on the MMRocket model), lowers the base drag while the motor burns, and the Aero view then shows a power-on drag curve.
 
 ## O
 

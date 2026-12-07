@@ -44,6 +44,21 @@ const MASS = 1000;
 /** Bulk (kg/m³), surface (g/cm²), line (kg/m); only surface converts. */
 const DENSITY_DIVISORS = [1, SURFACE_DENSITY, 1];
 
+const SURFACE = 1;
+const LINE = 2;
+
+const TUBES = new Set<ComponentType>([
+  'bodytube',
+  'innertube',
+  'tubefinset',
+  'launchlug',
+  'tubecoupler',
+  'engineblock',
+]);
+const DISCS = new Set<ComponentType>(['centeringring', 'bulkhead']);
+const FINS = new Set<ComponentType>(['trapezoidfinset', 'ellipticalfinset', 'freeformfinset']);
+const SHELLS = new Set<ComponentType>(['nosecone', 'transition']);
+
 interface RktContext {
   notes: ImportNote[];
   ignored: Set<string>;
@@ -169,6 +184,51 @@ function readCommon(el: Element, n: ComponentNode, withPosition: boolean): void 
     // Only bottom flips sign (`PositionDependentHandler.setLocation`).
     n.position = { method, offset: method === 'bottom' ? -offset : offset };
   }
+}
+
+/** The wall a surface density spreads over, in m; a launch lug's is the file's, not the 1 mm it flies with. */
+function surfaceThickness(el: Element, n: ComponentNode): number | undefined {
+  if (FINS.has(n.type)) return numOpt(n, 'thickness');
+  if (SHELLS.has(n.type)) return n['filled'] === true ? undefined : numOpt(n, 'thickness');
+  if (DISCS.has(n.type)) return numOpt(n, 'length');
+  if (TUBES.has(n.type)) return wallFrom(dia(el, 'OD'), dia(el, 'ID'));
+  return undefined;
+}
+
+/** The cross-section a line density spreads over, in m²; only where the file gives both diameters. */
+function lineSection(el: Element, n: ComponentNode): number | undefined {
+  if (!TUBES.has(n.type) && !DISCS.has(n.type)) return undefined;
+  const outer = dia(el, 'OD');
+  const inner = dia(el, 'ID');
+  if (outer === undefined || inner === undefined || !(outer > inner)) return undefined;
+  // A centering ring's ID of 0 leaves its bore automatic, so the disc it flies is not the one the file gives.
+  if (n.type === 'centeringring' && inner === 0) return undefined;
+  return Math.PI * (outer * outer - inner * inner);
+}
+
+/**
+ * Structural parts fly a bulk density. Desktop takes a surface or line density as one unconverted, so a
+ * 1.7 mm G10 fin flies at about 3 kg/m³; here it is divided by the part's wall or cross-section instead.
+ */
+function bulkFromStated(ctx: RktContext, el: Element, n: ComponentNode): void {
+  if (!TUBES.has(n.type) && !DISCS.has(n.type) && !FINS.has(n.type) && !SHELLS.has(n.type)) return;
+  const type = densityType(el);
+  const stated = n.density;
+  if (type === 0 || typeof stated !== 'number') return;
+  const divisor = type === SURFACE ? surfaceThickness(el, n) : type === LINE ? lineSection(el, n) : undefined;
+  if (divisor !== undefined && divisor > 0) {
+    n.density = stated / divisor;
+    return;
+  }
+  delete n.density;
+  delete n['materialName'];
+  const key =
+    type === SURFACE
+      ? 'importNote.rktSurfaceDensity'
+      : TUBES.has(n.type) || DISCS.has(n.type)
+        ? 'importNote.rktLineDensity'
+        : 'importNote.rktLineDensityPart';
+  ctx.notes.push(keyedNote(key, { part: notePartName(n) }));
 }
 
 const base = (el: Element, type: ComponentType, withPosition: boolean): ComponentNode => {
@@ -681,6 +741,7 @@ function readParts(ctx: RktContext, container: Element, depth = 0, parent?: Comp
     }
     countComponent(ctx, '.rkt');
     const node = read(ctx, el, parent);
+    bulkFromStated(ctx, el, node);
     if (parent !== undefined && FREEFORM_ONLY_PARENTS.has(parent.type)) {
       if (node.type === 'trapezoidfinset') {
         node['points'] = trapezoidOutline(node);

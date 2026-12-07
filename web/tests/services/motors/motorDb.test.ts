@@ -6,6 +6,7 @@ import {
   allManufacturers,
   matchCatalogMotor,
   hasCurve,
+  importedCounts,
   loadCatalog,
   type CatalogMotor,
   type MotorFilter,
@@ -63,6 +64,26 @@ const filter = (over: Partial<MotorFilter> = {}): MotorFilter => ({
   manufacturers: new Set(),
   text: '',
   ...over,
+});
+
+describe('filterMotors, by source', () => {
+  const eng: CatalogMotor = { ...catalog[0]!, designation: 'E1', custom: true, fileType: 'eng' };
+  const rse: CatalogMotor = { ...catalog[0]!, designation: 'R1', custom: true, fileType: 'rse' };
+  const all = [...catalog, eng, rse];
+  const names = (source: MotorFilter['source']) => filterMotors(all, filter({ source })).map((m) => m.designation);
+
+  it('keeps catalog or imported motors, and an imported one by its file format', () => {
+    expect(names('any')).toHaveLength(6);
+    expect(names('catalog')).toEqual(['C6', 'C6', 'D12', 'B6']);
+    expect(names('imported')).toEqual(['E1', 'R1']);
+    expect(names('eng')).toEqual(['E1']);
+    expect(names('rse')).toEqual(['R1']);
+  });
+
+  it('counts the imported motors in all and by format', () => {
+    expect(importedCounts(all)).toEqual({ total: 2, eng: 1, rse: 1 });
+    expect(importedCounts(catalog)).toEqual({ total: 0, eng: 0, rse: 0 });
+  });
 });
 
 describe('filterMotors, by sparks and by full name', () => {

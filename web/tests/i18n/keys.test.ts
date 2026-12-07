@@ -17,7 +17,7 @@ import { SIMPLE_FIN_SHAPES } from '../../src/services/flight/simpleRocket';
 import { FIN_MATERIALS } from '../../src/services/flight/finFlutter';
 import { TEST_RESULTS } from '../../src/services/flight/recoveryBays';
 import { EXHAUST_IDS } from '../../src/services/motors/exhaust';
-import { SPARKY_CHOICES } from '../../src/services/motors/motorDb';
+import { SOURCE_CHOICES, SPARKY_CHOICES } from '../../src/services/motors/motorDb';
 import { EXPORT_FORMATS } from '../../src/services/exports/flightPathExport';
 import { EXPORT_PRESETS } from '../../src/services/exports/pathExportPresets';
 import { PROPOSAL_GROUPS } from '../../src/services/weather/weatherProposal';
@@ -221,6 +221,7 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
   { prefix: 'units.q.', values: QUANTITIES },
   { prefix: 'dash.', values: COLUMNS.map((c) => c.label) },
   { prefix: 'motorDlg.sparky_', values: SPARKY_CHOICES },
+  { prefix: 'motorDlg.source_', values: SOURCE_CHOICES },
   { prefix: 'launchDocs.cert_', values: ['0', '1', '2', '3'] },
   {
     prefix: 'prop.',

@@ -28,6 +28,15 @@ describe('motorFitsMount', () => {
     expect(motorFitsMount({ diameter: 29 }, mount)).toBe(false);
   });
 
+  it('refuses a motor longer than the room ahead of the seat, when the room is known', () => {
+    const roomy = { bore: 24, maxLength: 100 };
+    expect(motorFitsMount({ diameter: 24, length: 100 }, roomy)).toBe(true);
+    expect(motorFitsMount({ diameter: 24, length: 120 }, roomy)).toBe(false);
+    // No stated length, or no known room: the bore alone decides.
+    expect(motorFitsMount({ diameter: 24 }, roomy)).toBe(true);
+    expect(motorFitsMount({ diameter: 24, length: 500 }, mount)).toBe(true);
+  });
+
   it('carries the rounding slack', () => {
     expect(motorFitsMount({ diameter: 25 }, mount)).toBe(true);
     expect(motorFitsMount({ diameter: 26 }, mount)).toBe(false);
@@ -88,6 +97,13 @@ describe('initialThrust', () => {
 
 // A missing wall is the kernel default (0.5 mm for an inner tube), not zero.
 describe('mountFit', () => {
+  it('keeps a room of 0 as a limit, and leaves the length open with no room', () => {
+    const tube = { type: 'innertube', outerRadius: 0.0095, length: 0.07 };
+    expect(mountFit(tube, 0)!.maxLength).toBe(0);
+    expect(mountFit(tube, 0.1)!.maxLength).toBeCloseTo(100, 9);
+    expect(mountFit(tube, null)!.maxLength).toBeUndefined();
+  });
+
   it('takes the kernel wall when the mount states none', () => {
     expect(mountFit({ type: 'innertube', outerRadius: 0.0095, length: 0.07 })!.bore).toBeCloseTo(18, 9);
   });

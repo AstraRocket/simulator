@@ -21,6 +21,7 @@ import { fireAction } from '../../state/fireAction';
 import { findNode } from '../../tree/findParts';
 import { flyingMounts, primaryMountId } from '../../services/flight/flightConfigs';
 import { mountFit } from '../../services/motors/motorPicker';
+import { motorRoom } from '../../services/design/motorBlocked';
 import { MAX_GUIDE_MOTORS, type GuideRow } from '../../services/flight/motorGuide';
 import type { CatalogMotor } from '../../services/motors/motorDb';
 import { keyOf } from '../../services/motors/motorKey';
@@ -115,7 +116,7 @@ function GuideBody({
   const tree = useWorkspaceStore((s) => s.tree);
   const fit = useMemo(() => {
     const node = findNode(tree, mountId);
-    return node ? mountFit(node) : null;
+    return node ? mountFit(node, motorRoom(tree, mountId)?.lengthM) : null;
   }, [tree, mountId]);
 
   const { catalog, loading, error, retry } = useCatalog();

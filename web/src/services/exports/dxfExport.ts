@@ -1,5 +1,5 @@
 import type { ComponentNode, RocketTree } from '../../engine/types';
-import { countOf, num } from '../../tree/nodeProps';
+import { countOf, kernelCountOf, num } from '../../tree/nodeProps';
 import { finCutContour, finMountOf, finRootPoints, type FinParent } from '../../tree/finPlanform';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import {
@@ -125,7 +125,10 @@ function discPart(
     boreR !== null && boreR > EPS && boreR < outerR - EPS
       ? l('export.dxf.discBoreDims', { diameter: dim(outerR * 2), bore: dim(boreR * 2) })
       : l('export.dxf.discDims', { diameter: dim(outerR * 2) });
-  const labels = [node.name || label, dims];
+  // A repeated ring or bulkhead is cut once per copy, as a fin set's fins are.
+  const copies = kernelCountOf(node, 'instanceCount');
+  const name = node.name || label;
+  const labels = [copies > 1 ? l('export.dxf.cutCount', { name, qty: copies }) : name, dims];
   if (boreNeed !== null) labels.push(l('export.dxf.boreTooSmall', { bore: dim(boreNeed * 2) }));
   return { ents: [...ents, ...textBlock(ents, labels)] };
 }

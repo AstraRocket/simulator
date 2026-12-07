@@ -65,6 +65,7 @@
     "sync:materials": "node scripts/sync-materials.mjs",
     "sync:motor-digests": "node scripts/sync-motor-digests.mjs",
     "sync:motors": "node scripts/sync-motors.mjs",
+    "sync:nozzle-exits": "node scripts/sync-nozzle-exits.mjs",
     "sync:preset-digests": "node scripts/sync-preset-digests.mjs",
     "test": "vitest run",
     "test:coverage": "node scripts/check.mjs coverage",
