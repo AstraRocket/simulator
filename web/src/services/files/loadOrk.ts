@@ -7,6 +7,7 @@ import { parseDesignFile, type DesignFormat } from './designFile';
 import type { OrkExportMotor } from './orkFile';
 import type { LaunchConditions } from '../design/orkTree';
 import { loadCatalog, matchCatalogMotor, type CatalogMotor, type MotorMatchDoubt } from '../motors/motorDb';
+import { currentVersionsOf } from '../motors/currentVersion';
 import { customMotorToSpec, catalogMotorSpec } from '../motors/motorSpec';
 import { parseRseWithDigests, removeDelay } from '../motors/rseParser';
 import type { CustomMotor } from '../motors/motorStore';
@@ -23,7 +24,6 @@ import { keyedNote, noteList, notePartName, type ImportNote } from './importNote
 import { toCatalogMm } from '../motors/catalogUnits';
 
 type LoadedConfig = FlightConfig;
-
 export interface LoadedOrk {
   name: string;
   format?: DesignFormat;
@@ -163,8 +163,28 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
     return spec;
   };
   const noteDoubt = (ref: OrkMotorRef, cat: CatalogMotor, doubt: MotorMatchDoubt): void => {
-    const values = { motor: ref.designation, loaded: `${cat.manufacturer} ${cat.designation}` };
+    const values = { motor: ref.designation, loaded: `${cat.manufacturer} ${cat.code ?? cat.designation}` };
     notes.push(keyedNote(doubt === 'shortened' ? 'importNote.motorShortened' : 'importNote.motorAmbiguous', values));
+  };
+
+  // Once per catalog motor: a file can seat it at several delays and in several mounts.
+  const versionNoted = new Set<CatalogMotor>();
+  const noteCurrentVersion = (cat: CatalogMotor): void => {
+    if (versionNoted.has(cat)) return;
+    versionNoted.add(cat);
+    // Named by the catalog row that loaded, not the file's text: a name can be both the old motor's and the current one's.
+    const loaded = cat.code ?? cat.designation;
+    for (const { motor, differences } of currentVersionsOf(catalog, cat)) {
+      const values = { motor: loaded, maker: motor.manufacturer, current: motor.code ?? motor.designation };
+      notes.push(
+        differences.length
+          ? keyedNote('importNote.motorCurrentVersion', {
+              ...values,
+              diffs: noteList(differences.map((d) => ({ key: `importNote.versionDiff_${d}` }))),
+            })
+          : keyedNote('importNote.motorCurrentVersionSame', values),
+      );
+    }
   };
 
   const resolveOnce = async (ref: OrkMotorRef): Promise<MotorSpec> => {
@@ -199,6 +219,7 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
       );
       return unresolvedMotor(ref);
     }
+    noteCurrentVersion(cat);
     try {
       return await catalogMotorSpec(cat, ref.delay);
     } catch (e) {
