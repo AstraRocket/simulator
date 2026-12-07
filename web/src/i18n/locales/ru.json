@@ -418,8 +418,8 @@
     "wip": "⚠️ В разработке (до 1.0): функции могут быть неполными, меняться или ломаться.",
     "contributors": "Создано этими участниками:",
     "contributorsAll": "Посмотреть всех участников на GitHub",
-    "credits": "Физика: OpenRocket (GPL-3.0), скомпилировано в WASM и JavaScript с помощью TeaVM.",
     "enginePin": "Движок извлечён из коммита OpenRocket <commitLink>{{ref}}</commitLink> от {{date}}.",
+    "engines": "Движок OpenRocket {{openrocket}} · Движок Astra {{astra}}",
     "compatibility": "Совместимость с браузерами",
     "privacy": "Конфиденциальность",
     "close": "Закрыть"

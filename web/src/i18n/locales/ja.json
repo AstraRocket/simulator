@@ -418,8 +418,8 @@
     "wip": "⚠️ 開発中（1.0 未満）：機能は未完成のことがあり、変更されたり動かなくなったりする場合があります。",
     "contributors": "次の貢献者によって作られました：",
     "contributorsAll": "GitHub で貢献者をすべて見る",
-    "credits": "物理演算は OpenRocket（GPL-3.0）によるもので、TeaVM で WASM と JavaScript にコンパイルしています。",
     "enginePin": "エンジンは OpenRocket のコミット <commitLink>{{ref}}</commitLink>（{{date}}）から取り出したものです。",
+    "engines": "OpenRocket エンジン {{openrocket}} · Astra エンジン {{astra}}",
     "compatibility": "ブラウザーの互換性",
     "privacy": "プライバシー",
     "close": "閉じる"

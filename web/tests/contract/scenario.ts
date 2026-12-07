@@ -1,5 +1,5 @@
 // Contract scenarios: one design flown through any engine backend, read the way the app reads it. A scenario file is
-// plain data (docs/ENGINE_PROPOSAL.md, "Scenarios become data"), so every backend runs the same inputs.
+// plain data (docs/ENGINE.md, "Scenarios become data"), so every backend runs the same inputs.
 import type { EngineBackend } from '../../src/engine/contract';
 import type { DesignSetup } from '../../src/services/design/buildRocket';
 import type {

@@ -1,4 +1,4 @@
-// The app's one door to the physics (docs/ENGINE_PROPOSAL.md). `engine()` hands every call to the backend the
+// The app's one door to the physics (docs/ENGINE.md). `engine()` hands every call to the backend the
 // preference chose at load: OpenRocket, astra, or in development the compare backend (OpenRocket, checked against
 // astra). astra never falls back to OpenRocket. Each OpenRocket call reads the adapter's binding at call time, so a
 // test that mocks the adapter still reaches its stub.

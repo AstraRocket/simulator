@@ -1,4 +1,4 @@
-// What the app may ask of an engine backend (docs/ENGINE_PROPOSAL.md). Only `engine/` implements it; the rest of the
+// What the app may ask of an engine backend (docs/ENGINE.md). Only `engine/` implements it; the rest of the
 // app reaches the physics through `engine/backend.ts`, never through a backend module.
 import type { CustomExpression, ExpressionFault } from '../services/flight/customExpressions';
 import type {

@@ -1,4 +1,4 @@
-// astra's bands against OpenRocket (docs/ENGINE_PROPOSAL.md, "Comparisons"), shared by the contract suite and the compare run
+// astra's bands against OpenRocket (docs/ENGINE.md, "Comparisons"), shared by the contract suite and the compare run
 // (tests/engine/astraCompareRun.kernel.test.ts), so both hold astra to the same agreement.
 import type { Bands } from '../../src/engine/compareResults';
 import type { ScenarioResult, SectionName } from './scenario';

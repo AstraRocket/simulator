@@ -23,10 +23,9 @@ describe.each(locales)('$file', ({ json }) => {
   });
 
   it('says the engine is compiled to WASM and JavaScript', () => {
-    for (const text of [json.about.body, json.about.credits] as string[]) {
-      expect(text).toMatch(/WASM/);
-      expect(text).toMatch(/JavaScript/);
-    }
+    const body = json.about.body as string;
+    expect(body).toMatch(/WASM/);
+    expect(body).toMatch(/JavaScript/);
   });
 });
 

@@ -34,8 +34,12 @@ export function docPageFileUrl(base: string, page: string): string {
   return url ? `${withTrailingSlash(url)}index.html` : url;
 }
 
-/** `date` is the upstream commit's date (UTC), not the build's. */
-export const UPSTREAM: { ref: string; shortRef: string; date: string; commitUrl: string } = __UPSTREAM__;
+/** The OpenRocket engine's pin. `date` is the upstream commit's date (UTC), not the build's. */
+export const UPSTREAM: { version: string; ref: string; shortRef: string; date: string; commitUrl: string } =
+  __UPSTREAM__;
+
+/** The astra engine's version: its kernel crate's (engine-astra/kernel/Cargo.toml). */
+export const ASTRA: { version: string } = __ASTRA__;
 
 export const CONTRIBUTORS_URL: string = __CONTRIBUTORS_URL__;
 

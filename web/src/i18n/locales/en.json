@@ -418,8 +418,8 @@
     "wip": "⚠️ Work in progress (pre-1.0): features may be incomplete, change, or break.",
     "contributors": "Built by these contributors:",
     "contributorsAll": "See all contributors on GitHub",
-    "credits": "Physics by OpenRocket (GPL-3.0), compiled to WASM and JavaScript with TeaVM.",
     "enginePin": "Engine extracted from OpenRocket commit <commitLink>{{ref}}</commitLink>, dated {{date}}.",
+    "engines": "OpenRocket engine {{openrocket}} · Astra engine {{astra}}",
     "compatibility": "Browser compatibility",
     "privacy": "Privacy",
     "close": "Close"

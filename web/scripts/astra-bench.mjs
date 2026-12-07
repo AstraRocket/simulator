@@ -1,4 +1,4 @@
-// astra's performance budgets (docs/ENGINE_PROPOSAL.md, slice 4g).
+// astra's performance budgets (docs/ENGINE.md, "Performance").
 //   npm run bench:astra                     time one flight and batches of 100 and 1000 on astra against the budgets
 //   npm run bench:astra -- --or             time or-wasm on the same work beside it (prints only)
 // Alone, not in the unit suite: timings taken while other test files share the machine are not a budget's.

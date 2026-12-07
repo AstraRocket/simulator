@@ -418,8 +418,8 @@
     "wip": "⚠️ In Arbeit (vor 1.0) – Funktionen können unvollständig sein, sich ändern oder fehlschlagen.",
     "contributors": "Erstellt von diesen Mitwirkenden:",
     "contributorsAll": "Alle Mitwirkenden auf GitHub ansehen",
-    "credits": "Physik von OpenRocket (GPL-3.0), mit TeaVM nach WASM und JavaScript kompiliert.",
     "enginePin": "Engine aus OpenRocket-Commit <commitLink>{{ref}}</commitLink> vom {{date}}.",
+    "engines": "OpenRocket-Engine {{openrocket}} · Astra-Engine {{astra}}",
     "compatibility": "Browser-Kompatibilität",
     "privacy": "Datenschutz",
     "close": "Schließen"

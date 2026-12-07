@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Phase 6 compare run (docs/ENGINE_PROPOSAL.md, "Completion criteria"): astra against or-js over every sample
+// The Phase 6 compare run (docs/ENGINE.md, "Completion criteria"): astra against or-js over every sample
 // design the app ships (public/examples/) and every real .ork file in the repo (the e2e fixtures and the files under
 // engine-java/, read only), each flight configuration of each, through the contract's reads: static figures, part
 // masses and component info, stage figures, the sweep, a flight, a batch, the motors' statistics and similarity, and

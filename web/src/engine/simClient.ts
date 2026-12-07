@@ -264,7 +264,7 @@ export function simulateInWorker(payload: SimPayload, opts: SimCallOptions = {})
 }
 
 /**
- * A batch split across the pool's workers (docs/ENGINE_PROPOSAL.md, "Parallelism"), each flying its share of the
+ * A batch split across the pool's workers (docs/ENGINE.md, "Parallelism"), each flying its share of the
  * samples on its own kernel and compiled design; the results come back in sample order, the same for any number of
  * workers. Each share's timeout is the single flight's per sample. One share failing cancels the rest.
  */

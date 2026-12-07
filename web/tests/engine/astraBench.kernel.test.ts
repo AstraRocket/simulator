@@ -1,8 +1,8 @@
-// astra's performance budgets (docs/ENGINE_PROPOSAL.md, slice 4g): one flight, and batches of 100 and 1000 samples on
+// astra's performance budgets (docs/ENGINE.md, "Performance"): one flight, and batches of 100 and 1000 samples on
 // one worker, for a single stage, a dual deploy and a staged design. Run by `npm run bench:astra` alone, never in the
 // unit suite, where other files share the machine. Each budget is several times the measured time, so a loaded
 // machine passes and a change that makes astra several times slower fails. ASTRA_BENCH_OR=1 times or-wasm on the same
-// work beside it, for the comparison the proposal records; that only prints.
+// work beside it, for the comparison that section records; that only prints.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,8 +30,8 @@ interface Budget {
 }
 
 /**
- * About three times what was measured (Node, one worker, an otherwise idle machine; docs/ENGINE_PROPOSAL.md, slice
- * 4g), rounded up: 2.6 ms, 221 ms and 2.2 s; 2.9 ms, 175 ms and 1.7 s; 4.5 ms, 260 ms and 2.6 s.
+ * About three times what was measured (Node, one worker, an otherwise idle machine; docs/ENGINE.md,
+ * "Performance"), rounded up: 2.6 ms, 221 ms and 2.2 s; 2.9 ms, 175 ms and 1.7 s; 4.5 ms, 260 ms and 2.6 s.
  */
 const BUDGETS: Record<string, Budget> = {
   'a-simple-model-rocket': { flight: 8, batch100: 700, batch1000: 7000 },
