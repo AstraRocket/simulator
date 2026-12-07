@@ -105,10 +105,22 @@ describe('the dependency audit', () => {
 describe('the catalog sync trigger', () => {
   const sync = wf('sync-catalogs.yml');
 
-  it('runs on a push to master that changes the scripts, the workflow, the engine or the OpenRocket pin', () => {
+  it('runs on a push to master that changes the scripts, the workflow, the engine or the engine-java submodule', () => {
     expect(sync).toMatch(
-      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n\s*- 'web\/src\/engine\/vendor\/\*\*'\s*\n\s*- 'engine-java\/extract\/UPSTREAM'\s*\n/m,
+      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n\s*- 'web\/src\/engine\/vendor\/\*\*'\s*\n(?:\s*#.*\n)*\s*- 'engine-java'\s*\n/m,
     );
+  });
+
+  it('fetches the engine submodules in every full checkout', () => {
+    for (const f of ['gates.yml', 'deploy.yml', 'channel-deploy.yml', 'e2e-full.yml', 'sync-catalogs.yml']) {
+      for (const step of wf(f)
+        .split(/^\s*- uses: actions\/checkout@/m)
+        .slice(1)) {
+        const opts = step.split(/^\s*- /m)[0] ?? '';
+        if (opts.includes('sparse-checkout')) continue;
+        expect(opts, f).toMatch(/submodules: recursive/);
+      }
+    }
   });
 
   it('builds the OpenRocket of the pin before any step that reads digests from it', () => {
