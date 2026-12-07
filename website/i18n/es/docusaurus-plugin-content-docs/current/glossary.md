@@ -342,7 +342,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Tipo de motor**: Qué clase de motor es: de un solo uso, recargable o híbrido. El **tipo de propelente** nombra lo que lleva dentro. Ambos vienen del catálogo de motores, no de tu diseño, y ninguno cambia la simulación: lo que vuela es la curva de empuje. *En la aplicación:* los filtros y las filas de detalle del explorador de motores.
 
-**Tobera**: La garganta y la campana del motor, que aceleran los gases de escape. *En la aplicación:* el diámetro de salida de la tobera de una etapa, cuando un archivo `.ork` lo define, reduce el arrastre de base mientras el motor empuja, y la vista Aero muestra entonces una curva de arrastre con motor.
+**Tobera**: La garganta y la campana del motor, que aceleran los gases de escape. *En la aplicación:* el diámetro de salida de la tobera de una etapa, cuando está definido (o la salida publicada de un motor en el modelo MMRocket), reduce el arrastre de base mientras el motor empuja, y la vista Aero muestra entonces una curva de arrastre con motor.
 
 **Transición**: Una pieza cuyo diámetro cambia de un extremo al otro, uniendo tubos de tamaños distintos. Una que se estrecha en la cola es una **cola de bote**.
 

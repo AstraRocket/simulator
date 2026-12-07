@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { blockedMotors } from '../../../src/services/design/motorBlocked';
+import { blockedMotors, motorRoom } from '../../../src/services/design/motorBlocked';
 import { newFlightConfig } from '../../../src/services/flight/flightConfigs';
 import type { ComponentNode, MotorSpec, RocketTree } from '../../../src/engine/types';
 
@@ -205,5 +205,107 @@ describe('an off-axis tube coupler', () => {
     const r = 0.005;
     expect(meets(javaShift(SHIFT, DIR), r)).toBe(true);
     expect(found(tree, spec('A', 0.3, 2 * r))).toEqual([['A', 'cpl', 0.05]]);
+  });
+});
+
+describe('motorRoom', () => {
+  const room = (tree: RocketTree) => {
+    const r = motorRoom(tree, 'mmt');
+    return r && [Number(r.lengthM.toFixed(4)), r.limitedBy?.id ?? null];
+  };
+
+  it('runs from the seat to the first part a motor as wide as the bore runs into', () => {
+    expect(room(rocket([bulkhead]))).toEqual([0.25, 'bh']);
+    expect(room(rocket([], [{ type: 'engineblock', id: 'eb', length: 0.005, position: top() }]))).toEqual([
+      0.195,
+      'eb',
+    ]);
+  });
+
+  it('runs to the front of the stage when nothing is in the way, past rings the mount passes and recovery gear', () => {
+    const ring = { type: 'centeringring', id: 'cr', length: 0.006, position: bottom(-0.194) };
+    const chute = { type: 'parachute', id: 'p', length: 0.1, position: bottom(-0.2) };
+    expect(room(rocket([ring, chute]))).toEqual([0.6, null]);
+  });
+
+  it('adds the overhang the mount allows', () => {
+    const tree = rocket([bulkhead]);
+    const mount = tree.components[0]!.children![0]!.children![0]!;
+    mount.motorOverhang = 0.01;
+    expect(room(tree)).toEqual([0.26, 'bh']);
+  });
+
+  it('never runs into the stage ahead', () => {
+    const booster = rocket([]);
+    const sustainer = node({
+      type: 'stage',
+      id: 'up',
+      children: [
+        node({
+          type: 'bodytube',
+          id: 'ubt',
+          length: 0.3,
+          outerRadius: 0.0205,
+          thickness: 0.0005,
+          children: [node({ ...bulkhead, id: 'ubh', position: bottom(0) })],
+        }),
+      ],
+    });
+    const tree = { components: [sustainer, ...booster.components] } as unknown as RocketTree;
+    expect(room(tree)).toEqual([0.6, null]);
+  });
+
+  it('agrees with blockedMotors: a motor exactly the room long is not blocked, a longer one is', () => {
+    const tree = rocket([bulkhead]);
+    expect(found(tree, spec('fits', 0.25))).toEqual([]);
+    expect(found(tree, spec('long', 0.26))).toEqual([['long', 'bh', 0.01]]);
+  });
+});
+
+describe('motorRoom ahead of a narrowing shell', () => {
+  // A 54 mm airframe under a 500 mm ogive nose; a 38 mm bore mount flush with the aft end of its 400 mm tube.
+  const nosed = {
+    components: [
+      node({
+        type: 'stage',
+        id: 's',
+        children: [
+          node({ type: 'nosecone', id: 'nose', shape: 'ogive', length: 0.5, aftRadius: 0.027, thickness: 0.002 }),
+          node({
+            type: 'bodytube',
+            id: 'bt',
+            length: 0.4,
+            outerRadius: 0.027,
+            thickness: 0.001,
+            children: [
+              node({
+                type: 'innertube',
+                id: 'mmt',
+                motorMount: true,
+                outerRadius: 0.0195,
+                thickness: 0.0005,
+                length: 0.2,
+                position: bottom(),
+              }),
+            ],
+          }),
+        ],
+      }),
+    ],
+  } as unknown as RocketTree;
+
+  it('agrees with blockedMotors: a motor exactly the room long passes, one 2 mm longer runs into the nose', () => {
+    const r = motorRoom(nosed, 'mmt')!;
+    expect(r.limitedBy?.id).toBe('nose');
+    expect(r.lengthM).toBeGreaterThan(0.4);
+    expect(found(nosed, spec('fits', r.lengthM, 0.038))).toEqual([]);
+    expect(found(nosed, spec('long', r.lengthM + 0.002, 0.038)).map(([d, b]) => [d, b])).toEqual([['long', 'nose']]);
+  });
+});
+
+describe('motorRoom with no room', () => {
+  it('is exactly 0 when a bulkhead overlaps the seat', () => {
+    const atSeat = { type: 'bulkhead', id: 'aft', length: 0.002, position: bottom() };
+    expect(motorRoom(rocket([atSeat]), 'mmt')).toEqual(expect.objectContaining({ lengthM: 0 }));
   });
 });

@@ -17,6 +17,7 @@ import {
   ManufacturerMenu,
   PluggedFilter,
   SparkyFilter,
+  SourceFilter,
   OopFilter,
   UsedFilter,
 } from './MotorFilterBar';
@@ -41,7 +42,7 @@ export function MotorFilters({
   const { t } = useTranslation();
   const { text, setText, cls, setCls, mfrs, setMfrs, dia, setDia, imp, setImp, perf, perfFields, setPerf } = filter;
   const { clearPerf, plugged, setPlugged, sparky, setSparky, fits, setFits, mount: fitMount } = filter;
-  const { classes, manufacturers, hideOop, setHideOop, hideUsed, setHideUsed } = filter;
+  const { classes, manufacturers, hideOop, setHideOop, hideUsed, setHideUsed, source, setSource, imported } = filter;
   return (
     <div className="space-y-2 p-3">
       <div className="flex gap-2">
@@ -70,6 +71,7 @@ export function MotorFilters({
         {fitMount && <FitsMount mount={fitMount} fits={fits} onChange={setFits} />}
         <PluggedFilter plugged={plugged} onChange={setPlugged} />
         <SparkyFilter value={sparky} onChange={setSparky} />
+        <SourceFilter value={source} onChange={setSource} imported={imported} />
         <OopFilter on={hideOop} onChange={setHideOop} />
         {hasUsed && <UsedFilter on={hideUsed} onChange={setHideUsed} />}
       </div>
@@ -117,7 +119,7 @@ export function MotorList({
               }`}
             >
               <span className="min-w-0">
-                {m.custom && <ImportedStar />}
+                {m.custom && <ImportedStar fileType={m.fileType} />}
                 <span className="font-data font-medium text-ink-strong">{motorName(m)}</span>
                 <span className="ml-2 text-xs text-ink-faint">{m.manufacturer}</span>
                 {!m.custom && !hasCurve(m) && (

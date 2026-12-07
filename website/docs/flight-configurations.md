@@ -31,6 +31,8 @@ The choice under the ignition says which configurations a change reaches. **This
 
 Editing a motor here changes it for **every** simulation flying this configuration. That is what sharing a setup means, and it is why motors are edited here and nowhere else: editing motors in one place keeps simulations that share a setup from disagreeing.
 
+A plugged motor's card says what its missing ejection charge leaves unfired, such as "This motor is plugged and has no ejection charge, so Main chute will not fire.": a recovery device in its stage, booster or pod set that deploys on the ejection charge, or an upper stage that lights on it. It says so only when no other motor there has a charge. After a run the same thing is a warning on the Results tab (see [Plugged motors](./running-a-simulation.md#plugged-motors)).
+
 ## Recovery
 
 When each recovery device opens **on this flight**. Every field defaults to the design: leave it empty and the part's own value applies. That value is shown as the placeholder, so the field shows the number the flight will actually use.

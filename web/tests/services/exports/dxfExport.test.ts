@@ -180,6 +180,15 @@ describe('the text layer', () => {
     ]);
   });
 
+  it('says how many to cut of a repeated ring or bulkhead, and nothing for a single one', () => {
+    const repeated = JSON.parse(JSON.stringify(tree)) as RocketTree;
+    const body = repeated.components[0]!.children![1]!;
+    for (const c of body.children!) if (c.type === 'centeringring' || c.type === 'bulkhead') c.instanceCount = 3;
+    expect(texts(componentToDxf(repeated, 'cr')!)[0]).toBe('Centering ring (cut 3)');
+    expect(texts(componentToDxf(repeated, 'bh')!)[0]).toBe('Bulkhead (cut 3)');
+    expect(texts(componentToDxf(tree, 'cr')!)[0]).toBe('Centering ring');
+  });
+
   it("writes the caller's language, accents folded to ASCII", async () => {
     await i18n.changeLanguage('fr');
     const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');

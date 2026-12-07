@@ -9,6 +9,8 @@ import { useFlutterFindings } from './useFlutterFindings';
 import { FlutterWarningRows } from './FlutterWarningRows';
 import { useAeroRangeFindings } from './useAeroRangeFindings';
 import { AeroRangeWarningRows } from './AeroRangeWarningRows';
+import { PluggedWarningRows } from './PluggedWarningRows';
+import { usePluggedFindings } from './usePluggedFindings';
 
 export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
   const t = useLauncherT('shown');
@@ -17,12 +19,14 @@ export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
   const shown = useWorkspaceStore(selectShownSim);
   const flutter = useFlutterFindings(shown.result === sim ? shown : null);
   const aeroRange = useAeroRangeFindings(shown.result === sim ? shown : null);
-  const count = warnings.length + flutter.length + aeroRange.length;
+  const plugged = usePluggedFindings(shown.result === sim ? shown : null);
+  const count = warnings.length + flutter.length + aeroRange.length + plugged.length;
   if (!sim || !count) return null;
 
   return (
     <CardGroup title={t('sim.warnings', { count })}>
       <ul className="space-y-1.5">
+        <PluggedWarningRows findings={plugged} />
         <FlutterWarningRows findings={flutter} />
         <AeroRangeWarningRows findings={aeroRange} />
         {warnings.map((w, i) => {

@@ -13,6 +13,7 @@ import {
   ManufacturerMenu,
   PluggedFilter,
   SparkyFilter,
+  SourceFilter,
   OopFilter,
   type MotorFilterHeld,
 } from './MotorFilterBar';
@@ -117,6 +118,9 @@ export function MotorDashboardView({
     setPlugged,
     sparky,
     setSparky,
+    source,
+    setSource,
+    imported,
     classes,
     manufacturers,
     matches: filtered,
@@ -186,6 +190,7 @@ export function MotorDashboardView({
           <ImpulseRange imp={imp} onChange={setImp} />
           <PluggedFilter plugged={plugged} onChange={setPlugged} />
           <SparkyFilter value={sparky} onChange={setSparky} />
+          <SourceFilter value={source} onChange={setSource} imported={imported} />
           <OopFilter on={hideOop} onChange={setHideOop} />
         </div>
         <div className="px-3 pb-2">

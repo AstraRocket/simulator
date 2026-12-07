@@ -7,8 +7,10 @@ import { DeploymentSection } from './DeploymentSection';
 import { SeparationSection } from './SeparationSection';
 import { partLabel } from '../../i18n/format';
 import { mountFit } from '../../services/motors/motorPicker';
+import { motorRooms } from '../../services/design/motorBlocked';
 import { mountIgnition, sameIgnition } from '../../services/flight/flightConfigs';
 import { OtherMountsOffer, type PendingOffer } from './OtherMountsOffer';
+import { pluggedDependents } from '../../services/flight/pluggedCharges';
 
 export function ConfigEditor() {
   const { t } = useTranslation();
@@ -25,8 +27,10 @@ export function ConfigEditor() {
 
   const sub = useWorkspaceStore((s) => s.configsTab);
   const mounts = useMemo(() => findMounts(tree), [tree]);
+  const rooms = useMemo(() => new Map([...motorRooms(tree)].map(([id, r]) => [id, r.lengthM])), [tree]);
   const devices = useMemo(() => findRecoveryDevices(tree), [tree]);
   const stages = useMemo(() => findStages(tree), [tree]);
+  const dependents = useMemo(() => pluggedDependents(tree, config), [tree, config]);
   const separates = useMemo(() => new Set(findSeparators(tree).map((n) => n.id as string)), [tree]);
   // Keyed by pick, so a fresh pick drops an Undo left over from the last one.
   const [pending, setPending] = useState<(PendingOffer & { pick: number }) | null>(null);
@@ -73,9 +77,10 @@ export function ConfigEditor() {
         mounts.map((mt) => {
           const id = mt.id as string;
           const seated = config.motors[id];
-          const mount = mountFit(mt);
+          const mount = mountFit(mt, rooms.get(id));
           const ignition = { event: seated?.ignitionEvent ?? 'automatic', delay: seated?.ignitionDelay ?? 0 };
           const target = { ignitionEvent: ignition.event, ignitionDelay: ignition.delay };
+          const waiting = dependents.filter((d) => d.plugged.includes(mt)).map((d) => partLabel(t, d.part));
           return (
             // Keyed per configuration: a card's ignition scope belongs to it.
             <Fragment key={`${config.id}:${id}`}>
@@ -90,6 +95,7 @@ export function ConfigEditor() {
                 liftoff={{ configId: config.id, mountId: id }}
                 onError={onError}
                 mount={mount}
+                pluggedNote={waiting.length ? t('sims.pluggedWaiting', { parts: waiting.join(', ') }) : null}
                 ignition={ignition}
                 onIgnitionChange={(e, d, scope) => setMountIgnition(config.id, id, e, d, scope)}
                 ignitionEverywhere={

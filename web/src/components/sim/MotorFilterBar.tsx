@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { fromCatalog } from '../../services/motors/catalogUnits';
 import { useTranslation } from 'react-i18next';
 import { withUnit } from '../../i18n/format';
-import { SPARKY_CHOICES, type SparkyChoice } from '../../services/motors/motorDb';
+import {
+  SOURCE_CHOICES,
+  SPARKY_CHOICES,
+  type SourceChoice,
+  type SparkyChoice,
+  type importedCounts,
+} from '../../services/motors/motorDb';
 import { STD_DIAMS, MAX_IDX, type MountFit } from '../../services/motors/motorPicker';
 import { useUnits } from '../../prefs/useUnits';
 import { RangeSlider } from './RangeSlider';
@@ -41,6 +47,7 @@ export interface MotorFilterHeld {
   perf: PerfRanges;
   plugged: boolean;
   sparky: SparkyChoice;
+  source: SourceChoice;
   freeLow: number;
   freeHigh: number;
   dia: [number, number];
@@ -300,6 +307,44 @@ export function SparkyFilter({ value, onChange }: { value: SparkyChoice; onChang
   );
 }
 
+/**
+ * Catalog or imported motors, an imported one by its file format. Shown only once there is an imported motor, or while
+ * a choice is still set; a format none came in is not offered.
+ */
+export function SourceFilter({
+  value,
+  onChange,
+  imported,
+}: {
+  value: SourceChoice;
+  onChange: (v: SourceChoice) => void;
+  imported: ReturnType<typeof importedCounts>;
+}) {
+  const { t } = useTranslation();
+  if (imported.total === 0 && value === 'any') return null;
+  const offered = SOURCE_CHOICES.filter((c) => c === value || (c !== 'eng' && c !== 'rse') || imported[c] > 0);
+  const label = (c: SourceChoice) =>
+    c === 'eng' || c === 'rse' || c === 'imported'
+      ? t(`motorDlg.source_${c}`, { n: c === 'imported' ? imported.total : imported[c] })
+      : t(`motorDlg.source_${c}`);
+  return (
+    <label className="flex items-center gap-1.5 text-xs text-ink-soft" title={t('motorDlg.sourceFilterHint')}>
+      {t('motorDlg.sourceFilter')}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as SourceChoice)}
+        className="rounded-md bg-raised px-1.5 py-0.5 text-xs text-ink ring-1 ring-line/10"
+      >
+        {offered.map((c) => (
+          <option key={c} value={c}>
+            {label(c)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /** Desktop's "Hide motors which are not in regular production". */
 export function OopFilter({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useTranslation();
@@ -325,9 +370,14 @@ export function FitsMount({
   const u = useUnits();
   return (
     <FilterCheck
-      label={t('motorDlg.fitsMount', {
-        bore: `${u.fmtSym('motorDimensions', fromCatalog(mount.bore))}`,
-      })}
+      label={
+        mount.maxLength
+          ? t('motorDlg.fitsMountRoom', {
+              bore: u.fmtSym('motorDimensions', fromCatalog(mount.bore)),
+              length: u.fmtSym('motorDimensions', fromCatalog(mount.maxLength)),
+            })
+          : t('motorDlg.fitsMount', { bore: `${u.fmtSym('motorDimensions', fromCatalog(mount.bore))}` })
+      }
       hint={t('motorDlg.fitsMountHint')}
       on={fits}
       onChange={onChange}

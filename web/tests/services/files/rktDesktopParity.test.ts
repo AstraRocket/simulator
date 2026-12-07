@@ -905,3 +905,89 @@ it('reads a parachute with no shroud lines as none', () => {
   );
   expect(chute['lineCount']).toBe(0);
 });
+
+describe('a structural part with a surface or line density', () => {
+  const imported = (stage3: string) => {
+    const res = importRkt(doc(stage3));
+    return { components: res.tree.components[0]!.children ?? [], notes: noteTexts(res.notes) };
+  };
+  const tube = (attached: string) =>
+    imported(
+      `<BodyTube><Name>Air</Name><Len>300</Len><OD>24.8</OD><ID>24.0</ID><AttachedParts>${attached}</AttachedParts></BodyTube>`,
+    );
+
+  // Desktop takes the surface density unconverted, so this fin would fly at about 3 kg/m³.
+  it('divides a fin surface density by its thickness', () => {
+    const { components } = tube(
+      `<FinSet><Name>Fins</Name><FinCount>3</FinCount><RootChord>60</RootChord><TipChord>30</TipChord><SemiSpan>40</SemiSpan>
+       <Thickness>1.7</Thickness><Density>0.3145</Density><DensityType>1</DensityType><Material>G10</Material></FinSet>`,
+    );
+    const fins = find(components, 'Fins');
+    expect(fins.density).toBeCloseTo(1850, 6);
+    expect(fins['materialName']).toBe('G10');
+  });
+
+  it('divides a tube surface density by the wall from its diameters', () => {
+    const { components } = imported(
+      `<BodyTube><Name>Air</Name><Len>300</Len><OD>24.8</OD><ID>24.0</ID><Density>0.0272</Density><DensityType>1</DensityType></BodyTube>`,
+    );
+    expect(find(components, 'Air').density).toBeCloseTo(680, 6);
+  });
+
+  it('divides a ring surface density by its length', () => {
+    const { components } = tube(
+      `<Ring><Name>Ring</Name><UsageCode>0</UsageCode><Len>3</Len><OD>24</OD><ID>18</ID><Density>0.204</Density><DensityType>1</DensityType></Ring>`,
+    );
+    expect(find(components, 'Ring').density).toBeCloseTo(680, 6);
+  });
+
+  it('divides a launch lug line density by the file cross-section, not the flown 1 mm wall', () => {
+    const { components } = tube(
+      `<LaunchLug><Name>Lug</Name><Len>50</Len><OD>5</OD><ID>4</ID><Density>0.0048</Density><DensityType>2</DensityType></LaunchLug>`,
+    );
+    expect(find(components, 'Lug').density).toBeCloseTo(0.0048 / (Math.PI * (0.0025 ** 2 - 0.002 ** 2)), 6);
+  });
+
+  it('keeps a bulk density as given', () => {
+    const { components } = imported(
+      `<BodyTube><Name>Air</Name><Len>300</Len><OD>24.8</OD><ID>24.0</ID><Density>1200</Density><DensityType>0</DensityType></BodyTube>`,
+    );
+    expect(find(components, 'Air').density).toBe(1200);
+  });
+
+  it('drops a surface density a solid nose cannot convert, and says so', () => {
+    const { components, notes } = imported(
+      `<NoseCone><Name>Nose</Name><Len>100</Len><BaseDia>24.8</BaseDia><ConstructionType>0</ConstructionType>
+       <Density>0.2</Density><DensityType>1</DensityType><Material>Balsa</Material></NoseCone>`,
+    );
+    const nose = find(components, 'Nose');
+    expect(nose.density).toBeUndefined();
+    expect(nose['materialName']).toBeUndefined();
+    expect(notes.some((n) => n.includes('Nose') && n.includes('surface density'))).toBe(true);
+  });
+
+  it('drops a fin line density, which has no cross-section to divide by, and says so', () => {
+    const { components, notes } = tube(
+      `<FinSet><Name>Fins</Name><FinCount>3</FinCount><RootChord>60</RootChord><TipChord>30</TipChord><SemiSpan>40</SemiSpan>
+       <Thickness>1.7</Thickness><Density>0.01</Density><DensityType>2</DensityType></FinSet>`,
+    );
+    expect(find(components, 'Fins').density).toBeUndefined();
+    expect(notes.some((n) => n.includes('Fins') && n.includes('does not apply to this kind of part'))).toBe(true);
+  });
+
+  // Its bore is automatic, so the full disc the file gives is not the ring that flies.
+  it('drops a centering ring line density when its ID of 0 leaves the bore automatic', () => {
+    const { components, notes } = tube(
+      `<Ring><Name>Ring</Name><UsageCode>0</UsageCode><Len>3</Len><OD>24</OD><ID>0</ID><Density>0.01</Density><DensityType>2</DensityType></Ring>`,
+    );
+    expect(find(components, 'Ring').density).toBeUndefined();
+    expect(notes.some((n) => n.includes('Ring') && n.includes('cross-section'))).toBe(true);
+  });
+
+  it('divides a bulkhead line density by its whole disc, which is solid', () => {
+    const { components } = tube(
+      `<Ring><Name>Cap</Name><UsageCode>1</UsageCode><Len>3</Len><OD>24</OD><ID>0</ID><Density>0.01</Density><DensityType>2</DensityType></Ring>`,
+    );
+    expect(find(components, 'Cap').density).toBeCloseTo(0.01 / (Math.PI * 0.012 ** 2), 6);
+  });
+});

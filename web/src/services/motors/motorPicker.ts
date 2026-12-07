@@ -16,19 +16,29 @@ export function fitIdx(bore: number): number {
   return i;
 }
 
-/** In millimeters. No length: a motor longer than its mount is a normal build. */
+/**
+ * In millimeters. `maxLength` is the room ahead of the seat (`motorRoom`), when known: a motor longer than the mount
+ * tube alone is a normal build, so the tube's own length is never the limit.
+ */
 export interface MountFit {
   bore: number;
+  maxLength?: number;
 }
 
-/** The bore comes from `tubeRadii`, as the drawings use, so the browser and file reader agree. */
-export function mountFit(node: Record<string, unknown>): MountFit | null {
+/** The bore comes from `tubeRadii`, as the drawings use, so the browser and file reader agree. `roomM` in meters. */
+export function mountFit(node: Record<string, unknown>, roomM?: number | null): MountFit | null {
   const tube = tubeRadii(node as ComponentNode);
-  return tube ? { bore: toCatalogMm(tube.innerR * 2) } : null;
+  if (!tube) return null;
+  return {
+    bore: toCatalogMm(tube.innerR * 2),
+    ...(roomM != null && roomM >= 0 ? { maxLength: toCatalogMm(roomM) } : {}),
+  };
 }
 
-export function motorFitsMount(m: { diameter: number }, fit: MountFit): boolean {
-  return m.diameter <= fit.bore + FIT_TOLERANCE_MM;
+/** A motor with no stated length passes the length check: the catalog does not give every one. */
+export function motorFitsMount(m: { diameter: number; length?: number }, fit: MountFit): boolean {
+  if (m.diameter > fit.bore + FIT_TOLERANCE_MM) return false;
+  return fit.maxLength == null || m.length == null || !(m.length > 0) || m.length <= fit.maxLength + FIT_TOLERANCE_MM;
 }
 
 /** `RASPMotorLoader` drops delays at or over this rather than reading them as plugged. */

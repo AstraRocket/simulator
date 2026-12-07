@@ -21,6 +21,8 @@ import { OverridesSection } from './OverridesSection';
 import { ShapeDescription } from './ShapeDescription';
 import { PlacementSection } from './PlacementSection';
 import { FilletSection, PanelHeader, PartSection, RingBoreTooSmall, TubeFinCollision } from './PropertyPanelParts';
+import { PublishedNozzleNote } from './PublishedNozzleNote';
+import { MotorRoomNote } from './MotorRoomNote';
 import { AirfoilSection } from './AirfoilSection';
 import { Check } from '../common/Check';
 import { canIgnore, IGNORED_KEY, isIgnored } from '../../services/design/engineTree';
@@ -105,6 +107,7 @@ export function PropertyPanel({
         <Fragment key={f.key}>
           <FieldRow node={node} field={f} onChange={onChange} onCommit={onCommit} stageBelow={stageBelow} />
           {f.key === shapeAnchor && <ShapeDescription node={node} />}
+          {f.key === 'nozzleExitDiameter' && <PublishedNozzleNote node={node} />}
         </Fragment>
       ))}
 
@@ -135,7 +138,9 @@ export function PropertyPanel({
         fields={sectionFields(node, 'motor')}
         onChange={onChange}
         onCommit={onCommit}
-      />
+      >
+        <MotorRoomNote node={node} />
+      </FieldSection>
 
       {node.type === 'freeformfinset' && (
         <div className="border-t border-line/5 pt-3">

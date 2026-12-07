@@ -193,6 +193,15 @@ Debajo, los resultados se muestran como fichas, en orden aproximadamente cronol�
 - **q·α máx.**, el mayor producto de presión dinámica por ángulo de ataque mientras el cohete aún vuela hacia delante (hasta la apertura, si no hasta el apogeo), en la unidad de presión de la q máx. por tu unidad de ángulo (por ejemplo kPa·° o psi·°). La carga lateral sobre aletas y acopladores lo sigue. Se deriva igual que Max-Q.
 - **Alabeo máx.**, lo más rápido que giró el cohete durante el vuelo, leído de la serie de velocidad de alabeo del motor de simulación.
 
+### Motores taponados {#plugged-motors}
+
+Un motor taponado no tiene carga de eyección. Cuando todos los motores que podrían disparar una pieza están taponados, esa pieza nunca se dispara, y la pestaña Resultados da un aviso **Grave** que la nombra junto con los soportes de los motores taponados:
+
+- **Un paracaídas o serpentín configurado para abrirse con la carga de eyección.** Una carga solo abre los dispositivos de la etapa, propulsor lateral o grupo de cápsulas de su propio motor, así que un motor taponado en otro sitio no importa. El cohete puede bajar demasiado rápido. Configúralo para abrirse en el apogeo o a una altitud, o vuela un motor con retardo.
+- **Un motor de etapa superior en Automático o Eyección de la etapa inferior**, sobre una etapa cuyos motores están todos taponados. El cohete sube ese motor sin quemar. Configúralo en **Fin de combustión de la etapa inferior**, o vuela debajo un motor con retardo. Una etapa con propulsores laterales debajo no se comprueba.
+
+El aviso sigue al propio vuelo: aparece solo cuando la simulación muestra que la pieza no se abrió o el motor no se encendió, con cualquiera de los dos motores de simulación. La tabla de simulaciones lo cuenta con los demás avisos. Un resultado leído de un archivo no se comprueba, porque sus eventos no dicen a qué pieza pertenecen. Antes de volar, la tarjeta del motor en la [configuración de vuelo](./flight-configurations.md#motors) da la misma advertencia.
+
 ### Eventos de vuelo {#flight-events}
 
 Bajo las fichas, la tabla **Eventos de vuelo** es el vuelo como una lista que se lee de arriba abajo: una fila por evento, con el momento en que ocurrió y el estado del cohete en ese instante. Las gráficas marcan los mismos eventos como etiquetas, que solo muestran _cuándo_ ocurrieron.

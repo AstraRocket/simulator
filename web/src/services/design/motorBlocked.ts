@@ -141,12 +141,26 @@ function shellOverlap(shell: Shell, from: number, to: number, need: number): num
   const lo = Math.max(from, shell.start);
   const hi = Math.min(to, shell.end);
   if (hi <= lo + TOUCH_M) return null;
+  const narrow = (x: number) => shell.innerAt(x) < need - RADIAL_TOUCH_M;
   for (let i = SHELL_STEPS; i >= 0; i--) {
     const x = lo + ((hi - lo) * i) / SHELL_STEPS;
-    if (shell.innerAt(x) < need - RADIAL_TOUCH_M) return x - from;
+    if (!narrow(x)) continue;
+    if (i === SHELL_STEPS) return x - from;
+    // Bisected to where it turns narrow, so the answer does not hang on which stretch was sampled: `motorRoom` reads
+    // the whole frame and `blockedMotors` one motor, and a motor exactly the room long must pass both.
+    let [n, w] = [x, lo + ((hi - lo) * (i + 1)) / SHELL_STEPS];
+    while (w - n > BISECT_M) {
+      const mid = (n + w) / 2;
+      if (narrow(mid)) n = mid;
+      else w = mid;
+    }
+    return n - from;
   }
   return null;
 }
+
+// Where a shell turns too narrow, found to a hundredth of a millimeter.
+const BISECT_M = 1e-5;
 function obstacles(
   tree: RocketTree,
   frames: ReturnType<typeof axialFrames>,
@@ -269,31 +283,45 @@ function worstFor(s: Seat, m: Stretch, all: readonly Obstacle[], shells: readonl
  * ahead, is fine. The engine flies them anyway, so this is a build check, not a flight one. Each mount and motor is
  * listed once, against what it reaches deepest into.
  */
-export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]): BlockedMotor[] {
+/** The obstacles, shells and mount seats of a design, read once for every motor checked against them. */
+function airframe(tree: RocketTree) {
   const mounts = findMounts(tree);
-  if (!mounts.length) return [];
   const frames = axialFrames(tree);
   const pods = podsOf(tree);
   const parents = parentsOf(tree);
-  const all = obstacles(tree, frames, new Set(mounts.map((m) => m.id as string)), pods);
-  const shells = collectNodes(tree.components, (n) => !!n.id).flatMap((n) => {
-    const frame = frames.get(n.id as string);
-    const shell = frame ? shellOf(n, frame, pods.get(n.id as string) ?? null) : null;
-    return shell ? [shell] : [];
-  });
-  const out: BlockedMotor[] = [];
-  for (const mount of mounts) {
+  const all = mounts.length ? obstacles(tree, frames, new Set(mounts.map((m) => m.id as string)), pods) : [];
+  const shells = mounts.length
+    ? collectNodes(tree.components, (n) => !!n.id).flatMap((n) => {
+        const frame = frames.get(n.id as string);
+        const shell = frame ? shellOf(n, frame, pods.get(n.id as string) ?? null) : null;
+        return shell ? [shell] : [];
+      })
+    : [];
+  const seatOf = (mount: ComponentNode): (Seat & { length: number }) | null => {
     const id = mount.id as string;
     const frame = frames.get(id);
-    if (!frame) continue;
-    const seat: Seat = {
+    if (!frame) return null;
+    return {
       mount,
       start: frame.start,
       end: frame.start + frame.length,
+      length: frame.length,
       seats: centersOf(mount),
       pod: pods.get(id) ?? null,
       parent: parents.get(id) ?? null,
     };
+  };
+  return { mounts, frames, all, shells, seatOf };
+}
+
+export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]): BlockedMotor[] {
+  const { mounts, all, shells, seatOf } = airframe(tree);
+  const out: BlockedMotor[] = [];
+  for (const mount of mounts) {
+    const id = mount.id as string;
+    const seat = seatOf(mount);
+    if (!seat) continue;
+    const frame = { start: seat.start, length: seat.length };
     const seen = new Set<string>();
     for (const config of configs) {
       const spec = config.motors[id]?.spec;
@@ -305,4 +333,68 @@ export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]
     }
   }
   return out;
+}
+
+export interface MotorRoom {
+  /** The longest motor as wide as the mount's bore that slides home, meters, with the mount's overhang. */
+  lengthM: number;
+  /** What stops it; null when nothing does and the room runs to the front of the stage, pod or booster. */
+  limitedBy: ComponentNode | null;
+}
+
+/**
+ * How long a motor this mount has room for: from where a motor's aft end seats (the mount's aft end, moved by its
+ * overhang) forward to the first thing {@link blockedMotors} would say a motor as wide as the bore runs into. The mount
+ * tube itself is no limit, as motors often run past it; with nothing in the way the room runs to the front of the
+ * mount's stage, pod or side booster, as a motor never crosses into the next. An estimate: it knows nothing of parts
+ * not modeled, such as wadding or an unmodeled electronics bay. Null for a mount with no bore or no place.
+ */
+export function motorRoom(tree: RocketTree, mountId: string): MotorRoom | null {
+  return roomIn(tree, airframe(tree), mountId);
+}
+
+/** Every mount's room, by id, read from one pass over the airframe. */
+export function motorRooms(tree: RocketTree): Map<string, MotorRoom> {
+  const frame = airframe(tree);
+  const out = new Map<string, MotorRoom>();
+  for (const m of frame.mounts) {
+    const room = roomIn(tree, frame, m.id as string);
+    if (room) out.set(m.id as string, room);
+  }
+  return out;
+}
+
+function roomIn(
+  tree: RocketTree,
+  { mounts, frames, all, shells, seatOf }: ReturnType<typeof airframe>,
+  mountId: string,
+) {
+  const mount = mounts.find((m) => m.id === mountId);
+  const seat = mount ? seatOf(mount) : null;
+  const bore = mount ? tubeRadii(mount) : null;
+  if (!mount || !seat || !bore || !(bore.innerR > 0)) return null;
+  const front = enclosingFront(tree, mountId, frames);
+  const aft = seat.end + num(mount, 'motorOverhang', 0);
+  // A motor as long as the stretch to the front of its frame: whatever it reaches deepest into is the nearest stop.
+  const worst = worstFor(seat, { fore: front, aft, r: bore.innerR }, all, shells);
+  const stop = worst ? front + worst.overlapM : front;
+  // Under a touch is no room at all, not a rounding remainder the picker would read as a limit of 0 mm.
+  const length = aft - stop;
+  const room: MotorRoom = { lengthM: length > TOUCH_M ? length : 0, limitedBy: worst?.blocker ?? null };
+  return room;
+}
+
+/** The fore end of the nearest stage, pod or side booster holding the part, from `axialFrames`. */
+function enclosingFront(tree: RocketTree, id: string, frames: ReturnType<typeof axialFrames>): number {
+  let front = 0;
+  const visit = (n: ComponentNode, holder: number): boolean => {
+    const own = n.type === 'stage' || isPod(n) ? (frames.get(n.id as string)?.start ?? holder) : holder;
+    if (n.id === id) {
+      front = own;
+      return true;
+    }
+    return (n.children ?? []).some((c) => visit(c, own));
+  };
+  tree.components.some((n) => visit(n, 0));
+  return front;
 }

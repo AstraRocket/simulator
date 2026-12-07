@@ -1,0 +1,2278 @@
+{
+  "source": "mmrocket-sim nozzles.json (2026-10-01): AeroTech / RCS Rocket Motor Components published drawings and store pages; Loki Research published instruction sheets and Tech Info tables",
+  "license": "GPL-3.0, from mmrocket-sim (https://github.com/mtnmanak/mmrocket-sim)",
+  "motors": [
+    {
+      "manufacturer": "AeroTech",
+      "code": "C3.4T",
+      "diameter": 18,
+      "exit": 0.004775,
+      "confidence": "high",
+      "part": "01000-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D13W",
+      "diameter": 18,
+      "exit": 0.004775,
+      "confidence": "high",
+      "part": "01000-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D15T",
+      "diameter": 24,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01300"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D2.3T",
+      "diameter": 18,
+      "exit": 0.004775,
+      "confidence": "high",
+      "part": "01000-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D24T",
+      "diameter": 18,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01050"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D7-RCT",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "medium",
+      "part": "01250-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "D9W",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "high",
+      "part": "01250"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E11J",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "high",
+      "part": "01250"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E12-RCJ",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "high",
+      "part": "01250"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E16W",
+      "diameter": 29,
+      "exit": 0.004826,
+      "confidence": "high",
+      "part": "01250"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E18W",
+      "diameter": 24,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01300"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E23T",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01300-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E28T",
+      "diameter": 24,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01350"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E6-RCT",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "medium",
+      "part": "01250-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "E7-RCT",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "medium",
+      "part": "01250-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F12J",
+      "diameter": 24,
+      "exit": 0.004826,
+      "confidence": "high",
+      "part": "01250"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F13-RCT",
+      "diameter": 32,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F16-RCJ",
+      "diameter": 32,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F22J",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01300"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F23-RCW-SK",
+      "diameter": 32,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F24W",
+      "diameter": 24,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01300-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F35W",
+      "diameter": 24,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01150-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F37W",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F39T",
+      "diameter": 24,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01350-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F40W",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01300-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F51NT",
+      "diameter": 24,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01150-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F52T",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01350-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "F62T",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G104T",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G12-RCT",
+      "diameter": 32,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G12ST",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-1M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G25W",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01450"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G33",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "medium",
+      "part": "01300-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G339N",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G53FJ",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01350"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G54W",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G61W",
+      "diameter": 38,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G64W",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01350"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G67R",
+      "diameter": 38,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G69N",
+      "diameter": 38,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01400"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G71R",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01350-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G75J",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G76G",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01350-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G77R",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G79W",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G8ST",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-5M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H100W_DMS",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-11"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H112J",
+      "diameter": 38,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H123W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H128W",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H13ST",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-6M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H148R",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H14ST",
+      "diameter": 29,
+      "exit": 0.00635,
+      "confidence": "high",
+      "part": "01400-6M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H165R",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H169WS-13",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H170M",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H178DM",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H180W",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H210R",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H219T",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H220T",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H238T",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H242T",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H250G",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H268R",
+      "diameter": 29,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H283ST-15A",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H669N",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H73J",
+      "diameter": 38,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01450"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H97J",
+      "diameter": 29,
+      "exit": 0.00795,
+      "confidence": "medium",
+      "part": "01450-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "H999N",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-G138T",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H115DM",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-8"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H135W",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H182R",
+      "diameter": 29,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H195NT",
+      "diameter": 29,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H45W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-H550ST",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-I140W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-10"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-I205W",
+      "diameter": 29,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-I280DM",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-I500T",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-I65W",
+      "diameter": 54,
+      "exit": 0.0127,
+      "confidence": "medium",
+      "part": "01700-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-J270W",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-J425R",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-K535W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "HP-L1000W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I115W",
+      "diameter": 54,
+      "exit": 0.011125,
+      "confidence": "medium",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I117FJ",
+      "diameter": 54,
+      "exit": 0.011125,
+      "confidence": "medium",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I1299N",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-X"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I154J",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I161W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I170G",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I175WS",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-15"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I195J",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I200W",
+      "diameter": 29,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I211W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I215R",
+      "diameter": 54,
+      "exit": 0.011125,
+      "confidence": "medium",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I218R",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I225FJ",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I229T",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "medium",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I245G",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-8"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I284W",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I285R",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I300T",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "medium",
+      "part": "01550-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I305FJ",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I327DM",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-8"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I357T",
+      "diameter": 38,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I364FJ",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I366R",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I40N-P",
+      "diameter": 38,
+      "exit": 0.007341,
+      "confidence": "high",
+      "part": "01600"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I435T",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I49N",
+      "diameter": 38,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01450"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I599N",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "medium",
+      "part": "01550-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I59WN",
+      "diameter": 38,
+      "exit": 0.00795,
+      "confidence": "high",
+      "part": "01450"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "I600R",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J1265T",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J1299N",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J135W",
+      "diameter": 54,
+      "exit": 0.018514,
+      "confidence": "high",
+      "part": "01700-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J1799N",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J180T",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J250FJ",
+      "diameter": 54,
+      "exit": 0.018514,
+      "confidence": "high",
+      "part": "01700-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J250W",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J275W",
+      "diameter": 54,
+      "exit": 0.018514,
+      "confidence": "high",
+      "part": "01700-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J315R",
+      "diameter": 54,
+      "exit": 0.018514,
+      "confidence": "high",
+      "part": "01700-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J340M",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J350W",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J401FJ",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J415W",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J420R",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J435WS",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J450DM",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J460T",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J500G",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J510W",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J520W",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J540R",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J570W",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J575FJ",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J800T",
+      "diameter": 54,
+      "exit": 0.026563,
+      "confidence": "high",
+      "part": "01700-8"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J825R",
+      "diameter": 38,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J90W",
+      "diameter": 54,
+      "exit": 0.0127,
+      "confidence": "medium",
+      "part": "01700-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "J99N",
+      "diameter": 54,
+      "exit": 0.011125,
+      "confidence": "high",
+      "part": "01500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1000T",
+      "diameter": 75,
+      "exit": 0.03432,
+      "confidence": "high",
+      "part": "01750-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1050W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1100T",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "medium",
+      "part": "01670-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1103X",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1275R",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1499N",
+      "diameter": 75,
+      "exit": 0.03432,
+      "confidence": "high",
+      "part": "01750-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1800ST-P",
+      "diameter": 75,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01780-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K185W",
+      "diameter": 54,
+      "exit": 0.02082,
+      "confidence": "high",
+      "part": "01700-9"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K1999N",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K2050ST",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K250W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K270W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K375NW",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K400C",
+      "diameter": 54,
+      "exit": 0.017475,
+      "confidence": "high",
+      "part": "01550-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K455NW-17",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K456DM",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K458W",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K480W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K513FJ",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K540M",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K550W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "medium",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K560W",
+      "diameter": 75,
+      "exit": 0.027757,
+      "confidence": "high",
+      "part": "01750-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K62N",
+      "diameter": 54,
+      "exit": 0.0127,
+      "confidence": "high",
+      "part": "ISP12-500"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K650T",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K680R",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K695R",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K700W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K750ST",
+      "diameter": 75,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01780"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K780R",
+      "diameter": 75,
+      "exit": 0.027757,
+      "confidence": "high",
+      "part": "01750-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K805G",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K828FJ",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K850DM",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K990DM",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1040DM",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1090W",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "01670-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1150R",
+      "diameter": 75,
+      "exit": 0.03432,
+      "confidence": "high",
+      "part": "01750-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1170FJ",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1250DM",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1256WS",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1300R",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1365M",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1390G",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1420R",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1500T",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-3M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1520T",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-5"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L1940X",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L2200G",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L2500ST",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "high",
+      "part": "01880"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L339N",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L400W",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "low",
+      "part": "01800-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L850W",
+      "diameter": 75,
+      "exit": 0.03432,
+      "confidence": "high",
+      "part": "01750-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L875DM",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L900DM",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "L952W",
+      "diameter": 98,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "01800-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1075DM",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-3M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1297W",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1315W",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1340W",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-3M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1350W",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1419W",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800M-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1500G",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1550R",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1600R",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-3M"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1780NT",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1800FJ",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1845NT",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1850W",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M1939W",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2000R",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2050X-P",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2100G",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2225WS",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-7"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2400T",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-4(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M2500T",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "high",
+      "part": "01880"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M4500ST",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "medium",
+      "part": "01880-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M6000ST",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "medium",
+      "part": "01880-3"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M650W",
+      "diameter": 75,
+      "exit": 0.03175,
+      "confidence": "medium",
+      "part": "01780-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M685W",
+      "diameter": 75,
+      "exit": 0.031212,
+      "confidence": "high",
+      "part": "01750-6"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "M750W",
+      "diameter": 98,
+      "exit": 0.045791,
+      "confidence": "high",
+      "part": "01850-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N1000W",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-6(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N1975W-PS",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "medium",
+      "part": "01880"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N2000W",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-5(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N2220DM",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "high",
+      "part": "01880"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N2700W-PS",
+      "diameter": 75,
+      "exit": 0.047625,
+      "confidence": "high",
+      "part": "01770-8"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N3300R",
+      "diameter": 98,
+      "exit": 0.04445,
+      "confidence": "high",
+      "part": "01800-5(M)"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "N4000W-PS",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "medium",
+      "part": "01880-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "O5500X-PS",
+      "diameter": 98,
+      "exit": 0.06952,
+      "confidence": "medium",
+      "part": "01880-3"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "G66-LR",
+      "diameter": 38,
+      "exit": 0.011938,
+      "confidence": "high",
+      "part": "#10"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "G70-CT",
+      "diameter": 38,
+      "exit": 0.011938,
+      "confidence": "high",
+      "part": "#10"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "G80-LW",
+      "diameter": 38,
+      "exit": 0.011938,
+      "confidence": "high",
+      "part": "#10"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "H100-SF",
+      "diameter": 38,
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "H125-CT",
+      "diameter": 38,
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "H144-LW",
+      "diameter": 38,
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "H160-LB",
+      "diameter": 38,
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "H90-LR",
+      "diameter": 38,
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "HP-G69-SF",
+      "diameter": 38,
+      "exit": 0.011938,
+      "confidence": "high",
+      "part": "#10"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "HP-G94-IB",
+      "diameter": 38,
+      "exit": 0.011938,
+      "confidence": "medium",
+      "part": "#10"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I110-LW",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "medium",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I210-LR",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I316-SF",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I377-CT",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I405-LW",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I426LB",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "medium",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "I430-LB",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#19"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J-326-LR",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "medium",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J1000-LW",
+      "diameter": 38,
+      "exit": 0.02286,
+      "confidence": "medium",
+      "part": "#28"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J1026CT",
+      "diameter": 38,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "#28"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J175-LW",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "high",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J300LR",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "medium",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J320-LR",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J350-SF",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "high",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J396-SF",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J474-CT",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "medium",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J525-LW",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "high",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J528-LW",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J650-SF",
+      "diameter": 38,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "#28"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J670LB",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "medium",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J712-LB",
+      "diameter": 38,
+      "exit": 0.019812,
+      "confidence": "high",
+      "part": "#22"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "J820-LW",
+      "diameter": 54,
+      "exit": 0.0254,
+      "confidence": "high",
+      "part": "#24"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K1127-LB",
+      "diameter": 38,
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "#28"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K250-LW",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#29"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K350-LW",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#42"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K527LR",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "medium",
+      "part": "#29"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K627LR",
+      "diameter": 38,
+      "exit": 0.02286,
+      "confidence": "medium",
+      "part": "#28"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K690-SF",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#29"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K830-SF",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#42"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "K960-LW",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#29"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L1040LR",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "medium",
+      "part": "#42"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L1400-LW",
+      "diameter": 54,
+      "exit": 0.03175,
+      "confidence": "high",
+      "part": "#42"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L1482-LB",
+      "diameter": 76,
+      "exit": 0.0381,
+      "confidence": "high",
+      "part": "#40"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L480-LR",
+      "diameter": 76,
+      "exit": 0.0381,
+      "confidence": "high",
+      "part": "#40"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L780-SF",
+      "diameter": 76,
+      "exit": 0.0381,
+      "confidence": "high",
+      "part": "#40"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L840CT",
+      "diameter": 76,
+      "exit": 0.0381,
+      "confidence": "medium",
+      "part": "#40"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "L930-LW",
+      "diameter": 76,
+      "exit": 0.0381,
+      "confidence": "high",
+      "part": "#40"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M1200-SF",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#52"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M1650LC",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "medium",
+      "part": "#52"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M1882-LW",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#52"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M1969SF",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#56"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M2550-LB",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#52"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M3000-LW",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#56"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M3464LB",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#56"
+    },
+    {
+      "manufacturer": "Loki",
+      "code": "M900-LR",
+      "diameter": 76,
+      "exit": 0.046177,
+      "confidence": "high",
+      "part": "#52"
+    }
+  ]
+}

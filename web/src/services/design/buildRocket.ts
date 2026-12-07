@@ -8,6 +8,7 @@ import { hasUsableCurve } from '../motors/motorCurve';
 import { errorReason, type Keyed } from '../../i18n/keyedError';
 import { BASE_DRAG_HACK_ENGINE_NAME, engineTree, withBaseDragHack, type BuildPurpose } from './engineTree';
 import { walkNodes } from '../../tree/treeWalk';
+import { withPublishedExit } from '../motors/nozzleExits';
 
 // Ignition/deployment overrides are left out on purpose: they move no static figure.
 export function buildKey(tree: RocketTree, config: FlightConfig): string {
@@ -48,7 +49,8 @@ export function designSetup(tree: RocketTree, config: FlightConfig, sent: Rocket
     if (!present.has(mountId) || !hasUsableCurve(m.spec)) continue;
     motors.push({
       mountId,
-      motor: m.spec,
+      // Flown by astra on the MMRocket model when the stage leaves its nozzle exit blank; ignored otherwise.
+      motor: withPublishedExit(m.spec),
       ...(m.ignitionEvent || m.ignitionDelay
         ? { ignition: { event: m.ignitionEvent ?? 'automatic', delay: m.ignitionDelay ?? 0 } }
         : {}),
