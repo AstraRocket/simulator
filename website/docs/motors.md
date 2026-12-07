@@ -20,7 +20,7 @@ The picker searches a bundled catalog of **~1,150 real motors** from [thrustcurv
 
 Three more filters work as desktop OpenRocket's motor chooser does:
 
-- **Hide motors not in regular production**: the catalog includes about 340 motors that are out of production, for anyone who still has one. They are hidden until you clear this box, and a motor's detail says **Out of production**. The choice is remembered.
+- **Hide motors not in regular production**: the catalog includes about 340 motors that are out of production, for anyone who still has one. They are hidden until you clear this box, and a motor's detail says **Out of production**. The choice is remembered. A file you open that loads an out-of-production motor still loads that motor; when the same maker sells a current version (the same name, propellant letters and motor type, and the same casing), the note on opening names it and how it differs in length, mass, total impulse or delays, so you can pick it on the motor card if that is the motor you fly.
 - **Hide motors already used in the mount**: leaves out the motors this mount already flies in its other flight configurations. It appears when there are any.
 - **Hide very similar thrust curves**: many motors carry more than one curve (certified, manufacturer, user-submitted). With this on, the curve list leaves out curves more than 95% similar to the one shown, by OpenRocket's own measure. On by default, and remembered.
 
