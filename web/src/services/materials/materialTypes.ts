@@ -1,8 +1,8 @@
 // Types only, no data or I/O, so importing the shape does not pull in the catalog.
 
-export const MATERIAL_TYPES = ['bulk', 'surface', 'line'] as const;
+import { MATERIAL_TYPES, type MaterialType } from '../../engine/types';
 
-export type MaterialType = (typeof MATERIAL_TYPES)[number];
+export { MATERIAL_TYPES, type MaterialType };
 
 export const isMaterialType = (v: unknown): v is MaterialType => (MATERIAL_TYPES as readonly unknown[]).includes(v);
 

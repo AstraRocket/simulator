@@ -365,6 +365,25 @@ export function SimTab() {
         onChange={(v) => setSim({ autoRunOutdated: v })}
       />
       <SubHeading>{t('settings.simOptions')}</SubHeading>
+      {/* Only astra flies the MMRocket model, so only astra offers the choice. */}
+      {onAstra && (
+        <>
+          <SelectRow<AeroModel>
+            label={t('settings.aeroModel')}
+            value={settings.simulation.aeroModel}
+            onChange={(v) => void setAeroModel(v)}
+            width="w-56"
+            labelClassName="text-sm text-ink-soft"
+          >
+            {AERO_MODELS.map((m) => (
+              <option key={m} value={m}>
+                {t(AERO_MODEL_LABELS[m])}
+              </option>
+            ))}
+          </SelectRow>
+          <p className="-mt-1 text-[11px] leading-snug text-ink-faint">{t('settings.aeroModelHint')}</p>
+        </>
+      )}
       <KernelMethodRows mmrocket={onAstra && settings.simulation.aeroModel === 'mmrocket'} />
       <StepperSelect
         value={settings.simulation.stepper}
@@ -425,25 +444,6 @@ export function SimTab() {
         checked={settings.simulation.guideAwareRodClearance}
         onChange={(v) => setSim({ guideAwareRodClearance: v })}
       />
-      {/* Only astra flies the MMRocket model, so only astra offers the choice. */}
-      {onAstra && (
-        <>
-          <SelectRow<AeroModel>
-            label={t('settings.aeroModel')}
-            value={settings.simulation.aeroModel}
-            onChange={(v) => void setAeroModel(v)}
-            width="w-56"
-            labelClassName="text-sm text-ink-soft"
-          >
-            {AERO_MODELS.map((m) => (
-              <option key={m} value={m}>
-                {t(AERO_MODEL_LABELS[m])}
-              </option>
-            ))}
-          </SelectRow>
-          <p className="-mt-1 text-[11px] leading-snug text-ink-faint">{t('settings.aeroModelHint')}</p>
-        </>
-      )}
     </>
   );
 }

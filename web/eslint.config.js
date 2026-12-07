@@ -73,11 +73,11 @@ const productionCode = (files, nonNull = NON_NULL_OUTSIDE_INDEX) => ({
 /**
  * engine-astra's TypeScript ships in the app (backends/astra.ts imports it), so it is held to what web's source is.
  * ESLint lints a file with the config nearest to it, and only files under that config's directory, so
- * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts.
+ * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts and engine-astra/contract.
  */
 export const engineAstraConfig = tseslint.config(
   {
-    ...typeChecked(['ts/**/*.ts']),
+    ...typeChecked(['ts/**/*.ts', 'contract/**/*.ts']),
     rules: {
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/no-floating-promises': 'error',
@@ -85,7 +85,7 @@ export const engineAstraConfig = tseslint.config(
     },
   },
   // engine-astra imports nothing from the app, so `must` is not there to use.
-  productionCode(['ts/**/*.ts'], {
+  productionCode(['ts/**/*.ts', 'contract/**/*.ts'], {
     ...NON_NULL_OUTSIDE_INDEX,
     message: 'Narrow the value, or throw where the code guarantees it.',
   }),

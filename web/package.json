@@ -53,7 +53,7 @@
     "fuzz:astra": "node scripts/astra-fuzz.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "knip": "knip",
-    "lint": "eslint . ../engine-astra/ts --max-warnings 0",
+    "lint": "eslint . ../engine-astra/ts ../engine-astra/contract --max-warnings 0",
     "metrics": "node scripts/quality-metrics.mjs",
     "preview": "vite preview",
     "score:astra": "node scripts/astra-score.mjs",

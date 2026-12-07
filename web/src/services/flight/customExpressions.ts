@@ -1,16 +1,10 @@
 // Desktop's custom expressions (`OpenRocketDocument.getCustomExpressions`, `<datatypes>`): flight variables the user
 // defines, calculated by the engine after each step. They only read the flight.
-import type { RocketTree } from '../../engine/types';
+import type { CustomExpression, RocketTree } from '../../engine/types';
 import type { Quantity } from '../../prefs/units';
 import { isRecord } from '../app/numbers';
 
-export interface CustomExpression {
-  name: string;
-  /** What other expressions call it. */
-  symbol: string;
-  unit: string;
-  expression: string;
-}
+export type { CustomExpression };
 
 /** Wrong symbols and formulas, by the engine's `api/Expressions.java`. */
 export type SymbolFault = 'empty' | 'characters' | 'function' | 'taken';

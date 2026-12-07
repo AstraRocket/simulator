@@ -1,17 +1,9 @@
 // Desktop's document material database (`DocumentPreferences.getDatabase(type)`), in `<docprefs><docmaterials>`.
-import type { RocketTree } from '../../engine/types';
+import type { DocumentMaterial, RocketTree } from '../../engine/types';
 import { isMaterialFields, type MaterialType } from './materialTypes';
 import { mathEquals } from '../motors/mathEquals';
 
-export interface DocumentMaterial {
-  name: string;
-  type: MaterialType;
-  // SI: bulk kg/m^3, surface kg/m^2, line kg/m.
-  density: number;
-  // Pa: desktop's `inPlaneShearModulus`, 0 when unset.
-  shearModulus?: number;
-  group?: string;
-}
+export type { DocumentMaterial };
 
 export function isDocumentMaterial(v: unknown): v is DocumentMaterial {
   return isMaterialFields(v);
