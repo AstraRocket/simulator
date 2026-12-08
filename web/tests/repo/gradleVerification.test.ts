@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 // Gradle runs what it downloads. Each of the three builds checks every artifact against a committed SHA-256, and
 // every launch checks the wrapper first (engine-java/gradle-pins.mjs).
 
-const repo = (path: string) => readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), 'utf8');
+// LF always: engine-java has no .gitattributes, so a Windows checkout of it has CRLF, which `.*\n` cannot cross.
+const repo = (path: string) =>
+  readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 
 const METADATA = {
   'the engine build': 'engine-java/gradle/verification-metadata.xml',
