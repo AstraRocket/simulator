@@ -1751,7 +1751,7 @@
     "publishedNozzleRowNoPart": "{{motor}}：{{exit}}、{{maker}} 公表値",
     "publishedNozzleNone": "{{motor}}：公表値がないため、ノズルなしで飛行します",
     "publishedNozzleUncertain": "（確度低め）",
-    "motorRoom": "{{part}} までの、長さ {{length}} までのモーターが入ります。マウント前方の部品からの推定です。",
+    "motorRoom": "{{part}} までの、長さ {{length}} までのモーターが入ります。モデル化した部品からの推定です。",
     "motorRoomOpen": "長さ {{length}} までのモーターが入ります。モデル化された障害物がないため、そのステージ、ポッド、またはブースターの前端までの長さです。正確な値には電子ベイの隔壁かエンジンブロックを追加してください。",
     "clipped": "クリップ形状",
     "flipped": "反転（テールコーン）",
@@ -2250,6 +2250,7 @@
     "title": "降下速度の設計",
     "needsMotor": "降下時質量（搭載時質量から推進剤を引いた値）を基準に検討するには、モーターを搭載してください。",
     "forMass": "降下質量 {{mass}} と仮定した推定値:",
+    "forMassStage": "{{branch}} が単独で降下するとして、降下質量 {{mass}} と仮定した推定値:",
     "thisChute": "このキャノピー",
     "mainTarget": "メイン（{{range}}）",
     "drogueTarget": "ドローグ（{{range}}）",
@@ -2516,6 +2517,7 @@
     "surfaceDensityOutlier": "{{part}}：生地の密度 {{density}} {{unit}} は実在の生地の重さから大きく外れており、単位の誤りと思われます。部品リストから部品を選び直すか、材料を設定してください。",
     "lineDensityOutlier": "{{part}}：コードの密度 {{density}} {{unit}} は実在のコードの重さから大きく外れており、単位の誤りと思われます。部品リストから部品を選び直すか、材料を設定してください。",
     "motorBlocked": "{{part}}：モーター「{{motor}}」が {{blocker}} に {{overlap}} 入り込むため、実機には装填できません。シミュレーションはそのまま飛行させます。{{blocker}} を動かすか、モーターのはみ出しを増やすか、短いモーターを選んでください。",
+    "motorBlockedBehind": "{{part}}：モーター「{{motor}}」がマウントからはみ出して {{blocker}} に当たるため、実機には装填できません。シミュレーションはそのまま飛行させます。{{blocker}} を動かすか、広げるか、モーターのはみ出しを減らしてください。",
     "motorTooWide": "{{part}}：モーター「{{motor}}」の直径は {{diameter}} mm、マウントの内径は {{bore}} mm のため、実機はこのままでは組めません。シミュレーションはそのまま飛行させます。収まるモーターを選ぶか、マウントの内径を確認してください。"
   },
   "warnHelp": {

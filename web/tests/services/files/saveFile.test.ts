@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 // cspell:ignore Ракета Fusée रॉकेट -- non-Latin design names the filename keeps
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { download, exportFilename, saveBlob, saveText, safeFilename } from '../../../src/services/files/saveFile';
+import {
+  download,
+  exportFilename,
+  saveBlob,
+  saveText,
+  safeFilename,
+  savingFile,
+} from '../../../src/services/files/saveFile';
 import { parseWindProfileCsv } from '../../../src/services/flight/windProfileCsv';
 import { loadSettings, saveSettings } from '../../../src/services/storage/settings';
 
@@ -254,6 +261,43 @@ describe('saveBlob with the browser save dialog', () => {
     await saveBlob(blob(), 'rocket.ork');
     expect(fn).not.toHaveBeenCalled();
     expect(clicks).toHaveLength(1);
+  });
+
+  // An update reload holds off while this is true (workInProgress.ts).
+  it('counts as saving from the dialog opening to the last write', async () => {
+    pose({ apple: false, standalone: false });
+    let pick!: () => void;
+    let finish!: () => void;
+    const picked = new Promise<void>((r) => (pick = r));
+    const written = new Promise<void>((r) => (finish = r));
+    let writing = false;
+    vi.stubGlobal('showSaveFilePicker', async () => {
+      await picked;
+      return {
+        createWritable: async () => ({
+          write: () => ((writing = true), written),
+          close: async () => {},
+        }),
+      };
+    });
+    const saved = saveBlob(blob(), 'rocket.ork');
+    expect(savingFile()).toBe(true);
+    pick();
+    await vi.waitFor(() => expect(writing).toBe(true));
+    expect(savingFile()).toBe(true);
+    finish();
+    await expect(saved).resolves.toBe(true);
+    expect(savingFile()).toBe(false);
+  });
+
+  it('stops counting as saving when the dialog is closed or refused', async () => {
+    pose({ apple: false, standalone: false });
+    picker('cancel');
+    await saveBlob(blob(), 'rocket.ork');
+    expect(savingFile()).toBe(false);
+    picker('refuse');
+    await saveBlob(blob(), 'rocket.ork');
+    expect(savingFile()).toBe(false);
   });
 });
 

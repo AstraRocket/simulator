@@ -1756,7 +1756,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, published by {{maker}}",
     "publishedNozzleNone": "{{motor}}: none published, so it flies with no nozzle",
     "publishedNozzleUncertain": "(less certain)",
-    "motorRoom": "Room for a motor up to {{length}} long, to {{part}}. An estimate from the parts ahead of the mount.",
+    "motorRoom": "Room for a motor up to {{length}} long, to {{part}}. An estimate from the parts you modeled.",
     "motorRoomOpen": "Room for a motor up to {{length}} long: nothing modeled is in the way, so this runs to the front of its stage, pod or booster. Add the electronics bay bulkhead or engine block for a real figure.",
     "clipped": "Clipped profile",
     "flipped": "Flipped (tail cone)",
@@ -2257,6 +2257,7 @@
     "title": "Descent sizing",
     "needsMotor": "Load a motor to size against the descent mass (loaded mass minus propellant).",
     "forMass": "Estimated for a descent mass of {{mass}}:",
+    "forMassStage": "Estimated for {{branch}} coming down on its own, at a descent mass of {{mass}}:",
     "thisChute": "This canopy",
     "mainTarget": "Main ({{range}})",
     "drogueTarget": "Drogue ({{range}})",
@@ -2525,6 +2526,7 @@
     "surfaceDensityOutlier": "{{part}}: a fabric density of {{density}} {{unit}} is far outside what real fabrics weigh, likely a unit slip. Pick the part again from the parts list, or set its material.",
     "lineDensityOutlier": "{{part}}: a cord density of {{density}} {{unit}} is far outside what real cords weigh, likely a unit slip. Pick the part again from the parts list, or set its material.",
     "motorBlocked": "{{part}}: motor \"{{motor}}\" runs {{overlap}} into {{blocker}}, so it could not be loaded in the real rocket. The simulation still flies it. Move {{blocker}}, add motor overhang, or pick a shorter motor.",
+    "motorBlockedBehind": "{{part}}: motor \"{{motor}}\" sticks out of its mount into {{blocker}}, which is in its way, so it could not be loaded in the real rocket. The simulation still flies it. Move {{blocker}}, widen it, or reduce the motor overhang.",
     "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm across and the mount's bore is {{bore}} mm, so the real rocket could not be built this way. The simulation still flies it. Pick a motor that fits, or check the mount's inner diameter."
   },
   "warnHelp": {

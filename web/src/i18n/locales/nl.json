@@ -1756,7 +1756,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, gepubliceerd door {{maker}}",
     "publishedNozzleNone": "{{motor}}: niets gepubliceerd, dus hij vliegt zonder straalpijp",
     "publishedNozzleUncertain": "(minder zeker)",
-    "motorRoom": "Ruimte voor een motor tot {{length}} lang, tot {{part}}. Een schatting uit de onderdelen vóór de houder.",
+    "motorRoom": "Ruimte voor een motor tot {{length}} lang, tot {{part}}. Een schatting uit de gemodelleerde onderdelen.",
     "motorRoomOpen": "Ruimte voor een motor tot {{length}} lang: niets gemodelleerds zit in de weg, dus dit loopt tot de voorkant van zijn trap, pod of booster. Voeg het schot van de elektronicaruimte of het motorblok toe voor een echt getal.",
     "clipped": "Bijgesneden profiel",
     "flipped": "Omgekeerd (staartkegel)",
@@ -2257,6 +2257,7 @@
     "title": "Daling dimensioneren",
     "needsMotor": "Laad een motor om te dimensioneren op de dalingsmassa (geladen massa min de stuwstof).",
     "forMass": "Geschat voor een daalmassa van {{mass}}:",
+    "forMassStage": "Geschat voor {{branch}} die los naar beneden komt, bij een daalmassa van {{mass}}:",
     "thisChute": "Deze koepel",
     "mainTarget": "Hoofdparachute ({{range}})",
     "drogueTarget": "Drogue ({{range}})",
@@ -2525,6 +2526,7 @@
     "surfaceDensityOutlier": "{{part}}: een stofdichtheid van {{density}} {{unit}} ligt ver buiten wat echte stoffen wegen, waarschijnlijk een eenheidsfout. Kies het onderdeel opnieuw uit de onderdelenlijst of stel het materiaal in.",
     "lineDensityOutlier": "{{part}}: een koorddichtheid van {{density}} {{unit}} ligt ver buiten wat echte koorden wegen, waarschijnlijk een eenheidsfout. Kies het onderdeel opnieuw uit de onderdelenlijst of stel het materiaal in.",
     "motorBlocked": "{{part}}: motor \"{{motor}}\" steekt {{overlap}} in {{blocker}}, dus hij kan in de echte raket niet worden geladen. De simulatie vliegt hem toch. Verplaats {{blocker}}, geef de motor overhang of kies een kortere motor.",
+    "motorBlockedBehind": "{{part}}: motor \"{{motor}}\" steekt uit de houder in {{blocker}}, dat in de weg zit, dus hij kan in de echte raket niet worden geladen. De simulatie vliegt hem toch. Verplaats {{blocker}}, maak het wijder of verklein de overhang van de motor.",
     "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm breed en de boring van de houder {{bore}} mm, dus de echte raket kan zo niet worden gebouwd. De simulatie vliegt hem toch. Kies een motor die past, of controleer de binnendiameter van de houder."
   },
   "warnHelp": {

@@ -1761,7 +1761,7 @@
     "publishedNozzleRowNoPart": "{{motor}} : {{exit}}, publiée par {{maker}}",
     "publishedNozzleNone": "{{motor}} : aucune publiée, il vole donc sans tuyère",
     "publishedNozzleUncertain": "(moins sûre)",
-    "motorRoom": "Place pour un moteur jusqu’à {{length}} de long, jusqu’à {{part}}. Une estimation d’après les pièces devant le support.",
+    "motorRoom": "Place pour un moteur jusqu’à {{length}} de long, jusqu’à {{part}}. Une estimation d’après les pièces modélisées.",
     "motorRoomOpen": "Place pour un moteur jusqu’à {{length}} de long : rien de modélisé ne gêne, donc cela va jusqu’à l’avant de son étage, de sa nacelle ou de son propulseur. Ajoutez la cloison de la baie électronique ou la bague d’arrêt pour un chiffre réel.",
     "clipped": "Profil tronqué",
     "flipped": "Inversée (cône de queue)",
@@ -2264,6 +2264,7 @@
     "title": "Dimensionnement de la descente",
     "needsMotor": "Chargez un moteur pour dimensionner d'après la masse à la descente (masse en charge moins le propergol).",
     "forMass": "Estimé pour une masse à la descente de {{mass}} :",
+    "forMassStage": "Estimé pour {{branch}} redescendant seul, à une masse à la descente de {{mass}} :",
     "thisChute": "Cette voilure",
     "mainTarget": "Principal ({{range}})",
     "drogueTarget": "Drogue ({{range}})",
@@ -2534,6 +2535,7 @@
     "surfaceDensityOutlier": "{{part}} : une densité de tissu de {{density}} {{unit}} est très éloignée du poids des tissus réels, probablement une erreur d’unité. Choisissez à nouveau la pièce dans la liste des pièces, ou définissez son matériau.",
     "lineDensityOutlier": "{{part}} : une densité de cordon de {{density}} {{unit}} est très éloignée du poids des cordons réels, probablement une erreur d’unité. Choisissez à nouveau la pièce dans la liste des pièces, ou définissez son matériau.",
     "motorBlocked": "{{part}} : le moteur « {{motor}} » entre de {{overlap}} dans {{blocker}} ; il ne pourrait pas être chargé dans la fusée réelle. La simulation le fait voler quand même. Déplacez {{blocker}}, donnez du dépassement au moteur ou choisissez un moteur plus court.",
+    "motorBlockedBehind": "{{part}} : le moteur « {{motor}} » dépasse du support dans {{blocker}}, qui le gêne ; il ne pourrait pas être chargé dans la fusée réelle. La simulation le fait voler quand même. Déplacez {{blocker}}, élargissez-le ou réduisez le dépassement du moteur.",
     "motorTooWide": "{{part}} : le moteur « {{motor}} » fait {{diameter}} mm de diamètre et l’alésage du support {{bore}} mm ; la fusée réelle ne pourrait pas être construite ainsi. La simulation le fait voler quand même. Choisissez un moteur qui rentre, ou vérifiez le diamètre intérieur du support."
   },
   "warnHelp": {

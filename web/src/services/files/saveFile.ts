@@ -64,8 +64,24 @@ async function pickAndSave(
   }
 }
 
+// An update reload would close an open save dialog or cut a file write short (workInProgress.ts).
+let saving = 0;
+
+export function savingFile(): boolean {
+  return saving > 0;
+}
+
 /** False when the user canceled; a plain download cannot be seen to fail, so it counts as saved. */
 export async function saveBlob(blob: Blob, filename: string): Promise<boolean> {
+  saving++;
+  try {
+    return await saveBlobNow(blob, filename);
+  } finally {
+    saving--;
+  }
+}
+
+async function saveBlobNow(blob: Blob, filename: string): Promise<boolean> {
   if (needsShareSheet()) {
     try {
       const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });

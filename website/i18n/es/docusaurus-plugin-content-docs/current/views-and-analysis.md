@@ -261,7 +261,7 @@ La franja **Información** bajo el dibujo resume el diseño actual como una cuad
 - **Longitud**, **Diámetro máx.** y **Esbeltez** (longitud / diámetro).
 - **Masa** y **CG**, cada uno mostrado **vacío / cargado** (en seco y con el motor) en una sola ficha.
 - **CP** (centro de presión).
-- **Masa (recuperación)**: la masa de descenso (masa cargada menos el propelente que se quema). Antes de cargar un motor el recuadro muestra un guion y _carga un motor_; es la masa que el paracaídas baja realmente. El recuadro indica **Masa (Recuperación, est.)** mientras esa cifra es la estimación propia de la aplicación a partir del diseño, y quita la marca cuando una simulación ha desplegado un dispositivo de recuperación y la masa del propio núcleo de simulación la ha sustituido.
+- **Masa (recuperación)**: la masa de descenso (masa cargada menos el propelente que se quema; en un cohete de más de una etapa, solo la de la etapa superior, sin los propulsores que suelta). Antes de cargar un motor el recuadro muestra un guion y _carga un motor_; es la masa que el paracaídas baja realmente. El recuadro indica **Masa (Recuperación, est.)** mientras esa cifra es la estimación propia de la aplicación a partir del diseño, y quita la marca cuando una simulación ha desplegado un dispositivo de recuperación y la masa del propio núcleo de simulación la ha sustituido.
 - **Estabilidad**: en **calibres** (en la rampa) y como **% de la longitud**.
 - **Coef. resistencia**: el coeficiente de resistencia en planeo (sin empuje) a Mach 0,3.
 - **Pendiente fuerza normal**: CNα (por radián), la pendiente del coeficiente de fuerza normal de Barrowman a Mach 0,3.

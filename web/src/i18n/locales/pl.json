@@ -1766,7 +1766,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, opublikowana przez {{maker}}",
     "publishedNozzleNone": "{{motor}}: brak opublikowanej, więc leci bez dyszy",
     "publishedNozzleUncertain": "(mniej pewna)",
-    "motorRoom": "Miejsce na silnik o długości do {{length}}, do: {{part}}. Szacunek na podstawie części przed mocowaniem.",
+    "motorRoom": "Miejsce na silnik o długości do {{length}}, do: {{part}}. Szacunek na podstawie zamodelowanych części.",
     "motorRoomOpen": "Miejsce na silnik o długości do {{length}}: nic z modelu nie przeszkadza, więc sięga to do przodu jego członu, gondoli lub silnika dodatkowego. Dodaj przegrodę komory elektroniki lub blok silnika, aby uzyskać rzeczywistą wartość.",
     "clipped": "Profil przycięty",
     "flipped": "Odwrócony (stożek ogonowy)",
@@ -2271,6 +2271,7 @@
     "title": "Dobór opadania",
     "needsMotor": "Włóż silnik, aby liczyć od masy przy opadaniu (masa z paliwem minus paliwo).",
     "forMass": "Szacowane dla masy opadania {{mass}}:",
+    "forMassStage": "Szacowane dla {{branch}} opadającego osobno, przy masie opadania {{mass}}:",
     "thisChute": "Ta czasza",
     "mainTarget": "Główny ({{range}})",
     "drogueTarget": "Hamujący ({{range}})",
@@ -2543,6 +2544,7 @@
     "surfaceDensityOutlier": "{{part}}: gęstość tkaniny {{density}} {{unit}} jest daleko poza tym, ile ważą prawdziwe tkaniny, prawdopodobnie błąd jednostek. Wybierz część ponownie z listy części albo ustaw jej materiał.",
     "lineDensityOutlier": "{{part}}: gęstość linki {{density}} {{unit}} jest daleko poza tym, ile ważą prawdziwe linki, prawdopodobnie błąd jednostek. Wybierz część ponownie z listy części albo ustaw jej materiał.",
     "motorBlocked": "{{part}}: silnik „{{motor}}” wchodzi na {{overlap}} w {{blocker}}, więc w prawdziwej rakiecie nie dałoby się go załadować. Symulacja i tak go leci. Przesuń {{blocker}}, dodaj wysunięcie silnika albo wybierz krótszy silnik.",
+    "motorBlockedBehind": "{{part}}: silnik „{{motor}}” wystaje z mocowania w {{blocker}}, który stoi mu na drodze, więc w prawdziwej rakiecie nie dałoby się go załadować. Symulacja i tak go leci. Przesuń {{blocker}}, poszerz go albo zmniejsz wysunięcie silnika.",
     "motorTooWide": "{{part}}: silnik „{{motor}}” ma {{diameter}} mm średnicy, a otwór mocowania {{bore}} mm, więc prawdziwej rakiety nie da się tak zbudować. Symulacja i tak go leci. Wybierz silnik, który się zmieści, albo sprawdź średnicę wewnętrzną mocowania."
   },
   "warnHelp": {

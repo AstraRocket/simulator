@@ -47,9 +47,9 @@ Instalarla le da su propio icono y su propia ventana, sin pestañas ni barra de 
 
 ## Actualizaciones {#updates}
 
-Cuando se publica una versión nueva, aparece un aviso bajo la cabecera que ofrece **recargar**. Nunca recarga mientras estás mirando la pestaña, porque eso podría interrumpir un diseño a medias, y por la misma razón no es un diálogo, así que puedes terminar lo que estabas escribiendo. Cuando la pestaña lleva unos treinta segundos en segundo plano, sin ningún vuelo, barrido de viento ni diálogo en curso, la actualización se aplica ahí sin preguntar.
+Cuando se publica una versión nueva, aparece un aviso bajo la cabecera que ofrece **recargar**. Nunca recarga mientras estás mirando la pestaña, porque eso podría interrumpir un diseño a medias, y por la misma razón no es un diálogo, así que puedes terminar lo que estabas escribiendo. Cuando la pestaña lleva unos treinta segundos en segundo plano, sin ningún vuelo, barrido de viento, diálogo ni guardado de archivo en curso, la actualización se aplica ahí sin preguntar.
 
-Con la aplicación abierta en más de una pestaña, una actualización que aplicas en una recarga las demás solo donde una recarga no pierde nada: no se recarga una pestaña con historial de deshacer, una edición aún sin guardar, un guardado que está fallando o un vuelo, un barrido o un diálogo en curso. Esa pestaña indica que la aplicación se actualizó en otra pestaña y conserva su propio botón **Recargar**. En cuanto queda en segundo plano sin nada que perder, se recarga sola.
+Con la aplicación abierta en más de una pestaña, una actualización que aplicas en una recarga las demás solo donde una recarga no pierde nada: no se recarga una pestaña con historial de deshacer, una edición aún sin guardar, un guardado que está fallando o un vuelo, un barrido, un diálogo o un guardado de archivo en curso (desde que se abre el diálogo de guardar hasta que se escribe el último byte). Esa pestaña indica que la aplicación se actualizó en otra pestaña y conserva su propio botón **Recargar**. En cuanto queda en segundo plano sin nada que perder, se recarga sola.
 
 **Más tarde** lo oculta y lo vuelve a mostrar al cabo de un par de horas. La **✕** solo oculta el aviso: la actualización se aplica igualmente la próxima vez que la pestaña pase esos treinta segundos en segundo plano, o cuando recargues.
 

@@ -35,8 +35,9 @@ export function DesignWarnings() {
         bore: fmtNum(bore, 1),
       }),
     ),
-    ...blocked.map(({ node, designation, blocker, overlapM }) =>
-      t('design.motorBlocked', {
+    ...blocked.map(({ node, designation, blocker, overlapM, behind }) =>
+      // Behind the mount, how far the motor's front reaches says nothing: a shorter motor sticks out just as far.
+      t(behind ? 'design.motorBlockedBehind' : 'design.motorBlocked', {
         part: componentName(kernelComponentName(node), t),
         motor: designation,
         blocker: componentName(kernelComponentName(blocker), t),
