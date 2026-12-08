@@ -25,12 +25,17 @@ export function isTrueTag(el: Element, tag: string): boolean {
   return text(el, `:scope > ${tag}`)?.toLowerCase() === 'true';
 }
 
+/** A repeated tag: the last readable copy wins, as desktop's handler applies each one in file order. */
 export function numTag(el: Element, tag: string, fallback: number): number {
-  const t = text(el, `:scope > ${tag}`);
-  // Values like "auto 0.012" carry an automatic flag + last value.
-  // Decimal text only, as `parseDouble` reads it: `Number` also takes "0x10".
-  const v = t ? readDecimal(t.split(/\s+/).pop() ?? '') : NaN;
-  return Number.isFinite(v) ? v : fallback;
+  let out = fallback;
+  for (const copy of Array.from(el.querySelectorAll(`:scope > ${tag}`))) {
+    // Values like "auto 0.012" carry an automatic flag + last value.
+    // Decimal text only, as `parseDouble` reads it: `Number` also takes "0x10".
+    const t = copy.textContent?.trim();
+    const v = t ? readDecimal(t.split(/\s+/).pop() ?? '') : NaN;
+    if (Number.isFinite(v)) out = v;
+  }
+  return out;
 }
 
 /** Not for signed values (sweep, offsets, angles), which keep `numTag`. */

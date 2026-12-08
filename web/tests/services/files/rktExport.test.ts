@@ -580,6 +580,32 @@ describe('a canopy with no weight', () => {
   });
 });
 
+describe('a tube bore', () => {
+  const boreOf = (tube: Record<string, unknown>): number => {
+    const { xml: out } = exportRkt('x', {
+      name: 'x',
+      components: [
+        {
+          type: 'stage',
+          id: 's',
+          name: 'Sustainer',
+          children: [{ type: 'bodytube', id: 'b', name: 'Rod', length: 0.3, outerRadius: 0.01, ...tube }],
+        },
+      ] as ComponentNode[],
+    });
+    const el = new DOMParser().parseFromString(out, 'text/xml').querySelector('BodyTube');
+    return Number(el?.querySelector(':scope > ID')?.textContent);
+  };
+
+  it('is 0 on a filled tube, not the stored wall it does not fly', () => {
+    expect(boreOf({ filled: true, thickness: 0.0005 })).toBe(0);
+  });
+
+  it('is never below 0 when the wall is thicker than the radius', () => {
+    expect(boreOf({ thickness: 0.02 })).toBe(0);
+  });
+});
+
 describe('mass and CG overrides through the one UseKnownCG switch', () => {
   const only = (part: ComponentNode, figures?: Parameters<typeof exportRkt>[2]) =>
     exportRkt(

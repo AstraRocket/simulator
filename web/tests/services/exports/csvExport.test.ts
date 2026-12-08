@@ -258,6 +258,17 @@ describe('aeroTableCsv', () => {
     expect(header!.includes('Cd_powerOn')).toBe(false);
   });
 
+  it('keeps every heading distinct, from the fixed columns and from a numbered one', () => {
+    const names = ['friction', 'A', 'A', 'A (2)'];
+    const clash = {
+      ...sweep,
+      components: names.map((name) => ({ name, cd: [0.01] })),
+    } as unknown as AeroSweep;
+    const header = fields(aeroTableCsv(clash, METRIC_UNITS).split('\r\n')[0]!);
+    expect(header.slice(-4)).toEqual(['Cd_friction (2)', 'Cd_A', 'Cd_A (2)', 'Cd_A (2) (2)']);
+    expect(new Set(header).size).toBe(header.length);
+  });
+
   it('converts the CP column and names the unit it used', () => {
     const lines = aeroTableCsv(sweep, IMPERIAL_UNITS).split('\r\n');
     expect(lines[0]!.includes('CP (in)')).toBe(true);
