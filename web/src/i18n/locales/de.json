@@ -1756,7 +1756,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, veröffentlicht von {{maker}}",
     "publishedNozzleNone": "{{motor}}: keiner veröffentlicht, daher fliegt er ohne Düse",
     "publishedNozzleUncertain": "(weniger sicher)",
-    "motorRoom": "Platz für einen Motor bis {{length}} Länge, bis {{part}}. Geschätzt aus den Teilen vor der Halterung.",
+    "motorRoom": "Platz für einen Motor bis {{length}} Länge, bis {{part}}. Geschätzt aus den modellierten Teilen.",
     "motorRoomOpen": "Platz für einen Motor bis {{length}} Länge: Nichts Modelliertes steht im Weg, daher reicht dies bis zur Spitze seiner Stufe, Gondel oder seines Boosters. Füge das Schott der Elektronikbucht oder den Motorblock hinzu, um einen echten Wert zu erhalten.",
     "clipped": "Beschnittenes Profil",
     "flipped": "Umgedreht (Heckkonus)",
@@ -2257,6 +2257,7 @@
     "title": "Auslegung des Abstiegs",
     "needsMotor": "Laden Sie einen Motor, um gegen die Abstiegsmasse auszulegen (startfertige Masse abzüglich Treibstoff).",
     "forMass": "Geschätzt für eine Sinkmasse von {{mass}}:",
+    "forMassStage": "Geschätzt für {{branch}}, die allein herunterkommt, bei einer Sinkmasse von {{mass}}:",
     "thisChute": "Diese Kappe",
     "mainTarget": "Hauptschirm ({{range}})",
     "drogueTarget": "Bremsschirm ({{range}})",
@@ -2525,6 +2526,7 @@
     "surfaceDensityOutlier": "{{part}}: Eine Stoffdichte von {{density}} {{unit}} liegt weit außerhalb dessen, was echte Stoffe wiegen, vermutlich ein Einheitenfehler. Wählen Sie das Teil erneut aus der Teileliste oder legen Sie sein Material fest.",
     "lineDensityOutlier": "{{part}}: Eine Schnurdichte von {{density}} {{unit}} liegt weit außerhalb dessen, was echte Schnüre wiegen, vermutlich ein Einheitenfehler. Wählen Sie das Teil erneut aus der Teileliste oder legen Sie sein Material fest.",
     "motorBlocked": "{{part}}: Motor „{{motor}}“ ragt {{overlap}} in {{blocker}} hinein und ließe sich in der echten Rakete nicht einsetzen. Die Simulation fliegt ihn trotzdem. Verschieben Sie {{blocker}}, geben Sie dem Motor Überstand oder wählen Sie einen kürzeren Motor.",
+    "motorBlockedBehind": "{{part}}: Motor „{{motor}}“ ragt aus der Halterung in {{blocker}}, das im Weg ist, und ließe sich in der echten Rakete nicht einsetzen. Die Simulation fliegt ihn trotzdem. Verschieben Sie {{blocker}}, machen Sie es weiter oder verringern Sie den Motorüberstand.",
     "motorTooWide": "{{part}}: Motor „{{motor}}“ hat {{diameter}} mm Durchmesser, die Bohrung der Halterung {{bore}} mm, so lässt sich die echte Rakete nicht bauen. Die Simulation fliegt ihn trotzdem. Wählen Sie einen passenden Motor oder prüfen Sie den Innendurchmesser der Halterung."
   },
   "warnHelp": {

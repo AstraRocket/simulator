@@ -53,6 +53,7 @@ const bulkhead = { type: 'bulkhead', id: 'bh', length: 0.002, position: bottom(-
 describe('blockedMotors', () => {
   it('flags a motor that runs into a bulkhead ahead of the mount, by how far', () => {
     expect(found(rocket([bulkhead]), spec('J', 0.3))).toEqual([['J', 'bh', 0.05]]);
+    expect(blockedMotors(rocket([bulkhead]), flown(spec('J', 0.3)))[0]?.behind).toBe(false);
   });
 
   it('leaves a motor longer than its mount alone while the airframe ahead is open', () => {
@@ -300,6 +301,58 @@ describe('motorRoom ahead of a narrowing shell', () => {
     expect(r.lengthM).toBeGreaterThan(0.4);
     expect(found(nosed, spec('fits', r.lengthM, 0.038))).toEqual([]);
     expect(found(nosed, spec('long', r.lengthM + 0.002, 0.038)).map(([d, b]) => [d, b])).toEqual([['long', 'nose']]);
+  });
+});
+
+describe('behind the mount, around a case that overhangs it', () => {
+  // The airframe with a tail cone after it: 600 mm to 650 mm, its 0.5 mm wall narrowing to 20 mm across.
+  const tailed = (overhang: number, aftRadius: number, extra: object = {}, mountOffset = 0) => {
+    const tree = rocket([]);
+    const stage = tree.components[0]!;
+    const mount = stage.children![0]!.children![0]!;
+    mount.motorOverhang = overhang;
+    mount.position = { method: 'bottom', offset: mountOffset };
+    stage.children!.push(
+      node({
+        type: 'transition',
+        id: 'tc',
+        length: 0.05,
+        foreRadius: 0.0205,
+        aftRadius,
+        shape: 'conical',
+        thickness: 0.0005,
+        ...extra,
+      }),
+    );
+    return tree;
+  };
+
+  it('flags a case that runs into a tail cone narrowing below it', () => {
+    // A 29 mm case 30 mm out; inside, the cone is under 14.5 mm from about 26 mm in, at 626 mm.
+    const [hit] = blockedMotors(tailed(0.03, 0.01), flown(spec('H', 0.2)));
+    expect(hit?.blocker.id).toBe('tc');
+    expect(hit!.behind).toBe(true);
+    expect(hit!.overlapM).toBeGreaterThan(0.19);
+    expect(motorRoom(tailed(0.03, 0.01), 'mmt')?.limitedBy?.id).toBe('tc');
+  });
+
+  it('leaves the case alone in a tail cone wide enough for it, or seated with no overhang', () => {
+    expect(blockedMotors(tailed(0.03, 0.019), flown(spec('H', 0.2)))).toEqual([]);
+    expect(blockedMotors(tailed(0, 0.01), flown(spec('H', 0.2)))).toEqual([]);
+  });
+
+  it("counts a capped shoulder that reaches past the mount's aft end", () => {
+    // The mount ends at 550 mm and the case 60 mm past it; the cone's shoulder is capped at 570 mm.
+    const shoulder = {
+      foreShoulderLength: 0.03,
+      foreShoulderRadius: 0.02,
+      foreShoulderThickness: 0.002,
+      foreShoulderCapped: true,
+    };
+    const [hit] = blockedMotors(tailed(0.06, 0.019, shoulder, -0.05), flown(spec('H', 0.2)));
+    expect(hit?.blocker.id).toBe('tc');
+    // The case's front at 410 mm; the cap's aft face at 572 mm.
+    expect(hit!.overlapM).toBeCloseTo(0.162, 6);
   });
 });
 

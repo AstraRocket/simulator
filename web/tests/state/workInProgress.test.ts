@@ -1,4 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const saving = vi.hoisted(() => ({ now: false }));
+vi.mock('../../src/services/files/saveFile', () => ({ savingFile: () => saving.now }));
 import { useWorkspaceStore } from '../../src/state/store';
 import { useConfirmStore, confirm } from '../../src/state/confirmStore';
 import { usePromptStore, prompt } from '../../src/state/promptStore';
@@ -40,5 +43,11 @@ describe('workInProgress', () => {
   it('is true while a name dialog waits on an answer', () => {
     void prompt({ title: 'Name', confirmLabel: 'Save', initialName: 'Rocket' });
     expect(workInProgress()).toBe(true);
+  });
+
+  it('is true while a file is being saved', () => {
+    saving.now = true;
+    expect(workInProgress()).toBe(true);
+    saving.now = false;
   });
 });

@@ -1761,7 +1761,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, publicada pela {{maker}}",
     "publishedNozzleNone": "{{motor}}: nenhuma publicada, então voa sem bocal",
     "publishedNozzleUncertain": "(menos certa)",
-    "motorRoom": "Espaço para um motor de até {{length}} de comprimento, até {{part}}. Uma estimativa pelas peças à frente do suporte.",
+    "motorRoom": "Espaço para um motor de até {{length}} de comprimento, até {{part}}. Uma estimativa pelas peças modeladas.",
     "motorRoomOpen": "Espaço para um motor de até {{length}} de comprimento: nada modelado está no caminho, então isto vai até a frente do seu estágio, pod ou booster. Adicione a antepara da baia de eletrônica ou o bloco do motor para ter um valor real.",
     "clipped": "Perfil recortado",
     "flipped": "Invertida (cone de cauda)",
@@ -2264,6 +2264,7 @@
     "title": "Dimensionamento da descida",
     "needsMotor": "Carregue um motor para dimensionar contra a massa de descida (massa carregada menos o propelente).",
     "forMass": "Estimado para uma massa de descida de {{mass}}:",
+    "forMassStage": "Estimado para {{branch}} descendo sozinho, com uma massa de descida de {{mass}}:",
     "thisChute": "Este velame",
     "mainTarget": "Principal ({{range}})",
     "drogueTarget": "Drogue ({{range}})",
@@ -2534,6 +2535,7 @@
     "surfaceDensityOutlier": "{{part}}: uma densidade de tecido de {{density}} {{unit}} está muito fora do que pesam tecidos reais, provavelmente um erro de unidade. Escolha a peça de novo na lista de peças ou defina seu material.",
     "lineDensityOutlier": "{{part}}: uma densidade de cordão de {{density}} {{unit}} está muito fora do que pesam cordões reais, provavelmente um erro de unidade. Escolha a peça de novo na lista de peças ou defina seu material.",
     "motorBlocked": "{{part}}: o motor \"{{motor}}\" entra {{overlap}} em {{blocker}}, então não poderia ser carregado no foguete real. A simulação o voa mesmo assim. Mova {{blocker}}, dê saliência ao motor ou escolha um motor mais curto.",
+    "motorBlockedBehind": "{{part}}: o motor \"{{motor}}\" sai do suporte para dentro de {{blocker}}, que está no caminho, então não poderia ser carregado no foguete real. A simulação o voa mesmo assim. Mova {{blocker}}, alargue-o ou reduza a saliência do motor.",
     "motorTooWide": "{{part}}: o motor \"{{motor}}\" tem {{diameter}} mm de diâmetro e o furo do suporte {{bore}} mm, então o foguete real não poderia ser montado assim. A simulação o voa mesmo assim. Escolha um motor que caiba ou confira o diâmetro interno do suporte."
   },
   "warnHelp": {

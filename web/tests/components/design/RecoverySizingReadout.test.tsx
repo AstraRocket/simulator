@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, renderHook, screen } from '@testing-library/react';
 import { RecoverySizingReadout } from '../../../src/components/design/RecoverySizingReadout';
+import { useRecoveryMass } from '../../../src/components/canvas/useRecoveryMass';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore, selectActive } from '../../../src/state/store';
 import { asFlown } from '../../testing/flown';
@@ -135,5 +136,66 @@ describe('the descent-sizing block', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use the main diameter' }));
     expect(patches).toHaveLength(1);
     expect((patches[0] as { diameter: number }).diameter).toBeGreaterThan(0.5);
+  });
+});
+
+describe('the descent-sizing block on a staged design with no run', () => {
+  const BOOSTER_CHUTE = {
+    id: 'booster-chute',
+    type: 'parachute',
+    name: 'Booster chute',
+    diameter: 0.3,
+  } as unknown as ComponentNode;
+  const STAGED = {
+    name: 'R',
+    components: [
+      TREE.components[0],
+      {
+        id: 'boo',
+        type: 'stage',
+        name: 'Kicker',
+        children: [{ id: 'booster-tube', type: 'bodytube', motorMount: true, children: [BOOSTER_CHUTE] }],
+      },
+    ],
+  } as unknown as RocketTree;
+  const STAGED_CONFIG = {
+    id: 'c1',
+    name: 'C6-C6',
+    motors: {
+      tube: { spec: { designation: 'C6', masses: [0.024, 0.011] } },
+      'booster-tube': { spec: { designation: 'C6', masses: [0.024, 0.012] } },
+    },
+  } as never;
+
+  beforeEach(() => {
+    seed();
+    useWorkspaceStore.setState({
+      tree: STAGED,
+      configs: [STAGED_CONFIG],
+      rocket: {
+        stageFigures: () => [
+          { mass: 0.3, stackCg: 0 },
+          { mass: 0.1, stackCg: 0 },
+        ],
+      } as never,
+    });
+  });
+
+  it('sizes a booster chute for its own stage, and names it', () => {
+    open(BOOSTER_CHUTE);
+    expect(body()).toMatch(/Estimated for Kicker coming down on its own/);
+    expect(screen.getByText(/112/)).toBeTruthy();
+  });
+
+  it('sizes the sustainer chute for the sustainer alone', () => {
+    open(CHUTE);
+    expect(body()).toMatch(/Estimated for Sustainer coming down on its own/);
+    expect(screen.getByText(/311/)).toBeTruthy();
+  });
+
+  it('gives the recovery tile the sustainer alone', () => {
+    const { result } = renderHook(() => useRecoveryMass());
+    expect(result.current.recoveryWeight).toBeCloseTo(0.311);
+    expect(result.current.recoveryEstimated).toBe(true);
   });
 });

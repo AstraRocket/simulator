@@ -1761,7 +1761,7 @@
     "publishedNozzleRowNoPart": "{{motor}}: {{exit}}, publicada por {{maker}}",
     "publishedNozzleNone": "{{motor}}: ninguna publicada, así que vuela sin tobera",
     "publishedNozzleUncertain": "(menos segura)",
-    "motorRoom": "Espacio para un motor de hasta {{length}} de largo, hasta {{part}}. Una estimación a partir de las piezas delante del soporte.",
+    "motorRoom": "Espacio para un motor de hasta {{length}} de largo, hasta {{part}}. Una estimación a partir de las piezas modeladas.",
     "motorRoomOpen": "Espacio para un motor de hasta {{length}} de largo: nada modelado lo impide, así que llega hasta el frente de su etapa, cápsula o propulsor. Añade el mamparo de la bahía de electrónica o el bloque de motor para obtener una cifra real.",
     "clipped": "Perfil recortado",
     "flipped": "Invertida (cono de cola)",
@@ -2264,6 +2264,7 @@
     "title": "Dimensionado de descenso",
     "needsMotor": "Carga un motor para dimensionar según la masa de descenso (masa cargada menos propelente).",
     "forMass": "Estimado para una masa de descenso de {{mass}}:",
+    "forMassStage": "Estimado para {{branch}} bajando sola, con una masa de descenso de {{mass}}:",
     "thisChute": "Este paracaídas",
     "mainTarget": "Principal ({{range}})",
     "drogueTarget": "Piloto ({{range}})",
@@ -2534,6 +2535,7 @@
     "surfaceDensityOutlier": "{{part}}: una densidad de tela de {{density}} {{unit}} está muy lejos de lo que pesan las telas reales, probablemente un error de unidades. Vuelva a elegir la pieza en la lista de piezas o defina su material.",
     "lineDensityOutlier": "{{part}}: una densidad de cordón de {{density}} {{unit}} está muy lejos de lo que pesan los cordones reales, probablemente un error de unidades. Vuelva a elegir la pieza en la lista de piezas o defina su material.",
     "motorBlocked": "{{part}}: el motor «{{motor}}» entra {{overlap}} en {{blocker}}, así que no se podría cargar en el cohete real. La simulación lo vuela de todos modos. Mueva {{blocker}}, dé saliente al motor o elija un motor más corto.",
+    "motorBlockedBehind": "{{part}}: el motor «{{motor}}» sobresale del soporte hacia {{blocker}}, que le estorba, así que no se podría cargar en el cohete real. La simulación lo vuela de todos modos. Mueva {{blocker}}, ensánchelo o reduzca el saliente del motor.",
     "motorTooWide": "{{part}}: el motor «{{motor}}» mide {{diameter}} mm de diámetro y el alojamiento {{bore}} mm, así que el cohete real no se podría construir así. La simulación lo vuela de todos modos. Elija un motor que quepa o revise el diámetro interior del alojamiento."
   },
   "warnHelp": {

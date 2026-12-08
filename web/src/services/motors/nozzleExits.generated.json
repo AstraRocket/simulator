@@ -1,5 +1,5 @@
 {
-  "source": "mmrocket-sim nozzles.json (2026-10-01): AeroTech / RCS Rocket Motor Components published drawings and store pages; Loki Research published instruction sheets and Tech Info tables",
+  "source": "mmrocket-sim nozzles.json (2026-10-01): AeroTech / RCS Rocket Motor Components published drawings and store pages; Loki Research published instruction sheets, Reload Kits list and Tech Info tables",
   "license": "GPL-3.0, from mmrocket-sim (https://github.com/mtnmanak/mmrocket-sim)",
   "motors": [
     {
@@ -1918,9 +1918,9 @@
       "manufacturer": "Loki",
       "code": "I110-LW",
       "diameter": 38,
-      "exit": 0.019812,
-      "confidence": "medium",
-      "part": "#19"
+      "exit": 0.016002,
+      "confidence": "high",
+      "part": "#16"
     },
     {
       "manufacturer": "Loki",
@@ -1959,8 +1959,8 @@
       "code": "I426LB",
       "diameter": 38,
       "exit": 0.019812,
-      "confidence": "medium",
-      "part": "#19"
+      "confidence": "high",
+      "part": "#22"
     },
     {
       "manufacturer": "Loki",
@@ -2038,9 +2038,9 @@
       "manufacturer": "Loki",
       "code": "J474-CT",
       "diameter": 38,
-      "exit": 0.019812,
-      "confidence": "medium",
-      "part": "#22"
+      "exit": 0.02286,
+      "confidence": "high",
+      "part": "#28"
     },
     {
       "manufacturer": "Loki",
@@ -2127,8 +2127,8 @@
       "code": "K627LR",
       "diameter": 38,
       "exit": 0.02286,
-      "confidence": "medium",
-      "part": "#28"
+      "confidence": "high",
+      "part": "#25"
     },
     {
       "manufacturer": "Loki",
@@ -2159,7 +2159,7 @@
       "code": "L1040LR",
       "diameter": 54,
       "exit": 0.03175,
-      "confidence": "medium",
+      "confidence": "low",
       "part": "#42"
     },
     {

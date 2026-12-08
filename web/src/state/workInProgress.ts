@@ -3,11 +3,13 @@ import { useConfirmStore } from './confirmStore';
 import { usePromptStore } from './promptStore';
 import { jobRunning } from './runSlice';
 import { unchangedSinceWrite } from './writtenWorkspace';
+import { savingFile } from '../services/files/saveFile';
 
-// Open dialogs count: an import can be waiting on one mid-action.
+// Open dialogs count: an import can be waiting on one mid-action. So does a save, from the dialog to the last write.
 export function workInProgress(): boolean {
   return (
     jobRunning(useWorkspaceStore.getState()) ||
+    savingFile() ||
     useConfirmStore.getState().request !== null ||
     usePromptStore.getState().request !== null
   );

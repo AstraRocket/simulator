@@ -25,6 +25,8 @@ export interface BlockedMotor {
   blocker: ComponentNode;
   /** How far into it the motor's forward end reaches, meters: how much too long it is to load. */
   overlapM: number;
+  /** It stands behind the mount's aft end, around the part of the case that overhangs the mount. */
+  behind: boolean;
 }
 
 interface Center {
@@ -42,7 +44,10 @@ interface Obstacle {
   centers: Center[];
   /** Inside a mount: centered on each motor there. */
   inMount: string | null;
-  /** Checked only ahead of the mount's front: where the mount runs, it already passes it, the motor inside. */
+  /**
+   * Not checked alongside the mount: where the mount runs, it already passes it, the motor inside. Ahead of the
+   * mount and behind its aft end, around a case that overhangs it, it counts.
+   */
   aheadOnly?: boolean;
   parent: string | null;
   /** The pod or side booster it rides in, whose own axis its radial place is measured from; null for the main airframe. */
@@ -255,7 +260,9 @@ function obstacleOverlap(o: Obstacle, s: Seat, m: Stretch): number | null {
       ? crosses(axis, m.r, axis, o)
       : s.seats.some((at) => o.centers.some((c) => crosses(at, m.r, c, o)));
   if (!hit) return null;
-  const reach = o.aheadOnly ? Math.min(o.end, s.start) : o.end;
+  // A shoulder alongside the mount is passed inside the mount, so only what lies ahead of it counts, unless the
+  // shoulder reaches past the mount's aft end into a case that overhangs it.
+  const reach = !o.aheadOnly || (o.end > s.end + TOUCH_M && m.aft > s.end + TOUCH_M) ? o.end : Math.min(o.end, s.start);
   return reach > m.fore + TOUCH_M ? reach - m.fore : null;
 }
 
@@ -265,24 +272,22 @@ function worstFor(s: Seat, m: Stretch, all: readonly Obstacle[], shells: readonl
     const overlapM = obstacleOverlap(o, s, m);
     if (overlapM !== null) worst = deeper(worst, o.node, overlapM);
   }
-  // A shell narrowing ahead, read only ahead of the mount: inside it, the mount is the passage.
+  // A shell narrowing ahead of the mount, or behind it around a case that overhangs it, such as a tail cone: inside
+  // the mount, the mount is the passage.
+  const behind = Math.max(m.fore, s.end);
   for (const shell of shells) {
     if (shell.pod !== s.pod) continue;
     for (const at of s.seats) {
-      const overlapM = shellOverlap(shell, m.fore, Math.min(m.aft, s.start), Math.hypot(at.y, at.z) + m.r);
+      const need = Math.hypot(at.y, at.z) + m.r;
+      const aft = shellOverlap(shell, behind, m.aft, need);
+      const overlapM =
+        aft !== null ? aft + behind - m.fore : shellOverlap(shell, m.fore, Math.min(m.aft, s.start), need);
       if (overlapM !== null && overlapM > TOUCH_M) worst = deeper(worst, shell.node, overlapM);
     }
   }
   return worst;
 }
 
-/**
- * Motors loaded in any configuration that run into something solid ahead of their seat (a bulkhead, an engine
- * block, a ring, coupler or tube narrower than they are, a transition or nose cone narrowing ahead, or its
- * shoulder), so could not be slid home in the real rocket. A motor merely longer than its mount, with open airframe
- * ahead, is fine. The engine flies them anyway, so this is a build check, not a flight one. Each mount and motor is
- * listed once, against what it reaches deepest into.
- */
 /** The obstacles, shells and mount seats of a design, read once for every motor checked against them. */
 function airframe(tree: RocketTree) {
   const mounts = findMounts(tree);
@@ -314,6 +319,14 @@ function airframe(tree: RocketTree) {
   return { mounts, frames, all, shells, seatOf };
 }
 
+/**
+ * Motors loaded in any configuration that run into something solid ahead of their seat (a bulkhead, an engine
+ * block, a ring, coupler or tube narrower than they are, a transition or nose cone narrowing ahead, or its
+ * shoulder), or behind the mount around a case that overhangs it (a tail cone narrowing below the case), so could
+ * not be slid home in the real rocket. A motor merely longer than its mount, with open airframe ahead, is fine. The
+ * engine flies them anyway, so this is a build check, not a flight one. Each mount and motor is listed once, against
+ * what it reaches deepest into.
+ */
 export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]): BlockedMotor[] {
   const { mounts, all, shells, seatOf } = airframe(tree);
   const out: BlockedMotor[] = [];
@@ -329,7 +342,10 @@ export function blockedMotors(tree: RocketTree, configs: readonly FlightConfig[]
       seen.add(spec.designation);
       const fore = motorSeatStart(mount, frame.start, frame.length, spec.length);
       const worst = worstFor(seat, { fore, aft: fore + spec.length, r: spec.diameter / 2 }, all, shells);
-      if (worst) out.push({ node: mount, designation: spec.designation, ...worst });
+      if (worst) {
+        const behind = fore + worst.overlapM > seat.end + TOUCH_M;
+        out.push({ node: mount, designation: spec.designation, ...worst, behind });
+      }
     }
   }
   return out;

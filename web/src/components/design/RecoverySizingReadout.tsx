@@ -17,6 +17,8 @@ import type { NodeEditProps } from './DimensionFields';
 import { commitWith } from './fieldHelpers';
 import { ReadoutOpener } from './ReadoutOpener';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
+import { deviceStageIndex, stageDescent } from '../../services/flight/stageDescent';
+import { useStageMasses } from '../canvas/useRecoveryMass';
 
 export function RecoverySizingReadout({ node, onChange, onCommit }: NodeEditProps) {
   const { t } = useTranslation();
@@ -51,25 +53,43 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
     const name = kernelComponentName(node);
     return { id: node.id, name, nameShared: sharedDeviceNames(tree.components).has(name) };
   }, [node, tree]);
+  const stageMasses = useStageMasses();
   const sizing = useMemo(() => {
     const flown = deviceDescent(result, device);
-    const mass = flown?.mass ?? descentMass(info?.mass, flownMotorCopies(tree, config));
-    if (mass == null) return null;
+    const whole = descentMass(info?.mass, flownMotorCopies(tree, config));
+    if (flown) {
+      return {
+        mass: flown.mass,
+        rate: flown.rate,
+        measured: true,
+        branch: result ? branchName(t, result, flown, device) : '',
+      };
+    }
+    if (whole == null) return null;
+    // With no run, a stage that separates comes down without the rest.
+    const index = deviceStageIndex(tree, node.id as string);
+    const stage = index == null ? null : stageDescent(tree, config, index, stageMasses);
     return {
-      mass,
-      rate: flown?.rate ?? null,
-      measured: flown != null,
-      branch: flown && result ? branchName(t, result, flown, device) : '',
+      mass: stage?.mass ?? whole,
+      rate: null,
+      measured: false,
+      branch: stage?.alone ? stageLabel(t, stage.alone.index, stage.alone.name) : '',
     };
-  }, [info?.mass, tree, config, result, device, t]);
+  }, [info?.mass, tree, config, result, device, node.id, stageMasses, t]);
 
   if (sizing == null) return <p className="mt-3 text-xs text-ink-muted">{t('recovery.needsMotor')}</p>;
   return (
     <div className="mt-3 space-y-3">
       <p className="text-xs text-ink-muted">
-        {/* Three keys: i18next cannot omit a fragment, and gluing would not translate. */}
+        {/* Four keys: i18next cannot omit a fragment, and gluing would not translate. */}
         {t(
-          sizing.measured ? (sizing.branch ? 'recovery.forMassRunBranch' : 'recovery.forMassRun') : 'recovery.forMass',
+          sizing.measured
+            ? sizing.branch
+              ? 'recovery.forMassRunBranch'
+              : 'recovery.forMassRun'
+            : sizing.branch
+              ? 'recovery.forMassStage'
+              : 'recovery.forMass',
           { mass: `${massUnit.fmtSym(sizing.mass)}`, branch: sizing.branch },
         )}
       </p>
