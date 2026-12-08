@@ -20,7 +20,7 @@ El selector busca en un catálogo incluido de **~1.150 motores reales** de [thru
 
 Tres filtros más funcionan como en el selector de motores de OpenRocket de escritorio:
 
-- **Ocultar motores fuera de producción regular**: el catálogo incluye unos 340 motores fuera de producción, para quien aún tenga uno. Quedan ocultos hasta que desmarcas esta casilla, y el detalle de un motor dice **Fuera de producción**. La elección se recuerda.
+- **Ocultar motores fuera de producción regular**: el catálogo incluye unos 340 motores fuera de producción, para quien aún tenga uno. Quedan ocultos hasta que desmarcas esta casilla, y el detalle de un motor dice **Fuera de producción**. La elección se recuerda. Un archivo que abres y que carga un motor fuera de producción sigue cargando ese motor; cuando el mismo fabricante vende una versión actual (el mismo nombre, las mismas letras de propulsante y el mismo tipo de motor, y la misma carcasa), la nota al abrirlo la nombra y dice en qué difiere en longitud, masa, impulso total o retardos, para que la elijas en la tarjeta del motor si es el motor que vuelas.
 - **Ocultar motores ya usados en el soporte**: deja fuera los motores que este soporte ya vuela en sus otras configuraciones de vuelo. Aparece cuando hay alguno.
 - **Ocultar curvas de empuje muy parecidas**: muchos motores tienen más de una curva (certificada, del fabricante, enviada por usuarios). Con esto activado, la lista de curvas deja fuera las que se parecen más de un 95 % a la mostrada, según la medida del propio OpenRocket. Activado por defecto, y se recuerda.
 

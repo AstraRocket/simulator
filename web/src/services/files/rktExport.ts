@@ -217,12 +217,16 @@ function writeRadialAngle(w: Writer, d: number, angle: number | undefined): void
   if (angle) el(w, d, 'RadialAngle', radToDeg(angle));
 }
 
-/** `boreFirst`: LaunchLug.setInnerRadius rebuilds the outer radius, so a later `ID` would undo the `OD`. */
+/**
+ * `boreFirst`: LaunchLug.setInnerRadius rebuilds the outer radius, so a later `ID` would undo the `OD`.
+ * A filled tube's bore is 0, as desktop's `getInnerRadius`; its stored wall is not what it flies.
+ */
 function writeTubeWall(w: Writer, d: number, n: ComponentNode, boreFirst = false): void {
   const or = numOpt(n, 'outerRadius');
   const th = numOpt(n, 'thickness');
   const bore = () => {
-    if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(or - th));
+    if (n['filled'] === true) el(w, d, 'ID', 0);
+    else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(Math.max(0, or - th)));
   };
   if (boreFirst) bore();
   put(w, d, 'OD', or, dia);
@@ -257,7 +261,7 @@ const writeRing: PartWriter = (w, d, n) => {
   const th = numOpt(n, 'thickness');
   if (n.type === 'bulkhead') el(w, d, 'ID', 0);
   else if (ir !== undefined) el(w, d, 'ID', dia(ir));
-  else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(or - th));
+  else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(Math.max(0, or - th)));
   writeRadial(w, d, n);
 };
 

@@ -147,12 +147,14 @@ export function aeroTableCsv(d: AeroSweep, units: UnitSelection): string {
   const header = ['Mach', 'Cd', 'Cd_friction', 'Cd_pressure', 'Cd_base'];
   if (d.hasNozzle) header.push('Cd_powerOn');
   header.push(`CP (${len.sym})`, 'CNalpha (/rad)');
-  const seen = new Map<string, number>();
+  // Distinct from the fixed columns and from an earlier part's numbered heading, too.
+  const taken = new Set(header);
   for (const c of d.components) {
     const base = compHeader(c.name);
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    header.push(n > 1 ? `${base} (${n})` : base);
+    let name = base;
+    for (let n = 2; taken.has(name); n++) name = `${base} (${n})`;
+    taken.add(name);
+    header.push(name);
   }
 
   const lines = [row(header.map((h) => csvField(h)))];

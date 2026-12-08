@@ -337,8 +337,7 @@ const UNAFFECTED: Record<string, string> = {
   'filled nose cone / print export solid': 'printed as a solid of revolution, wall or not',
   'flipped nose cone / print export solid': 'the same part turned round; the printed file is the part itself',
   'filled transition / print export solid': 'printed as a solid of revolution, wall or not',
-  // Desktop's RockSim reader (BodyTubeHandler, TransitionHandler) has neither.
-  'filled body tube / RockSim export': 'RockSim has no filled body tube',
+  // Desktop's RockSim reader (TransitionHandler) has no clip flag. A filled body tube is written as ID 0.
   'unclipped transition / RockSim export': 'RockSim has no clip flag',
   ...Object.fromEntries(
     ['shape parameter on a nose cone', 'shape parameter on a transition'].flatMap((flag) => [

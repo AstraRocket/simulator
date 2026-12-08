@@ -36,6 +36,16 @@ describe('numTag', () => {
   it.each(['0x10', '0b1', '0o7', 'auto 0x10', 'Infinity'])('falls back on %j, which parseDouble refuses', (raw) => {
     expect(numTag(xml(`<part><length>${raw}</length></part>`), 'length', -1)).toBe(-1);
   });
+
+  it('takes the last readable copy of a repeated tag, as desktop applies each in file order', () => {
+    expect(numTag(xml('<part><length>0.1</length><length>0.2</length></part>'), 'length', -1)).toBe(0.2);
+    expect(numTag(xml('<part><length>0.1</length><length>bad</length></part>'), 'length', -1)).toBe(0.1);
+    expect(numTag(xml('<part><length>bad</length><length>0.3</length></part>'), 'length', -1)).toBe(0.3);
+  });
+
+  it('reads only direct children, not a nested part with the same tag', () => {
+    expect(numTag(xml('<part><length>0.1</length><sub><length>0.9</length></sub></part>'), 'length', -1)).toBe(0.1);
+  });
 });
 
 describe("a document's stored materials", () => {
