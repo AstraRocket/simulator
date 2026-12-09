@@ -25,7 +25,7 @@
     "url": "https://astrarocket.github.io/simulator/docs/"
   },
   "scripts": {
-    "openrocket:build": "node scripts/build-openrocket.mjs",
+    "openrocket:build": "cd ../engine-java && npm run openrocket:build --",
     "build": "npm run typecheck && npm run lint && vite build",
     "bench:astra": "node scripts/astra-bench.mjs",
     "build:inc": "library-cli --updateversion --pi --silent && prettier --write --log-level warn package.json",
@@ -83,6 +83,7 @@
     "test:helpers": "node scripts/check.mjs helpers",
     "test:e2e": "node scripts/check.mjs e2e",
     "test:engine": "node scripts/check.mjs engine",
+    "test:astra": "node scripts/check.mjs astra",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.e2e.json && tsc --noEmit -p tsconfig.node.json",
     "typecheck:docs": "node scripts/check.mjs docs",

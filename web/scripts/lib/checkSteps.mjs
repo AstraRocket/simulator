@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +38,15 @@ export const run = (cmd, args, env = {}, cwd = WEB) =>
 // Through the npm that launched this one: `npm.cmd` cannot be spawned without a shell.
 export const npmRun = (script, cwd = WEB) =>
   run(process.execPath, [process.env.npm_execpath ?? 'npm', 'run', script], {}, cwd);
+
+const ASTRA = join(WEB, '../engine-astra');
+
+/** Null when `cargo` runs here, else what is missing. rustup installs the pinned toolchain on first use. */
+export const cargoProblem = () =>
+  spawnSync('cargo', ['--version'], { stdio: 'ignore' }).status === 0 ? null : 'No `cargo` on the PATH.';
+
+/** The astra kernel's own check, as the CI `astra` job runs it: rustfmt, clippy, then `cargo test`. */
+export const astraSteps = [() => npmRun('check', ASTRA)];
 
 const filesIn = (dir, ext, out = []) => {
   for (const entry of readdirSync(dir)) {

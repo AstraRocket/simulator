@@ -84,9 +84,9 @@ function kernelWarningKeys(): string[] {
     }
   };
   walk(root);
-  // astra's own warnings, which no Java source names: the keys its front end gives the kernel's warning kinds.
-  const astra = readFileSync(join(__dirname, '../../../engine-astra/ts/sim/flight.ts'), 'utf8');
-  for (const m of astra.matchAll(/fixed\('([A-Z_]+)'/g)) keys.add(m[1]!);
+  // astra's own warnings, which no Java source names: the keys the kernel gives its warning kinds.
+  const astra = readFileSync(join(__dirname, '../../../engine-astra/kernel/src/front/sim/result.rs'), 'utf8');
+  for (const m of astra.matchAll(/fixed\("([A-Z_]+)"/g)) keys.add(m[1]!);
   return [...keys];
 }
 const KERNEL_WARNINGS = kernelWarningKeys();

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { loadKernel } from '../../src/engine/vendor/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
@@ -15,6 +15,7 @@ import type { EngineBackend, EngineDesign } from '../../src/engine/contract';
 import type { BatchMetric, BatchRequest, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
 import { FLOWN } from './expressionCases';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: 1_800_000, hookTimeout: 1_800_000 });
 
@@ -121,9 +122,7 @@ async function loadWasmEngine(): Promise<any> {
 describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () => {
   it.each(Object.entries(BUDGETS))('%s', async (id, budget) => {
     const s = scenario(id);
-    __setAstraKernelForTests(
-      await loadKernel(readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)))),
-    );
+    __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
     const mine = {
       flight: flightMs(astraBackend, s, 20),
       batch100: batchMs(astraBackend, s, 100, 3),

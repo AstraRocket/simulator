@@ -6,8 +6,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
+import { buildAstraDesign, type AstraDesign } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -15,6 +15,7 @@ import type { AeroSweepOptions, ComponentNode, MotorSpec, RocketTree } from '../
 import type { Scenario } from '../contract/scenario';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -43,7 +44,7 @@ const TARGETS: { id: string; load: () => Promise<any> }[] = [
 const REL = 1e-9;
 const ABS = 1e-15;
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
 interface Flags {

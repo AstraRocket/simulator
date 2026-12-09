@@ -1,4 +1,4 @@
-// astra's motor statistics and similarity (engine-astra/ts/sim/motorCurve.ts) against the facade's getMotorStatistics
+// astra's motor statistics and similarity (kernel/src/front/sim/motor_curve.rs) against the facade's getMotorStatistics
 // and getMotorSimilarity: or-js always, or-wasm with CONTRACT_WASM=1. Every curve of the bundled motor catalog, as
 // stored and as the app finalizes it, and every pair of curves one catalog motor offers, plus a pair for each curve
 // across the catalog, and hand-made edge cases (one point, no thrust, irregular grids, late starts, refused curves).
@@ -6,8 +6,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
-import { motorSimilarity, motorStatistics } from '../../../engine-astra/ts/sim/motorCurve';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { astraHelpers } from '../../src/engine/vendor/astra/design';
+import type { AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { sharedAstraKernel } from '../testing/astraKernel';
 import { finalizeSamples } from '../../src/services/motors/curveFinalize';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
@@ -31,6 +33,13 @@ const TARGETS: { id: string; load: () => Promise<any> }[] = [
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 type Curve = [number, number][];
+
+let kernel: AstraKernel;
+beforeAll(async () => {
+  kernel = await sharedAstraKernel();
+});
+const motorStatistics = (curve: Curve) => astraHelpers.motorStatistics(kernel, curve);
+const motorSimilarity = (a: Curve, b: Curve) => astraHelpers.motorSimilarity(kernel, a, b);
 
 interface CatalogRow {
   manufacturer: string;

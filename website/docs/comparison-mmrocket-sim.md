@@ -27,7 +27,7 @@ Both are browser apps from independent authors, with no install, an installable 
 | mmrocket-sim feature | Here |
 | --- | --- |
 | **Selectable aerodynamics models, including supersonic (beta)** | Partly. On the Astra engine this app offers two: OpenRocket's Extended Barrowman and the [MMRocket model](./settings.md#flight-model), which flies their RASAero-style extensions (supersonic corrections, fin interference, stubby-nose floor, fin sections) together. Their other models are not here. |
-| **Camera shrouds** | On the Astra engine: a **Fairing** with mmrocket-sim's drag (Hoerner, by its front and back shape) and slender-strake lift, saved in the `.ork` as mmrocket-sim saves it. On OpenRocket it flies as mass alone. See [Designing a Rocket](./designing-a-rocket.md#shrouds-and-protuberances). |
+| **Fairings** (camera shrouds) | On the Astra engine: a **Fairing** with mmrocket-sim's drag (Hoerner, by its front and back shape) and slender-strake lift, saved in the `.ork` as mmrocket-sim saves it. On OpenRocket it flies as mass alone. See [Designing a Rocket](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Protuberances** (drag-only bumps such as raceways) | On the Astra engine, with mmrocket-sim's drag classes, saved in the `.ork` as mmrocket-sim saves them. OpenRocket does not fly them. See [Designing a Rocket](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Vent and marking holes on a tube** | Not available, and not planned. |
 | **Measured mass and CG matching** | Available, through mass and CG overrides. There is no suggested ballast mass. |

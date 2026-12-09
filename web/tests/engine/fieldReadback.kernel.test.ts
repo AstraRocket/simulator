@@ -70,7 +70,7 @@ const APP_ONLY = new Set(['opensAt']);
 
 /**
  * mmrocket-sim's parts, which no OpenRocket kernel builds as the panel shows them: a fairing is a mass component there,
- * a protuberance nothing. Astra flies both as carriers (engine-astra/ts/mass/bodyAttachments.ts, bodyAttachments.test).
+ * a protuberance nothing. Astra flies both as carriers (engine-astra/kernel/src/front/attachments.rs, bodyAttachments.test).
  */
 const CARRIED = new Set(['fairing', 'protuberance']);
 const OPENROCKET_FIELDS = Object.entries(FIELDS).filter(([type]) => !CARRIED.has(type));

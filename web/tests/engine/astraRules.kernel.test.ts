@@ -6,20 +6,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { loadKernel } from '../../src/engine/vendor/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { AstraOnlyOptionError, refuseAstraOnlyOptions } from '../../src/engine/astraOnly';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { FlightResult, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
 const scenarioDir = fileURLToPath(new URL('../contract/scenarios/', import.meta.url));
 const scenario = (id: string): Scenario =>
   JSON.parse(readFileSync(join(scenarioDir, `${id}.json`), 'utf8')) as Scenario;
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 
 beforeAll(async () => {
   __setAstraKernelForTests(await loadKernel(kernelBytes));

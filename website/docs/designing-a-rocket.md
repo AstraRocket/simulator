@@ -125,7 +125,7 @@ The material matters because a fillet is rarely the fin's own. A 6 mm bead on th
 
 **A fillet's material list holds every bulk material**, adhesives included. A structural part's list leaves the adhesives out. A material a part already uses stays in its list either way.
 
-## Shrouds and protuberances {#shrouds-and-protuberances}
+## Fairings and protuberances {#shrouds-and-protuberances}
 
 On the [Astra engine](./settings.md#engine), **＋ Add ▸ Other** on a body part also offers mmrocket-sim's two surface parts. Both are saved in the `.ork` as mmrocket-sim saves them, so a design moves between the two apps; desktop OpenRocket drops them when it opens the file.
 

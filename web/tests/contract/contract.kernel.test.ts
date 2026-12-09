@@ -10,8 +10,8 @@ import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRo
 import { engine } from '../../src/engine/backend';
 import type { EngineBackend } from '../../src/engine/contract';
 import { astraBackend, __setAstraKernelForTests } from '../../src/engine/backends/astra';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
-import { buildAstraDesign } from '../../../engine-astra/ts/design';
+import { loadKernel } from '../../src/engine/vendor/astra/kernel';
+import { buildAstraDesign } from '../../src/engine/vendor/astra/design';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { compareResults, type Bands } from '../../src/engine/compareResults';
@@ -26,6 +26,7 @@ import {
   withoutSamples,
 } from './astraBands';
 import type { SimulationOptions, StaticInfo } from '../../src/engine/types';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4, hookTimeout: KERNEL_TEST_TIMEOUT_MS * 4 });
 
@@ -82,7 +83,7 @@ const OR_WASM_BANDS: Bands = [
 
 /** The astra kernel, from the committed build: tests have no page to fetch it from. No OpenRocket engine is loaded. */
 async function loadAstra(): Promise<null> {
-  __setAstraKernelForTests(await loadKernel(readFileSync(join(web, 'public', 'engine', 'astra-kernel.wasm'))));
+  __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
   return null;
 }
 
@@ -142,7 +143,7 @@ describe.each(bless ? [] : MODEL_SETS)('contract scenarios with %s, astra agains
     /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
     const raw: any = await loadEngine();
     __setEngineForTests(raw);
-    const kernel = await loadKernel(readFileSync(join(web, 'public', 'engine', 'astra-kernel.wasm')));
+    const kernel = await loadKernel(astraKernelBytes());
     const sections = (read: (d: any) => unknown, prepare: (d: any) => void, make: () => any) => {
       const d = make();
       for (const { mountId, motor, ignition } of s.setup.motors) {

@@ -16,7 +16,7 @@ import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRo
 import { engine } from '../../src/engine/backend';
 import { astraBackend, __setAstraKernelForTests } from '../../src/engine/backends/astra';
 import type { EngineBackend } from '../../src/engine/contract';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { loadKernel } from '../../src/engine/vendor/astra/kernel';
 import { loadOrk } from '../../src/services/files/loadOrk';
 import { configuredTree } from '../../src/services/flight/flightConfigs';
 import { designSetup } from '../../src/services/design/buildRocket';
@@ -36,6 +36,7 @@ import {
   withoutKeys,
   withoutSamples,
 } from '../contract/astraBands';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 600_000 });
 
@@ -138,7 +139,7 @@ function load(): Promise<void> {
     orJs = (await loadEngine()) as RawEngine;
     orWasm = (await loadWasmEngine()) as RawEngine;
     __setEngineForTests(orJs);
-    __setAstraKernelForTests(await loadKernel(readFileSync(join(web, 'public', 'engine', 'astra-kernel.wasm'))));
+    __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
   })();
   return ready;
 }

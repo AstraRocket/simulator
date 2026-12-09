@@ -2,17 +2,17 @@
 // or-wasm with CONTRACT_WASM=1. At launch the kernel's rocket (the structure plus the motors at motor time 0, added as
 // the simulation adds them) must carry staticInfo's mass and CG, and each placement's cluster must make
 // componentMasses' motor rows; both are held to the bit on or-wasm and to 1e-12 relative on or-js, as the mass model
-// is. The inertias reach the same total by another order of operations (RigidBody.add, as the simulation does,
-// against one calculation over every body), so they are held to a band. What only a flight shows (thrust and mass
-// over the burn, the ignition chain) is checked here for consistency with the curves and in the kernel's own tests,
-// and against OpenRocket once the integrator flies.
+// is. The inertias are the simulation's (RigidBody.add, body by body), which staticInfo's one calculation over every
+// body matches on these designs to a band; on some designs it does not, by percents, and the kernel's goldens hold
+// them to a flight's launch row instead (engine-astra/kernel/tests/java_goldens.rs). What only a flight shows (thrust
+// and mass over the burn, the ignition chain) is checked here for consistency with the curves and in the kernel's own
+// tests, and against OpenRocket once the integrator flies.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign, type MotorState } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
-import { Coord } from '../../../engine-astra/ts/mass/math';
+import { buildAstraDesign, type AstraDesign, type MotorState } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -20,6 +20,7 @@ import { PLUGGED_DELAY, type MotorSpec, type RocketTree } from '../../src/engine
 import type { Scenario } from '../contract/scenario';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -47,10 +48,10 @@ const TARGETS: { id: string; load: () => Promise<unknown>; rel: number }[] = [
   ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine, rel: 0 }] : []),
 ];
 
-/** The inertias' band: the same bodies summed in another order. */
+/** The inertias' band against staticInfo's on these designs, where its one calculation matches the simulation's. */
 const INERTIA_REL = 1e-14;
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
 type Setup = Scenario['setup'];
@@ -73,15 +74,30 @@ function differs(want: number, got: number, rel: number): string | null {
 
 const relative = (a: number, b: number): number => (a === b ? 0 : Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b)));
 
+/** A weighted point: OpenRocket's Coordinate. */
+interface Coord {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+}
+
+/** Coordinate.average: the weighted mean of two points, the plain mean when their weights sum to nothing. */
+function average(a: Coord, b: Coord): Coord {
+  const w = a.w + b.w;
+  if (Math.abs(w) < 1e-8 ** 2) return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, w: 0 };
+  return { x: (a.x * a.w + b.x * b.w) / w, y: (a.y * a.w + b.y * b.w) / w, z: (a.z * a.w + b.z * b.w) / w, w };
+}
+
 /** CMAnalysisEntry's motor rows: per designation, the first motor's mass and the running average of its clusters. */
 function motorRows(state: MotorState): Map<string, { eachMass: number; cm: Coord }> {
   const rows = new Map<string, { eachMass: number; cm: Coord }>();
   for (const p of state.placements) {
     const motor = state.motors[p.motor]!;
-    const cm = new Coord(p.x, p.y, p.z, p.mass);
+    const cm: Coord = { x: p.x, y: p.y, z: p.z, w: p.mass };
     const row = rows.get(motor.designation);
     if (row === undefined) rows.set(motor.designation, { eachMass: motor.eachMass, cm });
-    else row.cm = row.cm.average(cm);
+    else row.cm = average(row.cm, cm);
   }
   return rows;
 }

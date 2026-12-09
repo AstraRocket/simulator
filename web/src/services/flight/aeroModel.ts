@@ -3,7 +3,7 @@ import { AERO_MODEL_IDS, type AeroModelId, type SimulationOptions } from '../../
 /**
  * Which aerodynamics a flight uses: OpenRocket's own Extended Barrowman, or MMRocket, mmrocket-sim's model built on
  * RASAero II's methods (supersonic corrections, fin interference and the stubby-nose floor) as one choice. The
- * engine maps a model to its parts (engine-astra/ts/aero/models.ts).
+ * engine maps a model to its parts (`aero_model_terms` in engine-astra/kernel/src/front/design.rs).
  */
 export type AeroModel = AeroModelId;
 

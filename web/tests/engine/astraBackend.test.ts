@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { KERNEL_IMPORTS } from '../../../engine-astra/ts/kernel';
+import { KERNEL_IMPORTS } from '../../src/engine/vendor/astra/kernel';
 import type { RocketTree, SimulationOptions } from '../../src/engine/types';
+import { astraKernelBytes } from '../testing/astraKernel';
 
-const bytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const bytes = astraKernelBytes();
 const wasmResponse = () => new Response(bytes, { headers: { 'content-type': 'application/wasm' } });
 
 afterEach(() => {
@@ -73,11 +72,11 @@ describe('astra backend', () => {
   it('drops a kernel that trapped and loads a fresh one, which designs built before the trap fly on', async () => {
     const fetchSpy = vi.fn(() => Promise.resolve(wasmResponse()));
     vi.stubGlobal('fetch', fetchSpy);
-    // The first kernel traps for real on its standard pressure: astra_check_model told to write past memory's end.
+    // The first kernel traps for real on its standard pressure: astra_design_call told to read past memory's end.
     const module = new WebAssembly.Module(bytes);
     const real = (await WebAssembly.instantiate(module, KERNEL_IMPORTS)).exports as Record<string, unknown>;
-    const checkModel = real.astra_check_model as (model: number, len: number, out: number) => number;
-    const exports = { ...real, astra_standard_pressure: () => checkModel(0, 0, 0xffff_fff0) };
+    const call = real.astra_design_call as (handle: number, ptr: number, len: number) => number;
+    const exports = { ...real, astra_standard_pressure: () => call(0, 0xffff_fff0, 64) };
     vi.spyOn(WebAssembly, 'instantiateStreaming').mockResolvedValueOnce({
       module,
       instance: { exports } as unknown as WebAssembly.Instance,

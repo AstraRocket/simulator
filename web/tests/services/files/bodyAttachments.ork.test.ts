@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
-// What an .ork carries of mmrocket-sim's parts and of a booster's nozzle exit, read back as written; and a shroud saved
+// What an .ork carries of mmrocket-sim's parts and of a booster's nozzle exit, read back as written; and a fairing saved
 // with only the older single shape, read, shown and flown as that shape.
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { exportOrk } from '../../../src/services/files/orkExport';
 import { importOrk } from '../../../src/services/files/orkImport';
 import { FIELDS } from '../../../src/services/design/componentFields';
 import { fieldValue } from '../../../src/services/design/fieldRange';
-import { withAttachmentCarriers } from '../../../../engine-astra/ts/mass/bodyAttachments';
+import { astraHelpers } from '../../../src/engine/vendor/astra/design';
+import type { AstraKernel } from '../../../src/engine/vendor/astra/kernel';
+import { sharedAstraKernel } from '../../testing/astraKernel';
 
 const tube = (children: ComponentNode[]): ComponentNode => ({
   type: 'bodytube',
@@ -45,10 +47,16 @@ const find = (t: RocketTree | undefined, type: string): ComponentNode | undefine
   return t ? walk(t.components) : undefined;
 };
 
+let kernel: AstraKernel;
+beforeAll(async () => {
+  kernel = await sharedAstraKernel();
+});
+const withAttachmentCarriers = (t: RocketTree): RocketTree => astraHelpers.attachmentCarriers(kernel, t);
+
 const roundTrip = (t: RocketTree) => importOrk(exportOrk({ name: 'Trip', tree: t })).tree;
 
 describe("mmrocket-sim's parts in an .ork", () => {
-  it('reads back a protuberance and a shroud as written', () => {
+  it('reads back a protuberance and a fairing as written', () => {
     const back = roundTrip(
       tree([
         {
@@ -67,7 +75,7 @@ describe("mmrocket-sim's parts in an .ork", () => {
         {
           type: 'fairing',
           id: 'f',
-          name: 'Shroud',
+          name: 'Fairing',
           length: 0.08,
           width: 0.025,
           height: 0.02,
@@ -101,8 +109,8 @@ describe("mmrocket-sim's parts in an .ork", () => {
   });
 });
 
-describe('a shroud saved with only the older single shape', () => {
-  const legacy: ComponentNode = { type: 'fairing', id: 'f', name: 'Shroud', fairingShape: 'streamlined' };
+describe('a fairing saved with only the older single shape', () => {
+  const legacy: ComponentNode = { type: 'fairing', id: 'f', name: 'Fairing', fairingShape: 'streamlined' };
 
   it('shows that shape for both ends, and flies it', () => {
     const fore = FIELDS['fairing']!.find((f) => f.key === 'fairingForeShape')!;

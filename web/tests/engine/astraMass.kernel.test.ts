@@ -5,7 +5,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../../engine-astra/ts/design';
+import type { AstraDesign } from '../../src/engine/vendor/astra/design';
+import type { AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { astraDesignOn, sharedAstraKernel } from '../testing/astraKernel';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -15,6 +17,12 @@ import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
+
+let kernel: AstraKernel;
+beforeAll(async () => {
+  kernel = await sharedAstraKernel();
+});
+const buildAstraDesign = (tree: RocketTree): AstraDesign => astraDesignOn(kernel, tree);
 
 const scenarioDir = fileURLToPath(new URL('../contract/scenarios/', import.meta.url));
 const scenarios: Scenario[] = readdirSync(scenarioDir)

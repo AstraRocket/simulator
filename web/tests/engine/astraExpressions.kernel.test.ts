@@ -1,4 +1,4 @@
-// astra's custom expressions (engine-astra/ts/expressions/, kernel/src/sim/expressions/) against OpenRocket's, live
+// astra's custom expressions (kernel/src/front/expressions/, kernel/src/sim/expressions/) against OpenRocket's, live
 // on or-js, and on or-wasm too with CONTRACT_WASM=1:
 //   - the grammar: checkExpressions on lists of symbols and formulas, every answer OpenRocket's;
 //   - the calculation: the kernel's evaluator replayed over OpenRocket's own flight data gives OpenRocket's series to
@@ -13,22 +13,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../../engine-astra/ts/design';
-import { checkExpressions as astraCheck } from '../../../engine-astra/ts/expressions/expressions';
-import { loadKernel, type AstraKernel, type FlightRowValues, type ReplayRow } from '../../../engine-astra/ts/kernel';
 import {
-  EXPRESSION_SYMBOLS,
-  FlightRow,
-  STORED_ACCELERATION,
-  STORED_CONDITIONS,
-  STORED_CORIOLIS,
-  STORED_DATA,
-  STORED_FORCES,
-  STORED_MASS,
-  STORED_MOTOR_MASS,
-  STORED_PAST_GUIDE,
-  STORED_STABILITY,
-} from '../../../engine-astra/ts/layout.generated';
+  astraHelpers,
+  buildAstraDesign,
+  type AstraDesign,
+  type ReplayPoint,
+} from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { __setEngineForTests, checkExpressions } from '../../src/engine/backends/openrocket/openRocketEngine';
@@ -40,6 +31,7 @@ import type { Scenario } from '../contract/scenario';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { expr, FLOWN } from './expressionCases';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 2, hookTimeout: KERNEL_TEST_TIMEOUT_MS * 2 });
 
@@ -49,8 +41,9 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .sort()
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
+const astraCheck = (list: readonly CustomExpression[]) => astraHelpers.checkExpressions(kernel, list);
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
 /** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
@@ -274,7 +267,7 @@ describe('the grammar: checkExpressions answers as OpenRocket does', () => {
     expect(astraCheck(list)[1]).toEqual({ symbol: null, expression: 'formula' });
   });
 
-  it('through the backend, with no kernel asked', () => {
+  it('through the backend', () => {
     const list = [expr('KE', '0.5*m*Vt^2'), expr('BAD', 'nope'), expr('h', '1'), expr('MK', 'mean(KE[0:t])')];
     expect(astraBackend.checkExpressions(list)).toEqual(checkExpressions(list));
     expect(astraBackend.checkExpressions(list)).toEqual([
@@ -287,29 +280,24 @@ describe('the grammar: checkExpressions answers as OpenRocket does', () => {
 });
 
 /** The probes, flown after: where the listener ran, its time step then, and each STORED_* part's first point. */
-const STORED_PROBES: [number, string][] = [
-  [STORED_DATA, 'Ft'],
-  [STORED_CORIOLIS, 'Ac'],
-  [STORED_ACCELERATION, 'At'],
-  [STORED_MASS, 'm'],
-  [STORED_MOTOR_MASS, 'mp'],
-  [STORED_CONDITIONS, 'M'],
-  [STORED_FORCES, 'Cd'],
-  [STORED_PAST_GUIDE, 'Cp'],
-  [STORED_STABILITY, 'S'],
+const STORED_PROBES: [string, string][] = [
+  ['DATA', 'Ft'],
+  ['CORIOLIS', 'Ac'],
+  ['ACCELERATION', 'At'],
+  ['MASS', 'm'],
+  ['MOTOR_MASS', 'mp'],
+  ['CONDITIONS', 'M'],
+  ['FORCES', 'Cd'],
+  ['PAST_GUIDE', 'Cp'],
+  ['STABILITY', 'S'],
 ];
 // A range of a type the branch lacks is unknown, and tnear of it NaN; of one it has, a time.
 const PROBES: CustomExpression[] = [
   expr('POSTED', 't'),
   expr('ZDT', 'dt'),
-  ...STORED_PROBES.map(([bit, s]) =>
-    expr(
-      `STORED_${bit}`.replace(/\d/g, (d) => 'abcdefghij'[+d]!),
-      `tnear(${s}[0:t],0)`,
-    ),
-  ),
+  ...STORED_PROBES.map(([part, s]) => expr(`STORED_${part}`, `tnear(${s}[0:t],0)`)),
 ];
-const probeKey = (bit: number) => `$STORED_${bit}`.replace(/\d/g, (d) => 'abcdefghij'[+d]!);
+const probeKey = (part: string) => `$STORED_${part}`;
 
 /** OpenRocket's named channels by the symbol they carry. */
 const NAMED: Record<string, string> = {
@@ -329,99 +317,25 @@ const NAMED: Record<string, string> = {
 
 const num = (v: number | null | undefined): number => (typeof v === 'number' ? v : Number.NaN);
 
-/** The FlightRow column of each built-in type, in EXPRESSION_SYMBOLS' order (the yaw damping coefficient has none). */
-const COLUMNS: readonly (keyof FlightRowValues | null)[] = [
-  'time',
-  'altitude',
-  'altitudeAboveSea',
-  'velocityZ',
-  'accelerationZ',
-  'accelerationBodyZ',
-  'velocityTotal',
-  'accelerationTotal',
-  'positionX',
-  'accelerationX',
-  'accelerationBodyX',
-  'positionY',
-  'accelerationY',
-  'accelerationBodyY',
-  'positionXy',
-  'positionDirection',
-  'velocityXy',
-  'accelerationXy',
-  'latitude',
-  'longitude',
-  'gravity',
-  'aoa',
-  'rollRate',
-  'pitchRate',
-  'yawRate',
-  'mass',
-  'motorMass',
-  'longitudinalInertia',
-  'rotationalInertia',
-  'cpLocation',
-  'cgLocation',
-  'stability',
-  'machNumber',
-  'reynoldsNumber',
-  'thrustForce',
-  'thrustWeightRatio',
-  'dragForce',
-  'dragCoeff',
-  'axialDragCoeff',
-  'frictionDragCoeff',
-  'pressureDragCoeff',
-  'baseDragCoeff',
-  'normalForceCoeff',
-  'cna',
-  'pitchMomentCoeff',
-  'yawMomentCoeff',
-  'sideForceCoeff',
-  'rollMomentCoeff',
-  'rollForcingCoeff',
-  'rollDampingCoeff',
-  'pitchDampingMomentCoeff',
-  null,
-  'dampingMomentCoeff',
-  'dampingMomentCoeffAerodynamic',
-  'dampingMomentCoeffPropulsive',
-  'correctiveMomentCoeff',
-  'dampingRatio',
-  'naturalFrequency',
-  'coriolisAcceleration',
-  'referenceLength',
-  'referenceArea',
-  'orientationTheta',
-  'orientationPhi',
-  'windVelocity',
-  'windDirection',
-  'airTemperature',
-  'airPressure',
-  'airDensity',
-  'speedOfSound',
-  'timeStep',
-  'computationTime',
-];
-
-/** OpenRocket's recorded branch as replay points: the listener's points and the branch's types read from the probes. */
-function rowsOf(series: FlightSeries): ReplayRow[] {
+/**
+ * OpenRocket's recorded branch as replay points: each built-in type's value, in the kernel's expressionSymbols order,
+ * the listener's points, and the branch's types read from the probes.
+ */
+function rowsOf(series: FlightSeries): ReplayPoint[] {
   const s = series as unknown as Record<string, (number | null)[] | undefined>;
-  const n = series.time.length;
-  const columns = Object.keys(FlightRow.fields) as (keyof FlightRowValues)[];
-  const rows: ReplayRow[] = [];
-  for (let i = 0; i < n; i++) {
-    const row = Object.fromEntries(columns.map((c) => [c, Number.NaN])) as FlightRowValues;
-    EXPRESSION_SYMBOLS.forEach((symbol, k) => {
-      const column = COLUMNS[k];
-      if (column) row[column] = num((s[NAMED[symbol] ?? symbol] ?? [])[i]);
-    });
+  const symbols = astraHelpers.expressionSymbols(kernel);
+  const bits = astraHelpers.storedBits(kernel);
+  const rows: ReplayPoint[] = [];
+  for (let i = 0; i < series.time.length; i++) {
     const posted = s.$POSTED?.[i];
     rows.push({
-      row,
+      values: symbols.map((symbol) => num((s[NAMED[symbol] ?? symbol] ?? [])[i])),
       posted: posted !== null && posted !== undefined,
       timeStep: num(s.$ZDT?.[i]),
-      stored: STORED_PROBES.reduce((bits, [bit]) => (s[probeKey(bit)]?.[i] == null ? bits : bits | bit), 0),
+      stored: STORED_PROBES.reduce(
+        (stored, [part]) => (s[probeKey(part)]?.[i] == null ? stored : stored | bits[part]!),
+        0,
+      ),
     });
   }
   return rows;
@@ -524,15 +438,13 @@ describe.each(DESIGNS)('expressions flown on %s', (id) => {
 
   it("the kernel's evaluator replayed over OpenRocket's data is OpenRocket's series", async () => {
     // The flight's own options buffer carries the program, its time step and its seed.
-    const program = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s).flightBuffers({
-      ...options,
-      expressions: FLOWN,
-    }).options;
+    const program = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s);
+    const flown = { ...options, expressions: FLOWN };
     const off: string[] = [];
     for (const target of TARGETS) {
       const data = target.id === 'or-js' ? theirs : await flyOn(target, s, options);
       for (const series of branchesOf(data)) {
-        const got = kernel.replayExpressions(program, rowsOf(series));
+        const got = program.replayExpressions(flown, rowsOf(series));
         const want = series as unknown as Record<string, (number | null)[] | undefined>;
         expect(got).not.toBeNull();
         FLOWN.forEach((e, k) => {
@@ -600,8 +512,8 @@ describe.each(DESIGNS)('expressions flown on %s', (id) => {
           expect(worst, `$${e.symbol} on branch ${k}, of its range`).toBeLessThanOrEqual(FLIGHT_BAND);
         }
         expect(nulls(ms.$POSTED)).toEqual(nulls(ts.$POSTED));
-        for (const [bit] of STORED_PROBES) {
-          expect(nulls(ms[probeKey(bit)]), `stored ${bit}`).toEqual(nulls(ts[probeKey(bit)]));
+        for (const [part] of STORED_PROBES) {
+          expect(nulls(ms[probeKey(part)]), `stored ${part}`).toEqual(nulls(ts[probeKey(part)]));
         }
       }
     });

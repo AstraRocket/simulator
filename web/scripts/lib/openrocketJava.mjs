@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const ENGINE_JAVA = fileURLToPath(new URL('../../../engine-java/', import.meta.url));
 
-/** The clone `npm run openrocket:build` makes. Gitignored, like `.openrocket-src`. */
-export const ENGINE_BUILD = join(ENGINE_JAVA, '.openrocket-build');
-export const CLASSPATH_FILE = 'build/classpath.txt';
+/** The build engine-java's `npm run openrocket:build` makes (engine-java/build-openrocket.mjs). Gitignored there. */
+const ENGINE_BUILD = join(ENGINE_JAVA, '.openrocket-build');
+// Written by engine-java/build-openrocket.mjs, which holds the same path.
+const CLASSPATH_FILE = 'build/classpath.txt';
 
 /** The parts files the build packs into its library: `database/` (the submodule's `.orc`) and `internal/`. */
 export const ENGINE_COMPONENTS = join(ENGINE_BUILD, 'core/build/resources/main/datafiles/components');
@@ -17,7 +18,7 @@ export const ENGINE_COMPONENTS = join(ENGINE_BUILD, 'core/build/resources/main/d
 export const ENGINE_PARTS_DATABASE = join(ENGINE_BUILD, 'core/resources-src/datafiles/openrocket-database/orc');
 
 /** The commit the engine is extracted from. `extract/UPSTREAM` is the only copy of it. */
-export function upstreamPin() {
+function upstreamPin() {
   const text = readFileSync(join(ENGINE_JAVA, 'extract/UPSTREAM'), 'utf8');
   const field = (name) => text.match(new RegExp(`^${name}\\s*=\\s*(\\S+)`, 'm'))?.[1];
   return { repo: field('repo'), ref: field('ref') };

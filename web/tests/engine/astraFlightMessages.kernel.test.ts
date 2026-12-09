@@ -4,14 +4,15 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
+import { buildAstraDesign } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { EngineCallError, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { MotorSpec, RocketTree, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -19,7 +20,7 @@ const scenario = JSON.parse(
   readFileSync(fileURLToPath(new URL('../contract/scenarios/a-simple-model-rocket.json', import.meta.url)), 'utf8'),
 ) as Scenario;
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
 beforeAll(async () => {
@@ -334,7 +335,7 @@ const BAD_DESIGNS: [string, RocketTree][] = [
 describe('astra design refusals', () => {
   it.each(BAD_DESIGNS)('refuses %s as OpenRocket does', (_label, tree) => {
     const theirs = refusal(() => engine().build(tree));
-    expect(refusal(() => buildAstraDesign(tree, { kernel: null, lengthUnit: () => 'cm' }))).toBe(theirs);
+    expect(refusal(() => buildAstraDesign(tree, { kernel, lengthUnit: () => 'cm' }))).toBe(theirs);
   });
 
   it('holds every refusal family', () => {

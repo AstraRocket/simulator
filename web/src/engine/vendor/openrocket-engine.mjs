@@ -54955,7 +54955,7 @@ a_OpenRocketEngine_simulateJsonImpl = ($rocketHandle, $optionsJson) => {
             $engine = iocs_BasicEventSimulationEngine__init_();
             $engine.$simulate($conditions);
             $data = $engine.$getFlightData();
-            $railNeeded = !$railAsked ? NaN : a_OpenRocketEngine_railLengthNeeded($ctx, $o, $railExitMinSpeed);
+            $railNeeded = !$railAsked ? NaN : a_OpenRocketEngine_railLengthNeeded($ctx, $o, $railExitMinSpeed, $coastProbe);
             var$6 = a_OpenRocketEngine_flightDataToJson($data, $fullSeries, a_OpenRocketEngine_appIds($ctx), $railAsked, $railNeeded);
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
@@ -55114,7 +55114,7 @@ a_OpenRocketEngine_buildConditions = ($ctx, $o) => {
         ($conditions.$getSimulationListenerList()).$add(a_GuideClearanceListener__init_0());
     return $conditions;
 },
-a_OpenRocketEngine_railLengthNeeded = ($ctx, $o, $minSpeed) => {
+a_OpenRocketEngine_railLengthNeeded = ($ctx, $o, $minSpeed, $coastProbe) => {
     let $probe, $listener;
     a_OpenRocketEngine_$callClinit();
     $probe = a_OpenRocketEngine_buildConditions($ctx, $o);
@@ -55122,6 +55122,7 @@ a_OpenRocketEngine_railLengthNeeded = ($ctx, $o, $minSpeed) => {
     $probe.$setMaxSimulationTime(jl_Math_min($probe.$getMaxSimulationTime(), 60.0));
     $listener = a_RailSpeedProbe__init_0($minSpeed, a_JsonLite_bool($o, $rt_s(2176), 0));
     ($probe.$getSimulationListenerList()).$add($listener);
+    ($probe.$getSimulationListenerList()).$add($coastProbe);
     (iocs_BasicEventSimulationEngine__init_()).$simulate($probe);
     return a_RailSpeedProbe_railLength($listener);
 },

@@ -1,19 +1,16 @@
-// The astra backend: the Rust kernel (fetched once per page or worker) and the TypeScript front end that builds designs.
-// It answers only from astra, every contract read; nothing is handed to OpenRocket, and a failed kernel load fails
-// the engine's load rather than falling back. Selected in Settings (docs/ENGINE.md,
-// Phase 6); the compare backend and the tests use it too.
-// The front end lives in engine-astra/ and imports nothing from the app but the contract's types.
-import { loadKernel, type AstraKernel } from '../../../../engine-astra/ts/kernel';
+// The astra backend: the Rust kernel (fetched once per page or worker), which builds every design and answers every
+// read. It answers only from astra, every contract read; nothing is handed to OpenRocket, and a failed kernel load
+// fails the engine's load rather than falling back. Selected in Settings (docs/ENGINE.md, Phase 6); the compare
+// backend and the tests use it too.
+// The loader is engine-astra/ts/, vendored into vendor/astra/ by engine-astra's build with the kernel it loads.
+import { loadKernel, type AstraKernel } from '../vendor/astra/kernel';
 import { withoutNoneSections } from '../noneSection';
-import { buildAstraDesign, type AstraDesign } from '../../../../engine-astra/ts/design';
-import { isLengthUnit } from '../../../../engine-astra/ts/aero/units';
-import { checkExpressions } from '../../../../engine-astra/ts/expressions/expressions';
-import { motorSimilarity, motorStatistics } from '../../../../engine-astra/ts/sim/motorCurve';
+import { AstraKernelUnavailable, astraHelpers, buildAstraDesign, type AstraDesign } from '../vendor/astra/design';
 import type { EngineBackend, EngineDesign } from '../contract';
 import type { AeroModelId, BatchRequest, BatchSummary } from '../types';
 import { errorMessage } from '../../services/app/errorMessage';
 
-export { AstraKernelUnavailable, AstraNotImplemented } from '../../../../engine-astra/ts/design';
+export { AstraKernelUnavailable, AstraNotImplemented } from '../vendor/astra/design';
 
 // In web/public/ beside the TeaVM modules; runtime-cached network first (vite.config.ts), so offline needs one visit.
 const KERNEL_URL = `${import.meta.env.BASE_URL}engine/astra-kernel.wasm`;
@@ -34,7 +31,12 @@ export function loadAstraKernel(): Promise<AstraKernel> {
   if (kernel === null) {
     const load = ++loads;
     kernel = loadKernel(fetch(KERNEL_URL), { onTrap: () => dropTrapped(load) }).then(
-      (k) => (loaded = k),
+      (k) => {
+        loaded = k;
+        if (pendingUnit !== null) acceptUnit(pendingUnit);
+        pendingUnit = null;
+        return k;
+      },
       (e: unknown) => {
         kernel = null;
         throw e;
@@ -63,12 +65,27 @@ export function __setAstraKernelForTests(k: AstraKernel | null): void {
 
 /** OpenRocket's default display unit; setLengthUnit ignores a symbol it does not know, as OpenRocket does. */
 let lengthUnit = 'cm';
+/** A unit set before the kernel loaded, which the kernel checks once it has. */
+let pendingUnit: string | null = null;
 let aeroModelDefault: AeroModelId = 'openrocket';
 /** Bumped by reset: every design built before it is void. */
 let generation = 0;
 
 /** Each design this backend built, read through its reset check; runBatch flies only these. */
 const builtDesigns = new WeakMap<EngineDesign, () => AstraDesign>();
+/** The designs built since the last reset, which frees them in the kernel; a dropped one frees itself. */
+let liveDesigns: WeakRef<AstraDesign>[] = [];
+
+/** The loaded kernel, for a read that cannot answer without it. */
+function kernelFor(method: string): AstraKernel {
+  if (loaded === null) throw new AstraKernelUnavailable(method);
+  return loaded;
+}
+
+function acceptUnit(symbol: string): void {
+  if (loaded === null) pendingUnit = symbol;
+  else if (astraHelpers.isLengthUnit(loaded, symbol)) lengthUnit = symbol;
+}
 
 /**
  * runBatch in the kernel: every sample of one design in one call, each its single flight's summary to the bit. A
@@ -130,9 +147,7 @@ export const astraBackend: EngineBackend = {
       lostListeners.delete(listener);
     };
   },
-  setLengthUnit: (symbol) => {
-    if (isLengthUnit(symbol)) lengthUnit = symbol;
-  },
+  setLengthUnit: acceptUnit,
   lengthUnit: () => lengthUnit,
   setAeroModelDefault: (model) => {
     aeroModelDefault = model;
@@ -146,14 +161,17 @@ export const astraBackend: EngineBackend = {
       lengthUnit: () => lengthUnit,
     });
     design.setAeroModel(aeroModelDefault);
+    liveDesigns.push(new WeakRef(design));
     return astraDesign(design);
   },
   reset: () => {
     generation++;
+    for (const ref of liveDesigns) ref.deref()?.free();
+    liveDesigns = [];
   },
   runBatch,
-  // api/Expressions read as OpenRocket reads it; no kernel needed. The faults are the contract's.
-  checkExpressions: (list) => checkExpressions(list),
+  // api/Expressions read as OpenRocket reads it, in the kernel. The faults are the contract's.
+  checkExpressions: (list) => astraHelpers.checkExpressions(kernelFor('checkExpressions'), list),
   standardPressurePa: (altitudeM) => {
     if (loaded === null) return null;
     // OpenRocketEngine.finiteArg: a non-finite or absurd altitude is refused, not answered.
@@ -162,14 +180,14 @@ export const astraBackend: EngineBackend = {
     }
     return loaded.standardPressure(altitudeM);
   },
-  // api/OpenRocketEngine's free motor reads, worked out in TypeScript (motorCurve.ts calls no kernel); still null
-  // until the backend is ready, as the contract has every backend answer. A curve OpenRocket cannot read fails
-  // similarity with its message, and gives statistics no answer, as the OpenRocket adapter does.
-  motorSimilarity: (a, b) => (loaded === null ? null : motorSimilarity(a, b)),
+  // api/OpenRocketEngine's free motor reads, in the kernel: null until the backend is ready, as the contract has
+  // every backend answer. A curve OpenRocket cannot read fails similarity with its message, and gives statistics no
+  // answer, as the OpenRocket adapter does.
+  motorSimilarity: (a, b) => (loaded === null ? null : astraHelpers.motorSimilarity(loaded, a, b)),
   motorStatistics: (curve) => {
     if (loaded === null) return null;
     try {
-      return motorStatistics(curve);
+      return astraHelpers.motorStatistics(loaded, curve);
     } catch {
       return null;
     }
