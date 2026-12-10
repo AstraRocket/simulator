@@ -9,10 +9,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
+import { buildAstraDesign, type AstraDesign } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import type { AeroSweepOptions, RocketTree } from '../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4 });
 
@@ -229,7 +230,7 @@ function score(supersonic: boolean): Card {
 }
 
 beforeAll(async () => {
-  kernel = await loadKernel(readFileSync(join(root, 'web', 'public', 'engine', 'astra-kernel.wasm')));
+  kernel = await loadKernel(astraKernelBytes());
 });
 
 describe.each([

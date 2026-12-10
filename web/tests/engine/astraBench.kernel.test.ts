@@ -2,12 +2,14 @@
 // one worker, for a single stage, a dual deploy and a staged design. Run by `npm run bench:astra` alone, never in the
 // unit suite, where other files share the machine. Each budget is several times the measured time, so a loaded
 // machine passes and a change that makes astra several times slower fails. ASTRA_BENCH_OR=1 times or-wasm on the same
-// work beside it, for the comparison that section records; that only prints.
-import { readFileSync } from 'node:fs';
+// work beside it, for the comparison that section records; that only prints. Each design's flight is also split at the
+// kernel's boundary (JSON and copies against the kernel's own time), and the requests it sent are kept for the native
+// split of the kernel's time (kernel/src/api.rs, boundary_cost); both only print.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import { KERNEL_IMPORTS, loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
@@ -15,6 +17,7 @@ import type { EngineBackend, EngineDesign } from '../../src/engine/contract';
 import type { BatchMetric, BatchRequest, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
 import { FLOWN } from './expressionCases';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: 1_800_000, hookTimeout: 1_800_000 });
 
@@ -114,25 +117,149 @@ async function loadWasmEngine(): Promise<any> {
   g.$rt_putStderrCustom ??= () => {};
   const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
   if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
+  // The engine's log lines dropped, as the app's sink drops them: printed, they bury the timings.
+  const drop = () => {};
+  const installImports = (imports: Record<string, unknown>) => {
+    imports.teavmConsole = { putcharStdout: drop, putcharStderr: drop };
+  };
+  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')), { installImports })).exports;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** What crosses the kernel's boundary while it is metered. */
+interface Meter {
+  /** ms inside the kernel's design exports: the Rust side, its JSON decode and encode included. */
+  kernel: number;
+  /** The answers' bytes as the kernel hands them over: the JSON and the f64 columns. */
+  answerBytes: number;
+  /** Each request as the loader wrote it, while capturing. */
+  capture: { kind: 'new' | 'call'; text: string }[] | null;
+}
+
+/**
+ * The kernel through the vendored loader, its design exports timed and their requests captured. The loader is not
+ * changed: WebAssembly.instantiate hands it an instance whose exports are wrapped.
+ */
+async function meteredKernel(meter: Meter): Promise<AstraKernel> {
+  const module = await WebAssembly.compile(astraKernelBytes());
+  const instance = await WebAssembly.instantiate(module, KERNEL_IMPORTS);
+  const raw = instance.exports as Record<string, unknown>;
+  const memory = raw['memory'] as WebAssembly.Memory;
+  const fn = (name: string) => raw[name] as (...args: number[]) => number;
+  const decoder = new TextDecoder();
+  const timed =
+    (name: string, kind: 'new' | 'call') =>
+    (...args: number[]): number => {
+      // The request is the last two arguments: its pointer and length.
+      const [ptr, len] = args.slice(-2) as [number, number];
+      meter.capture?.push({ kind, text: decoder.decode(new Uint8Array(memory.buffer, ptr, len)) });
+      const start = performance.now();
+      const answer = fn(name)(...args);
+      meter.kernel += performance.now() - start;
+      if (answer !== 0) meter.answerBytes += fn('astra_answer_size')(answer);
+      return answer;
+    };
+  const exports = {
+    ...raw,
+    astra_design_new: timed('astra_design_new', 'new'),
+    astra_design_call: timed('astra_design_call', 'call'),
+  };
+  const spy = vi
+    .spyOn(WebAssembly, 'instantiate')
+    .mockResolvedValueOnce({ exports } as unknown as WebAssembly.Instance);
+  try {
+    return await loadKernel(module);
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+/** One flight's time at the boundary (ms; each figure the median over runs). */
+interface Boundary {
+  /** design.simulate, end to end, as the app's worker calls it. */
+  total: number;
+  /** Inside the kernel's exports. */
+  kernel: number;
+  /** In JSON.stringify and JSON.parse: the request out, the answer's JSON in. */
+  stringify: number;
+  parse: number;
+  answerBytes: number;
+}
+
+/** A built design's flight, split at the boundary: its median over `runs` after warm-ups. */
+function boundaryMs(meter: Meter, design: EngineDesign, options: SimulationOptions, runs: number): Boundary {
+  const once = (): Boundary => {
+    meter.kernel = 0;
+    meter.answerBytes = 0;
+    const { stringify, parse } = JSON;
+    let inStringify = 0;
+    let inParse = 0;
+    JSON.stringify = ((...a: Parameters<typeof stringify>) => {
+      const t = performance.now();
+      try {
+        return stringify(...a);
+      } finally {
+        inStringify += performance.now() - t;
+      }
+    }) as typeof JSON.stringify;
+    JSON.parse = ((...a: Parameters<typeof parse>) => {
+      const t = performance.now();
+      try {
+        return parse(...a) as unknown;
+      } finally {
+        inParse += performance.now() - t;
+      }
+    }) as typeof JSON.parse;
+    let total: number;
+    try {
+      const start = performance.now();
+      design.simulate(options);
+      total = performance.now() - start;
+    } finally {
+      JSON.stringify = stringify;
+      JSON.parse = parse;
+    }
+    return { total, kernel: meter.kernel, stringify: inStringify, parse: inParse, answerBytes: meter.answerBytes };
+  };
+  for (let i = 0; i < 3; i++) once();
+  const all = Array.from({ length: runs }, once);
+  const mid = (key: keyof Boundary) => median(all.map((b) => b[key]));
+  return {
+    total: mid('total'),
+    kernel: mid('kernel'),
+    stringify: mid('stringify'),
+    parse: mid('parse'),
+    answerBytes: mid('answerBytes'),
+  };
+}
+
+/** Each design's timings, written to ASTRA_BENCH_OUT for scripts/astra-bench.mjs to print as one table. */
+interface BenchRow {
+  id: string;
+  budget: Budget;
+  astra: Budget;
+  expressions: { flight: number; batch100: number };
+  /** A flight with its summary only (as a batch's samples and the stability reads fly) and with every series. */
+  boundary?: { summary: Boundary; full: Boundary };
+  /** The requests the boundary's design and flights sent, for the native split (kernel/src/api.rs, boundary_cost). */
+  requests?: { kind: 'new' | 'call'; text: string }[];
+  or?: Budget;
+}
+const rows: BenchRow[] = [];
+
+afterAll(() => {
+  if (process.env.ASTRA_BENCH_OUT) writeFileSync(process.env.ASTRA_BENCH_OUT, JSON.stringify(rows));
+});
 
 describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () => {
   it.each(Object.entries(BUDGETS))('%s', async (id, budget) => {
     const s = scenario(id);
-    __setAstraKernelForTests(
-      await loadKernel(readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)))),
-    );
+    __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
     const mine = {
       flight: flightMs(astraBackend, s, 20),
       batch100: batchMs(astraBackend, s, 100, 3),
       batch1000: batchMs(astraBackend, s, 1000, 2),
     };
-    console.info(
-      `astra ${id}: flight ${mine.flight.toFixed(1)} ms, batch of 100 ${mine.batch100.toFixed(0)} ms, ` +
-        `batch of 1000 ${mine.batch1000.toFixed(0)} ms`,
-    );
     // The same with the 39 test expressions calculated in the flight (every operator, function, index and range).
     const withExpressions = {
       flight: flightMs(astraBackend, s, 20, { expressions: FLOWN }),
@@ -144,22 +271,30 @@ describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () 
         FLOWN.map((e) => ({ ...e, reduction: 'max' as const })),
       ),
     };
-    console.info(
-      `astra ${id} with ${FLOWN.length} expressions: flight ${withExpressions.flight.toFixed(1)} ms, ` +
-        `batch of 100 ${withExpressions.batch100.toFixed(0)} ms`,
-    );
+    const row: BenchRow = { id, budget, astra: mine, expressions: withExpressions };
+    rows.push(row);
+    // The flight split at the kernel's boundary, on a kernel whose exports are timed.
+    const meter: Meter = { kernel: 0, answerBytes: 0, capture: [] };
+    __setAstraKernelForTests(await meteredKernel(meter));
+    astraBackend.reset();
+    const design = setUp(astraBackend.build(s.tree), s);
+    const summary = { ...s.flight, series: 'summary' as const };
+    const full = { ...s.flight, series: 'full' as const };
+    design.simulate(summary);
+    design.simulate(full);
+    row.requests = meter.capture!;
+    meter.capture = null;
+    row.boundary = { summary: boundaryMs(meter, design, summary, 20), full: boundaryMs(meter, design, full, 20) };
+    astraBackend.reset();
+    __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
     if (process.env.ASTRA_BENCH_OR === '1') {
       __setEngineForTests((await loadWasmEngine()) as Parameters<typeof __setEngineForTests>[0]);
       const or = engine();
-      const theirs = {
+      row.or = {
         flight: flightMs(or, s, 20),
         batch100: batchMs(or, s, 100, 1),
         batch1000: batchMs(or, s, 1000, 1),
       };
-      console.info(
-        `or-wasm ${id}: flight ${theirs.flight.toFixed(1)} ms, batch of 100 ${theirs.batch100.toFixed(0)} ms, ` +
-          `batch of 1000 ${theirs.batch1000.toFixed(0)} ms`,
-      );
       __setEngineForTests(null);
     }
     expect(mine.flight).toBeLessThanOrEqual(budget.flight);

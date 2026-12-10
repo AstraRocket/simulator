@@ -116,7 +116,7 @@ El archivo lleva todas las piezas que la función construye: ojivas, transicione
 - Un grupo de tubos internos se escribe como un tubo por motor, cada uno donde lo pone el motor de cálculo.
 - El centro de presión es el estático del motor de cálculo, el valor que muestra la pestaña Diseño.
 
-El carenado de cámara es la única pieza que la función no sabe construir. Se deja fuera, y una nota lo indica. Una [pieza ignorada](./designing-a-rocket.md#ignoring-a-part) se queda fuera con todo lo que lleva dentro, como la dejan fuera las masas de las piezas y el centro de presión, y se avisa.
+Un **Carenado** es la única pieza que la función no sabe construir. Se deja fuera, y una nota lo indica. Una [pieza ignorada](./designing-a-rocket.md#ignoring-a-part) se queda fuera con todo lo que lleva dentro, como la dejan fuera las masas de las piezas y el centro de presión, y se avisa.
 
 ## Exportar el cohete entero para impresión 3D (`.3mf`) {#exporting-the-whole-rocket-for-3d-printing-3mf}
 

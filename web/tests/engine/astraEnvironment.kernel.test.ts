@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { loadKernel } from '../../src/engine/vendor/astra/kernel';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 2, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -29,9 +30,7 @@ const TARGETS: { id: string; load: () => Promise<any> }[] = [
 describe.each(TARGETS)('astra standard atmosphere on $id', (target) => {
   it('gives the same pressure at every altitude', async () => {
     const or = await target.load();
-    const kernel = await loadKernel(
-      readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url))),
-    );
+    const kernel = await loadKernel(astraKernelBytes());
     let worst = 0;
     const misses: string[] = [];
     for (let alt = -500; alt <= 90000; alt += 137.5) {

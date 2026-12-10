@@ -26,11 +26,11 @@ describe('Gradle dependency verification', () => {
   });
 
   it("copies the upstream file into upstream's checkout before it builds", () => {
-    const script = repo('web/scripts/build-openrocket.mjs');
-    expect(script).toContain("'../../engine-java/extract/upstream-verification-metadata.xml'");
+    const script = repo('engine-java/build-openrocket.mjs');
+    expect(script).toContain("join(HERE, 'extract', 'upstream-verification-metadata.xml')");
     expect(script).toMatch(/if \(!writeVerification\) \{[\s\S]*?copyFileSync\(VERIFICATION, metadata\)/);
     // The checks come before Gradle is first started.
-    expect(script.indexOf('withPinnedDistribution(ENGINE_BUILD)')).toBeLessThan(script.indexOf('execFileSync(gradlew'));
+    expect(script.indexOf('withPinnedDistribution(BUILD)')).toBeLessThan(script.indexOf('execFileSync(gradlew'));
     expect(script.indexOf('copyFileSync(VERIFICATION, metadata)')).toBeLessThan(script.indexOf('execFileSync(gradlew'));
   });
 

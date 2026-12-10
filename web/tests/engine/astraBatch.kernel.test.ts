@@ -6,18 +6,16 @@
 // a fresh design as a worker flies it, must give the same answer in the same order. A batch's custom expressions,
 // reduced by the kernel as they fly, must be each flight's series reduced, to the bit.
 //
-// The kernel's own batch golden (kernel/tests/batch_golden.rs) flies batches recorded here natively; the WASM build
-// must print the same lines. ASTRA_WRITE_BATCH_FIXTURES=1 rewrites the recorded buffers (after a layout change), then
-// `ASTRA_WRITE_GOLDEN=1 cargo test --test batch_golden` in engine-astra/kernel the golden.
+// The kernel's own batch golden (kernel/tests/batch_golden.rs) flies the recorded batches natively; the WASM build
+// must print the same lines.
 //
 // Against OpenRocket, the contract suite's batch section holds astra's runBatch to the flight bands.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
-import { buildAstraDesign } from '../../../engine-astra/ts/design';
-import { BatchResultRow, STATUS_OK } from '../../../engine-astra/ts/layout.generated';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { astraHelpers, buildAstraDesign } from '../../src/engine/vendor/astra/design';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { AstraOnlyReductionError } from '../../src/engine/astraOnly';
 import { batchBySimulating, batchChunks, mergeBatchChunks } from '../../src/engine/batch';
@@ -34,6 +32,7 @@ import type {
 import type { Scenario } from '../contract/scenario';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { expr, FLOWN } from './expressionCases';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -43,7 +42,7 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .sort()
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
 beforeAll(async () => {
@@ -262,36 +261,14 @@ const GOLDEN = [
   'clustered-motors',
 ];
 
-const batchesDir = fileURLToPath(new URL('../../../engine-astra/kernel/tests/batches/', import.meta.url));
-
 /** A recorded batch whose samples also reduce the flown expressions. */
 const EXPRESSION_BATCH = 'two-stage-high-power-rocket';
 
-/**
- * kernel/tests/batch_golden.rs's line: each sample's status, how many were flown again, FNV-1a over the answer but the
- * failure weight of each row that flew (only a failed sample sets it).
- */
-function goldenLine(name: string, bytes: Uint8Array, count: number): string {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const field = (i: number, f: keyof typeof BatchResultRow.fields) =>
-    view.getUint32(i * BatchResultRow.size + BatchResultRow.fields[f].offset, true);
-  const size = BatchResultRow.size;
-  const weight = BatchResultRow.fields.failureW.offset;
-  const skipped = (i: number) =>
-    i < count * size &&
-    i % size >= weight &&
-    i % size < weight + 8 &&
-    field(Math.floor(i / size), 'status') === STATUS_OK;
-  let h = 0xcbf29ce484222325n;
-  bytes.forEach((b, i) => {
-    if (!skipped(i)) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
-  });
-  const statuses = Array.from({ length: count }, (_, i) => field(i, 'status'));
-  const flownAgain = Array.from({ length: count }, (_, i) => field(i, 'flownAgain')).filter((r) => r !== 0).length;
-  return `${name} samples=${count} statuses=${statuses.join(',')} flown_again=${flownAgain} fnv=${h.toString(16).padStart(16, '0')}`;
-}
+const batchesDir = fileURLToPath(new URL('../../../engine-astra/kernel/tests/batches/', import.meta.url));
 
 describe('the batch golden: the WASM build against the native one', () => {
+  // ASTRA_WRITE_BATCH_FIXTURES=1 rewrites the recorded buffers (after a layout change), then
+  // `ASTRA_WRITE_GOLDEN=1 cargo test --test batch_golden` in engine-astra/kernel the golden.
   it('flies the recorded buffers to the lines the native build printed, no sample flown again in full', () => {
     const write = process.env.ASTRA_WRITE_BATCH_FIXTURES === '1';
     if (write) mkdirSync(batchesDir, { recursive: true });
@@ -310,21 +287,24 @@ describe('the batch golden: the WASM build against the native one', () => {
       for (const stage of s.setup.groundedStages) design.setStageActiveById(stage, false);
       const request = name === id ? requestFor(s) : { ...requestFor(s), expressions: expressionsFor(0) };
       const buffers = design.batchBuffers(request);
+      design.free();
+      const models = new Uint8Array(buffers.models);
+      const samples = new Uint8Array(buffers.samples);
       const modelsFile = join(batchesDir, `${name}.models.bin`);
       const samplesFile = join(batchesDir, `${name}.samples.bin`);
       if (write) {
-        writeFileSync(modelsFile, buffers.models);
-        writeFileSync(samplesFile, buffers.samples);
+        writeFileSync(modelsFile, models);
+        writeFileSync(samplesFile, samples);
       } else {
         // The recorded buffers are what the front end compiles today.
         const rerun = `${name}: rerun with ASTRA_WRITE_BATCH_FIXTURES=1`;
-        expect(new Uint8Array(readFileSync(modelsFile)), rerun).toEqual(buffers.models);
-        expect(new Uint8Array(readFileSync(samplesFile)), rerun).toEqual(buffers.samples);
+        expect(new Uint8Array(readFileSync(modelsFile)), rerun).toEqual(models);
+        expect(new Uint8Array(readFileSync(samplesFile)), rerun).toEqual(samples);
       }
-      const { bytes, rows } = kernel.batch(buffers.models, buffers.samples, buffers.count, buffers.expressions);
-      expect(rows.map((r) => r.flownAgain)).toEqual(rows.map(() => 0));
-      lines.push(goldenLine(name, bytes, buffers.count));
+      // kernel/tests/batch_golden.rs's line (kernel/src/golden.rs), printed by the .wasm.
+      lines.push(astraHelpers.batchGoldenLine(kernel, name, models, samples));
     }
+    for (const line of lines) expect(line).toMatch(/ flown_again=0 /);
     if (write) return;
     const golden = readFileSync(join(batchesDir, 'golden.txt'), 'utf8').replace(/\r\n/g, '\n');
     expect(`${lines.join('\n')}\n`).toBe(golden);

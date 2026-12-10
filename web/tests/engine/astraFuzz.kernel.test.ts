@@ -25,8 +25,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
+import { astraHelpers, buildAstraDesign, type AstraDesign } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { EngineCallError, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
@@ -46,6 +46,7 @@ import { DATA_DIR } from '../testing/dataDir';
 import { loadEngine } from '../testing/kernelGeometry';
 import { serveData } from '../testing/serveData';
 import { drawCase, type FuzzCase } from './fuzz/generate';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 600_000 });
 
@@ -126,7 +127,7 @@ function load(): Promise<void> {
     orJs = await loadEngine();
     raw = orJs;
     __setEngineForTests(orJs);
-    kernel = await loadKernel(readFileSync(join(web, 'public', 'engine', 'astra-kernel.wasm')));
+    kernel = await loadKernel(astraKernelBytes());
     // The backend's own reads (checkExpressions, the motor statistics and similarity) answer only once it is loaded.
     __setAstraKernelForTests(kernel);
   })();
@@ -855,7 +856,7 @@ const CASES: (() => FuzzCase)[] = !enabled
           return saved.smallest ?? saved.original ?? (saved as unknown as FuzzCase);
         },
       ]
-    : Array.from({ length: COUNT }, (_, i) => () => drawCase(SEED, START + i));
+    : Array.from({ length: COUNT }, (_, i) => () => drawCase(SEED, START + i, astraHelpers.expressionSymbols(kernel)));
 
 describe.runIf(enabled)('astra fuzz', () => {
   it.each(CASES.map((f, i) => [caseFile ? caseFile : `${SEED}:${START + i}`, f] as const))(

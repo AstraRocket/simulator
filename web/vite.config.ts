@@ -317,7 +317,8 @@ export default defineConfig({
     },
   },
   // The sim worker dynamic-imports the engine; only ES format can code-split.
-  // The astra front end is source in ../engine-astra; without this the dev server refuses files outside web/.
+  // astra's fairing reader and contract types are source in ../engine-astra; without this the dev server refuses files
+  // outside web/.
   server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), resolvePath(process.cwd(), '../engine-astra')] } },
   worker: { format: 'es' },
 });

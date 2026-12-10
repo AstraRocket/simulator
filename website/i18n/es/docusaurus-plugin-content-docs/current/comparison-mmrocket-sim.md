@@ -27,7 +27,7 @@ Ambos son aplicaciones de navegador de autores independientes, sin instalación,
 | Función de mmrocket-sim | Aquí |
 | --- | --- |
 | **Modelos aerodinámicos seleccionables, incluido el supersónico (beta)** | En parte. Con el motor Astra esta aplicación ofrece dos: el Barrowman extendido de OpenRocket y el [modelo MMRocket](./settings.md#flight-model), que vuela juntas sus extensiones al estilo RASAero (correcciones supersónicas, interferencia de aletas, mínimo para ojivas cortas, perfiles de aleta). Sus otros modelos no están aquí. |
-| **Carenados de cámara** | Con el motor Astra: un **Carenado** con la resistencia de mmrocket-sim (Hoerner, según su forma delantera y trasera) y la sustentación de banda delgada, guardado en el `.ork` como lo guarda mmrocket-sim. Con OpenRocket vuela solo como masa. Ver [Diseñar un cohete](./designing-a-rocket.md#shrouds-and-protuberances). |
+| **Carenados** (de cámara) | Con el motor Astra: un **Carenado** con la resistencia de mmrocket-sim (Hoerner, según su forma delantera y trasera) y la sustentación de banda delgada, guardado en el `.ork` como lo guarda mmrocket-sim. Con OpenRocket vuela solo como masa. Ver [Diseñar un cohete](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Protuberancias** (bultos que solo aportan resistencia, como canaletas) | Con el motor Astra, con las clases de resistencia de mmrocket-sim, guardadas en el `.ork` como las guarda mmrocket-sim. OpenRocket no las vuela. Ver [Diseñar un cohete](./designing-a-rocket.md#shrouds-and-protuberances). |
 | **Orificios de ventilación y de marcado en un tubo** | No disponible, ni previsto. |
 | **Ajuste a la masa y el CG medidos** | Disponible, mediante las sustituciones de masa y CG. No hay una masa de lastre sugerida. |

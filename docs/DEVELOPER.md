@@ -43,7 +43,7 @@ npm install
 npm run check
 ```
 
-It covers `npm run build`, `npm run test` and `npm run test:e2e`, so there is no need to run those as well, and adds what they leave out and CI does not: format, spell, knip, dupes, the repo checks, the docs typecheck, the desktop comparisons and the engine audit. Every step runs even after one fails, and a pass/fail table comes at the end. The steps are listed below under `npm run test:<step>` and `npm run typecheck:docs`.
+It covers `npm run build`, `npm run test` and `npm run test:e2e`, so there is no need to run those as well, and adds what they leave out and CI does not: format, spell, knip, dupes, the repo checks, the docs typecheck, the engine audit and the astra kernel's fmt, clippy and `cargo test`. After a change to the `.ork` or `.rkt` writer, an importer or the catalogs, also run `npm run check -- desktop helpers`. Every step runs even after one fails, and a pass/fail table comes at the end. The steps are listed below under `npm run test:<step>` and `npm run typecheck:docs`.
 
 **Run the app** (from `web/`):
 
@@ -68,16 +68,19 @@ npm run test:e2e:sections # the same suite one section at a time (shell, design,
 npm run check        # THE ONE TO RUN BEFORE YOU PUSH, in place of build, test and
                      # test:e2e: every test and check in the project (all unit tests,
                      # all e2e, the offline and update checks, format, spell, the
-                     # desktop comparisons, the engine audit), then one pass/fail
-                     # table. If OpenRocket needs building, it stops and says how.
-                     # The engine step needs a JDK. The desktop step opens the files
-                     # the app saves in desktop OpenRocket and compares every part
-                     # read back with what the app's kernel flies; it and helpers
-                     # (the Java helpers compiled) need a JDK and
+                     # engine audit, the astra kernel), then one pass/fail table.
+                     # A step whose tool is missing is SKIP in the table, with the
+                     # command that sets it up; named on its own, it stops the run.
+                     # The engine step needs a JDK; astra needs rustup.
+npm run check -- desktop helpers # only when named, after a change to the .ork or
+                     # .rkt writer, an importer or the catalogs. desktop opens the
+                     # files the app saves in desktop OpenRocket and compares every
+                     # part read back with what the app's kernel flies; helpers
+                     # compiles the Java helpers. Both need a JDK and
                      # `npm run openrocket:build`, once and after each engine repin.
 npm run check -- <step> ... # only those steps, e.g. `npm run check -- repo desktop`
 npm run test:<step>  # one step of check: types, lint, build, format, spell, knip,
-                     # dupes, unit, repo, desktop, helpers, e2e, engine
+                     # dupes, unit, repo, desktop, helpers, e2e, engine, astra
 npm run typecheck:docs # the docs step of check: `npm run typecheck` in website/
 npm run test:coverage # the unit suite with coverage and its floors. `check` leaves it
                      # out, since it repeats the unit suite; `npm run check -- coverage`
@@ -90,6 +93,7 @@ npm run metrics      # the figures docs/CODE_QUALITY.md grades on: function size
 npm run dupes        # jscpd copy-paste check over src (see below); part of check
 npm run openrocket:build # clones and builds the OpenRocket commit the engine is
                      # extracted from, into engine-java/.openrocket-build.
+                     # It runs engine-java's own `npm run openrocket:build`.
                      # ~350 s, which is why it is not a CI gate and you run it by hand.
 ```
 
@@ -207,7 +211,7 @@ npm run sync:contributors            # GitHub contributors → public/data/contr
 #   avatars are inlined as data URIs; set GITHUB_TOKEN to avoid the 60 req/hour unauthenticated limit
 ```
 
-**The pinned build.** The catalogs are built against the OpenRocket commit the engine is extracted from (`ref` in `engine-java/extract/UPSTREAM`), the same build the desktop checks use. `npm run openrocket:build` fetches that commit into `engine-java/.openrocket-build` (gitignored), checks out the parts database it pins as its submodule, and builds it. Every step that reads OpenRocket refuses a build of any other commit, because a digest is right only for the build it was computed with. Bumping `UPSTREAM` therefore moves the catalogs too: rebuild, then rerun the sync steps.
+**The pinned build.** The catalogs are built against the OpenRocket commit the engine is extracted from (`ref` in `engine-java/extract/UPSTREAM`), the same build the desktop checks use. `npm run openrocket:build` (engine-java's `build-openrocket.mjs`) fetches that commit into `engine-java/.openrocket-build` (gitignored), checks out the parts database it pins as its submodule, and builds it. Every step that reads OpenRocket refuses a build of any other commit, because a digest is right only for the build it was computed with. Bumping `UPSTREAM` therefore moves the catalogs too: rebuild, then rerun the sync steps.
 
 **Verified Gradle downloads.** Gradle runs what it downloads, so all three Gradle builds (the engine in `engine-java/`, the pristine reference in `engine-java/reference/`, and upstream's build in `.openrocket-build`) check every Maven and plugin artifact against a committed SHA-256. A build that resolves anything unrecorded, or anything whose bytes changed, stops with "Dependency verification failed".
 
@@ -303,7 +307,7 @@ What CI gates on the PR itself (`.github/workflows/gates.yml`):
 | `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways  |
 | `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                     |
 | `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                  |
-| `astra`          | `cargo fmt --check`, `cargo clippy` (warnings as errors) and `npm run check` (`cargo test`) in `engine-astra/` |
+| `astra`          | `npm run check` in `engine-astra/`: `cargo fmt --check`, `cargo clippy` (warnings as errors) and `cargo test` |
 | `astra-wasm`     | on Windows: the kernel's release build must equal the vendored `web/public/engine/astra-kernel.wasm`           |
 
 Parity and the engine rebuild are not CI gates. After a change under `engine-java/` or to the vendored engine, run `npm run audit` in `engine-java/` (needs a JDK): parity, a rebuild that fails if the vendored engine binaries are not a build of the source, the extraction check, the pinned upstream date, and the aero scorecards. It stops at the first failure and names the step.

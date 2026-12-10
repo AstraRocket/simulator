@@ -1,18 +1,19 @@
-// mmrocket-sim's camera shroud (`fairing`) and drag bump (`protuberance`): lowered to the carriers mmrocket-sim flies
-// (engine-astra/ts/mass/bodyAttachments.ts), flown with their drag on astra (CD_BODY_* overrides), built as mass alone (a fairing)
+// mmrocket-sim's fairing and drag bump (`protuberance`): lowered to the carriers mmrocket-sim flies
+// (engine-astra/kernel/src/front/attachments.rs), flown with their drag on astra (CD_BODY_* overrides), built as mass alone (a fairing)
 // or not at all (a protuberance) on OpenRocket.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../../engine-astra/ts/kernel';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { astraHelpers } from '../../src/engine/vendor/astra/design';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { OpenRocketDesign, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
-import { surfaceBumpFrontalArea, withAttachmentCarriers } from '../../../engine-astra/ts/mass/bodyAttachments';
 import { withoutProtuberances } from '../../src/engine/protuberances';
 import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -21,10 +22,14 @@ const SIMPLE = JSON.parse(readFileSync(join(scenarioDir, 'dual-parachute-deploym
 const TUBE = '4e4dafc4-7444-4dd7-a555-6d5efad56f50';
 const R = 0.028321;
 
+let kernel: AstraKernel;
+const withAttachmentCarriers = (tree: RocketTree): RocketTree => astraHelpers.attachmentCarriers(kernel, tree);
+const surfaceBumpFrontalArea = (r: number, w: number, h: number): number =>
+  astraHelpers.surfaceBumpFrontalArea(kernel, r, w, h);
+
 beforeAll(async () => {
-  __setAstraKernelForTests(
-    await loadKernel(readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)))),
-  );
+  kernel = await loadKernel(astraKernelBytes());
+  __setAstraKernelForTests(kernel);
   __setEngineForTests(await import('../../src/engine/vendor/openrocket-engine.mjs'));
 });
 
@@ -53,10 +58,10 @@ const find = (tree: RocketTree, id: string): ComponentNode | undefined => {
   return walk(tree.components);
 };
 
-const SHROUD: ComponentNode = {
+const FAIRING: ComponentNode = {
   type: 'fairing',
-  id: 'shroud',
-  name: 'Camera shroud',
+  id: 'fairing',
+  name: 'Fairing',
   length: 0.08,
   width: 0.025,
   height: 0.02,
@@ -75,8 +80,8 @@ const BUMP: ComponentNode = {
 };
 
 describe('the carriers mmrocket-sim flies', () => {
-  it('lowers a shroud to a one-fin strake carrying its scaled drag and its mass', () => {
-    const c = find(withAttachmentCarriers(withPart(SHROUD)), 'shroud')!;
+  it('lowers a fairing to a one-fin strake carrying its scaled drag and its mass', () => {
+    const c = find(withAttachmentCarriers(withPart(FAIRING)), 'fairing')!;
     const aRef = Math.PI * R * R;
     const area = surfaceBumpFrontalArea(R, 0.025, 0.02);
     expect(c).toMatchObject({
@@ -94,7 +99,7 @@ describe('the carriers mmrocket-sim flies', () => {
       cdReferenceRadius: R,
     });
     expect(c['overrideCD']).toBeCloseTo((((0.25 + 1.05) / 2) * area) / aRef, 12);
-    // The crescent under a flat-bottomed shroud adds to its W×H face.
+    // The crescent under a flat-bottomed fairing adds to its W×H face.
     expect(area).toBeGreaterThan(0.025 * 0.02);
   });
 
@@ -116,7 +121,7 @@ describe('the carriers mmrocket-sim flies', () => {
   });
 
   it('leaves a tree with neither part as it is, and takes protuberances out for OpenRocket', () => {
-    expect(withAttachmentCarriers(SIMPLE.tree)).toBe(SIMPLE.tree);
+    expect(withAttachmentCarriers(SIMPLE.tree)).toEqual(SIMPLE.tree);
     expect(find(withoutProtuberances(withPart(BUMP)), 'bump')).toBeUndefined();
   });
 });
@@ -130,13 +135,13 @@ const totalCd = (tree: RocketTree, mach: number) =>
   fresh(tree).aeroSweep({ machMin: mach, machMax: mach, machStep: 0.1 }).powerOff.total[0]!;
 
 describe('on astra', () => {
-  it("adds a shroud's drag: its override at Mach 0.3, following the airframe's drag at other speeds", () => {
+  it("adds a fairing's drag: its override at Mach 0.3, following the airframe's drag at other speeds", () => {
     const plain = totalCd(SIMPLE.tree, 0.3);
-    const shrouded = withPart(SHROUD);
-    const carrier = find(withAttachmentCarriers(shrouded), 'shroud')!;
-    expect(totalCd(shrouded, 0.3) - plain).toBeCloseTo(carrier['overrideCD'] as number, 9);
-    // Supersonic the airframe's drag, and the shroud's with it, is not what it was at Mach 0.3.
-    const fast = totalCd(shrouded, 2) - totalCd(SIMPLE.tree, 2);
+    const faired = withPart(FAIRING);
+    const carrier = find(withAttachmentCarriers(faired), 'fairing')!;
+    expect(totalCd(faired, 0.3) - plain).toBeCloseTo(carrier['overrideCD'] as number, 9);
+    // Supersonic the airframe's drag, and the fairing's with it, is not what it was at Mach 0.3.
+    const fast = totalCd(faired, 2) - totalCd(SIMPLE.tree, 2);
     expect(fast).toBeGreaterThan(0);
     expect(Math.abs(fast - (carrier['overrideCD'] as number))).toBeGreaterThan(1e-4);
   });

@@ -1,10 +1,9 @@
 // The differential fuzz's cases (astraFuzz.kernel.test.ts): a seeded design, its motors, and the options every
-// contract read flies, drawn at random from what the engine tree accepts (engine-astra/ts/mass/factory.ts and the
+// contract read flies, drawn at random from what the engine tree accepts (kernel/src/front/factory.rs and the
 // OpenRocket facade's ComponentFactory read the same keys). A case is plain data, so a failing one is saved and
 // replayed as it was drawn.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EXPRESSION_SYMBOLS } from '../../../../engine-astra/ts/layout.generated';
 import type {
   AeroSweepOptions,
   BatchExpression,
@@ -700,7 +699,8 @@ function drawDesign(d: Draw): { tree: RocketTree; setup: DesignSetup } {
 
 // ---- Custom expressions ----
 
-const SYMBOLS = EXPRESSION_SYMBOLS.filter((s) => s !== 'tc');
+/** The built-in symbols an expression draws from, astra's clock aside: set by drawCase from the kernel's list. */
+let SYMBOLS: readonly string[] = [];
 /** Variables with a value at every point, safe to round (a NaN rounded is a known difference, DIVERGENCE.md). */
 const ALWAYS = ['t', 'h', 'Vt', 'm', 'Vz', 'Az'];
 const UNARY = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'abs', 'floor', 'ceil', 'log', 'log10', 'cbrt'];
@@ -997,8 +997,12 @@ function spoil(d: Draw, c: FuzzCase): void {
   (fits.length ? d.pick(fits) : d.pick(nodes))[key] = value;
 }
 
-/** The case drawn for `index` under `seed`: the same pair always draws the same case. */
-export function drawCase(seed: number, index: number): FuzzCase {
+/**
+ * The case drawn for `index` under `seed`, its expressions drawn from `symbols` (the kernel's expressionSymbols, in its
+ * order): the same three always draw the same case.
+ */
+export function drawCase(seed: number, index: number, symbols: readonly string[]): FuzzCase {
+  SYMBOLS = symbols.filter((s) => s !== 'tc');
   const d = new Draw(rng(Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1) + index * 0x85ebca6b));
   const { tree, setup } = drawDesign(d);
   const models: Models = {};

@@ -1,18 +1,13 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { KERNEL_IMPORTS } from '../../../engine-astra/ts/kernel';
+import { KERNEL_IMPORTS } from '../../src/engine/vendor/astra/kernel';
 import type { RocketTree } from '../../src/engine/types';
 import { renderWithProviders } from '../testing/renderWithProviders';
+import { astraKernelBytes } from '../testing/astraKernel';
 import i18n from '../../src/i18n';
 
-// From the path, not a URL: jsdom's URL is not Node's, and fileURLToPath refuses it.
-const bytes = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'engine', 'astra-kernel.wasm'),
-);
+const bytes = astraKernelBytes();
 const wasmResponse = () => new Response(bytes, { headers: { 'content-type': 'application/wasm' } });
 
 const tree = {
@@ -50,11 +45,11 @@ describe('the engine store, when the astra kernel traps on the main thread', () 
       .mockImplementationOnce(() => Promise.resolve(new Response('gone', { status: 404 })))
       .mockImplementationOnce(() => Promise.resolve(wasmResponse()));
     vi.stubGlobal('fetch', fetchSpy);
-    // The first kernel traps for real on its standard pressure: astra_check_model told to write past memory's end.
+    // The first kernel traps for real on its standard pressure: astra_design_call told to read past memory's end.
     const module = new WebAssembly.Module(bytes);
     const real = (await WebAssembly.instantiate(module, KERNEL_IMPORTS)).exports as Record<string, unknown>;
-    const checkModel = real.astra_check_model as (model: number, len: number, out: number) => number;
-    const exports = { ...real, astra_standard_pressure: () => checkModel(0, 0, 0xffff_fff0) };
+    const call = real.astra_design_call as (handle: number, ptr: number, len: number) => number;
+    const exports = { ...real, astra_standard_pressure: () => call(0, 0xffff_fff0, 64) };
     vi.spyOn(WebAssembly, 'instantiateStreaming').mockResolvedValueOnce({
       module,
       instance: { exports } as unknown as WebAssembly.Instance,

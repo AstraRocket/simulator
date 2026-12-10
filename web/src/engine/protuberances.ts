@@ -1,5 +1,5 @@
 // mmrocket-sim's drag bump (`protuberance`) on the OpenRocket backends, which do not fly it. Astra flies it and the
-// camera shroud itself (engine-astra/ts/mass/bodyAttachments.ts); the OpenRocket backends build a shroud as its mass.
+// fairing itself (engine-astra/kernel/src/front/attachments.rs); the OpenRocket backends build a fairing as its mass.
 import type { ComponentNode, RocketTree } from './types';
 
 const isNode = (n: unknown): n is ComponentNode => typeof n === 'object' && n !== null && !Array.isArray(n);

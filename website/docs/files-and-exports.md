@@ -116,7 +116,7 @@ The file holds every part the feature builds: nose cones, transitions, body tube
 - An inner tube cluster is written as one tube per motor, each where the engine puts it.
 - The center of pressure is the engine's static one, the figure the Design tab shows.
 
-The camera shroud is the one part the feature has no builder for. It is left out, and a note says so. An [ignored part](./designing-a-rocket.md#ignoring-a-part) is left out with everything inside it, as the part masses and center of pressure leave it out, and noted.
+A **Fairing** is the one part the feature has no builder for. It is left out, and a note says so. An [ignored part](./designing-a-rocket.md#ignoring-a-part) is left out with everything inside it, as the part masses and center of pressure leave it out, and noted.
 
 ## Exporting the whole rocket for 3D printing (`.3mf`)
 

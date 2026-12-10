@@ -6,11 +6,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel, type TableRowValues } from '../../../engine-astra/ts/kernel';
-import { machGrid } from '../../../engine-astra/ts/aero/table';
+import { astraHelpers, buildAstraDesign, type TableRowValues } from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import type { Scenario } from '../contract/scenario';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4 });
 
@@ -38,7 +38,7 @@ let kernel: AstraKernel;
 const worst = new Map<string, { rel: number; where: string }>();
 
 beforeAll(async () => {
-  const bytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+  const bytes = astraKernelBytes();
   kernel = await loadKernel(bytes);
 });
 
@@ -74,7 +74,7 @@ describe.each([
     const table = d.aeroTable(MAX_MACH, MAX_AOA_DEG);
 
     // Exact at a node.
-    const node = machGrid(MAX_MACH)[37]!;
+    const node = astraHelpers.aeroTableGrid(kernel, MAX_MACH, MAX_AOA_DEG).machs[37]!;
     expect(table.lookup(node, 0)).toEqual(table.direct(node, 0));
 
     const pairs = [...points(SAMPLES)].map(

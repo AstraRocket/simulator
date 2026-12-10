@@ -71,7 +71,8 @@ const productionCode = (files, nonNull = NON_NULL_OUTSIDE_INDEX) => ({
 });
 
 /**
- * engine-astra's TypeScript ships in the app (backends/astra.ts imports it), so it is held to what web's source is.
+ * engine-astra's TypeScript ships in the app (its loader copied into src/engine/vendor/astra/, its fairing reader and
+ * contract types imported as source), so it is held to what web's source is.
  * ESLint lints a file with the config nearest to it, and only files under that config's directory, so
  * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts and engine-astra/contract.
  */

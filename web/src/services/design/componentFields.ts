@@ -499,7 +499,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
     ...PACKED,
     ...RADIAL_PLACEMENT,
   ],
-  // mmrocket-sim's camera shroud and drag bump; the Astra engine flies their drag.
+  // mmrocket-sim's fairing and drag bump; the Astra engine flies their drag.
   fairing: [
     { key: 'length', label: 'length', kind: 'length' },
     { key: 'width', label: 'width', kind: 'length' },

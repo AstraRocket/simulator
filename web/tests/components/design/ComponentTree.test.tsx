@@ -74,7 +74,7 @@ describe('ComponentTree add list', () => {
   });
 
   const NOT_OFFERED: Record<string, string> = {
-    fairing: "mmrocket-sim's shroud, offered on the Astra engine only",
+    fairing: "mmrocket-sim's fairing, offered on the Astra engine only",
     protuberance: "mmrocket-sim's drag bump, offered on the Astra engine only",
   };
 
@@ -89,7 +89,7 @@ describe('ComponentTree add list', () => {
     expect([...offered].sort()).toEqual([...expected].sort());
   });
 
-  it("offers mmrocket-sim's shroud and drag bump on the Astra engine", () => {
+  it("offers mmrocket-sim's fairing and drag bump on the Astra engine", () => {
     useEngineStore.setState({ backend: 'astra' });
     try {
       renderWithProviders(<ComponentTree tree={TREE} selectedId="b1" onSelect={() => {}} onAdd={() => {}} />);

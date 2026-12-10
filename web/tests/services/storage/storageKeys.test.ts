@@ -31,6 +31,8 @@ const walk = (dir: string, out: string[] = []): string[] => {
         '.docusaurus',
         'test-results',
         'engine-java',
+        // Cargo's build output under engine-astra/kernel: thousands of files, none of them ours.
+        'target',
       ].includes(entry)
     )
       continue;
@@ -60,7 +62,8 @@ describe('the storage namespace has one home', () => {
       .filter((rel) => !ALLOWED.has(rel))
       .sort();
     expect(offenders).toEqual([]);
-  });
+    // It reads the whole repository: under a full parallel run the disk, not the walk, sets the pace.
+  }, 30_000);
 
   it('allows no file that does not spell a key', () => {
     const stale = [...ALLOWED].filter((rel) => {

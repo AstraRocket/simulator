@@ -18,9 +18,13 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign, type AstraFlight } from '../../../engine-astra/ts/design';
-import { loadKernel, type AstraKernel } from '../../../engine-astra/ts/kernel';
-import { FlightBranchRow, FlightHeader, FlightRow, STATUS_OK } from '../../../engine-astra/ts/layout.generated';
+import {
+  astraHelpers,
+  buildAstraDesign,
+  type AstraDesign,
+  type AstraFlight,
+} from '../../src/engine/vendor/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -29,6 +33,7 @@ import type { Scenario } from '../contract/scenario';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { FLOWN } from './expressionCases';
+import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 2, hookTimeout: KERNEL_TEST_TIMEOUT_MS * 2 });
 
@@ -55,7 +60,7 @@ const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
   ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
 ];
 
-const kernelBytes = readFileSync(fileURLToPath(new URL('../../public/engine/astra-kernel.wasm', import.meta.url)));
+const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
 /** A scenario's setup, and Rogers Kbf set on the design: each engine's own switch, which the contract does not carry. */
@@ -1397,35 +1402,6 @@ const slug = (id: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/**
- * kernel/tests/flight_golden.rs's line: FNV-1a over the whole answer but each point's computation time (wall-clock, so
- * no two runs agree) and, when it flew, the header's failure weight (only a failed flight sets it), the apogee's bits.
- */
-function goldenLine(name: string, bytes: Uint8Array): string {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const header = (field: keyof typeof FlightHeader.fields) => FlightHeader.fields[field].offset;
-  const u32 = (field: keyof typeof FlightHeader.fields) => view.getUint32(header(field), true);
-  const rows = FlightHeader.size + u32('branchCount') * FlightBranchRow.size;
-  const end = rows + u32('rowCount') * FlightRow.size;
-  const clock = FlightRow.fields.computationTime.offset;
-  const weight = header('failureW');
-  const ok = u32('status') === STATUS_OK;
-  const skipped = (i: number) => {
-    const at = (i - rows) % FlightRow.size;
-    return ok && ((i >= weight && i < weight + 8) || (i >= rows && i < end && at >= clock && at < clock + 8));
-  };
-  let h = 0xcbf29ce484222325n;
-  bytes.forEach((b, i) => {
-    if (!skipped(i)) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
-  });
-  const apogee = view.getBigUint64(header('maxAltitude'), true);
-  const hex = (v: bigint) => v.toString(16).padStart(16, '0');
-  return (
-    `${name} status=${u32('status')} end=${u32('end')} branches=${u32('branchCount')} rows=${u32('rowCount')} ` +
-    `events=${u32('eventCount')} warnings=${u32('warningCount')} apogee=${hex(apogee)} fnv=${hex(h)}`
-  );
-}
-
 describe('the flight golden: the WASM build against the native one', () => {
   beforeAll(async () => {
     kernel = await loadKernel(kernelBytes);
@@ -1440,22 +1416,24 @@ describe('the flight golden: the WASM build against the native one', () => {
       const buffers = setUp(buildAstraDesign(c.tree, { kernel, lengthUnit: () => 'cm' }), c.setup).flightBuffers(
         c.options,
       );
+      const model = new Uint8Array(buffers.model);
       // A flight asking for the rail exit probe records the probe's flight too, under its own name.
-      const flights: [string, Uint8Array][] = [[slug(id), buffers.options]];
-      if (buffers.probe !== null) flights.push([`${slug(id)}-probe`, buffers.probe]);
+      const flights: [string, Uint8Array][] = [[slug(id), new Uint8Array(buffers.options)]];
+      if (buffers.probe !== null) flights.push([`${slug(id)}-probe`, new Uint8Array(buffers.probe)]);
       for (const [name, options] of flights) {
         const modelFile = join(flightsDir, `${name}.model.bin`);
         const optionsFile = join(flightsDir, `${name}.options.bin`);
         if (write) {
-          writeFileSync(modelFile, buffers.model);
+          writeFileSync(modelFile, model);
           writeFileSync(optionsFile, options);
         } else {
           // The recorded buffers are what the front end compiles today.
           const rerun = `${name}: rerun with ASTRA_WRITE_FLIGHT_FIXTURES=1`;
-          expect(new Uint8Array(readFileSync(modelFile)), rerun).toEqual(buffers.model);
+          expect(new Uint8Array(readFileSync(modelFile)), rerun).toEqual(model);
           expect(new Uint8Array(readFileSync(optionsFile)), rerun).toEqual(options);
         }
-        lines.push(goldenLine(name, kernel.flight(buffers.model, options).bytes));
+        // kernel/tests/flight_golden.rs's line (kernel/src/golden.rs), printed by the .wasm.
+        lines.push(astraHelpers.flightGoldenLine(kernel, name, model, options));
       }
     }
     if (write) return;

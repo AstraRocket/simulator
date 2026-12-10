@@ -95,7 +95,7 @@ export const COMPONENT_DEFAULTS = {
     width: KERNEL_DEFAULTS.fairing.width,
     height: KERNEL_DEFAULTS.fairing.height,
     mass: KERNEL_DEFAULTS.fairing.mass,
-    // mmrocket-sim's new shroud: a streamlined front and a square back.
+    // mmrocket-sim's new fairing: a streamlined front and a square back.
     fairingForeShape: 'streamlined',
     fairingAftShape: 'box',
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AstraKernelUnavailable, AstraNotImplemented } from '../../../engine-astra/ts/design';
+import { AstraKernelUnavailable, AstraNotImplemented } from '../../src/engine/vendor/astra/design';
 import { compareBackend } from '../../src/engine/backends/compare';
 import type { EngineBackend, EngineDesign } from '../../src/engine/contract';
 import type { Difference } from '../../src/engine/compareResults';

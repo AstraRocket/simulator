@@ -290,10 +290,10 @@ jobs:
   # The astra kernel (engine-astra/kernel), natively, on every PR, with no path
   # filter, as for the engine job.
   #
-  #   fmt --check       rustfmt, as `cargo fmt` writes it.
-  #   clippy            Every target, tests included, warnings as errors.
-  #   npm run check     `cargo test` (build-kernel.mjs --check): the unit tests, the layout
-  #                     check (ts/layout.generated.ts current), the flight and batch
+  #   npm run check     engine-astra's own check (build-kernel.mjs --check): rustfmt as
+  #                     `cargo fmt` writes it; clippy on every target, tests included,
+  #                     warnings as errors; then `cargo test`: the unit tests, the
+  #                     engine-java goldens (java_goldens.rs), the flight and batch
   #                     goldens and malformed_input.rs.
   #
   # The web tests against the vendored .wasm, scorecard floors included, are in the unit
@@ -305,7 +305,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: engine-astra/kernel
+        working-directory: engine-astra
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -325,14 +325,12 @@ jobs:
             engine-astra/kernel/target
           key: astra-cargo-${{ runner.os }}-${{ hashFiles('engine-astra/rust-toolchain.toml', 'engine-astra/kernel/Cargo.lock') }}
 
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - working-directory: engine-astra
-        run: npm run check
+      - run: npm run check
 
   # web/public/engine/astra-kernel.wasm is exactly the release build of the kernel's
   # source: a clean build, compared byte for byte. The build is reproducible across
-  # machines and checkout paths, but each panic location in the .wasm carries its source
+  # machines and checkout paths (build-kernel.mjs remaps the Cargo home, where the
+  # dependencies' sources sit), but each panic location in the .wasm carries its source
   # file's path with the host's separator (src\sim\... on Windows), so a Linux build
   # differs from a Windows one and this job runs on Windows, where the vendored kernel is
   # built. A source edit that only moves lines still changes those locations, so it
@@ -358,7 +356,10 @@ jobs:
           path: ~/.cargo/registry
           key: astra-registry-${{ runner.os }}-${{ hashFiles('engine-astra/kernel/Cargo.lock') }}
 
-      - run: cargo build --release --locked --target wasm32-unknown-unknown
+      # Through build-kernel.mjs, so the flags are the ones `npm run build` uses: it remaps the Cargo home, whose
+      # path (and account name) is in each dependency's panic locations.
+      - run: node build-kernel.mjs --wasm
+        working-directory: engine-astra
 
       - name: Check the vendored kernel is the build of the source
         run: |
@@ -366,3 +367,8 @@ jobs:
             echo "::error::web/public/engine/astra-kernel.wasm is not the build of engine-astra/kernel. Run \`npm run build\` in engine-astra (on Windows) and include the rebuilt .wasm in the change."
             exit 1
           }
+
+      # web/src/engine/vendor/astra/ is the copy of engine-astra/ts/ that `npm run build` writes.
+      - name: Check the vendored loader is the copy of the source
+        working-directory: engine-astra
+        run: node build-kernel.mjs --loader-check
