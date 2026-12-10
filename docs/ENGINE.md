@@ -145,7 +145,9 @@ web/src/engine/
                           parsing, OpenRocketDesign; kernelLogSink.ts
     astra.ts              thin adapter over engine-astra's loader
     compare.ts            OpenRocket checked against astra, reporting differences (dev only)
-  vendor/astra/           kernel.ts and design.ts, copied from engine-astra/ts/ by its build (do not edit here)
+  vendor/astra/           kernel.ts and design.ts, copied from engine-astra/ts/ by its build (do not edit here;
+                          CI's `--loader-check` fails a copy that differs from the source)
+  vendor/openrocket-engine.mjs   the TeaVM build of engine-java (JS target; the .wasm is in web/public/engine/)
 engine-astra/             astra, its own package (layout in engine-astra/README.md)
 ```
 

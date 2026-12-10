@@ -183,6 +183,7 @@ doublewedge
 downscalekit
 dpath
 dragclass
+draglookup
 draglookupcsv
 drei
 drei's
@@ -640,6 +641,7 @@ splittable
 SRTM
 ssaero
 sscale
+stabilitylookup
 stageless
 stagenumber
 standarddeviation
