@@ -35,10 +35,18 @@ const NAMES = {
 const flight = (ms) => `${ms < 10 ? ms.toFixed(1) : ms.toFixed(0)} ms`;
 const pct = (part, whole) => `${Math.round((100 * part) / whole)}%`;
 const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
-const KERNEL = fileURLToPath(new URL('../../engine-astra/kernel/', import.meta.url));
+// The engine-astra repo beside the simulator when there is one (where the kernel is worked on), else the submodule.
+const KERNEL = [
+  fileURLToPath(new URL('../../../engine-astra/kernel/', import.meta.url)),
+  fileURLToPath(new URL('../../engine-astra/kernel/', import.meta.url)),
+].find((dir) => existsSync(join(dir, 'Cargo.toml')));
 
 /** The kernel's own time per flight, split natively over the requests the test captured; null without cargo. */
 function nativeSplit(rows) {
+  if (!KERNEL) {
+    console.log("\nThe kernel's native split did not run (no engine-astra kernel found).");
+    return null;
+  }
   const requests = join(tmpdir(), `astra-boundary-requests-${process.pid}.json`);
   const phases = join(tmpdir(), `astra-boundary-${process.pid}.json`);
   writeFileSync(requests, JSON.stringify(rows.map((r) => ({ id: r.id, requests: r.requests }))));
