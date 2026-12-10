@@ -106,6 +106,7 @@ CODATA
 codegen
 Coeff
 COEP
+Coker
 commercialkit
 commonmark
 compname
@@ -119,6 +120,7 @@ cordlength
 cordlengthauto
 coslat
 cosθ
+crmath
 Crêpe
 Croll
 crossflow
@@ -600,6 +602,7 @@ separationconfiguration
 separationdelay
 separationevent
 SEQEND
+serde
 serieslens
 SERIESLENS
 ServicesForTesting
@@ -784,4 +787,3 @@ zenrockets
 zoomable
 Русский
 Сохранено
-Coker

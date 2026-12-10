@@ -3,10 +3,10 @@
 // unit suite, where other files share the machine. Each budget is several times the measured time, so a loaded
 // machine passes and a change that makes astra several times slower fails. ASTRA_BENCH_OR=1 times or-wasm on the same
 // work beside it, for the comparison that section records; that only prints.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { loadKernel } from '../../src/engine/vendor/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { engine } from '../../src/engine/backend';
@@ -115,9 +115,28 @@ async function loadWasmEngine(): Promise<any> {
   g.$rt_putStderrCustom ??= () => {};
   const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
   if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
+  // The engine's log lines dropped, as the app's sink drops them: printed, they bury the timings.
+  const drop = () => {};
+  const installImports = (imports: Record<string, unknown>) => {
+    imports.teavmConsole = { putcharStdout: drop, putcharStderr: drop };
+  };
+  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')), { installImports })).exports;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** Each design's timings, written to ASTRA_BENCH_OUT for scripts/astra-bench.mjs to print as one table. */
+interface BenchRow {
+  id: string;
+  budget: Budget;
+  astra: Budget;
+  expressions: { flight: number; batch100: number };
+  or?: Budget;
+}
+const rows: BenchRow[] = [];
+
+afterAll(() => {
+  if (process.env.ASTRA_BENCH_OUT) writeFileSync(process.env.ASTRA_BENCH_OUT, JSON.stringify(rows));
+});
 
 describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () => {
   it.each(Object.entries(BUDGETS))('%s', async (id, budget) => {
@@ -128,10 +147,6 @@ describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () 
       batch100: batchMs(astraBackend, s, 100, 3),
       batch1000: batchMs(astraBackend, s, 1000, 2),
     };
-    console.info(
-      `astra ${id}: flight ${mine.flight.toFixed(1)} ms, batch of 100 ${mine.batch100.toFixed(0)} ms, ` +
-        `batch of 1000 ${mine.batch1000.toFixed(0)} ms`,
-    );
     // The same with the 39 test expressions calculated in the flight (every operator, function, index and range).
     const withExpressions = {
       flight: flightMs(astraBackend, s, 20, { expressions: FLOWN }),
@@ -143,22 +158,16 @@ describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () 
         FLOWN.map((e) => ({ ...e, reduction: 'max' as const })),
       ),
     };
-    console.info(
-      `astra ${id} with ${FLOWN.length} expressions: flight ${withExpressions.flight.toFixed(1)} ms, ` +
-        `batch of 100 ${withExpressions.batch100.toFixed(0)} ms`,
-    );
+    const row: BenchRow = { id, budget, astra: mine, expressions: withExpressions };
+    rows.push(row);
     if (process.env.ASTRA_BENCH_OR === '1') {
       __setEngineForTests((await loadWasmEngine()) as Parameters<typeof __setEngineForTests>[0]);
       const or = engine();
-      const theirs = {
+      row.or = {
         flight: flightMs(or, s, 20),
         batch100: batchMs(or, s, 100, 1),
         batch1000: batchMs(or, s, 1000, 1),
       };
-      console.info(
-        `or-wasm ${id}: flight ${theirs.flight.toFixed(1)} ms, batch of 100 ${theirs.batch100.toFixed(0)} ms, ` +
-          `batch of 1000 ${theirs.batch1000.toFixed(0)} ms`,
-      );
       __setEngineForTests(null);
     }
     expect(mine.flight).toBeLessThanOrEqual(budget.flight);
