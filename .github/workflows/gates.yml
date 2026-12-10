@@ -329,7 +329,8 @@ jobs:
 
   # web/public/engine/astra-kernel.wasm is exactly the release build of the kernel's
   # source: a clean build, compared byte for byte. The build is reproducible across
-  # machines and checkout paths, but each panic location in the .wasm carries its source
+  # machines and checkout paths (build-kernel.mjs remaps the Cargo home, where the
+  # dependencies' sources sit), but each panic location in the .wasm carries its source
   # file's path with the host's separator (src\sim\... on Windows), so a Linux build
   # differs from a Windows one and this job runs on Windows, where the vendored kernel is
   # built. A source edit that only moves lines still changes those locations, so it
@@ -355,7 +356,10 @@ jobs:
           path: ~/.cargo/registry
           key: astra-registry-${{ runner.os }}-${{ hashFiles('engine-astra/kernel/Cargo.lock') }}
 
-      - run: cargo build --release --locked --target wasm32-unknown-unknown
+      # Through build-kernel.mjs, so the flags are the ones `npm run build` uses: it remaps the Cargo home, whose
+      # path (and account name) is in each dependency's panic locations.
+      - run: node build-kernel.mjs --wasm
+        working-directory: engine-astra
 
       - name: Check the vendored kernel is the build of the source
         run: |
