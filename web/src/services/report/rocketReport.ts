@@ -1,8 +1,7 @@
-import { engine } from '../../engine/backend';
 import type { MotorSpec } from '../../engine/types';
 import { impulseClass } from '../motors/motorCombine';
 import { motorName } from '../motors/motorName';
-import { curveStats, specSamples } from '../motors/motorMath';
+import { specStats } from '../motors/specStats';
 
 // SI in, SI out.
 
@@ -27,17 +26,15 @@ export interface MotorStats {
 }
 
 export function motorStats(spec: MotorSpec): MotorStats {
-  // Desktop ThrustCurveMotor.computeStatistics; a curve the kernel rejects has no burn or average.
-  const curve = specSamples(spec);
-  const kernel = engine().motorStatistics(curve);
-  const own = curveStats(curve);
-  const impulse = kernel?.totalImpulse ?? own.impulse;
+  // A curve the kernel rejects has no burn or average in the report.
+  const stats = specStats(spec);
+  const impulse = stats.impulse;
   return {
     designation: motorName(spec),
     manufacturer: spec.manufacturer,
-    avgThrust: kernel?.averageThrust ?? NaN,
-    maxThrust: kernel?.maxThrust ?? own.max,
-    burnTime: kernel?.burnTime ?? NaN,
+    avgThrust: stats.fromKernel ? stats.averageThrust : NaN,
+    maxThrust: stats.maxThrust,
+    burnTime: stats.burnTime ?? NaN,
     totalImpulse: impulse,
     impulseClass: impulseClass(impulse),
     weight: spec.masses?.length ? spec.masses[0]! : 0,

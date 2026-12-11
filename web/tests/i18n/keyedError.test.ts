@@ -1,15 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../../src/i18n';
-import {
-  KeyedError,
-  englishText,
-  errorReason,
-  errorText,
-  isKeyed,
-  keyedText,
-  type Translate,
-} from '../../src/i18n/keyedError';
+import { KeyedError, errorReason, errorText, isKeyed, keyedText, type Translate } from '../../src/i18n/keyedError';
+import { englishText } from '../../src/i18n/englishText';
 import { importNoteText, keyedNote } from '../../src/services/files/importNote';
 import { addCustom } from '../../src/services/materials/materials';
 import { updateCustomPart } from '../../src/services/parts/customParts';

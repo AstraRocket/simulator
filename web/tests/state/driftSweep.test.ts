@@ -144,6 +144,19 @@ describe('a drift sweep', () => {
     expect(branches.filter((b) => b === 1)).toHaveLength(4);
   });
 
+  it('does not start while a simulation run is flying, and says why', async () => {
+    const running = st().runSims([simId()]);
+    const flights = calls.length;
+    expect(st().simBusy).toBe(true);
+    await start();
+    expect(st().driftSweepRun).toBeNull();
+    expect(st().err).toMatch(/^Already flying: Simulations\./);
+    expect(calls).toHaveLength(flights);
+    calls.forEach((c) => c.settle(landed(1, 1)));
+    await running;
+    useWorkspaceStore.setState({ err: null });
+  });
+
   it('keeps nothing from a canceled sweep', async () => {
     const done = start();
     calls[0]!.settle(landed(10, 10));
@@ -202,12 +215,37 @@ describe('a drift sweep', () => {
     expect(isDriftSweepStale(st(), sweep)).toBe(true);
   });
 
-  it('keeps nothing when a global run preference changes mid-sweep', async () => {
+  it('keeps a sweep whose global run preference changed mid-sweep, marked stale', async () => {
     const done = start();
     st().setSimPrefs({ ...PREFS, randomSeed: 7 });
     calls.forEach((c) => c.settle(landed(1, 1)));
     await done;
-    expect(st().driftSweep).toBeNull();
+    expect(st().driftSweep!.flown).toBe(4);
+    expect(isDriftSweepStale(st(), st().driftSweep!)).toBe(true);
+  });
+
+  it('keeps a sweep whose design changed mid-sweep, marked stale', async () => {
+    const done = start();
+    useWorkspaceStore.setState({ tree: { ...st().tree } });
+    calls.forEach((c) => c.settle(landed(1, 1)));
+    await done;
+    expect(isDriftSweepStale(st(), st().driftSweep!)).toBe(true);
+  });
+
+  it('refuses every other flight while it runs, and says why', async () => {
+    const done = start();
+    const flights = calls.length;
+    const outcomes = await st().runSims([simId()]);
+    expect(outcomes).toEqual({ [simId()]: 'busy' });
+    expect(st().err).toMatch(/^Already flying: Drift sweep\./);
+    await st().runMotorGuide(simId(), 'any-mount', [{} as never]);
+    expect(st().motorGuideRun).toBeNull();
+    await st().runOptimizer(simId(), { params: [{}] } as never);
+    expect(st().optimizerRun).toBeNull();
+    expect(calls).toHaveLength(flights);
+    calls.forEach((c) => c.settle(landed(1, 1)));
+    await done;
+    useWorkspaceStore.setState({ err: null });
   });
 
   it('records the design it flew, so a later edit can age it', async () => {

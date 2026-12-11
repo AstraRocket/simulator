@@ -3,8 +3,8 @@ import { useUnits } from '../../prefs/useUnits';
 import type { MotorSpec } from '../../engine/types';
 import { ThrustChart, SpecItem } from './MotorDetail';
 import { initialThrust } from '../../services/motors/motorPicker';
-import { curveStats, specSamples } from '../../services/motors/motorMath';
-import { engine } from '../../engine/backend';
+import { specSamples } from '../../services/motors/motorMath';
+import { specStats } from '../../services/motors/specStats';
 import { useEngineReady } from '../../state/engineStore';
 import { Dialog } from '../common/Dialog';
 import { inUserUnit, ejectionDelayText } from './motorFormat';
@@ -17,12 +17,14 @@ export function MotorSpecDialog({ motor, onClose }: { motor: MotorSpec; onClose:
   const u = useUnits();
 
   const samples = specSamples(motor);
-  // Burn and average are the kernel's (ThrustCurveMotor.computeStatistics).
-  const engineReady = useEngineReady();
-  const { impulse, max } = curveStats(samples);
-  const kernel = engineReady ? engine().motorStatistics(samples) : null;
-  const burn = kernel?.burnTime ?? null;
-  const avg = kernel?.averageThrust ?? null;
+  // Burn and average are the kernel's (ThrustCurveMotor.computeStatistics), so blank until it answers.
+  // Read on each render: the engine becoming ready re-renders this and swaps the curve's figures for the kernel's.
+  useEngineReady();
+  const stats = specStats(motor);
+  const impulse = stats.impulse;
+  const max = stats.maxThrust;
+  const burn = stats.burnTime;
+  const avg = stats.fromKernel ? stats.averageThrust : null;
   const init = initialThrust(samples);
   const g = withFixedUnit;
   // MotorSpec is SI.

@@ -1,11 +1,7 @@
 // A localStorage fallback copy is always newer than IndexedDB's; reads promote it back.
 import { type KeyValueStore, LocalStorageKeyValueStore } from './keyValueStore';
-import { STORAGE_PREFIX } from './storageKeys';
+import { DB_NAME, DB_VERSION, STORE, createStore } from './idbSchema';
 import { toError } from '../app/errorMessage';
-
-const DB_NAME = STORAGE_PREFIX;
-const DB_VERSION = 1;
-const STORE = 'kv';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -19,9 +15,7 @@ function openDb(): Promise<IDBDatabase> {
       return;
     }
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
-    };
+    req.onupgradeneeded = () => createStore(req.result);
     req.onsuccess = () => {
       const db = req.result;
       everOpened = true;

@@ -7,6 +7,8 @@ import { nsKey } from './storageKeys';
 import { bodyTubeRadius, str } from '../../tree/nodeProps';
 import { partLength } from '../../tree/position';
 import { isRecord } from '../app/numbers';
+import { designNameOf } from '../app/appInfo';
+import { getDesignLibrary } from './designLibrary';
 
 // Desktop drops the unknown bay element when it saves the .ork, so the browser keeps a copy.
 
@@ -83,4 +85,21 @@ export async function savedBays(designName: string): Promise<BayCopy | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Drops the copy kept under a rocket name unless a saved design, other than `skipId`, still has that
+ * name. `skipId` is the open design: its saved bytes may still carry a name it has just left.
+ * True when the copy was dropped.
+ */
+export async function forgetBaysUnlessUsed(designName: string, skipId: string | null = null): Promise<boolean> {
+  if (!designName) return false;
+  const lib = getDesignLibrary();
+  for (const m of await lib.list()) {
+    if (m.id === skipId) continue;
+    const w = await lib.read(m.id);
+    if (w?.tree && designNameOf(w.tree, w.loadedMeta) === designName) return false;
+  }
+  await kv.remove(PREFIX + designName);
+  return true;
 }

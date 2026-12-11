@@ -18,6 +18,7 @@ import {
   selectMotorGuideFor,
 } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
+import { useFlightHeld } from '../common/useFlightHeld';
 import { findNode } from '../../tree/findParts';
 import { flyingMounts, primaryMountId } from '../../services/flight/flightConfigs';
 import { mountFit } from '../../services/motors/motorPicker';
@@ -130,6 +131,7 @@ function GuideBody({
   const leftOut = noCurve.length;
 
   const run = useWorkspaceStore((s) => s.motorGuideRun);
+  const held = useFlightHeld('guide');
   const guide = useWorkspaceStore((s) => selectMotorGuideFor(s, simId));
   const shown = guide && guide.mountId === mountId ? guide : null;
   const stale = useWorkspaceStore((s) => shown !== null && isMotorGuideStale(s, shown));
@@ -153,6 +155,7 @@ function GuideBody({
         leftOut={leftOut}
         loading={loading}
         failed={!!error}
+        held={held}
       />
 
       {error || loading ? (

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BatchPayload, SimPayload } from '../../src/engine/simProtocol';
+import type { SimPayload } from '../../src/engine/simProtocol';
 
 // The client caches its worker pool, so each test resets modules and re-imports.
 
@@ -287,12 +287,16 @@ describe('simClient worker retirement', () => {
   it('rebuilds a keyed error from the reply, so the main thread can translate it', async () => {
     const keyed = { key: 'errors.motorCurve.noMass', values: { motor: 'F67' } };
     FakeWorker.onPost = (self, msg) =>
-      self.onmessage?.({ data: { id: msg.id, ok: false, error: 'English for logs', keyed } } as MessageEvent);
+      self.onmessage?.({ data: { id: msg.id, ok: false, error: keyed.key, keyed } } as MessageEvent);
     const { simulateInWorker } = await import('../../src/engine/simClient');
     const { KeyedError } = await import('../../src/i18n/keyedError');
+    // The page loads the English text; the worker never does, so its reply carries only the key.
+    const { englishText } = await import('../../src/i18n/englishText');
     const err = await simulateInWorker(payload).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(KeyedError);
     expect(err).toMatchObject(keyed);
+    expect((err as Error).message).toBe(englishText(keyed.key, keyed.values));
+    expect((err as Error).message).toContain('F67');
     expect(created[0]!.terminate).not.toHaveBeenCalled();
   });
 
@@ -396,74 +400,6 @@ describe('a call on a cold worker', () => {
     const p = simulateInWorker(payload, { timeoutMs: 1000 });
     const rejects = expect(p).rejects.toBeInstanceOf(SimTimeoutError);
     await vi.advanceTimersByTimeAsync(1000);
-    await rejects;
-  });
-});
-
-describe('a batch across the pool', () => {
-  type BatchPost = { id: number; method?: string; args?: { request: { samples: { windAverage: number }[] } } };
-  const batch = (n: number) =>
-    ({
-      tree: {},
-      config: {},
-      request: { samples: Array.from({ length: n }, (_, i) => ({ windAverage: i })), metrics: ['maxAltitude'] },
-    }) as unknown as BatchPayload;
-  // Each worker answers with its share's wind speeds, so the order of the whole is visible.
-  const answer = (w: FakeWorker) => {
-    const post = w.posts.at(-1) as BatchPost;
-    w.reply(
-      post.id,
-      post.args!.request.samples.map((s) => ({ figures: { maxAltitude: s.windAverage } })),
-    );
-  };
-
-  it('splits the samples across the pool and answers in sample order, whichever share finishes first', async () => {
-    withCores(5);
-    const { runBatchInWorkers } = await import('../../src/engine/simClient');
-    const done = runBatchInWorkers(batch(10));
-    expect(created).toHaveLength(4);
-    // Dealt out in turn, so a sweep's longer flights spread over every worker.
-    expect(created.map((w) => (w.posts[0] as BatchPost).args!.request.samples.map((s) => s.windAverage))).toEqual([
-      [0, 4, 8],
-      [1, 5, 9],
-      [2, 6],
-      [3, 7],
-    ]);
-    for (const w of [...created].reverse()) answer(w);
-    expect((await done).map((r) => ('figures' in r ? r.figures.maxAltitude : null))).toEqual([
-      0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
-    ]);
-  });
-
-  it('flies a small batch on as few workers as it has samples, and none for no samples', async () => {
-    withCores(5);
-    const { runBatchInWorkers } = await import('../../src/engine/simClient');
-    const done = runBatchInWorkers(batch(2));
-    expect(created).toHaveLength(2);
-    created.forEach(answer);
-    expect(await done).toHaveLength(2);
-    expect(await runBatchInWorkers(batch(0))).toEqual([]);
-  });
-
-  it('fails the whole batch when one share fails, and cancels the shares still flying', async () => {
-    withCores(4);
-    const { runBatchInWorkers } = await import('../../src/engine/simClient');
-    const done = runBatchInWorkers(batch(6));
-    const rejects = expect(done).rejects.toThrow('worker lost');
-    created[0]!.fail(created[0]!.posts[0]!.id, 'worker lost');
-    await rejects;
-    expect(created[1]!.terminate).toHaveBeenCalledOnce();
-    expect(created[2]!.terminate).toHaveBeenCalledOnce();
-  });
-
-  it("times each share out at the single flight's timeout per sample", async () => {
-    withCores(2);
-    const { runBatchInWorkers, SimTimeoutError } = await import('../../src/engine/simClient');
-    const done = runBatchInWorkers(batch(3), { timeoutMs: 1000 });
-    const rejects = expect(done).rejects.toBeInstanceOf(SimTimeoutError);
-    await vi.advanceTimersByTimeAsync(2999);
-    expect(created[0]!.terminate).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
     await rejects;
   });
 });

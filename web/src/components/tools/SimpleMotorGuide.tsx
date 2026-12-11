@@ -36,6 +36,8 @@ import {
   type SimpleLaunch,
 } from '../../services/flight/simpleRocket';
 import { flySimple } from './simpleFlight';
+import { useFlightHeld } from '../common/useFlightHeld';
+import { useReportFlying } from '../../state/flightLock';
 import { useIsDesktop } from '../common/useMediaQuery';
 import { useLatest } from '../common/useLatest';
 import { simpleGuideCsv, CSV_MIME } from '../../services/exports/csvExport';
@@ -69,6 +71,8 @@ export function SimpleMotorGuide({
   const { candidates, noCurve, dropped, setDropped, flying } = useGuideCandidates(f.matches);
 
   const [run, setRun] = useState<{ done: number; total: number } | null>(null);
+  const held = useFlightHeld('benchtopGuide');
+  useReportFlying('benchtopGuide', run !== null);
   const request = useLatest();
 
   const fly = async () => {
@@ -131,6 +135,7 @@ export function SimpleMotorGuide({
           leftOut={noCurve.length}
           loading={loading}
           failed={!!error}
+          held={held}
         />
 
         {error || loading ? (

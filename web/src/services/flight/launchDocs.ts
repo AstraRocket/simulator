@@ -4,7 +4,7 @@ import { effectiveDeployment, flyingNodes, type FlightConfig } from './flightCon
 import { seatedMotors } from './powerClass';
 import { chargeRows, deviceRoles, type ChargeRole, type ChargeRow } from './recoveryCharges';
 import { isRecoveryDevice } from '../../tree/componentKinds';
-import { curveStats, specSamples } from '../motors/motorMath';
+import { specStats } from '../motors/specStats';
 import { impulseClass } from '../motors/motorCombine';
 import { PLUGGED_DELAY } from '../../engine/types';
 import type { LaunchConditions } from '../design/orkTree';
@@ -91,7 +91,7 @@ export function launchDocs(input: LaunchDocsInput): LaunchDocs {
     for (const mount of flyingNodes([stage], config, (n) => n.motorMount === true)) {
       const seated = config.motors[mount.id as string];
       if (!seated) continue;
-      const impulseNs = curveStats(specSamples(seated.spec)).impulse;
+      const impulseNs = specStats(seated.spec).impulse;
       motors.push({
         stageIndex,
         stageName: str(stage, 'name'),

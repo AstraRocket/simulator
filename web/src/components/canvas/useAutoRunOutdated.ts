@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useWorkspaceStore, selectRunFailed, selectOutdated, selectShownSim } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
+import { useLocalFlightJob, storeFlight } from '../../state/flightLock';
 import { useSettings } from '../../state/useSettings';
 import { isResultView } from '../../state/tabs';
 
@@ -14,7 +15,10 @@ export function useAutoRunOutdated() {
   const result = useWorkspaceStore((s) => selectShownSim(s).result);
   const outdated = useWorkspaceStore((s) => selectOutdated(s, selectShownSim(s)));
   const runSims = useWorkspaceStore((s) => s.runSims);
-  const busy = useWorkspaceStore((s) => s.simBusy);
+  // Any job in flight refuses the run; asking anyway would put its refusal on screen unbidden.
+  const storeJob = useWorkspaceStore(storeFlight);
+  const localJob = useLocalFlightJob();
+  const busy = storeJob !== null || localJob !== null;
   // A failed run leaves exactly the state auto-run fires on; without this it retries forever.
   const runFailed = useWorkspaceStore((s) => selectRunFailed(s, selectShownSim(s)));
   // A boolean, not `info`: applyBuild hands a fresh info identity that would re-fire the effect.

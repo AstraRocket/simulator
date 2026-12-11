@@ -8,6 +8,7 @@ import { useUnits, type Units } from '../../prefs/useUnits';
 import type { Quantity } from '../../prefs/units';
 import { useWorkspaceStore, isOptimizerStale, selectDesignName, selectOptimizerFor } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
+import { useFlightHeld } from '../common/useFlightHeld';
 import { MAX_OPT_POINTS, optimumOf, type OptEval, type Optimization } from '../../state/optimizerSlice';
 import { optimizableParams, type OptParam } from '../../services/flight/optimizer/optParams';
 import {
@@ -91,6 +92,7 @@ function OptimizerBody({ simId, params }: { simId: string; params: OptParam[] })
   const tree = useWorkspaceStore((s) => s.tree);
 
   const run = useWorkspaceStore((s) => s.optimizerRun);
+  const held = useFlightHeld('optimizer');
   const result = useWorkspaceStore((s) => selectOptimizerFor(s, simId));
   const runOptimizer = useWorkspaceStore((s) => s.runOptimizer);
   const cancelOptimizer = useWorkspaceStore((s) => s.cancelOptimizer);
@@ -140,13 +142,15 @@ function OptimizerBody({ simId, params }: { simId: string; params: OptParam[] })
       }),
     );
 
-  const blocker = !chosen.length
-    ? t('optimize.pickParams')
-    : emptyRange
-      ? t('optimize.emptyRange')
-      : badLimits
-        ? t('optimize.badLimits')
-        : null;
+  const blocker =
+    held ??
+    (!chosen.length
+      ? t('optimize.pickParams')
+      : emptyRange
+        ? t('optimize.emptyRange')
+        : badLimits
+          ? t('optimize.badLimits')
+          : null);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 text-xs text-ink-soft">

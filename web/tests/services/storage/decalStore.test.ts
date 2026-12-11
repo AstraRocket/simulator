@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { KeyValueStore } from '../../../src/services/storage/keyValueStore';
+import { nsKey } from '../../../src/services/storage/storageKeys';
 import {
   __setDecalStoreForTests,
   decalHash,
+  decalsStoredThisSession,
   getDecalImage,
   portableDecals,
   putDecalImage,
+  removeDecalImages,
   sniffImageType,
   takePortableDecals,
 } from '../../../src/services/storage/decalStore';
@@ -73,5 +76,17 @@ describe('the decal store', () => {
     await takePortableDecals([{ hash: 'forged', mime: 'image/png', data: btoa('not an image') }, null, { data: 7 }]);
     expect(await getDecalImage('forged')).toBeNull();
     expect(kv.map.size).toBe(0);
+  });
+});
+
+describe('removing decal images', () => {
+  it('removes the images asked for, except ones this tab stored since it loaded', async () => {
+    const { hash } = putDecalImage(PNG, 'image/png');
+    kv.map.set(nsKey('decal:old1'), 'image/png;AAAA');
+    const removed = await removeDecalImages(['old1', hash]);
+    expect(removed).toEqual(['old1']);
+    expect(kv.map.has(nsKey('decal:old1'))).toBe(false);
+    expect(await getDecalImage(hash)).not.toBeNull();
+    expect(decalsStoredThisSession()).toEqual([hash]);
   });
 });

@@ -43,6 +43,7 @@ import { SelectRow } from '../common/SelectRow';
 import { canSpeak } from '../canvas/flight3d/useFlightVoice';
 import { VoiceSettingsRows } from '../canvas/flight3d/VoiceControls';
 import { confirm } from '../../state/confirmStore';
+import { DecalCleanup } from './DecalCleanup';
 import { SELECTABLE_BACKENDS, pageBackendPref, type SelectableBackend } from '../../engine/backend';
 import { switchBackend } from '../../state/engineStore';
 
@@ -106,6 +107,7 @@ export function GeneralTab() {
           onChange={(v) => update({ askWhereToSave: v })}
         />
       )}
+      <DecalCleanup />
     </>
   );
 }

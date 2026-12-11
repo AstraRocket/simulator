@@ -126,6 +126,7 @@ export function GuideFilterPanel({
   leftOut,
   loading,
   failed,
+  held = null,
 }: {
   filter: ReturnType<typeof useMotorFilter>;
   lead?: ReactNode;
@@ -139,6 +140,8 @@ export function GuideFilterPanel({
   leftOut: number;
   loading: boolean;
   failed: boolean;
+  /** Why nothing may fly now, shown in place of the cost; disables Fly. */
+  held?: string | null;
 }) {
   const { t } = useTranslation();
   const tooMany = flying > max;
@@ -175,7 +178,7 @@ export function GuideFilterPanel({
         ) : (
           <button
             onClick={onFly}
-            disabled={loading || failed || flying === 0 || tooMany}
+            disabled={loading || failed || flying === 0 || tooMany || !!held}
             className={`${runButton} bg-accent-600 text-on-accent hover:bg-accent-700`}
           >
             {tooMany || flying === 0 ? t('guide.flyIdle') : t('guide.fly', { count: flying })}
@@ -183,8 +186,8 @@ export function GuideFilterPanel({
         )}
         {!run && !loading && (
           <span className="text-xs">
-            <span className={tooMany ? 'text-warn-400' : 'text-ink-faint'}>
-              {tooMany ? t('guide.tooMany', { count: flying, max }) : costText}
+            <span className={tooMany || held ? 'text-warn-400' : 'text-ink-faint'}>
+              {held ?? (tooMany ? t('guide.tooMany', { count: flying, max }) : costText)}
             </span>
             {leftOut > 0 && (
               <span className="text-ink-faint">{` ${t('guide.noCurveLeftOut', { count: leftOut })}`}</span>

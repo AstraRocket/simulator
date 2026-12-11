@@ -625,6 +625,16 @@
     "saveDesignInfo": "Guardar as informações do projeto (estatísticas) no ficheiro",
     "askWhereToSave": "Perguntar onde guardar cada ficheiro",
     "askWhereToSaveHint": "Abre a janela de guardar do navegador, para escolher o nome e a pasta. Desligado, os ficheiros vão diretamente para a pasta de transferências.",
+    "decalCleanup": "Limpar imagens de decalques não utilizadas",
+    "decalCleanupHint": "As imagens de decalques ficam guardadas neste navegador separadas dos projetos que as usam. Isto remove as que nenhum projeto guardado, peça guardada ou peça copiada utiliza. Também é executado sozinho, no máximo uma vez por dia, quando a aplicação está aberta num só separador.",
+    "decalCleanupBusy": "A procurar imagens de decalques não utilizadas…",
+    "decalCleanupNone": "Nenhuma imagem de decalque não utilizada.",
+    "decalCleanupOtherTabs": "Feche primeiro os outros separadores do {{app}}: uma imagem que só o histórico de anular de outro separador utiliza perder-se-ia.",
+    "decalCleanupUnsupported": "Este navegador não consegue fazer a verificação.",
+    "decalCleanupConfirm": "Imagens de decalques não utilizadas: {{n}} ({{mb}} MB). Nenhum projeto guardado, peça guardada ou peça copiada as utiliza. Removê-las? Um ficheiro de projeto que guardou mantém a sua própria cópia. Feche qualquer outro separador do {{app}} antes de continuar.",
+    "decalCleanupConfirmLabel": "Remover",
+    "decalCleanupDone": "Imagens de decalques removidas: {{n}}.",
+    "decalCleanupFailed": "Não foi possível verificar as imagens de decalques: {{reason}}",
     "theme": "Tema",
     "themeHint": "Luz do dia é um tema claro com texto preto e cores mais escuras, para ler o ecrã ao sol no campo.",
     "headerSummary": "Resumo no cabeçalho",
@@ -2705,6 +2715,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "Aterraram {{flown}} de {{asked}} voos.",
     "stale": "O projeto ou as suas definições de simulação mudaram desde que este varrimento foi voado.",
+    "canceled": "Cancelado. Parte de um varrimento não é mostrada: os voos terminam sem ordem fixa, por isso subestimaria a deriva.",
     "noLandings": "O varrimento de vento não produziu aterragens.",
     "spread": "{{from}}–{{to}}",
     "flown": "varrimento feito"
@@ -3144,7 +3155,11 @@
     "result_pinsHeld": "Os pinos não partiram"
   },
   "recoveryBays": {
-    "restored": "Este ficheiro não tinha registos de compartimentos de recuperação, por isso a cópia deste navegador foi reposta em {{n}} tubo(s). Normalmente o OpenRocket de computador guardou o ficheiro."
+    "restored": "Este ficheiro não tinha registos de compartimentos de recuperação, por isso a cópia deste navegador foi reposta em {{n}} tubo(s). Normalmente o OpenRocket de computador guardou o ficheiro.",
+    "askTitle": "Repor os registos dos compartimentos de recuperação?",
+    "ask": "Este ficheiro não tem registos de compartimentos de recuperação, mas este navegador guardou uma cópia para um foguete chamado \"{{name}}\" que serve em {{n}} dos seus tubos. Normalmente o OpenRocket de computador guardou o ficheiro. Outro projeto com o mesmo nome e as mesmas medidas de tubo também serviria. Se não os repuser, a cópia é descartada, a menos que outro projeto guardado tenha este nome.",
+    "askConfirm": "Repor",
+    "askCancel": "Não repor"
   },
   "simpleTool": {
     "title": "Bancada",
@@ -3476,5 +3491,14 @@
       "above": "sobe acima de",
       "below": "desce abaixo de"
     }
+  },
+  "flying": {
+    "held": "Já está a voar: {{job}}. Aguarde que termine, ou cancele, antes de iniciar outra coisa.",
+    "sims": "Simulações",
+    "guide": "Guia de motores",
+    "optimizer": "Otimização do foguetão",
+    "sweep": "Varrimento de deriva",
+    "benchtop": "Bancada",
+    "forecast": "Aterragens por hora da previsão"
   }
 }

@@ -625,6 +625,16 @@
     "saveDesignInfo": "Enregistrer les infos de conception (statistiques) dans le fichier",
     "askWhereToSave": "Demander où enregistrer chaque fichier",
     "askWhereToSaveHint": "Ouvre la boîte d’enregistrement du navigateur pour choisir le nom et le dossier. Désactivé, les fichiers vont directement dans votre dossier de téléchargements.",
+    "decalCleanup": "Effacer les images de décalcomanies inutilisées",
+    "decalCleanupHint": "Les images de décalcomanies sont stockées dans ce navigateur à part des conceptions qui les portent. Ceci supprime celles qu’aucune conception enregistrée, pièce enregistrée ou pièce copiée n’utilise. Cela s’exécute aussi tout seul, au plus une fois par jour, quand l’app n’est ouverte que dans un onglet.",
+    "decalCleanupBusy": "Recherche des images de décalcomanies inutilisées…",
+    "decalCleanupNone": "Aucune image de décalcomanie inutilisée.",
+    "decalCleanupOtherTabs": "Fermez d’abord les autres onglets {{app}} : une image que seul l’historique d’annulation d’un autre onglet utilise serait perdue.",
+    "decalCleanupUnsupported": "Ce navigateur ne peut pas effectuer la vérification.",
+    "decalCleanupConfirm": "Images de décalcomanies inutilisées : {{n}} ({{mb}} Mo). Aucune conception enregistrée, pièce enregistrée ou pièce copiée ne les utilise. Les supprimer ? Un fichier de conception enregistré garde sa propre copie. Fermez tout autre onglet {{app}} avant de continuer.",
+    "decalCleanupConfirmLabel": "Supprimer",
+    "decalCleanupDone": "Images de décalcomanies supprimées : {{n}}.",
+    "decalCleanupFailed": "Impossible de vérifier les images de décalcomanies : {{reason}}",
     "theme": "Thème",
     "themeHint": "Plein jour est un thème clair au texte noir et aux couleurs plus sombres, pour lire l’écran au soleil sur le terrain.",
     "headerSummary": "Résumé dans l’en-tête",
@@ -2705,6 +2715,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "{{flown}} vols sur {{asked}} ont atterri.",
     "stale": "La conception ou ses réglages de simulation ont changé depuis que ce balayage a été effectué.",
+    "canceled": "Annulé. Un balayage partiel n'est pas affiché : ses vols se terminent dans un ordre quelconque, il sous-estimerait donc la dérive.",
     "noLandings": "Le balayage de vent n'a produit aucun atterrissage.",
     "spread": "{{from}}–{{to}}",
     "flown": "balayage effectué"
@@ -3144,7 +3155,11 @@
     "result_pinsHeld": "Goupilles non cisaillées"
   },
   "recoveryBays": {
-    "restored": "Ce fichier n'avait pas de données de baies de récupération, la copie de ce navigateur a donc été remise sur {{n}} tube(s). La cause habituelle est un enregistrement du fichier par OpenRocket de bureau."
+    "restored": "Ce fichier n'avait pas de données de baies de récupération, la copie de ce navigateur a donc été remise sur {{n}} tube(s). La cause habituelle est un enregistrement du fichier par OpenRocket de bureau.",
+    "askTitle": "Remettre les données des baies de récupération ?",
+    "ask": "Ce fichier n'a pas de données de baies de récupération, mais ce navigateur a gardé une copie pour une fusée nommée « {{name}} » qui correspond à {{n}} de ses tubes. La cause habituelle est un enregistrement du fichier par OpenRocket de bureau. Une autre conception portant le même nom et les mêmes tailles de tube correspondrait aussi. Si vous ne les remettez pas, la copie est supprimée, sauf si une autre conception enregistrée porte ce nom.",
+    "askConfirm": "Les remettre",
+    "askCancel": "Ne pas les remettre"
   },
   "simpleTool": {
     "title": "Établi",
@@ -3476,5 +3491,14 @@
       "above": "passe au-dessus de",
       "below": "passe sous"
     }
+  },
+  "flying": {
+    "held": "Déjà en vol : {{job}}. Attendez la fin, ou annulez, avant de lancer autre chose.",
+    "sims": "Simulations",
+    "guide": "Guide des moteurs",
+    "optimizer": "Optimisation de la fusée",
+    "sweep": "Balayage de dérive",
+    "benchtop": "Établi",
+    "forecast": "Atterrissages par heure de prévision"
   }
 }

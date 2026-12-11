@@ -3,6 +3,7 @@ import { useLauncherT } from '../common/useLauncher';
 import { Notice } from '../common/Notice';
 import { RunToggleButton } from '../common/RunToggleButton';
 import { useWorkspaceStore, selectActive, configOf } from '../../state/store';
+import { useFlightHeld } from '../common/useFlightHeld';
 import { primaryMotor } from '../../services/flight/flightConfigs';
 import { useUnits } from '../../prefs/useUnits';
 import { designBlocker, designBlockerText, unflyableSims, unflyableText } from '../../services/flight/runnability';
@@ -19,6 +20,7 @@ export function RunButton({ className = '' }: { className?: string }) {
   const tree = useWorkspaceStore((s) => s.tree);
   const configs = useWorkspaceStore((s) => s.configs);
   const busy = useWorkspaceStore((s) => s.simBusy);
+  const held = useFlightHeld('sims');
   const info = useWorkspaceStore((s) => s.info);
   const runSims = useWorkspaceStore((s) => s.runSims);
   const cancelRun = useWorkspaceStore((s) => s.cancelRun);
@@ -40,12 +42,14 @@ export function RunButton({ className = '' }: { className?: string }) {
   const flyable = about.length - refused.length;
 
   const design = useMemo(() => designBlocker(tree), [tree]);
-  const blocked = !!design || flyable === 0;
-  const notice = design
-    ? designBlockerText(design, t)
-    : refused.length
-      ? refused.map((u) => unflyableText(u, t, units)).join(' ')
-      : null;
+  const blocked = !!held || !!design || flyable === 0;
+  const notice =
+    held ??
+    (design
+      ? designBlockerText(design, t)
+      : refused.length
+        ? refused.map((u) => unflyableText(u, t, units)).join(' ')
+        : null);
 
   const label = busy ? t('sim.cancel') : flyable > 1 ? t('sim.runMany', { count: flyable }) : t('sim.run');
 

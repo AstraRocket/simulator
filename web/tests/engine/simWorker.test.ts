@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkerReady, WorkerRequest, WorkerResponse } from '../../src/engine/simProtocol';
-import { englishText } from '../../src/i18n/keyedError';
 
 // `self` is stubbed so the module installs its handler on `g`. The engine is mocked.
 const engine = vi.hoisted(() => ({
@@ -95,16 +94,6 @@ describe('simWorker', () => {
     }
   });
 
-  it('flies its share of a batch on one design built from the payload, the samples in order', async () => {
-    engine.initEngine.mockResolvedValue('js');
-    const request = { samples: [{ windAverage: 1 }, { windAverage: 2 }], metrics: ['maxAltitude'] as const };
-    await send({ id: 9, method: 'runBatch', args: { tree: {}, config: {}, request } as never });
-    expect(posted).toEqual([
-      { id: 9, ok: true, result: [{ figures: { maxAltitude: 99 } }, { figures: { maxAltitude: 98 } }] },
-    ]);
-    expect(engine.resetEngine).toHaveBeenCalledOnce();
-  });
-
   it('reports a thrown simulate as a plain (non-fatal) error', async () => {
     engine.initEngine.mockResolvedValue('js');
     engine.resetEngine.mockImplementation(() => {
@@ -114,7 +103,7 @@ describe('simWorker', () => {
     expect(posted).toEqual([{ id: 3, ok: false, error: 'bad geometry' }]);
   });
 
-  it('sends a keyed error across with its key and values, and its English text for logs', async () => {
+  it('sends a keyed error across as its key and values, with no English text of its own', async () => {
     // The class the worker module sees: modules are reset before each test.
     const { KeyedError } = await import('../../src/i18n/keyedError');
     engine.initEngine.mockResolvedValue('js');
@@ -126,7 +115,7 @@ describe('simWorker', () => {
       {
         id: 4,
         ok: false,
-        error: englishText('errors.motorCurve.noMass', { motor: 'F67' }),
+        error: 'errors.motorCurve.noMass {"motor":"F67"}',
         keyed: { key: 'errors.motorCurve.noMass', values: { motor: 'F67' } },
       },
     ]);

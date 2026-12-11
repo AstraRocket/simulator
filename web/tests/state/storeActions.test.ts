@@ -1,7 +1,9 @@
+import { nsKey } from '../../src/services/storage/storageKeys';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useWorkspaceStore } from '../../src/state/store';
 import { DesignLibrary, setDesignLibrary } from '../../src/services/storage/designLibrary';
 import type { KeyValueStore } from '../../src/services/storage/keyValueStore';
+import { __setBayStoreForTests, savedBays } from '../../src/services/storage/bayStore';
 
 class FakeKv implements KeyValueStore {
   readonly map = new Map<string, string>();
@@ -153,6 +155,45 @@ describe('deleteDesign', () => {
 
     expect(s().activeDesignId).toBe(openId);
     expect(s().tree).toBe(treeBefore);
+  });
+
+  describe("the rocket's kept recovery bay copy", () => {
+    const named = (name: string) => useWorkspaceStore.setState({ tree: { ...s().tree, name } });
+    const keep = async (name: string, bays: FakeKv) =>
+      bays.set(
+        nsKey('recoveryBays:') + name,
+        JSON.stringify({ '0:Body': { size: '1x1', bays: { main: { tests: [] } } } }),
+      );
+
+    it('is dropped with the last design that has that rocket name', async () => {
+      const bays = new FakeKv();
+      __setBayStoreForTests(bays);
+      await keep('Falcon', bays);
+      named('Falcon');
+      await s().saveDesignAs('Falcon');
+      const falcon = s().activeDesignId!;
+      named('Hawk');
+      await s().saveDesignAs('Hawk');
+
+      await s().deleteDesign(falcon);
+      await vi.waitFor(async () => expect(await savedBays('Falcon')).toBeNull());
+    });
+
+    it('is kept while another saved design has that rocket name', async () => {
+      const bays = new FakeKv();
+      __setBayStoreForTests(bays);
+      await keep('Falcon', bays);
+      named('Falcon');
+      await s().saveDesignAs('First');
+      const first = s().activeDesignId!;
+      await s().saveDesignAs('Second');
+      named('Hawk');
+      await s().saveDesignAs('Hawk');
+
+      await s().deleteDesign(first);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(await savedBays('Falcon')).not.toBeNull();
+    });
   });
 });
 

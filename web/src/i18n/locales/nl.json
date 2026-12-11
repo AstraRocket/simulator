@@ -624,6 +624,16 @@
     "saveDesignInfo": "Ontwerpinformatie (statistiek) in het bestand opslaan",
     "askWhereToSave": "Bij elk bestand vragen waar het moet worden opgeslagen",
     "askWhereToSaveHint": "Opent het opslagvenster van de browser, zodat je de naam en de map kiest. Uit: bestanden gaan direct naar je downloadmap.",
+    "decalCleanup": "Ongebruikte decal-afbeeldingen wissen",
+    "decalCleanupHint": "Decal-afbeeldingen worden in deze browser los van de ontwerpen bewaard die ze dragen. Dit verwijdert de afbeeldingen die geen opgeslagen ontwerp, opgeslagen onderdeel of gekopieerd onderdeel gebruikt. Het draait ook vanzelf, hooguit één keer per dag, als de app in maar één tabblad open is.",
+    "decalCleanupBusy": "Zoeken naar ongebruikte decal-afbeeldingen…",
+    "decalCleanupNone": "Geen ongebruikte decal-afbeeldingen.",
+    "decalCleanupOtherTabs": "Sluit eerst de andere {{app}}-tabbladen: een afbeelding die alleen de ongedaan-maken-geschiedenis van een ander tabblad gebruikt, zou verloren gaan.",
+    "decalCleanupUnsupported": "Deze browser kan de controle niet uitvoeren.",
+    "decalCleanupConfirm": "Ongebruikte decal-afbeeldingen: {{n}} ({{mb}} MB). Geen opgeslagen ontwerp, opgeslagen onderdeel of gekopieerd onderdeel gebruikt ze. Verwijderen? Een ontwerpbestand dat je hebt opgeslagen houdt zijn eigen kopie. Sluit eerst elk ander {{app}}-tabblad.",
+    "decalCleanupConfirmLabel": "Verwijderen",
+    "decalCleanupDone": "Verwijderde decal-afbeeldingen: {{n}}.",
+    "decalCleanupFailed": "De decal-afbeeldingen konden niet worden gecontroleerd: {{reason}}",
     "theme": "Thema",
     "themeHint": "Daglicht is een licht thema met zwarte tekst en donkerdere kleuren, om het scherm in de zon op het veld te lezen.",
     "headerSummary": "Overzicht in de kopbalk",
@@ -2694,6 +2704,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "{{flown}} van {{asked}} vluchten zijn geland.",
     "stale": "Het ontwerp of de simulatie-instellingen zijn veranderd sinds deze reeks is gevlogen.",
+    "canceled": "Geannuleerd. Een halve reeks wordt niet getoond: de vluchten eindigen in willekeurige volgorde, dus de drift zou te klein lijken.",
     "noLandings": "De windreeks leverde geen landingen op.",
     "spread": "{{from}}–{{to}}",
     "flown": "reeks uitgevoerd"
@@ -3133,7 +3144,11 @@
     "result_pinsHeld": "Pennen niet gebroken"
   },
   "recoveryBays": {
-    "restored": "Dit bestand had geen gegevens van bergingscompartimenten, dus is de kopie van deze browser teruggezet op {{n}} buis/buizen. Meestal heeft desktop-OpenRocket het bestand opgeslagen."
+    "restored": "Dit bestand had geen gegevens van bergingscompartimenten, dus is de kopie van deze browser teruggezet op {{n}} buis/buizen. Meestal heeft desktop-OpenRocket het bestand opgeslagen.",
+    "askTitle": "Gegevens van bergingscompartimenten terugzetten?",
+    "ask": "Dit bestand heeft geen gegevens van bergingscompartimenten, maar deze browser heeft een kopie voor een raket met de naam \"{{name}}\" die past op {{n}} van de buizen. Meestal heeft desktop-OpenRocket het bestand opgeslagen. Een ander ontwerp met dezelfde naam en buismaten zou ook passen. Als je ze weglaat, wordt de kopie verwijderd, tenzij een ander opgeslagen ontwerp deze naam heeft.",
+    "askConfirm": "Terugzetten",
+    "askCancel": "Weglaten"
   },
   "simpleTool": {
     "title": "Werkbank",
@@ -3457,5 +3472,14 @@
       "above": "stijgt boven",
       "below": "daalt onder"
     }
+  },
+  "flying": {
+    "held": "Al bezig met vliegen: {{job}}. Wacht tot het klaar is, of annuleer het, voordat je iets anders start.",
+    "sims": "Simulaties",
+    "guide": "Motorgids",
+    "optimizer": "Raketoptimalisatie",
+    "sweep": "Driftreeks",
+    "benchtop": "Werkbank",
+    "forecast": "Landingen per voorspellingsuur"
   }
 }

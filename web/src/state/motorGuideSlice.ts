@@ -17,6 +17,7 @@ import type { WorkspaceState } from './store';
 import { configOf, displayUnits } from './workspaceSelectors';
 import { insertAfter, type EditSteps } from './sliceShared';
 import { batchBasis, flownStill, jobSlot, launcherT, refusedDesign } from './runBasis';
+import { heldByFlight } from './flightLock';
 
 export interface MotorGuideSlice {
   motorGuide: MotorGuide | null;
@@ -51,7 +52,7 @@ export const createMotorGuideSlice =
     // One turbulence seed for all flights, so row differences are the motors'.
     runMotorGuide: async (simId, mountId, motors) => {
       const s = get();
-      if (refusedDesign(s, set)) return;
+      if (heldByFlight(s, set, 'guide') || refusedDesign(s, set)) return;
       const sim = s.sims.find((x) => x.id === simId);
       if (!sim || !motors.length) return;
       const config = configOf(s.configs, sim);
@@ -108,7 +109,7 @@ export const createMotorGuideSlice =
           reason: (e) => errorText(e, i18n.t),
         });
         if (!job.mine()) return;
-        if (!flownStill(get(), simId, { tree: ranOn, inputs: flownFrom, key: flownKey })) return;
+        // Kept even if the design changed mid-run: it carries its basis, so the dialog marks it stale.
         set({
           motorGuide: {
             simId,

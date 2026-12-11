@@ -9,6 +9,8 @@ import './i18n';
 import { applyTheme } from './services/app/theme';
 import { loadSettings } from './services/storage/settings';
 import { warmCatalogs } from './services/app/warmCatalogs';
+import { sweepDecalsWhenIdle } from './services/storage/decalCleanup';
+import { liveDecalTexts } from './state/decalSweep';
 
 // Not awaited: a stalled engine fetch must not keep the UI from appearing.
 useEngineStore.getState().start();
@@ -25,3 +27,4 @@ ReactDOM.createRoot(must(document.getElementById('root'), 'root element')).rende
 );
 
 warmCatalogs();
+sweepDecalsWhenIdle(liveDecalTexts);

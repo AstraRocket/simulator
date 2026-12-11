@@ -12,7 +12,8 @@ import {
   type Tube,
 } from '../../tree/discGeometry';
 import { parentStartOf } from '../../tree/axialRebase';
-import { englishText, type Translate } from '../../i18n/keyedError';
+import type { Translate } from '../../i18n/keyedError';
+import { englishText } from '../../i18n/englishText';
 
 // Geometry is in meters; only the writer converts to millimeters. DXF Y grows upward.
 export const DXF_MIME = 'image/vnd.dxf';

@@ -2,6 +2,9 @@ import i18n, { type BackendModule, type ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en.json';
+// Gives keyed errors their English message on the page.
+import './englishText';
+import { setUiText } from './uiText';
 import { nsKey } from '../services/storage/storageKeys';
 import { toError } from '../services/app/errorMessage';
 
@@ -66,6 +69,11 @@ i18n
   .catch((e: unknown) => {
     console.error('i18n init failed; the UI will show raw keys', e);
   });
+
+setUiText(
+  (key, values) => i18n.t(key, values),
+  () => i18n.resolvedLanguage || 'en',
+);
 
 export const LANGUAGE_WAIT_MS = 3000;
 

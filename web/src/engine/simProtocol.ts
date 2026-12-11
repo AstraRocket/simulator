@@ -1,4 +1,4 @@
-import type { BatchRequest, BatchSummary, FlightResult, RocketTree, SimulationOptions } from './types';
+import type { FlightResult, RocketTree, SimulationOptions } from './types';
 import type { BackendPref } from './contract';
 import type { FlightConfig } from '../services/flight/flightConfigs';
 import type { Keyed } from '../i18n/keyedError';
@@ -13,18 +13,9 @@ export interface SimPayload {
   lengthUnit?: string;
 }
 
-/** A batch of flights of one configured design, or one worker's share of it. */
-export interface BatchPayload {
-  tree: RocketTree;
-  config: FlightConfig;
-  request: BatchRequest;
-  lengthUnit?: string;
-}
-
 export type WorkerCall =
   | { method: 'ping'; args: null }
   | { method: 'simulate'; args: SimPayload }
-  | { method: 'runBatch'; args: BatchPayload }
   | { method: 'optimizePoint'; args: OptPointPayload };
 
 export type WorkerMethod = WorkerCall['method'];
@@ -32,7 +23,6 @@ export type WorkerMethod = WorkerCall['method'];
 export interface WorkerResults {
   ping: 'ok';
   simulate: FlightResult;
-  runBatch: BatchSummary[];
   optimizePoint: OptPoint;
 }
 
