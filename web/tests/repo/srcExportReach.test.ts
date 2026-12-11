@@ -121,8 +121,6 @@ const testOnlyExports = (): string[] => {
 const BASELINE = [
   'src/engine/backends/openrocket/openRocketEngine.ts#__setEngineForTests',
   'src/engine/backends/astra.ts#__setAstraKernelForTests',
-  // The batch fan-out across the worker pool, ahead of its first callers, optimization and sweeps (ENGINE.md).
-  'src/engine/simClient.ts#runBatchInWorkers',
   'src/components/tools/ejectionToolMemory.ts#forgetEjectionTool',
   'src/components/tools/flutterToolMemory.ts#forgetFlutterTool',
   'src/components/tools/landingEstimatorMemory.ts#forgetLandingEstimator',

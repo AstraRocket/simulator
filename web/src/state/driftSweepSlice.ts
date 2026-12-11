@@ -16,6 +16,7 @@ import { surfaceWind } from '../services/flight/windLevels';
 import { flightBranches } from '../services/flight/flightColumns';
 import type { WorkspaceState } from './store';
 import { batchBasis, flownStill, flyableSim, jobSlot } from './runBasis';
+import { heldByFlight } from './flightLock';
 
 export interface DriftSweepSlice {
   driftSweep: DriftSweep | null;
@@ -46,6 +47,7 @@ export const createDriftSweepSlice: StateCreator<WorkspaceState, [], [], DriftSw
   // One seed for the whole grid, so turbulence scatter does not mix with the wind scatter.
   runDriftSweep: async (simId, spec) => {
     const s = get();
+    if (heldByFlight(s, set, 'sweep')) return;
     const flyable = flyableSim(s, set, simId);
     if (!flyable) return;
     const { sim, config, launch } = flyable;
@@ -100,7 +102,7 @@ export const createDriftSweepSlice: StateCreator<WorkspaceState, [], [], DriftSw
       );
       // A partial hull would understate the drift: cells finish in arbitrary order.
       if (job.signal.aborted) return;
-      if (!flownStill(get(), simId, { tree: ranOn, inputs: flownFrom, key: flownKey })) return;
+      // Kept even if the design changed mid-run: it carries its basis, so the panel marks it stale.
       if (!landings.length) {
         set({ err: i18n.t('sweep.noLandings') });
         return;

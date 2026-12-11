@@ -1,12 +1,12 @@
 import { NO_VALUE } from './noValue';
-import i18n from './index';
+import { uiLanguage } from './uiText';
 import { isDefaultComponentName } from '../services/app/warningText';
 
 const cache = new Map<string, Intl.NumberFormat>();
 
 export function fmtNum(n: number, digits = 0): string {
   if (!Number.isFinite(n)) return NO_VALUE;
-  const lng = i18n.resolvedLanguage || 'en';
+  const lng = uiLanguage();
   const key = `${lng}:${digits}`;
   let f = cache.get(key);
   if (!f) {
@@ -21,7 +21,7 @@ const percentCache = new Map<string, Intl.NumberFormat>();
 /** `pct` is in percent points (12 for 12%). */
 export function fmtPercent(pct: number, digits = 0): string {
   if (!Number.isFinite(pct)) return NO_VALUE;
-  const lng = i18n.resolvedLanguage || 'en';
+  const lng = uiLanguage();
   const key = `${lng}:${digits}`;
   let f = percentCache.get(key);
   if (!f) {
@@ -34,7 +34,7 @@ export function fmtPercent(pct: number, digits = 0): string {
 export function fmtSig(n: number, sig: number): string {
   if (!Number.isFinite(n)) return NO_VALUE;
   if (n === 0) return '0';
-  const lng = i18n.resolvedLanguage || 'en';
+  const lng = uiLanguage();
   const tiny = Math.abs(n) < 1e-4;
   return new Intl.NumberFormat(lng, {
     maximumSignificantDigits: sig,
@@ -73,7 +73,7 @@ export function fmtSpoken(n: number, sym: string): string {
   const unit = SPOKEN_UNIT[sym];
   const digits = shortDigits(n);
   if (!unit || !Number.isFinite(n)) return withUnit(fmtNum(n, digits), sym);
-  const lng = i18n.resolvedLanguage || 'en';
+  const lng = uiLanguage();
   return new Intl.NumberFormat(lng, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: digits }).format(
     n,
   );
@@ -131,14 +131,14 @@ export function fmtDateTime(
 ): string {
   const at = new Date(ms);
   if (Number.isNaN(at.getTime())) return NO_VALUE;
-  return new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en', opts).format(at);
+  return new Intl.DateTimeFormat(uiLanguage(), opts).format(at);
 }
 
 /** "just now", then minutes, then hours ago. */
 export function fmtRelativeAge(ms: number, justNow: string): string {
   const mins = Math.floor(Math.max(0, ms) / 60_000);
   if (mins < 1) return justNow;
-  const rtf = new Intl.RelativeTimeFormat(i18n.resolvedLanguage || 'en', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(uiLanguage(), { numeric: 'auto' });
   return mins < 60 ? rtf.format(-mins, 'minute') : rtf.format(-Math.floor(mins / 60), 'hour');
 }
 
@@ -147,7 +147,7 @@ export function fmtSiteTime(
   timeZone: string | undefined,
   opts: { year?: boolean; timeOnly?: boolean } = {},
 ): string {
-  const lng = i18n.resolvedLanguage || 'en';
+  const lng = uiLanguage();
   const fields: Intl.DateTimeFormatOptions = opts.timeOnly
     ? { hour: '2-digit', minute: '2-digit' }
     : {
@@ -175,5 +175,5 @@ export function fmtMb(bytes: number): string {
 }
 
 export function fmtList(items: readonly string[]): string {
-  return new Intl.ListFormat(i18n.resolvedLanguage || 'en', { type: 'conjunction' }).format(items);
+  return new Intl.ListFormat(uiLanguage(), { type: 'conjunction' }).format(items);
 }

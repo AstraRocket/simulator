@@ -1,9 +1,7 @@
 // One request per worker at a time, so a timeout terminates exactly the worker that hung.
 import { engine, pageBackendPref } from './backend';
 import { isKeyed, KeyedError } from '../i18n/keyedError';
-import { batchChunks, mergeBatchChunks } from './batch';
 import type {
-  BatchPayload,
   SimPayload,
   WorkerCall,
   WorkerMethod,
@@ -261,49 +259,6 @@ export function warmSimWorker(): void {
 
 export function simulateInWorker(payload: SimPayload, opts: SimCallOptions = {}): Promise<WorkerResults['simulate']> {
   return call({ method: 'simulate', args: payload }, { timeoutMs: SIM_TIMEOUT_MS, ...opts });
-}
-
-/**
- * A batch split across the pool's workers (docs/ENGINE.md, "Parallelism"), each flying its share of the
- * samples on its own kernel and compiled design; the results come back in sample order, the same for any number of
- * workers. Each share's timeout is the single flight's per sample. One share failing cancels the rest.
- */
-export async function runBatchInWorkers(
-  payload: BatchPayload,
-  opts: SimCallOptions = {},
-): Promise<WorkerResults['runBatch']> {
-  const chunks = batchChunks(payload.request, poolLimit());
-  if (chunks.length === 0) return [];
-  const stop = new AbortController();
-  const onAbort = () => stop.abort();
-  if (opts.signal?.aborted) stop.abort();
-  opts.signal?.addEventListener('abort', onAbort);
-  let started = false;
-  const onStart = () => {
-    if (started) return;
-    started = true;
-    opts.onStart?.();
-  };
-  try {
-    const parts = await Promise.all(
-      chunks.map((request) =>
-        call(
-          { method: 'runBatch', args: { ...payload, request } },
-          {
-            timeoutMs: (opts.timeoutMs ?? SIM_TIMEOUT_MS) * request.samples.length,
-            signal: stop.signal,
-            onStart,
-          },
-        ).catch((e: unknown) => {
-          stop.abort();
-          throw e;
-        }),
-      ),
-    );
-    return mergeBatchChunks(parts);
-  } finally {
-    opts.signal?.removeEventListener('abort', onAbort);
-  }
 }
 
 export function optimizePointInWorker(

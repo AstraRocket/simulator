@@ -6,7 +6,9 @@ import { nsKey } from './storageKeys';
 // Decal images live here, keyed by their content, and a part's appearance names only the key: the design is
 // built into the engine on every edit and written to localStorage on unload, so the bytes stay out of it.
 
-const PREFIX = nsKey('decal:');
+/** The stored images' key prefix; the hash follows it. */
+export const DECAL_PREFIX = nsKey('decal:');
+const PREFIX = DECAL_PREFIX;
 
 /** As desktop's `AppearanceFactory.MAX_DECAL_IMAGE_BYTES`. */
 export const MAX_DECAL_BYTES = 32 * 1024 * 1024;
@@ -58,12 +60,15 @@ const fromBase64 = (s: string): Uint8Array => {
 
 const memory = new Map<string, DecalImage>();
 const listeners = new Set<(hash: string) => void>();
+// A sweep never removes these: an import stores its images before the design that names them is saved.
+const storedThisSession = new Set<string>();
 
 let kv: KeyValueStore = new IndexedDbKeyValueStore();
 
 export function __setDecalStoreForTests(store: KeyValueStore): void {
   kv = store;
   memory.clear();
+  storedThisSession.clear();
 }
 
 /** Told when an image becomes available, so a view waiting on it can draw it. */
@@ -77,6 +82,7 @@ export function onDecalImage(cb: (hash: string) => void): () => void {
 /** Kept at once for this tab; written through to storage, which resolves false when it was refused. */
 export function putDecalImage(bytes: Uint8Array, mime: string): { hash: string; saved: Promise<boolean> } {
   const hash = decalHash(bytes);
+  storedThisSession.add(hash);
   const known = memory.has(hash);
   memory.set(hash, { bytes, mime });
   if (!known) for (const cb of listeners) cb(hash);
@@ -131,4 +137,17 @@ export async function getDecalImage(hash: string): Promise<DecalImage | null> {
   } catch {
     return null;
   }
+}
+
+/** The images this tab stored since it loaded. */
+export const decalsStoredThisSession = (): string[] => [...storedThisSession];
+
+/** Removes the images a sweep found unused, less any this tab stored since; answers the ones removed. */
+export async function removeDecalImages(hashes: readonly string[]): Promise<string[]> {
+  const removed = hashes.filter((h) => !storedThisSession.has(h));
+  for (const hash of removed) {
+    memory.delete(hash);
+    await kv.remove(PREFIX + hash);
+  }
+  return removed;
 }

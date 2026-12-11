@@ -1,4 +1,4 @@
-import i18n from '../../i18n';
+import { uiT } from '../../i18n/uiText';
 import { uuid } from '../app/uuid';
 import type { ComponentNode, RocketTree } from '../../engine/types';
 
@@ -15,7 +15,7 @@ export function asStageNodes(tree: RocketTree): ComponentNode[] {
 
 /** File text in the UI language, as desktop writes `BasicFrame.StageName.Sustainer`; not a display label. */
 export const defaultStageName = (i: number): string =>
-  i === 0 ? i18n.t('stageName.sustainer') : i18n.t('stageName.booster', { n: i });
+  i === 0 ? uiT('stageName.sustainer') : uiT('stageName.booster', { n: i });
 
 export const stageFileName = (st: ComponentNode, i: number): string =>
   typeof st.name === 'string' ? st.name : defaultStageName(i);

@@ -12,6 +12,8 @@ import type { KeyValueStore } from '../../../src/services/storage/keyValueStore'
 import type { RocketTree } from '../../../src/engine/types';
 import { separationColumns } from '../../../src/components/config/configColumns';
 import i18n from '../../../src/i18n';
+import { useConfirmStore } from '../../../src/state/confirmStore';
+import { DesignLibrary, getDesignLibrary, setDesignLibrary } from '../../../src/services/storage/designLibrary';
 
 const at = (offset: number) => ({ method: 'top', offset });
 
@@ -228,14 +230,53 @@ describe("the browser's copy of the records", () => {
     expect(restoreBays(wider, copy).restored).toBe(0);
   });
 
-  it('restores them on load without an undo step', async () => {
+  const loadWithCopy = async () => {
     __setBayStoreForTests(memory());
     await rememberBays('R', updateBay(tree(), 'upper', 'main', { pressurePa: 90000 }));
-    useWorkspaceStore.setState({ tree: tree(), past: [], future: [], loadedMeta: null });
+    useWorkspaceStore.setState({ tree: tree(), past: [], future: [], loadedMeta: null, activeDesignId: null });
     renderHook(() => useBayBackup());
     useWorkspaceStore.setState({ loadedMeta: { notes: [] } as never });
+    await waitFor(() => expect(useConfirmStore.getState().request).not.toBeNull());
+    expect(useConfirmStore.getState().request?.message).toContain('"R"');
+    expect(bayRecord(state(), 'upper', 'main').pressurePa).toBeUndefined();
+  };
+
+  it('asks before restoring them on load, and the restore is not an undo step', async () => {
+    await loadWithCopy();
+    useConfirmStore.getState().settle(true);
     await waitFor(() => expect(bayRecord(state(), 'upper', 'main').pressurePa).toBe(90000));
     expect(useWorkspaceStore.getState().past).toEqual([]);
+  });
+
+  it('leaves them off and drops the copy when declined', async () => {
+    const previous = getDesignLibrary();
+    setDesignLibrary(new DesignLibrary(memory()));
+    try {
+      await loadWithCopy();
+      useConfirmStore.getState().settle(false);
+      await waitFor(async () => expect(await savedBays('R')).toBeNull());
+      expect(bayRecord(state(), 'upper', 'main').pressurePa).toBeUndefined();
+    } finally {
+      setDesignLibrary(previous);
+    }
+  });
+
+  it('moves the copy to the new name when the rocket is renamed', async () => {
+    const previous = getDesignLibrary();
+    setDesignLibrary(new DesignLibrary(memory()));
+    __setBayStoreForTests(memory());
+    try {
+      const meta = { notes: [] } as never;
+      const kept = updateBay(tree(), 'upper', 'main', { pressurePa: 90000 });
+      useWorkspaceStore.setState({ tree: kept, loadedMeta: meta, activeDesignId: null });
+      renderHook(() => useBayBackup());
+      await waitFor(async () => expect(await savedBays('R')).not.toBeNull());
+      useWorkspaceStore.setState({ tree: { ...kept, name: 'S' } });
+      await waitFor(async () => expect(await savedBays('R')).toBeNull(), { timeout: 4000 });
+      expect(await savedBays('S')).not.toBeNull();
+    } finally {
+      setDesignLibrary(previous);
+    }
   });
 
   it('keeps nothing for a design with no records', async () => {

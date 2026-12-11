@@ -625,6 +625,16 @@
     "saveDesignInfo": "Guardar la información de diseño (estadísticas) en el archivo",
     "askWhereToSave": "Preguntar dónde guardar cada archivo",
     "askWhereToSaveHint": "Abre el diálogo de guardado del navegador para que elijas el nombre y la carpeta. Desactivado, los archivos van directamente a tu carpeta de descargas.",
+    "decalCleanup": "Borrar imágenes de calcomanías sin usar",
+    "decalCleanupHint": "Las imágenes de calcomanías se guardan en este navegador aparte de los diseños que las llevan. Esto quita las que no usa ningún diseño guardado, pieza guardada ni pieza copiada. También se ejecuta sola, como mucho una vez al día, cuando la app está abierta en una sola pestaña.",
+    "decalCleanupBusy": "Buscando imágenes de calcomanías sin usar…",
+    "decalCleanupNone": "No hay imágenes de calcomanías sin usar.",
+    "decalCleanupOtherTabs": "Cierra primero las otras pestañas de {{app}}: se perdería una imagen que solo usa el historial de deshacer de otra pestaña.",
+    "decalCleanupUnsupported": "Este navegador no puede hacer la comprobación.",
+    "decalCleanupConfirm": "Imágenes de calcomanías sin usar: {{n}} ({{mb}} MB). No las usa ningún diseño guardado, pieza guardada ni pieza copiada. ¿Quitarlas? Un archivo de diseño que guardaste conserva su propia copia. Cierra cualquier otra pestaña de {{app}} antes de seguir.",
+    "decalCleanupConfirmLabel": "Quitar",
+    "decalCleanupDone": "Imágenes de calcomanías quitadas: {{n}}.",
+    "decalCleanupFailed": "No se pudieron comprobar las imágenes de calcomanías: {{reason}}",
     "theme": "Tema",
     "themeHint": "Luz de día es un tema claro con texto negro y colores más oscuros, para leer la pantalla al sol en el campo.",
     "headerSummary": "Resumen en la cabecera",
@@ -2705,6 +2715,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "Aterrizaron {{flown}} de {{asked}} vuelos.",
     "stale": "El diseño o sus ajustes de simulación han cambiado desde que se ejecutó este barrido.",
+    "canceled": "Cancelado. No se muestra un barrido a medias: sus vuelos terminan sin un orden fijo, así que subestimaría la deriva.",
     "noLandings": "El barrido de viento no produjo ningún aterrizaje.",
     "spread": "{{from}}–{{to}}",
     "flown": "barrido realizado"
@@ -3144,7 +3155,11 @@
     "result_pinsHeld": "Los pasadores no se cortaron"
   },
   "recoveryBays": {
-    "restored": "Este archivo no tenía registros de bahías de recuperación, así que se restauró la copia de este navegador en {{n}} tubo(s). Lo habitual es que OpenRocket de escritorio haya guardado el archivo."
+    "restored": "Este archivo no tenía registros de bahías de recuperación, así que se restauró la copia de este navegador en {{n}} tubo(s). Lo habitual es que OpenRocket de escritorio haya guardado el archivo.",
+    "askTitle": "¿Restaurar los registros de las bahías de recuperación?",
+    "ask": "Este archivo no tiene registros de bahías de recuperación, pero este navegador guardó una copia para un cohete llamado «{{name}}» que encaja en {{n}} de sus tubos. Lo habitual es que OpenRocket de escritorio haya guardado el archivo. Otro diseño con el mismo nombre y las mismas medidas de tubo también encajaría. Si no los restauras, la copia se descarta salvo que otro diseño guardado tenga este nombre.",
+    "askConfirm": "Restaurarlos",
+    "askCancel": "No restaurar"
   },
   "simpleTool": {
     "title": "Banco",
@@ -3476,5 +3491,14 @@
       "above": "sube por encima de",
       "below": "baja de"
     }
+  },
+  "flying": {
+    "held": "Ya está volando: {{job}}. Espera a que termine, o cancélalo, antes de empezar otra cosa.",
+    "sims": "Simulaciones",
+    "guide": "Guía de motores",
+    "optimizer": "Optimización del cohete",
+    "sweep": "Barrido de deriva",
+    "benchtop": "Banco",
+    "forecast": "Aterrizajes por hora del pronóstico"
   }
 }

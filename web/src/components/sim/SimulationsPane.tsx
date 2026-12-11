@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, selectOutdated } from '../../state/store';
+import { useFlightHeld } from '../common/useFlightHeld';
 import { confirm, confirmDelete } from '../../state/confirmStore';
 import { useSettings } from '../../state/useSettings';
 import { SimulationsTable } from './SimulationsTable';
@@ -43,6 +44,7 @@ export function SimulationsPane() {
   const deleteSims = useWorkspaceStore((s) => s.deleteSims);
   const runOutdated = useWorkspaceStore((s) => s.runOutdated);
   const busy = useWorkspaceStore((s) => s.simBusy);
+  const held = useFlightHeld('sims');
   const staleCount = useWorkspaceStore((s) => s.sims.filter((x) => !x.result || selectOutdated(s, x)).length);
   const designName = useWorkspaceStore(selectDesignName);
   const u = useUnits();
@@ -107,8 +109,8 @@ export function SimulationsPane() {
         {/* Independent of the tick boxes on purpose. */}
         <ToolBtn
           onClick={() => runOutdated()}
-          disabled={busy || staleCount === 0}
-          title={staleCount === 0 ? t('sims.runOutdatedNone') : t('sims.runOutdated', { count: staleCount })}
+          disabled={busy || !!held || staleCount === 0}
+          title={(held ?? staleCount === 0) ? t('sims.runOutdatedNone') : t('sims.runOutdated', { count: staleCount })}
         >
           {t('sims.runOutdated', { count: staleCount })}
         </ToolBtn>

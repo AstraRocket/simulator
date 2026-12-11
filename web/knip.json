@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["index.html", "src/engine/simWorker.ts", "scripts/**/*.mjs"],
+  "entry": ["index.html", "src/engine/simWorker.ts", "src/services/storage/decalSweepWorker.ts", "scripts/**/*.mjs"],
   "project": [
     "src/**/*.{ts,tsx}",
     "tests/**/*.{ts,tsx}",

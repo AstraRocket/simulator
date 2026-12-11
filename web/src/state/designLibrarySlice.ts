@@ -1,6 +1,8 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
 import { getDesignLibrary, type DesignMeta } from '../services/storage/designLibrary';
+import { forgetBaysUnlessUsed } from '../services/storage/bayStore';
+import { designNameOf } from '../services/app/appInfo';
 import { getWorkspaceStore, lean, resultsOf } from '../services/storage/workspaceStore';
 import { migrateWorkspace } from '../services/storage/workspaceMigrate';
 import { workspaceSnapshot } from './workspaceSelectors';
@@ -114,6 +116,8 @@ export const createDesignLibrarySlice =
         // An autosave landing during the remove would write the entry back.
         if (wasActive) voidPendingAutosave();
         const release = wasActive ? holdSaves() : () => {};
+        // Read before the remove: the bay copy is kept under the rocket's name, not the entry's.
+        const gone = await lib.read(id).catch(() => null);
         let removed: boolean;
         try {
           removed = await lib.remove(id);
@@ -134,6 +138,11 @@ export const createDesignLibrarySlice =
           get().resetWorkspace();
         }
         release();
+        if (gone?.tree) {
+          const rocket = designNameOf(gone.tree, gone.loadedMeta);
+          // The open workspace may be unsaved: it counts as a design with that name too.
+          if (rocket !== designNameOf(get().tree, get().loadedMeta)) void forgetBaysUnlessUsed(rocket);
+        }
         await get().refreshDesigns();
       },
     };

@@ -18,7 +18,7 @@ import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kern
 import { astraHelpers, buildAstraDesign } from '../../src/engine/vendor/astra/design';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { AstraOnlyReductionError } from '../../src/engine/astraOnly';
-import { batchBySimulating, batchChunks, mergeBatchChunks } from '../../src/engine/batch';
+import { batchBySimulating } from '../../src/engine/batch';
 import type { EngineDesign } from '../../src/engine/contract';
 import type {
   AstraOnlyReduction,
@@ -124,23 +124,6 @@ describe('an astra batch', () => {
       expect(mine.filter((r) => 'error' in r)).toEqual([{ error: 'Unknown stepper: rk9 (expected rk4 or rk6)' }]);
     },
   );
-
-  it.each(
-    [
-      'a-simple-model-rocket',
-      'dual-parachute-deployment',
-      'two-stage-high-power-rocket',
-      'parallel-booster-staging',
-    ].map((id) => [id, scenarios.find((s) => s.id === id)!] as const),
-  )('is the same split across any number of workers, in sample order: %s', (_id, s) => {
-    const request = requestFor(s);
-    const whole = astraBackend.runBatch(fresh(s), request);
-    for (const workers of [2, 3, 4, 7, SAMPLES.length, 64]) {
-      const shares = batchChunks(request, workers);
-      expect(shares.length).toBe(Math.min(workers, SAMPLES.length));
-      expect(mergeBatchChunks(shares.map((share) => astraBackend.runBatch(fresh(s), share)))).toEqual(whole);
-    }
-  });
 
   // The kernel reduces each expression as it flies, keeping no series; batchBySimulating reduces the single flight's
   // series (reduceExpressions). Each figure must be the same bits, every other figure unchanged by the expressions.

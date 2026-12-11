@@ -251,13 +251,18 @@ describe('a motor guide', () => {
     expect(st().motorGuide!.failed).toEqual([]);
   });
 
-  it('keeps nothing flown against a design that changed mid-flight', async () => {
+  it('keeps a guide flown against a design that changed mid-flight, marked stale', async () => {
     const done = start([BARE]);
     await flights(1);
+    const flownOn = st().tree;
     useWorkspaceStore.setState({ tree: { ...st().tree } });
     calls[0]!.settle(flight(5));
     await done;
-    expect(st().motorGuide).toBeNull();
+    const guide = st().motorGuide!;
+    expect(guide.rows).toHaveLength(1);
+    expect(guide.tree).toBe(flownOn);
+    expect(isMotorGuideStale(st(), guide)).toBe(true);
+    expect(st().promoteGuideRow(guide.rows[0]!.key)).toBeNull();
   });
 
   describe('keeping a row', () => {

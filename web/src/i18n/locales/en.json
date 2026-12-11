@@ -624,6 +624,16 @@
     "saveDesignInfo": "Save design info (statistics) in the file",
     "askWhereToSave": "Ask where to save each file",
     "askWhereToSaveHint": "Opens the browser's save dialog, so you choose the name and the folder. When off, files go straight to your downloads folder.",
+    "decalCleanup": "Clear unused decal images",
+    "decalCleanupHint": "Decal images are stored in this browser apart from the designs that wear them. This removes the ones no saved design, saved part or copied part uses. It also runs by itself, at most once a day, when the app is open in only one tab.",
+    "decalCleanupBusy": "Looking for unused decal images…",
+    "decalCleanupNone": "No unused decal images.",
+    "decalCleanupOtherTabs": "Close the other {{app}} tabs first: an image only another tab's undo history uses would be lost.",
+    "decalCleanupUnsupported": "This browser cannot run the check.",
+    "decalCleanupConfirm": "Unused decal images: {{n}} ({{mb}} MB). No saved design, saved part or copied part uses them. Remove them? A design file you saved keeps its own copy. Close any other {{app}} tab before you go on.",
+    "decalCleanupConfirmLabel": "Remove",
+    "decalCleanupDone": "Decal images removed: {{n}}.",
+    "decalCleanupFailed": "Could not check the decal images: {{reason}}",
     "theme": "Theme",
     "themeHint": "Daylight is a light theme with black text and darker colors, for reading a screen in sunlight at the field.",
     "headerSummary": "Header summary",
@@ -2694,6 +2704,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "{{flown}} of {{asked}} flights landed.",
     "stale": "The design or its simulation settings have changed since this sweep was flown.",
+    "canceled": "Canceled. Part of a sweep is not shown: its flights finish in no set order, so it would understate the drift.",
     "noLandings": "The wind sweep produced no landings.",
     "spread": "{{from}}–{{to}}",
     "flown": "sweep flown"
@@ -3133,7 +3144,11 @@
     "result_pinsHeld": "Pins did not shear"
   },
   "recoveryBays": {
-    "restored": "This file had no recovery bay records, so the copy this browser kept was put back on {{n}} tube(s). The usual cause is desktop OpenRocket saving the file."
+    "restored": "This file had no recovery bay records, so the copy this browser kept was put back on {{n}} tube(s). The usual cause is desktop OpenRocket saving the file.",
+    "askTitle": "Put back the recovery bay records?",
+    "ask": "This file has no recovery bay records, but this browser kept a copy for a rocket named \"{{name}}\" that fits {{n}} of its tubes. The usual cause is desktop OpenRocket saving the file. Another design with the same name and tube sizes would match too. If you leave them off, the copy is dropped unless another saved design has this name.",
+    "askConfirm": "Put them back",
+    "askCancel": "Leave them off"
   },
   "simpleTool": {
     "title": "Benchtop",
@@ -3457,5 +3472,14 @@
       "above": "rises above",
       "below": "drops below"
     }
+  },
+  "flying": {
+    "held": "Already flying: {{job}}. Wait for it to finish, or cancel it, before starting anything else.",
+    "sims": "Simulations",
+    "guide": "Motor guide",
+    "optimizer": "Rocket optimization",
+    "sweep": "Drift sweep",
+    "benchtop": "Benchtop",
+    "forecast": "Forecast-hour landings"
   }
 }

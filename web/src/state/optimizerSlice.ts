@@ -21,6 +21,7 @@ import type { WorkspaceState } from './store';
 import { configOf } from './workspaceSelectors';
 import type { EditSteps } from './sliceShared';
 import { batchBasis, flownStill, flyableSim, jobSlot } from './runBasis';
+import { heldByFlight } from './flightLock';
 
 /** Desktop has no cap; a search that keeps finding better points could otherwise fly on and on. */
 export const MAX_OPT_POINTS = 500;
@@ -104,6 +105,7 @@ export const createOptimizerSlice =
     runOptimizer: async (simId, setup) => {
       if (!setup.params.length) return;
       const s = get();
+      if (heldByFlight(s, set, 'optimizer')) return;
       const flyable = flyableSim(s, set, simId);
       if (!flyable) return;
       const { sim, config, launch } = flyable;

@@ -1,7 +1,6 @@
 import type { ComponentNode, MotorSpec, RocketTree } from '../../engine/types';
 import { clusterCount } from '../../tree/cluster';
-import { curveStats, specSamples } from '../motors/motorMath';
-import { engine } from '../../engine/backend';
+import { specStats } from '../motors/specStats';
 import type { FlightConfig } from './flightConfigs';
 import { propellantMass } from './recoverySizing';
 import { countOf } from '../../tree/nodeProps';
@@ -62,15 +61,6 @@ export function flownMotorCopies(tree: RocketTree, config: FlightConfig): MotorS
   return seatedMotors(tree, config).flatMap((m) => Array.from({ length: m.count }, () => m.spec));
 }
 
-const averages = new WeakMap<MotorSpec, number>();
-function kernelAverage(spec: MotorSpec, curve: [number, number][]): number | null {
-  const kept = averages.get(spec);
-  if (kept !== undefined) return kept;
-  const avg = engine().motorStatistics(curve)?.averageThrust ?? null;
-  if (avg !== null) averages.set(spec, avg);
-  return avg;
-}
-
 // `dryMassKg` is the kernel's motorless mass; null before the engine answers.
 export function powerClass(
   motors: readonly Pick<SeatedMotor, 'spec' | 'count'>[],
@@ -80,11 +70,10 @@ export function powerClass(
   let loaded = 0;
   let propellant = 0;
   for (const { spec, count } of motors) {
-    const curve = specSamples(spec);
-    const stats = curveStats(curve);
-    // The kernel's average (between 5%-of-peak crossings) once loaded; the curve's own until then.
-    const avg = kernelAverage(spec, curve) ?? stats.avg;
-    if (stats.impulse > HIGH_POWER.motorImpulseNs || avg > HIGH_POWER.motorAvgThrustN) return 'highPower';
+    const stats = specStats(spec);
+    if (stats.impulse > HIGH_POWER.motorImpulseNs || stats.averageThrust > HIGH_POWER.motorAvgThrustN) {
+      return 'highPower';
+    }
     installed += stats.impulse * count;
     loaded += (spec.masses[0] ?? 0) * count;
     propellant += propellantMass(spec) * count;

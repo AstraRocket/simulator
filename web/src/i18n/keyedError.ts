@@ -1,4 +1,3 @@
-import en from './locales/en.json';
 import { errorMessage } from '../services/app/errorMessage';
 import { isRecord } from '../services/app/numbers';
 
@@ -12,29 +11,25 @@ export type KeyedValues = { [name: string]: string | number | Keyed };
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
+// Set by `./englishText` when the page loads it. The sim worker never does, so the English bundle stays out of it:
+// there a message is its key and values, and the page rebuilds the error from those (simClient).
+let english: ((key: string, values?: KeyedValues) => string) | null = null;
+
+export function setEnglishText(fn: (key: string, values?: KeyedValues) => string): void {
+  english = fn;
+}
+
 export class KeyedError extends Error implements Keyed {
   readonly key: string;
   readonly values?: KeyedValues;
 
+  /** `message` is the English text for logs where the page has it, else the key and values. */
   constructor(key: string, values?: KeyedValues) {
-    super(englishText(key, values));
+    super(english ? english(key, values) : values ? `${key} ${JSON.stringify(values)}` : key);
     this.name = 'KeyedError';
     this.key = key;
     if (values) this.values = values;
   }
-}
-
-type Tree = { [k: string]: string | Tree };
-
-export function englishText(key: string, values?: KeyedValues): string {
-  let node: string | Tree | undefined = en;
-  for (const part of key.split('.')) node = typeof node === 'object' ? node[part] : undefined;
-  if (typeof node !== 'string') return key;
-  return node.replace(/{{\s*([^}]+?)\s*}}/g, (whole, name: string) => {
-    const v = values?.[name];
-    if (v === undefined) return whole;
-    return typeof v === 'object' ? englishText(v.key, v.values) : String(v);
-  });
 }
 
 export function keyedText(k: Keyed, t: Translate): string {

@@ -624,6 +624,16 @@
     "saveDesignInfo": "Entwurfsinfos (Statistik) in der Datei speichern",
     "askWhereToSave": "Bei jeder Datei nach dem Speicherort fragen",
     "askWhereToSaveHint": "Öffnet den Speicherdialog des Browsers, sodass Sie Namen und Ordner wählen. Wenn aus, landen Dateien direkt im Download-Ordner.",
+    "decalCleanup": "Unbenutzte Decal-Bilder löschen",
+    "decalCleanupHint": "Decal-Bilder werden in diesem Browser getrennt von den Entwürfen gespeichert, die sie tragen. Dies entfernt die, die kein gespeicherter Entwurf, kein gespeichertes Bauteil und kein kopiertes Bauteil verwendet. Es läuft auch von selbst, höchstens einmal am Tag, wenn die App nur in einem Tab offen ist.",
+    "decalCleanupBusy": "Suche nach unbenutzten Decal-Bildern…",
+    "decalCleanupNone": "Keine unbenutzten Decal-Bilder.",
+    "decalCleanupOtherTabs": "Schließen Sie zuerst die anderen {{app}}-Tabs: Ein Bild, das nur der Rückgängig-Verlauf eines anderen Tabs verwendet, ginge sonst verloren.",
+    "decalCleanupUnsupported": "Dieser Browser kann die Prüfung nicht ausführen.",
+    "decalCleanupConfirm": "Unbenutzte Decal-Bilder: {{n}} ({{mb}} MB). Kein gespeicherter Entwurf, kein gespeichertes und kein kopiertes Bauteil verwendet sie. Entfernen? Eine gespeicherte Entwurfsdatei behält ihre eigene Kopie. Schließen Sie vorher alle anderen {{app}}-Tabs.",
+    "decalCleanupConfirmLabel": "Entfernen",
+    "decalCleanupDone": "Entfernte Decal-Bilder: {{n}}.",
+    "decalCleanupFailed": "Die Decal-Bilder konnten nicht geprüft werden: {{reason}}",
     "theme": "Design",
     "themeHint": "Tageslicht ist ein helles Design mit schwarzer Schrift und dunkleren Farben, um den Bildschirm im Sonnenlicht auf dem Startgelände zu lesen.",
     "headerSummary": "Zusammenfassung in der Kopfzeile",
@@ -2694,6 +2704,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "{{flown}} von {{asked}} Flügen sind gelandet.",
     "stale": "Der Entwurf oder seine Simulationseinstellungen haben sich geändert, seit diese Analyse geflogen wurde.",
+    "canceled": "Abgebrochen. Eine halbe Analyse wird nicht angezeigt: Die Flüge enden in keiner festen Reihenfolge, daher würde sie die Abdrift unterschätzen.",
     "noLandings": "Die Windanalyse ergab keine Landungen.",
     "spread": "{{from}}–{{to}}",
     "flown": "Analyse durchgeführt"
@@ -3133,7 +3144,11 @@
     "result_pinsHeld": "Stifte nicht abgeschert"
   },
   "recoveryBays": {
-    "restored": "Diese Datei hatte keine Bergungssektions-Daten, daher wurde die Kopie dieses Browsers auf {{n}} Rohr(e) zurückgespielt. Meist hat Desktop-OpenRocket die Datei gespeichert."
+    "restored": "Diese Datei hatte keine Bergungssektions-Daten, daher wurde die Kopie dieses Browsers auf {{n}} Rohr(e) zurückgespielt. Meist hat Desktop-OpenRocket die Datei gespeichert.",
+    "askTitle": "Bergungssektions-Daten zurückspielen?",
+    "ask": "Diese Datei hat keine Bergungssektions-Daten, aber dieser Browser hat eine Kopie für eine Rakete namens „{{name}}“, die zu {{n}} ihrer Rohre passt. Meist hat Desktop-OpenRocket die Datei gespeichert. Ein anderer Entwurf mit gleichem Namen und gleichen Rohrmaßen würde ebenfalls passen. Wenn du sie weglässt, wird die Kopie verworfen, sofern kein anderer gespeicherter Entwurf diesen Namen hat.",
+    "askConfirm": "Zurückspielen",
+    "askCancel": "Weglassen"
   },
   "simpleTool": {
     "title": "Werkbank",
@@ -3457,5 +3472,14 @@
       "above": "steigt über",
       "below": "fällt unter"
     }
+  },
+  "flying": {
+    "held": "Läuft bereits: {{job}}. Warte, bis es fertig ist, oder brich es ab, bevor du etwas anderes startest.",
+    "sims": "Simulationen",
+    "guide": "Motorberater",
+    "optimizer": "Raketenoptimierung",
+    "sweep": "Abdriftanalyse",
+    "benchtop": "Werkbank",
+    "forecast": "Landungen je Vorhersagestunde"
   }
 }

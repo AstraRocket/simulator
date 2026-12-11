@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDegrees, fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
 import { configOf, selectOutdated, useWorkspaceStore } from '../../../state/store';
+import { useFlightHeld } from '../../common/useFlightHeld';
+import { useReportFlying } from '../../../state/flightLock';
 import { astraFlightOf, effectivePrefs, type ResultFlight } from '../../../services/flight/simulations';
 import { aeroTablesOf } from '../../../services/flight/aeroTables';
 import {
@@ -42,6 +44,7 @@ const btn = smallButton('sm', 'accent');
 
 export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
   const { t } = useTranslation();
+  const otherFlight = useFlightHeld('forecast');
   const online = useOnline();
   const u = useUnits();
   const dist = u.at(unitScope('sim', 'downrange'), 'distance');
@@ -59,6 +62,8 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
   const [held, setHeld] = useState<{ for: unknown; run: Run }>({ for: null, run: { kind: 'idle' } });
   const run: Run = held.for === flight.result ? held.run : { kind: 'idle' };
   const setRun = (r: Run, forResult: unknown = flight.result) => setHeld({ for: forResult, run: r });
+  // The raw state, not `run`: flights keep going when the result on screen changes under them.
+  useReportFlying('forecast', held.run.kind === 'running');
   const request = useLatest();
 
   const branches = flightBranches(flight.result);
@@ -144,8 +149,8 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               className={btn}
-              disabled={run.kind === 'running' || !sim || outdated || !online}
-              title={online ? undefined : t('common.needsConnection')}
+              disabled={run.kind === 'running' || !sim || outdated || !online || !!otherFlight}
+              title={online ? (otherFlight ?? undefined) : t('common.needsConnection')}
               onClick={() => void fly()}
             >
               {run.kind === 'running'

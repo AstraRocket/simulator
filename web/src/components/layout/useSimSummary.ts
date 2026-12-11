@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, configOf } from '../../state/store';
+import { useFlightHeld } from '../common/useFlightHeld';
 import { configLabel } from '../../services/flight/flightConfigs';
 import { isOutdated, simStatus } from '../../services/flight/simulations';
 import { designBlocker } from '../../services/flight/runnability';
@@ -17,6 +18,7 @@ export function useSimSummary(info: StaticInfo) {
   const simPrefs = useWorkspaceStore((s) => s.simPrefs);
   const runs = useWorkspaceStore((s) => s.simRuns);
   const busy = useWorkspaceStore((s) => s.simBusy);
+  const held = useFlightHeld('sims');
   const sim = useWorkspaceStore(selectActive);
   const runSims = useWorkspaceStore((s) => s.runSims);
   const cancelRun = useWorkspaceStore((s) => s.cancelRun);
@@ -27,7 +29,8 @@ export function useSimSummary(info: StaticInfo) {
   const config = configOf(configs, sim);
   const outdated = isOutdated(sim, tree, config, simPrefs);
   const status = simStatus(sim, runs, tree, outdated);
-  const blocked = useMemo(() => !!designBlocker(tree), [tree]);
+  const designBlocked = useMemo(() => !!designBlocker(tree), [tree]);
+  const blocked = designBlocked || !!held;
   const massUnit = u.at(unitScope('stats', 'mass'), 'mass');
   const apogee = u.at(unitScope('sim', 'apogee'), 'distance');
 
@@ -57,7 +60,7 @@ export function useSimSummary(info: StaticInfo) {
     setConfig: (configId: string) => setSimConfig(sim.id, configId),
     flight,
     runLabel: busy ? t('summary.stop') : t('summary.run'),
-    runTitle: busy ? t('sim.cancel') : t('summary.runTitle', { name: sim.name }),
+    runTitle: busy ? t('sim.cancel') : (held ?? t('summary.runTitle', { name: sim.name })),
     onRun: () => (busy ? cancelRun() : runSims([sim.id])),
   };
 }

@@ -1,3 +1,5 @@
+import { useFlightHeld } from '../common/useFlightHeld';
+import { useReportFlying } from '../../state/flightLock';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SimpleMotorGuide } from './SimpleMotorGuide';
@@ -13,8 +15,10 @@ import { simpleMountFit } from '../../services/flight/simpleRocket';
 
 export function SimpleRocketTool() {
   const { t } = useTranslation();
+  const held = useFlightHeld('benchtop');
   const rocket = useSimpleRocket();
   const { launch, inputs, motor, setMotor, ready, flying, fly, cancel, openAsDesign, setErr } = rocket;
+  useReportFlying('benchtop', flying);
   const { guide, setGuide, setFlown, chuteOn, chuteDiameterM, setChuteDiameterM } = rocket;
   const [picking, setPicking] = useState(false);
   const [guiding, setGuiding] = useState(false);
@@ -35,7 +39,8 @@ export function SimpleRocketTool() {
           <RunToggleButton
             busy={flying}
             label={flying ? t('sim.cancel') : t('sim.run')}
-            disabled={!flying && !ready}
+            disabled={!flying && (!ready || !!held)}
+            title={!flying ? (held ?? undefined) : undefined}
             onClick={flying ? cancel : () => void fly()}
             className="flex-1"
           />

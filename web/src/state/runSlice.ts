@@ -20,6 +20,7 @@ import type { WorkspaceState } from './store';
 import { configOf, displayUnits, selectActive } from './workspaceSelectors';
 import { selectOutdated } from './simSlice';
 import { flownStill, launcherT } from './runBasis';
+import { heldByFlight } from './flightLock';
 import { abortDriftSweep } from './driftSweepSlice';
 import { abortMotorGuide } from './motorGuideSlice';
 import { abortOptimizer } from './optimizerSlice';
@@ -70,8 +71,8 @@ export const createRunSlice: StateCreator<WorkspaceState, [], [], RunSlice> = (s
   runSims: async (ids) => {
     const s = get();
     // One batch at a time: a second would take over `batchAbort`, leaving the first uncancelable.
-    if (batchAbort) {
-      set({ err: i18n.t('sim.busy') });
+    if (batchAbort || heldByFlight(s, set, 'sims')) {
+      if (batchAbort) set({ err: i18n.t('sim.busy') });
       return Object.fromEntries(ids.filter((id) => s.sims.some((x) => x.id === id)).map((id) => [id, 'busy' as const]));
     }
     const prefs = s.simPrefs;

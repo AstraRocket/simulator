@@ -183,6 +183,7 @@ doublewedge
 downscalekit
 dpath
 dragclass
+draglookup
 draglookupcsv
 drei
 drei's
@@ -568,6 +569,7 @@ relativeto
 reloadable
 reloadables
 rels
+renderkid
 repointed
 repr
 reprojection
@@ -640,6 +642,7 @@ splittable
 SRTM
 ssaero
 sscale
+stabilitylookup
 stageless
 stagenumber
 standarddeviation

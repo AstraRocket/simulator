@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+// The page loads the English text for keyed errors; after a module reset the fresh keyedError needs it again.
+const withEnglish = () => import('../../../src/i18n/englishText');
+
 // remoteData reads its bases at module load and memoizes, so each case imports a fresh copy.
 
 type Route = { status?: number; body?: unknown; fail?: boolean; hang?: boolean; bodyMs?: number };
@@ -35,11 +38,13 @@ function stubFetch(routes: Record<string, Route>) {
 
 async function load() {
   vi.resetModules();
+  await withEnglish();
   return (await import('../../../src/services/app/remoteData')).fetchCatalog;
 }
 
 async function loadHasDataHost() {
   vi.resetModules();
+  await withEnglish();
   return (await import('../../../src/services/app/remoteData')).hasDataHost;
 }
 
@@ -430,6 +435,7 @@ describe('a manifest of the wrong shape', () => {
 describe('the catalogs entry of the manifest', () => {
   async function loadInfo() {
     vi.resetModules();
+    await withEnglish();
     return await import('../../../src/services/app/remoteData');
   }
 

@@ -625,6 +625,16 @@
     "saveDesignInfo": "Salvar as informações do projeto (estatísticas) no arquivo",
     "askWhereToSave": "Perguntar onde salvar cada arquivo",
     "askWhereToSaveHint": "Abre a janela de salvar do navegador, para você escolher o nome e a pasta. Desligado, os arquivos vão direto para a pasta de downloads.",
+    "decalCleanup": "Limpar imagens de decalques não usadas",
+    "decalCleanupHint": "As imagens de decalques ficam guardadas neste navegador separadas dos projetos que as usam. Isto remove as que nenhum projeto salvo, peça salva ou peça copiada usa. Também roda sozinho, no máximo uma vez por dia, quando o app está aberto em uma só aba.",
+    "decalCleanupBusy": "Procurando imagens de decalques não usadas…",
+    "decalCleanupNone": "Nenhuma imagem de decalque não usada.",
+    "decalCleanupOtherTabs": "Feche primeiro as outras abas do {{app}}: uma imagem que só o histórico de desfazer de outra aba usa seria perdida.",
+    "decalCleanupUnsupported": "Este navegador não consegue fazer a verificação.",
+    "decalCleanupConfirm": "Imagens de decalques não usadas: {{n}} ({{mb}} MB). Nenhum projeto salvo, peça salva ou peça copiada as usa. Removê-las? Um arquivo de projeto que você salvou mantém a própria cópia. Feche qualquer outra aba do {{app}} antes de continuar.",
+    "decalCleanupConfirmLabel": "Remover",
+    "decalCleanupDone": "Imagens de decalques removidas: {{n}}.",
+    "decalCleanupFailed": "Não foi possível verificar as imagens de decalques: {{reason}}",
     "theme": "Tema",
     "themeHint": "Luz do dia é um tema claro com texto preto e cores mais escuras, para ler a tela sob o sol no campo.",
     "headerSummary": "Resumo no cabeçalho",
@@ -2705,6 +2715,7 @@
     "progress": "{{done}} / {{total}}",
     "landed": "{{flown}} de {{asked}} voos pousaram.",
     "stale": "O projeto ou suas configurações de simulação mudaram desde que esta varredura foi voada.",
+    "canceled": "Cancelado. Parte de uma varredura não é mostrada: os voos terminam sem ordem fixa, então ela subestimaria a deriva.",
     "noLandings": "A varredura de vento não produziu pousos.",
     "spread": "{{from}}–{{to}}",
     "flown": "varredura feita"
@@ -3144,7 +3155,11 @@
     "result_pinsHeld": "Pinos não romperam"
   },
   "recoveryBays": {
-    "restored": "Este arquivo não tinha registros de compartimentos de recuperação, então a cópia deste navegador foi restaurada em {{n}} tubo(s). Normalmente o OpenRocket de desktop salvou o arquivo."
+    "restored": "Este arquivo não tinha registros de compartimentos de recuperação, então a cópia deste navegador foi restaurada em {{n}} tubo(s). Normalmente o OpenRocket de desktop salvou o arquivo.",
+    "askTitle": "Restaurar os registros dos compartimentos de recuperação?",
+    "ask": "Este arquivo não tem registros de compartimentos de recuperação, mas este navegador guardou uma cópia para um foguete chamado \"{{name}}\" que serve em {{n}} dos seus tubos. Normalmente o OpenRocket de desktop salvou o arquivo. Outro projeto com o mesmo nome e as mesmas medidas de tubo também serviria. Se você não restaurar, a cópia é descartada, a menos que outro projeto salvo tenha esse nome.",
+    "askConfirm": "Restaurar",
+    "askCancel": "Não restaurar"
   },
   "simpleTool": {
     "title": "Bancada",
@@ -3476,5 +3491,14 @@
       "above": "sobe acima de",
       "below": "cai abaixo de"
     }
+  },
+  "flying": {
+    "held": "Já está voando: {{job}}. Espere terminar, ou cancele, antes de iniciar outra coisa.",
+    "sims": "Simulações",
+    "guide": "Guia de motores",
+    "optimizer": "Otimização do foguete",
+    "sweep": "Varredura de deriva",
+    "benchtop": "Bancada",
+    "forecast": "Pousos por hora da previsão"
   }
 }

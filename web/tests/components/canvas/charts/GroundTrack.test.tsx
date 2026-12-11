@@ -273,6 +273,22 @@ describe('GroundTrack drift region', () => {
     expect(screen.getByText(/design or its simulation settings have changed/i)).toBeTruthy();
   });
 
+  it('says a canceled sweep keeps nothing, and why', () => {
+    const cancel = st().cancelDriftSweep;
+    useWorkspaceStore.setState({
+      driftSweepRun: { simId: 'sim-1', done: 1, total: 4 },
+      cancelDriftSweep: () => useWorkspaceStore.setState({ driftSweepRun: null }),
+    });
+    try {
+      renderWithProviders(<DriftSweepPanel simId="sim-1" launch={LAUNCH} />);
+      expect(screen.queryByText(/^Canceled\./)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(screen.getByText(/^Canceled\..*understate the drift/)).toBeTruthy();
+    } finally {
+      useWorkspaceStore.setState({ cancelDriftSweep: cancel });
+    }
+  });
+
   it('says on the panel that the region is experimental', () => {
     renderWithProviders(<GroundTrack flight={flight()} {...HOME} />);
     fireEvent.click(screen.getByRole('button', { name: 'Drift' }));

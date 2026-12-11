@@ -53,15 +53,6 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
         reply({ id, ok: true, result });
         return;
       }
-      case 'runBatch': {
-        // One compiled design per worker: every sample of this share flies it.
-        const { tree, config, request, lengthUnit } = req.args;
-        engine().setLengthUnit(lengthUnit ?? req.lengthUnit);
-        engine().reset();
-        const design = buildConfiguredRocket(tree, config, 'flight');
-        reply({ id, ok: true, result: engine().runBatch(design, request) });
-        return;
-      }
       case 'optimizePoint': {
         engine().setLengthUnit(req.args.lengthUnit ?? req.lengthUnit);
         engine().reset();

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useFlightHeld } from '../../common/useFlightHeld';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../common/NumberInput';
 import { fmtDegrees, useUnits } from '../../../prefs/useUnits';
@@ -38,6 +39,9 @@ export function DriftSweepPanel({ simId, launch }: { simId: string; launch: Laun
   const flights = useMemo(() => sweepFlightCount(spec), [spec]);
 
   const busy = run !== null;
+  const held = useFlightHeld('sweep');
+  // Only a press of Cancel says so: a sweep stopped by opening another design has no panel to tell.
+  const [canceled, setCanceled] = useState(false);
   const stale = useWorkspaceStore((s) => mine !== null && isDriftSweepStale(s, mine));
 
   const patch = (p: Partial<WindSweepSpec>) => setSpec((cur) => ({ ...cur, ...p }));
@@ -119,7 +123,13 @@ export function DriftSweepPanel({ simId, launch }: { simId: string; launch: Laun
       <div className="mt-2 flex items-center gap-1.5">
         {busy ? (
           <>
-            <button onClick={cancelDriftSweep} className={smallButton('chip', 'ink')}>
+            <button
+              onClick={() => {
+                setCanceled(true);
+                cancelDriftSweep();
+              }}
+              className={smallButton('chip', 'ink')}
+            >
               {t('common.cancel')}
             </button>
             <span className="text-[10px] tabular-nums text-ink-muted">
@@ -129,8 +139,13 @@ export function DriftSweepPanel({ simId, launch }: { simId: string; launch: Laun
         ) : (
           <>
             <button
-              onClick={() => fireAction(runDriftSweep(simId, spec))}
-              className="rounded-md bg-accent-600 px-2 py-1 text-[11px] font-medium text-on-accent hover:bg-accent-700"
+              onClick={() => {
+                setCanceled(false);
+                fireAction(runDriftSweep(simId, spec));
+              }}
+              disabled={!!held}
+              title={held ?? undefined}
+              className="rounded-md bg-accent-600 px-2 py-1 text-[11px] font-medium text-on-accent hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('sweep.run')}
             </button>
@@ -147,6 +162,10 @@ export function DriftSweepPanel({ simId, launch }: { simId: string; launch: Laun
         <p className="mt-2 text-[10px] leading-snug text-ink-muted">
           {t('sweep.landed', { flown: mine.flown, asked: mine.asked })}
         </p>
+      )}
+      {held && !busy && <p className="mt-2 text-[10px] leading-snug text-warn-400">{held}</p>}
+      {canceled && !busy && !mine && (
+        <p className="mt-2 text-[10px] leading-snug text-ink-muted">{t('sweep.canceled')}</p>
       )}
       {stale && <p className="mt-1 text-[10px] leading-snug text-warn-400">{t('sweep.stale')}</p>}
     </div>
