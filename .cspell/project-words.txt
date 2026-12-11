@@ -569,6 +569,7 @@ relativeto
 reloadable
 reloadables
 rels
+renderkid
 repointed
 repr
 reprojection

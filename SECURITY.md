@@ -18,6 +18,13 @@ AstraRocket runs entirely in the browser. There is no server, no account and no 
 
 ## Closures
 
+### SEC-16 | LOW | Help site build used css-what with selector parsing advisories
+
+- **Closed:** 2026-12-10, after 0.5.61.
+- **Issue:** the weekly `npm audit --omit=dev` in `website/` failed on 28 moderate advisories, all from `css-what` 6.2.2 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff: raw CSS delimiters passed through, and stack overflow on deeply nested selectors). It reaches the build through `cheerio` (the search index), `svgo` (SVG optimization) and `renderkid` (build error output). Only the site's own selectors are parsed, and the code runs at build time, not in users' browsers. npm reported no fix because every user of it asks for `css-what` 6.
+- **Fix:** an `overrides` entry in `website/package.json` pins `css-what` to `^8.1.0`, the patched release. It is ESM only and loads through Node 24's `require` of ES modules. Cheerio, svgo and renderkid selectors were checked against it, the site typechecks, and `npm run build` builds every locale with its search index.
+- **Guard:** `.github/workflows/dependency-audit.yml` (see SEC-10).
+
 Versions are `web/package.json`. "After 0.5.46" means the fix is in the working tree and ships with the next version.
 
 ### SEC-15 | MED | Tracing a fin from a comb-shaped image froze the tab
