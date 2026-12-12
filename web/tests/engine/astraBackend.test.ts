@@ -125,7 +125,9 @@ describe('astra backend', () => {
   });
 
   it('answers every contract read itself, throwing AstraNotImplemented for none', async () => {
-    const { astraBackend, AstraNotImplemented } = await loadedBackend();
+    const { astraBackend } = await loadedBackend();
+    // From the module graph the backend just loaded, so `instanceof` compares the class it throws.
+    const { AstraNotImplemented } = await import('../../src/engine/vendor/astra/design');
     const d = astraBackend.build(tree);
     const curve: [number, number][] = [
       [0, 0],

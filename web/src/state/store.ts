@@ -6,8 +6,10 @@ import type { RocketTree, ComponentNode } from '../engine/types';
 import { carryToCopies, reconcileConfigs, type FlightConfig } from '../services/flight/flightConfigs';
 import { repairValues } from '../services/design/repairValues';
 import { withKernelEnds } from '../services/design/autoRadius';
+import { settleSizes, withSizeNotes, type SizeNote } from '../services/design/sizeRules';
+import { sizeNotesOf } from '../services/design/treeEdit';
 import { resultKey, type Simulation, withoutResults } from '../services/flight/simulations';
-import { createEditSlice, type EditSlice } from './editSlice';
+import { createEditSlice, type EditDraft, type EditSlice } from './editSlice';
 import { createViewSlice, type ViewSlice } from './viewSlice';
 import { createFileSlice, type FileSlice } from './fileSlice';
 import { createDesignLibrarySlice, type DesignLibrarySlice } from './designLibrarySlice';
@@ -33,7 +35,7 @@ export {
   workspaceSnapshot,
 } from './workspaceSelectors';
 export { selectEditedConfig, selectMotorDims, type IgnitionScope } from './configSlice';
-export { selectOutdated, selectRunFailed, selectRunIds } from './simSlice';
+export { selectOutdated, selectRunFailed } from './simSlice';
 export { isDriftSweepStale, selectDriftSweepFor } from './driftSweepSlice';
 export { isMotorGuideStale, selectMotorGuideFor } from './motorGuideSlice';
 export { isOptimizerStale, selectOptimizerFor } from './optimizerSlice';
@@ -75,6 +77,9 @@ export interface WorkspaceState
   buildErr: string | null;
   /** Transient: the repair is saved, so a note kept in `loadedMeta` would repeat forever. */
   repairNotes: string[];
+  /** Sizes the size rules changed, shown under the design warnings until dismissed. */
+  sizeNotes: SizeNote[];
+  dismissSizeNote: (index: number) => void;
   /** The `standing` slot is never retired: `markDegraded()` never notifies twice. */
   storageWarning: string | null;
   storageNotices: { standing: StorageNotice | null; save: StorageNotice | null };
@@ -127,8 +132,54 @@ function storageWarningOf(
   };
 }
 
+type ReplaceWorkspace = (patch: Partial<WorkspaceState> | ((s: WorkspaceState) => Partial<WorkspaceState>)) => void;
+
+function hydrateWith(
+  get: () => WorkspaceState,
+  clearHistory: () => void,
+  replaceWorkspace: ReplaceWorkspace,
+): WorkspaceState['hydrate'] {
+  return (w) => {
+    const configs = sanitizeConfigs(w.tree, w.configs);
+    const repaired = repairValues(w.tree);
+    // The flight is unchanged, so a current result's key is rewritten to stay current.
+    const fixed = { ...repaired, tree: withKernelEnds(repaired.tree) };
+    const prefs = get().simPrefs;
+    const sims = sanitizeSims(w.sims, configs).map((x) =>
+      fixed.tree !== repaired.tree &&
+      x.resultKey !== undefined &&
+      x.resultKey === resultKey(repaired.tree, configOf(configs, x), x, prefs)
+        ? { ...x, resultKey: resultKey(fixed.tree, configOf(configs, x), x, prefs) }
+        : x,
+    );
+    const activeId = sims.some((s) => s.id === w.activeId) ? w.activeId : sims[0]!.id;
+    // After the keys above: a size the rules change flies differently, so a result on the old one is outdated.
+    const settled = settleSizes(fixed.tree);
+    const changed = fixed.repaired.length > 0 || settled.notes.length > 0;
+    clearHistory();
+    replaceWorkspace((s) => ({
+      // Not quiet when changed: the autosave keeps the change, so the note shows once.
+      quietReplace: changed ? s.quietReplace : s.quietReplace + 1,
+      repairNotes: repairNotes(fixed.repaired),
+      sizeNotes: settled.notes,
+      tree: settled.tree,
+      sims,
+      configs,
+      activeId,
+      loadedMeta: w.loadedMeta ?? null,
+    }));
+    if (!changed) markWritten(get());
+  };
+}
+
 export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
   let txn: HistoryEntry | null = null;
+  let draft: EditDraft | null = null;
+  // Stale once anything but the panel edit changed the tree.
+  const editDraft = (): EditDraft | null => (draft && draft.stored === get().tree ? draft : null);
+  const setEditDraft = (d: EditDraft) => {
+    draft = d;
+  };
   const snap = (): HistoryEntry => {
     const s = get();
     // Held by reference: a restored tree keeps the identity a run or sweep recorded.
@@ -168,6 +219,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     if (!txn) txn = snap();
   };
   const commitEdit = () => {
+    draft = null;
     if (txn) {
       pushPast(txn);
       txn = null;
@@ -187,12 +239,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     if (next === tree) return false;
     recordStep();
     const carried = origins ? carryToCopies(configs, origins) : configs;
-    set({ tree: next, configs: reconcileConfigs(next, carried), ...extra });
+    set((s) => ({
+      tree: next,
+      configs: reconcileConfigs(next, carried),
+      sizeNotes: withSizeNotes(s.sizeNotes, sizeNotesOf(next)),
+      ...extra,
+    }));
     return true;
   };
 
   const clearHistory = () => {
     txn = null;
+    draft = null;
     set({ past: [], future: [] });
   };
 
@@ -213,6 +271,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
       err: null,
       buildErr: null,
       repairNotes: [],
+      sizeNotes: [],
       selectedConfigId: null,
       // Else the new design shows the old one's figures for a frame.
       info: null,
@@ -241,6 +300,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     clipboard: readPartClipboard(),
     loadedMeta: null,
     repairNotes: [],
+    sizeNotes: [],
     rocket: null,
     past: [],
     future: [],
@@ -255,7 +315,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     ...createMotorGuideSlice({ recordStep })(set, get, api),
     ...createOptimizerSlice({ recordStep })(set, get, api),
 
-    ...createEditSlice({ beginEdit, recordStep, commitTree })(set, get, api),
+    ...createEditSlice({ beginEdit, recordStep, commitTree, editDraft, setEditDraft })(set, get, api),
 
     setErr: (err) => set({ err }),
     setBuildErr: (buildErr) => set({ buildErr }),
@@ -264,6 +324,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
         const notice = msg ? { msg, kind: kind ?? null } : null;
         // A clear that names no kind clears both slots.
         if (!notice && !kind) return storageWarningOf({ standing: null, save: null });
+        // One read error both degrades storage and fails the load; the failed design is the news, whichever lands first.
+        if (kind === 'degraded' && s.storageNotices.standing?.kind === 'loadFailed') return {};
         return storageWarningOf(
           kind === 'degraded' || kind === 'loadFailed'
             ? { ...s.storageNotices, standing: notice }
@@ -276,35 +338,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
         const kind = s.storageNotices.save?.kind;
         return kind === 'full' || kind === 'conflict' ? storageWarningOf({ ...s.storageNotices, save: null }) : {};
       }),
+    dismissSizeNote: (index) => set((s) => ({ sizeNotes: s.sizeNotes.filter((_, i) => i !== index) })),
     markSaved: () => set({ lastSavedAt: Date.now() }),
     applyBuild: (info, rocket) => set({ info, rocket }),
-    hydrate: (w) => {
-      const configs = sanitizeConfigs(w.tree, w.configs);
-      const repaired = repairValues(w.tree);
-      // The flight is unchanged, so a current result's key is rewritten to stay current.
-      const fixed = { ...repaired, tree: withKernelEnds(repaired.tree) };
-      const prefs = get().simPrefs;
-      const sims = sanitizeSims(w.sims, configs).map((x) =>
-        fixed.tree !== repaired.tree &&
-        x.resultKey !== undefined &&
-        x.resultKey === resultKey(repaired.tree, configOf(configs, x), x, prefs)
-          ? { ...x, resultKey: resultKey(fixed.tree, configOf(configs, x), x, prefs) }
-          : x,
-      );
-      const activeId = sims.some((s) => s.id === w.activeId) ? w.activeId : sims[0]!.id;
-      clearHistory();
-      replaceWorkspace((s) => ({
-        // Not quiet when repaired: the autosave keeps the repair, so the note shows once.
-        quietReplace: fixed.repaired.length ? s.quietReplace : s.quietReplace + 1,
-        repairNotes: repairNotes(fixed.repaired),
-        tree: fixed.tree,
-        sims,
-        configs,
-        activeId,
-        loadedMeta: w.loadedMeta ?? null,
-      }));
-      if (!fixed.repaired.length) markWritten(get());
-    },
+    hydrate: hydrateWith(get, clearHistory, replaceWorkspace),
 
     commitEdit,
     undo: () => {
@@ -312,7 +349,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
       const { past, future } = get();
       if (!past.length) return;
       const prev = past[past.length - 1]!;
-      set({ past: past.slice(0, -1), future: [...future, snap()], ...restore(prev) });
+      // A note names a change the undo may have taken back.
+      set({ past: past.slice(0, -1), future: [...future, snap()], sizeNotes: [], ...restore(prev) });
     },
     redo: () => {
       // An in-flight edit is a new edit, so committing it clears the redo stack.
@@ -320,7 +358,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
       const { past, future } = get();
       if (!future.length) return;
       const next = future[future.length - 1]!;
-      set({ future: future.slice(0, -1), past: [...past, snap()], ...restore(next) });
+      set({ future: future.slice(0, -1), past: [...past, snap()], sizeNotes: [], ...restore(next) });
     },
   };
 });

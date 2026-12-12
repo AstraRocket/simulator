@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { MAX_RSE_ENGINES, parseRse, removeDelay } from '../../../src/services/motors/rseParser';
-import { MAX_CURVE_SAMPLES } from '../../../src/services/motors/curveFinalize';
+import { MAX_CURVE_SAMPLES, MAX_THRUST_N } from '../../../src/services/motors/curveFinalize';
 import { totalImpulse } from '../../../src/services/motors/motorMath';
 import { parseEng } from '../../../src/services/motors/engParser';
 import { samplesToMotorSpec } from '../../../src/services/motors/motorSpec';
@@ -350,9 +350,10 @@ describe('parseRse refuses what ThrustCurveMotor.Builder.build() refuses', () =>
   });
 
   it('a thrust above the kernel’s 10,000,000 N MAX_THRUST', () => {
-    expect(() => parseRse(rse(ATTRS, DATA.replace('f="380"', 'f="2e7"')))).toThrow(
+    expect(() => parseRse(rse(ATTRS, DATA.replace('f="380"', 'f="10000000.001"')))).toThrow(
       expect.objectContaining({ key: 'errors.motorFile.rseThrustTooHigh', values: { motor: 'J350' } }),
     );
+    expect(() => parseRse(rse(ATTRS, DATA.replace('f="380"', `f="${MAX_THRUST_N}"`)))).not.toThrow();
   });
 
   it('a curve with no thrust anywhere', () => {

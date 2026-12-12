@@ -105,4 +105,23 @@ describe('the custom expressions dialog', () => {
     await waitFor(() => expect(stored()).toEqual([KE, TWICE]));
     expect(screen.getByText('Imported: 1. Left out, name or symbol already used: 1.')).toBeTruthy();
   });
+
+  it('keeps an edit made while the imported file is read', async () => {
+    open([KE]);
+    const xml = `<openrocket version="1.10"><rocket><name>X</name><subcomponents><stage><name>S</name><subcomponents>
+      <bodytube><name>B</name><length>0.3</length><thickness>0.001</thickness><radius>0.02</radius></bodytube>
+      </subcomponents></stage></subcomponents></rocket><datatypes>
+      <type source="customexpression"><name>Twice</name><symbol>TW</symbol><unit unittype="auto"/><expression>KE*2</expression></type>
+      </datatypes></openrocket>`;
+    let release!: (b: ArrayBuffer) => void;
+    const file = new File([xml], 'other.ork');
+    Object.defineProperty(file, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>((r) => (release = r)) });
+    fireEvent.change(screen.getByLabelText('Import custom expressions from another .ork file'), {
+      target: { files: [file] },
+    });
+    const MASS: CustomExpression = { name: 'Mass', symbol: 'MS', unit: 'kg', expression: 'm' };
+    act(() => useWorkspaceStore.setState((s) => ({ tree: withCustomExpressions(s.tree, [KE, MASS]) })));
+    release(new TextEncoder().encode(xml).buffer);
+    await waitFor(() => expect(stored()).toEqual([KE, MASS, TWICE]));
+  });
 });

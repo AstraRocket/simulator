@@ -6,7 +6,7 @@ import { finCutContour, finRootChord, finSpan, mountRadius, type FinParent } fro
 import { freeformPoints, partLength } from '../../tree/position';
 import { hasShoulder, nodeOuterProfile, profileEnds, shouldersOf } from '../../tree/shapeProfile';
 import { tubeFinRadius } from '../../tree/tubefins';
-import { FIN_DEFAULTS, KERNEL_DEFAULTS, kernelDefault } from '../../tree/kernelDefaults';
+import { FIN_DEFAULTS, kernelDefault } from '../../tree/kernelDefaults';
 import {
   directedEdges,
   edgeKey,
@@ -223,7 +223,7 @@ function revolveSolidX(surface: [number, number][], axialOffset: number): THREE.
 export function discSolid(outerR: number, innerR: number, length: number): THREE.BufferGeometry | null {
   if (!(length > 1e-6)) return null;
   const len = length;
-  // An inverted ring (ID >= OD) would otherwise export as a solid disc blocking the motor tube.
+  // A ring whose bore reaches its outer radius has no material to print.
   if (!(outerR > 1e-6)) return null;
   if (innerR > 1e-6 && innerR >= outerR - 1e-6) return null;
   const hasBore = innerR > 1e-6 && innerR < outerR - 1e-6;
@@ -300,9 +300,6 @@ function validated(geo: THREE.BufferGeometry | null): THREE.BufferGeometry | nul
   return geo;
 }
 
-// A keyless tube fin wall takes the parent's wall in `autoRadius`; only a tree that skipped it borrows this.
-const TUBE_FIN_WALL = KERNEL_DEFAULTS.innertube.thickness;
-
 export function discSolidForNode(outerR: number, innerR: number, length: number): THREE.BufferGeometry | null {
   return validated(discSolid(outerR, innerR, length));
 }
@@ -318,8 +315,7 @@ function buildSolid(node: ComponentNode, parent: FinParent): THREE.BufferGeometr
       // Built tip first even when flipped, so the base shoulder always goes aft.
       const sh = shouldersOf(node);
       const base = node['flipped'] === true ? sh.fore : sh.aft;
-      if (hasShoulder(base))
-        surface.push([len, Math.min(base.radius, R)], [len + base.length, Math.min(base.radius, R)]);
+      if (hasShoulder(base)) surface.push([len, base.radius], [len + base.length, base.radius]);
       return revolveSolidX(surface, 0);
     }
     case 'transition': {
@@ -327,10 +323,8 @@ function buildSolid(node: ComponentNode, parent: FinParent): THREE.BufferGeometr
       if (!(len > 0) || !(Math.max(rf, ra) > 0)) return null;
       let surface = nodeOuterProfile(node, len, rf, ra, SEGMENTS);
       const { fore, aft } = shouldersOf(node);
-      if (hasShoulder(fore))
-        surface = [[-fore.length, Math.min(fore.radius, rf)], [0, Math.min(fore.radius, rf)], ...surface];
-      if (hasShoulder(aft))
-        surface = [...surface, [len, Math.min(aft.radius, ra)], [len + aft.length, Math.min(aft.radius, ra)]];
+      if (hasShoulder(fore)) surface = [[-fore.length, fore.radius], [0, fore.radius], ...surface];
+      if (hasShoulder(aft)) surface = [...surface, [len, aft.radius], [len + aft.length, aft.radius]];
       return revolveSolidX(surface, 0);
     }
     // Coupler, engine block and rings go through resolveDisc, not here.
@@ -344,13 +338,13 @@ function buildSolid(node: ComponentNode, parent: FinParent): THREE.BufferGeometr
           ? (numOpt(node, 'outerRadius') ?? (parentRadius != null ? tubeFinRadius(node, parentRadius) : NaN))
           : // `NaN` where the factory reads no default, so the guard below skips the part.
             num(node, 'outerRadius', kernelDefault(node.type, 'outerRadius') ?? NaN);
-      const wall = num(node, 'thickness', kernelDefault(node.type, 'thickness') ?? TUBE_FIN_WALL);
+      // A keyless tube fin wall is the parent's, which `syncAutoRadii` stores; `NaN` skips a set without one.
+      const wall = num(node, 'thickness', kernelDefault(node.type, 'thickness') ?? NaN);
       // A zero radius or length revolves to an empty mesh that still reads as watertight.
       if (!(R > 0) || !(len > 0)) return null;
       // BodyTube.setFilled: flies as a solid rod.
       if (node.type === 'bodytube' && node['filled'] === true) return discSolid(R, 0, len);
-      // No bore left: discSolid would silently export a solid rod.
-      if (!(wall < R)) return null;
+      if (Number.isNaN(wall)) return null;
       return discSolid(R, R - wall, len);
     }
     case 'trapezoidfinset':

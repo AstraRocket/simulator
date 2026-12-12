@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// cspell:ignore randomseed recoveryspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning draglookup stabilitylookup stabilitylookupcsv Allumage -- OpenRocket .ork element names, and a French extension name
+// cspell:ignore randomseed recoveryspeedwarning Lowspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning draglookup stabilitylookup stabilitylookupcsv Allumage -- OpenRocket .ork element names, and a French extension name
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -239,6 +239,7 @@ describe('simulation options in the conditions', () => {
     stepper: 'rk6' as const,
     randomSeed: 42,
     deploymentSpeedWarn: 18,
+    drogueLowSpeedWarn: 4,
     mainHighSpeedWarn: 25,
     mainLowSpeedWarn: 12,
   };
@@ -263,6 +264,36 @@ describe('simulation options in the conditions', () => {
     expect(cond(xml, 'recoveryspeedwarning')).toBe('18');
     expect(cond(xml, 'recoverydroguemainhighspeedwarning')).toBe('25');
     expect(cond(xml, 'recoverydroguemainlowspeedwarning')).toBe('12');
+    // Desktop's own spelling, which it reads case for case.
+    expect(cond(xml, 'drogueLowspeedwarning')).toBe('4');
+  });
+
+  it("keeps desktop's drogue low-speed warning through a round trip", () => {
+    const file = write([{ name: 'Calm day', configId: 'cfg-c6', launch, summary, status: 'uptodate' }]).replace(
+      /<drogueLowspeedwarning>[^<]*</,
+      '<drogueLowspeedwarning>5.5<',
+    );
+    const sim = importOrk(file).simulations![0]!;
+    expect(sim.prefs?.drogueLowSpeedWarn).toBe(5.5);
+    expect(sim.xmlExtra?.join('') ?? '').not.toMatch(/drogueLowspeedwarning/i);
+    const xml = write([
+      { name: sim.name, configId: 'cfg-c6', launch, summary, status: 'uptodate', prefs: { ...prefs, ...sim.prefs } },
+    ]);
+    expect(xml.match(/<drogueLowspeedwarning>/g)).toHaveLength(1);
+    expect(cond(xml, 'drogueLowspeedwarning')).toBe('5.5');
+  });
+
+  it('keeps a max time past 2400 s, as desktop does', () => {
+    const file = write([{ name: 'Long', configId: 'cfg-c6', launch, summary, status: 'uptodate' }]).replace(
+      /<maxtime>[^<]*</,
+      '<maxtime>3600<',
+    );
+    const sim = importOrk(file).simulations![0]!;
+    expect(sim.prefs?.maxTime).toBe(3600);
+    const xml = write([
+      { name: sim.name, configId: 'cfg-c6', launch, summary, status: 'uptodate', prefs: { ...prefs, ...sim.prefs } },
+    ]);
+    expect(cond(xml, 'maxtime')).toBe('3600');
   });
 
   const desktopFile = write([{ name: 'Calm day', configId: 'cfg-c6', launch, summary, status: 'uptodate' }]).replace(
@@ -360,6 +391,7 @@ describe("each simulation's own run settings", () => {
     maxTime: 1200,
     stepper: 'rk4',
     deploymentSpeedWarn: 20,
+    drogueLowSpeedWarn: 3.048,
     mainHighSpeedWarn: 30.48,
     mainLowSpeedWarn: 15.24,
   } as SimPrefs;

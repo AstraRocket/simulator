@@ -1,17 +1,11 @@
 import type { ComponentInfo, ComponentNode, RocketTree } from '../../engine/types';
 import { fairingEnds } from '../../tree/fairingEnds';
 import { KERNEL_DEFAULTS, KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
-import { MAX_CANT, MAX_FIN_COUNT, MAX_INSTANCE_COUNT, MAX_LINE_COUNT, num, str } from '../../tree/nodeProps';
-import {
-  nodeShape,
-  shapeIsClippable,
-  shapeParamDefault,
-  shapeParamMax,
-  shapeUsesParameter,
-} from '../../tree/shapeProfile';
+import { MAX_INSTANCE_COUNT, num, str } from '../../tree/nodeProps';
+import { nodeShape, shapeIsClippable, shapeParamDefault, shapeUsesParameter } from '../../tree/shapeProfile';
 import { clusterCount } from '../../tree/cluster';
 import { axialLength } from '../../tree/position';
-import type { DimensionBounds } from './linkedDimensions';
+import { sizeLimit, type DimensionBounds } from './sizeRules';
 import type { Field } from './componentFields';
 
 export type FieldRange = { min?: number; max?: number };
@@ -120,23 +114,24 @@ export function fieldValue(node: ComponentNode, f: Field): number | boolean | st
 /** Every value allowed must be one the kernel keeps (`fieldReadback.kernel.test.ts`). */
 export function fieldRange(node: ComponentNode, f: Field, bounds: DimensionBounds | undefined = f.bounds): FieldRange {
   switch (f.kind) {
-    case 'count':
-      return {
-        min: f.key === 'lineCount' ? 0 : 1,
-        max: f.key === 'finCount' ? MAX_FIN_COUNT : f.key === 'lineCount' ? MAX_LINE_COUNT : MAX_INSTANCE_COUNT,
-      };
+    case 'count': {
+      const { min = 1, max = MAX_INSTANCE_COUNT } = sizeLimit(node, f.key);
+      return { min, max };
+    }
     case 'number':
-      return f.key === 'shapeParameter' ? { min: 0, max: shapeParamMax(nodeShape(node)) } : { min: 0 };
-    case 'angle':
-      if (f.key === 'cant') return { min: -MAX_CANT, max: MAX_CANT };
+      return { min: 0, ...sizeLimit(node, f.key) };
+    case 'angle': {
+      const limit = sizeLimit(node, f.key);
+      if (limit.min !== undefined || limit.max !== undefined) return limit;
       // Other angles wrap in the kernel; a one-sided bound would clamp -200 to -180 while the kernel flies 160.
       if (f.key === 'radialDirection') return {};
       return { min: -Math.PI, max: Math.PI };
+    }
     case 'length': {
       if (f.signed) return {};
       if (f.signedWithinLength) {
         const span = axialLength(node);
-        return { min: -span, max: span };
+        return { min: -span, max: span, ...sizeLimit(node, f.key) };
       }
       const lo = bounds?.min?.(node);
       const hi = bounds?.max?.(node);

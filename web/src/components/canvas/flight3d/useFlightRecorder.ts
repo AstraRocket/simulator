@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject, type SetStateAction } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   recordFlightVideo,
   type FlightVideoRecording,
@@ -7,6 +8,11 @@ import {
 import { flightVideoZip } from '../../../services/exports/videoMarkers';
 import { saveBlob } from '../../../services/files/saveFile';
 import type { FlightPlayback } from './useFlightPlayback';
+import { useHoldsWork } from '../../../state/holdsWork';
+import { errorText, KeyedError } from '../../../i18n/keyedError';
+
+// A browser's own message is English whatever the app's language, so it reads as the generic failure.
+const keyed = (e: unknown) => (e instanceof KeyedError ? e : new KeyedError('flight.recorderFailed'));
 
 /**
  * Records the flight from launch to landing; pausing, dragging the slider or reset ends the take and saves it,
@@ -19,8 +25,10 @@ export function useFlightRecorder(
   /** `base`: the file name without extension; `title`: the project and timeline name in the marker files. */
   naming: () => { base: string; title: string },
 ) {
+  const { t } = useTranslation();
   const [recording, setRecording] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<KeyedError | null>(null);
+  useHoldsWork(recording);
   const take = useRef<FlightVideoRecording | null>(null);
   // The paint loop reads the newest overlay, not the one from the render that started the take.
   const overlayRef = useRef(overlay);
@@ -39,9 +47,13 @@ export function useFlightRecorder(
       const video = await current.stop();
       if (video.blob.size === 0) return;
       const { base, title } = nameRef.current();
-      await saveBlob(await flightVideoZip(video, base, title), `${base}.zip`);
+      const zip = await flightVideoZip(video, base, title);
+      // The take itself worked; saying the recorder failed would send the user looking in the wrong place.
+      await saveBlob(zip, `${base}.zip`).catch(() => {
+        throw new KeyedError('flight.recordSaveFailed');
+      });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(keyed(e));
     }
   };
 
@@ -54,7 +66,7 @@ export function useFlightRecorder(
     try {
       take.current = recordFlightVideo(canvas, () => overlayRef.current());
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(keyed(e));
       return;
     }
     // A looping replay never ends, so the take would never save.
@@ -100,7 +112,7 @@ export function useFlightRecorder(
     [],
   );
 
-  return { recording, error, toggle, wrap };
+  return { recording, error: error && errorText(error, t), toggle, wrap };
 }
 
 export type FlightRecorder = ReturnType<typeof useFlightRecorder>;

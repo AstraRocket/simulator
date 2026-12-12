@@ -83,7 +83,7 @@ export function TreeContextMenu({
           }`}
         >
           <span>{name}</span>
-          {command.shortcut && <span className="text-[11px] text-ink-faint">{command.shortcut}</span>}
+          {command.shortcut && <span className="text-[11px] text-ink-hint">{command.shortcut}</span>}
         </button>
       ))}
     </div>

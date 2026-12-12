@@ -177,7 +177,7 @@ export function PropertyPanel({
         <PlacementSection node={node} onChange={onChange} onCommit={onCommit} />
       )}
 
-      {node.type !== 'stage' && <AppearanceSection node={node} onCommitChange={commitChange} />}
+      {node.type !== 'stage' && <AppearanceSection node={node} onCommitChange={commitChange} partId={node.id} />}
 
       <ComponentActions node={node} />
 

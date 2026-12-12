@@ -57,6 +57,8 @@ export interface RestoreCount {
   added: number;
   replaced: number;
   refused: number;
+  /** Parts only: decal images the parts wear that storage refused, so they are gone after a reload. */
+  decalsNotStored?: number;
 }
 
 async function storedLists(): Promise<BackupLists> {
@@ -174,14 +176,19 @@ export async function restoreBackup(
       out.materials = count(items, refused, (m) => ids.has(materialKey(m)));
       await addCustomMaterials(items);
     } else if (lib === 'parts') {
-      if (backup.decals) await takePortableDecals(backup.decals);
+      const decalsNotStored = backup.decals ? await takePortableDecals(backup.decals) : 0;
       const { items, refused } = usable(
         raw,
         (v): v is CustomPart => isCustomPart(v) && customPartToRow(v) !== null,
         savedPartKey,
       );
       const replaced = await addSavedParts(items);
-      out.parts = { added: items.length - replaced, replaced, refused };
+      out.parts = {
+        added: items.length - replaced,
+        replaced,
+        refused,
+        ...(decalsNotStored ? { decalsNotStored } : {}),
+      };
     } else if (lib === 'locations') {
       const { items, refused } = usable(raw, isLocation, (p) => p.id);
       const ids = new Set(stored.locations.map((p) => p.id));

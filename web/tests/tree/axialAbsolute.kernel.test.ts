@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ComponentNode, ComponentPosition, RocketTree } from '../../src/engine/types';
 import { axialFrameOf, axialFrames, rebasePosition } from '../../src/tree/axialRebase';
-import { parentRadiusOf } from '../../src/tree/finPlanform';
+import { parentRadiusOf } from '../testing/parentRadius';
 import { axialLength } from '../../src/tree/position';
 import { syncDerived } from '../../src/services/design/treeEdit';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';

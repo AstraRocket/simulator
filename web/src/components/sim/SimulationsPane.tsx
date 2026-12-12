@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, selectOutdated } from '../../state/store';
 import { useFlightHeld } from '../common/useFlightHeld';
@@ -204,24 +204,41 @@ function MoveButtons({
   onMove: (dir: -1 | 1) => void;
 }) {
   const { t } = useTranslation();
+  const left = useRef<HTMLButtonElement>(null);
+  const right = useRef<HTMLButtonElement>(null);
+  const refocus = useRef<-1 | 1 | null>(null);
+  // The move reorders the rows and can disable the pressed button; focus stays with it, or its twin at the end.
+  useLayoutEffect(() => {
+    const dir = refocus.current;
+    refocus.current = null;
+    if (dir === null) return;
+    const [same, other] = dir === 1 ? [right, left] : [left, right];
+    ((dir === 1 ? last : first) ? other : same).current?.focus();
+  });
+  const move = (dir: -1 | 1, pressed: HTMLButtonElement) => {
+    if (document.activeElement === pressed) refocus.current = dir;
+    onMove(dir);
+  };
   const btn =
     'rounded px-1.5 py-0.5 text-xs text-ink-soft hover:bg-elevated disabled:opacity-30 focus:outline-none focus:ring-1 focus:ring-accent-500';
   return (
     <span className="flex shrink-0 pr-1">
       <button
+        ref={left}
         type="button"
         className={btn}
         disabled={first}
-        onClick={() => onMove(-1)}
+        onClick={(e) => move(-1, e.currentTarget)}
         aria-label={t('sims.moveColumnLeft', { name: label })}
       >
         <span aria-hidden>◀</span>
       </button>
       <button
+        ref={right}
         type="button"
         className={btn}
         disabled={last}
-        onClick={() => onMove(1)}
+        onClick={(e) => move(1, e.currentTarget)}
         aria-label={t('sims.moveColumnRight', { name: label })}
       >
         <span aria-hidden>▶</span>

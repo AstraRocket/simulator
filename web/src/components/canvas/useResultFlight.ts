@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
-import { useWorkspaceStore, selectActive, selectShownSim } from '../../state/store';
+import { useWorkspaceStore, selectShownSim } from '../../state/store';
 import { toResultFlight, type ResultFlight } from '../../services/flight/simulations';
 
 export function useResultFlight() {
-  const result = useWorkspaceStore((s) => selectActive(s).result);
   const shown = useWorkspaceStore(selectShownSim);
 
   // useMemo, not a selector: a zustand selector building a fresh object re-renders forever.
   const flight = useMemo<ResultFlight | null>(() => toResultFlight(shown), [shown]);
 
-  const pathResult = flight?.result ?? result;
+  // The shown simulation's flight; null while it was never flown, as after Undo takes away the one just flown.
+  const pathResult = flight?.result ?? null;
 
   return { flight, pathResult };
 }

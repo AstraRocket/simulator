@@ -15,13 +15,13 @@ export interface RunPlan {
   failedIds: string[];
 }
 
-// `dryMassKg` is `StaticInfo.massEmpty`, or null before the engine has one.
+// `dryMassOf` is a configuration's own `massEmpty` (`configDryMass`), or null before the engine has one.
 export function planRun(
   ids: readonly string[],
   sims: readonly Simulation[],
   tree: RocketTree,
   configs: readonly FlightConfig[],
-  dryMassKg: number | null | undefined,
+  dryMassOf: (config: FlightConfig) => number | null | undefined,
 ): RunPlan {
   const rows = ids.flatMap((id) => sims.filter((x) => x.id === id).slice(0, 1));
   const blocker = designBlocker(tree);
@@ -31,7 +31,7 @@ export function planRun(
   const skipped: Unflyable[] = [];
   for (const sim of rows) {
     const config = configFor(configs, sim.configId);
-    const reason = unflyable(sim, primaryMotor(tree, config), configPowerClass(tree, config, dryMassKg));
+    const reason = unflyable(sim, primaryMotor(tree, config), configPowerClass(tree, config, dryMassOf(config)));
     if (reason) {
       skipped.push({ id: sim.id, name: sim.name, reason });
       continue;

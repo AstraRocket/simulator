@@ -75,6 +75,8 @@ const files = [
     .filter((f) => isCode(f) && statSync(`${web}${f}`).isFile())
     .map((f) => `${web}${f}`),
   `${web}index.html`,
+  `${web}compatibility.html`,
+  `${web}public/capability.js`,
   ...readdirSync(workflows)
     .filter((f) => /\.ya?ml$/.test(f))
     .map((f) => `${workflows}/${f}`),
@@ -240,6 +242,8 @@ describe('comments and test titles state the constraint', () => {
     expect(files.some((f) => f.endsWith('/engine-java/src/api/java/api/OpenRocketEngine.java'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/vite.config.ts'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/index.html'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/compatibility.html'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/public/capability.js'))).toBe(true);
     expect(files.some((f) => f.endsWith('/.github/workflows/gates.yml'))).toBe(true);
     expect(files.some((f) => f.includes('/website/src/'))).toBe(true);
     expect(files.some((f) => f.endsWith('/website/docusaurus.config.ts'))).toBe(true);

@@ -3,6 +3,7 @@ import { readDesignNotes } from './ork/orkDesignNotes';
 import { xmlText as text } from './xmlUtil';
 import { readDecimal } from './numberText';
 import { syncAutoRadii } from '../design/autoRadius';
+import { settleImported } from '../design/sizeRules';
 import { findStages } from '../../tree/findParts';
 import type { OrkImportResult } from './orkTypes';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
@@ -60,7 +61,8 @@ export function importOrk(data: ArrayBuffer | string): OrkImportResult {
   const simulations = readSimulations(doc);
 
   // Resolved now: downstream reads a plain radius, and an unresolved `auto` draws at a default.
-  const components = syncAutoRadii({ name, components: readStages(ctx, stages) }).components;
+  const read = syncAutoRadii({ name, components: readStages(ctx, stages) });
+  const components = settleImported(read, ctx.notes).components;
   if (components.every((s) => (s.children ?? []).length === 0)) {
     throw new KeyedError('errors.file.noComponents');
   }

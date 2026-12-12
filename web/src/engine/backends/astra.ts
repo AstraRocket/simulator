@@ -10,8 +10,6 @@ import type { EngineBackend, EngineDesign } from '../contract';
 import type { AeroModelId, BatchRequest, BatchSummary } from '../types';
 import { errorMessage } from '../../services/app/errorMessage';
 
-export { AstraKernelUnavailable, AstraNotImplemented } from '../vendor/astra/design';
-
 // In web/public/ beside the TeaVM modules; runtime-cached network first (vite.config.ts), so offline needs one visit.
 const KERNEL_URL = `${import.meta.env.BASE_URL}engine/astra-kernel.wasm`;
 
@@ -118,6 +116,7 @@ function astraDesign(design: AstraDesign): EngineDesign {
     componentInfo: (id) => live().componentInfo(id),
     componentMasses: () => live().componentMasses(),
     stageFigures: () => live().stageFigures(),
+    dryMass: (ids) => live().dryMass(ids),
     aeroSweep: (options) => live().aeroSweep(options),
     worstThetaDeg: (mach, aoaDeg) => live().worstThetaDeg(mach, aoaDeg),
     // OpenRocket's FlightResult; where and why each branch stopped is astra's own, and stays out of it.

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { MAX_RESPONSE_BYTES } from '../../../src/services/weather/anonymousFrameScript';
 
 // jsdom never runs a srcdoc script, so the frame's program is run against a stand-in `parent` and channel, and the
 // page side is handed a stand-in port.
@@ -187,7 +188,7 @@ describe('anonymousGet, page side', () => {
     const f = theFrame();
     f.ready();
     await settle();
-    f.answer({ id: lastId(f), status: 200, text: 'x'.repeat(m.MAX_RESPONSE_BYTES + 1) });
+    f.answer({ id: lastId(f), status: 200, text: 'x'.repeat(MAX_RESPONSE_BYTES + 1) });
     await expect(p).rejects.toMatchObject({ kind: 'tooLarge' });
   });
 
@@ -197,7 +198,7 @@ describe('anonymousGet, page side', () => {
     const f = theFrame();
     f.ready();
     await settle();
-    f.answer({ id: lastId(f), status: 200, text: 'x'.repeat(m.MAX_RESPONSE_BYTES) });
+    f.answer({ id: lastId(f), status: 200, text: 'x'.repeat(MAX_RESPONSE_BYTES) });
     await expect(p).resolves.toMatchObject({ status: 200 });
   });
 });
@@ -370,7 +371,6 @@ describe('the frame program', () => {
   });
 
   it('answers tooLarge for a declared length over the cap, without reading the body', async () => {
-    const { MAX_RESPONSE_BYTES } = await load();
     const res = streamed([new Uint8Array(4)], MAX_RESPONSE_BYTES + 1);
     const read = vi.spyOn(res, 'text');
     const f = await runFrameScript(() => Promise.resolve(res));
@@ -380,7 +380,6 @@ describe('the frame program', () => {
   });
 
   it('stops reading and answers tooLarge once the body passes the cap', async () => {
-    const { MAX_RESPONSE_BYTES } = await load();
     const half = new Uint8Array(MAX_RESPONSE_BYTES / 2).fill(0x20);
     const f = await runFrameScript(() => Promise.resolve(streamed([half, half, new Uint8Array(1)])));
     await f.send({ id: 7, url: URL_OK });
@@ -388,7 +387,6 @@ describe('the frame program', () => {
   });
 
   it('passes a body exactly at the cap', async () => {
-    const { MAX_RESPONSE_BYTES } = await load();
     const half = new Uint8Array(MAX_RESPONSE_BYTES / 2).fill(0x20);
     const f = await runFrameScript(() => Promise.resolve(streamed([half, half])));
     await f.send({ id: 8, url: URL_OK });

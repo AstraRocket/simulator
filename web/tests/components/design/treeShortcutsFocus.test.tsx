@@ -59,3 +59,21 @@ describe('tree shortcuts on the focused row', () => {
     expect(useWorkspaceStore.getState().selectedId).toBe('b1');
   });
 });
+
+describe('tree shortcuts on a non-Latin layout', () => {
+  it('copies by the key position when the key sends a Cyrillic letter', () => {
+    renderWithProviders(<TreePanel />);
+    row(/Body/).focus();
+    fireEvent.keyDown(row(/Body/), { key: 'с', code: 'KeyC', ctrlKey: true });
+    expect(useWorkspaceStore.getState().clipboard?.id).toBe('b1');
+  });
+
+  it('duplicates on Ctrl+D and keeps the browser from bookmarking', () => {
+    renderWithProviders(<TreePanel />);
+    row(/Body/).focus();
+    const allowed = fireEvent.keyDown(row(/Body/), { key: 'в', code: 'KeyD', ctrlKey: true });
+    expect(allowed).toBe(false);
+    const parts = useWorkspaceStore.getState().tree.components[0]!.children!;
+    expect(parts.filter((p) => p.type === 'bodytube')).toHaveLength(2);
+  });
+});

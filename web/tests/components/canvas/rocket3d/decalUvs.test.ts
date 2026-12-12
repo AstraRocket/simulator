@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
 import type { RocketTree } from '../../../../src/engine/types';
 import { buildPieces, SURFACE } from '../../../../src/components/canvas/rocket3d/rocketPieces';
+import { DECAL_DEFAULTS, decalUvMatrix } from '../../../../src/services/design/decal';
 
 // Each surface's texture coordinates, as desktop's `TubeGenerator` and `FinSetGenerator` give them.
 
@@ -26,6 +27,12 @@ const TREE = {
     },
   ],
 } as unknown as RocketTree;
+
+const withFins = (extra: Record<string, unknown>): RocketTree => {
+  const tree = structuredClone(TREE);
+  Object.assign(tree.components[0]!.children![1]!.children![0]!, extra);
+  return tree;
+};
 
 const { pieces } = buildPieces(TREE);
 const piece = (prefix: string) => pieces.find((p) => p.key.startsWith(prefix))!;
@@ -96,10 +103,35 @@ describe('a fin', () => {
     }
   });
 
-  it('negates u on the right side, which faces -z', () => {
+  // One appearance on both sides: `RocketMeshBuilder` splits and mirrors only a separate inside.
+  it('keeps u forward on the right side when it shares the outside appearance', () => {
     for (const p of right) {
+      expect(p.z).toBeLessThan(0);
+      expect(p.u).toBeCloseTo((p.x - x0) / 0.05, 5);
+    }
+  });
+
+  it('negates u on the right side, which faces -z, when it has its own appearance', () => {
+    const separate = buildPieces(withFins({ separateInsideOutside: true }));
+    const g2 = separate.pieces.find((p) => p.key.startsWith('fin'))!.geometry;
+    for (const p of surface(g2, SURFACE.inside)) {
       expect(p.z).toBeLessThan(0);
       expect(p.u).toBeCloseTo(-(p.x - x0) / 0.05, 5);
     }
+  });
+
+  // The fragment shader's sticker mask: the image shows only inside the unit square.
+  it('draws a default Sticker decal on the right side, as desktop does', () => {
+    const m = decalUvMatrix({ name: 'decals/a.png', ...DECAL_DEFAULTS, edgeMode: 'STICKER' }, false);
+    let covered = 0;
+    for (let k = 0; k + 2 < right.length; k += 3) {
+      const tri = right.slice(k, k + 3);
+      const u = tri.reduce((s, q) => s + q.u, 0) / 3;
+      const v = tri.reduce((s, q) => s + q.v, 0) / 3;
+      const mu = m[0]! * u + m[1]! * v + m[2]!;
+      const mv = m[3]! * u + m[4]! * v + m[5]!;
+      if (mu > 0 && mu < 1 && mv > 0 && mv < 1) covered++;
+    }
+    expect(covered).toBeGreaterThan(0);
   });
 });

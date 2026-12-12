@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { catalogPatch, defaultNode, presetRef, updateNode } from '../../../src/services/design/treeEdit';
 import { repairValues } from '../../../src/services/design/repairValues';
 import { isComponentRow, type Component, type ParachuteComponent } from '../../../src/services/parts/componentDb';
-import { KERNEL_MATERIALS } from '../../../src/tree/kernelDefaults';
+import { KERNEL_DEFAULTS, KERNEL_MATERIALS } from '../../../src/tree/kernelDefaults';
 import type { ComponentNode, ComponentType, RocketTree } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine, type KernelGeometry } from '../../testing/kernelGeometry';
@@ -468,5 +468,128 @@ describe("a catalog row's text", () => {
     expect(desc('BalsaMachining', 'NB80-4')).toBe('2.558X4.00, BT80 Nose Block 4 inch, fits BT80');
     expect(desc('Giant Leap', 'CR-3.00/38')).toBe('CR 3.00/38mm');
     expect(desc('Giant Leap', 'CR-54/38')).toBe('CR 54/38mm');
+  });
+});
+
+// Each as desktop's `loadFromPreset` for the part picked onto, read back from what the kernel builds from the patch.
+describe('a pick onto another kind of part', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped
+  const built = (engine: any, tree: RocketTree) => {
+    engine.reset();
+    const h = engine.buildRocket(JSON.stringify(tree));
+    return {
+      geo: JSON.parse(engine.getComponentGeometry(h, 'probe')) as KernelGeometry & { error?: string },
+      fields: JSON.parse(engine.getComponentFields(h, 'probe')) as Record<string, unknown>,
+      info: JSON.parse(engine.getComponentInfo(h, 'probe')) as Record<string, number>,
+    };
+  };
+  const pick = (tree: RocketTree, row: Component, probe: ComponentNode) =>
+    updateNode(tree, 'probe', { ...catalogPatch(row, probe), ...presetRef(row) });
+  const stage = (children: ComponentNode[]) =>
+    ({ components: [node('stage' as ComponentType, 'st', {}, children)] }) as unknown as RocketTree;
+  const body = { outerRadius: 0.1, length: 1 } as Partial<ComponentNode>;
+
+  // `InnerTube.loadFromPreset`: a body tube row's outer diameter, wall from the inner, and its length.
+  it('sizes an inner tube from a body tube row', async () => {
+    const engine = await loadEngine();
+    const rows = sample('bodytube');
+    for (const row of rows) {
+      if (row.type !== 'bodytube') throw new Error('sample returned another type');
+      const probe = node('innertube', 'probe', { outerRadius: 0.02, thickness: 0.001, length: 0.1 });
+      const { geo } = built(engine, pick(stage([node('bodytube', 'tube', body, [probe])]), row, probe));
+      const id = `${row.mfr} ${row.partNo}`;
+      expect(geo.error, id).toBeUndefined();
+      expect(geo.length, id).toBeCloseTo(row.length, 12);
+      expect(geo.outerRadius, id).toBeCloseTo(row.outerDiameter / 2, 12);
+      expect(geo.innerRadius, id).toBeCloseTo(row.innerDiameter! / 2, 12);
+    }
+  });
+
+  // `NoseCone.loadFromPreset` turns the cone back, loads the base and shoulder as for a nose, and flips back: both at the fore end.
+  it('keeps a flipped nose cone flipped, its base and shoulder at the fore end', async () => {
+    const engine = await loadEngine();
+    const shouldered = catalog.filter((p) => p.type === 'nosecone' && (p.shoulderLength ?? 0) > 0);
+    const rows = [...sample('nosecone'), shouldered[0]!, shouldered.at(-1)!];
+    for (const row of rows) {
+      if (row.type !== 'nosecone') throw new Error('sample returned another type');
+      const probe = node('nosecone', 'probe', { flipped: true });
+      const { geo, fields } = built(engine, pick(stage([node('bodytube', 'tube', body), probe]), row, probe));
+      const id = `${row.mfr} ${row.partNo}`;
+      const r = row.outerDiameter / 2;
+      expect(geo.error, id).toBeUndefined();
+      expect(fields['flipped'], id).toBe(true);
+      expect(geo.length, id).toBeCloseTo(row.length, 12);
+      expect(geo.foreRadius, id).toBeCloseTo(r, 12);
+      expect(geo.aftRadius, id).toBeCloseTo(0, 12);
+      if (!row.filled && row.thickness != null)
+        expect(geo.innerProfile?.[0], id).toBeCloseTo(Math.max(r - row.thickness, 0), 12);
+      if (row.shoulderDiameter != null && (row.shoulderLength ?? 0) > 0) {
+        expect(fields['shoulderLength'], id).toBeCloseTo(row.shoulderLength!, 12);
+        expect(fields['shoulderRadius'], id).toBeCloseTo(Math.min(row.shoulderDiameter / 2, r), 12);
+      }
+    }
+  });
+
+  // `SymmetricComponent.loadFromPreset` sets the wall only when the row states one, so a row stating `filled: false`
+  // and no wall hollows a solid cone at the wall it kept: the default wall when it had none.
+  it('hollows a solid cone picked over with a row that states no wall', async () => {
+    const engine = await loadEngine();
+    const row = {
+      type: 'nosecone',
+      mfr: 'Test',
+      partNo: 'HOLLOW',
+      desc: '',
+      shape: 'ogive',
+      length: 0.2,
+      outerDiameter: 0.05,
+      filled: false,
+    } as unknown as Component;
+    const probe = node('nosecone', 'probe', { filled: true });
+    delete probe['thickness'];
+    const { geo, fields } = built(engine, pick(stage([probe, node('bodytube', 'tube', body)]), row, probe));
+    expect(fields['filled']).toBe(false);
+    expect(geo.innerProfile?.at(-1)).toBeCloseTo(0.025 - KERNEL_DEFAULTS.nosecone.thickness, 12);
+  });
+
+  // No catalog row reaches it: every nose cone row with no wall is filled or states a mass.
+  // `SymmetricComponent.loadFromPreset` keeps `thickness` and takes `filled` from the row.
+  it("keeps a filled cone's own wall when a row states none", async () => {
+    const engine = await loadEngine();
+    const row = {
+      type: 'nosecone',
+      mfr: 'Test',
+      partNo: 'HOLLOW',
+      desc: '',
+      shape: 'ogive',
+      length: 0.2,
+      outerDiameter: 0.05,
+      filled: false,
+    } as unknown as Component;
+    const own = 0.005;
+    const probe = node('nosecone', 'probe', { filled: true, thickness: own });
+    const { geo, fields } = built(engine, pick(stage([probe, node('bodytube', 'tube', body)]), row, probe));
+    expect(fields['filled']).toBe(false);
+    expect(geo.innerProfile?.at(-1)).toBeCloseTo(0.025 - own, 12);
+  });
+
+  // `RadiusRingComponent.loadFromPreset` keeps the bore when the row states none.
+  it('keeps the bore of a ring picked over with a row that states none', async () => {
+    const engine = await loadEngine();
+    const row = {
+      type: 'centeringring',
+      mfr: 'Test',
+      partNo: 'OPEN',
+      desc: '',
+      length: 0.005,
+      outerDiameter: 0.06,
+    } as unknown as Component;
+    for (const kept of [0.01, 0.04]) {
+      const probe = node('centeringring', 'probe', { innerRadius: kept, innerRadiusAuto: false });
+      const { geo, info } = built(engine, pick(stage([node('bodytube', 'tube', body, [probe])]), row, probe));
+      expect(geo.outerRadius, `kept ${kept}`).toBeCloseTo(0.03, 12);
+      // A bore wider than the new ring leaves no material, as desktop's kept field does.
+      if (kept < 0.03) expect(geo.innerRadius).toBeCloseTo(kept, 12);
+      else expect(info['mass'], `kept ${kept}`).toBeCloseTo(0, 12);
+    }
   });
 });

@@ -105,13 +105,14 @@ describe('a design whose only mount is ignored', () => {
 
 describe('a bad dimension on an ignored part', () => {
   const lug: ComponentNode = {
-    type: 'launchlug',
+    type: 'tubefinset',
     id: 'bad-lug',
-    name: 'Lug',
-    length: 0.03,
+    name: 'Tube fins',
     outerRadius: 0.003,
     thickness: 0.0005,
-    instanceCount: 0,
+    finCount: 3,
+    // The size rules raise a count of 0, so the bad dimension is one they do not own.
+    length: 0,
     ignored: true,
   };
   const tree = addChild(base, 'body', lug);

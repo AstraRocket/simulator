@@ -24,6 +24,7 @@ import { useWorkspaceStore } from '../../../src/state/store';
 import type { OptEval, Optimization, OptSetup } from '../../../src/state/optimizerSlice';
 import { C6 } from '../../../src/engine/api';
 import { walkNodes } from '../../../src/tree/treeWalk';
+import { workInProgress } from '../../../src/state/workInProgress';
 
 const st = () => useWorkspaceStore.getState();
 const simId = () => st().sims[0]!.id;
@@ -56,7 +57,7 @@ beforeEach(() => {
   pointMock.mockReset().mockImplementation(async (p) => pointFor(p));
   download.mockReset();
   st().resetWorkspace();
-  while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+  while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
   useWorkspaceStore.setState({ optimizer: null, optimizerRun: null, err: null });
   seatMotor(st().sims[0]!.name, C6);
 });
@@ -100,6 +101,15 @@ describe('the optimizer dialog', () => {
     const onClose = open();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds the tab from an update reload while it has parameters picked', () => {
+    const view = renderWithProviders(<OptimizerDialog simId={simId()} onClose={() => {}} />);
+    expect(workInProgress()).toBe(false);
+    addNoseLength();
+    expect(workInProgress()).toBe(true);
+    view.unmount();
+    expect(workInProgress()).toBe(false);
   });
 
   it('asks for a parameter before it can run, and names the search a single one uses', () => {
@@ -160,6 +170,24 @@ describe('the optimizer dialog', () => {
     expect(min().value).toBe('0');
     fireEvent.change(unit, { target: { value: 'calibers' } });
     expect(min().value).toBe('1');
+  });
+
+  it('starts a stability target over when the stability unit changes, and keeps any other', () => {
+    open();
+    fireEvent.change(screen.getByLabelText('Maximize, minimize or aim for a value'), { target: { value: 'seek' } });
+    const goal = screen.getByLabelText('Flight figure to optimize');
+    const target = () => screen.getByLabelText('Target value') as HTMLInputElement;
+    const unit = screen.getByDisplayValue('Calibers');
+    fireEvent.change(goal, { target: { value: 'stability' } });
+    fireEvent.change(target(), { target: { value: '2' } });
+    fireEvent.blur(target());
+    fireEvent.change(unit, { target: { value: 'length' } });
+    expect(target().value).toBe('0');
+    fireEvent.change(goal, { target: { value: 'flightTime' } });
+    fireEvent.change(target(), { target: { value: '60' } });
+    fireEvent.blur(target());
+    fireEvent.change(unit, { target: { value: 'calibers' } });
+    expect(target().value).toBe('60');
   });
 
   it('offers a target only when aiming for a value, in the goal unit', () => {

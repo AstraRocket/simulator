@@ -7,8 +7,6 @@
 
 import { FRAME_SCRIPT, MAX_RESPONSE_BYTES } from './anonymousFrameScript';
 
-export { MAX_RESPONSE_BYTES };
-
 export interface AnonymousResponse {
   status: number;
   text: string;

@@ -3,6 +3,7 @@ import { FIN_SET_TYPES, PLANAR_FIN_TYPES, type FinSetType, type PlanarFinSetType
 import { KERNEL_DEFAULTS } from './kernelDefaults';
 import { countOf, num, numOpt } from './nodeProps';
 import { axialStart } from './position';
+import { thickestHollowWall } from './tubeWall';
 
 /**
  * Absent outerRadius: TubeFinSet.getOuterRadius's auto rule. A stored zero is a zero, unless
@@ -17,17 +18,20 @@ export function tubeFinRadius(node: ComponentNode, bodyRadius: number): number {
 }
 
 /**
- * `TubeFinSet.getThickness`: a stated wall clamped to the tube's radius (`setThickness`). With none, the set takes its
- * parent body tube's wall when added (`BodyTube.addChild`; a filled tube's is its radius); anywhere else it has none.
+ * `TubeFinSet.getThickness`: a stated wall, at most the tube's radius (size rule R1). With none, the set takes its
+ * parent body tube's wall (`BodyTube.addChild`; a filled tube's is its radius), held short of its own radius as
+ * `syncAutoRadii` stores it; anywhere else it has none.
  */
 export function tubeFinWall(node: ComponentNode, parent: ComponentNode | null, tubeRadius: number): number {
+  const stated = numOpt(node, 'thickness');
+  if (stated !== undefined) return Math.max(stated, 0);
   const parentWall =
     parent?.type !== 'bodytube'
       ? NaN
       : parent['filled'] === true
         ? Infinity
         : num(parent, 'thickness', KERNEL_DEFAULTS.bodytube.thickness);
-  return Math.min(Math.max(numOpt(node, 'thickness') ?? parentWall, 0), tubeRadius);
+  return Math.min(Math.max(parentWall, 0), thickestHollowWall(tubeRadius));
 }
 
 /** Where a tube fin set sits: `radiusAt` gives the body radius at an offset from the parent's start. */

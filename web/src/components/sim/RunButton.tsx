@@ -8,6 +8,7 @@ import { primaryMotor } from '../../services/flight/flightConfigs';
 import { useUnits } from '../../prefs/useUnits';
 import { designBlocker, designBlockerText, unflyableSims, unflyableText } from '../../services/flight/runnability';
 import { configPowerClass } from '../../services/flight/powerClass';
+import { configDryMass } from '../../services/design/buildRocket';
 
 export function RunButton({ className = '' }: { className?: string }) {
   const t = useLauncherT('active');
@@ -21,7 +22,8 @@ export function RunButton({ className = '' }: { className?: string }) {
   const configs = useWorkspaceStore((s) => s.configs);
   const busy = useWorkspaceStore((s) => s.simBusy);
   const held = useFlightHeld('sims');
-  const info = useWorkspaceStore((s) => s.info);
+  const built = useWorkspaceStore((s) => !!s.info);
+  const rocket = useWorkspaceStore((s) => s.rocket);
   const runSims = useWorkspaceStore((s) => s.runSims);
   const cancelRun = useWorkspaceStore((s) => s.cancelRun);
 
@@ -29,15 +31,17 @@ export function RunButton({ className = '' }: { className?: string }) {
     () => runIds.map((id) => sims.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x),
     [runIds, sims],
   );
-  const dryMass = info?.massEmpty;
   const refused = useMemo(
     () =>
       unflyableSims(
         about,
         (sim) => primaryMotor(tree, configOf(configs, sim)),
-        (sim) => configPowerClass(tree, configOf(configs, sim), dryMass),
+        (sim) => {
+          const config = configOf(configs, sim);
+          return configPowerClass(tree, config, configDryMass(rocket, tree, config));
+        },
       ),
-    [about, tree, configs, dryMass],
+    [about, tree, configs, rocket],
   );
   const flyable = about.length - refused.length;
 
@@ -59,7 +63,7 @@ export function RunButton({ className = '' }: { className?: string }) {
         busy={busy}
         label={label}
         onClick={() => (busy ? cancelRun() : runSims(runIds))}
-        disabled={!busy && (!info || blocked)}
+        disabled={!busy && (!built || blocked)}
         className="w-full"
       />
       {notice && !busy && (

@@ -12,7 +12,7 @@ import {
 } from '../../src/services/design/fieldRange';
 import { defaultNode, syncDerived } from '../../src/services/design/treeEdit';
 import { REQUIRED_COMPONENT_FIELDS } from '../../src/services/design/requiredComponent';
-import { parentRadiusOf } from '../../src/tree/finPlanform';
+import { parentRadiusOf } from '../testing/parentRadius';
 import { num, positionOf } from '../../src/tree/nodeProps';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
@@ -21,7 +21,7 @@ vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIM
 
 // The 50 mm airframe keeps a fallback to the kernel's 25 mm auto radius from passing by coincidence.
 type Miss = { rule: string; label: string; app: unknown; kernel: unknown };
-type Known = { why: string; when: (app: number, kernel: number) => boolean };
+type Known = { why: string; when: (app: number, kernel: number, label: string) => boolean };
 
 const KNOWN: Record<string, Known> = {};
 
@@ -37,13 +37,34 @@ const READ_ONLY_WHEN: Record<string, (n: ComponentNode) => boolean> = {
 const TAB = { tabLength: 0.02, tabHeight: 0.005, tabOffset: 0, tabOffsetMethod: 'middle' };
 const ALTITUDE_DEPLOY = { deployEvent: 'altitude', deployAltitude: 300 };
 const ALTITUDE_SEPARATION = { separationEvent: 'altitudeascending', separationAltitude: 300 };
+const LOWER_STAGE_DEPLOY = { deployEvent: 'lower_stage_separation' };
+const SHOULDER = { shoulderLength: 0.03, shoulderRadius: 0.045, shoulderThickness: 0.002 };
+const TRANSITION_SHOULDERS = {
+  foreShoulderLength: 0.03,
+  foreShoulderRadius: 0.035,
+  foreShoulderThickness: 0.002,
+  aftShoulderLength: 0.03,
+  aftShoulderRadius: 0.035,
+  aftShoulderThickness: 0.002,
+};
 const SEEDS: Record<string, Record<string, Partial<ComponentNode>>> = {
   nosecone: {
     'power shape': { shape: 'power' },
     'haack shape': { shape: 'haack' },
     'parabolic shape': { shape: 'parabolic' },
+    'conical shape': { shape: 'conical' },
+    'ellipsoid shape': { shape: 'ellipsoid' },
+    // `ComponentFactory.settleFlippedShoulders` and the flipped clamp in `autoShoulder.ts`.
+    flipped: { flipped: true },
+    // Without its radius key, each shoulder below reads the kernel's seed from `DEFAULT_RADIUS` less the wall.
+    'with a shoulder': SHOULDER,
+    'flipped, with a shoulder': { flipped: true, ...SHOULDER },
+    'flipped, with an automatic shoulder': { flipped: true, ...SHOULDER, shoulderAuto: true },
+    filled: { filled: true },
   },
   transition: {
+    filled: { filled: true },
+    'with shoulders': TRANSITION_SHOULDERS,
     'ogive shape': { shape: 'ogive' },
     'ellipsoid shape': { shape: 'ellipsoid' },
     'power shape': { shape: 'power' },
@@ -54,15 +75,34 @@ const SEEDS: Record<string, Record<string, Partial<ComponentNode>>> = {
     '3-ring cluster': { cluster: '3-ring' },
     'own ignition': { motorMount: true, ignitionEvent: 'burnout', ignitionDelay: 2.5 },
   },
-  bodytube: { 'own ignition': { motorMount: true, ignitionEvent: 'ejectioncharge', ignitionDelay: 1 } },
+  bodytube: {
+    'own ignition': { motorMount: true, ignitionEvent: 'ejectioncharge', ignitionDelay: 1 },
+    filled: { filled: true },
+  },
   trapezoidfinset: { 'with a tab': TAB },
   ellipticalfinset: { 'with a tab': TAB },
   freeformfinset: { 'with a tab': TAB },
-  parachute: { 'altitude deploy': ALTITUDE_DEPLOY },
-  streamer: { 'altitude deploy': ALTITUDE_DEPLOY },
+  parachute: { 'altitude deploy': ALTITUDE_DEPLOY, 'lower stage separation deploy': LOWER_STAGE_DEPLOY },
+  streamer: { 'altitude deploy': ALTITUDE_DEPLOY, 'lower stage separation deploy': LOWER_STAGE_DEPLOY },
   stage: { 'altitude separation': ALTITUDE_SEPARATION },
-  parallelstage: { 'altitude separation': ALTITUDE_SEPARATION },
+  parallelstage: { 'altitude separation': ALTITUDE_SEPARATION, 'free radius': { radiusMethod: 'free' } },
+  podset: { 'free radius': { radiusMethod: 'free' } },
 };
+
+/** Internal parts, each also built in other hosts than the 50 mm body tube, where its automatic sizes read another bore. */
+const INTERNAL = new Set([
+  'innertube',
+  'tubecoupler',
+  'centeringring',
+  'bulkhead',
+  'engineblock',
+  'parachute',
+  'streamer',
+  'shockcord',
+  'masscomponent',
+]);
+type Host = 'tail' | 'nosecone' | 'transition' | 'innertube' | 'tubecoupler';
+const HOSTS: Host[] = ['tail', 'nosecone', 'transition', 'innertube', 'tubecoupler'];
 
 const NO_KEY = new Set(['text', 'bore', 'derived']);
 // Drawn in the flight view; the kernel has none.
@@ -96,9 +136,47 @@ const TUBE: ComponentNode = { type: 'bodytube', id: 'tube', length: 0.4, outerRa
 const TAIL: ComponentNode = { type: 'bodytube', id: 'tail', length: 0.3, outerRadius: 0.04, thickness: 0.002 };
 const POD_TUBE: ComponentNode = { type: 'bodytube', id: 'pod-tube', length: 0.1, outerRadius: 0.01, thickness: 0.001 };
 
-function host(part: ComponentNode): RocketTree {
+const MID: ComponentNode = {
+  type: 'transition',
+  id: 'mid',
+  shape: 'conical',
+  length: 0.1,
+  foreRadius: 0.05,
+  aftRadius: 0.04,
+  thickness: 0.002,
+};
+const INNER: ComponentNode = {
+  type: 'innertube',
+  id: 'inner',
+  length: 0.2,
+  outerRadius: 0.03,
+  thickness: 0.001,
+  position: { method: 'top', offset: 0.05 },
+};
+const COUPLER: ComponentNode = {
+  type: 'tubecoupler',
+  id: 'coupler',
+  length: 0.1,
+  outerRadius: 0.046,
+  thickness: 0.0015,
+  position: { method: 'top', offset: 0.1 },
+};
+
+function host(part: ComponentNode, inside?: Host): RocketTree {
   const p = { ...part, id: 'p' };
   const stage = (id: string, children: ComponentNode[]) => ({ type: 'stage', id, children }) as ComponentNode;
+  if (inside) {
+    const holding = (n: ComponentNode) => ({ ...n, children: [p] }) as ComponentNode;
+    const chain =
+      inside === 'tail'
+        ? [NOSE, TUBE, MID, holding(TAIL)]
+        : inside === 'nosecone'
+          ? [holding(NOSE), TUBE]
+          : inside === 'transition'
+            ? [NOSE, TUBE, holding(MID), TAIL]
+            : [NOSE, { ...TUBE, children: [holding(inside === 'innertube' ? INNER : COUPLER)] }];
+    return { components: [stage('stage1', chain)] } as RocketTree;
+  }
   switch (part.type) {
     case 'stage':
       return { components: [stage('stage1', [NOSE, TUBE]), { ...p, children: [TAIL] }] } as RocketTree;
@@ -161,9 +239,6 @@ const BOUNDED_PAST_KERNEL: Record<string, string> = {
   'parallelstage.separationAltitude': 'SeparationSelectionDialog floors SeparationAltitude at 0',
   'podset.radiusOffset': 'ComponentAssemblyConfig floors RadiusOffset at 0',
   'parallelstage.radiusOffset': 'ComponentAssemblyConfig floors RadiusOffset at 0',
-  'trapezoidfinset.tabOffset': 'the panel keeps the tab within the root chord',
-  'ellipticalfinset.tabOffset': 'the panel keeps the tab within the root chord',
-  'freeformfinset.tabOffset': 'the panel keeps the tab within the root chord',
 };
 
 type Case = {
@@ -172,7 +247,7 @@ type Case = {
   probe?: { key: string; value: number };
 };
 
-function cases(type: string, fields: Field[], seedLabel: string, seed: ComponentNode): Case[] {
+function cases(type: string, fields: Field[], seedLabel: string, seed: ComponentNode, inside?: Host): Case[] {
   const out: Case[] = [{ label: seedLabel, node: seed }];
   for (const f of fields) {
     if (NO_KEY.has(f.kind)) continue;
@@ -183,7 +258,7 @@ function cases(type: string, fields: Field[], seedLabel: string, seed: Component
       out.push({ label: `${seedLabel}, without ${f.key}`, node: without });
     }
     const unflagged: ComponentNode = f.auto ? { ...seed, [f.auto.flag]: false } : seed;
-    const tabDepth = parentRadiusOf(syncDerived(host(unflagged)), 'p');
+    const tabDepth = parentRadiusOf(syncDerived(host(unflagged, inside)), 'p');
     const r = fieldRange(unflagged, f, liveBounds(f, tabDepth));
     const ends = [r.min, r.max ?? PAST_OPEN_MAX[f.kind]].filter((v): v is number => v !== undefined);
     const refusedAtZero = (REQUIRED_COMPONENT_FIELDS[type] ?? []).includes(f.key);
@@ -205,7 +280,7 @@ function cases(type: string, fields: Field[], seedLabel: string, seed: Component
   return out;
 }
 
-function seeds(type: string): [string, ComponentNode][] {
+function seeds(type: string): [string, ComponentNode, Host?][] {
   const base = { ...defaultNode(type as ComponentType), id: 'p' };
   return [
     ['new part', base],
@@ -213,6 +288,9 @@ function seeds(type: string): [string, ComponentNode][] {
       label,
       { ...base, ...patch },
     ]),
+    ...(INTERNAL.has(type)
+      ? HOSTS.filter((h) => h !== type).map((h): [string, ComponentNode, Host] => [`new part in a ${h}`, base, h])
+      : []),
   ];
 }
 
@@ -235,9 +313,9 @@ describe('the panel shows what the kernel flies', () => {
     const compared = new Set<string>();
     const boundedPastKernel = new Set<string>();
     for (const [type, fields] of OPENROCKET_FIELDS) {
-      for (const [seedLabel, seed] of seeds(type)) {
-        for (const c of cases(type, fields, seedLabel, seed)) {
-          const tree = syncDerived(host(c.node));
+      for (const [seedLabel, seed, inside] of seeds(type)) {
+        for (const c of cases(type, fields, seedLabel, seed, inside)) {
+          const tree = syncDerived(host(c.node, inside));
           const app = find(tree.components, 'p')!;
           engine.reset();
           const handle = engine.buildRocket(JSON.stringify(tree));
@@ -288,7 +366,7 @@ describe('the panel shows what the kernel flies', () => {
     const matched = new Set<string>();
     const unknown = misses.filter((m) => {
       const k = KNOWN[m.rule];
-      if (k && typeof m.app === 'number' && typeof m.kernel === 'number' && k.when(m.app, m.kernel)) {
+      if (k && typeof m.app === 'number' && typeof m.kernel === 'number' && k.when(m.app, m.kernel, m.label)) {
         matched.add(m.rule);
         return false;
       }

@@ -58,7 +58,7 @@ describe('the engine store, when the astra kernel traps on the main thread', () 
     localStorage.setItem((await import('../../src/engine/backend')).ENGINE_PREF_KEY, 'astra');
     vi.resetModules();
     const { engine } = await import('../../src/engine/backend');
-    const { AstraKernelUnavailable } = await import('../../src/engine/backends/astra');
+    const { AstraKernelUnavailable } = await import('../../src/engine/vendor/astra/design');
     const { useEngineStore } = await import('../../src/state/engineStore');
     const { EngineNotice } = await import('../../src/components/layout/EngineNotice');
 

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { tubeFinRadius, tubeFinWall } from '../../src/tree/tubefins';
+import { syncDerived } from '../../src/services/design/treeEdit';
 import { kernelGeometry, loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
@@ -37,7 +38,7 @@ const design = (fins: Partial<ComponentNode>, body: Partial<ComponentNode> = {})
   } as unknown as RocketTree;
 };
 
-// The bore the 3D view draws: the tube's radius less the wall the app reads.
+// The bore the 3D view draws from the stored design: the tube's radius less the wall the app reads.
 const appBore = (tree: RocketTree): number => {
   const tube = tree.components[0]!.children![1]!;
   const fins = tube.children![0]!;
@@ -53,7 +54,8 @@ describe("a tube fin's wall", () => {
     ['no wall of its own on a filled body tube', {}, { filled: true }],
   ] as const)('leaves the bore the kernel flies: %s', (_label, fins, body) => {
     const tree = design(fins, body);
-    const kernel = kernelGeometry(engine, tree).get('fins')!;
-    expect(appBore(tree)).toBeCloseTo(kernel.innerRadius!, 9);
+    // Built from what the app sends: a set with no wall gets its derived wall stored, held short of its radius.
+    const kernel = kernelGeometry(engine, syncDerived(tree)).get('fins')!;
+    expect(appBore(syncDerived(tree))).toBeCloseTo(kernel.innerRadius!, 9);
   });
 });

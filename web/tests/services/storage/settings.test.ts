@@ -7,7 +7,9 @@ import {
   DEFAULT_SETTINGS,
   SIM_BOUNDS,
   PLAYBACK_SPEEDS,
+  settingsFrom,
 } from '../../../src/services/storage/settings';
+import { CSV_SEPARATORS } from '../../../src/services/flight/flightColumns';
 import {
   MATERIAL_SLOTS,
   defaultMaterialKey,
@@ -35,11 +37,27 @@ describe('loadSettings', () => {
   });
 
   it('clamps the solver settings into the range the Settings fields accept', () => {
-    localStorage.setItem(KEY, JSON.stringify({ simulation: { timeStep: 1e-9, maxTime: 1e6, maxAngleStep: 3 } }));
+    localStorage.setItem(KEY, JSON.stringify({ simulation: { timeStep: 1e-9, maxTime: 0.5, maxAngleStep: 3 } }));
     const s = loadSettings().simulation;
     expect(s.timeStep).toBe(SIM_BOUNDS.timeStep.min);
-    expect(s.maxTime).toBe(SIM_BOUNDS.maxTime.max);
+    expect(s.maxTime).toBe(SIM_BOUNDS.maxTime.min);
     expect(s.maxAngleStep).toBe(SIM_BOUNDS.maxAngleStep.max);
+  });
+
+  it('keeps a max time past 2400 s, as desktop does', () => {
+    localStorage.setItem(KEY, JSON.stringify({ simulation: { maxTime: 3600 } }));
+    expect(loadSettings().simulation.maxTime).toBe(3600);
+  });
+
+  it("keeps a positive drogue low-speed warning and falls back to desktop's 3.048 m/s for any other", () => {
+    const drogue = (v: unknown) => {
+      localStorage.setItem(KEY, JSON.stringify({ simulation: { drogueLowSpeedWarn: v } }));
+      return loadSettings().simulation.drogueLowSpeedWarn;
+    };
+    expect(DEFAULT_SETTINGS.simulation.drogueLowSpeedWarn).toBe(3.048);
+    expect(drogue(5)).toBe(5);
+    expect(drogue(0)).toBe(3.048);
+    expect(drogue('fast')).toBe(3.048);
   });
 
   it('keeps a known stepper and falls back for any other', () => {
@@ -378,6 +396,22 @@ describe('loadSettings validates what reaches styles, jsPDF and the CSV writer',
     expect(loadSettings().flightCsv.separator).toBe('\t');
     localStorage.setItem(KEY, JSON.stringify({ flightCsv: { separator: ';' } }));
     expect(loadSettings().flightCsv.separator).toBe(';');
+  });
+
+  it('keeps only the flight CSV separators the dialog offers', () => {
+    for (const sep of CSV_SEPARATORS)
+      expect(settingsFrom({ flightCsv: { separator: sep } }).flightCsv.separator).toBe(sep);
+    for (const sep of [',=HYPERLINK("http://evil/"),', '|', ',,', 7]) {
+      expect(settingsFrom({ flightCsv: { separator: sep } }).flightCsv.separator, String(sep)).toBe(',');
+    }
+  });
+
+  it('keeps a single comment character that cannot start a formula, else #', () => {
+    for (const c of ['%', '/', ';', '!'])
+      expect(settingsFrom({ flightCsv: { commentChar: c } }).flightCsv.commentChar).toBe(c);
+    for (const c of ['=', '+', '-', '@', '\t', '\r', '//', '=HYPERLINK("http://evil/")', '', 3]) {
+      expect(settingsFrom({ flightCsv: { commentChar: c } }).flightCsv.commentChar, JSON.stringify(c)).toBe('#');
+    }
   });
 
   it('falls back for an unusable railExitVelocityMin like the other simulation thresholds', () => {

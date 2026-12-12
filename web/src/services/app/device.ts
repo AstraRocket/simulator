@@ -54,7 +54,7 @@ export function isApplePlatform(): boolean {
     : /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
 }
 
-export function isAndroid(): boolean {
+function isAndroid(): boolean {
   if (typeof navigator === 'undefined') return false;
   const platform = uaHints()?.platform;
   return platform ? platform === 'Android' : /Android/i.test(navigator.userAgent);
@@ -72,6 +72,6 @@ export function isDesktopComputer(): boolean {
   return window.matchMedia(DESKTOP_QUERY).matches && !isMobileDevice();
 }
 
-export const deviceClass = (): DeviceClass => (isDesktopComputer() ? 'desktop' : 'mobile');
+const deviceClass = (): DeviceClass => (isDesktopComputer() ? 'desktop' : 'mobile');
 
 export const hasCapability = (cap: Capability): boolean => capabilityAllowed(cap, deviceClass());

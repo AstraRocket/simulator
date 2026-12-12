@@ -104,8 +104,8 @@ describe('a nose cone shoulder', () => {
     expect(shoulder({ color: '#ff0000' })!.props['stroke']).toBe('#ff0000');
   });
 
-  it('is never wider than the cone it belongs to', () => {
-    expect(shoulder({ shoulderRadius: 0.03 })!.props['height']).toBeCloseTo(40, 6);
+  it('is drawn at its stored radius, which the cleanup holds to the cone', () => {
+    expect(shoulder({ shoulderRadius: 0.015 })!.props['height']).toBeCloseTo(30, 6);
   });
 
   it('is not drawn at all when the part has no shoulder', () => {

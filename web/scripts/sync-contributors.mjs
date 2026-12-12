@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arg } from './lib/args.mjs';
 import { writeDataManifest } from './lib/dataManifest.mjs';
-import { avatarFetchUrl, avatarType } from './lib/githubUrls.mjs';
+import { avatarFetchUrl, avatarType, contributorUrl } from './lib/githubUrls.mjs';
 
 const DATA_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const OUT = join(DATA_DIR, 'contributors.generated.json');
@@ -71,7 +71,7 @@ const contributors = [];
 for (const c of people) {
   contributors.push({
     login: c.login,
-    url: c.html_url,
+    url: contributorUrl(c.html_url, c.login),
     contributions: c.contributions,
     avatar: await inlineAvatar(c.avatar_url),
   });

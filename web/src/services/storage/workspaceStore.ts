@@ -115,10 +115,14 @@ export class LibraryWorkspaceStore implements WorkspaceStore {
       return this.trackResults(w);
     }
 
-    const ids = new Set((await lib.list()).map((m) => m.id));
-    for (const e of journals) {
-      if (e.j.id === null && e.j.createId && ids.has(e.j.createId)) e.j = { ...e.j, id: e.j.createId };
-      else if (e.j.id !== null && !ids.has(e.j.id)) clearJournal(e.key);
+    // Checked: a failed read is not an empty index, which would drop every journal as stale.
+    const listed = await lib.listChecked().catch(() => null);
+    if (listed) {
+      const ids = new Set(listed.map((m) => m.id));
+      for (const e of journals) {
+        if (e.j.id === null && e.j.createId && ids.has(e.j.createId)) e.j = { ...e.j, id: e.j.createId };
+        else if (e.j.id !== null && !ids.has(e.j.id)) clearJournal(e.key);
+      }
     }
 
     const mine = this.activeId ? journalFor(journals, this.activeId) : undefined;
@@ -162,7 +166,8 @@ export class LibraryWorkspaceStore implements WorkspaceStore {
   private async replayEntry(lib: DesignLibrary, e: StoredJournal): Promise<Opened> {
     const journal = e.j;
     const id = must(journal.id, 'journal id');
-    if (!journalIsCurrent(journal, await this.metaOf(id))) {
+    const meta = await this.metaOf(id);
+    if (!journalIsCurrent(journal, meta)) {
       clearJournal(e.key);
       return await this.readEntry(lib, id);
     }
@@ -178,11 +183,15 @@ export class LibraryWorkspaceStore implements WorkspaceStore {
       clearJournal(e.key);
       return await this.readEntry(lib, id);
     }
-    if (await lib.write(id, (await this.nameOf(id)) ?? nameFor(w), w, this.tab)) {
+    // Against the stamp the check above read: another tab's save since then wins, as a save before it would have.
+    const res = await lib.writeIfUnchanged(id, meta?.name ?? nameFor(w), w, meta?.updatedAt ?? null, this.tab);
+    if (res.status === 'conflict') {
       clearJournal(e.key);
+      return await this.readEntry(lib, id);
     }
+    if (res.status === 'ok') clearJournal(e.key);
     // Claim this tab's own replay, or the first autosave reads it as another tab's.
-    const seenAt = (await this.metaOf(id))?.updatedAt ?? null;
+    const seenAt = res.updatedAt ?? (await this.metaOf(id))?.updatedAt ?? null;
     return { w: withResults(w, await lib.readResults(id)), seenAt };
   }
 
@@ -235,10 +244,6 @@ export class LibraryWorkspaceStore implements WorkspaceStore {
 
   private async metaOf(id: string): Promise<DesignMeta | null> {
     return (await getDesignLibrary().list()).find((m) => m.id === id) ?? null;
-  }
-
-  private async nameOf(id: string): Promise<string | null> {
-    return (await this.metaOf(id))?.name ?? null;
   }
 
   /** Serialized: two saves comparing one stamp would read each other as another tab's. */
@@ -336,6 +341,8 @@ export class LibraryWorkspaceStore implements WorkspaceStore {
     this.savedResults = new Map();
     this.lastSeenAt = null;
     this.conflicted = false;
+    // The held boot journal keeps its own key; the workspace replacing it journals under its id or a fresh create id.
+    this.journalHeld = false;
   }
 
   /** Call after `setActiveId(null)`, which clears it. */

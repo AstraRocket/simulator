@@ -18,7 +18,29 @@ const fin = {
   ],
 } as unknown as ComponentNode;
 
-afterEach(() => vi.restoreAllMocks());
+// jsdom decodes nothing, so the image is a stand-in that reports the size its header declares.
+function declareImage(width: number, height: number) {
+  vi.stubGlobal(
+    'Image',
+    class {
+      onload: (() => void) | null = null;
+      naturalWidth = 0;
+      naturalHeight = 0;
+      set src(_url: string) {
+        this.naturalWidth = width;
+        this.naturalHeight = height;
+        queueMicrotask(() => this.onload?.());
+      }
+    },
+  );
+  URL.createObjectURL = vi.fn(() => 'blob:fin');
+  URL.revokeObjectURL = vi.fn();
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('FreeformFinActions', () => {
   it('names the CSV after the rocket and the fin', () => {
@@ -51,7 +73,8 @@ describe('FreeformFinActions', () => {
     expect((scaled['points'] as number[][])[2]![0]).toBeCloseTo(0.0006, 9);
   });
 
-  it('decodes a large photo straight to the tracing size, closes every bitmap, and keeps one pixel one millimeter', async () => {
+  it('decodes a large photo straight to the tracing size, closes the bitmap, and keeps one pixel one millimeter', async () => {
+    declareImage(6000, 3000);
     const closes: string[] = [];
     const createImageBitmap = vi.fn(async (_src: unknown, opts?: { resizeWidth: number; resizeHeight: number }) =>
       opts
@@ -79,16 +102,33 @@ describe('FreeformFinActions', () => {
       target: { files: [new File(['x'], 'fin.png', { type: 'image/png' })] },
     });
     await waitFor(() => expect(applyTreeAction).toHaveBeenCalled());
-    expect(createImageBitmap.mock.calls[1]![1]).toMatchObject({ resizeWidth: 1200, resizeHeight: 600 });
+    expect(createImageBitmap).toHaveBeenCalledTimes(1);
+    expect(createImageBitmap.mock.calls[0]![1]).toMatchObject({ resizeWidth: 1200, resizeHeight: 600 });
     expect(canvasSizes).toEqual([[1200, 600]]);
-    expect(closes.sort()).toEqual(['full', 'small']);
+    expect(closes).toEqual(['small']);
     const action = applyTreeAction.mock.calls[0]![0] as (t: unknown) => { components: ComponentNode[] };
     const pts = action({ name: 'T', components: [fin] }).components[0]!['points'] as number[][];
     expect(Math.max(...pts.map((p) => p[0]!))).toBeCloseTo(3, 1);
     vi.unstubAllGlobals();
   });
 
+  it('refuses an image whose header declares more than 8192 x 8192 pixels before decoding it', async () => {
+    declareImage(50_000, 50_000);
+    const createImageBitmap = vi.fn();
+    vi.stubGlobal('createImageBitmap', createImageBitmap);
+    const applyTreeAction = vi.fn();
+    useWorkspaceStore.setState({ applyTreeAction });
+    renderWithProviders(<FreeformFinActions node={fin} />);
+    fireEvent.change(screen.getByLabelText('Import from image'), {
+      target: { files: [new File(['x'], 'bomb.png', { type: 'image/png' })] },
+    });
+    expect(await screen.findByText(/The image is too large to trace \(over 67 megapixels\)/)).toBeTruthy();
+    expect(createImageBitmap).not.toHaveBeenCalled();
+    expect(applyTreeAction).not.toHaveBeenCalled();
+  });
+
   it('says an outline is too detailed, and leaves the fin alone, for a comb of one-pixel teeth', async () => {
+    declareImage(1200, 1200);
     vi.stubGlobal(
       'createImageBitmap',
       vi.fn(async () => ({ width: 1200, height: 1200, close: () => {} })),

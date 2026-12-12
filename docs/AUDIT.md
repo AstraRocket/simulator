@@ -22,7 +22,7 @@ Paths and line numbers are as of e80741c. If one does not match, search for the 
 | 🟢 Dead code                   | 0     | 0      | 2       | 2       |
 | **Total**                      | **0** | **16** | **116** | **132** |
 
-No HIGH finding. No security finding at MED or above. F1 to F42 are the full audit; F43 to F72 are the change audit below; F73 to F76 are the change audit of the fix batch; F77 to F81 are the change audit of the second fix batch; F82 is the change audit of the duplication fix batch; F83 and F84 are the change audit of the landing and stage label batch; F85 and F86 are the change audit of the terrain, forecast map and stage branch batch; F87 is the change audit of the stability band batch; the change audits of the stability band fix batch and of the stability wording batch added no finding; F88 to F92 are the change audit of the astra expressions, motor reads and engine picker batch; the change audit of the astra computation time batch added no finding; F93 is the change audit of the in-flight custom expressions batch; F94 and F95 are the change audit of the astra robustness batch; the change audit of the astra performance batch added no finding; F96 is the change audit of the astra kernel structure batch; the change audits of the second astra performance batch and of the astra fuzz fix batches added no finding; F97 is the change audit of the browser engine JVM semantics batch; F98 to F102 are the change audit of the astra flight rules and RASAero variant batch; F103 to F106 are the change audit of the RockSim density and plugged motor warning batch; F107 is the change audit of the published nozzle exit batch. The change audit of its fix batch added no finding. F108 is the change audit of the DXF copy count and motor source filter batch. F109 to F111 are the change audit of the motor room batch; the change audit of its fix batch added no finding. F112 to F115 are the change audit of the current motor version note batch; the change audit of its fix batch added no finding. The change audit of the mmrocket-sim v0.228 review batch added no finding. F116 to F119 are the change audit of the mmrocket-sim v0.229 review batch. F120 and F121 are the change audit of the save-reload and stage sizing batch; F122 is the change audit of its fix batch. The change audit of its fix batch added no finding. F123 to F126 are the change audit of the astra front end flight port batch. F127 and F128 are the change audit of the astra batch port and goldens move batch. F129 and F130 are the change audit of the astra motor reads batch; the change audit of its fix batch added no finding. F131 and F132 are the change audit of the astra API switch batch (phase 5). The counts include the findings marked fixed (F12, F13, F22, F25, F67, F74, F75, F76, F82, F83, F84, F85, F86, F87, F88, F89, F90, F91, F92, F93, F94, F95, F96, F97, F98, F99, F100, F101, F102, F103, F104, F105, F106, F107, F108, F109, F110, F111, F112, F113, F114, F115, F116, F117, F118, F119, F120, F121, F122, F123, F124, F125, F126, F127, F128, F129, F130, F131 and F132), so 73 are open. F37, F43 and F44 are marked fixed in part and stay open.
+No HIGH finding. No security finding at MED or above. F1 to F42 are the full audit; F43 to F72 are the change audit below; F73 to F76 are the change audit of the fix batch; F77 to F81 are the change audit of the second fix batch; F82 is the change audit of the duplication fix batch; F83 and F84 are the change audit of the landing and stage label batch; F85 and F86 are the change audit of the terrain, forecast map and stage branch batch; F87 is the change audit of the stability band batch; the change audits of the stability band fix batch and of the stability wording batch added no finding; F88 to F92 are the change audit of the astra expressions, motor reads and engine picker batch; the change audit of the astra computation time batch added no finding; F93 is the change audit of the in-flight custom expressions batch; F94 and F95 are the change audit of the astra robustness batch; the change audit of the astra performance batch added no finding; F96 is the change audit of the astra kernel structure batch; the change audits of the second astra performance batch and of the astra fuzz fix batches added no finding; F97 is the change audit of the browser engine JVM semantics batch; F98 to F102 are the change audit of the astra flight rules and RASAero variant batch; F103 to F106 are the change audit of the RockSim density and plugged motor warning batch; F107 is the change audit of the published nozzle exit batch. The change audit of its fix batch added no finding. F108 is the change audit of the DXF copy count and motor source filter batch. F109 to F111 are the change audit of the motor room batch; the change audit of its fix batch added no finding. F112 to F115 are the change audit of the current motor version note batch; the change audit of its fix batch added no finding. The change audit of the mmrocket-sim v0.228 review batch added no finding. F116 to F119 are the change audit of the mmrocket-sim v0.229 review batch. F120 and F121 are the change audit of the save-reload and stage sizing batch; F122 is the change audit of its fix batch. The change audit of its fix batch added no finding. F123 to F126 are the change audit of the astra front end flight port batch. F127 and F128 are the change audit of the astra batch port and goldens move batch. F129 and F130 are the change audit of the astra motor reads batch; the change audit of its fix batch added no finding. F131 and F132 are the change audit of the astra API switch batch (phase 5). The counts include the findings marked fixed (F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50, F51, F52, F53, F54, F55, F56, F57, F58, F59, F60, F61, F62, F63, F64, F65, F66, F67, F68, F69, F70, F71, F72, F73, F74, F75, F76, F77, F78, F79, F80, F81, F82, F83, F84, F85, F86, F87, F88, F89, F90, F91, F92, F93, F94, F95, F96, F97, F98, F99, F100, F101, F102, F103, F104, F105, F106, F107, F108, F109, F110, F111, F112, F113, F114, F115, F116, F117, F118, F119, F120, F121, F122, F123, F124, F125, F126, F127, F128, F129, F130, F131 and F132) and so none is open.
 
 ## Change audit (F43 to F72)
 
@@ -41,7 +41,7 @@ Run the same day per `docs/AUDIT_PROMPT_CHANGES.md` on the batch that closes S1 
 | Finding       | Judged                                                                                                       | Why                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S1 (SEC-14)   | Complete                                                                                                     | `matchCatalogMotor` (`motorDb.ts:275`) refuses past 256 characters before `shrink` runs; its two callers (`loadOrk.ts:185`, `exportMotors.ts:66`) both go through it, and the other designation paths (`removeDelay`, `norm`, the note text) are linear. The longest catalog designation or code is 19 characters. The test feeds the hostile input with a 1 s bound, and the old code takes minutes. |
-| S2 (SEC-15)   | Complete for the comb, with F73 left open                                                                    | The distinct-pixel cap (`finImage.ts:58-78`, 20,000) refuses the comb, and the only caller is `FreeformFinActions.tsx:82`. A fin filling the largest image meets about 3,600 pixels and a jagged edge under 1,000, so no realistic image is refused; the slowest comb under the cap took 0.4 s. A one-row image still runs to the step limit (F73).                                                   |
+| S2 (SEC-15)   | Complete for the comb; F73 fixed later                                                                       | The distinct-pixel cap (`finImage.ts:58-78`, 20,000) refuses the comb, and the only caller is `FreeformFinActions.tsx:82`. A fin filling the largest image meets about 3,600 pixels and a jagged edge under 1,000, so no realistic image is refused; the slowest comb under the cap took 0.4 s. A one-row image still runs to the step limit (F73).                                                   |
 | D1            | Complete                                                                                                     | `scope` on the three metas (`flightChartTraces.ts:59, :93, :110`) matches `SimSummary.tsx`'s scopes; every reader (`FlightChartPanel`, `FlightXYPanel`, `useCrosshairAnnouncement`) goes through `traceScale`, `traceOffset` and `traceUnit`. The test's factors are the unit definitions (standard gravity, the psi, one rpm), and it fails without the scopes.                                      |
 | D2            | Complete                                                                                                     | `copySim` (`simulations.ts:205-211`) is used by both `duplicateSims` and `promoteGuideRow`; no other path copies a simulation. The test fails without `xmlExtra`.                                                                                                                                                                                                                                     |
 | D3 (and F25)  | Complete                                                                                                     | `videoMarkers.ts:3` imports `escapeXml`; no other hand-written XML escaper is left in `web/src`. The test fails on the old escaper.                                                                                                                                                                                                                                                                   |
@@ -81,7 +81,7 @@ Run the same day per `docs/AUDIT_PROMPT_CHANGES.md` on the batch that closes D4,
 | D11, D21     | Complete                                          | Each constant against the Java: `R_AIR` 287.053 (`AtmosphericConditions.java:16`), 288.15 K and 101325 Pa (`ExtendedISAModel.java:42, :45`, the fill the bridge applies to a blank, `OpenRocketEngine.java:1471-1472`, not `AtmosphericConditions.STANDARD_TEMPERATURE` 293.15), G 9.80665 (`:51`, `motorMath.G0`), Earth radius 6356766 (`:54`), the layers and temperatures (`:60, :65`), and the Mach speed (`AtmosphericConditions.java:172-173`). A grep for the constants, `GAMMA` and a square-root speed of sound finds no other copy; `recoverySizing.ts:56` `toGeopotential` is the inverse of `geometricFromGeopotential`, with no second copy. The flutter cases fail on the old `GAMMA` formula; the `.ork` writer case passes either way (same numbers), as a consolidation's test may.            |
 | D12          | Complete                                          | `centersOf` is `placementOffsets` for every obstacle and seat, which for a coupler is `RingComponent`'s shift (`RingComponent.java:128-129, :173-174`); bulkheads, blocks and rings read the same as before, inner tubes take the same cluster default. No other reader puts a coupler on the axis.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | D13          | Complete                                          | All five sites call `shearModulusOf`. The UI writers that drop 0 by truthiness (`MaterialEditor.tsx:52, :63`, `useCustomMaterialForm.ts:46, :52`, `DefaultMaterials.tsx:22`, `MyMaterialsDialog.tsx:66`, `materialEdits.ts:42`, `materials.ts:49`) change what desktop reads only through `MaterialSetter.java:94-97`: an absent attribute takes a database material's modulus, `shearModulus="0"` keeps 0. Reaching that needs a file that states 0 on a database material and then a material edit in the app; the kernel does not fly the modulus and the flutter check treats 0 and absent alike. Not reported.                                                                                                                                                                                              |
-| D22          | Complete for the reduction; F16 still open        | `SimulationOptions.getLaunchRodDirection` (`:158-169`) reduces the wind direction into the wind and returns the rod direction its setter reduced (`:171-172`); the multi-level direction is already in [0, 2π) (`MultiLevelPinkNoiseWindModel.java:152-157`). `rodHeadingDeg` applies `norm360` to both; the wind-level path was already reduced through `windFrom` and `bearingFromPad`, so the test's single-wind cases cover the only path that changed (the fixed rod at -160° fails at `simConditions` on the old code). The `.ork` writer keeps the stored value, which desktop reduces on load. With AGL levels the rod still aims at a different wind than desktop (F16), and `windLevels.ts:96-99` repeats F16's comment (upkeep).                                                                      |
+| D22          | Complete for the reduction; F16 fixed later       | `SimulationOptions.getLaunchRodDirection` (`:158-169`) reduces the wind direction into the wind and returns the rod direction its setter reduced (`:171-172`); the multi-level direction is already in [0, 2π) (`MultiLevelPinkNoiseWindModel.java:152-157`). `rodHeadingDeg` applies `norm360` to both; the wind-level path was already reduced through `windFrom` and `bearingFromPad`, so the test's single-wind cases cover the only path that changed (the fixed rod at -160° fails at `simConditions` on the old code). The `.ork` writer keeps the stored value, which desktop reduces on load. With AGL levels the rod still aims at a different wind than desktop (F16), and `windLevels.ts:96-99` repeats F16's comment (upkeep).                                                                      |
 | D23          | Complete                                          | `qAlphaFactor` is the old `pres.f * ang.f` and `toUi(v) * factor('angle')` (no pressure or angle unit has an offset); the tile, column and CSV use it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Gates.** Run by the person after these changes: `npm run test:quick` passed (766 files, 9327 tests, typecheck and lint included); `format:check`, `spell`, `knip`, `dupes` and the repo checks passed; the web audit's `samples` (20 tests), `desktop` (0 new warnings, 2 known, 0 stale), `fields` (0 new differences, 51 known, 0 stale) and `helpers` steps passed. **Not run:** `npx playwright test` (full), and `npm run audit` in `engine-java/` (not touched). No gate or test was run in this audit, and no fix test was run on the code before its fix, so "fails without the fix" was judged by reading.
@@ -561,31 +561,43 @@ Sibling items checked by the slices: D1 fixed in the 3D HUD, chart panels, fligh
 
 Otherwise clean: every user-file reader caps its size before decoding (inflate stall guard, member, entry and total caps); nesting depth is capped in both importers; number readers go through `readDecimal`; the XML, CSV, KML, DXF, 3MF, SVG and GLB writers escape or neutralize file text; zip entry names go through `safeFilename`; remote fetches have timeouts, byte caps and shape checks; the anonymous fetch frame is sandboxed with a nonce and source check; there is no `dangerouslySetInnerHTML` (`richText` whitelists three tags); every `target="_blank"` carries `rel="noreferrer"`.
 
+**Status: fixed 2026-12-11.** CSV and TSV templates render through a writer (`userTemplate.ts`) that finds each value that can open a cell with more text after it; those values lose the plain-number exemption (`neutralizeCellStart` in `csvCell.ts`), so a file-sourced `-1` or `+1` can no longer start the waypoint name cell. A negative number after another value in the same cell now gets the `'` too. Pinned by `csvInjection.test.ts`.
+
 ### F45 | LOW | A restored settings file can put a formula into every flight data CSV | VERIFIED (code); REPORTED (spreadsheet behavior)
 
 `web/src/services/storage/settings.ts:537` (`if (typeof c.separator !== 'string' || !c.separator) c.separator = ','`) and `:540` (the same for `commentChar`) accept any non-empty string, and `settingsFrom` is also the backup restore path (`backup.ts:202`). `services/exports/csvExport.ts:112, :136` write the separator raw between cells (`.join(sep)`) and `:96` writes `commentChar` raw at the start of every comment line; neither goes through `csvCell`. The dialog offers only a fixed list (`FlightCsvDialog.tsx:121-128`).
 **Why it matters:** a shared backup with `"separator": ",=HYPERLINK(...),"` puts a live cell in every row of every later flight CSV.
 **Fix:** accept only the dialog's separators on load, and a single `commentChar` outside `=+-@\t\r`, else `#`.
 
+**Status: fixed 2026-12-11.** `settingsFrom`, which a backup restore also goes through, keeps a flight CSV separator only if the dialog offers it (`CSV_SEPARATORS` in `flightColumns.ts`, shared with `FlightCsvDialog`), and a comment character only if it is a single character outside `=+-@\t\r`, else `,` and `#`. Pinned by `settings.test.ts` and `backup.test.ts`. The dialog's own comment box still takes any text for the session.
+
 ### F46 | LOW | The TSV escaper strips control characters after neutralizing, which can create a trigger | VERIFIED
 
 `web/src/services/exports/flightPath/userTemplate.ts:23` (`(raw) => stripControls(neutralizeFormula(raw))`). A file-sourced name `"\x01=HYPERLINK(...)"` has no trigger when neutralized, then `stripControls` (`:33-35`) turns `\x01` into a space, leaving `" =HYPERLINK(...)"`, which `csvCell.ts:9` (`LEADING_TRIGGER = /^ *[=+\-@\t\r]/`) itself counts as a trigger.
 **Fix:** `neutralizeFormula(stripControls(raw))`.
+
+**Status: fixed 2026-12-11.** The TSV escaper strips control characters before neutralizing, so a control turned into a space can no longer leave a leading trigger. Pinned by `flightPathExport.escapers.test.ts`.
 
 ### F47 | LOW | Fin outline image import decodes the full image before any pixel cap | VERIFIED (code); REPORTED (crash depends on the browser)
 
 `web/src/components/design/FreeformFinActions.tsx:49-51`: `assertImportSize(file.size)` caps bytes, then `createImageBitmap(file)` decodes at full size; `traceSize` (`services/design/finImage.ts:124-130`) shrinks only after that. A small PNG declaring 50,000 x 50,000 pixels asks for about 10 GB. The decal path guards this before decoding (`components/canvas/rocket3d/decalTexture.ts:12, :26`, `MAX_DECAL_PIXELS`). The comment at `:50` ("Resized before any canvas") reads as if the import were size-safe.
 **Fix:** read the natural size first and refuse over a pixel cap with a keyed error, then decode with `resizeWidth`/`resizeHeight`.
 
+**Status: fixed 2026-12-11.** Fin image import reads the declared size from the image header before decoding, refuses anything over 8192 x 8192 pixels with `freeform.imageTooLarge`, then decodes straight to the tracing size with `resizeWidth`/`resizeHeight`. Pinned by `FreeformFinActions.test.tsx` (a header declaring 50,000 x 50,000).
+
 ### F48 | LOW | The CSP allows all of `s3.amazonaws.com` and all of jsDelivr | VERIFIED
 
 `web/scripts/lib/contentSecurityPolicy.mjs:8` (`TILE_HOSTS = [..., 'https://s3.amazonaws.com']`) goes into `img-src` and `connect-src` (`:31, :39`), and `vite.config.ts:84` adds `new URL(VITE_DATA_BASE).origin`. The app reads one bucket (`services/map/terrainTiles.ts:7`, `/elevation-tiles-prod/`) and one jsDelivr path. Defense in depth only (`script-src` is hash-only), but any bucket on S3 is an allowed place to send stolen data. Not in `docs/AUDIT_SECURITY.md`.
 **Fix:** path sources (`https://s3.amazonaws.com/elevation-tiles-prod/`, the `VITE_DATA_BASE` URL itself), and match by path prefix in `tests/scripts/contentSecurityPolicy.test.ts`.
 
+**Status: fixed 2026-12-11.** `img-src` and `connect-src` name the terrain bucket's path (`https://s3.amazonaws.com/elevation-tiles-prod/`) and the `VITE_DATA_BASE` folder itself, not the S3 or jsDelivr origins; that folder is the only jsDelivr path the app reads. `contentSecurityPolicy.test.ts` matches sources by path as CSP does and checks another bucket and another CDN path are refused.
+
 ### F49 | LOW | Two sync scripts publish remote URLs without pinning them | VERIFIED (code)
 
 `web/scripts/sync-contributors.mjs:74` (`url: c.html_url`) goes unchecked into a published file, and `AboutDialog.tsx:25-26` accepts any `https://` host as the link. `web/scripts/sync-examples.mjs:45` (`rawDownloadUrl(e.download_url, e.name)`) checks only the host (`scripts/lib/githubUrls.mjs:27-31`), so a listing pointing at another repository on `raw.githubusercontent.com` ships its `.ork` files as the pinned examples. Sibling sites of the closed SEC-8.
 **Fix:** require `https://github.com/<login>` for `html_url`; build each example URL from `slug`, `ref` and the examples path, or assert its path starts with `/${slug}/${ref}/`.
+
+**Status: fixed 2026-12-11.** `sync-contributors` publishes a contributor's link only if it is exactly `https://github.com/<login>`, and the About dialog accepts only `https://github.com/` links. `sync-examples` requires each download URL's path to start with `/${slug}/${ref}/` plus the examples path. Pinned by `githubUrls.test.ts` and `AboutDialog.test.tsx`; `docs/AUDIT_SECURITY.md` states the rule.
 
 ### F73 | LOW | A fin image dark only along its bottom row traces to the step limit, about 1.1 GB on the main thread | VERIFIED (timed on a scratch copy)
 
@@ -607,6 +619,8 @@ Otherwise clean: every user-file reader caps its size before decoding (inflate s
 `web/scripts/check-ork-opens.mjs:56-60` (`catch (e) { if (typeof e.stdout !== 'string') throw e; out = e.stdout; }`). When desktop cannot open a file, `loader.load()` (`ork-check/OrkCheck.java:48`) throws, the JVM exits 1 with the stdout of the files before it, and that is parsed as a full report; later files are never opened. Today the step still fails, but only because the `source/rocksim.rkt` entries (the last file) then count as stale, and it says "NO LONGER WARNS" rather than naming the crash. Once `KNOWN` is empty, its stated goal, a sample desktop refuses to open passes with "0 new warnings".
 **Fix:** catch per file in `OrkCheck` and print `FAILED: <exception>`; in the script, require a `== ` header and a components line for every file passed.
 
+**Status: fixed 2026-12-11.** `OrkCheck` catches each file's exception, prints `FAILED:` and opens the rest; `check-ork-opens.mjs` (through `lib/orkCheckReport.mjs`) requires a `== ` header and a components line for every file passed and fails naming any file missing or FAILED. Pinned by `orkCheckReport.test.ts`; a corrupt file was run through desktop.
+
 ### F4 | LOW | Six `check:fields` `KNOWN` entries accept more than their reasons name | VERIFIED
 
 `web/scripts/check-desktop-fields.mjs`. The previous F2, with three more:
@@ -620,21 +634,29 @@ Otherwise clean: every user-file reader caps its size before decoding (inflate s
   **Why it matters:** the gate passes while the writer value it should hold is wrong.
   **Fix:** write the stage figures into the samples' JSON and require `d` to equal them; add the parent conditions to the others; limit the mass component entry to files the app saved.
 
+**Status: fixed 2026-12-11.** The samples test writes the stage figures the RockSim writer was given into each `.rkt.kernel.json`, and the stage entries require desktop's override to equal what `applyStageOverrides` derives from them. The planform, shock cord and parachute entries check the parent desktop read, `overrideCD` requires desktop not to hold an override, and `rkt:masscomponent.radius` is split into an app-saved entry and a `source/rocksim.rkt` entry that pins the app's reading of `Dia` (F23). `KNOWN` moved to `lib/desktopFieldsKnown.mjs`, pinned by `desktopFieldsKnown.test.ts`; `check:fields` passes with 52 known.
+
 ### F5 | LOW | knip cannot see value exports used only in their own file | VERIFIED
 
 `web/knip.json:13-16` (`"ignoreExportsUsedInFile": { "interface": true, "type": true }`) counts `type Capability = keyof typeof CAPABILITIES` (`services/app/capabilities.ts:29`) as a use. And tests that load a module through a dynamic import (`const load = () => import(...)`, as in `tests/services/app/device.test.ts:22`, `remoteData.test.ts:38`, `catalogProgress.test.ts:26`, and seven `(await import('../../../src/i18n')).default`) make knip mark every export of that module as used; about 40 src modules are loaded that way. `srcExportReach.test.ts:112` skips any export its own file uses. So `docs/DEVELOPER.md:99` ("an exported function or constant used only in its own file is still reported") is untrue, and the five exports in F42 pass every gate.
 **Fix:** in `srcExportReach`, flag a value export mentioned in no other src file and no test, with a baseline for deliberate ones; correct `DEVELOPER.md`.
+
+**Status: fixed 2026-12-11.** `srcExportReach.test.ts` also fails on a src value export no other file reaches through a real import. A dynamic `import()` counts only the names read off it (destructured, a property, `m.x`, a `.then` parameter, also through a `load()` helper) and every name when it cannot tell. `DEVELOPER.md` says what knip misses and what this gate covers. One baseline entry, `useFlightTerrain`, carries its reason.
 
 ### F6 | LOW | The export-reach gate counts any identifier of the same name as a use | VERIFIED
 
 `web/tests/repo/srcExportReach.test.ts:113` (`mentionedElsewhere(srcFiles, name, file)`) has no import check, and `:99` (`occurrences(code(f), name) > 0 && importsFrom(f, self)`) accepts a type-only import. The previous F3. `isFirstStage` passes through a prop and local of that name; `selectRunIds` through the type-only import (F41).
 **Fix:** resolve uses through import declarations.
 
+**Status: fixed 2026-12-11.** `srcExportReach.test.ts` follows each export through import declarations, parsed with the TypeScript API: a named value import, a namespace import, a re-export that is itself reached, or a dynamic `import()`. A same-named identifier or a type-only import is no longer a use; the old `isFirstStage` and `selectRunIds` exports fail it.
+
 ### F7 | LOW | `web/public/capability.js` and `web/compatibility.html` are outside every text gate | VERIFIED
 
 `capability.js` (325 lines, the ES5 startup gate `index.html:25` and `compatibility.html:417` load) is ignored by ESLint (`eslint.config.js:38`, `public`), cspell (`web/public/**`), `noEmDash.test.ts:65-79` and `commentsStateTheConstraint.test.ts:61-81`; no unit test runs it. `compatibility.html` is user-facing English but is not in cspell's `files` list and not read by the em dash or comment-history gates.
 **Why it matters:** an error in it turns the app or its 3D views off for every visitor with every gate green.
 **Fix:** a lint block for `public/capability.js` (ES5, browser globals), and both files in cspell, `noEmDash` and `commentsStateTheConstraint`.
+
+**Status: fixed 2026-12-11.** `public/capability.js` is linted as an ES5 classic script, which caught a real parse error: a trailing comma inside `new Function(...)` broke the startup gate in every ES5 browser. The comma is removed and a Prettier override keeps it out. Both files are covered by cspell, the em dash gate and the comment gate; `lintScope.test.ts` pins the ES5 setup.
 
 ### F8 | LOW | The mechanical geometry checks still miss readers and cases | VERIFIED (tables and generators read)
 
@@ -648,35 +670,57 @@ The rest of the previous F4.
   **Why it matters:** each path can drift from the kernel with every gate green.
   **Fix:** add each reader, case and seed, or list it as unaffected with its reason.
 
+**Status: fixed 2026-12-11.** `geometryFlags.test.ts` reads the fin marking guide, the fin position table and the motor room, has a tube fin flag with per-flag `FIN_NOT_READ` readers, and `FILL_REASON` covers planar fins only. `geometryParity`, `fieldReadback` and `catalogPatch` generate or pick each listed case. The new checks fixed a motor-blocking false positive on a ring with no material (`motorBlocked.ts` `crosses`) and list three open departures as expected failures: a ring's stated bore wider than its outer radius, a flipped cone's shoulder with no radius key, and a filled cone's own wall when a row states none (`it.todo`).
+
+**Follow-up 2026-12-11:** the three departures are matched to the engine. A ring's stated bore wider than its outer radius widens the outer radius, as `RadiusRingComponent.setInnerRadius` does, and `syncAutoRadii` stores it (an automatic outer radius inside a part with a bore is not widened). A nose cone or transition shoulder with a length and no radius key stores the radius the kernel seeds when it builds the part alone (25 mm less the wall, capped at that end). Picking a row with no wall onto a filled nose cone keeps the cone's own wall, as `SymmetricComponent.loadFromPreset` does. The `KNOWN` entries and the `it.todo` are gone. Open: a shoulder radius typed as 0 beside a length (the kernel re-seeds it; listed as `ZERO_SHOULDER` in `fieldReadback.kernel.test.ts`); a kept wall as wide as the new cone (desktop keeps it and so flies the pick solid; the app gives the default wall); a filled row writing `thickness = radius` where desktop keeps the earlier wall; and a mass row with no wall writing the default wall where desktop keeps the cone's own.
+
+**Follow-up 2026-12-11 (2):** decided: the shoulder diameter field refuses 0 while that shoulder has a length; the field keeps the old value and says why (`prop.shoulderNeedsDiameter`, `DimensionFields.tsx`). A loaded file can still hold the 0, so `ZERO_SHOULDER` stays listed. A kept wall as wide as the new cone keeps the default wall on purpose, so the pick stays hollow. A filled row writing `thickness = radius` is left as is: no catalog row triggers it. Pinned by `DimensionFields.shoulderZero.test.tsx`. A mass row with no wall keeps the default wall on purpose, so nothing here is open.
+
+**Follow-up 2026-12-12 (3):** the size rules (`docs/SIZE_RULES.md`) seed a 0 shoulder radius beside a length on any path, a loaded file included, as the kernel does, so `ZERO_SHOULDER` is gone from `fieldReadback.kernel.test.ts`.
+
 ### F9 | LOW | The tree context menu is invisible to the popup gate and never scanned | VERIFIED
 
 `web/tests/popupSurfaces.test.ts:8` (`EXPANDED = /aria-expanded=|<details[\s>]/g`) cannot see `components/design/TreeContextMenu.tsx:61-67` (`role="menu"`, opened by right-click, the menu key, Shift+F10 or a long press, with no trigger carrying `aria-expanded`), and `e2e/a11y.spec.ts` never opens it. "Every popup is listed and scanned" passes while this one is not.
 **Fix:** a `TreeContextMenu` scan, and let the gate count `role="menu"` shells.
+
+**Status: fixed 2026-12-11.** The popup gate counts `role="menu"` shells and `<CheckMenu` call sites, so the right-click tree menu is listed, and `a11y.spec.ts` opens it by right-clicking a tree row and scans it in every theme. That scan found a dark-theme contrast failure on the shortcut text (`text-ink-faint` on `bg-elevated`, 3.26:1, `TreeContextMenu.tsx`), open until a color is chosen.
 
 ### F10 | LOW | The result views' pre-run state is never scanned | VERIFIED
 
 `web/e2e/a11y.spec.ts:284-287` (`RESULT_VIEWS.map(...)` through `resultView`, which runs a flight first, `:399-403`). The Path view before a run (`FlightPathPane.tsx:38-50`, the pad preview with the `sim.prompt` overlay) and the other views' prompts are alternate views with their own markup and are never scanned.
 **Fix:** a "before a run" scan per result view, at least for Path.
 
+**Update 2026-12-11:** not fixed. The Results tab shows only once a simulation has a result, and its views show the sim picked for results or else the one being edited, so the pre-run markup could not be reached on desktop (opening a design switches to Design; a duplicated simulation still showed the flown result). The scans were written and taken out. Open: find a path that shows it (perhaps the phone layout), add an e2e-only way to set the store, or close it as unreachable.
+
+**Status: fixed 2026-12-11.** A user reaches each result view's pre-run state by adding a simulation, flying it and pressing Undo: Results stays open on the first simulation, which was never flown. `e2e/a11y.spec.ts` scans all five result views in that state ("Results / <view> / before a run") in every theme, with no violations. The `?? result` fallback for `pathResult` in `useResultFlight` never supplies a value.
+
 ### F11 | LOW | The committed manifest names a components hash its file does not have | VERIFIED
 
 `web/public/data/manifest.json:3` names components at `8e5cd93aa3f7`; the committed `components.generated.json` hashes to `5e4af771e75c` with the scripts' own `catalogHash` (`scripts/lib/dataManifest.mjs:15`). Motors, materials and contributors match. Dev and test builds only (the deployed build reads the `data` branch, `vite.config.ts:137`), where a browser caches the components under a hash that names other content. No gate compares the two.
 **Fix:** rerun `npm run sync:preset-digests`, and a repo test that `catalogHash(file) === manifest[key]` for every file in `public/data`.
+
+**Status: fixed 2026-12-11.** `manifest.json` was regenerated with the scripts' own `writeDataManifest` and names the components hash its file has; `tests/repo/dataManifest.test.ts` checks every catalog in `public/data` against its manifest entry.
 
 ### F50 | LOW | The Gradle verification gate misses other trust forms and a switch that turns verification off | VERIFIED
 
 `web/tests/repo/gradleVerification.test.ts:23` (`expect(xml).not.toMatch(/<trust\s+group=/)`) rejects only a trust entry that starts with `group=`; `<trust file="..." regex="true"/>` or `<trust name=...>` exempts artifacts with the test green. It never reads `gradle.properties` or the launch arguments, where `org.gradle.dependency.verification=off` or `lenient` disables it. None is present today.
 **Fix:** `/<trust\b/`, and a check that no `gradle.properties` or launcher sets `dependency.verification`.
 
+**Status: fixed 2026-12-11.** The gate rejects any `<trust` entry and checks that no `gradle.properties`, wrapper properties, Gradle launcher, build script or workflow sets `dependency.verification` or passes `--dependency-verification`/`-F`. A planted setting in each place fails it.
+
 ### F51 | LOW | The simulations Columns menu and the compact header summary are never scanned | VERIFIED
 
 `web/e2e/a11y.spec.ts` opens neither. The Columns menu (`components/sim/SimulationsPane.tsx:129-155`, with the move buttons and a disabled Name checkbox) is a new call site of `CheckMenu`, which `tests/popupSurfaces.test.ts:8-15` counts per defining file, so the two Motor Dashboard scans satisfy it. The compact summary (`HeaderSummary.tsx:110-117`, glyph-only Run) never shows at the scans' 1600 px and nothing seeds `headerSummary: 'compact'`. Same form as F9 and F10.
 **Fix:** a "simulation columns" popup scan and a scan with `headerSummary: 'compact'`; let the gate count `<CheckMenu` call sites.
 
+**Status: fixed 2026-12-11.** A "simulation columns" popup scan and a scan with `headerSummary: 'compact'` seeded before the app starts are in `a11y.spec.ts`; both pass axe in all three themes, and the popup gate counts each `<CheckMenu` call site.
+
 ### F52 | LOW | The examples record the pinned commit when they were copied from a local checkout | VERIFIED
 
 `web/scripts/sync-examples.mjs:26` takes the source from `arg('src') ?? process.env.OPENROCKET_SRC`, but `:123` (`arg('src') ? { slug: 'local', ... } : pinnedUpstream()`) checks only the argument. With `OPENROCKET_SRC` set, as `docs/DEVELOPER.md:380` tells developers to do, `examples.generated.json` names the `UPSTREAM` ref for files from any commit, and `exampleLibrary.test.ts` ("is pinned to the same upstream...") passes.
 **Fix:** decide the source once and record `local` whenever it is set.
+
+**Status: fixed 2026-12-11.** `sync-examples.mjs` decides its source once, from `--src` or else `OPENROCKET_SRC`, and records `local` with the path whenever either is set (`scripts/lib/exampleSource.mjs`, pinned by `exampleSource.test.ts`).
 
 ### F131 | MED | Three `web/` gates fail on the API switch batch: `format`, `knip` and `repo` | VERIFIED (run)
 
@@ -690,8 +734,8 @@ The rest of the previous F4.
 `build-kernel.mjs:62-70` copies `ts/kernel.ts` and `ts/design.ts` into `web/src/engine/vendor/astra/` beside the `.wasm`, and `backends/astra.ts` and the web tests import only the copies. The `astra-wasm` job (`gates.yml:330-363`) holds the vendored `.wasm` to a clean build byte for byte, but no job or test compares the two vendored files with their source: `tsconfig.json:24` and the lint script cover `../engine-astra/ts`, ESLint ignores `vendor/`, and the only reads of the source (`lintScope.test.ts`, the `astraKernel.test.ts` header) do not compare it. An edit to `engine-astra/ts` without `npm run build` (or a hand edit of the copy) leaves the app shipping a loader its source no longer describes, with every gate green. The copies match today (diffed with the banner and the one import path accounted for).
 **Fix:** in `astra-wasm` (or a `tests/repo` check once the submodule carries the loader), rebuild the two copies as `build-kernel.mjs` writes them and require them to equal `web/src/engine/vendor/astra/`.
 
-
 **Status: fixed 2026-12-09.** `node build-kernel.mjs --loader-check` (`engine-astra`) fails when `web/src/engine/vendor/astra/` is not the copy a build writes, and the `astra-wasm` job in `gates.yml` runs it after the `.wasm` comparison.
+
 ### F129 | MED | The vendored astra kernel is not the build of the current sources, so `astra-wasm` fails once the submodule carries them | VERIFIED (built in a scratch target)
 
 `engine-astra/kernel/target/wasm32-unknown-unknown/release/astra_kernel.wasm` and `web/public/engine/astra-kernel.wasm` are the same bytes (SHA-256 `452f3827...`), both from 2026-12-08 22:25, but seven files under `kernel/src/front/` changed after that (`design.rs`, `design/batch.rs`, `design/flight.rs`, `design/motors.rs`, `sim/batch.rs`, `sim/mod.rs`, `sim/rules.rs`). `cargo build --release --target wasm32-unknown-unknown` of the current sources, with `CARGO_TARGET_DIR` set to a scratch folder, gives `e867b6df...` (404,998 bytes against 404,954), and the same from a copy under another path, so the path is not the cause. The front end has no export, but its code changes the linked bytes (built without `front`, the kernel is a third hash). `node build-kernel.mjs --check` stops after `cargo test` (`build-kernel.mjs:62`) and never builds the WASM, so the byte comparison made before this audit compared the stale build. The `astra-wasm` job in `gates.yml` builds the submodule's kernel clean and requires it to equal the vendored file, so it fails when the submodule is moved to these sources.
@@ -776,6 +820,8 @@ With the committed copy gone, `engine-astra/goldens/gradle/verification-metadata
 **Fix:** in `stageDescent`, return null (whole rocket) when a parallel stage under a stage in the body flies and its `designSeparation(...).separationEvent` (through `configuredTree`) is `never`; or weigh it by adding the pods' figures if the bridge is taught to report them. Test: a two-stage tree with a never-separating `parallelstage` on stage 0, expecting null (or the kernel flight's sustainer descent mass, as `stageDescent.kernel.test.ts` does).
 
 **Status: fixed 2026-12-08.** `stageDescent` returns null (the whole rocket) when a flying parallel stage under any stage in the body has a `never` separation, read from the configured tree so a configuration's override counts. `stageDescent.test.ts` checks a never-separating pod in the design's own stage, in a stage joined to it, in a stage that drops off without it, and grounded. The CHANGELOG entry and `designing-a-rocket.md` (and its Spanish twin) name the case.
+
+**Update 2026-12-11:** the estimate no longer reads `stageFigures` (the RockSim export's per-stage figures, which weigh at most three stages and no booster). `stageDescent` takes a weigher, and both callers pass `keptDryMass` (`web/src/services/design/buildRocket.ts`), which asks the live build's `dryMass` (F15) with every stage and booster grounded except the ones that come down together. A pod set never to separate is now weighed with its stage, structure and burned-out motors, instead of falling back to the whole rocket, and a canopy in a fourth stage or below gets its own stage's estimate. Pinned by `stageDescent.test.ts` ("weighs a booster pod that never separates with its stage"), `stageDescent.kernel.test.ts` (against a flown two-stage flight) and `configDryMass.kernel.test.ts` ("weighs the pieces that come down together", against real builds on both engines). `designing-a-rocket.md` and its Spanish twin now say so.
 
 ### F121 | LOW | Nothing tests that the sizing dialog and the recovery tile use the stage estimate | VERIFIED (tests read)
 
@@ -948,33 +994,49 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 
 `web/src/services/flight/launchDocs.ts:142` (`charges: chargeRows(tree)`) with `recoveryCharges.ts:86`. The previous F5 fix routed motors and devices through `flyingNodes` (`:88`, `:109`); the charge rows still walk the whole tree. **Fix:** filter `chargeRows` through `flyingNodes`.
 
+**Status: fixed 2026-12-11.** `launchDocs` keeps only the charge rows whose bay tube is in a flying stage, found with `flyingNodes` as the motors and devices already are, so a grounded booster's ejection charges leave the flight card with the rest of its recovery gear. Pinned by `web/tests/services/flight/launchDocs.test.ts` ("leaves out a grounded booster's ejection charges").
+
 ### F15 | LOW | The power class of every configuration uses the active one's dry mass | VERIFIED (code path; threshold case reasoned)
 
 `web/src/components/sim/RunButton.tsx:36` (`configPowerClass(tree, configOf(configs, sim), dryMass)`), also `sim/SimEditor.tsx:60-62`, `sim/useLiftoffFields.ts:15, :18`, `state/runBasis.ts:47`, `state/motorGuideSlice.ts:59, :79`, `state/runSlice.ts:77`. `dryMass` is `info.massEmpty` from the build of the selected configuration (the kernel counts only its active stages, `engine-java/src/api/java/api/OpenRocketEngine.java:630, :658`). A configuration that grounds a booster is judged at the full stack's mass, so across the 1.5 kg liftoff rule Run refuses a 25° rod or the panel caps a model at 20°, or a high-power configuration escapes the cap; the motor picker's thrust-to-weight filter is off too. `FlightCard.tsx:49` already treats other configurations' `info` as unknown. **Fix:** per-configuration dry mass from the bridge, or treat it as unknown for configurations other than the built one.
+
+**Status: fixed 2026-12-11** with a bridge figure. Both engines answer `dryMass(groundedStageIds)` on the live build: the structure's mass with those stages and boosters off (a grounded stage takes its boosters with it), the same `massEmpty` a build of that configuration reads, and the built configuration is left as it was (`OpenRocketEngine.getDryMass` in engine-java; `Design::dry_mass` and the `dryMass` read in engine-astra). `configDryMass` in `web/src/services/design/buildRocket.ts` asks it for each configuration's grounded stages and caches the answer per build; every caller above now uses it, and it reads null (unknown) before a build or when the build cannot answer. Pinned by `web/tests/services/design/configDryMass.kernel.test.ts`: on OpenRocket and on astra, a three-stage design with a pair of pods, built in each of four groundings, weighs every grounding as that grounding's own build does; it fails on both engines when the grounded stages are not passed.
 
 ### F16 | LOW | "Launch into wind" with an AGL wind profile aims at a different wind than desktop | VERIFIED (against the Java)
 
 `web/src/services/flight/simulations.ts:262-264` and `windLevels.ts:72` (`h = launch.windAltitudeReference === 'agl' ? 0 : ...`), also `bearing.ts:148-149`. Desktop's `SimulationOptions.getLaunchRodDirection` (`SimulationOptions.java:158-168`) reads the levels at the site elevation through the two-argument `getWindDirection`, which ignores the reference (`MultiLevelPinkNoiseWindModel.java:110-160`). The previous F14; the comments at `simulations.ts:262` and `bearing.ts:144-145` still say the app does what desktop does. **Fix:** follow desktop, or record the choice in `docs/CODE_QUALITY.md` and fix the comments.
 
+**Status: fixed 2026-12-11** by recording the choice: the app keeps the pad wind (0 m AGL), the wind the rocket leaves the guide in. `docs/CODE_QUALITY.md` ("Where the app differs from desktop on purpose") says so, and the comments on `rodHeadingDeg` (`windLevels.ts`) and `rodLean` (`bearing.ts`) no longer claim desktop parity. The engines fly the heading the app sends, so nothing else changes. Pinned by `web/tests/services/flight/windLevels.test.ts` ("launching into the wind with a profile above ground").
+
 ### F17 | LOW | After a degraded boot, opening another design stops the unload journal for the session | VERIFIED
 
 `web/src/services/storage/workspaceStore.ts:113` (`this.journalHeld = true`, set when `activeIdChecked()` threw), cleared only in the detached-create branch of `save()` (`:268`); `setActiveId` (`:331-339`) never clears it, and `saveSync` returns early while it is set (`:348`). Opening a library design or the home design before the boot workspace autosaves leaves every later unload out of the journal; edits after the last IndexedDB write are lost on close. **Fix:** clear `journalHeld` in `setActiveId`.
+
+**Status: fixed 2026-12-10.** `setActiveId` clears `journalHeld`. It also clears `createId`, so the workspace that replaces the boot one journals under its own id or a fresh create id, never the held journal's key; every caller is a user switch (open, home, new, delete) or the boot path's detach. Pinned by `web/tests/services/storage/workspaceJournal.test.ts` ("journals the next design the user opens, and still keeps the boot journal"), which fails on the old code.
 
 ### F18 | LOW | A transient index read failure at boot deletes every unload journal | REPORTED (ordering reasoned)
 
 `web/src/services/storage/workspaceStore.ts:118-121` (`new Set((await lib.list()).map((m) => m.id))`, then `clearJournal(e.key)`). `list()` reads through `IndexedDbKeyValueStore.get`, which turns a read error into null (`idbKeyValueStore.ts:180-186`), so every journal with an id is dropped as stale; the journal can be the only copy of the last edits. **Fix:** read the index with `getChecked` at boot and skip pruning on failure.
 
+**Status: fixed 2026-12-10.** New `DesignLibrary.listChecked` reads the index through `getChecked`; `load` prunes only when it succeeds, and keeps every journal when it fails. Pinned by `workspaceJournal.test.ts` ("keeps another design's journal instead of dropping it as stale": the active pointer reads, the pruning read fails once), which fails on the old code.
+
 ### F19 | LOW | A journal replay can overwrite another tab's newer save | REPORTED
 
 `web/src/services/storage/workspaceStore.ts:165-181`: `journalIsCurrent` checks a stamp read at `:165`, then two awaited reads, then an unconditional `lib.write`. Another tab's autosave in that window is overwritten and that tab only gets a conflict notice. **Fix:** `writeIfUnchanged` with the stamp the check used.
+
+**Status: fixed 2026-12-10.** `replayEntry` keeps the meta its `journalIsCurrent` check read and writes with `writeIfUnchanged(..., meta.updatedAt, ...)`. A conflict means another tab saved after the check, so the journal is dropped and the stored design opened, as for a journal older than the stored design; a refused write keeps the journal, as before. The claimed stamp comes from the write's result. Pinned by `workspaceJournal.test.ts` ("leaves the other tab's save that lands during the replay, and drops the journal"), which fails on the old code.
 
 ### F20 | LOW | "Degraded storage" can overwrite "the saved design could not be opened" | REPORTED (ordering reasoned)
 
 `web/src/state/store.ts:268-270` (`kind === 'degraded' || kind === 'loadFailed' ? { ...s.storageNotices, standing: notice }`), `useWorkspaceEffects.ts:111-117, :153-155`. An IndexedDB read error both marks storage degraded and rejects the load (`idbKeyValueStore.ts:199-203`); on a cold non-English load the degraded notice lands second. The previous F20. **Fix:** never let `degraded` replace `loadFailed`.
 
+**Status: fixed 2026-12-10.** `setStorageWarning` ignores a `degraded` notice while the standing one is `loadFailed`; `loadFailed` still replaces `degraded`. Pinned by `web/tests/state/storageWarningSlots.test.tsx` ("keeps "could not be opened" when storage is found degraded after it" and "before it"), both failing on the old code.
+
 ### F21 | LOW | A backup restore reports decals as restored when storing them was refused | VERIFIED
 
 `web/src/services/storage/decalStore.ts:116` (`if (mime) await putDecalImage(bytes, mime).saved;`) with `backup.ts:177-184`. A refused write (quota) is ignored; the images show from memory for the tab, then are gone after a reload with no message. **Fix:** count refused images and report them in the restore result.
+
+**Status: fixed 2026-12-10.** `takePortableDecals` returns how many images storage refused; `restoreBackup` puts it on the parts result as `decalsNotStored`, and `BackupDialog` shows `backup.decalsNotStored` under the parts line in the warning tone (all locales, with their plural forms). Pinned by `web/tests/services/storage/backup.test.ts` ("reports the decal images storage refused, which would be gone after a reload"). The dialog line itself has no render test.
 
 ### F22 | LOW | Photo Studio settings are shared between production and the channel builds | VERIFIED
 
@@ -985,9 +1047,13 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 
 `web/src/services/files/rktImport.ts:584` (`put(n, 'radius', dia(el, 'Dia'))`) and `:580` (`bore ?? dia(el, 'Dia')`, shock cord). Desktop's `MassObjectHandler` reads `Len`, `KnownMass`, `KnownCG`, `TypeCode` and `Material`, never `Dia`, so it keeps the 12.5 mm default (a cord in a coaxial parent takes the bore). The e2e fixture `rocksim.rkt`'s "Altimeter" (`<Dia>20</Dia>`) opens at 10 mm in the app and 12.5 mm on desktop. Hidden in `fields` by F4's `rkt:masscomponent.radius` entry. **Fix:** keep the default as desktop does, or record the divergence in `docs/CODE_QUALITY.md`.
 
+**Status: fixed 2026-12-11.** Decided: keep reading `Dia`, the part's real size. The import still reads RockSim's `Dia` for a mass object, and for a shock cord whose parent has no bore. The divergence from desktop's `MassObjectHandler` is recorded in `docs/CODE_QUALITY.md` ("A RockSim mass object keeps its diameter"), and the `rkt:masscomponent.radius` entry in `web/scripts/check-desktop-fields.mjs` points to it. `rktImport.test.ts` ("splits a MassObject into a shock cord or a mass by TypeCode") pins the read.
+
 ### F24 | LOW | A desktop simulation's drogue low-speed warning is dropped on the round trip | VERIFIED
 
 `web/src/services/files/ork/passthrough.ts:180` (`'droguelowspeedwarning'` in `KNOWN_CONDITIONS_TAGS`), `ork/simulationTags.ts:22` (no entry in `SIM_PREF_TAGS`), `ork/exportSimulation.ts:115`. Desktop writes and reads it (`OpenRocketSaver.java:415`, `SimulationConditionsHandler.java:199`); the app neither reads it nor passes it through, so desktop shows its 3.048 m/s default after a round trip. Nothing flies differently. **Fix:** add it to `SIM_PREF_TAGS`, or drop it from the known list so it passes through.
+
+**Status: fixed 2026-12-11.** Decided: a setting like desktop's, with no check. Desktop's drogue low-speed threshold is a simulation setting next to the other three (default 3.048 m/s), editable globally and per simulation, read from and written to the `.ork` as `drogueLowspeedwarning` in desktop's own spelling. Desktop's check is commented out (`BasicEventSimulationEngine.java`), so nothing warns on it here either: it reaches no engine and is kept out of the result key. Pinned by `orkSimulations.test.ts` ("keeps desktop's drogue low-speed warning through a round trip"), `prefsInvalidateResults.test.ts`, `settings.test.ts` and `SettingsTabs.test.tsx`; `website/docs/settings.md` and its Spanish twin describe it.
 
 ### F25 | LOW | The FCPXML marker export keeps control characters that XML forbids | VERIFIED
 
@@ -998,45 +1064,79 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 
 `web/src/services/exports/solidMesh.ts:353` (`if (!(wall < R)) return null;`). The kernel flies it as a rod (`TubeFinSet.java:165-166, :201`); tube fins on a filled body tube reach it, since `BodyTube.addChild` copies the radius as the wall (`BodyTube.java:595-596`, `SymmetricComponent.java:105-107`). `discGeometry.ts:232-233` keeps the same case as solid. The part lands in the export's `skipped` list. **Fix:** `discSolid(R, Math.max(R - wall, 0), len)` for `wall <= R`, and a tube fin case in `FIN_FLAGS` (F8).
 
+**Status: fixed 2026-12-11.** `solidMesh.ts` exports a tube whose wall equals its radius as a solid rod (`discSolid(R, Math.max(R - wall, 0), len)`), as the kernel flies it, instead of skipping it. A wall thicker than the radius is still refused. `geometryFlags.test.ts` ("prints the tube fins on it as solid rods, not skipped") pins eight auto-sized tube fins on a filled body tube. The `FIN_FLAGS` tube fin case stays with F8: six fin readers return null for a tube fin, so it needs a per-flag reader subset in the harness.
+
+**Follow-up 2026-12-11:** a wall thicker than the radius now prints as a solid rod too, as the engine clamps it (`SymmetricComponent`, `ThicknessRingComponent`, `LaunchLug` and `TubeFinSet` `setThickness`), and `wallsPastRadius` (`requiredComponent.ts`) lists such a body tube, inner tube, coupler, engine block, launch lug or tube fin set under Design warnings without blocking the build or the run. Pinned by `solidMesh.test.ts`, `requiredComponent.test.ts` ("wallsPastRadius") and `DesignWarnings.test.tsx`. Open: couplers and engine blocks still go through `discDims` (`discGeometry.ts`), which refuses such a wall, so the print export leaves them out; clamping there also changes the 3D view and the Onshape export.
+
+**Follow-up 2026-12-11 (2):** decided: refuse, and cap on import, so parts stay hollow. A typed wall, or an inner diameter, that would leave a body tube, inner tube, coupler, engine block, launch lug or tube fin set less than 0.1 mm of bore radius is refused; the field keeps the old value and says why (`web/src/tree/tubeWall.ts`, `DimensionFields.tsx`). A filled body tube is exempt. A `.ork` with such a wall opens with it thinned to 0.1 mm short of the radius and a note (`importWalls.ts`), checked after automatic radii resolve. RockSim `.rkt` is left as is (an ID of 0 still reads as solid, as on desktop). The design warning and the solid-rod export stay as the net for a radius that shrinks under a wall. Pinned by `DimensionFields.wallBore.test.tsx`, `tubeWall.test.ts` and `orkThickWalls.test.ts`.
+
+**Follow-up 2026-12-11 (3):** a tube fin set with no wall of its own takes its body tube's wall held 0.1 mm short of its own radius (`parentDerived` in `autoRadius.ts`, `tubeFinWall` in `tubefins.ts`), so tube fins on a filled or thick-walled body tube fly and print as tubes, not rods. The wall is stored on the node, on load too (`withKernelEnds`), so both engines fly what the app shows rather than copying the parent's wall in `addChild`. Pinned by `tubeFinDerivedWall.test.ts` and `geometryFlags.test.ts` ("prints the tube fins on it as hollow tubes, not skipped"); the parity tests `tubeFinWall.kernel.test.ts` and `tubeFinWallFilled.kernel.test.ts` now build from the tree the app sends. A tube fin set 0.1 mm or less in radius, which cannot hold the least bore, is listed under Design warnings (`hairlineTubeFins` in `requiredComponent.ts`, `design.tubeFinTooThin`), without blocking; pinned by `requiredComponent.test.ts` ("hairlineTubeFins") and `DesignWarnings.test.tsx`.
+
+**Follow-up 2026-12-12 (4):** superseded by the size rules (`docs/SIZE_RULES.md`, `web/src/services/design/sizeRules.ts`). One cleanup step runs after every edit, file open and workspace load. A wall that ends up past its radius by any path but typing is set to the radius, so the part is solid, as desktop and the engine do; a typed wall that leaves under 0.1 mm of bore is still refused. An `.ork` wall past the radius opens solid, with a note, and `importWalls.ts` and `wallsPastRadius` are gone. Couplers and engine blocks no longer drop out of the print export, the 3D view or the Onshape export, which closes the open note above. Pinned by `sizeRules.test.ts`, `sizeNotes.test.ts` and `orkThickWalls.test.ts`.
+
 ### F27 | LOW | An automatic disc inside a mass component is drawn at three sizes | REPORTED (pre-run check not traced)
 
 `web/src/tree/discGeometry.ts:12, :49-50` (`FALLBACK_RADIUS = 0.012`) against `:177` (`tubeRadii(node) ?? enclosing`). The kernel resolves 0 (`RadiusRingComponent.java:15, :41`; `MassComponent` is no radial parent); the 3D view and print export use the enclosing tube's bore; the aft view and schematic (`aftScene.ts:331`, `schematicParts.tsx:353`) use 12 mm. **Fix:** `plateOuter` returns 0 when the parent has no `tubeRadii`, and the case in `geometryParity`.
+
+**Status: fixed 2026-12-11.** `plateOuter` (`web/src/tree/discGeometry.ts`) returns 0 for an automatic disc whose parent has no bore, the 0 `RadiusRingComponent.getOuterRadius` keeps, and `nodeContext` hands a disc its direct parent's `tubeRadii` instead of the tube around a mass component, so the 3D view, print export, aft view and schematic agree. The DXF export now writes such a disc as a 0-diameter circle, as the kernel has it. Pinned by `geometryParity.kernel.test.ts` ("an automatic disc inside a mass component") and `discGeometry.test.ts`.
 
 ### F28 | LOW | A flipped nose cone's part filter matches against the wrong end of the part ahead | REPORTED (desktop's chooser is Swing, not in the checked-out source)
 
 `web/src/services/parts/componentFit.ts:29-33` (`aftSide = flipped ? around.previous : around.next; ... endDiameter(aftSide, 'fore')`). A flipped cone's base meets the previous part's aft end, so a tail cone behind a transition is ranked against the transition's front diameter and "Fits only" hides the right parts. **Fix:** read `'aft'` when flipped.
 
+**Update 2026-12-11:** desktop's chooser is now in the checkout (`swing/.../dialogs/preset/ComponentPresetChooserDialog.java:336-347`). For a flipped nose cone it filters on the previous part's fore radius, exactly as `componentFit.ts` does, and `componentFit.kernel.test.ts` pins that. The `'aft'` fix is geometrically right but leaves desktop. Open: the choice between desktop parity and the geometric fix.
+
+**Status: fixed 2026-12-11.** Decided: the geometric fix. `componentFit.ts` matches a flipped nose cone's base against the aft end of the part ahead, which it meets, so behind a transition that narrows the picker offers the cones that fit. The departure from desktop's chooser is recorded in `docs/CODE_QUALITY.md` ("Fits only" matches a tail cone's base against the end it meets). Pinned by `componentFit.test.ts` ("matches a tail cone's base against the aft end of the transition it meets, not its fore end") and a kernel case in `componentFit.kernel.test.ts` ("a tail cone behind a transition that narrows").
+
 ### F29 | LOW | A drag or stability table picked for one simulation can land on another | VERIFIED
 
 `web/src/components/sim/AeroTableRows.tsx:84` (`setAeroTable(kind, { file: file.name, rows: aeroTableRows(await readFileText(file), kind) })`); the store writes to the active simulation when the read resolves (`state/simSlice.ts:240-250`). Switch simulations during the read and the other one flies the table. `useWindLevels.ts:86` guards the same case with `csvImport.claim()`. **Fix:** pass the simulation id captured before the `await`.
+
+**Status: fixed 2026-12-11.** `AeroTableRows` captures the active simulation's id before the file read and passes it to `setAeroTable`, which now takes an optional simulation id and writes to that simulation; one deleted during the read gets nothing. Pinned by `web/tests/components/sim/AeroTableRows.test.tsx` ("gives the table to the simulation it was picked for, ...").
 
 ### F30 | LOW | Importing expressions overwrites edits made while the file parses | VERIFIED
 
 `web/src/components/sim/CustomExpressionsDialog.tsx:72-73` (`importExpressions(list, found)` then `apply(next)`); `list` is captured before two awaits, and `apply` replaces the whole list. Undo recovers it. **Fix:** build from the current tree inside the action.
 
+**Status: fixed 2026-12-11.** The import merges into the expressions as they are once the file is parsed (`customExpressionsOf(useWorkspaceStore.getState().tree)`), not the list captured before the awaits, so an edit made during the read survives. Pinned by `CustomExpressionsDialog.kernel.test.tsx` ("keeps an edit made while the imported file is read").
+
 ### F31 | LOW | A decal read in progress is applied to whichever part is selected when it finishes | REPORTED (narrow race)
 
 `web/src/components/design/DecalFields.tsx:87` (`await f.arrayBuffer()`, up to 32 MB), then `:96` through `patchSelected` (`state/editSlice.ts:104`). Select another part during the read and part A's appearance lands on part B. **Fix:** capture the node id and write through `applyTreeAction(updateNode(tree, id, ...))`, as `FreeformFinActions.importImage` does.
+
+**Status: fixed 2026-12-11.** An uploaded decal is written through `applyTreeAction(updateNode(tree, id, ...))` to the part whose panel started the read: `PropertyPanel` passes the part's id to `AppearanceSection`, and `DecalFields` sends the upload through it. The saved-part editor, whose part is local state, keeps its own setter. Pinned by `web/tests/components/design/DecalFields.test.tsx` ("wears the image on the part it was chosen for, ...").
 
 ### F32 | LOW | The simulations table's warning badge leaves out aero-table range findings | VERIFIED
 
 `web/src/components/sim/SimulationsTable.tsx:44-47` (`WarningsButton`) counts flutter and kernel warnings but not `useAeroRangeFindings`, which `FlightWarnings.tsx:19-20` counts. A simulation flown past its drag table's Mach range shows no badge while Results lists the warning. **Fix:** add `useAeroRangeFindings(sim)` to the badge.
 
+**Status: fixed 2026-12-11.** The badge counts and lists `useAeroRangeFindings(sim)` beside the plugged-charge, flutter and kernel warnings, in the order `FlightWarnings` uses; the message text moved to `aeroRangeWarningText.ts` so the badge and `AeroRangeWarningRows` read the same. Pinned by `SimulationsTable.test.tsx` ("counts a flight past its drag table's Mach range, as Results does").
+
 ### F33 | LOW | Photo Studio number boxes accept values their sliders refuse | VERIFIED
 
 `web/src/components/tools/PhotoFields.tsx:78-88`: the local `NumberRow`'s box has no `min`/`max` and `settled()` (`services/design/photoSettings.ts:109`) clamps only a few fields. "Sky opacity" 150 gives alpha 382 (`:278, :336`), which is saved, then refused by `colorOf` on the next load, resetting the color. **Fix:** `min={lo} max={hi}` on the box.
+
+**Status: fixed 2026-12-11.** The Photo Studio number box takes its slider's range as `min`/`max`, and `NumberInput` clamps a typed value to it on commit, so a typed Sky opacity of 150 commits as 100% and the color survives the next load. Pinned by `PhotoFields.test.tsx` ("commits a typed sky opacity past the slider no higher than the slider max").
 
 ### F34 | LOW | The "load into the other mounts" offer is never announced | VERIFIED
 
 `web/src/components/config/OtherMountsOffer.tsx:74` (`<div role="status" ...>`) mounts with its text (`ConfigEditor.tsx:103-105`), which by the app's own rule (`StatusLine.tsx:11`) is not announced. **Fix:** an always-mounted region in `ConfigEditor` whose children change.
 
+**Status: fixed 2026-12-11.** Each motor mount in the configuration editor has an always-mounted live region, and the other-mounts offer renders inside it, so screen readers announce the offer and its follow-up; the offer card no longer carries its own `role="status"`. Pinned by `ConfigEditor.otherMounts.test.tsx` ("announces the offer through a live region that was there before it").
+
 ### F35 | LOW | The Aero view without a build tells the user to run a simulation | VERIFIED
 
 `web/src/components/canvas/CenterCanvas.tsx:176` (`{info ? <AeroAnalysis /> : prompt}`, `prompt` from `t('sim.prompt')`). Running does not fill the Aero pane, and on a broken design Run is blocked. **Fix:** render `AeroAnalysis` unguarded (it handles no sweep) or show `aero.unavailable`.
 
+**Status: fixed 2026-12-11.** The Aero view renders `AeroAnalysis` without the `info` guard; with no build it shows its own `aero.unavailable` ("Build a valid rocket to see its drag.") in place of the run prompt. Pinned by `unitHonoring.test.tsx` ("asks for a valid rocket, not a simulation run").
+
 ### F36 | LOW | A failed video recording shows a raw English error | VERIFIED
 
 `web/src/components/canvas/flight3d/useFlightRecorder.ts:40, :53` (`setError(e instanceof Error ? e.message : String(e))`), shown in `FlightPath3D.tsx:229`; the messages come from `services/exports/flightVideo.ts:327, :332` or the browser. **Fix:** `errorText(e, t)` and `KeyedError` at the throw sites.
+
+**Status: fixed 2026-12-11.** `recordFlightVideo` throws `KeyedError`s (`flight.recordUnsupported`, `flight.recordNoCanvas`, `flight.recorderFailed`), and `useFlightRecorder` shows them through `errorText` in the app's language; a browser error with no key, including a failed save of the file, shows the translated `flight.recorderFailed`. Pinned by `useFlightRecorder.error.test.tsx` and `flightVideo.recording.test.ts`.
+
+**Follow-up 2026-12-11:** a failed save of the video file shows its own `flight.recordSaveFailed` ("Could not save the video file.") instead of the recorder message. Pinned by `useFlightRecorder.error.test.tsx` ("says the video file could not be saved when the save throws").
 
 ### F37 | LOW | The fairing is drawn without the view roll and pod angle, and as a box in 3D | VERIFIED
 
@@ -1044,17 +1144,27 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 
 **Status: fixed in part 2026-11-29** with the duplication audit's D6: the side and aft views turn the fairing as they turn a lug, pinned by `web/tests/components/canvas/schematic/fairingTurn.test.ts`. The 3D view still draws a box whatever `fairingShape` says.
 
+**Status: fixed 2026-12-10.** `addFairing` (`rocket3d/rocketPieces.ts`) extrudes the side view's profile by the width instead of a box: each end from `fairingEnds`, a streamlined ramp over 0.3 of the length (the kernel's strake points, `engine-astra/kernel/src/front/attachments.rs` `fairing_carrier`), a rounded corner for half-round, a square edge for box. A protuberance, drawn through the same function, takes the half-round default as the side view already drew it. Found while fixing: no view clocked the fairing by its `angleOffset` (the panel's **Clocking**), which the kernel flies as the strake's rotation. The side view (`fairingShape`), the aft view (`drawFairing`) and the 3D view now add it, as they do for a lug. Pinned by `fairingTurn.test.ts`: a clocked fairing against a lug at the same angle in all three views, and the 3D profile's top edge for box, streamlined, half-round and mixed ends. The canvas suite (89 files, 826 tests), `tsc`, ESLint and Prettier pass.
+
 ### F38 | LOW | The drawing's info card ignores the Stats unit chips | REPORTED (intent not confirmed)
 
 `web/src/components/canvas/InfoOverlay.tsx:18-21` (`u.fmtSym('length', info.length)` and the rest) prints in the global unit while the Stats tiles under it use their own chips (`StabilityBadge.tsx:30-35`). The same length reads in mm and inches side by side. The same pattern as D1. **Fix:** read the `stats` scopes, or record that the card follows the global unit.
+
+**Status: fixed 2026-12-11.** Decided: the card follows the Stats chips. `InfoOverlay` formats length, mass, CG and CP through the Stats tiles' own scopes (`stats.length`, `stats.mass`, `stats.cg`, `stats.cp`), so the card and the tiles under it always agree. Pinned by `stabilityReadouts.test.tsx` ("follows the Stats unit chips, not the global unit").
 
 ### F39 | LOW | The parts sync reads XML comments and ignores the density unit | VERIFIED (0 rows wrong today)
 
 `web/scripts/sync-components.mjs:28-30` (`blocks`) and `:67-77` (the part file's own `<Materials>`, "First definition wins"), and `:72` (`Number(b.match(/<Density>([^<]*)<\/Density>/)?.[1])`, the previous F23). The regex parser reads commented-out blocks (two `<RailButton>` blocks today, dropped only because desktop has no part under that key), so a commented-out `<Material>` ahead of a live one would win; and `<Material UnitsOfMeasure="...">` is ignored where desktop converts (`MaterialDTO.java:134-146`). Nothing compares those densities with desktop (`PresetDump.java:134-136` emits a density only for presets that state a mass). An emulation of `BaseComponentDTO.find` over all 33 packed files found no wrong row today. **Fix:** strip `<!--[\s\S]*?-->` first, apply the unit or refuse an unmapped one, and have `PresetDump` emit every preset's material and density for comparison.
 
+**Status: partly fixed 2026-12-11.** `sync-components.mjs` strips XML comments before parsing and converts each `<Material UnitsOfMeasure>` density as `MaterialDTO` does, refusing a unit it does not map, kg/cm³ included (`lib/orcMaterials.mjs`, `orcMaterials.test.ts`); a sync run changed only four commented-out rail button rows. `PresetDump` emits every preset's material and density. Open: what `sync-preset-digests` does with a difference between those and the catalog's densities (12 of 3669 today, 10 of them the deliberate nearest-material stand-ins).
+
+**Status: fixed 2026-12-11.** `sync-preset-digests` compares each catalog row's material density with the material and density `PresetDump` gives the preset it matches (`scripts/lib/presetDensity.mjs`, matched by `presetMatcher`, description included). It prints any difference beside its other notes and keeps writing; the nearest built-in stand-ins for weightless materials are counted, and densities set by a stated mass are skipped (`tests/scripts/presetDensity.test.ts`). On the engine's build it lists none of 5228 presets and counts 24 stand-ins; kg/cm³ is still refused.
+
 ### F40 | LOW | Two presets that tie on every matched field would get their digests by row order | REPORTED (no instance)
 
 `web/scripts/sync-preset-digests.mjs:133-146` (`presetFor`). The previous F24. Three key and description pairs share type, maker, part number and description today; each differs in size, so none ties. **Fix:** as before, when the preset data next changes.
+
+**Status: fixed 2026-12-11.** `presetFor` moved into `scripts/lib/presetMatch.mjs`, which sorts tied candidates by every other preset field, then digest, so the build's listing order no longer decides which digest a row gets. Two candidates that tie and differ only in digest make the sync fail instead of picking one by order (`tests/scripts/presetMatch.test.ts`). On the engine's build no such pair exists and every digest assignment is unchanged.
 
 ### F43 | MED | The app's own motor and part readers still count ignored parts | VERIFIED
 
@@ -1068,6 +1178,7 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
   **Fix:** skip `canIgnore(n) && isIgnored(n)` subtrees in `seatedMotors`, `flyingNodes`, `liveMotors`, the exhaust walk and the optimizer's parameter walk, and run `designBlocker` on `engineTree(tree, 'flight')`. Test: an ignored mount with an H motor, expected class and installed mass from the kernel build (`staticInfo().mass - massEmpty`).
   **Status: fixed 2026-11-29.** One predicate, `isLeftOut` in `services/design/engineTree.ts`, used by `withoutIgnored`. `seatedMotors` and `flyingNodes` skip left-out subtrees (which carries `primaryMotor`, the no-motor check, `mountExhausts`, `optimizableParams` and the flight card's loops); `designBlocker`, `launchDocs`, the failed-build message in `buildRocket.ts`, `RecoveryChargesCard` and the print report's charges, bays and motors (`reportModel.ts`) read `engineTree(tree, 'flight')`. The recovery sizing readout and `useRecoveryMass` take propellant off with the new `flownMotorCopies` (one spec per flown copy), which also fixes grounded stages and clusters there. `liveMotors` is unchanged: the `.ork` export and the drawn motor need the motor in an ignored mount. Pinned by `web/tests/services/flight/ignoredParts.kernel.test.ts` and `ignoredParts.recovery.kernel.test.tsx` (expected values from the kernel build, or the same design with the part deleted; 17 tests failed on the old code). Left as they are: `loadoutLabel` and `configLabel` keep a motor in an ignored mount, as desktop's `MotorConfigurationSubstitutor` does, since desktop has no ignore (they also name a grounded stage's motors, which desktop leaves out; not changed); the Recovery Bays pane edits design parts and keeps reading the whole tree, so an ignored chute or inner tube can differ there from the printed bay.
   **Change audit: fixed in part.** The named sites hold; the flutter check (F78), the motor guide's mount (F79), the printed parts list (F80) and the stage-by-stage weighing with an ignored parallel stage (F77) still count ignored parts. The grounded-stage half of the label note is F81.
+  **Closed 2026-11-30.** F77, F78, F79, F80 and F81 are each fixed, so no site named here still counts an ignored part. Checked 2026-12-10: `stageIdsByTopStage` (`services/design/stageStack.ts`) and `stageStacks` read `engineTree(tree, 'flight')`, `flutterFindings` walks `flyingNodes`, the motor guide offers `flyingMounts`, and `stageParts` skips `isLeftOut`.
 
 ### F44 | MED | The `.rkt` and `.CDX1` exports write an ignored part's shape with weights measured without it | VERIFIED
 
@@ -1076,11 +1187,14 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 **Fix:** for the formats with no tag, drop ignored parts with `withoutIgnored` and raise an export note (or weigh the part as written). Test: an ignored part, comparing the written geometry and weights with the kernel build.
 **Status: fixed 2026-11-29.** `.rkt` (`rktExport.ts`), RASAero `.CDX1` (`rasaeroExport.ts`) and the Onshape JSON (`onshapeExport.ts`, which had the same split: ignored parts written with no mass, the center of pressure from a build without them) write from `withoutIgnored` and name each outermost ignored part (`ignoredParts` in `engineTree.ts`) in a note: `errors.rktSkip.ignored`, `errors.exportRasaeroIgnored`, `errors.exportJsonIgnored`, all locales. `.ork` keeps `<isignored>`. Pinned by `web/tests/state/exportIgnored.kernel.test.ts`: each saved file equals the save of the same design with the parts deleted, and the written stage masses, CG and center of pressure equal the kernel build's; each failed on the old code. `orkPartFlags.test.ts` now expects the ignored tube left out of the `.rkt` round trip. The `desktop` and `fields` steps pass after the change. `website/docs/files-and-exports.md` and its Spanish twin say so for each format.
 **Change audit: fixed in part.** An ignored parallel stage still breaks the multi-stage `.CDX1` export and drops the `.rkt` stage overrides (F77).
+**Closed 2026-11-30** with F77: `stageStacks` (`services/files/rocksim/stageStacks.ts`) and `stageIdsByTopStage` take their stages from `engineTree(tree, 'flight')`, so the `.CDX1` stages and the `.rkt` stage overrides weigh only the stages the kernel holds.
 
 ### F53 | LOW | Two shipped preset corrections are held only by the correction table | VERIFIED
 
 `web/tests/scripts/presetCorrections.test.ts:51-57` (`expect(applyPresetCorrections(cat.components)).toBe(0)`) shows only that the catalog agrees with `PRESET_CORRECTIONS`. The streamer and TAC rows are held independently by the density range test (`:59-74`); the seven BMS NB `outerDiameter` rows and the two Quest coupler rows are not, so a typo in a `to` value passes every gate.
 **Fix:** derive each BMS `to` from the stated inch value (`from * 25.4`, NB20-2 from the BT-20 bore) and read Quest's `Kraft phenolic` from the build's `Quest-legacy.orc`.
+
+**Status: fixed 2026-12-11.** `presetCorrections.test.ts` derives each BMS nose block's `to` from its stated inches (NB20-2 from the BT-20 bore in the catalog) and reads Quest's `Kraft phenolic` from the build's `Quest-legacy.orc` (skipped without a build), so a typo in a `to` fails a test.
 
 ### F54 | LOW | Claimed 0.5.7 fixes whose tests take hand-typed expected values | VERIFIED (tests read)
 
@@ -1092,16 +1206,24 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
   **Why it matters:** per "Fixes" in `docs/AUDIT_PROMPT.md`, each passes whether the rule is right or wrong.
   **Fix:** kernel tests through the bridge (mount location counts, a curve at and just above the limit, a fin on a zero-length transition, an offset cluster's `clusterPoints` against the mesh hole centers), and desktop file and line citations for the importer cases.
 
+**Status: fixed 2026-12-11.** Nested cluster mount counts, the thrust limit (exactly `MAX_THRUST_N` accepted, just above refused, in both parsers and the kernel's builder), the zero-length transition with fins on it, and an asymmetric cluster's ring holes in the print export, 3D view and aft view are compared with the kernel (`powerClass.kernel.test.ts`, `thrustLimit.kernel.test.ts`, `zeroLengthTransition.kernel.test.ts`, `clusterRingHoles.kernel.test.ts`). The importer cases cite desktop's reader files and lines, since the bridge has no `.ork` loader; they record that desktop throws on an unreadable ignition delay and reads only the first zip entry.
+
 ### F55 | LOW | Two 3D flight path fixes have no test | VERIFIED (tests read)
 
 - "No recovery deployment no longer shows one": `components/canvas/flight3d/flightScene.ts:88` (`hasAttitude(rows) ? Infinity : ...`). `flightScene.test.ts:139-153` covers only the attitude-less branch.
 - "Shows the motors the flight flew with": `components/canvas/CenterCanvas.tsx:61-63` (`configOf(s.configs, selectShownSim(s))`). The only `CenterCanvas` render passes `pathResult={null}`.
   **Fix:** a scene with Θ/Φ and no deployment expecting `deployT === Infinity`; two configurations with different motors and the shown simulation on the inactive one.
 
+**Status: fixed 2026-12-11.** `flightScene.test.ts` holds that a flight with recorded attitude and no deployment shows none (`deployT` Infinity), and `CenterCanvas.test.tsx` holds that the 3D path shows the motors and exhausts of the configuration the shown flight flew.
+
 ### F56 | LOW | Enum values are read in any letter case, which desktop refuses | VERIFIED (against the Java)
 
 `web/src/services/files/ork/importTags.ts:222` (`raw.trim().toLowerCase().replace(/_/g, '')`), used by `enumTag` (`:237-251`). Desktop's `DocumentConfig.findEnum` (`DocumentConfig.java:539-551`) compares the trimmed file text with `e.name().toLowerCase().replace("_","")` exactly. A hand-edited `<shape>Ogive</shape>`, `<finish>SMOOTH</finish>` or `<deployevent>Apogee</deployevent>` flies that value in the app; desktop warns and keeps the default. The 0.5.7 case rule is right for booleans and `auto`/`filled`, not for enums.
 **Fix:** match `raw.trim()` exactly and send the rest to the unknown-value note.
+
+**Status: fixed 2026-12-11.** `enumTag` matches the trimmed file text exactly against desktop's `name.toLowerCase().replace("_","")` form, so another spelling (`Ogive`, `SMOOTH`, `Apogee`, `LOWER_STAGE_SEPARATION`) keeps the default and gets the unknown-value note, as desktop warns. Booleans and `auto`/`filled` keep their case-insensitive reads. Pinned by `enumCase.test.ts`, with refusal cases in `eventUnknown.kernel.test.ts`, `enumFieldUnknown.kernel.test.ts` and `configRoundTrip.test.ts`. Not covered: `methodOf` in `importReaders.ts` keeps its own case-insensitive read of the position `method` attribute, which desktop also reads through `findEnum`.
+
+**Follow-up 2026-12-11:** `methodOf` (`importReaders.ts`) reads the position `method` attribute through `enumValue`, the exact match `enumTag` uses, with desktop's fallbacks: `surface` for a radius (the app used `relative`) and `relative` for an angle (`RadiusPositionSetter`, `AnglePositionSetter`), and a note for an unknown value. Pinned by `enumCase.test.ts` ("a position method attribute in a .ork").
 
 ### F57 | LOW | A desktop simulation's max time over 2400 s is dropped silently and saved back as the default | VERIFIED
 
@@ -1109,50 +1231,69 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 **Why it matters:** a desktop file set to 3600 s re-saves at 1200 s, and desktop then cuts that flight off.
 **Fix:** a keyed import note (or clamp to 2400 with the note), and an import test.
 
+**Status: fixed 2026-12-11.** Decided: no ceiling, as on desktop (`SimulationOptions`). `SIM_BOUNDS.maxTime` keeps its positive lower bound and has no upper one, so a desktop file at 3600 s opens and saves back at 3600 s; the input boxes no longer carry a `max`. A run that computes too long still meets the worker's existing 30 s timeout (`SIM_TIMEOUT_MS`). Pinned by `orkSimulations.test.ts` and `settings.test.ts` ("keeps a max time past 2400 s, as desktop does") and `simBoundsFields.test.tsx`; the settings docs and the CHANGELOG say so.
+
 ### F58 | LOW | The tree's cut, copy, paste and duplicate shortcuts do nothing on non-Latin layouts | VERIFIED
 
 `web/src/components/design/useTreeNavigation.ts:33` (`{ x: on.cut, c: on.copy, v: on.paste, d: on.duplicate }[e.key.toLowerCase()]`). The 0.5.7 fix reached undo and redo (`layout/useUndoShortcuts.ts:20`, falling back to `e.code`) but not these; Ctrl+D falls through to the browser's bookmark dialog. The context menu advertises them (`useTreeEdit.ts:55, :70, :88, :98`).
 **Fix:** share `useUndoShortcuts`' key resolution, with a test using `key: 'с', code: 'KeyC'`.
+
+**Status: fixed 2026-12-11.** The tree's cut, copy, paste and duplicate shortcuts resolve the letter through `shortcutLetter` (`components/common/shortcutLetter.ts`), which falls back to the key's position as undo and redo now also do through it. Ctrl+C and Ctrl+D on a Cyrillic layout copy and duplicate, and Ctrl+D no longer opens the bookmark dialog. Pinned by `treeShortcutsFocus.test.tsx` ("tree shortcuts on a non-Latin layout").
 
 ### F59 | LOW | An update in another tab still reloads a tab with an open draft dialog or a recording | REPORTED (dialogs not checked one by one)
 
 `web/src/state/workInProgress.ts:8-30` counts a running job, the confirm and prompt stores, undo history, a failing save and an edit not yet stored. A dialog holding a local draft (the material editor, `MaterialEditor.tsx:50`; Optimize ranges; a Saved Parts edit) or a flight video recording (`useFlightRecorder`) is not counted, so a tab with empty undo history reloads with the other tab, or by itself once hidden (`UpdateToast.tsx:136-139`). The 0.5.7 fix names "a dialog open". `UpdateToast.otherTab.test.tsx` covers only undo history and an edit not yet stored.
 **Fix:** a busy registry that draft dialogs, exports and recordings join, read by `workInProgress`; a test with an open dialog.
 
+**Status: fixed 2026-12-11.** A small registry (`web/src/state/holdsWork.ts`, `useHoldsWork(active)`) is part of `workInProgress`. Unsaved edits in the guarded master-detail editors (`useGuardedSelection`: custom materials, Saved Parts, custom expressions and locations), the Optimize dialog once a parameter is picked, and a flight video recording join it, so another tab's update no longer reloads the tab and a hidden tab does not reload itself. No export holds a draft; a file save is already counted through `savingFile()`. Pinned by `UpdateToast.otherTab.test.tsx` ("holds a tab with a material draft open in its dialog, ..."), `holdsWork.test.tsx`, `useFlightRecorder.holdsWork.test.tsx` and `OptimizerDialog.test.tsx`.
+
 ### F60 | LOW | A tab held back from the update reload can fail its next run | REPORTED (Workbox cleanup not traced)
 
 `web/src/components/layout/UpdateToast.tsx:48-55` keeps the tab (`setHeld(true)`) on the old bundle while the new service worker activates and drops the old precache entries (as `reloadOnceLeft`'s comment says). `engine/simClient.ts:143-148` reaps idle workers after 60 s and starts new ones from the old hashed `simWorker` URL, which is then gone, so runs fail with `errors.sim.workerCrashed` in the tab kept "so nothing is lost"; lazy dialogs likewise.
 **Fix:** keep one worker alive while held, or say in the held banner that runs need the reload.
+
+**Status: fixed 2026-12-11.** Decided: say it in the banner, no behavior change. The held banner (`update.otherTabHeld`, all 10 languages) now says that running a simulation or opening a dialog not opened yet needs the reload. Pinned by `UpdateToast.otherTab.test.tsx` ("tells a held tab that runs and dialogs not opened yet need the reload").
 
 ### F61 | LOW | Parts inside an ignored part show their state by style alone | VERIFIED
 
 `web/src/components/design/ComponentTree.tsx:236-249`: only the part ignored itself gets the text tag (`ownIgnored && ... t('tree.ignoredTag')`); its descendants get only `line-through` and `opacity: 0.5`, which a screen reader does not announce.
 **Fix:** an `sr-only` "ignored" on rows where `ignored && !ownIgnored`.
 
+**Status: fixed 2026-12-11.** Rows inside an ignored part carry screen-reader text, "inside an ignored part" (`tree.ignoredInside`), beside the strike-through; the ignored part keeps its visible tag. Pinned by `ComponentTree.test.tsx` ("tells a screen reader that a part inside an ignored part is left out too").
+
 ### F62 | LOW | The base drag hack cone is not lifted on reopening when an ignored part is last | VERIFIED
 
 `web/src/services/design/engineTree.ts:76` sizes the written cone from `aftBodyRadius(withoutIgnored(aftParts(tree)))` (written by `orkExport.ts:35` and `rktExport.ts:635`), but the reader at `:156-161` compares against `aftBodyRadius(trimmed)` including ignored parts (`designFile.ts:41`). With the hack on and an ignored tail part of another radius, the reopened design keeps the cone as a real part that every simulation flies, and the hack flag is lost.
 **Fix:** compare against `aftBodyRadius(withoutIgnored(trimmed))`; a round trip test.
+
+**Status: fixed 2026-12-11.** `liftBaseDragHack` measures the aft end without ignored parts, as the writer sizes the cone, so a cone written behind an ignored tail part of another radius is lifted back as the flag. Pinned by `engineTree.test.ts` ("lifts the cone it writes behind an ignored tail part of another width") and a `.ork` round trip in `orkPartFlags.test.ts`.
 
 ### F63 | LOW | A saved custom part carries the ignored flag, bay records and recovery roles | VERIFIED
 
 `web/src/services/parts/customParts.ts:12` (`NOT_SAVED`) keeps every key except `id`, `type`, `name`, `position` and `children` (applied at `treeEdit.ts:448`). A part saved from an ignored part leaves the part it is applied to out of every build without a word, and a saved body tube carries another tube's ejection-charge records.
 **Fix:** add `IGNORED_KEY`, `BAYS_KEY`, `drogue` and `MAIN_DEVICE_KEY` to `NOT_SAVED`.
 
+**Status: fixed 2026-12-11.** `NOT_SAVED` also drops the ignored flag, the bay records and the `drogue` and `mainDevice` roles. `presetNode` also runs when a saved part is applied, so a part saved before the fix no longer carries them either. `BAYS_KEY` moved to the leaf `services/flight/bayKey.ts` (re-exported from `recoveryBays.ts`) so `customParts` imports it without a cycle. Pinned by `customParts.test.ts` ("drops the ignored flag, bay records and recovery roles, ...").
+
 ### F64 | LOW | Automatic radii next to an ignored part are drawn at a radius the kernel does not fly | REPORTED (write-back not fully traced)
 
 `web/src/services/design/autoRadius.ts:679-722` (`syncAutoRadii`) resolves against the full tree, while the kernel resolves the stripped one (`engineTree.ts:121-125`). A tube on automatic behind an ignored nose cone is drawn, and used by `tubeRadii` (motor fit, ring bores, fin tabs), at the cone's radius. `geometryParity.kernel.test.ts` never generates an ignored part.
 **Fix:** resolve readouts on `withoutIgnored`; add ignored parts to the generator.
+
+**Status: fixed 2026-12-11.** `syncAutoRadii` resolves automatic radii on the tree without ignored parts, as `engineTree` builds it: the radii between body parts, and the ring, bore, packed-radius and tube fin radii taken from the parent, which now see only the parts that fly and their positions. An ignored part itself keeps resolving in the whole design, at the radius it would fly with if turned back on. Pinned by `geometryParity.kernel.test.ts` ("over 100 generated designs with ignored parts"; the generator now ignores parts) and `autoRadius.test.ts` ("skips an ignored part, as the engine never builds it", "bores a ring around the flown mounts only").
 
 ### F65 | LOW | A tube fin set on a transition or nose cone is never re-resolved | REPORTED
 
 `web/src/services/design/autoRadius.ts:637` (`parent.type === 'bodytube' ? ... : num(parent, 'outerRadius', NaN)`) with `tree/tubefins.ts:11-13`: the stored `outerRadius` wins. The kernel uses the parent's `getRadius(x)` at the fin's position (`TubeFinSet.java:388-399`). `geometryParity.kernel.test.ts:174` (`inTube &&`) builds tube fins on body tubes only.
 **Fix:** `stationRadius(parent, front)` for tapered parents, and tube fins on transitions in the generator.
 
+**Status: closed 2026-12-11, not a defect.** Neither engine builds a tube fin set on a transition or nose cone: OpenRocket's `Transition.isCompatible` (inherited by `NoseCone`) and engine-astra's `is_compatible` (`kernel/src/front/tree.rs`) admit only internal parts and freeform fins, and `buildRocket` refuses such a design. The app's `canHost` (`web/src/tree/componentKinds.ts`) holds the same rule, so the `outerRadius` fallback is never reached for a tapered parent. Nothing is changed.
+
 ### F66 | LOW | Guide-aware clearance ignores the simulation's Rod or Rail choice | REPORTED (behavior reasoned)
 
 `engine-java/src/api/java/api/GuideClearanceListener.java:105-107` (`Math.min(lugLength, buttonLength)`) and `:126-127` (`Math.max(lug, button)`) take whichever guide leaves first; the launcher kind is not sent (`services/flight/simulations.ts:102`, "None is flown"). With the setting on, a design with a lug and buttons flown from a Rail clears when the lug leaves: an early exit, a low exit speed and a long "rail length needed". The settings hint (`en.json:665`) describes a per-launcher rule.
 **Fix:** send the launcher kind and survey only lugs for a rod and only buttons for a rail; key the result on it when guide-aware is on.
+**Status: fixed 2026-12-11.** The simulation's launcher picks the guide: a rail follows the buttons, a rod the lugs, and a design with only the other kind falls back to it (the user's choice). `engine-java`: `GuideClearanceListener` and `RailSpeedProbe` take the launcher (`OpenRocketEngine.railLauncher`, option `launcher`, a rod when absent). `engine-astra`: `FlightSetup.rail_launcher` reaches `guide_geometry` through `FlightModelSetup`, and joins the flight model's cache key; `contract/types.ts` adds `launcher`. Web: `simConditions` sends `launcher` only with guide-aware clearance on, a rod when the simulation names none (as the launch panel shows a design with both); `resultKey` keys on it only for a design with both lugs and buttons, the one case it changes. Both engines were rebuilt and vendored. Pinned by `web/tests/engine/rodClearanceModel.test.ts` ("a design with both a lug and buttons", "a design whose guides do not match the launcher"), `astraFlight.kernel.test.ts` (both launchers against OpenRocket, and "needs another length from a rail than from a rod"), and `simulations.test.ts` ("the launcher under guide-aware clearance"). `website/docs/settings.md` and its Spanish twin describe the rule. **Pending:** web's `tsc` and ESLint fail on `options.launcher` in `openRocketEngine.ts` until the `simulator/engine-astra` submodule carries the contract change.
 
 ### F67 | LOW | The simulations table's Downrange is shown for a flight that did not land | VERIFIED
 
@@ -1165,26 +1306,35 @@ The change reads `<nozzleexitdiameter>` under a `<parallelstage>` (`services/fil
 
 `web/src/components/sim/simColumns.ts:128` with `SimulationsTable.tsx:209`. The bridge sends `null` for "never reaches it" and leaves the key out for "not computed" (`OpenRocketEngine.java:1665-1669`); the table shows both as a dash, while Results warns "Never reaches it" (`SimSummary.tsx:113-117`).
 **Fix:** render null as `t('sim.railNeverReaches')` in the warning tone.
+**Status: fixed 2026-12-10.** `SimResultCol` takes `never`, the words for a null that is an answer; the `railNeeded` column sets `sim.railNeverReaches`, and the table shows it in the warning tone, leaving a missing key as no value. Both engines keep the convention (`OpenRocketEngine.java` and `engine-astra/kernel/src/front/sim/result.rs`). Pinned by `web/tests/components/sim/SimulationsTable.test.tsx` ("says a flight never reaches the speed..."), which fails on the old code.
 
 ### F69 | LOW | Moving a column right from the keyboard loses focus | REPORTED (reasoned from React's keyed reorder)
 
 `web/src/components/sim/SimulationsPane.tsx:142-147` (`MoveButtons` in keyed rows, `CheckMenu.tsx:56-57`): the ▶ swap moves the focused row's DOM node, which blurs it, and at the end the button turns disabled. These buttons are the only keyboard path (drag is pointer-only).
 **Fix:** restore focus to the same button after `moveCol`; a test on `document.activeElement`.
 
+**Status: fixed 2026-12-11.** React already puts focus back on a move button whose row was reordered; the real loss came when a move to the last or first place disabled the pressed button. `MoveButtons` now moves focus to the row's other move button in that case. Pinned by `columnMoveFocus.test.tsx` ("moves focus to the left move button once the column reaches the end").
+
 ### F70 | LOW | Switching the optimizer's stability unit keeps the Seek target's digits | VERIFIED
 
 `web/src/components/sim/OptimizerDialog.tsx:124-130` (`switchUnit` resets the limits, "Calibers and a length do not convert", but not the target). Seek 2 cal, switch to Length, and the search runs toward 2 m.
 **Fix:** reset the target too when `goal === 'stability'`.
+
+**Status: fixed 2026-12-11.** `switchUnit` resets the Seek target with the limits when the goal is stability, since calibers and a length do not convert; a target for any other goal is kept. Pinned by `OptimizerDialog.test.tsx` ("starts a stability target over when the stability unit changes, ...").
 
 ### F71 | LOW | The new Max wind column shows an app estimate without saying so | VERIFIED
 
 `web/src/components/sim/simColumns.ts:121-127` (`maxWindMs(r.launchRodVelocity)`, exit speed x tan 20°, "A display figure only" in `services/flight/weathercock.ts:6`), labeled "Max wind for {{angle}}" like the Results tile. The house rule allows an app-side estimate only if it says it is one.
 **Fix:** mark it as an estimate in the label or the header title.
 
+**Status: fixed 2026-12-11.** The column heading reads "Max wind for 20° (est.)" (new key `sim.maxWindEstimated`, all 10 languages), as "Mass (Recovery, est.)" marks an app-side estimate. The Results tile (`SimSummary.tsx`) reads the same key, and the plain `sim.maxWind` is gone. Pinned by `simColumnReadings.test.tsx` ("... marks it an estimate") and `SimSummary.test.tsx` ("marks the tile an estimate, as the simulations table column is").
+
 ### F72 | LOW | A Sticker or Clamp decal on a fin's right side may not draw | REPORTED (desktop's renderer is not in the checked-out source)
 
 `web/src/components/canvas/rocket3d/rocketPieces.ts:386` (right face `-u`) with `services/design/decal.ts:84` (the fin `HALF_TURN`) and `decalTexture.ts:117-121`: with default transform the right side samples u in [1, 2], where the Sticker mask is 0 and Clamp gives the edge column. `decalUvs.test.ts:99-104` pins the `-u` geometry only.
 **Fix:** compare with desktop's `RocketMeshBuilder.mirrorFinRightTextureCoordinates`; map the right side into [0, 1] if desktop does, or record that it matches desktop.
+
+**Status: fixed 2026-12-11.** Desktop's renderer is in the checkout (`swing/.../figure3d/geometry/RocketMeshBuilder.java`): it mirrors a fin's right-side u only when that side has its own inside appearance (`partitionComponentMesh`). `rocketPieces.ts` now does the same, so a shared-appearance right side samples [0, 1] after the half turn and a default Sticker draws there; a separate inside appearance still gets `-u`, as on desktop. Pinned by `decalUvs.test.ts` ("draws a default Sticker decal on the right side, as desktop does", "keeps u forward on the right side when it shares the outside appearance").
 
 ### F74 | LOW | The flight video name fix has no test that fails without it | VERIFIED (tests read)
 
@@ -1335,9 +1485,13 @@ TeaVM's `Math.rint` is `return round(a)` (`TMath.java:118-120` in teavm-classlib
 - `web/src/state/simSlice.ts:194` `duplicateSim` and `:219` `deleteSim`: called only by tests; the UI calls `duplicateSims` and `deleteSims`.
   All pass the export-reach gate (F6). **Fix:** call `isFirstStage` from `useSelectedComponent` (or delete it), drop `selectRunIds` from the re-export, and have the tests call the plural actions.
 
+**Status: fixed 2026-12-11.** `useSelectedComponent` calls `isFirstStage` (now in `tree/findParts.ts`), the store no longer re-exports `selectRunIds`, and the single-row `duplicateSim` and `deleteSim` actions are gone, with their tests calling `duplicateSims` and `deleteSims`. The gate also found and dropped test-only re-exports of `AstraKernelUnavailable`, `AstraNotImplemented` and `MAX_RESPONSE_BYTES`.
+
 ### F42 | LOW | Five value exports used only in their own file | VERIFIED (grep of src, tests, e2e, scripts and `vite.config.ts`)
 
 `services/app/capabilities.ts:13` `CAPABILITIES`, `services/app/device.ts:57` `isAndroid` and `:75` `deviceClass`, `services/app/remoteData.ts:74` `manifestEntries`, `i18n/index.ts:70` `LANGUAGE_WAIT_MS`. No gate reports them (F5). **Fix:** drop the `export` keywords.
+
+**Status: fixed 2026-12-11.** `CAPABILITIES`, `isAndroid`, `deviceClass`, `manifestEntries` and `LANGUAGE_WAIT_MS` are no longer exported, and the export-reach gate reports any that gets its `export` back.
 
 ---
 
@@ -1513,10 +1667,10 @@ Citations that moved since the full audit: the `tubefins.ts:278-279` comment is 
 
 ## Recommended order of attack
 
-0. **The ignore feature's gaps, from the change audit.** F43 and F44 are fixed in part; finish them with F77 (stage ids from the flown tree), F78, F79 and F80, each with a test against the same design with the part deleted, then F62, F63 and F64 beside them, and F81 with the label. Then the cheap security items F45, F46, F47 and F49, and the missing fix tests F53, F54 and F55.
+0. **The ignore feature's gaps, from the change audit.** F43 and F44 are fixed, closed by F77 to F81 (all fixed). What was left of this item: F77 (stage ids from the flown tree), F78, F79 and F80, each with a test against the same design with the part deleted, then F62, F63 and F64 beside them, and F81 with the label. Then the cheap security items F45, F46, F47 and F49, and the missing fix tests F53, F54 and F55.
 1. **The two MED correctness fixes.** F13 and F12, both fixed and judged complete by the second fix batch audit.
 2. **F2, then the steps it blocked.** Raise coverage or record a lowered floor, then run `repo`, `samples`, `desktop` and `fields` and report what they find.
-3. **Small verified fixes:** F14, F17, F21, F22, F25, F29, F30, F32, F33, F34, F35, F36, F24, F26.
+3. **Small verified fixes:** F14, F17 (now fixed), F21 (now fixed), F22, F25, F29, F30, F32, F33, F34, F35, F36, F24, F26.
 4. **Gate gaps:** F3 (per-file failures in `OrkCheck`), F4 (narrow the six entries, with F23), F11, F5 with F6, F41 and F42, F7, F9, F10, then F8 (readers, generator cases, seeds), adding F27 with its case.
-5. **The rest:** F15 (per-configuration dry mass needs a bridge figure), F16 (follow desktop or record the choice), F18, F19, F20, F28, F31, F37, F38, F1, F39; from the change audit, F56 to F61, F65 to F72, and the gate gaps F48, F50, F51 and F52; from the fix batch, F73 (cap the points the fin trace pushes), the missing tests F74 and F75, and F76; from the duplication fix batch, the 3D half of F37 (F82 is fixed); from the landing batch, F84 (an optional landing ring) and F83 (keep the terrain point), each with a kernel flight cut off by max time (both now fixed); from the stage branch batch, F85 (a separation that cannot fire, and grounding's reach into pods) and F86 (headers that do not follow the selection), each tested against flown branches; from the stability band batch, F87 (the over-stable band at rail exit) with D173 (Benchtop's own threshold) and the views page's band sentence (all three now fixed); from the stability band fix batch, D174 (Benchtop's unstable tone and guide word) and D175 (the over-stable verdict's case) in `docs/AUDIT_DUPLICATION.md`; from the astra robustness batch, F94 (bump the layout version) and F95 (a main-thread trap the engine store never sees); from the JVM semantics batch, F97 (`Math.rint` to a half-even `JvmCasts.rint`); from the astra flight rules batch, F98 to F102 (all now fixed); from the published nozzle exit batch, F107 (now fixed).
+5. **The rest:** F15 (per-configuration dry mass needs a bridge figure; now fixed), F16 (follow desktop or record the choice; recorded, now fixed), F18, F19 and F20 (all three now fixed), F28, F31, F37 (now fixed), F38, F1, F39; from the change audit, F56 to F61, F65 to F72, and the gate gaps F48, F50, F51 and F52; from the fix batch, F73 (cap the points the fin trace pushes), the missing tests F74 and F75, and F76; from the duplication fix batch, the 3D half of F37 (both now fixed, F82 earlier); from the landing batch, F84 (an optional landing ring) and F83 (keep the terrain point), each with a kernel flight cut off by max time (both now fixed); from the stage branch batch, F85 (a separation that cannot fire, and grounding's reach into pods) and F86 (headers that do not follow the selection), each tested against flown branches; from the stability band batch, F87 (the over-stable band at rail exit) with D173 (Benchtop's own threshold) and the views page's band sentence (all three now fixed); from the stability band fix batch, D174 (Benchtop's unstable tone and guide word) and D175 (the over-stable verdict's case) in `docs/AUDIT_DUPLICATION.md`; from the astra robustness batch, F94 (bump the layout version) and F95 (a main-thread trap the engine store never sees); from the JVM semantics batch, F97 (`Math.rint` to a half-even `JvmCasts.rint`); from the astra flight rules batch, F98 to F102 (all now fixed); from the published nozzle exit batch, F107 (now fixed).
 6. **Upkeep**, with `docs/CODE_QUALITY.md` refreshed from `npm run metrics`. F40 waits for the next preset data change.

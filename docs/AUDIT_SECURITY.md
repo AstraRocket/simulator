@@ -190,7 +190,7 @@ The only gap is `customBackground` (S7).
 - Message listeners: the frame hello is the only `window` listener. The service worker build query uses a private `MessageChannel` (`swBuild.ts:10-17`).
 - URL parameters: `?engine=` accepts only `wasm` or `js` (`openRocketEngine.ts:246-247`), and `?compat=skip` only skips the redirect (`index.html:34`). The engine loads fixed same-origin URLs. `coordinateText.ts` regexes are bounded and linear, with `decodeURIComponent` inside try/catch.
 - Help frame: it loads only `BASE/docs/...` (`helpDocs.ts:221-225`) and follows only same-origin links under the docs root (`:269-287`). Other links open with `noopener,noreferrer` (`useHelpFrame.ts:114`). The docs search plugin escapes its output.
-- Links: every `target="_blank"` has `noreferrer`. `window.open` in `FileMenu.tsx:206` passes `noopener`. Contributor links must be `https://`.
+- Links: every `target="_blank"` has `noreferrer`. `window.open` in `FileMenu.tsx:206` passes `noopener`. Contributor links must be `https://github.com/<login>` (checked by `sync-contributors` and again in the About dialog).
 - Service worker: only status 200 is cached, except Esri tiles, which also allow 0. Tile and texture loads use CORS. The Esri token is stripped from the cache key (`vite.config.ts:521-525`). The CacheFirst routes are same-origin with content-hashed engine names.
 - Keys: they are kept in localStorage under `nsKey` (`userKey.ts:23-28`), outside settings and designs. The Open-Meteo key travels only through the frame.
 

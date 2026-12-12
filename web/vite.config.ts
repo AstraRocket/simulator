@@ -84,15 +84,24 @@ const astraVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(
 if (!astraVersion) throw new Error('engine-astra/kernel/Cargo.toml has no [package] version');
 const astra = { version: astraVersion };
 
+// engine-java's own version: engine-java/package.json is the only copy. Null until the pinned engine carries one.
+const javaEnginePackage = JSON.parse(
+  readFileSync(new URL('../engine-java/package.json', import.meta.url), 'utf-8'),
+) as { version?: unknown };
+const javaEngineVersion = javaEnginePackage.version;
+const javaEngine = { version: typeof javaEngineVersion === 'string' ? javaEngineVersion : null };
+
 const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
   ? ['data/motors.generated.json', 'data/components.generated.json']
   : [];
 
 // The page policy (scripts/lib/contentSecurityPolicy.mjs). The anonymous fetch frame (services/weather) is srcdoc, so
 // it runs under the page's policy and its script is hashed with the page's own.
+const catalogBase = process.env.VITE_DATA_BASE?.trim();
 const cspOptions = {
   extraScripts: [FRAME_SCRIPT],
-  dataOrigin: process.env.VITE_DATA_BASE?.trim() ? new URL(process.env.VITE_DATA_BASE.trim()).origin : '',
+  // The folder services/app/remoteData.ts reads, with its trailing slash, so the source matches by prefix.
+  dataBase: catalogBase ? new URL(catalogBase).href.replace(/\/*$/, '/') : '',
 };
 
 export default defineConfig({
@@ -306,6 +315,7 @@ export default defineConfig({
     __CONTRIBUTORS_URL__: JSON.stringify(contributorsUrl),
     __UPSTREAM__: JSON.stringify(upstream),
     __ASTRA__: JSON.stringify(astra),
+    __JAVA_ENGINE__: JSON.stringify(javaEngine),
   },
   build: {
     // compatibility.html is its own page: it must still load in a browser the app cannot run in.

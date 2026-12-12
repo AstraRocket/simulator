@@ -34,7 +34,7 @@ describe('a batch where rows FAIL', () => {
     simulateMock.mockReset();
 
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'Alpha');
     st().addSim();
     st().renameSim(st().sims[1]!.id, 'Bravo');

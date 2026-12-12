@@ -172,11 +172,10 @@ describe('the descent-sizing block on a staged design with no run', () => {
     useWorkspaceStore.setState({
       tree: STAGED,
       configs: [STAGED_CONFIG],
+      // The sustainer weighs 0.3 kg dry and the booster 0.1 kg; the engine weighs what is not grounded.
       rocket: {
-        stageFigures: () => [
-          { mass: 0.3, stackCg: 0 },
-          { mass: 0.1, stackCg: 0 },
-        ],
+        dryMass: (grounded: readonly string[]) =>
+          (grounded.includes('st') ? 0 : 0.3) + (grounded.includes('boo') ? 0 : 0.1),
       } as never,
     });
   });

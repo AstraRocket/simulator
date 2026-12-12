@@ -151,7 +151,8 @@ export function outerProfile(
   extraX?: readonly number[],
   clipped?: boolean,
 ): [number, number][] {
-  const p = Math.min(Math.max(param ?? shapeParamDefault(shape), 0), shapeParamMax(shape));
+  // Held to the shape's range by size rule R11.
+  const p = param ?? shapeParamDefault(shape);
   const pts: [number, number][] = [];
   const xs = sampleXs(length, steps, extraX);
 

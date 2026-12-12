@@ -10,6 +10,7 @@ import {
   type Tube,
 } from '../../src/tree/discGeometry';
 import { withKernelEnds } from '../../src/services/design/autoRadius';
+import { syncDerived } from '../../src/services/design/treeEdit';
 import type { ComponentNode, RocketTree } from '../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
 
@@ -25,9 +26,29 @@ describe('discDims', () => {
     expect(d!.length).toBeCloseTo(0.05, 12);
   });
 
-  it('refuses a wall past the radius instead of reporting a solid rod', () => {
-    expect(discDims(node({ type: 'tubecoupler', thickness: 0.02, length: 0.05 }), tube, null, 0)).toBeNull();
-    expect(discDims(node({ type: 'engineblock', thickness: 0.05 }), tube, null, 0)).toBeNull();
+  it('draws a coupler solid once the cleanup holds a wall past the radius to it', () => {
+    const design = {
+      name: 'R',
+      components: [
+        {
+          type: 'stage',
+          id: 's',
+          children: [
+            {
+              type: 'bodytube',
+              id: 'b',
+              length: 0.3,
+              outerRadius: 0.012,
+              thickness: 0.001,
+              children: [{ type: 'tubecoupler', id: 'c', outerRadiusAuto: true, thickness: 0.02, length: 0.05 }],
+            },
+          ],
+        },
+      ],
+    } as unknown as RocketTree;
+    const d = resolveDisc(syncDerived(design), 'c')!;
+    expect(d.outerR).toBeCloseTo(0.011, 12);
+    expect(d.innerR).toBe(0);
   });
 
   it('takes a wall exactly equal to the radius as a solid part', () => {
@@ -264,5 +285,36 @@ describe('ringBoreNeedIn', () => {
   it('ignores a mount the ring does not overlap', () => {
     const t = tree({ innerRadius: 0.001, position: { method: 'top', offset: 0.2 } });
     expect(ringBoreNeedIn(t, 'ring')).toBeNull();
+  });
+});
+
+describe('an automatic disc inside a mass component', () => {
+  // The kernel's mass component is no radial parent, so the disc keeps its stored 0.
+  const disc = (type: string) => ({ id: type, type, length: 0.005, outerRadiusAuto: true });
+  const mass = node({
+    id: 'mass',
+    type: 'masscomponent',
+    length: 0.05,
+    children: [disc('bulkhead'), disc('centeringring')],
+  });
+  const tree = {
+    components: [
+      {
+        id: 'stage',
+        type: 'stage',
+        children: [
+          { id: 'tube', type: 'bodytube', length: 0.3, outerRadius: 0.025, thickness: 0.001, children: [mass] },
+        ],
+      },
+    ],
+  } as unknown as RocketTree;
+
+  it('has no radius in the 3D view and the print export', () => {
+    expect(resolveDisc(tree, 'bulkhead')!.outerR).toBe(0);
+    expect(resolveDisc(tree, 'centeringring')!.outerR).toBe(0);
+  });
+
+  it('has no radius in the aft view and the schematic', () => {
+    for (const child of mass.children!) expect(discDims(child, tubeRadii(mass), mass, 0)!.outerR).toBe(0);
   });
 });

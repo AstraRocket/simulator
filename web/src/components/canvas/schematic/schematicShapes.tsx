@@ -62,16 +62,10 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
   const SHOULDER_INK = token('sch-shoulder');
 
   // In the overlay: an aft shoulder sits inside the next tube, drawn later.
-  const shoulderRect = (
-    owner: ComponentNode,
-    startX: number,
-    shoulder: Shoulder,
-    endRadiusSi: number,
-    baseY: number,
-  ) => {
+  const shoulderRect = (owner: ComponentNode, startX: number, shoulder: Shoulder, baseY: number) => {
     if (!hasShoulder(shoulder)) return;
     const lenSi = shoulder.length;
-    const rSi = Math.min(shoulder.radius, endRadiusSi);
+    const rSi = shoulder.radius;
     if (rSi <= 0) return;
     overlay.push(
       <rect
@@ -125,8 +119,8 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
         const ends = profileEnds(n);
         profileShape(n, cx, len, ends.fore, ends.aft, r, baseY);
         const sh = shouldersOf(n);
-        if (flipped) shoulderRect(n, cx - sh.fore.length, sh.fore, ends.fore, baseY);
-        else shoulderRect(n, cx + len, sh.aft, ends.aft, baseY);
+        if (flipped) shoulderRect(n, cx - sh.fore.length, sh.fore, baseY);
+        else shoulderRect(n, cx + len, sh.aft, baseY);
         renderChildren(n, cx, len, r, baseY, turn);
         cx += len;
       } else if (n.type === 'bodytube') {
@@ -157,8 +151,8 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
         const { fore: rf, aft: ra } = profileEnds(n);
         profileShape(n, cx, len, rf, ra, Math.max(rf, ra), baseY);
         const sh = shouldersOf(n);
-        shoulderRect(n, cx - sh.fore.length, sh.fore, rf, baseY);
-        shoulderRect(n, cx + len, sh.aft, ra, baseY);
+        shoulderRect(n, cx - sh.fore.length, sh.fore, baseY);
+        shoulderRect(n, cx + len, sh.aft, baseY);
         renderChildren(n, cx, len, Math.max(rf, ra), baseY, turn);
         cx += len;
       }

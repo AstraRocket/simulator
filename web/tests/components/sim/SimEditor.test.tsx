@@ -145,7 +145,7 @@ describe('the multi-edit status', () => {
   it('is the same live region before and after a second row is ticked', () => {
     const first = selectActive(st()).id;
     act(() => {
-      st().duplicateSim(first);
+      st().duplicateSims([first]);
       useWorkspaceStore.setState({ selectedSimIds: [] });
     });
     try {
@@ -161,7 +161,7 @@ describe('the multi-edit status', () => {
       act(() => {
         useWorkspaceStore.setState({ selectedSimIds: [] });
         const extra = st().sims.find((sim) => sim.id !== first);
-        if (extra) st().deleteSim(extra.id);
+        if (extra) st().deleteSims([extra.id]);
       });
     }
   });

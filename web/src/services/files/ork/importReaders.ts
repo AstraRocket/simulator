@@ -3,15 +3,16 @@ import { PROTUBERANCE_CLASSES } from '../../design/componentFields';
 import { defaultStageName, freshId } from '../../design/orkTree';
 import { shapeParamDefault } from '../../../tree/shapeProfile';
 import { xmlText as text } from '../xmlUtil';
-import { keyedNote, notePartName } from '../importNote';
+import { keyedNote, notePartName, type ImportNote } from '../importNote';
 import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
-import { RAIL_BUTTON_FALLBACK, settleRailButtonLoad, settleRingOuterLoad } from '../../design/linkedDimensions';
+import { RAIL_BUTTON_FALLBACK, settleRailButtonLoad, settleRingOuterLoad } from '../../design/sizeRules';
 import { clampCount, finiteNum } from './numbers';
 import { MAX_ASSEMBLY_INSTANCES, MAX_FIN_POINTS, MAX_LINE_COUNT, checkDepth, countComponent } from './importLimits';
 import {
   autoRadiusTag,
   clusterTag,
   crossSectionTag,
+  enumValue,
   finCountTag,
   massComponentTypeTag,
   nonNegTag,
@@ -232,8 +233,16 @@ const ANGLE_METHODS: ReadonlyMap<string, string> = new Map([
   ['fixed', 'fixed'],
   ['mirrorxy', 'mirror_xy'],
 ]);
-const methodOf = (el: Element, methods: ReadonlyMap<string, string>): string =>
-  methods.get((el.getAttribute('method') ?? '').trim().toLowerCase().replace(/_/g, '')) ?? 'relative';
+// `RadiusPositionSetter` and `AnglePositionSetter` read the attribute with `findEnum`, and a missing or unknown
+// one falls back to SURFACE and RELATIVE.
+const methodOf = (
+  el: Element,
+  methods: ReadonlyMap<string, string>,
+  fallback: string,
+  noteKey: string,
+  node: ComponentNode,
+  notes: ImportNote[],
+): string => enumValue(el.getAttribute('method'), methods, noteKey, node, notes) ?? fallback;
 
 const readInnertube: NodeReader = (ctx, el) => {
   const n = base(ctx, el, 'innertube', true);
@@ -462,13 +471,13 @@ const readAssembly =
     const radEl = el.querySelector(':scope > radiusoffset');
     if (radEl) {
       n['radiusOffset'] = finiteNum(radEl.textContent) ?? 0; // meters
-      n['radiusMethod'] = methodOf(radEl, RADIUS_METHODS);
+      n['radiusMethod'] = methodOf(radEl, RADIUS_METHODS, 'surface', 'importNote.radiusMethodUnknown', n, ctx.notes);
     }
     const angEl = el.querySelector(':scope > angleoffset');
     if (angEl) {
       n['angleOffset'] = degToRad(finiteNum(angEl.textContent) ?? 0);
       if (asmType === 'parallelstage') {
-        n['angleMethod'] = methodOf(angEl, ANGLE_METHODS);
+        n['angleMethod'] = methodOf(angEl, ANGLE_METHODS, 'relative', 'importNote.angleMethodUnknown', n, ctx.notes);
       }
     }
     if (asmType === 'parallelstage') {

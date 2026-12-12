@@ -2,12 +2,18 @@ import { useTranslation } from 'react-i18next';
 import type { StaticInfo } from '../../engine/api';
 import { stabilityState, stabilityToneOf } from '../../services/flight/simReport';
 import { useUnits } from '../../prefs/useUnits';
+import { unitScope } from '../../prefs/units';
 import { marginText } from './stabilityText';
 import { NO_VALUE } from '../../i18n/noValue';
 
 export function InfoOverlay({ info }: { info: StaticInfo | null }) {
   const { t } = useTranslation();
   const u = useUnits();
+  // The Stats tiles' unit chips, so the card and the tiles under it read the same unit.
+  const length = u.at(unitScope('stats', 'length'), 'length');
+  const mass = u.at(unitScope('stats', 'mass'), 'mass');
+  const cg = u.at(unitScope('stats', 'cg'), 'length');
+  const cp = u.at(unitScope('stats', 'cp'), 'length');
   if (!info) return null;
   const cal = info.stabilityCalibers;
   const state = stabilityState(cal);
@@ -15,10 +21,10 @@ export function InfoOverlay({ info }: { info: StaticInfo | null }) {
   const pct = info.stabilityPercent;
   const margin = marginText(cal, pct, t);
   const rows: [string, React.ReactNode][] = [
-    [t('stats.length'), `${u.fmtSym('length', info.length)}`],
-    [t('stability.mass'), `${u.fmtSym('mass', info.mass)}`],
-    [t('stability.cg'), `${u.fmtSym('length', info.cg)}`],
-    [t('stability.cp'), `${u.fmtSym('length', info.cp)}`],
+    [t('stats.length'), length.fmtSym(info.length)],
+    [t('stability.mass'), mass.fmtSym(info.mass)],
+    [t('stability.cg'), cg.fmtSym(info.cg)],
+    [t('stability.cp'), cp.fmtSym(info.cp)],
     [
       t('stability.onPad'),
       <span className={state ? stabilityToneOf(state) : 'text-ink-muted'}>

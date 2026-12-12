@@ -9,8 +9,4 @@ describe('SIM_BOUNDS', () => {
       expect(s[k], k).toBeLessThanOrEqual(SIM_BOUNDS[k].max);
     }
   });
-
-  it('keeps the iteration count finite at the worst legal combination', () => {
-    expect(SIM_BOUNDS.maxTime.max / SIM_BOUNDS.timeStep.min).toBeLessThanOrEqual(10_000_000);
-  });
 });

@@ -118,7 +118,7 @@ En **Opciones del simulador**:
   Elegir MMRocket marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Volver a OpenRocket devuelve el estado anterior de los resultados.
 
 - **Paso de tiempo**: el tamaño de paso del integrador. Más pequeño es más preciso pero más lento.
-- **Tiempo máx. de sim.**: un límite de seguridad sobre el tiempo de vuelo simulado, que corta una ejecución que nunca aterriza. 1200 s (20 minutos) por defecto, como en OpenRocket de escritorio, y como máximo 2400 s (40 minutos).
+- **Tiempo máx. de sim.**: un límite de seguridad sobre el tiempo de vuelo simulado, que corta una ejecución que nunca aterriza. 1200 s (20 minutos) por defecto y sin límite superior, como en OpenRocket de escritorio.
 - **Paso angular máximo**: lo máximo que el cohete puede girar en un paso de integración. Más pequeño es más preciso en un cabeceo rápido, y más lento.
 - **Semilla aleatoria**: fija la aleatoriedad del viento y la turbulencia para que una simulación sea reproducible; déjala sin definir para obtener resultados variados.
 - **Método de simulación**: el integrador con el que avanza el vuelo, **Runge-Kutta 6 de 6 DOF** (el predeterminado) o **Runge-Kutta 4 de 6 DOF** (el predeterminado de OpenRocket de escritorio). RK6 da un paso de orden mayor y es algo más lento; los dos suelen coincidir de cerca. Una simulación abierta desde un `.ork` conserva el método que indica el archivo, y una que no indica ninguno (guardada antes de que el escritorio tuviera RK6) vuela RK4. El descenso con paracaídas y el vuelo en tumbo usan sus propios integradores en ambos casos. Se guarda en el `.ork`; un OpenRocket de escritorio sin RK6 vuela RK4.
@@ -193,6 +193,8 @@ Los dos últimos solo se aplican al **despliegue dual** (una etapa que lleva un 
 
 Los dos dependen de que el cohete diga qué paracaídas es cuál. Eso se elige en la etapa: marca **Despliegue dual** en **Tipo de despliegue de recuperación** y escoge como **Dispositivo piloto** el paracaídas o la cinta que se abre en el apogeo, y el vuelo se juzga como despliegue dual. Con **Despliegue único**, toda la etapa se juzga solo contra **Aviso de vel. de despliegue sobre**.
 
+**Velocidad de apertura del piloto (mín)** es la velocidad mínima a la que debería abrirse el piloto en el apogeo. OpenRocket de escritorio la guarda en el `.ork` pero todavía no avisa con ella, así que la aplicación tampoco: no llega a ningún motor ni colorea ninguna ficha. Se conserva para que un archivo abierto desde el escritorio se guarde con su valor.
+
 Cada uno de los cuatro umbrales de despliegue también se puede sobrescribir por simulación, en las opciones de esa simulación.
 
 Al cambiar cualquiera de esos cuatro, todas las simulaciones que ya se han ejecutado se marcan como **desactualizadas**, porque sus resultados guardados ya no coinciden con los ajustes actuales. Una simulación que fija el ajuste por su cuenta no se toca, porque su propio valor sigue aplicándose. Vuelve a ejecutarla para actualizar los números.
@@ -203,7 +205,7 @@ También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa*
 
 - **Salida según las guías**: desactivado por defecto, que es el comportamiento propio de OpenRocket: el cohete permanece en la guía durante toda su longitud, estén donde estén las guías de lanzamiento o los botones de riel. OpenRocket calcula una longitud que tiene en cuenta las guías y luego no la usa, así que una guía montada por encima de la cola del cohete recibe un recorrido guiado que no tiene, y los botones de riel no se consideran en absoluto.
 
-  Al activarlo, la fase guiada termina según una regla para cada tipo de guía. Una anilla de lanzamiento guía hasta que su extremo posterior sale de la varilla. Un raíl necesita dos botones de riel y solo guía hasta que sale el penúltimo, así que un único botón de riel no da ningún recorrido guiado. El cohete se libera en ese momento además de informarse allí, así que cambia el vuelo en sí, no solo el número. Espera que el cohete salga algo antes y con una velocidad de salida algo menor. Un diseño sin ninguna guía es una torre de lanzamiento y vuela igual en ambos casos.
+  Al activarlo, la fase guiada termina según una regla para cada tipo de guía. Una anilla de lanzamiento guía hasta que su extremo posterior sale de la varilla. Un raíl necesita dos botones de riel y solo guía hasta que sale el penúltimo, así que un único botón de riel no da ningún recorrido guiado. El lanzador de la simulación elige la guía: un **Riel** sigue los botones de riel y una **Varilla** las anillas de lanzamiento, así que un diseño con ambos va por el que elegiste. Un diseño que solo tiene el otro tipo va por ese. El cohete se libera en ese momento además de informarse allí, así que cambia el vuelo en sí, no solo el número. Espera que el cohete salga algo antes y con una velocidad de salida algo menor. Un diseño sin ninguna guía es una torre de lanzamiento y vuela igual en ambos casos.
 
   Es un ajuste y no una corrección porque el motor se prueba para que coincida con OpenRocket de escritorio vuelo a vuelo. Desactivado, una ejecución coincide exactamente con OpenRocket.
 

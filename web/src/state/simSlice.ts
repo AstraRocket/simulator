@@ -45,15 +45,13 @@ export interface SimSlice {
   patchLaunch: (p: LaunchPatch) => void;
   patchActiveLaunch: (p: Partial<LaunchConditions>) => void;
   addSim: () => void;
-  duplicateSim: (id: string) => void;
   /** Each copy goes right after its source; copies of several rows come back ticked. */
   duplicateSims: (ids: readonly string[]) => void;
-  deleteSim: (id: string) => void;
   /** Refused when it would leave no simulation. */
   deleteSims: (ids: readonly string[]) => void;
   renameSim: (id: string, name: string) => void;
-  /** The active simulation's drag or stability table, from an uploaded CSV; null removes it. */
-  setAeroTable: (kind: AeroTableKind, table: { file: string; rows: string[] } | null) => void;
+  /** A simulation's drag or stability table, from an uploaded CSV; null removes it. `simId` defaults to the active one. */
+  setAeroTable: (kind: AeroTableKind, table: { file: string; rows: string[] } | null, simId?: string) => void;
   /** The active simulation's AirStart, StopSimulation or RollControl extension, or none; one undo step until `commitEdit`. */
   setFlightExtension: (kind: FlightExtensionKind, value: AirStart | StopSimulation | RollControl | null) => void;
   /** The active simulation's event rules, an empty list removing them; one undo step until `commitEdit`. */
@@ -218,7 +216,6 @@ export const createSimSlice =
         const s0 = newSimulation(name, configId, loadSettings().launchDefaults);
         set({ sims: [...s.sims, s0], configs, activeId: s0.id });
       },
-      duplicateSim: (id) => get().duplicateSims([id]),
       duplicateSims: (ids) => {
         const s = get();
         const wanted = new Set(ids);
@@ -238,7 +235,6 @@ export const createSimSlice =
         }
         set({ sims, activeId: copies[0]!, ...(copies.length > 1 ? { selectedSimIds: copies } : {}) });
       },
-      deleteSim: (id) => get().deleteSims([id]),
       deleteSims: (ids) => {
         const s = get();
         const gone = new Set(ids);
@@ -259,12 +255,13 @@ export const createSimSlice =
         beginEdit();
         set((s) => ({ sims: replaceById(s.sims, id, (x) => ({ ...x, name })) }));
       },
-      setAeroTable: (kind, table) => {
-        const active = selectActive(get());
-        const xmlExtra = withAeroTable(active.xmlExtra, kind, table);
-        if (!table && (xmlExtra?.length ?? 0) === (active.xmlExtra?.length ?? 0)) return;
+      setAeroTable: (kind, table, simId) => {
+        const sim = simId === undefined ? selectActive(get()) : get().sims.find((x) => x.id === simId);
+        if (!sim) return;
+        const xmlExtra = withAeroTable(sim.xmlExtra, kind, table);
+        if (!table && (xmlExtra?.length ?? 0) === (sim.xmlExtra?.length ?? 0)) return;
         recordStep();
-        set((s) => ({ sims: withXmlExtra(s.sims, active.id, xmlExtra) }));
+        set((s) => ({ sims: withXmlExtra(s.sims, sim.id, xmlExtra) }));
       },
       setFlightExtension: (kind, value) => {
         const active = selectActive(get());

@@ -25,8 +25,8 @@ export interface RodLean {
 }
 
 /**
- * As `SimulationOptions.getLaunchRodDirection`: into the wind, the rod leans toward where the pad wind comes from,
- * and a negative angle leans it the other way.
+ * Into the wind, the rod leans toward where the pad wind comes from (`rodHeadingDeg`, which reads an AGL profile at the
+ * pad, not as desktop), and a negative angle leans it the other way.
  */
 export function rodLean(l: LaunchConditions): RodLean {
   const heading = rodHeadingDeg(l);

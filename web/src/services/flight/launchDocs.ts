@@ -125,6 +125,9 @@ export function launchDocs(input: LaunchDocsInput): LaunchDocs {
     }
   }
 
+  // A grounded booster's bays stay on the pad.
+  const flyingTubes = new Set(flyingNodes(tree.components, config, (n) => n.type === 'bodytube').map((n) => n.id));
+
   return {
     designName: input.designName,
     simName: input.simName,
@@ -142,6 +145,6 @@ export function launchDocs(input: LaunchDocsInput): LaunchDocs {
       windAverage: input.launch.windAverage,
     },
     devices,
-    charges: chargeRows(tree),
+    charges: chargeRows(tree).filter((r) => flyingTubes.has(r.tubeId)),
   };
 }

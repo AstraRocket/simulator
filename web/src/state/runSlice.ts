@@ -14,6 +14,7 @@ import { customExpressionsOf } from '../services/flight/customExpressions';
 import { simulateInWorker, SimTimeoutError, SimCanceledError } from '../engine/simClient';
 import { designBlockerText } from '../services/flight/runnability';
 import { landingView, planRun, runProblems } from '../services/flight/runPlan';
+import { configDryMass } from '../services/design/buildRocket';
 import { errorText } from '../i18n/keyedError';
 import { withKey } from '../services/app/objectKeys';
 import type { WorkspaceState } from './store';
@@ -76,7 +77,7 @@ export const createRunSlice: StateCreator<WorkspaceState, [], [], RunSlice> = (s
       return Object.fromEntries(ids.filter((id) => s.sims.some((x) => x.id === id)).map((id) => [id, 'busy' as const]));
     }
     const prefs = s.simPrefs;
-    const plan = planRun(ids, s.sims, s.tree, s.configs, s.info?.massEmpty);
+    const plan = planRun(ids, s.sims, s.tree, s.configs, (config) => configDryMass(s.rocket, s.tree, config));
     const outcomes: Record<string, RunOutcome> = {};
     const ranOn = s.tree;
     if (plan.failedIds.length) {

@@ -17,6 +17,7 @@ import { badDimensions, overturnedFins } from '../../../src/services/design/requ
 import { designBlocker } from '../../../src/services/flight/runnability';
 import { profileEnds, shapeParamMax, shapeUsesParameter, stationRadius } from '../../../src/tree/shapeProfile';
 import { chainWithKernelEnds, withKernelEnds } from '../../../src/services/design/autoRadius';
+import { engineTree, IGNORED_KEY, isLeftOut } from '../../../src/services/design/engineTree';
 import {
   finCutContour,
   finMountOf,
@@ -25,9 +26,11 @@ import {
   finTabPoints,
   finSpan,
   bodyRadiusAt,
-  parentRadiusOf,
 } from '../../../src/tree/finPlanform';
+import { parentRadiusOf } from '../../testing/parentRadius';
 import { assemblyParentRadius, resolveAssemblyRadius } from '../../../src/tree/assembly';
+import { discDims, resolveDisc, tubeRadii } from '../../../src/tree/discGeometry';
+import { mountAngles } from '../../../src/services/report/markingGuide';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { kernelGeometry, loadEngine, walkTree, type KernelGeometry } from '../../testing/kernelGeometry';
 
@@ -508,6 +511,38 @@ function withAfterAssemblies(tree: RocketTree, seed: number): RocketTree {
   return { ...tree, components: tree.components.map(visit) };
 }
 
+// The engine builds without ignored parts (`engineTree`); a stage keeps at least one body part.
+function withIgnored(tree: RocketTree, seed: number): RocketTree {
+  const r = rng(seed + 0x6a09e667);
+  const visit = (node: ComponentNode): ComponentNode => {
+    const out: Record<string, unknown> = { ...node };
+    if (node.children) out['children'] = node.children.map(visit);
+    if (node.type !== 'stage' && !CHAIN_TYPES.has(node.type) && r() < 0.1) out[IGNORED_KEY] = true;
+    return out as unknown as ComponentNode;
+  };
+  const stage = (node: ComponentNode): ComponentNode => {
+    const kids = (node.children ?? []).map(visit);
+    let kept = kids.length;
+    const children = kids.map((kid) => {
+      if (kept < 2 || r() >= 0.25) return kid;
+      kept--;
+      return { ...kid, [IGNORED_KEY]: true } as ComponentNode;
+    });
+    return { ...node, children };
+  };
+  return { ...tree, components: tree.components.map(stage) };
+}
+
+/** Automatic body parts with an ignored body part right before or after them in the chain. */
+function besideIgnored(tree: RocketTree): number {
+  const chain = tree.components.flatMap((s) => s.children ?? []);
+  const automatic = (n: ComponentNode) =>
+    n['outerRadiusAuto'] === true || n['foreRadiusAuto'] === true || n['aftRadiusAuto'] === true;
+  return chain.filter(
+    (n, i) => !isLeftOut(n) && automatic(n) && [chain[i - 1], chain[i + 1]].some((m) => m && isLeftOut(m)),
+  ).length;
+}
+
 const NO_WALL = '-no-wall';
 
 const PACKED: Partial<Record<string, string>> = {
@@ -601,7 +636,68 @@ function withPlacements(tree: RocketTree, seed: number): RocketTree {
   return { ...tree, components: tree.components.map(visit) };
 }
 
+/**
+ * Cases the generator leaves out, from a stream of their own so every other part of a seed is unchanged: a planar fin
+ * set's `rotation`, internal parts inside a filled part, a disc inside a coupler, inner tube or mass component (where
+ * `RadiusRingComponent.getOuterRadius` reads a bore, or none), and a centering ring with a fixed outer radius.
+ */
+function withInsides(tree: RocketTree, seed: number): RocketTree {
+  const r = rng(seed + 0x1f83d9ab);
+  const chance = (p: number) => r() < p;
+  const between = (lo: number, hi: number) => lo + r() * (hi - lo);
+  const round = (v: number) => Math.round(v * 1e4) / 1e4;
+  let n = 0;
+  const id = (type: string) => `${type}i${++n}`;
+  const at = (len: number) => ({ method: 'top', offset: round(between(0, Math.max(len * 0.8, 0))) });
+  const disc = (len: number): ComponentNode =>
+    (chance(0.5)
+      ? { type: 'bulkhead', id: id('bulkhead'), length: 0.004, outerRadiusAuto: true, position: at(len) }
+      : {
+          type: 'centeringring',
+          id: id('centeringring'),
+          length: 0.004,
+          outerRadiusAuto: true,
+          innerRadiusAuto: chance(0.5),
+          innerRadius: 0.004,
+          position: at(len),
+        }) as unknown as ComponentNode;
+  const visit = (node: ComponentNode): ComponentNode => {
+    const out: Record<string, unknown> = { ...node };
+    const kids = (node.children ?? []).map(visit);
+    const len = num(node, 'length', 0);
+    const filled = node['filled'] === true;
+    if (node.type === 'trapezoidfinset' || node.type === 'ellipticalfinset' || node.type === 'freeformfinset') {
+      if (chance(0.4)) out['rotation'] = round(between(-2 * Math.PI, 2 * Math.PI));
+    }
+    if (filled && chance(0.6)) {
+      kids.push(disc(len));
+      if (chance(0.5)) {
+        kids.push({
+          type: 'masscomponent',
+          id: id('masscomponent'),
+          mass: 0.02,
+          length: round(between(0.01, Math.max(0.011, len * 0.3))),
+          radiusAuto: true,
+          radius: 0.005,
+          position: at(len * 0.5),
+        } as unknown as ComponentNode);
+      }
+    }
+    if ((node.type === 'tubecoupler' || node.type === 'innertube' || node.type === 'masscomponent') && chance(0.5)) {
+      kids.push(disc(len));
+    }
+    if (node.type === 'centeringring' && chance(0.3)) {
+      out['outerRadiusAuto'] = false;
+      out['outerRadius'] = round(between(0.006, 0.04));
+    }
+    if (kids.length) out['children'] = kids;
+    return out as unknown as ComponentNode;
+  };
+  return { ...tree, components: tree.components.map(visit) };
+}
+
 const ASSEMBLY_DESIGNS = 200;
+const IGNORED_DESIGNS = 100;
 
 // The kernel counts an on-axis assembly as in line, so an automatic tube's neighbor can sit across one.
 function generateAssemblies(seed: number): RocketTree {
@@ -1332,7 +1428,9 @@ function compare(
       if (noSize.has(parentId)) noSize.add(id);
       continue;
     }
-    if (unresolvedIn(node, k)) {
+    // A disc in a part with no bore (a filled part, a mass component) resolves to 0 (`plateOuter`), so it is compared.
+    const noBore = parent?.type === 'masscomponent' || parent?.['filled'] === true;
+    if (unresolvedIn(node, k) && !(noBore && (node.type === 'bulkhead' || node.type === 'centeringring'))) {
       unresolved += 1;
       noSize.add(id);
       skip.add(id);
@@ -1340,7 +1438,9 @@ function compare(
     }
     const auto = (flag: string) => node[flag] === true;
     const keyless = unplaced.has(id) ? ', no position key' : '';
-    const inside = `${keyless}${parent ? ` in a ${parent.type}` : ''}`;
+    // Fins stand on the outer surface, so only an internal part names a filled parent.
+    const filledParent = parent?.['filled'] === true && !node.type.endsWith('finset') ? 'filled ' : '';
+    const inside = `${keyless}${parent ? ` in a ${filledParent}${parent.type}` : ''}`;
     switch (node.type) {
       case 'nosecone': {
         // The base is the aft end, or the fore end when the cone is turned round.
@@ -1384,13 +1484,34 @@ function compare(
           k.outerRadius,
         );
         break;
-      case 'centeringring':
-        check(`centering ring automatic outer radius${inside}`, node['outerRadius'], k.outerRadius);
+      case 'centeringring': {
+        // As the 3D view, print export, aft view and schematic size it (`resolveDisc`).
+        const drawn = resolveDisc(tree, id);
+        const fixed = auto('outerRadiusAuto') ? '' : ', outer radius fixed';
+        // `RadiusRingComponent.setInnerRadius` widens the outer radius to a wider stated bore.
+        const wider =
+          !auto('innerRadiusAuto') && num(node, 'innerRadius', 0) > (drawn?.outerR ?? 0) + TOL
+            ? ', stated bore wider than the outer radius'
+            : '';
+        // In a part with no bore nothing is stored, and the drawn size below is the one read.
+        if (node['outerRadius'] !== undefined) {
+          check(
+            `centering ring ${fixed ? '' : 'automatic '}outer radius${wider}${inside}`,
+            node['outerRadius'],
+            k.outerRadius,
+          );
+        }
         if (auto('innerRadiusAuto'))
-          check(`centering ring automatic bore${inside}`, node['innerRadius'], k.innerRadius);
+          check(`centering ring automatic bore${fixed}${inside}`, node['innerRadius'], k.innerRadius);
+        note(`centering ring drawn outer radius${fixed}${wider}${inside}`, drawn?.outerR, k.outerRadius);
+        note(`centering ring drawn bore${fixed}${wider}${inside}`, drawn?.innerR, k.innerRadius);
         break;
+      }
       case 'bulkhead':
-        check(`bulkhead automatic outer radius${inside}`, node['outerRadius'], k.outerRadius);
+        if (node['outerRadius'] !== undefined) {
+          check(`bulkhead automatic outer radius${inside}`, node['outerRadius'], k.outerRadius);
+        }
+        note(`bulkhead drawn outer radius${inside}`, resolveDisc(tree, id)?.outerR, k.outerRadius);
         break;
       case 'tubecoupler':
         check(`tube coupler automatic outer radius${inside}`, node['outerRadius'], k.outerRadius);
@@ -1448,6 +1569,13 @@ function compare(
       case 'ellipticalfinset':
       case 'freeformfinset': {
         const where = parent?.['flipped'] === true ? `${keyless} in a flipped nosecone` : inside;
+        if (f) {
+          // The first fin's angle and the fin count, as the 3D view, aft view and marking guide place them.
+          const angles = mountAngles(node);
+          const turned = node['rotation'] !== undefined ? ', turned' : '';
+          note(`${node.type} first fin angle${turned}${where}`, angles[0], f['rotation'], sameAngle);
+          note(`${node.type} fin count${where}`, angles.length, f['finCount']);
+        }
         check(`fin tab depth limit${where}`, parentRadiusOf(tree, id), k.maxTabHeight);
         const mount = finMountOf(tree, id);
         const span = kernelSpan(node, k);
@@ -1638,6 +1766,11 @@ function compare(
 const SHOULDER_SIDES: Record<string, ('' | 'fore' | 'aft')[]> = { nosecone: [''], transition: ['fore', 'aft'] };
 const SHOULDERS_PER_DESIGN = 3;
 
+const withSeed =
+  (id: string, seeded: Record<string, unknown>) =>
+  (n: ComponentNode): ComponentNode =>
+    n.id === id ? { ...n, ...seeded } : n.children ? { ...n, children: n.children.map(withSeed(id, seeded)) } : n;
+
 function shoulderSeedMisses(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped
   engine: any,
@@ -1681,6 +1814,12 @@ function shoulderSeedMisses(
       continue;
     }
     const app = findNode(updateNode(base, id, { [key('Length')]: length }), id)!;
+    // The kernel's seed as the size rules store it: a 0 radius is seeded as a build seeds it, the wall held to it.
+    const seeded = Object.fromEntries(['Length', 'Radius', 'Thickness', 'Capped'].map((f) => [key(f), kernel[key(f)]]));
+    const settled =
+      kernel['error'] === undefined
+        ? findNode(syncDerived({ ...base, components: base.components.map(withSeed(id, seeded)) }), id)!
+        : kernel;
     const what = `${node['flipped'] === true ? 'flipped ' : ''}${node.type}${side ? ` ${side}` : ''} shoulder seed`;
     for (const [field, same] of [
       ['Radius', close],
@@ -1690,7 +1829,7 @@ function shoulderSeedMisses(
       const rule = `${what} ${field.toLowerCase()}${inside}`;
       checked.set(rule, (checked.get(rule) ?? 0) + 1);
       const a = app[key(field)];
-      const b = kernel['error'] ?? kernel[key(field)];
+      const b = kernel['error'] ?? settled[key(field)];
       if (!(same as (x: unknown, y: unknown) => boolean)(a, b)) {
         misses.push({ rule, design, part: id, app: String(a), kernel: String(b) });
       }
@@ -1731,7 +1870,10 @@ describe('app geometry matches the kernel', () => {
     let unresolved = 0;
     const checked = new Map<string, number>();
     for (let seed = 1; seed <= DESIGNS; seed++) {
-      const generated = withKeyless(withPlacements(withAbsolutes(withExtras(generate(seed), seed), seed), seed), seed);
+      const generated = withInsides(
+        withKeyless(withPlacements(withAbsolutes(withExtras(generate(seed), seed), seed), seed), seed),
+        seed,
+      );
       const stored = kernelGeometry(engine, generated);
       const tree = syncDerived(generated);
       const r = compare(`seed ${seed}`, tree, kernelGeometry(engine, tree, { fields: true }), stored);
@@ -1830,6 +1972,36 @@ describe('app geometry matches the kernel', () => {
       'flipped nosecone shoulder seed radius in a stage',
       'transition fore shoulder seed radius in a stage',
       'transition aft shoulder seed radius in a stage',
+      // `withInsides`.
+      'trapezoidfinset first fin angle, turned in a bodytube',
+      'ellipticalfinset first fin angle, turned in a bodytube',
+      'freeformfinset first fin angle, turned in a bodytube',
+      'freeformfinset first fin angle, turned in a nosecone',
+      'freeformfinset first fin angle, turned in a transition',
+      'trapezoidfinset fin count in a bodytube',
+      'bulkhead automatic outer radius in a bodytube',
+      'bulkhead drawn outer radius in a bodytube',
+      'bulkhead drawn outer radius in a nosecone',
+      'bulkhead drawn outer radius in a transition',
+      'bulkhead drawn outer radius in a tubecoupler',
+      'bulkhead drawn outer radius in a innertube',
+      'bulkhead drawn outer radius in a masscomponent',
+      'centering ring drawn outer radius in a bodytube',
+      'centering ring drawn outer radius in a tubecoupler',
+      'centering ring drawn outer radius in a innertube',
+      'centering ring drawn outer radius in a nosecone',
+      'centering ring drawn bore in a bodytube',
+      'centering ring outer radius in a bodytube',
+      'centering ring drawn outer radius, outer radius fixed in a bodytube',
+      'centering ring drawn bore, outer radius fixed in a bodytube',
+      // Inside a filled part, whose bore is 0 (`withInsides`).
+      'bulkhead automatic outer radius in a filled bodytube',
+      'bulkhead drawn outer radius in a filled bodytube',
+      'centering ring drawn outer radius in a filled bodytube',
+      'centering ring drawn outer radius in a filled nosecone',
+      'bulkhead drawn outer radius in a filled transition',
+      'mass component automatic packed radius in a filled bodytube',
+      'mass component drawn packed radius in a filled bodytube',
     ]) {
       expect(checked.get(rule) ?? 0, rule).toBeGreaterThan(5);
     }
@@ -1883,6 +2055,30 @@ describe('app geometry matches the kernel', () => {
       expect(checked.get(rule) ?? 0, rule).toBeGreaterThan(5);
     }
     expect(unresolved).toBeLessThan(ASSEMBLY_DESIGNS);
+  });
+
+  it(`over ${IGNORED_DESIGNS} generated designs with ignored parts`, async () => {
+    const engine = await loadEngine();
+    const misses: Miss[] = [];
+    let unresolved = 0;
+    let beside = 0;
+    const flown = (t: RocketTree) => engineTree(t, 'flight');
+    for (let seed = 1; seed <= IGNORED_DESIGNS; seed++) {
+      const marked = withIgnored(
+        withKeyless(withPlacements(withAbsolutes(withExtras(generate(seed), seed), seed), seed), seed),
+        seed,
+      );
+      beside += besideIgnored(marked);
+      const stored = kernelGeometry(engine, flown(marked));
+      const tree = flown(syncDerived(marked));
+      const r = compare(`ignored seed ${seed}`, tree, kernelGeometry(engine, tree, { fields: true }), stored);
+      misses.push(...r.misses);
+      unresolved += r.unresolved;
+      misses.push(...shoulderSeedMisses(engine, `ignored seed ${seed}`, tree).misses);
+    }
+    expect(report(misses, IGNORED_DESIGNS)).toEqual([]);
+    expect(beside).toBeGreaterThan(20);
+    expect(unresolved).toBeLessThan(IGNORED_DESIGNS);
   });
 
   it(`over ${Object.keys(CHAIN_DESIGNS).length} hand-built chains of automatic tubes`, async () => {
@@ -2030,6 +2226,48 @@ describe('keyless nose cones and tubes are read at the kernel radius', () => {
     } as unknown as RocketTree);
     const want = kernelGeometry(engine, tree).get('bh')!.outerRadius;
     expect(findNode(tree, 'bh')!['outerRadius']).toBeCloseTo(want!, 12);
+  });
+});
+
+describe('an automatic disc inside a mass component', () => {
+  it('is drawn at the kernel radius in every view', async () => {
+    const engine = await loadEngine();
+    const disc = (id: string, type: string) => ({ id, type, length: 0.005, outerRadiusAuto: true });
+    const tree = syncDerived({
+      components: [
+        {
+          id: 'stage',
+          type: 'stage',
+          children: [
+            { id: 'nose', type: 'nosecone', length: 0.1, aftRadius: 0.025, thickness: 0.001 },
+            {
+              id: 'tube',
+              type: 'bodytube',
+              length: 0.3,
+              outerRadius: 0.025,
+              thickness: 0.001,
+              children: [
+                {
+                  id: 'mass',
+                  type: 'masscomponent',
+                  length: 0.05,
+                  mass: 0.01,
+                  children: [disc('bh', 'bulkhead'), disc('ring', 'centeringring')],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    } as unknown as RocketTree);
+    const kernel = kernelGeometry(engine, tree);
+    const mass = findNode(tree, 'mass')!;
+    for (const id of ['bh', 'ring']) {
+      const want = kernel.get(id)!.outerRadius;
+      expect(typeof want, id).toBe('number');
+      expect(resolveDisc(tree, id)!.outerR, id).toBeCloseTo(want!, 12);
+      expect(discDims(findNode(tree, id)!, tubeRadii(mass), mass, 0)!.outerR, id).toBeCloseTo(want!, 12);
+    }
   });
 });
 

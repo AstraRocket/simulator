@@ -180,6 +180,53 @@ describe('syncAutoRadii', () => {
     t = updateNode(t, 'n', { aftRadius: 0.031 });
     expect(chainOf(t)[1]!['outerRadius']).toBeCloseTo(0.031, 9);
   });
+
+  it('skips an ignored part, as the engine never builds it', () => {
+    const t = syncAutoRadii(
+      stage([
+        { type: 'nosecone', id: 'n', length: 0.1, aftRadius: 0.025, ignored: true } as unknown as ComponentNode,
+        {
+          type: 'bodytube',
+          id: 'b',
+          length: 0.3,
+          outerRadius: 0.025,
+          outerRadiusAuto: true,
+        } as unknown as ComponentNode,
+        tube('c', 0.019),
+      ]),
+    );
+    expect(chainOf(t)[1]!['outerRadius']).toBeCloseTo(0.019, 12);
+  });
+
+  it('sizes an ignored part as it would fly if turned back on', () => {
+    const t = syncAutoRadii(
+      stage([
+        { type: 'nosecone', id: 'n', length: 0.1, aftRadius: 0.025 } as unknown as ComponentNode,
+        { type: 'bodytube', id: 'b', length: 0.3, outerRadiusAuto: true, ignored: true } as unknown as ComponentNode,
+        tube('c', 0.019),
+      ]),
+    );
+    expect(chainOf(t)[1]!['outerRadius']).toBeCloseTo(0.025, 12);
+  });
+
+  it('bores a ring around the flown mounts only', () => {
+    const mount = (id: string, outerRadius: number, ignored: boolean) =>
+      ({ type: 'innertube', id, length: 0.1, outerRadius, thickness: 0.0005, ignored }) as unknown as ComponentNode;
+    const t = syncAutoRadii(
+      stage([
+        {
+          ...tube('b', 0.026),
+          children: [
+            mount('wide', 0.02, true),
+            mount('narrow', 0.01, false),
+            { type: 'centeringring', id: 'cr', length: 0.003, outerRadiusAuto: true, innerRadiusAuto: true },
+          ],
+        } as unknown as ComponentNode,
+      ]),
+    );
+    const ring = (chainOf(t)[0]!.children as ComponentNode[])[2]!;
+    expect(ring['innerRadius']).toBeCloseTo(0.01, 12);
+  });
 });
 
 describe('the neighbor an automatic tube remembers', () => {

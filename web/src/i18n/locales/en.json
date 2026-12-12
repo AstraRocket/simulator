@@ -420,6 +420,7 @@
     "contributorsAll": "See all contributors on GitHub",
     "enginePin": "Engine extracted from OpenRocket commit <commitLink>{{ref}}</commitLink>, dated {{date}}.",
     "engines": "OpenRocket engine {{openrocket}} · Astra engine {{astra}}",
+    "enginesVersioned": "OpenRocket engine {{java}} (OpenRocket {{openrocket}}) · Astra engine {{astra}}",
     "compatibility": "Browser compatibility",
     "privacy": "Privacy",
     "close": "Close"
@@ -675,6 +676,7 @@
     },
     "mainHighSpeedWarn": "Main deploy speed (max)",
     "mainLowSpeedWarn": "Main deploy speed (min)",
+    "drogueLowSpeedWarn": "Drogue deploy speed (min)",
     "railExitMinHint": "Below this the fins have too little airflow to steer, so the rocket can weathercock into the wind or go unstable as it leaves the launcher.",
     "simModel": "Flight model",
     "guideAwareRodClearance": "Guide-aware launcher clearance",
@@ -702,6 +704,7 @@
     "deploySpeedWarnHint": "Single deployment (no drogue): above this speed, opening the parachute risks zippering the airframe or tearing the canopy.",
     "mainHighSpeedWarnHint": "Dual deployment: above this the MAIN is coming out too fast. That usually means a drogue too small to slow the rocket, or a main set to deploy too high.",
     "mainLowSpeedWarnHint": "Dual deployment: below this the main opens while the rocket is barely descending, which normally means it deployed near apogee: a slow descent from full altitude that drifts far.",
+    "drogueLowSpeedWarnHint": "Dual deployment: the slowest a drogue should open at apogee. Desktop OpenRocket saves this limit but does not warn on it yet, so neither does this app.",
     "materialsNote": "What a newly added part is made of. The material is assigned to the part when you add it, so it shows in the panel and travels with the design. Parts already in the rocket are not changed.",
     "materialSlot": {
       "parachute_surface": "Parachute canopy",
@@ -959,7 +962,7 @@
     "exitTwr": "Thrust/weight at exit",
     "exitTwrSub": "ratio",
     "exitAoa": "Angle of attack at exit",
-    "maxWind": "Max wind for {{angle}}",
+    "maxWindEstimated": "Max wind for {{angle}} (est.)",
     "railNeeded": "Launcher length needed",
     "railNeeded_rail": "Rail length needed",
     "railNeeded_rod": "Rod length needed",
@@ -1145,6 +1148,7 @@
     "fieldDescriptions": "Include field descriptions",
     "flightEvents": "Include flight events",
     "commentChar": "Comment character",
+    "commentCharFormula": "Not changed: a comment can't start with = + - or @, which spreadsheets read as a formula.",
     "stage": "Stage to export",
     "export": "Export",
     "head": {
@@ -1353,6 +1357,10 @@
     "recordTitle": "Record the flight from launch to landing as a video, with altitude, speed and time drawn in. Pausing ends the recording.",
     "recordStop": "Stop recording and save the video",
     "recordFailed": "Recording failed: {{message}}",
+    "recordUnsupported": "This browser cannot record video.",
+    "recordNoCanvas": "This browser has no 2D canvas to record into.",
+    "recorderFailed": "The video recorder failed.",
+    "recordSaveFailed": "Could not save the video file.",
     "playbackSpeed": "Playback speed",
     "exportCsv": "Download flight data as CSV",
     "zoomIn": "Zoom in",
@@ -1594,7 +1602,6 @@
     "rktEllipticalOnBody": "This design contains an elliptical fin set on a nose cone or transition, which cannot be mounted there.",
     "rktIncompatible": "Left out a part that cannot be attached where the file puts it: {{part}} on {{parent}}.",
     "rktSecantOgive": "{{part}}: RockSim's secant ogive was imported as a tangent ogive, which bulges less.",
-    "rktShapeParameter": "{{part}}: the shape parameter {{value}} is outside the range this app supports, so {{used}} is used.",
     "rktDrilledCore": "{{part}}: the drilled core is not supported, so the mass and CG are those of a solid nose cone.",
     "rktSurfaceDensity": "{{part}}: the file gives its material as a surface density (mass per area) but not the thickness needed to convert it, so the part flies with the default material.",
     "rktLineDensity": "{{part}}: the file gives its material as a line density (mass per length) but not the cross-section needed to convert it, so the part flies with the default material.",
@@ -1629,6 +1636,8 @@
     "clusterUnknown": "{{part}}: the file names a cluster configuration \"{{value}}\" this app does not have, so a single motor tube is used.",
     "deployEventUnknown": "{{part}}: the file names a deployment event \"{{value}}\" this app does not have, so the default event is used.",
     "separationEventUnknown": "{{part}}: the file names a separation event \"{{value}}\" this app does not have, so the default event is used.",
+    "radiusMethodUnknown": "{{part}}: the file names a radius position method \"{{value}}\" this app does not have, so the distance is measured from the parent's surface.",
+    "angleMethodUnknown": "{{part}}: the file names an angle position method \"{{value}}\" this app does not have, so the angle is measured relative to the parent.",
     "finPointsUnreadable": "{{part}}: {{count}} outline points in the file could not be read and were ignored.",
     "finPointsTooFew": "{{part}}: the file gives fewer than three usable outline points, so the default freeform outline is used.",
     "motorNoDesignation": "Motor mount \"{{mount}}\": the file's motor has no designation, so it could not be looked up.",
@@ -1708,7 +1717,8 @@
     "pasteEmpty": "Nothing to paste: cut or copy a part first",
     "pasteNowhere": "A {{part}} can't go in or after {{target}}",
     "theDesign": "the design",
-    "ignoredTag": "ignored"
+    "ignoredTag": "ignored",
+    "ignoredInside": "inside an ignored part"
   },
   "prop": {
     "selectHint": "Select a component in the tree or drawing to edit its properties.",
@@ -1726,6 +1736,8 @@
     "offset": "Offset",
     "length": "Length",
     "thickness": "Thickness",
+    "wallLeavesNoBore": "Not changed: the wall must leave an inner diameter of at least {{least}}.",
+    "shoulderNeedsDiameter": "Not changed: a shoulder with a length needs a diameter above 0.",
     "filled": "Filled",
     "comment": "Comment",
     "foreDiameter": "Fore diameter",
@@ -2116,6 +2128,7 @@
     "importHint": "The image is read as black and white, so use a solid dark shape on a light background. The fin must touch the bottom edge, which becomes its root. One pixel is one millimeter, so scale the fin afterward.",
     "badImage": "No fin found. The shape must be solid and dark, and it must touch the bottom edge of the image.",
     "imageTooComplex": "The outline is too detailed to trace. Use a simpler, solid shape.",
+    "imageTooLarge": "The image is too large to trace (over {{max}} megapixels). Use a smaller image.",
     "imageUnreadable": "That file could not be read as an image."
   },
   "material": {
@@ -2175,6 +2188,8 @@
     "result": "{{lib}}: {{added}} added, {{replaced}} replaced, {{refused}} refused",
     "settingsRestored": "Settings: restored",
     "settingsRefused": "Settings: could not be read, yours are unchanged",
+    "decalsNotStored_one": "{{count}} decal image could not be stored: browser storage is full. It shows until you reload, then it is gone.",
+    "decalsNotStored_other": "{{count}} decal images could not be stored: browser storage is full. They show until you reload, then they are gone.",
     "lib": {
       "materials": "Custom Materials",
       "parts": "Custom Parts",
@@ -2489,7 +2504,7 @@
     "laterTitle": "Remind me again in about {{hours}} hours",
     "dismiss": "Dismiss",
     "otherTab": "The app was updated in another tab.",
-    "otherTabHeld": "This tab was not reloaded, so the work in it is kept. Reload when you are ready.",
+    "otherTabHeld": "This tab was not reloaded, so the work in it is kept. Running a simulation or opening a dialog you have not opened yet needs the reload. Reload when you are ready.",
     "check": "Check for updates",
     "checking": "Checking…",
     "upToDate": "You are running the latest version.",
@@ -2537,7 +2552,22 @@
     "lineDensityOutlier": "{{part}}: a cord density of {{density}} {{unit}} is far outside what real cords weigh, likely a unit slip. Pick the part again from the parts list, or set its material.",
     "motorBlocked": "{{part}}: motor \"{{motor}}\" runs {{overlap}} into {{blocker}}, so it could not be loaded in the real rocket. The simulation still flies it. Move {{blocker}}, add motor overhang, or pick a shorter motor.",
     "motorBlockedBehind": "{{part}}: motor \"{{motor}}\" sticks out of its mount into {{blocker}}, which is in its way, so it could not be loaded in the real rocket. The simulation still flies it. Move {{blocker}}, widen it, or reduce the motor overhang.",
-    "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm across and the mount's bore is {{bore}} mm, so the real rocket could not be built this way. The simulation still flies it. Pick a motor that fits, or check the mount's inner diameter."
+    "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm across and the mount's bore is {{bore}} mm, so the real rocket could not be built this way. The simulation still flies it. Pick a motor that fits, or check the mount's inner diameter.",
+    "tubeFinTooThin": "{{part}}: the tube fins are 0.1 mm or less in radius, too thin to be hollow or to build. Make them wider.",
+    "dismissNote": "Dismiss note"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}}: the wall was thicker than the radius, so it was set to the radius and the part is now solid.",
+    "shellWall": "{{part}}: the wall was thicker than the widest radius, so it was set to that radius and the shell is now solid.",
+    "ringOuter": "{{part}}: the outer diameter was smaller than the inner diameter, so it was raised to match it.",
+    "ringBore": "{{part}}: the inner diameter was larger than the automatic outer diameter, so it was reduced to match it.",
+    "railButton": "{{part}}: the rail button's sizes did not fit together, so they were adjusted to fit.",
+    "shoulderEnd": "{{part}}: a shoulder was wider than the end it fits into, so it was narrowed to that end.",
+    "shoulderSeed": "{{part}}: a shoulder had a length but no diameter, so it was given the diameter the simulation flies.",
+    "shoulderWall": "{{part}}: a shoulder wall was thicker than the shoulder's radius, so it was set to the radius.",
+    "finTab": "{{part}}: the fin tab was deeper than the body radius at the tab, so it was made shallower to fit.",
+    "shapeParameter": "{{part}}: the shape parameter was outside the shape's range, so it was set to the nearest value in range.",
+    "range": "{{part}}: the value of {{field}} was out of range, so it was set to the nearest allowed value."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "The recovery device opened while the rocket was still moving fast. The shock loads the airframe and the canopy at once: it can zipper the body tube, tear the chute or pull the shroud lines out. Deploy nearer apogee, or fly dual-deployment with a drogue and a lower main.",

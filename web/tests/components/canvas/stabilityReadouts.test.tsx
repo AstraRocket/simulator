@@ -114,6 +114,24 @@ describe('the static statistics layout', () => {
   });
 });
 
+describe('the info card units', () => {
+  afterEach(() => localStorage.clear());
+
+  it('follows the Stats unit chips, not the global unit', () => {
+    seedSettings({
+      unitOverrides: { 'stats.length': 'in', 'stats.mass': 'oz', 'stats.cg': 'in', 'stats.cp': 'in' },
+    });
+    renderWithProviders(<InfoOverlay info={info()} />);
+    const cells = [...document.querySelectorAll('td:last-child')].map((td) => td.textContent ?? '');
+    expect(cells.slice(0, 4)).toEqual([
+      expect.stringMatching(/ in$/),
+      expect.stringMatching(/ oz$/),
+      expect.stringMatching(/ in$/),
+      expect.stringMatching(/ in$/),
+    ]);
+  });
+});
+
 describe('fineness with no reference diameter', () => {
   it('shows the no-value glyph, not a computed 0.0', () => {
     renderWithProviders(<StabilityBadge info={info({ refDiameter: 0 })} expanded onToggle={() => {}} />);

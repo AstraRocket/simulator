@@ -3,6 +3,7 @@ import { sharedLauncher, withLauncher } from '../services/design/launcher';
 import type { RocketTree } from '../engine/types';
 import { primaryMotor, type FlightConfig } from '../services/flight/flightConfigs';
 import { configPowerClass } from '../services/flight/powerClass';
+import { configDryMass } from '../services/design/buildRocket';
 import { isComplete } from '../services/flight/requiredLaunch';
 import {
   effectivePrefs,
@@ -44,7 +45,11 @@ export function flyableSim(s: WorkspaceState, set: (patch: Partial<WorkspaceStat
   const sim = s.sims.find((x) => x.id === simId);
   if (!sim) return null;
   const config = configOf(s.configs, sim);
-  const reason = unflyable(sim, primaryMotor(s.tree, config), configPowerClass(s.tree, config, s.info?.massEmpty));
+  const reason = unflyable(
+    sim,
+    primaryMotor(s.tree, config),
+    configPowerClass(s.tree, config, configDryMass(s.rocket, s.tree, config)),
+  );
   if (reason) {
     set({ err: unflyableText({ id: sim.id, name: sim.name, reason }, launcherT(s.tree, [sim]), displayUnits()) });
     return null;

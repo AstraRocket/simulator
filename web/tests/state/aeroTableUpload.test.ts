@@ -26,7 +26,7 @@ describe('setAeroTable', () => {
 
   it('travels with a duplicate', () => {
     s().setAeroTable('drag', TABLE);
-    s().duplicateSim(active().id);
+    s().duplicateSims([active().id]);
     expect(aeroTablesOf(active().xmlExtra)).toEqual({ dragLookup: TABLE.rows });
   });
 });

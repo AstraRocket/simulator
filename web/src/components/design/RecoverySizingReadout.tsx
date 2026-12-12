@@ -18,7 +18,7 @@ import { commitWith } from './fieldHelpers';
 import { ReadoutOpener } from './ReadoutOpener';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { deviceStageIndex, stageDescent } from '../../services/flight/stageDescent';
-import { useStageMasses } from '../canvas/useRecoveryMass';
+import { keptDryMass } from '../../services/design/buildRocket';
 
 export function RecoverySizingReadout({ node, onChange, onCommit }: NodeEditProps) {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
     const name = kernelComponentName(node);
     return { id: node.id, name, nameShared: sharedDeviceNames(tree.components).has(name) };
   }, [node, tree]);
-  const stageMasses = useStageMasses();
+  const rocket = useWorkspaceStore((s) => s.rocket);
   const sizing = useMemo(() => {
     const flown = deviceDescent(result, device);
     const whole = descentMass(info?.mass, flownMotorCopies(tree, config));
@@ -68,14 +68,15 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
     if (whole == null) return null;
     // With no run, a stage that separates comes down without the rest.
     const index = deviceStageIndex(tree, node.id as string);
-    const stage = index == null ? null : stageDescent(tree, config, index, stageMasses);
+    const stage =
+      index == null ? null : stageDescent(tree, config, index, (keep) => keptDryMass(rocket, tree, config, keep));
     return {
       mass: stage?.mass ?? whole,
       rate: null,
       measured: false,
       branch: stage?.alone ? stageLabel(t, stage.alone.index, stage.alone.name) : '',
     };
-  }, [info?.mass, tree, config, result, device, node.id, stageMasses, t]);
+  }, [info?.mass, tree, config, result, device, node.id, rocket, t]);
 
   if (sizing == null) return <p className="mt-3 text-xs text-ink-muted">{t('recovery.needsMotor')}</p>;
   return (

@@ -83,6 +83,14 @@ describe('the base drag hack', () => {
     expect(aftParts(loaded).map((n) => n.id)).toEqual(['n', 'b']);
   });
 
+  it('lifts the cone it writes behind an ignored tail part of another width', () => {
+    const t = design([tube(), tube({ id: 'wide', outerRadius: 0.05, ignored: true })], { baseDragHack: true });
+    const saved = withBaseDragHack(t, 'Base drag hack');
+    const loaded = liftBaseDragHack({ ...saved, baseDragHack: undefined });
+    expect(loaded.baseDragHack).toBe(true);
+    expect(aftParts(loaded).map((n) => n.id)).toEqual(['n', 'b', 'wide']);
+  });
+
   // The tube in front is 0.02 m in radius: a hack cone is 0.02 m at its wide end and π × 0.04 m long.
   const piLong = Math.PI * 0.04;
 

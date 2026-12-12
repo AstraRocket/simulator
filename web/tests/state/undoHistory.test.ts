@@ -79,7 +79,7 @@ describe('undo history shares state by reference', () => {
     step(() => s().renameConfig(configId, 'Renamed'));
     step(() => s().commitEdit());
     step(() => s().addSim());
-    step(() => s().duplicateSim(s().activeId));
+    step(() => s().duplicateSims([s().activeId]));
     step(() => s().renameSim(s().activeId, 'Renamed'));
     step(() => s().commitEdit());
     step(() => s().toggleSimSelected(s().sims[0]!.id));
@@ -92,7 +92,7 @@ describe('undo history shares state by reference', () => {
     step(() => s().commitEdit());
     step(() => s().setSimConfig(s().activeId, s().configs[1]!.id));
     step(() => s().deleteConfig(s().configs[1]!.id));
-    step(() => s().deleteSim(s().sims[1]!.id));
+    step(() => s().deleteSims([s().sims[1]!.id]));
     const depth = s().past.length;
     expect(depth).toBeGreaterThan(20);
     for (let i = 0; i < depth; i++) step(() => s().undo());

@@ -27,8 +27,10 @@ import java.io.File;
  *
  * Prints every component that came back carrying a catalog part, every motor
  * that resolved and the digest it resolved to, every simulation with the status
- * the loader gave it, and then the loader's own warning set. Exit code 1 if
- * there are any warnings, so this can gate a change.
+ * the loader gave it, and then the loader's own warning set. A file desktop
+ * cannot open prints `FAILED:` and the exception, and the rest are still
+ * opened. Exit code 1 if there are any warnings or failures, so this can gate
+ * a change.
  */
 public class OrkCheck {
     public static void main(String[] args) throws Exception {
@@ -44,52 +46,64 @@ public class OrkCheck {
         int failed = 0;
         for (String path : args) {
             System.out.println("== " + path);
-            GeneralRocketLoader loader = new GeneralRocketLoader(new File(path));
-            OpenRocketDocument doc = loader.load();
-            // A reader that understood none of the parts can still finish with
-            // no warnings, so a rocket with nothing but stages fails too.
-            int parts = 0;
-            for (RocketComponent c : doc.getRocket()) {
-                if (!(c instanceof info.openrocket.core.rocketcomponent.Rocket)
-                        && !(c instanceof info.openrocket.core.rocketcomponent.AxialStage)) {
-                    parts++;
-                }
-            }
-            System.out.println("  " + parts + " components");
-            if (parts == 0) {
-                System.out.println("  FAILED: no components");
-                failed++;
-            }
-            for (RocketComponent c : doc.getRocket()) {
-                if (c.getPresetComponent() != null) {
-                    System.out.println("  part  " + c.getName() + " -> "
-                            + c.getPresetComponent().getManufacturer() + " "
-                            + c.getPresetComponent().getPartNo());
-                }
-            }
-            for (FlightConfiguration fc : doc.getRocket().getFlightConfigurations()) {
-                for (MotorConfiguration mc : fc.getActiveMotors()) {
-                    System.out.println("  motor " + mc.getMotor().getDesignation()
-                            + " (" + mc.getMotor().getDigest() + ")");
-                }
-            }
-            // Each simulation, with the status the loader gave it: LOADED means it
-            // read a result summary, NOT_SIMULATED that there was none.
-            for (Simulation sim : doc.getSimulations()) {
-                FlightData d = sim.getSimulatedData();
-                System.out.println("  sim   " + sim.getName() + " [" + sim.getStatus() + "] config "
-                        + sim.getFlightConfigurationId().key
-                        + (d != null ? " apogee " + d.getMaxAltitude() + " m" : ""));
-            }
-            if (loader.getWarnings().isEmpty()) {
-                System.out.println("  no warnings");
-            } else {
-                for (Warning w : loader.getWarnings()) {
-                    System.out.println("  WARNING: " + w);
-                }
+            try {
+                failed += check(path);
+            } catch (Exception e) {
+                System.out.println("  FAILED: " + e);
                 failed++;
             }
         }
         System.exit(failed == 0 ? 0 : 1);
+    }
+
+    /** Prints one file's report; nonzero if it warned or came back empty. */
+    private static int check(String path) throws Exception {
+        int failed = 0;
+        GeneralRocketLoader loader = new GeneralRocketLoader(new File(path));
+        OpenRocketDocument doc = loader.load();
+        // A reader that understood none of the parts can still finish with
+        // no warnings, so a rocket with nothing but stages fails too.
+        int parts = 0;
+        for (RocketComponent c : doc.getRocket()) {
+            if (!(c instanceof info.openrocket.core.rocketcomponent.Rocket)
+                    && !(c instanceof info.openrocket.core.rocketcomponent.AxialStage)) {
+                parts++;
+            }
+        }
+        System.out.println("  " + parts + " components");
+        if (parts == 0) {
+            System.out.println("  FAILED: no components");
+            failed++;
+        }
+        for (RocketComponent c : doc.getRocket()) {
+            if (c.getPresetComponent() != null) {
+                System.out.println("  part  " + c.getName() + " -> "
+                        + c.getPresetComponent().getManufacturer() + " "
+                        + c.getPresetComponent().getPartNo());
+            }
+        }
+        for (FlightConfiguration fc : doc.getRocket().getFlightConfigurations()) {
+            for (MotorConfiguration mc : fc.getActiveMotors()) {
+                System.out.println("  motor " + mc.getMotor().getDesignation()
+                        + " (" + mc.getMotor().getDigest() + ")");
+            }
+        }
+        // Each simulation, with the status the loader gave it: LOADED means it
+        // read a result summary, NOT_SIMULATED that there was none.
+        for (Simulation sim : doc.getSimulations()) {
+            FlightData d = sim.getSimulatedData();
+            System.out.println("  sim   " + sim.getName() + " [" + sim.getStatus() + "] config "
+                    + sim.getFlightConfigurationId().key
+                    + (d != null ? " apogee " + d.getMaxAltitude() + " m" : ""));
+        }
+        if (loader.getWarnings().isEmpty()) {
+            System.out.println("  no warnings");
+        } else {
+            for (Warning w : loader.getWarnings()) {
+                System.out.println("  WARNING: " + w);
+            }
+            failed++;
+        }
+        return failed;
     }
 }

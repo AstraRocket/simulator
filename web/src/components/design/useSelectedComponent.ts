@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/types';
-import { findMounts, findNode, findParent, siblingIndex } from '../../tree/findParts';
+import { findMounts, findNode, findParent, isFirstStage, siblingIndex } from '../../tree/findParts';
 import { hasCatalog } from '../../tree/componentKinds';
 import { stageNodes } from '../../tree/treeWalk';
 import { fitContextFor } from '../../services/parts/componentFit';
@@ -37,7 +37,7 @@ export function useSelectedComponent() {
   const isOnlyMount = !!node && node.motorMount === true && findMounts(tree).length === 1;
   const stages = stageNodes(tree);
   const isOnlyStage = !!node && node.type === 'stage' && stages.length <= 1;
-  const isFirstStage = !!node && node.type === 'stage' && stages[0]?.id === node.id;
+  const firstStage = !!selectedId && node?.type === 'stage' && isFirstStage(tree, selectedId);
   const stageBelow = !!selectedId && hasStageBelow(tree, selectedId);
   const coveredBy = useMemo(() => {
     const out: Partial<Record<OverrideKind, string>> = {};
@@ -76,7 +76,7 @@ export function useSelectedComponent() {
     canMoveUp: !!sib && sib.index > 0,
     canMoveDown: !!sib && sib.index < sib.count - 1,
     canRemove: !isOnlyStage,
-    isFirstStage,
+    isFirstStage: firstStage,
     coveredBy,
     parentRadius,
     fit,

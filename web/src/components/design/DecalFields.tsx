@@ -58,11 +58,14 @@ export function DecalFields({
   shown,
   disabled,
   onCommit,
+  onUpload = onCommit,
 }: {
   type: ComponentType;
   shown: PartAppearance;
   disabled: boolean;
   onCommit: (patch: Partial<PartAppearance>) => void;
+  /** Where an uploaded image is worn, once read; bound to the part rather than the selection. */
+  onUpload?: (patch: Partial<PartAppearance>) => void;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -75,8 +78,8 @@ export function DecalFields({
     if (decal) onCommit({ decal: { ...decal, ...patch } });
   };
   // Another image keeps the placement, as `AppearanceBuilder.setImage` does.
-  const wear = (image: Pick<PartDecal, 'name' | 'hash'>) =>
-    onCommit({ decal: { ...DECAL_DEFAULTS, ...decal, name: image.name, hash: image.hash } });
+  const wear = (image: Pick<PartDecal, 'name' | 'hash'>, commit = onCommit) =>
+    commit({ decal: { ...DECAL_DEFAULTS, ...decal, name: image.name, hash: image.hash } });
 
   const upload = async (f: File) => {
     setError(null);
@@ -93,7 +96,7 @@ export function DecalFields({
     const { hash, saved } = putDecalImage(bytes, mime);
     // The design already names this image: wear it under that name rather than saving a copy.
     const same = options.find((d) => d.hash === hash);
-    wear({ name: same?.name ?? decalPath(f.name), hash });
+    wear({ name: same?.name ?? decalPath(f.name), hash }, onUpload);
     if (!(await saved)) setError(t('prop.decalNotStored'));
   };
   const file = useFilePick({

@@ -42,6 +42,19 @@ describe('part flags in a .ork', () => {
     expect(exportOrk({ name: 'R', tree: back }).match(/<nosecone>/g)).toHaveLength(2);
   });
 
+  it('loads the base drag hack back as the flag behind an ignored tail part of another width', () => {
+    const t = tree({ baseDragHack: true });
+    const parts = t.components[0]!.children!;
+    parts[2] = { ...parts[2]!, outerRadius: 0.03 };
+    const back = parseDesignFile(exportOrk({ name: 'R', tree: t })).tree;
+    expect(back.baseDragHack).toBe(true);
+    expect(back.components[0]!.children!.map((n) => [n.type, n['ignored'] === true])).toEqual([
+      ['nosecone', false],
+      ['bodytube', false],
+      ['bodytube', true],
+    ]);
+  });
+
   // RockSim has no ignore tag, so the ignored tube is left out and the cone follows the last part kept.
   it('writes the base drag hack to RockSim as a massless transition from a point, and loads it back as the flag', () => {
     const { xml } = exportRkt('R', tree({ baseDragHack: true }));

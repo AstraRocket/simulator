@@ -420,6 +420,7 @@
     "contributorsAll": "Zobacz wszystkich współtwórców na GitHubie",
     "enginePin": "Silnik pochodzi z commita OpenRocket <commitLink>{{ref}}</commitLink> z dnia {{date}}.",
     "engines": "Silnik OpenRocket {{openrocket}} · Silnik Astra {{astra}}",
+    "enginesVersioned": "Silnik OpenRocket {{java}} (OpenRocket {{openrocket}}) · Silnik Astra {{astra}}",
     "compatibility": "Zgodność z przeglądarkami",
     "privacy": "Prywatność",
     "close": "Zamknij"
@@ -677,6 +678,7 @@
     },
     "mainHighSpeedWarn": "Prędkość otwarcia głównego (maks.)",
     "mainLowSpeedWarn": "Prędkość otwarcia głównego (min.)",
+    "drogueLowSpeedWarn": "Prędkość otwarcia hamującego (min.)",
     "railExitMinHint": "Poniżej tej wartości stateczniki mają za mały nadmuch, aby sterować, więc przy zejściu z prowadnicy rakieta może obrócić się w wiatr albo stracić stabilność.",
     "simModel": "Model lotu",
     "guideAwareRodClearance": "Uwzględniaj położenie prowadnic",
@@ -704,6 +706,7 @@
     "deploySpeedWarnHint": "Otwarcie jednostopniowe (bez spadochronu hamującego): powyżej tej prędkości otwarcie spadochronu grozi podłużnym rozerwaniem kadłuba albo rozdarciem czaszy.",
     "mainHighSpeedWarnHint": "Otwarcie dwustopniowe: powyżej tej wartości GŁÓWNY spadochron wychodzi za szybko, zwykle z powodu zbyt małego spadochronu hamującego albo zbyt wysoko ustawionego otwarcia głównego.",
     "mainLowSpeedWarnHint": "Otwarcie dwustopniowe: poniżej tej wartości główny spadochron otwiera się, gdy rakieta prawie nie opada, co zwykle oznacza otwarcie blisko apogeum: wolne opadanie z pełnej wysokości i duży dryf.",
+    "drogueLowSpeedWarnHint": "Otwarcie dwustopniowe: najmniejsza prędkość, przy której spadochron hamujący powinien otworzyć się w apogeum. OpenRocket na komputer zapisuje tę granicę, ale jeszcze nie ostrzega na jej podstawie, więc ta aplikacja też nie.",
     "materialsNote": "Z czego jest zrobiona nowo dodana część. Materiał zostaje przypisany do części w chwili dodania, więc widać go w panelu i jest zapisywany razem z projektem. Części, które już są w rakiecie, się nie zmieniają.",
     "materialSlot": {
       "parachute_surface": "Czasza spadochronu",
@@ -963,7 +966,7 @@
     "exitTwr": "Ciąg/ciężar przy zejściu",
     "exitTwrSub": "stosunek",
     "exitAoa": "Kąt natarcia przy zejściu",
-    "maxWind": "Maks. wiatr dla {{angle}}",
+    "maxWindEstimated": "Maks. wiatr dla {{angle}} (szac.)",
     "railNeeded": "Potrzebna długość wyrzutni",
     "railNeeded_rail": "Potrzebna długość szyny",
     "railNeeded_rod": "Potrzebna długość pręta",
@@ -1151,6 +1154,7 @@
     "fieldDescriptions": "Dołącz opisy pól",
     "flightEvents": "Dołącz zdarzenia lotu",
     "commentChar": "Znak komentarza",
+    "commentCharFormula": "Nie zmieniono: komentarz nie może zaczynać się od = + - ani @, bo arkusze kalkulacyjne odczytują to jako formułę.",
     "stage": "Stopień do wyeksportowania",
     "export": "Eksportuj",
     "head": {
@@ -1359,6 +1363,10 @@
     "recordTitle": "Nagraj lot od startu do lądowania jako wideo, z wysokością, prędkością i czasem. Pauza kończy nagrywanie.",
     "recordStop": "Zatrzymaj nagrywanie i zapisz wideo",
     "recordFailed": "Nagrywanie nie powiodło się: {{message}}",
+    "recordUnsupported": "Ta przeglądarka nie może nagrywać wideo.",
+    "recordNoCanvas": "Ta przeglądarka nie ma płótna 2D do nagrywania.",
+    "recorderFailed": "Rejestrator wideo zgłosił błąd.",
+    "recordSaveFailed": "Nie udało się zapisać pliku wideo.",
     "playbackSpeed": "Prędkość odtwarzania",
     "exportCsv": "Pobierz dane lotu jako CSV",
     "zoomIn": "Powiększ",
@@ -1604,7 +1612,6 @@
     "rktEllipticalOnBody": "Ten projekt zawiera zestaw stateczników eliptycznych na stożku dziobowym lub przejściu, gdzie nie można go zamontować.",
     "rktIncompatible": "Pominięto część, której nie można zamocować tam, gdzie umieszcza ją plik: {{part}} na {{parent}}.",
     "rktSecantOgive": "{{part}}: ostrołuk sieczny z RockSim zaimportowano jako ostrołuk styczny, który jest mniej wypukły.",
-    "rktShapeParameter": "{{part}}: parametr kształtu {{value}} jest poza zakresem obsługiwanym przez tę aplikację, więc użyto {{used}}.",
     "rktDrilledCore": "{{part}}: nawiercony rdzeń nie jest obsługiwany, więc masa i SC są takie jak dla pełnego stożka dziobowego.",
     "rktSurfaceDensity": "{{part}}: plik podaje materiał jako gęstość powierzchniową (masa na powierzchnię), ale nie grubość potrzebną do przeliczenia, więc część leci z materiałem domyślnym.",
     "rktLineDensity": "{{part}}: plik podaje materiał jako gęstość liniową (masa na długość), ale nie przekrój potrzebny do przeliczenia, więc część leci z materiałem domyślnym.",
@@ -1639,6 +1646,8 @@
     "clusterUnknown": "{{part}}: plik podaje układ klastra „{{value}}”, którego ta aplikacja nie zna, więc użyto pojedynczej rury silnika.",
     "deployEventUnknown": "{{part}}: plik podaje zdarzenie otwarcia „{{value}}”, którego ta aplikacja nie zna, więc używane jest zdarzenie domyślne.",
     "separationEventUnknown": "{{part}}: plik podaje zdarzenie rozdzielenia „{{value}}”, którego ta aplikacja nie zna, więc używane jest zdarzenie domyślne.",
+    "radiusMethodUnknown": "{{part}}: plik podaje metodę położenia promieniowego „{{value}}”, której ta aplikacja nie zna, więc odległość jest mierzona od powierzchni elementu nadrzędnego.",
+    "angleMethodUnknown": "{{part}}: plik podaje metodę położenia kątowego „{{value}}”, której ta aplikacja nie zna, więc kąt jest mierzony względem elementu nadrzędnego.",
     "finPointsUnreadable": "{{part}}: {{count}} punktów obrysu w pliku nie dało się odczytać i zostały pominięte.",
     "finPointsTooFew": "{{part}}: plik podaje mniej niż trzy użyteczne punkty obrysu, więc użyto domyślnego obrysu dowolnego.",
     "motorNoDesignation": "Gniazdo silnika „{{mount}}”: silnik w pliku nie ma oznaczenia, więc nie dało się go wyszukać.",
@@ -1718,7 +1727,8 @@
     "pasteEmpty": "Nie ma czego wkleić: najpierw wytnij lub skopiuj część",
     "pasteNowhere": "{{part}} nie może trafić do ani za {{target}}",
     "theDesign": "projekt",
-    "ignoredTag": "ignorowana"
+    "ignoredTag": "ignorowana",
+    "ignoredInside": "wewnątrz ignorowanej części"
   },
   "prop": {
     "selectHint": "Wybierz część w drzewie albo na rysunku, aby zmienić jej właściwości.",
@@ -1736,6 +1746,8 @@
     "offset": "Przesunięcie",
     "length": "Długość",
     "thickness": "Grubość",
+    "wallLeavesNoBore": "Nie zmieniono: ścianka musi zostawić średnicę wewnętrzną co najmniej {{least}}.",
+    "shoulderNeedsDiameter": "Nie zmieniono: ramię o niezerowej długości wymaga średnicy większej niż 0.",
     "filled": "Wypełnione",
     "comment": "Komentarz",
     "foreDiameter": "Średnica przednia",
@@ -2130,6 +2142,7 @@
     "importHint": "Obraz jest odczytywany jako czarno-biały, użyj więc jednolitego ciemnego kształtu na jasnym tle. Statecznik musi przylegać do dolnej krawędzi, która stanie się jego podstawą. Jeden piksel to jeden milimetr, więc przeskaluj statecznik później.",
     "badImage": "Nie znaleziono statecznika. Kształt musi być jednolity i ciemny oraz przylegać do dolnej krawędzi obrazu.",
     "imageTooComplex": "Obrys jest zbyt szczegółowy, aby go odwzorować. Użyj prostszego, jednolitego kształtu.",
+    "imageTooLarge": "Obraz jest za duży, aby go odwzorować (ponad {{max}} megapikseli). Użyj mniejszego obrazu.",
     "imageUnreadable": "Nie udało się odczytać tego pliku jako obrazu."
   },
   "material": {
@@ -2189,6 +2202,10 @@
     "result": "{{lib}}: dodano {{added}}, zastąpiono {{replaced}}, odrzucono {{refused}}",
     "settingsRestored": "Ustawienia: przywrócone",
     "settingsRefused": "Ustawienia: nieczytelne, Twoje pozostają bez zmian",
+    "decalsNotStored_one": "Nie udało się zapisać {{count}} obrazu naklejki: pamięć przeglądarki jest pełna. Będzie widoczny do przeładowania, potem zniknie.",
+    "decalsNotStored_few": "Nie udało się zapisać {{count}} obrazów naklejek: pamięć przeglądarki jest pełna. Będą widoczne do przeładowania, potem znikną.",
+    "decalsNotStored_many": "Nie udało się zapisać {{count}} obrazów naklejek: pamięć przeglądarki jest pełna. Będą widoczne do przeładowania, potem znikną.",
+    "decalsNotStored_other": "Nie udało się zapisać {{count}} obrazu naklejki: pamięć przeglądarki jest pełna. Będą widoczne do przeładowania, potem znikną.",
     "lib": {
       "materials": "Własne materiały",
       "parts": "Własne części",
@@ -2507,7 +2524,7 @@
     "laterTitle": "Przypomnij ponownie za około {{hours}} godz.",
     "dismiss": "Ukryj",
     "otherTab": "Aplikacja została zaktualizowana w innej karcie.",
-    "otherTabHeld": "Ta karta nie została odświeżona, więc praca w niej jest zachowana. Odśwież, gdy będziesz gotowy.",
+    "otherTabHeld": "Ta karta nie została odświeżona, więc praca w niej jest zachowana. Uruchomienie symulacji lub otwarcie okna, którego jeszcze nie otwierano, wymaga odświeżenia. Odśwież, gdy będziesz gotowy.",
     "check": "Sprawdź aktualizacje",
     "checking": "Sprawdzanie…",
     "upToDate": "Używasz najnowszej wersji.",
@@ -2555,7 +2572,22 @@
     "lineDensityOutlier": "{{part}}: gęstość linki {{density}} {{unit}} jest daleko poza tym, ile ważą prawdziwe linki, prawdopodobnie błąd jednostek. Wybierz część ponownie z listy części albo ustaw jej materiał.",
     "motorBlocked": "{{part}}: silnik „{{motor}}” wchodzi na {{overlap}} w {{blocker}}, więc w prawdziwej rakiecie nie dałoby się go załadować. Symulacja i tak go leci. Przesuń {{blocker}}, dodaj wysunięcie silnika albo wybierz krótszy silnik.",
     "motorBlockedBehind": "{{part}}: silnik „{{motor}}” wystaje z mocowania w {{blocker}}, który stoi mu na drodze, więc w prawdziwej rakiecie nie dałoby się go załadować. Symulacja i tak go leci. Przesuń {{blocker}}, poszerz go albo zmniejsz wysunięcie silnika.",
-    "motorTooWide": "{{part}}: silnik „{{motor}}” ma {{diameter}} mm średnicy, a otwór mocowania {{bore}} mm, więc prawdziwej rakiety nie da się tak zbudować. Symulacja i tak go leci. Wybierz silnik, który się zmieści, albo sprawdź średnicę wewnętrzną mocowania."
+    "motorTooWide": "{{part}}: silnik „{{motor}}” ma {{diameter}} mm średnicy, a otwór mocowania {{bore}} mm, więc prawdziwej rakiety nie da się tak zbudować. Symulacja i tak go leci. Wybierz silnik, który się zmieści, albo sprawdź średnicę wewnętrzną mocowania.",
+    "tubeFinTooThin": "{{part}}: statecznik rurowy ma promień 0,1 mm lub mniej, jest za cienki, by był pusty w środku lub dał się zbudować. Poszerz go.",
+    "dismissNote": "Ukryj uwagę"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}}: ścianka była grubsza niż promień, więc ustawiono ją na promień i część jest teraz pełna.",
+    "shellWall": "{{part}}: ścianka była grubsza niż największy promień, więc ustawiono ją na ten promień i skorupa jest teraz pełna.",
+    "ringOuter": "{{part}}: średnica zewnętrzna była mniejsza niż wewnętrzna, więc zwiększono ją do jej wartości.",
+    "ringBore": "{{part}}: średnica wewnętrzna była większa niż automatyczna średnica zewnętrzna, więc zmniejszono ją do jej wartości.",
+    "railButton": "{{part}}: wymiary guzika szynowego do siebie nie pasowały, więc je dopasowano.",
+    "shoulderEnd": "{{part}}: kołnierz był szerszy niż koniec, w który wchodzi, więc zwężono go do tego końca.",
+    "shoulderSeed": "{{part}}: kołnierz miał długość, ale nie miał średnicy, więc nadano mu średnicę, z którą leci symulacja.",
+    "shoulderWall": "{{part}}: ścianka kołnierza była grubsza niż promień kołnierza, więc ustawiono ją na promień.",
+    "finTab": "{{part}}: zaczep statecznika był głębszy niż promień korpusu przy zaczepie, więc go spłycono, aby się zmieścił.",
+    "shapeParameter": "{{part}}: parametr kształtu był poza zakresem kształtu, więc ustawiono go na najbliższą wartość z zakresu.",
+    "range": "{{part}}: wartość {{field}} była poza zakresem, więc ustawiono ją na najbliższą dozwoloną wartość."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "Układ ratunkowy otworzył się, gdy rakieta jeszcze szybko leciała. Szarpnięcie obciąża naraz kadłub i czaszę: może rozerwać rurę korpusu na długości, rozdarć spadochron albo wyrwać linki. Otwieraj bliżej apogeum albo leć z otwarciem dwustopniowym, ze spadochronem hamującym i niżej otwieranym głównym.",

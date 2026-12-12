@@ -61,6 +61,7 @@ function compareDesign(ref: EngineDesign, other: EngineDesign, bands: Bands, rep
     componentInfo: (id) => both('componentInfo', (d) => d.componentInfo(id)),
     componentMasses: () => both('componentMasses', (d) => d.componentMasses()),
     stageFigures: () => both('stageFigures', (d) => d.stageFigures()),
+    dryMass: (ids) => both('dryMass', (d) => d.dryMass(ids)),
     aeroSweep: (options) => both('aeroSweep', (d) => d.aeroSweep(options)),
     worstThetaDeg: (mach, aoaDeg) => both('worstThetaDeg', (d) => d.worstThetaDeg(mach, aoaDeg)),
     simulate: (options) => {

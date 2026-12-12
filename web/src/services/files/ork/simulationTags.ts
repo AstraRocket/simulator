@@ -1,4 +1,4 @@
-// cspell:ignore recoveryspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning -- OpenRocket .ork element names
+// cspell:ignore recoveryspeedwarning Lowspeedwarning recoverydroguemainhighspeedwarning recoverydroguemainlowspeedwarning -- OpenRocket .ork element names
 import type { FlightSummary } from '../../../engine/types';
 import type { SimPrefs } from '../../flight/simulations';
 import type { OrkSimPrefs } from '../orkTypes';
@@ -23,6 +23,8 @@ export const SIM_PREF_TAGS: readonly (readonly [keyof OrkSimPrefs & keyof SimPre
   ['timeStep', 'timestep'],
   ['maxTime', 'maxtime'],
   ['deploymentSpeedWarn', 'recoveryspeedwarning'],
+  // Capital L, as desktop writes and reads it.
+  ['drogueLowSpeedWarn', 'drogueLowspeedwarning'],
   ['mainHighSpeedWarn', 'recoverydroguemainhighspeedwarning'],
   ['mainLowSpeedWarn', 'recoverydroguemainlowspeedwarning'],
 ];

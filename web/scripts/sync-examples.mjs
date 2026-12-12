@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { arg } from './lib/args.mjs';
+import { localSource, recordedSource } from './lib/exampleSource.mjs';
 import { rawDownloadUrl } from './lib/githubUrls.mjs';
 import { xmlText } from './lib/orcText.mjs';
 
@@ -22,8 +23,9 @@ function pinnedUpstream() {
   return { slug, ref };
 }
 
-async function fetchExamples() {
-  const src = arg('src') ?? process.env.OPENROCKET_SRC;
+const SRC = localSource(arg('src'));
+
+async function fetchExamples(src) {
   if (src) {
     const dir = resolve(src, EXAMPLES_PATH);
     if (!existsSync(dir)) throw new Error(`No examples under ${dir}. Is --src a full OpenRocket checkout?`);
@@ -42,7 +44,7 @@ async function fetchExamples() {
 
   const out = [];
   for (const e of entries) {
-    const res = await fetch(rawDownloadUrl(e.download_url, e.name), {
+    const res = await fetch(rawDownloadUrl(e.download_url, e.name, `/${slug}/${ref}/${EXAMPLES_PATH}/`), {
       headers: { 'user-agent': 'astrarocket-sync-examples' },
     });
     if (!res.ok) throw new Error(`Download failed for ${e.name}: ${res.status}`);
@@ -94,7 +96,7 @@ function stripFlightData(bytes) {
   return { zip: zipSync(out, { level: 9 }), xml: strFromU8(out[Object.keys(out).find((n) => n.endsWith('.ork'))]) };
 }
 
-const sources = await fetchExamples();
+const sources = await fetchExamples(SRC);
 if (sources.length === 0) {
   console.error('Refusing to write examples: none found upstream.');
   process.exit(1);
@@ -120,7 +122,7 @@ for (const { name, bytes } of sources.sort((a, b) => a.name.localeCompare(b.name
   });
 }
 
-const { slug, ref } = arg('src') ? { slug: 'local', ref: arg('src') } : pinnedUpstream();
+const { slug, ref } = recordedSource(SRC, pinnedUpstream);
 writeFileSync(
   join(OUT_DIR, 'examples.generated.json'),
   JSON.stringify({ generated: new Date().toISOString(), source: { repo: slug, ref }, examples }, null, 2) + '\n',

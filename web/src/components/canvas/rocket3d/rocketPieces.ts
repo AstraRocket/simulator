@@ -25,6 +25,7 @@ import { resolveDisc, type Hole } from '../../../tree/discGeometry';
 import { innerTubeExtent, internalExtent, type MotorDims } from '../../../tree/partExtent';
 import { withKernelEnds } from '../../../services/design/autoRadius';
 import { railButtonSize } from './railButton';
+import { fairingEnds } from '../../../tree/fairingEnds';
 import { MASS_OBJECT_TYPES } from '../../../tree/componentKinds';
 
 /** Rocket axis = +X (nose tip at x=0, aft increasing), matching the engine. */
@@ -108,14 +109,17 @@ function ringCap(innerR: number, outerR: number, x: number, fore: boolean): THRE
 
 const PACKED_TYPES = MASS_OBJECT_TYPES as ReadonlySet<string>;
 
-/** Lathe revolves around +Y; the radius floor keeps the tip from degenerating. */
+/** The least radius a lathe is drawn at, which keeps a pointed tip from degenerating. */
+const LATHE_FLOOR = 0.0001;
+
+/** Lathe revolves around +Y. */
 function lathePoints(n: ComponentNode, length: number, foreR: number, aftR: number): THREE.Vector2[] {
   const profile = nodeOuterProfile(n, length, foreR, aftR);
-  return profile.map(([x, r]) => new THREE.Vector2(Math.max(0.0001, r), x));
+  return profile.map(([x, r]) => new THREE.Vector2(Math.max(LATHE_FLOOR, r), x));
 }
 
 function annulusGeometry(outerR: number, innerR: number, length: number): THREE.BufferGeometry {
-  // A bore at or past the outer radius draws the tube solid (unlike `discSolid`, which drops the part).
+  // A bore within a micrometer of the axis or of the outside draws no inner wall: the tube is solid or a bare skin.
   const bore = innerR > 1e-6 && innerR < outerR - 1e-6 ? innerR : 0;
   const v = (r: number, x: number) => new THREE.Vector2(r, x);
   // A coaxial part's inner wall runs its image the other way (`TubeGenerator.reverseInnerWallTextureAxis`).
@@ -171,12 +175,13 @@ function holedRingGeometry(outerR: number, holes: Hole[], length: number): THREE
 /** As `ComponentRenderer.renderTransition`: inside offset by `-thickness`. */
 function shellGeometry(outer: THREE.Vector2[], thickness: number, filled: boolean): THREE.BufferGeometry {
   const v = (r: number, x: number) => new THREE.Vector2(r, x);
-  const inR = (r: number) => (filled ? 0 : Math.max(0.0001, r - thickness));
+  // Past the narrow end of a transition the wall reaches the axis, as the kernel builds it.
+  const inR = (r: number) => (filled ? 0 : Math.max(0, r - thickness));
   const first = outer[0]!;
   const last = outer[outer.length - 1]!;
   const len = last.y - first.y;
   const ring = (p: THREE.Vector2, fore: boolean) =>
-    Math.abs(p.x - inR(p.x)) > 1e-6 ? ringCap(inR(p.x), p.x, p.y, fore) : null;
+    p.x > LATHE_FLOOR && Math.abs(p.x - inR(p.x)) > 1e-6 ? ringCap(inR(p.x), p.x, p.y, fore) : null;
   const geo = surfaced([
     [ring(first, true), 'edges'],
     [lathe(outer, len, false, first.y), 'outside'],
@@ -348,7 +353,9 @@ function addFins(b: PieceBuild, child: ComponentNode, { parent, pStart, pLen, pR
     geo.addGroup(lids.start + half, half, SURFACE.outside);
     geo.addGroup(sides.start, sides.count, SURFACE.edges);
     markSurfaced(geo);
-    finUvs(geo, finOutlinePoints(child, fp) ?? outline, lids.start, lids.start + half);
+    // Desktop mirrors only a right side drawn with the inside appearance (`RocketMeshBuilder.partitionComponentMesh`).
+    const mirrored = child['separateInsideOutside'] === true ? half : 0;
+    finUvs(geo, finOutlinePoints(child, fp) ?? outline, lids.start, lids.start + mirrored);
   }
 
   for (const { angle } of ringInstanceOffsets(count, 0, num(child, 'rotation', 0))) {
@@ -364,8 +371,8 @@ function addFins(b: PieceBuild, child: ComponentNode, { parent, pStart, pLen, pR
 
 /**
  * As desktop's `FinSetGenerator.createShapeMesh`: the image spans the box around the fin points
- * (`FinSet.getInstanceBoundingBox`), without the root curve or the tab. The right side (vertices `mirrorFrom` up to
- * `mirrorTo`) takes `-u`, not `1 - u` (`RocketMeshBuilder.mirrorFinRightTextureCoordinates`).
+ * (`FinSet.getInstanceBoundingBox`), without the root curve or the tab. A mirrored right side (vertices `mirrorFrom` up
+ * to `mirrorTo`) takes `-u`, not `1 - u` (`RocketMeshBuilder.mirrorFinRightTextureCoordinates`).
  */
 function finUvs(
   geo: THREE.BufferGeometry,
@@ -420,8 +427,44 @@ function addFairing(b: PieceBuild, child: ComponentNode, at: PieceParent) {
   const start = axialStart(child, len, at.pStart, at.pLen);
   const R = surfaceAt(at, start);
   b.maxR = Math.max(b.maxR, R + hgt);
-  const geo = new THREE.BoxGeometry(len, hgt, wid);
-  place(b, `fairing${b.k++}`, geo, nodeLooks(child, b.palette), [start + len / 2, R + hgt / 2, 0], [0, 0, 0], at.xform);
+  const geo = new THREE.ExtrudeGeometry(fairingOutline(child, len, hgt), { depth: wid, bevelEnabled: false });
+  geo.translate(0, R, -wid / 2);
+  // At its clocking from the part's +y, as a lug (addLaunchLug) and as the kernel's strake turns it.
+  place(
+    b,
+    `fairing${b.k++}`,
+    geo,
+    nodeLooks(child, b.palette),
+    [start, 0, 0],
+    [num(child, 'angleOffset', 0), 0, 0],
+    at.xform,
+  );
+}
+
+/**
+ * The side view's profile (schematicParts.fairingShape), from its base at y = 0: each end a streamlined ramp over 0.3 of
+ * the length, a rounded corner from 0.65 of the height, or a square edge.
+ */
+function fairingOutline(child: ComponentNode, len: number, hgt: number): THREE.Shape {
+  const { fore, aft } = fairingEnds(child);
+  const ramp = 0.3 * len;
+  const corner = Math.min(0.25 * len, 0.35 * hgt);
+  const shoulder = 0.65 * hgt;
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  if (fore === 'streamlined') s.lineTo(ramp, hgt);
+  else if (fore === 'halfround') {
+    s.lineTo(0, shoulder);
+    s.quadraticCurveTo(0, hgt, corner, hgt);
+  } else s.lineTo(0, hgt);
+  if (aft === 'streamlined') s.lineTo(len - ramp, hgt);
+  else if (aft === 'halfround') {
+    s.lineTo(len - corner, hgt);
+    s.quadraticCurveTo(len, hgt, len, shoulder);
+  } else s.lineTo(len, hgt);
+  s.lineTo(len, 0);
+  s.closePath();
+  return s;
 }
 
 function addLaunchLug(b: PieceBuild, child: ComponentNode, at: PieceParent) {
@@ -581,21 +624,13 @@ function placeLathe(
  * its free end, where the kernel weighs the cap. As desktop's `TransitionExporter.addShoulder`, a filled
  * part's shoulder is solid.
  */
-function addShoulders(
-  b: PieceBuild,
-  n: ComponentNode,
-  x: number,
-  len: number,
-  ends: { fore: number; aft: number },
-  xform: THREE.Matrix4 | undefined,
-) {
+function addShoulders(b: PieceBuild, n: ComponentNode, x: number, len: number, xform: THREE.Matrix4 | undefined) {
   const sides = shouldersOf(n);
   for (const side of ['fore', 'aft'] as const) {
     const sh = sides[side];
     if (!hasShoulder(sh)) continue;
-    // Clamped: a shoulder wider than its part would draw as a flange.
-    const r = Math.min(sh.radius, ends[side]);
-    const bore = n['filled'] === true ? 0 : Math.max(0, r - sh.thickness);
+    const r = sh.radius;
+    const bore = n['filled'] === true ? 0 : r - sh.thickness;
     const start = side === 'fore' ? x - sh.length : x + len;
     const looks = nodeLooks(n, b.palette);
     place(b, `shoulder${b.k++}`, annulusGeometry(r, bore, sh.length), looks, [start, 0, 0], undefined, xform, true);
@@ -612,7 +647,7 @@ function addNoseCone(b: PieceBuild, n: ComponentNode, x: number, len: number, xf
   const ends = profileEnds(n);
   const pts = lathePoints(n, len, ends.fore, ends.aft);
   placeLathe(b, `nose${b.k++}`, pts, n, x, xform);
-  addShoulders(b, n, x, len, ends, xform);
+  addShoulders(b, n, x, len, xform);
   b.maxR = Math.max(b.maxR, R);
   addChildren(b, { parent: n, pStart: x, pLen: len, pRadius: R, xform });
 }
@@ -633,7 +668,7 @@ function addTransition(b: PieceBuild, n: ComponentNode, x: number, len: number, 
   const { fore: rf, aft: ra } = profileEnds(n);
   const pts = lathePoints(n, len, rf, ra);
   placeLathe(b, `trans${b.k++}`, pts, n, x, xform);
-  addShoulders(b, n, x, len, { fore: rf, aft: ra }, xform);
+  addShoulders(b, n, x, len, xform);
   b.maxR = Math.max(b.maxR, rf, ra);
   addChildren(b, { parent: n, pStart: x, pLen: len, pRadius: Math.max(rf, ra), xform });
 }

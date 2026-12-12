@@ -7,6 +7,7 @@ import { renderWithProviders } from '../../testing/renderWithProviders';
 import { SettingsProvider } from '../../../src/state/SettingsProvider';
 import type { RocketTree } from '../../../src/engine/types';
 import { allowedChildren } from '../../../src/tree/componentKinds';
+import { IGNORED_KEY } from '../../../src/services/design/engineTree';
 
 const TREE = {
   name: 'Test',
@@ -182,5 +183,38 @@ describe('ComponentTree focus across an edit', () => {
     await tick();
     rerender(view(<ComponentTree tree={WITHOUT_BODY} selectedId={null} onSelect={() => {}} />));
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('ComponentTree ignored parts', () => {
+  beforeAll(() => {
+    Element.prototype.scrollIntoView = () => {};
+  });
+
+  it('tells a screen reader that a part inside an ignored part is left out too', () => {
+    const tree = {
+      name: 'Test',
+      components: [
+        {
+          id: 's1',
+          type: 'stage',
+          name: 'Sustainer',
+          children: [
+            {
+              id: 'b1',
+              type: 'bodytube',
+              name: 'Body',
+              [IGNORED_KEY]: true,
+              children: [{ id: 'l1', type: 'launchlug', name: 'Lug' }],
+            },
+          ],
+        },
+      ],
+    } as unknown as RocketTree;
+    renderWithProviders(<ComponentTree tree={tree} selectedId={null} onSelect={() => {}} />);
+    const lug = screen.getByRole('treeitem', { name: /Lug/ });
+    const said = lug.querySelector('.sr-only');
+    expect(said?.textContent).toBe('inside an ignored part');
+    expect(screen.getByRole('treeitem', { name: /Body/ }).querySelector('.sr-only')).toBeNull();
   });
 });
