@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import type { ComponentNode } from '../../engine/types';
 import type { TreeCommands } from './useTreeEdit';
+import { shortcutLetter } from '../common/shortcutLetter';
 
 export type TreeEdit = TreeCommands & { at?: (id: string) => TreeCommands };
 
@@ -30,7 +31,7 @@ function runClipboardKey(e: KeyboardEvent<HTMLDivElement>, rowEl: HTMLElement, e
     ? e.key === 'Delete'
       ? on.remove
       : undefined
-    : { x: on.cut, c: on.copy, v: on.paste, d: on.duplicate }[e.key.toLowerCase()];
+    : { x: on.cut, c: on.copy, v: on.paste, d: on.duplicate }[shortcutLetter(e) ?? ''];
   if (!command) return false;
   e.preventDefault();
   if (command.enabled) command.run();

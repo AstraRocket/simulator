@@ -4,10 +4,7 @@ import { SIM_BOUNDS } from '../../services/storage/settings';
 import { degToRad } from '../../prefs/units';
 import type { SimStepper } from '../../engine/types';
 
-/**
- * Keys stay literal for the i18n key scan. `maxTime / timeStep` is the iteration
- * count, so both are bounded (`SIM_BOUNDS`). The angle step is stored in radians.
- */
+/** Keys stay literal for the i18n key scan. Bounds are `SIM_BOUNDS`. The angle step is stored in radians. */
 export const SIM_OPTION_FIELDS = [
   { key: 'timeStep', label: 'settings.timeStep', unit: 'second', step: 0.01, placeholderDigits: 4 },
   { key: 'maxTime', label: 'settings.maxTime', unit: 'second', step: 60, placeholderDigits: 1 },
@@ -36,7 +33,7 @@ export interface SimOptionUnit {
   toUi: (si: number) => number;
   step: number;
   min: number;
-  max: number;
+  max: number | undefined;
   entry: (commit: (si: number | null) => void) => (ui: number | null) => void;
 }
 
@@ -52,5 +49,13 @@ export function simOptionUnit(f: SimOptionField, angle: FieldUnit, secondSym: st
       entry: (commit) => onSi(angle, commit),
     };
   }
-  return { sym: secondSym, toUi: (si) => si, step: f.step, min, max, entry: (commit) => commit };
+  // No `max` attribute for the uncapped max time.
+  return {
+    sym: secondSym,
+    toUi: (si) => si,
+    step: f.step,
+    min,
+    max: Number.isFinite(max) ? max : undefined,
+    entry: (commit) => commit,
+  };
 }

@@ -199,3 +199,11 @@ describe('SimSummary safety link', () => {
     expect(screen.getByRole('button', { name: 'Read the safety notes' })).toBeTruthy();
   });
 });
+
+describe('SimSummary max wind', () => {
+  // An app-side display figure from the rod exit speed, not an engine reading.
+  it('marks the tile an estimate, as the simulations table column is', () => {
+    renderWithProviders(<SimSummary sim={sim([0, 0, 0], [0, 0, 0])} />);
+    expect(screen.getAllByText(/^Max wind for 20\s?° \(est\.\)$/).length).toBeGreaterThan(0);
+  });
+});

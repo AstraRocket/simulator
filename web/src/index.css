@@ -19,6 +19,7 @@
   --color-ink: var(--c-ink);
   --color-ink-soft: var(--c-ink-soft);
   --color-ink-muted: var(--c-ink-muted);
+  --color-ink-hint: var(--c-ink-hint);
   --color-ink-faint: var(--c-ink-faint);
   --color-ink-dim: var(--c-ink-dim);
   --color-line: var(--c-line);
@@ -68,6 +69,7 @@
   --c-ink: oklch(92.9% 0.013 255.508);
   --c-ink-soft: oklch(86.9% 0.022 252.894);
   --c-ink-muted: oklch(70.4% 0.04 256.788);
+  --c-ink-hint: oklch(74.7% 0.043 257); /* dimmest at 4.5:1 on elevated, where a focused menu item sits */
   --c-ink-faint: oklch(65.4% 0.046 257.417); /* slate-500 lightened to 4.5:1 on raised */
   --c-ink-dim: oklch(44.6% 0.043 257.281);
   --c-line: #fff; /* used with an opacity */
@@ -296,6 +298,7 @@ body {
   --c-ink: oklch(27.9% 0.041 260.031);
   --c-ink-soft: oklch(37.2% 0.044 257.287);
   --c-ink-muted: oklch(44.6% 0.043 257.281);
+  --c-ink-hint: oklch(51.3% 0.043 257);
   --c-ink-faint: oklch(51.3% 0.046 257.417);
   --c-ink-dim: oklch(70.4% 0.04 256.788);
   --c-line: #0f172a;
@@ -379,6 +382,7 @@ body {
   --c-ink: #000000;
   --c-ink-soft: oklch(20.8% 0.042 265.755);
   --c-ink-muted: oklch(27.9% 0.041 260.031);
+  --c-ink-hint: oklch(37.2% 0.044 257.287);
   --c-ink-faint: oklch(37.2% 0.044 257.287);
   --c-ink-dim: oklch(44.6% 0.043 257.281);
   --c-line: #000000;

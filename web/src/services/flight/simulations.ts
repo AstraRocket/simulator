@@ -17,7 +17,6 @@ import { DEFAULT_HEADING_DEG, rodHeadingDeg } from './windLevels';
 import { collectNodes } from '../../tree/treeWalk';
 import { isRecoveryDevice } from '../../tree/componentKinds';
 import { MAIN_DEVICE_KEY } from '../../tree/findParts';
-import { settleLinkedDimensions } from '../design/linkedDimensions';
 import { withoutIgnored } from '../design/engineTree';
 import { BAYS_KEY } from './recoveryBays';
 import { OPENS_AT_KEY } from './opensAt';
@@ -108,9 +107,8 @@ export function flightKey(tree: RocketTree): string {
   let key = treeKeys.get(tree);
   if (key === undefined) {
     // Ignored parts are not flown, so ignoring one changes the key and nothing else about it does.
-    const flown = withoutIgnored(settleLinkedDimensions(tree).components);
+    const flown = withoutIgnored(tree.components);
     const deviceNames = collectNodes(flown, (n) => isRecoveryDevice(n.type)).map((n) => n.name);
-    // Settled as the kernel builds them, so a settled and unsettled link key the same.
     key = stableJson([flown, deviceNames], NOT_FLOWN);
     treeKeys.set(tree, key);
   }
@@ -134,11 +132,13 @@ export function resultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
 function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulation, globals: SimPrefs): string {
   const { id: _id, name: _name, ...flown } = config;
   const prefs = effectivePrefs(globals, sim.prefs);
-  // None is flown.
+  // None is flown, the launcher aside: guide-aware clearance follows it on a design with both lugs and buttons.
   const { weatherSource: _source, keptWindLevels: _kept, launcher: _launcher, ...launch } = sim.launch;
   // OpenRocket's model and OpenRocket's engine add nothing, so a run saved before either choice existed keeps its key.
+  // The drogue threshold never reaches an engine.
   const keyed = SIM_PREF_KEYS.filter(
     (k) =>
+      k !== 'drogueLowSpeedWarn' &&
       (k !== 'aeroModel' || flownAeroModel(prefs.aeroModel, prefs.engine === 'astra') === 'mmrocket') &&
       (k !== 'engine' || prefs.engine !== undefined),
   );
@@ -151,6 +151,9 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
   // Only astra flies them, and only a simulation with one adds them.
   const astra = prefs.engine === 'astra' ? astraFlightOf(sim) : {};
   const flownAstra = hasAstraFlight(astra) ? [{ astra }] : [];
+  // Likewise: any other design flies alike from a rail and a rod.
+  const flownLauncher =
+    prefs.guideAwareRodClearance && hasLugsAndButtons(tree) ? [{ launcher: flownLauncherOf(sim.launch) }] : [];
   return stableJson([
     flightKey(tree),
     flown,
@@ -159,8 +162,20 @@ function computeResultKey(tree: RocketTree, config: FlightConfig, sim: Simulatio
     ...flownTables,
     ...flownExpressions,
     ...flownAstra,
+    ...flownLauncher,
   ]);
 }
+
+/** The launcher the engines fly: the simulation's choice, else a rod, as the launch panel shows a design with both. */
+const flownLauncherOf = (launch: Pick<LaunchConditions, 'launcher'>): 'rail' | 'rod' =>
+  launch.launcher === 'rail' ? 'rail' : 'rod';
+
+const hasLugsAndButtons = (tree: RocketTree): boolean => {
+  const types = new Set(
+    collectNodes(tree.components, (n) => n.type === 'launchlug' || n.type === 'railbutton').map((n) => n.type),
+  );
+  return types.size === 2;
+};
 
 export function isOutdated(sim: Simulation, tree: RocketTree, config: FlightConfig, globals: SimPrefs): boolean {
   if (sim.result !== null) return sim.resultKey !== resultKey(tree, config, sim, globals);
@@ -266,6 +281,8 @@ export interface SimPrefs {
   deploymentSpeedWarn: number;
   mainHighSpeedWarn: number;
   mainLowSpeedWarn: number;
+  // Desktop's, kept for the round trip: no engine reads it.
+  drogueLowSpeedWarn: number;
   guideAwareRodClearance: boolean;
   // m/s.
   railExitVelocityMin: number;
@@ -286,6 +303,7 @@ export const SIM_PREF_KEYS = [
   'deploymentSpeedWarn',
   'mainHighSpeedWarn',
   'mainLowSpeedWarn',
+  'drogueLowSpeedWarn',
   'guideAwareRodClearance',
   'railExitVelocityMin',
   'aeroModel',
@@ -365,6 +383,8 @@ export function simConditions(
     mainHighSpeedWarn: prefs?.mainHighSpeedWarn,
     mainLowSpeedWarn: prefs?.mainLowSpeedWarn,
     guideAwareRodClearance: prefs?.guideAwareRodClearance,
+    // Only guide-aware clearance reads it.
+    ...(prefs?.guideAwareRodClearance ? { launcher: flownLauncherOf(launch) } : {}),
     railExitMinSpeed: prefs?.railExitVelocityMin,
     // Only astra flies the MMRocket model.
     ...aeroModelOptions(prefs && flownAeroModel(prefs.aeroModel, prefs.engine === 'astra')),

@@ -10,6 +10,7 @@ export default defineConfig({
     __HELP_URL__: JSON.stringify('https://example.test/docs'),
     __CONTRIBUTORS_URL__: JSON.stringify('https://example.test/graphs/contributors'),
     __ASTRA__: JSON.stringify({ version: '0.0.0-astra' }),
+    __JAVA_ENGINE__: JSON.stringify({ version: '0.0.0-java' }),
     __UPSTREAM__: JSON.stringify({
       version: '0.0-test',
       ref: '0'.repeat(40),

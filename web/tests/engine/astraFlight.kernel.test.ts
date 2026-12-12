@@ -500,6 +500,21 @@ const DRAG_BY_ANGLE = ['MACH\tAOA\tCD', '0\t0\t0.5', '0\t10\t0.8', '0.6\t0\t0.55
 const tubeFin = byId('tube-fin-rocket');
 const dual = byId('dual-parachute-deployment');
 
+const railButton = (id: string, offset: number): ComponentNode =>
+  ({
+    id,
+    type: 'railbutton',
+    outerDiameter: 0.01,
+    totalHeight: 0.008,
+    angleOffset: Math.PI / 2,
+    position: { method: 'bottom', offset },
+  }) as unknown as ComponentNode;
+const lugAndButtons = editTree(simple.id, (n) =>
+  n.children?.some((c) => c.type === 'launchlug')
+    ? { ...n, children: [...n.children, railButton('railFore', -0.15), railButton('railAft', -0.01)] }
+    : n,
+);
+
 /** OpenRocket's simulate beyond the plain flight: the RK6 stepper, the lookup tables, the guide-aware rod clearance and
  * the rail exit probe. */
 const SIMULATE_OPTIONS: Case[] = [
@@ -574,6 +589,21 @@ const SIMULATE_OPTIONS: Case[] = [
     setup: three.setup,
     options: { ...three.flight, guideAwareRodClearance: true },
   },
+  // A lug and a pair of rail buttons on one tube: a rail follows the buttons, a rod the lug.
+  ...(['rail', 'rod'] as const).flatMap((launcher) => [
+    {
+      id: `guide-aware clearance on a ${launcher}, the design carrying a lug and rail buttons`,
+      tree: lugAndButtons,
+      setup: simple.setup,
+      options: { ...simple.flight, guideAwareRodClearance: true, launcher },
+    },
+    {
+      id: `the rail exit probe, guide-aware, on a ${launcher}, the design carrying a lug and rail buttons`,
+      tree: lugAndButtons,
+      setup: simple.setup,
+      options: { ...simple.flight, railExitMinSpeed: 20, guideAwareRodClearance: true, launcher },
+    },
+  ]),
   {
     id: 'the rail exit probe',
     tree: simple.tree,
@@ -1289,6 +1319,20 @@ describe.each(TARGETS)('astra flights on $id', (target) => {
       .filter(([k, v]) => !(v <= (BANDS[k] ?? Number.NEGATIVE_INFINITY)))
       .map(([k, v]) => `${k}: ${v.toExponential(2)} over ${BANDS[k] ?? 'no band'}`);
     expect(over).toEqual([]);
+  });
+
+  // The parity cases above would pass if the launcher changed nothing; on this design it must. The rail exit probe's
+  // length is interpolated, where the guide exit lands on a step end that both launchers can share.
+  it('needs another length from a rail than from a rod, on a design with a lug and rail buttons', () => {
+    const need = (launcher: 'rail' | 'rod') =>
+      setUp(buildAstraDesign(lugAndButtons, { kernel, lengthUnit: () => 'cm' }), simple.setup).flight({
+        ...simple.flight,
+        guideAwareRodClearance: true,
+        railExitMinSpeed: 20,
+        launcher,
+        series: 'full',
+      }).summary.railLengthNeeded!;
+    expect(Math.abs(need('rail') - need('rod'))).toBeGreaterThan(1e-3);
   });
 
   // astra's own check: the middle stage separates on the guide with its motor burning, which OpenRocket never flags.

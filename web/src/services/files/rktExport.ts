@@ -226,7 +226,7 @@ function writeTubeWall(w: Writer, d: number, n: ComponentNode, boreFirst = false
   const th = numOpt(n, 'thickness');
   const bore = () => {
     if (n['filled'] === true) el(w, d, 'ID', 0);
-    else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(Math.max(0, or - th)));
+    else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(or - th));
   };
   if (boreFirst) bore();
   put(w, d, 'OD', or, dia);
@@ -261,7 +261,7 @@ const writeRing: PartWriter = (w, d, n) => {
   const th = numOpt(n, 'thickness');
   if (n.type === 'bulkhead') el(w, d, 'ID', 0);
   else if (ir !== undefined) el(w, d, 'ID', dia(ir));
-  else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(Math.max(0, or - th)));
+  else if (or !== undefined && th !== undefined) el(w, d, 'ID', dia(or - th));
   writeRadial(w, d, n);
 };
 

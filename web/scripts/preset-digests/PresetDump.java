@@ -50,7 +50,7 @@ import java.util.List;
  *
  * Output: one TAB-separated row per preset,
  *
- *   TYPE  names  partNo  digest  mass  geometry  parachute  legacy  massDensity  description
+ *   TYPE  names  partNo  digest  mass  geometry  parachute  legacy  massDensity  description  material  density
  *
  * - names: every name the maker goes by (`Manufacturer.getAllNames()`), joined
  *   by `|`. The desktop folds aliases into one maker ("LOC Precision" and "LOC"
@@ -71,8 +71,13 @@ import java.util.List;
  *   `ComponentPresetFactory` gave its material (the mass over the part's
  *   volume), `Infinity` when that build gives the part no volume; empty when
  *   the preset states no mass.
- * - description: last because it is free text; tabs and line breaks in it are
- *   flattened to spaces.
+ * - description: free text; tabs and line breaks in it are flattened to
+ *   spaces.
+ * - material, density: the preset's material as desktop holds it, name
+ *   (flattened as the description is) and density in SI, for every preset
+ *   that has one, so a stated mass's density again; both empty when it has
+ *   none. `sync-components` reads the `.orc` materials itself; these are
+ *   desktop's figures to compare its densities with.
  */
 public class PresetDump {
     /** The sizes a catalog row also states, by the preset key that holds them. */
@@ -136,6 +141,10 @@ public class PresetDump {
                                 : "",
                         p.has(ComponentPreset.DESCRIPTION)
                                 ? flat(p.get(ComponentPreset.DESCRIPTION))
+                                : "",
+                        p.has(ComponentPreset.MATERIAL) ? flat(p.get(ComponentPreset.MATERIAL).getName()) : "",
+                        p.has(ComponentPreset.MATERIAL)
+                                ? Double.toString(p.get(ComponentPreset.MATERIAL).getDensity())
                                 : ""));
                 rows++;
             }

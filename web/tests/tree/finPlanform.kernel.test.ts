@@ -249,11 +249,9 @@ describe('through-the-wall tab vs FinSet.java', () => {
     expect(src).toContain('return tabPosition + tabLength;');
   });
 
-  it('never cuts a tab deeper than the body radius', () => {
+  it('cuts the stored tab depth, which the cleanup holds to the body radius', () => {
     const n = node({ type: 'trapezoidfinset', tabHeight: 0.02, tabLength: 0.02, tabOffsetMethod: 'middle' });
-    expect(finTabSpan(n, 0.05, 0.012)?.height).toBeCloseTo(0.012, 12);
-    expect(finTabSpan(n, 0.05, 0.03)?.height).toBeCloseTo(0.02, 12);
-    expect(finTabSpan(n, 0.05, null)?.height).toBeCloseTo(0.02, 12);
+    expect(finTabSpan(n, 0.05)?.height).toBeCloseTo(0.02, 12);
   });
 
   // The tab front edge is `AxialMethod.getAsPosition(tabOffset, tabLength, length)`.
@@ -288,7 +286,7 @@ describe('through-the-wall tab vs FinSet.java', () => {
           tabOffsetMethod: method,
           tabOffset,
         });
-        expect(finTabSpan(n, rootChord, null)?.x0, `${method} @ ${tabOffset}`).toBeCloseTo(
+        expect(finTabSpan(n, rootChord)?.x0, `${method} @ ${tabOffset}`).toBeCloseTo(
           position(tabOffset, tabLength, rootChord),
           12,
         );
@@ -298,9 +296,9 @@ describe('through-the-wall tab vs FinSet.java', () => {
 
   it('returns null rather than a degenerate tab', () => {
     const noTab = node({ type: 'trapezoidfinset', tabHeight: 0, tabLength: 0.02 });
-    expect(finTabSpan(noTab, 0.05, 0.012)).toBeNull();
+    expect(finTabSpan(noTab, 0.05)).toBeNull();
     const zeroLen = node({ type: 'trapezoidfinset', tabHeight: 0.005, tabLength: 0 });
-    expect(finTabSpan(zeroLen, 0.05, 0.012)).toBeNull();
+    expect(finTabSpan(zeroLen, 0.05)).toBeNull();
   });
 });
 
@@ -354,7 +352,8 @@ describe('a fin on its parent vs FinSet.java and FreeformFinSet.java', () => {
       [0.02, 0.03],
       [0.04, 0],
     ],
-    tabHeight: 0.02,
+    // The kernel's getMaxTabHeight, min(R(0.04), R(0.06)) = 0.019, as the cleanup stores it.
+    tabHeight: 0.019,
     tabLength: 0.02,
     tabOffsetMethod: 'top',
     tabOffset: 0.01,
@@ -402,10 +401,10 @@ describe('a fin on its parent vs FinSet.java and FreeformFinSet.java', () => {
   });
 
   it('starts the tab at the body surface at each of its stations (getTabPoints)', () => {
-    // getMaxTabHeight = min(R(0.04), R(0.06)) = 0.019, so the 20 mm tab cuts 19 mm.
+    // The stored 19 mm tab is the kernel's getMaxTabHeight, min(R(0.04), R(0.06)).
     const yFront = R(front + 0.01) - yFin;
     const yTrail = R(front + 0.03) - yFin;
-    const yBottom = Math.min(yFront, yTrail) - Math.min(0.02, Math.min(R(front + 0.01), R(front + 0.03)));
+    const yBottom = Math.min(yFront, yTrail) - Math.min(R(front + 0.01), R(front + 0.03));
     const tab = finTabPoints(fin, mount)!;
     const expected = [
       [0.01, yFront],
@@ -560,7 +559,7 @@ describe('the cut contour and the printed template are the same part', () => {
 
   const cases: Record<string, unknown>[] = [
     { type: 'ellipticalfinset', rootChord: 0.05, height: 0.03 },
-    { type: 'ellipticalfinset', rootChord: 0.05, height: 0.03, tabHeight: 0.02, tabLength: 0.02 },
+    { type: 'ellipticalfinset', rootChord: 0.05, height: 0.03, tabHeight: 0.012, tabLength: 0.02 },
     { type: 'trapezoidfinset', rootChord: 0.06, tipChord: 0.03, sweep: 0.03, height: 0.05 },
     { type: 'trapezoidfinset', rootChord: 0.06, height: 0.05 },
     {
@@ -581,7 +580,7 @@ describe('the cut contour and the printed template are the same part', () => {
       return [((Math.cos(a) + 1) / 2) * root, Math.sin(a) * height];
     });
 
-  // A tab defaults to MIDDLE, offset 0, cut `min(tabHeight, getMaxTabHeight())` deep.
+  // A tab defaults to MIDDLE, offset 0, cut `tabHeight` deep, which the cleanup holds to `getMaxTabHeight()`.
   const closedForms: ([number[][], number] | null)[] = [
     [ellipse(0.05, 0.03), 0.03],
     [[...ellipse(0.05, 0.03), [0.035, 0], [0.035, -R], [0.015, -R], [0.015, 0]], 0.03],

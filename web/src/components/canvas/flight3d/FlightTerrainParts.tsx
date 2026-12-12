@@ -8,7 +8,7 @@ import { mapButtonClass } from '../../common/map/mapButton';
 import { MapCredit } from '../../common/map/MapParts';
 import { TERRAIN_ATTRIBUTION } from '../../../services/map/terrainTiles';
 import type { FlightScene } from './flightScene';
-import { TERRAIN_SCALES, type TerrainFailure, type useFlightTerrain } from './useFlightTerrain';
+import { TERRAIN_SCALES, type FlightTerrain, type TerrainFailure } from './useFlightTerrain';
 
 /** The terrain switch and how tall to draw it, and once it is loaded, where the flight lands on it. */
 export function TerrainPanel({
@@ -17,7 +17,7 @@ export function TerrainPanel({
   scene,
   names,
 }: {
-  terrain: ReturnType<typeof useFlightTerrain>;
+  terrain: FlightTerrain;
   result: FlightResult;
   scene: FlightScene;
   names: readonly string[];
@@ -33,7 +33,7 @@ export function TerrainPanel({
   );
 }
 
-function TerrainToggle({ terrain }: { terrain: ReturnType<typeof useFlightTerrain> }) {
+function TerrainToggle({ terrain }: { terrain: FlightTerrain }) {
   const { t } = useTranslation();
   return (
     <button
@@ -47,7 +47,7 @@ function TerrainToggle({ terrain }: { terrain: ReturnType<typeof useFlightTerrai
   );
 }
 
-function TerrainScale({ terrain }: { terrain: ReturnType<typeof useFlightTerrain> }) {
+function TerrainScale({ terrain }: { terrain: FlightTerrain }) {
   const { t } = useTranslation();
   return (
     <div
@@ -70,7 +70,7 @@ function TerrainScale({ terrain }: { terrain: ReturnType<typeof useFlightTerrain
   );
 }
 
-export function TerrainCredits({ terrain }: { terrain: ReturnType<typeof useFlightTerrain> }) {
+export function TerrainCredits({ terrain }: { terrain: FlightTerrain }) {
   const { t } = useTranslation();
   if (terrain.field) return <MapCredit className="">{TERRAIN_ATTRIBUTION}</MapCredit>;
   if (terrain.failure) {

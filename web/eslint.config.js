@@ -95,7 +95,33 @@ export const engineAstraConfig = tseslint.config(
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'public', 'src/engine/vendor'],
+    // public/ is copied to the build untouched; capability.js is the one file in it written by hand.
+    ignores: [
+      'dist',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'public/*',
+      '!public/capability.js',
+      'src/engine/vendor',
+    ],
+  },
+  // The startup gate runs as a classic script in the old browsers it turns away, so it must parse as ES5:
+  // a parse error here blanks the gate for every visitor. Its empty catches are deliberate probes.
+  {
+    files: ['public/capability.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 5,
+      sourceType: 'script',
+      // Typed arrays predate ES2015 in every browser with WebGL, which is all that reaches for them.
+      globals: { ...globals.browser, Uint8Array: 'readonly', Float32Array: 'readonly' },
+    },
+    rules: {
+      // ES5 has no optional catch binding, so `catch (e)` stays even when `e` is unused.
+      'no-unused-vars': ['error', { caughtErrors: 'none' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
   },
   {
     files: ['scripts/**/*.mjs', '*.js', '*.mjs'],

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
-import { ASTRA, UPSTREAM } from '../../../src/services/app/appInfo';
+import { ASTRA, JAVA_ENGINE, UPSTREAM } from '../../../src/services/app/appInfo';
 import { AboutDialog } from '../../../src/components/layout/AboutDialog';
 
 let contributorsFile: unknown = { contributors: [] };
@@ -28,7 +28,9 @@ describe('AboutDialog', () => {
 
   it('names each engine with its version', () => {
     renderWithProviders(<AboutDialog onClose={() => {}} />);
-    expect(document.body.textContent).toContain(`OpenRocket engine ${UPSTREAM.version}`);
+    expect(document.body.textContent).toContain(
+      `OpenRocket engine ${JAVA_ENGINE.version} (OpenRocket ${UPSTREAM.version})`,
+    );
     expect(document.body.textContent).toContain(`Astra engine ${ASTRA.version}`);
   });
 });
@@ -53,6 +55,20 @@ describe('AboutDialog contributors', () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByRole('link', { name: /evil/ })).toBeNull();
     for (const a of document.querySelectorAll('a')) expect(a.getAttribute('href') ?? '').not.toMatch(/^javascript:/i);
+  });
+
+  it('draws no link from a contributors file carrying a link off github.com', async () => {
+    contributorsFile = {
+      contributors: [
+        { login: 'octo', url: 'https://github.com/octo' },
+        { login: 'evil', url: 'https://evil.example/octo' },
+      ],
+    };
+    renderWithProviders(<AboutDialog onClose={() => {}} />);
+    await waitFor(() => expect(document.body.textContent).toContain(UPSTREAM.date));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole('link', { name: /evil/ })).toBeNull();
+    for (const a of document.querySelectorAll('a')) expect(a.getAttribute('href') ?? '').not.toContain('evil.example');
   });
 
   it('keeps the decorative mark out of the accessible name', () => {

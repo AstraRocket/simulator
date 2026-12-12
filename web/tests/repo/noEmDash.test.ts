@@ -68,6 +68,8 @@ const files = [
   ...tree(`${web}e2e`, anyFile),
   ...tree(`${web}scripts`, anyFile),
   ...top(web.slice(0, -1), (f) => !f.endsWith('/package-lock.json')),
+  // The one hand-written file in public/, the startup gate's ES5 checks.
+  `${web}public/capability.js`,
   ...tree(`${repo}website`, anyFile),
   ...tree(`${repo}.github`, anyFile),
   ...tree(`${repo}engine-java`, anyFile),
@@ -116,6 +118,9 @@ describe('the em dash', () => {
     expect(files.some((f) => f.endsWith('/engine-java/extract/manifest.txt'))).toBe(true);
     expect(files.some((f) => f.includes('/engine-java/.openrocket-src/'))).toBe(false);
     expect(files.some((f) => f.endsWith('/web/vitest.config.ts'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/compatibility.html'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/public/capability.js'))).toBe(true);
+    expect(files.some((f) => f.includes('/web/public/data/'))).toBe(false);
     expect(files.some((f) => f.endsWith('/.gitattributes'))).toBe(true);
     expect(files.some((f) => f.endsWith('/CODE_OF_CONDUCT.md'))).toBe(true);
     expect(files.some((f) => f.endsWith('/onshape/converter/component_sketches.fs'))).toBe(true);

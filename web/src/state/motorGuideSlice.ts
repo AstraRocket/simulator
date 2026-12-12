@@ -11,6 +11,7 @@ import { keyOf } from '../services/motors/motorKey';
 import { motorName } from '../services/motors/motorName';
 import { unflyable, unflyableText } from '../services/flight/runnability';
 import { configPowerClass } from '../services/flight/powerClass';
+import { configDryMass } from '../services/design/buildRocket';
 import { isComplete } from '../services/flight/requiredLaunch';
 import { errorText } from '../i18n/keyedError';
 import type { WorkspaceState } from './store';
@@ -57,7 +58,11 @@ export const createMotorGuideSlice =
       if (!sim || !motors.length) return;
       const config = configOf(s.configs, sim);
       // Only reasons no motor could cure: a high-power motor tightens the launcher angle per candidate.
-      const own = unflyable(sim, primaryMotor(s.tree, config), configPowerClass(s.tree, config, s.info?.massEmpty));
+      const own = unflyable(
+        sim,
+        primaryMotor(s.tree, config),
+        configPowerClass(s.tree, config, configDryMass(s.rocket, s.tree, config)),
+      );
       if (own && (own.kind === 'incomplete' || own.kind === 'windProfile')) {
         set({
           err: unflyableText({ id: sim.id, name: sim.name, reason: own }, launcherT(get().tree, [sim]), displayUnits()),
@@ -67,7 +72,8 @@ export const createMotorGuideSlice =
       const launch = sim.launch;
       if (!isComplete(launch)) return;
 
-      const massEmpty = s.info?.massEmpty;
+      // The candidate only changes motors, so the configuration's own dry mass holds for each.
+      const massEmpty = configDryMass(s.rocket, s.tree, config);
       const { ranOn, flownFrom, flownKey, runPrefs, seed } = batchBasis(s, sim, config);
 
       const job = guideJob.claim(set, simId, motors.length, { motorGuide: null });

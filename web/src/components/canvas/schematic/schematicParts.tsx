@@ -198,8 +198,8 @@ export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode
   const { fore, aft } = fairingEnds(child);
   const start = axialStart(child, len, pStart, pLen);
   const X = ctx.x0 + start * ctx.scale;
-  // It stands along the part's +y, as a lug at angle 0, so the view roll and pod angles turn it the same way.
-  const c = Math.cos(turn);
+  // It stands at its clocking from the part's +y, as a lug does, so the view roll and pod angles turn it the same way.
+  const c = Math.cos(num(child, 'angleOffset', 0) + turn);
   const R = surfaceAt(start);
   const y0 = baseY - R * c * ctx.scale;
   const yh = baseY - (R + hgt) * c * ctx.scale;

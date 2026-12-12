@@ -15,6 +15,8 @@ import {
 } from '../../services/design/appearance';
 import { hexOf, parseHexColor } from '../../services/design/colorHex';
 import { useSettings } from '../../state/useSettings';
+import { useWorkspaceStore } from '../../state/store';
+import { updateNode } from '../../services/design/treeEdit';
 import { readLineStyle } from '../../services/design/figureStyle';
 import { figureToken } from '../canvas/schematic/schematicLayout';
 import { LineStyleRow } from './LineStyleRow';
@@ -29,8 +31,16 @@ import { useNativeChange } from '../common/useNativeChange';
 import { PanelButton } from './PanelButton';
 import { DecalFields } from './DecalFields';
 
-export function AppearanceSection({ node, onCommitChange }: CommitEditProps) {
+export function AppearanceSection({
+  node,
+  onCommitChange,
+  partId,
+}: CommitEditProps & {
+  /** The design's part being edited, when it is one; absent for a saved part, whose edits stay local. */
+  partId?: string;
+}) {
   const { t } = useTranslation();
+  const applyTreeAction = useWorkspaceStore((s) => s.applyTreeAction);
   const { settings, updateSection } = useSettings();
   const palette = usePartPalette();
   const hasInside = INSIDE_COLOR_TYPES.has(node.type);
@@ -57,6 +67,12 @@ export function AppearanceSection({ node, onCommitChange }: CommitEditProps) {
   const own = readAppearance(node[key]);
   const shown = own ?? defaultAppearance(node.type, palette);
   const set = (patch: Partial<PartAppearance>) => onCommitChange({ [key]: { ...shown, ...patch } });
+  // An uploaded image lands after a read: it goes to this part, not whichever is selected by then.
+  const setAfterRead = (patch: Partial<PartAppearance>) => {
+    const change = { [key]: { ...shown, ...patch } };
+    if (partId === undefined) onCommitChange(change);
+    else applyTreeAction((tree) => updateNode(tree, partId, change));
+  };
 
   return (
     <PropSection title={t('prop.appearance')}>
@@ -132,7 +148,7 @@ export function AppearanceSection({ node, onCommitChange }: CommitEditProps) {
         onCommit={(opacity) => set({ alpha: alphaOf(opacity) })}
       />
       <SubHeading title={t('prop.decal')} hint={t('prop.decalHint')} />
-      <DecalFields type={node.type} shown={shown} disabled={!own} onCommit={set} />
+      <DecalFields type={node.type} shown={shown} disabled={!own} onCommit={set} onUpload={setAfterRead} />
     </PropSection>
   );
 }

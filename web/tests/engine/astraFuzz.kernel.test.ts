@@ -184,6 +184,7 @@ function delegate(d: EngineDesign, side: 'or' | 'astra'): EngineDesign {
     componentInfo: (id) => unwrapped(() => d.componentInfo(id)),
     componentMasses: () => unwrapped(() => d.componentMasses()),
     stageFigures: () => unwrapped(() => d.stageFigures()),
+    dryMass: (ids) => unwrapped(() => d.dryMass(ids)),
     aeroSweep: (o) => unwrapped(() => d.aeroSweep(o)),
     worstThetaDeg: (m, a) => unwrapped(() => d.worstThetaDeg(m, a)),
     simulate: (o) => (flown[side] = unwrapped(() => d.simulate(o))),
@@ -228,6 +229,7 @@ function astraSide(c: FuzzCase): EngineBackend {
           componentInfo: (id) => a.componentInfo(id),
           componentMasses: () => a.componentMasses(),
           stageFigures: () => a.stageFigures(),
+          dryMass: (ids) => a.dryMass(ids),
           aeroSweep: (o) => a.aeroSweep(o),
           worstThetaDeg: (m, deg) => a.worstThetaDeg(m, deg),
           simulate: (o) => {

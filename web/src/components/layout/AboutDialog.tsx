@@ -3,6 +3,7 @@ import {
   appName,
   APP_VERSION,
   ASTRA,
+  JAVA_ENGINE,
   CONTRIBUTORS_URL,
   isPreRelease,
   LOGO_URL,
@@ -22,7 +23,7 @@ interface Contributor {
   avatar?: string;
 }
 
-// Each url becomes an href, so only https is accepted.
+// Each url becomes an href, so only a GitHub link is accepted.
 const isContributors = (v: unknown): v is { contributors: Contributor[] } =>
   !!v &&
   Array.isArray((v as { contributors?: unknown }).contributors) &&
@@ -31,7 +32,7 @@ const isContributors = (v: unknown): v is { contributors: Contributor[] } =>
       !!c &&
       typeof (c as Contributor).login === 'string' &&
       typeof (c as Contributor).url === 'string' &&
-      /^https:\/\//.test((c as Contributor).url),
+      (c as Contributor).url.startsWith('https://github.com/'),
   );
 
 function useContributors(): Contributor[] {
@@ -66,7 +67,13 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           {t('about.tagline')} · v{APP_VERSION}
         </p>
         <p className="text-center text-xs text-ink-muted">
-          {t('about.engines', { openrocket: UPSTREAM.version, astra: ASTRA.version })}
+          {JAVA_ENGINE.version
+            ? t('about.enginesVersioned', {
+                java: JAVA_ENGINE.version,
+                openrocket: UPSTREAM.version,
+                astra: ASTRA.version,
+              })
+            : t('about.engines', { openrocket: UPSTREAM.version, astra: ASTRA.version })}
         </p>
       </div>
 

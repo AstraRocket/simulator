@@ -1,237 +1,17 @@
 // Usage: npm run check:fields -- <samples dir>. Needs `npm run openrocket:build`.
-// KNOWN is checked both ways: a new difference fails, and so does an entry that no longer occurs.
+// KNOWN (lib/desktopFieldsKnown.mjs) is checked both ways: a new difference fails, and so does an entry that no longer occurs.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engineBuild } from './lib/openrocketJava.mjs';
+import { KNOWN, knownEntry } from './lib/desktopFieldsKnown.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SOURCES = [
   resolve(HERE, 'ork-check/OrkFields.java'),
   resolve(HERE, '../../engine-java/src/api/java/api/ComponentFields.java'),
-];
-
-// `when(app, desktop, appFields, desktopFields)` must confirm this is the difference the entry names.
-const KNOWN = [
-  {
-    rule: 'rkt:*.instanceCount',
-    why: "RockSim has no repeat count (desktop's own export drops it too), so the writer names the part in its skipped list",
-    when: (a, d) => a > 1 && d === 1,
-  },
-  {
-    rule: 'rkt:launchlug.instanceSeparation',
-    why: 'RockSim has no spacing element (LaunchLugDTO writes none), so LaunchLugHandler keeps the constructor spacing',
-    when: (a, d) => d === 0.06,
-  },
-  {
-    rule: 'rkt:*.massOverridden',
-    why: 'RockSim has no airfoil section, so an airfoil fin set goes out as its kernel mass and CG (CalcMass, CalcCG)',
-    when: (a, d, af) => af.crossSection === 'airfoil' && d === true,
-  },
-  {
-    rule: 'rkt:*.cgOverridden',
-    why: 'an airfoil fin set goes out as its kernel mass and CG',
-    when: (a, d, af) => af.crossSection === 'airfoil' && d === true,
-  },
-  {
-    rule: 'rkt:*.cgOverridden',
-    why: "RockSim overrides mass and CG together, so a mass-only override goes out with the part's own CG, as desktop's own export writes it",
-    when: (a, d, af) => af.massOverridden === true && !af.cgOverridden && d === true,
-  },
-  {
-    rule: 'rkt:masscomponent.massOverridden',
-    why: "RockSim overrides mass and CG together, so a CG-only override goes out with the part's own mass, as desktop's own export writes it",
-    when: (a, d, af) => af.cgOverridden === true && !af.massOverridden && d === true,
-  },
-  {
-    rule: 'rkt:masscomponent.overrideCGX',
-    why: "MassObjectHandler puts a mass object's CG at its front: a RockSim mass object is a point",
-    when: (a, d) => d === 0,
-  },
-  {
-    rule: 'rkt:*.finish',
-    why: "RockSim's finish codes have no rough; it goes out as the nearest, unfinished",
-    when: (a, d) => a === 'rough' && d === 'unfinished',
-  },
-  ...['massOverridden', 'overrideMass', 'overrideSubcomponentsMass'].map((key) => ({
-    rule: `rkt:stage.${key}`,
-    why: "RockSim's stage overrides are all or nothing (`RockSimSaver.setStageOverrides`), so one override states every stage's weighed mass",
-    when: (a, d, af, df) => af.massOverridden !== true && df.massOverridden === true,
-  })),
-  ...['cgOverridden', 'overrideCGX', 'overrideSubcomponentsCG'].map((key) => ({
-    rule: `rkt:stage.${key}`,
-    why: "RockSim's stage overrides are all or nothing (`RockSimSaver.setStageOverrides`), so one override states every stack's weighed CG",
-    when: (a, d, af, df) => af.cgOverridden !== true && df.cgOverridden === true,
-  })),
-  ...['nosecone.shoulderCapped', 'transition.foreShoulderCapped', 'transition.aftShoulderCapped'].map((key) => ({
-    rule: `rkt:${key}`,
-    why: 'RockSim has no capped shoulder; `Transition.setForeShoulderLength` and its aft twin cap a shoulder as they give it a length',
-    when: (a, d) => a === false && d === true,
-  })),
-  {
-    rule: 'rkt:launchlug.thickness',
-    why: 'no element sets a lug wall; LaunchLugHandler keeps the 1 mm default',
-    when: (a, d) => d === 0.001,
-  },
-  {
-    rule: 'rkt:*.ignitionEvent',
-    why: "RockSim has no mount ignition, and desktop's RockSim importer reads none, so the mount keeps the automatic default",
-    when: (a, d) => d === 'automatic',
-  },
-  {
-    rule: 'rkt:*.ignitionDelay',
-    why: "RockSim has no mount ignition, and desktop's RockSim importer reads none, so the mount keeps no delay",
-    when: (a, d) => d === 0,
-  },
-  {
-    rule: 'rkt:masscomponent.massComponentType',
-    why: 'RockSim has no mass component type',
-    when: (a, d) => d === 'masscomponent',
-  },
-  { rule: 'rkt:masscomponent.radius', why: 'MassObjectHandler does not read Dia', when: (a, d) => d === 0.0125 },
-  {
-    rule: 'rkt:*.cdOverridden',
-    why: 'RockSim has no drag coefficient override, so the writer names the part in its skipped list',
-    when: (a, d) => a === true && d === false,
-  },
-  {
-    rule: 'rkt:*.overrideCD',
-    why: "RockSim has no drag coefficient override; desktop reports the part's own computed drag",
-    when: (a, d, af) => af.cdOverridden === true,
-  },
-  {
-    rule: 'rkt:*.deployDelay',
-    why: "deployment is only in RockSim's simulation events, which desktop does not import",
-    when: (a, d) => d === 0,
-  },
-  {
-    rule: 'rkt:stage.separationDelay',
-    why: "separation is only in RockSim's simulation results, which desktop does not import",
-    when: (a, d) => d === 0,
-  },
-  {
-    rule: 'rkt:transition.clipped',
-    why: "RockSim has no clip flag; TransitionHandler keeps Transition()'s clipped shape",
-    when: (a, d) => d === true,
-  },
-  {
-    rule: 'rkt:*.filletRadius',
-    why: 'RockSim has no fin fillet',
-    when: (a, d) => d === 0,
-  },
-  {
-    rule: 'rkt:freeformfinset.planformArea',
-    why: 'a freeform outline on a tapered parent: FreeformFinSet.setPoints snaps the outline desktop reads from the point list to the root it computes, which moves the area by under 2 %',
-    when: (a, d) => Math.abs(a - d) < 0.02 * Math.max(a, d),
-  },
-  {
-    rule: 'rkt:*.outerRadiusAuto',
-    why: 'RockSim carries the diameter, not the automatic setting; desktop reads a fixed one',
-    when: (a, d) => a === true && d === false,
-  },
-  {
-    rule: 'rkt:*.innerRadiusAuto',
-    why: 'RockSim carries the diameter, not the automatic setting; desktop reads a fixed one',
-    when: (a, d) => a === true && d === false,
-  },
-  {
-    rule: 'rkt:*.radiusAuto',
-    why: 'RockSim carries the packed diameter, not the automatic setting; desktop reads a fixed one',
-    when: (a, d) => a === true && d === false,
-  },
-  {
-    rule: 'rkt:*.cdAuto',
-    why: 'RockSim carries the drag coefficient, not the automatic setting; desktop reads a fixed one',
-    when: (a, d) => a === true && d === false,
-  },
-  { rule: 'rkt:*.comment', why: 'RockSim has no component comment', when: (a, d) => d === '' },
-  {
-    rule: 'rkt:*.filletDensity',
-    why: "RockSim has no fin fillet, so desktop's fin set keeps the constructor's fillet material",
-    when: (a, d) => d === 680,
-  },
-  {
-    rule: 'rkt:*.filletMaterialName',
-    why: "RockSim has no fin fillet, so desktop's fin set keeps the constructor's fillet material",
-    when: (a, d) => d === 'Cardboard',
-  },
-  {
-    rule: 'rkt:*.deployEvent',
-    why: "deployment is only in RockSim's simulation events, which desktop does not import",
-    when: (a, d) => d === 'ejection',
-  },
-  {
-    rule: 'rkt:*.deployAltitude',
-    why: "deployment is only in RockSim's simulation events, which desktop does not import",
-    when: (a, d) => d === 200,
-  },
-  {
-    rule: 'rkt:stage.separationEvent',
-    why: "separation is only in RockSim's simulation results, which desktop does not import",
-    when: (a, d) => d === 'ejection',
-  },
-  {
-    rule: 'rkt:streamer.length',
-    why: 'StreamerHandler reads no packed size; desktop keeps its default',
-    when: (a, d) => d === 0.025,
-  },
-  {
-    rule: 'rkt:streamer.radius',
-    why: 'StreamerHandler reads no packed size; desktop keeps its default',
-    when: (a, d) => d === 0.0125,
-  },
-  {
-    rule: 'ork:config',
-    files: ['source/rocksim.rkt'],
-    why: "desktop's RockSim import creates no flight configuration; the app mints one so the mounts have an id to key by",
-  },
-  {
-    rule: 'ork:sims',
-    files: ['source/rocksim.rkt'],
-    why: "desktop's RockSim import creates no simulation; the app adds its default one",
-  },
-  {
-    rule: 'ork:shockcord.materialName',
-    why: "a RockSim cord's line has no name (MassObjectHandler), and desktop refuses a .ork material without one, so the writer names it custom",
-    when: (a, d) => a === '' && d === 'custom',
-  },
-  {
-    rule: 'rkt:nosecone.shoulderThickness',
-    why: 'NoseConeHandler takes the wall, or the shoulder radius when solid',
-    when: (a, d, af, df) => d === df.thickness || d === df.shoulderRadius,
-  },
-  {
-    rule: 'rkt:transition.foreShoulderThickness',
-    why: 'TransitionHandler takes the wall, or the shoulder radius when solid',
-    when: (a, d, af, df) => Math.abs(d - df.thickness) < 1e-9 || d === df.foreShoulderRadius,
-  },
-  {
-    rule: 'rkt:transition.aftShoulderThickness',
-    why: 'TransitionHandler takes the wall, or the shoulder radius when solid',
-    when: (a, d, af, df) => Math.abs(d - df.thickness) < 1e-9 || d === df.aftShoulderRadius,
-  },
-  {
-    rule: 'rkt:parachute.length',
-    why: 'ParachuteHandler sizes the pack from the airframe it sits in',
-    when: (a, d, af, df) => d === df.radius,
-  },
-  {
-    rule: 'rkt:parachute.radius',
-    why: 'ParachuteHandler sizes the pack from the airframe it sits in',
-    when: (a, d, af, df) => d === df.length,
-  },
-  {
-    rule: 'rkt:shockcord.length',
-    why: 'MassObjectHandler packs a cord at its length / 100',
-    when: (a, d, af, df) => Math.abs(d - df.cordLength / 100) < 1e-9,
-  },
-  {
-    rule: 'rkt:shockcord.radius',
-    why: "MassObjectHandler sets a cord's radius to the parent's bore",
-    when: (a, d) => d > 0,
-  },
 ];
 
 // Relative: a `.rkt` carries millimeters and grams to a few places.
@@ -472,6 +252,7 @@ for (const file of files) {
     compareFlights(name, JSON.parse(readFileSync(`${file}.app.json`, 'utf8')), read);
   }
   const loaded = read.parts;
+  const xml = format === 'rkt' ? readFileSync(file, 'utf8') : '';
   const apart = kernel.findIndex(
     (k, i) => !loaded[i] || !sameKind(k.type, loaded[i].class) || k.depth !== loaded[i].depth,
   );
@@ -483,9 +264,15 @@ for (const file of files) {
     });
     continue;
   }
+  const parentAt = [];
   for (let i = 0; i < kernel.length; i++) {
     const k = kernel[i];
     const d = loaded[i];
+    parentAt[k.depth] = i;
+    const up = k.depth > 0 ? parentAt[k.depth - 1] : undefined;
+    // Desktop's own fields of the part this one sits in, as its handlers read them.
+    const parent = up === undefined ? null : { type: kernel[up].type, fields: loaded[up].fields };
+    const context = { file: name, part: k.name, parent, stage: k.rktStage, xml };
     for (const [key, value] of Object.entries(k.fields)) {
       if (SKIP.has(key) || !(key in d.fields)) continue;
       if (k.copy && COPY_PLACEMENT.has(key)) continue;
@@ -496,6 +283,8 @@ for (const file of files) {
       misses.push({
         rule: `${format}:${k.type}.${key}`,
         anyType: `${format}:*.${key}`,
+        file: name,
+        context,
         app: value,
         desktop: d.fields[key],
         appFields: k.fields,
@@ -509,12 +298,7 @@ for (const file of files) {
 const matched = new Set();
 const unknown = new Map();
 for (const m of misses) {
-  const entry = KNOWN.find(
-    (e) =>
-      (e.rule === m.rule || e.rule === m.anyType) &&
-      (!e.files || e.files.includes(m.file)) &&
-      (!e.when || e.when(m.app, m.desktop, m.appFields ?? {}, m.desktopFields ?? {})),
-  );
+  const entry = knownEntry(m);
   if (entry) matched.add(entry);
   else unknown.set(m.rule, [...(unknown.get(m.rule) ?? []), m.text]);
 }

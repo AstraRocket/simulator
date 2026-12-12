@@ -1,11 +1,17 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error - a plain .mjs build script helper, no types
 import { PRESET_CORRECTIONS, applyPresetCorrections } from '../../scripts/lib/presetCorrections.mjs';
+// @ts-expect-error - a plain .mjs build script helper, no types
+import { ENGINE_COMPONENTS } from '../../scripts/lib/openrocketJava.mjs';
 import { RECOVERY_DENSITY_RANGE } from '../../src/services/design/recoveryDensity';
 
 type Row = Record<string, unknown>;
+type Correction = { mfr: string; partNo: string; field: string; from: number; to: number | undefined };
+
+/** The copy desktop loads, from the build `npm run openrocket:build` makes; absent without one. */
+const QUEST_LEGACY = join(ENGINE_COMPONENTS as string, 'internal/Quest-legacy.orc');
 
 const streamer = (partNo: string, materialDensity: number): Row => ({
   type: 'streamer',
@@ -54,6 +60,34 @@ describe('corrections to the source parts files', () => {
     };
     expect(applyPresetCorrections(cat.components)).toBe(0);
     expect(PRESET_CORRECTIONS.length).toBe(20);
+  });
+
+  // Each corrected value comes from somewhere other than the table, so a typo in a `to` fails here.
+  it('corrects each BMS nose block from its stated inches', () => {
+    const cat = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/components.generated.json'), 'utf8')) as {
+      components: Row[];
+    };
+    const bt20 = cat.components.find((r) => r.type === 'bodytube' && r.mfr === 'Estes' && r.partNo === 'BT-20, 30316');
+    expect(typeof bt20?.innerDiameter).toBe('number');
+    const blocks = (PRESET_CORRECTIONS as Correction[]).filter((c) => c.mfr === 'BalsaMachining');
+    expect(blocks).toHaveLength(7);
+    for (const c of blocks) {
+      // NB20-2 repeats NB10's inches, so it takes BT-20's bore instead.
+      const expected = c.partNo === 'NB20-2' ? (bt20!.innerDiameter as number) : c.from * 25.4;
+      expect(c.to, c.partNo).toBeCloseTo(expected, 9);
+    }
+  });
+
+  it.skipIf(!existsSync(QUEST_LEGACY))("corrects the Quest couplers to Quest's own Kraft phenolic", () => {
+    const own = readFileSync(QUEST_LEGACY, 'utf8')
+      .match(/<Materials>[\s\S]*?<\/Materials>/)![0]
+      .match(/<Material\b[^>]*>\s*<Name>Kraft phenolic<\/Name>\s*<Density>([^<]*)<\/Density>/)!;
+    const density = Number(own[1]);
+    const couplers = (PRESET_CORRECTIONS as Correction[]).filter(
+      (c) => c.mfr === 'Quest' && c.field === 'materialDensity',
+    );
+    expect(couplers).toHaveLength(2);
+    for (const c of couplers) expect(c.to! / density, c.partNo).toBeCloseTo(1, 12);
   });
 
   it('leaves no catalog recovery part outside the design check ranges', () => {

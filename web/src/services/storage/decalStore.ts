@@ -107,8 +107,12 @@ export async function portableDecals(hashes: Iterable<string>): Promise<Portable
   return out;
 }
 
-/** Stores a backup's images; each is keyed by its own bytes, so a mislabeled entry cannot take another's key. */
-export async function takePortableDecals(raw: readonly unknown[]): Promise<void> {
+/**
+ * Stores a backup's images; each is keyed by its own bytes, so a mislabeled entry cannot take another's key.
+ * Returns how many images storage refused (quota): they show from memory for this tab only.
+ */
+export async function takePortableDecals(raw: readonly unknown[]): Promise<number> {
+  let refused = 0;
   for (const v of raw) {
     const data = (v as Partial<PortableDecal> | null)?.data;
     if (typeof data !== 'string') continue;
@@ -119,8 +123,9 @@ export async function takePortableDecals(raw: readonly unknown[]): Promise<void>
       continue;
     }
     const mime = bytes.length <= MAX_DECAL_BYTES ? sniffImageType(bytes) : null;
-    if (mime) await putDecalImage(bytes, mime).saved;
+    if (mime && !(await putDecalImage(bytes, mime).saved)) refused++;
   }
+  return refused;
 }
 
 /** Null when this browser never held it: a design from another browser, or storage cleared since. */

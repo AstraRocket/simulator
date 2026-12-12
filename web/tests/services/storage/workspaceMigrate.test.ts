@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { migrateWorkspace } from '../../../src/services/storage/workspaceMigrate';
-import { flightKey } from '../../../src/services/flight/simulations';
 import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import type { Workspace } from '../../../src/services/storage/workspaceStore';
 
@@ -54,7 +53,7 @@ describe('migrateWorkspace', () => {
   });
 });
 
-describe('migrateWorkspace linked dimensions', () => {
+describe('migrateWorkspace and linked dimensions', () => {
   const stored = (parts: object[]) =>
     ({
       version: 3,
@@ -75,24 +74,22 @@ describe('migrateWorkspace linked dimensions', () => {
   const part = (w: Workspace | null, id: string) =>
     (w!.tree.components[0]!.children![0]!.children as ComponentNode[]).find((n) => n.id === id)!;
 
-  it('settles a rail button and a fixed ring the way the bridge builds them', () => {
-    const w = migrateWorkspace(
-      stored([
-        {
-          type: 'railbutton',
-          id: 'rb',
-          outerDiameter: 0.006,
-          innerDiameter: 0.008,
-          height: 0.01,
-          baseHeight: 0.009,
-          flangeHeight: 0.002,
-        },
-        { type: 'centeringring', id: 'cr', outerRadius: 0.01, innerRadius: 0.015 },
-      ]),
-    );
-    expect(part(w, 'rb')).toMatchObject({ innerDiameter: 0.006, height: 0.01, baseHeight: 0.009 });
-    expect(part(w, 'rb')['flangeHeight']).toBeCloseTo(0.001, 15);
-    expect(part(w, 'cr')).toMatchObject({ outerRadius: 0.015, innerRadius: 0.015 });
+  // The size rules settle them when the workspace is loaded (sizeRules.test.ts).
+  it('leaves a rail button and a fixed ring that do not fit as stored', () => {
+    const w = stored([
+      {
+        type: 'railbutton',
+        id: 'rb',
+        outerDiameter: 0.006,
+        innerDiameter: 0.008,
+        height: 0.01,
+        baseHeight: 0.009,
+        flangeHeight: 0.002,
+      },
+      { type: 'centeringring', id: 'cr', outerRadius: 0.01, innerRadius: 0.015 },
+    ]);
+    expect(migrateWorkspace(w)).toBe(w);
+    expect(part(w, 'rb')['innerDiameter']).toBe(0.008);
   });
 
   it('leaves an automatic ring outer radius to follow the bore, as the kernel does', () => {
@@ -108,13 +105,6 @@ describe('migrateWorkspace linked dimensions', () => {
       { type: 'centeringring', id: 'cr', outerRadius: 0.02, innerRadius: 0.01 },
     ]);
     expect(migrateWorkspace(w)).toBe(w);
-  });
-
-  it('keys the settled design as the stored one, so its results do not age', () => {
-    const w = stored([{ type: 'railbutton', id: 'rb', height: 0.01, baseHeight: 0.009, flangeHeight: 0.002 }]);
-    const settled = migrateWorkspace(w)!;
-    expect(settled.tree).not.toBe(w.tree);
-    expect(flightKey(settled.tree)).toBe(flightKey(w.tree));
   });
 
   it('takes a hand-made base drag hack cone off a saved design and sets the flag instead', () => {

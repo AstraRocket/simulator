@@ -20,6 +20,17 @@ describe('the generated trees are outside the linter', () => {
     }
   });
 
+  // It runs as a classic script in the old browsers it turns away, so a newer syntax there blanks the startup gate.
+  it('lints the startup gate in public/ as an ES5 script', async () => {
+    expect(await eslint.isPathIgnored('public/capability.js')).toBe(false);
+    expect(await eslint.isPathIgnored('public/data/manifest.json')).toBe(true);
+    const cfg = await eslint.calculateConfigForFile('public/capability.js');
+    expect(cfg.languageOptions?.ecmaVersion).toBe(5);
+    expect(cfg.languageOptions?.sourceType).toBe('script');
+    const [result] = await eslint.lintText('f(1,\n);\n', { filePath: 'public/capability.js' });
+    expect(result?.messages[0]?.message).toMatch(/Parsing error/);
+  });
+
   it('still lints the tests and the e2e specs', async () => {
     for (const rel of ['tests/repo/lintScope.test.ts', 'e2e/base.ts']) {
       expect(await eslint.isPathIgnored(rel), rel).toBe(false);

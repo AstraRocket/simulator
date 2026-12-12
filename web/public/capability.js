@@ -14,7 +14,7 @@
     try {
       return new Function(
         'class A { #x = 1; static { this.y = 2; } get x() { return this.#x; } }' +
-          'return new A().x === 1 && A.y === 2 && [1, 2].at(-1) === 2 && Object.hasOwn({ a: 1 }, "a") && (null ?? 1) === 1;',
+          'return new A().x === 1 && A.y === 2 && [1, 2].at(-1) === 2 && Object.hasOwn({ a: 1 }, "a") && (null ?? 1) === 1;'
       )();
     } catch (e) {
       return false;

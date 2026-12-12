@@ -1,6 +1,7 @@
 import i18n from '../../i18n';
 import type { ComponentNode, ComponentType } from '../../engine/types';
 import { syncAutoRadii } from '../design/autoRadius';
+import { settleImported } from '../design/sizeRules';
 import { defaultStageName, freshId } from '../design/orkTree';
 import { xmlText as text } from './xmlUtil';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
@@ -14,7 +15,6 @@ import { finCant, numOpt } from '../../tree/nodeProps';
 import { bodyRadiusAt, trapezoidPoints } from '../../tree/finPlanform';
 import { assemblyChainLength, isAssembly } from '../../tree/assembly';
 import { canHost, rollAngleKey, rollAngleOf } from '../../tree/componentKinds';
-import { shapeParamMax } from '../../tree/shapeProfile';
 import { partLabel } from '../../i18n/format';
 import { hexOf, parseHexColor } from '../design/colorHex';
 import { degToRad } from '../../prefs/units';
@@ -263,21 +263,11 @@ const readShape = (ctx: RktContext, el: Element, n: ComponentNode, fallbackCode:
     if (code === SECANT_OGIVE) ctx.notes.push(keyedNote('importNote.rktSecantOgive', { part: notePartName(n) }));
     return;
   }
-  // RockSim writes ShapeParameter on every shape; the mesh and writers read the key.
+  // RockSim writes ShapeParameter on every shape; the mesh and writers read the key. RockSim allows Haack past 1/3:
+  // the size rules hold it to the shape's range.
   const param = num(el, 'ShapeParameter');
   if (!PARAMETERIZED_SHAPES.has(shape) || param === undefined) return;
-  // Clamped as `Transition.setShapeParameter` does: RockSim allows Haack past 1/3.
-  const clamped = Math.min(shapeParamMax(shape), Math.max(0, param));
-  n['shapeParameter'] = clamped;
-  if (Math.abs(clamped - param) > EPSILON) {
-    ctx.notes.push(
-      keyedNote('importNote.rktShapeParameter', {
-        part: notePartName(n),
-        value: tag(el, 'ShapeParameter') ?? String(param),
-        used: Number(clamped.toPrecision(4)),
-      }),
-    );
-  }
+  n['shapeParameter'] = param;
 };
 
 const readMount = (el: Element, n: ComponentNode): void => {
@@ -880,6 +870,19 @@ export function importRkt(data: ArrayBuffer | string): OrkImportResult {
     );
   }
 
+  const designer = tag(design, 'Designer') ?? undefined;
+  const comment = tag(design, 'Comments') ?? undefined;
+  const revision = tag(design, 'Revisions') ?? undefined;
+  // Resolved now: downstream reads a plain radius, and an unresolved `auto` draws at a default.
+  const read = syncAutoRadii({
+    name,
+    components: wrapMountAngles(components),
+    ...(designer ? { designer } : {}),
+    ...(comment ? { comment } : {}),
+    ...(revision ? { revision } : {}),
+  });
+  const tree = settleImported(read, ctx.notes);
+
   const notes = [...ctx.notes];
   notes.push(...ignoredNotes(ctx.ignored));
   for (const d of ctx.dropped) notes.push(keyedNote(d));
@@ -888,19 +891,9 @@ export function importRkt(data: ArrayBuffer | string): OrkImportResult {
     ? defaultOrkConfig({ grounded: [...ctx.removed] })
     : null;
 
-  const comment = tag(design, 'Comments') ?? undefined;
-  const designer = tag(design, 'Designer') ?? undefined;
-  const revision = tag(design, 'Revisions') ?? undefined;
-
   return {
     name,
-    tree: syncAutoRadii({
-      name,
-      components: wrapMountAngles(components),
-      ...(designer ? { designer } : {}),
-      ...(comment ? { comment } : {}),
-      ...(revision ? { revision } : {}),
-    }),
+    tree,
     motors: {},
     configs: grounding ? [grounding] : [],
     chosenConfigId: grounding?.id ?? null,

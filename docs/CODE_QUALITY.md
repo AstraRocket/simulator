@@ -196,6 +196,10 @@ Desktop's Scale (`ScaleDialog`'s scaler table) leaves these at their old size. T
 
 A design scaled in the app and saved as `.ork` therefore differs from the same design scaled in desktop in these values. `tests/services/design/scaleRocket.test.ts` ("the Scale tool's keys") holds the app's keys to desktop's table plus this list, part type by part type.
 
+### "Launch into the wind" aims at the pad wind with an above-ground profile
+
+With **Always launch into the wind** and a wind profile whose altitudes are above ground (AGL), the app aims the guide into the wind at the pad, 0 m AGL. Desktop (`SimulationOptions.getLaunchRodDirection`) reads the profile at the site elevation through the two-argument `getWindDirection`, which ignores the reference (`MultiLevelPinkNoiseWindModel.java`), so at a 1,400 m site it aims into the wind 1,400 m up the profile. The app keeps the pad wind because that is the wind the rocket leaves the guide in. With a sea-level (MSL) profile the two agree. The engines fly the heading the app sends (`launchRodDirection` from `rodHeadingDeg`), so a design flown in the app and in desktop can differ in rod heading, and so in drift, when the profile's direction changes with height. `tests/services/flight/windLevels.test.ts` ("launching into the wind with a profile above ground") holds it.
+
 ### Catalog parts with no material weight get a stand-in
 
 24 parts in the parts library desktop ships have a material of density 0, so desktop weighs them at 0 g. The catalog gives each the nearest built-in material instead (`web/scripts/lib/nearestMaterial.mjs`), so a chute or streamer picked from the catalog weighs something. The `.ork` writer writes the stand-in after the preset, so desktop opens the file with the stand-in's weight too.
@@ -209,6 +213,14 @@ A design scaled in the app and saved as `.ork` therefore differs from the same d
 | Balsa, bulk, Estes typical | Balsa               | SEMROC nose cone BNC-5NAS                                                                                                                              |
 
 `nearestMaterial` refuses a stand-in that is not a built-in material, so a renamed built-in stops the sync.
+
+### A RockSim mass object keeps its diameter
+
+A RockSim `MassObject` states its diameter in `<Dia>`. The app reads it as the radius of a mass component, and of a shock cord whose parent is not a tube it packs into (a cord in a body tube, inner tube, coupler or engine block takes the bore, as on desktop). Desktop's `MassObjectHandler` never reads `Dia`; it reads `Len`, `KnownMass`, `KnownCG`, `TypeCode` and `Material`, so the part keeps the 12.5 mm default radius. The app keeps RockSim's value because it is the part's real size. Mass and CG are the same either way; the drawn size and the part's moments of inertia follow the radius, so the e2e fixture `rocksim.rkt`'s "Altimeter" (`<Dia>20</Dia>`) opens at 10 mm here and 12.5 mm on desktop. `tests/services/files/rktImport.test.ts` ("splits a MassObject into a shock cord or a mass by TypeCode") holds it, and the `rkt:masscomponent.radius` entry in `web/scripts/check-desktop-fields.mjs` points here.
+
+### "Fits only" matches a tail cone's base against the end it meets
+
+For a flipped nose cone (a tail cone), the parts picker's **Fits only** filter ranks catalog cones against the aft end of the part ahead, which the cone's base meets. Desktop's `ComponentPresetChooserDialog` reads that part's fore end (`getForeRadius` of the previous symmetric component), so behind a transition that narrows from 66 mm to 41 mm it offers 66 mm cones and hides the 41 mm ones that fit. Behind a body tube both ends are the same and the two agree. Only the picker's filter differs; nothing flies differently. `tests/services/parts/componentFit.test.ts` ("matches a tail cone's base against the aft end of the transition it meets, not its fore end") and `componentFit.kernel.test.ts` ("a tail cone behind a transition that narrows") hold it.
 
 ## Recommendations
 

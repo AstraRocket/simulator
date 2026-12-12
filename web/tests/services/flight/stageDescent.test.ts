@@ -29,7 +29,7 @@ const stage = (id: string, extra: Partial<ComponentNode> = {}, children: Compone
 
 const chute = (id: string): ComponentNode => ({ type: 'parachute', id });
 
-// Sustainer, booster 1, booster 2; each weighs 1, 2 and 3 kg dry.
+// Sustainer, booster 1, booster 2; each weighs 1, 2 and 3 kg dry, and booster 2's pod 0.5 kg.
 const three = (sep: Partial<Record<string, string>> = {}): RocketTree =>
   ({
     components: [
@@ -40,7 +40,9 @@ const three = (sep: Partial<Record<string, string>> = {}): RocketTree =>
       ]),
     ],
   }) as RocketTree;
-const MASSES = [1, 2, 3];
+const DRY: Record<string, number> = { s0: 1, s1: 2, s2: 3, pod: 0.5 };
+/** As `keptDryMass`: the dry structure of what it is handed, nothing else. */
+const MASSES = (keep: ReadonlySet<string>) => [...keep].reduce((sum, id) => sum + DRY[id]!, 0);
 
 const loaded = (over: Partial<FlightConfig> = {}): FlightConfig => ({
   ...newFlightConfig({
@@ -94,28 +96,18 @@ describe('stageDescent', () => {
     expect(stageDescent(three(), loaded({ grounded: ['s1'] }), 1, MASSES)).toBeNull();
   });
 
-  it('leaves the whole rocket to the caller when a booster pod that never separates comes down with the stage', () => {
-    expect(stageDescent(three(), loaded(), 2, MASSES)).not.toBeNull();
-    expect(stageDescent(three(), loaded({ separations: { pod: { separationEvent: 'never' } } }), 2, MASSES)).toBeNull();
+  it('weighs a booster pod that never separates with its stage, and leaves out one that does', () => {
+    const joined = { separations: { pod: { separationEvent: 'never' } } };
+    expect(stageDescent(three(), loaded(), 2, MASSES)?.mass).toBeCloseTo(3.12);
+    expect(stageDescent(three(), loaded(joined), 2, MASSES)?.mass).toBeCloseTo(3.62);
     // Booster 2 stays on booster 1, so its pod comes down with booster 1 too.
-    expect(
-      stageDescent(three({ s2: 'never' }), loaded({ separations: { pod: { separationEvent: 'never' } } }), 1, MASSES),
-    ).toBeNull();
+    expect(stageDescent(three({ s2: 'never' }), loaded(joined), 1, MASSES)?.mass).toBeCloseTo(2.08 + 3.62);
     // Booster 1 drops off without it.
-    expect(
-      stageDescent(three(), loaded({ separations: { pod: { separationEvent: 'never' } } }), 1, MASSES),
-    ).not.toBeNull();
-    expect(
-      stageDescent(
-        three(),
-        loaded({ grounded: ['pod'], separations: { pod: { separationEvent: 'never' } } }),
-        2,
-        MASSES,
-      ),
-    ).not.toBeNull();
+    expect(stageDescent(three(), loaded(joined), 1, MASSES)?.mass).toBeCloseTo(2.08);
+    expect(stageDescent(three(), loaded({ ...joined, grounded: ['pod'] }), 2, MASSES)?.mass).toBeCloseTo(3.12);
   });
 
-  it('gives up on a stage the engine did not weigh', () => {
-    expect(stageDescent(three(), loaded(), 2, [1, 2])).toBeNull();
+  it('gives up when the engine cannot weigh the stage', () => {
+    expect(stageDescent(three(), loaded(), 2, () => null)).toBeNull();
   });
 });

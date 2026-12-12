@@ -1,4 +1,4 @@
-const DENSITY_FROM_MASS = new Set([
+export const DENSITY_FROM_MASS = new Set([
   'bodytube',
   'launchlug',
   'tubecoupler',

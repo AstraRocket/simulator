@@ -248,7 +248,10 @@ describe('importRkt', () => {
   });
 
   it('leaves a centering ring with an ID of 0 automatic, as desktop opens it', () => {
-    // `setInnerRadius(0)` on a new CenteringRing returns before turning Automatic off.
+    // `setInnerRadius(0)` on a new CenteringRing returns before turning Automatic off:
+    // `rocketcomponent/RadiusRingComponent.java:92-96` (`MathUtil.equals(innerRadius, r)` returns first), reached from
+    // `file/rocksim/importt/RingHandler.java:74`, both under
+    // `engine-java/.openrocket-build/core/src/main/java/info/openrocket/core/`.
     const ring = byName(importRkt(RKT.replace('<ID>18.7</ID>', '<ID>0</ID>')).tree.components[0]!.children, 'Aft ring');
     expect(ring['innerRadiusAuto']).toBe(true);
     expect(ring['outerRadius']).toBeCloseTo(0.012, 9);

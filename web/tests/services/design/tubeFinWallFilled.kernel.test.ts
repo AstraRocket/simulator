@@ -6,7 +6,8 @@ import { kernelGeometry, loadEngine } from '../../testing/kernelGeometry';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
-// `BodyTube.addChild` gives a wall-less tube fin set `getThickness()`, clamped by `TubeFinSet.setThickness` to its radius.
+// `BodyTube.addChild` gives a wall-less tube fin set `getThickness()`, clamped to its radius; the app stores a wall held
+// 0.1 mm short of it instead, and the kernel must fly the wall it is sent.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
 let engine: any;
@@ -57,9 +58,9 @@ const cases: { title: string; tube: Record<string, unknown>; fins: Record<string
 describe('a tube fin set with no wall key', () => {
   for (const { title, tube, fins } of cases) {
     it(`stores the wall the kernel flies on ${title}`, () => {
-      const tree = design(tube, fins);
-      const flown = kernelGeometry(engine, tree, { fields: true }).get('fin')!.fields!;
-      const stored = finOf(syncDerived(tree))['thickness'];
+      const sent = syncDerived(design(tube, fins));
+      const flown = kernelGeometry(engine, sent, { fields: true }).get('fin')!.fields!;
+      const stored = finOf(sent)['thickness'];
       expect(typeof flown['thickness']).toBe('number');
       expect(stored).toBeCloseTo(flown['thickness'] as number, 12);
     });

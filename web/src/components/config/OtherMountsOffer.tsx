@@ -38,7 +38,7 @@ export function OtherMountsOffer({ pending, onDone }: { pending: PendingOffer; o
     });
     if (!holds) return null;
     return (
-      <div role="status" className="rounded-xl bg-surface p-3 text-xs ring-1 ring-accent-500/40">
+      <div className="rounded-xl bg-surface p-3 text-xs ring-1 ring-accent-500/40">
         <p className="text-ink">{t('configs.otherMountsLoaded', { motor })}</p>
         <div className="mt-2 flex gap-2">
           <button
@@ -64,7 +64,7 @@ export function OtherMountsOffer({ pending, onDone }: { pending: PendingOffer; o
   if (!loads.length) return null;
 
   return (
-    <div role="status" className="rounded-xl bg-surface p-3 text-xs ring-1 ring-accent-500/40">
+    <div className="rounded-xl bg-surface p-3 text-xs ring-1 ring-accent-500/40">
       <p className="text-ink">{t('configs.otherMountsOffer', { motor })}</p>
       <ul className="mt-1 list-disc pl-4 text-ink-muted">
         {loads.map((l) => (

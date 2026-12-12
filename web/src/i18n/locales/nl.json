@@ -420,6 +420,7 @@
     "contributorsAll": "Alle bijdragers op GitHub bekijken",
     "enginePin": "Motor gelicht uit OpenRocket-commit <commitLink>{{ref}}</commitLink> van {{date}}.",
     "engines": "OpenRocket-motor {{openrocket}} · Astra-motor {{astra}}",
+    "enginesVersioned": "OpenRocket-motor {{java}} (OpenRocket {{openrocket}}) · Astra-motor {{astra}}",
     "compatibility": "Browsercompatibiliteit",
     "privacy": "Privacy",
     "close": "Sluiten"
@@ -675,6 +676,7 @@
     },
     "mainHighSpeedWarn": "Openingssnelheid hoofdparachute (max.)",
     "mainLowSpeedWarn": "Openingssnelheid hoofdparachute (min.)",
+    "drogueLowSpeedWarn": "Openingssnelheid drogue (min.)",
     "railExitMinHint": "Daaronder hebben de vinnen te weinig luchtstroom om te sturen, dus kan de raket de wind in draaien of instabiel worden zodra hij de lanceerinrichting verlaat.",
     "simModel": "Vluchtmodel",
     "guideAwareRodClearance": "Verlaten volgens de geleiders",
@@ -702,6 +704,7 @@
     "deploySpeedWarnHint": "Enkelvoudig openen (zonder drogue): boven deze snelheid loop je het risico dat het openen van de parachute de romp openscheurt of de koepel verscheurt.",
     "mainHighSpeedWarnHint": "Dubbel openen: daarboven komt de HOOFDPARACHUTE er te snel uit, meestal door een drogue die te klein is om de raket af te remmen of door een hoofdparachute die te hoog is ingesteld.",
     "mainLowSpeedWarnHint": "Dubbel openen: daaronder gaat de hoofdparachute open terwijl de raket nauwelijks daalt, wat normaal betekent dat hij rond het apogeum is opengegaan: een langzame daling vanaf de volle hoogte met veel drift.",
+    "drogueLowSpeedWarnHint": "Dubbel openen: de laagste snelheid waarmee een drogue in het apogeum hoort open te gaan. Desktop-OpenRocket slaat deze grens op maar waarschuwt er nog niet op, dus deze app ook niet.",
     "materialsNote": "Waar een nieuw toegevoegd onderdeel van gemaakt is. Het materiaal wordt aan het onderdeel toegewezen zodra je het toevoegt, dus het staat in het paneel en gaat mee met het ontwerp. Onderdelen die al in de raket zitten veranderen niet.",
     "materialSlot": {
       "parachute_surface": "Parachutekoepel",
@@ -959,7 +962,7 @@
     "exitTwr": "Stuwkracht/gewicht bij vertrek",
     "exitTwrSub": "verhouding",
     "exitAoa": "Invalshoek bij vertrek",
-    "maxWind": "Max. wind voor {{angle}}",
+    "maxWindEstimated": "Max. wind voor {{angle}} (schatting)",
     "railNeeded": "Benodigde lengte lanceerinrichting",
     "railNeeded_rail": "Benodigde raillengte",
     "railNeeded_rod": "Benodigde stanglengte",
@@ -1145,6 +1148,7 @@
     "fieldDescriptions": "Beschrijvingen van de velden meenemen",
     "flightEvents": "Vluchtgebeurtenissen meenemen",
     "commentChar": "Commentaarteken",
+    "commentCharFormula": "Niet gewijzigd: een opmerking mag niet beginnen met = + - of @, want spreadsheets lezen dat als formule.",
     "stage": "Te exporteren trap",
     "export": "Exporteren",
     "head": {
@@ -1353,6 +1357,10 @@
     "recordTitle": "Neem de vlucht van lancering tot landing op als video, met hoogte, snelheid en tijd. Pauzeren beëindigt de opname.",
     "recordStop": "Opname stoppen en video opslaan",
     "recordFailed": "Opname mislukt: {{message}}",
+    "recordUnsupported": "Deze browser kan geen video opnemen.",
+    "recordNoCanvas": "Deze browser heeft geen 2D-canvas om in op te nemen.",
+    "recorderFailed": "De videorecorder gaf een fout.",
+    "recordSaveFailed": "Het videobestand kon niet worden opgeslagen.",
     "playbackSpeed": "Afspeelsnelheid",
     "exportCsv": "Vluchtgegevens als CSV downloaden",
     "zoomIn": "Inzoomen",
@@ -1594,7 +1602,6 @@
     "rktEllipticalOnBody": "Dit ontwerp bevat een elliptische vinnenset op een neuskegel of overgang, waar die niet gemonteerd kan worden.",
     "rktIncompatible": "Een onderdeel dat niet kan worden bevestigd waar het bestand het plaatst, is weggelaten: {{part}} op {{parent}}.",
     "rktSecantOgive": "{{part}}: de secanse ogief uit RockSim is geïmporteerd als rakende ogief, die minder bol is.",
-    "rktShapeParameter": "{{part}}: de vormparameter {{value}} valt buiten het bereik dat deze app ondersteunt, dus {{used}} wordt gebruikt.",
     "rktDrilledCore": "{{part}}: de uitgeboorde kern wordt niet ondersteund, dus massa en CG zijn die van een massieve neuskegel.",
     "rktSurfaceDensity": "{{part}}: het bestand geeft het materiaal als oppervlaktedichtheid (massa per oppervlak), maar niet de dikte die nodig is om die om te rekenen, dus het onderdeel vliegt met het standaardmateriaal.",
     "rktLineDensity": "{{part}}: het bestand geeft het materiaal als lijndichtheid (massa per lengte), maar niet de doorsnede die nodig is om die om te rekenen, dus het onderdeel vliegt met het standaardmateriaal.",
@@ -1629,6 +1636,8 @@
     "clusterUnknown": "{{part}}: het bestand noemt een clusterconfiguratie \"{{value}}\" die deze app niet heeft, dus een enkele motorbuis wordt gebruikt.",
     "deployEventUnknown": "{{part}}: het bestand noemt een openingsgebeurtenis \"{{value}}\" die deze app niet heeft, dus de standaardgebeurtenis wordt gebruikt.",
     "separationEventUnknown": "{{part}}: het bestand noemt een scheidingsgebeurtenis \"{{value}}\" die deze app niet heeft, dus de standaardgebeurtenis wordt gebruikt.",
+    "radiusMethodUnknown": "{{part}}: het bestand noemt een methode voor de radiale positie \"{{value}}\" die deze app niet heeft, dus de afstand wordt gemeten vanaf het oppervlak van het bovenliggende onderdeel.",
+    "angleMethodUnknown": "{{part}}: het bestand noemt een methode voor de hoekpositie \"{{value}}\" die deze app niet heeft, dus de hoek wordt gemeten ten opzichte van het bovenliggende onderdeel.",
     "finPointsUnreadable": "{{part}}: {{count}} omtrekpunten in het bestand konden niet worden gelezen en zijn genegeerd.",
     "finPointsTooFew": "{{part}}: het bestand geeft minder dan drie bruikbare omtrekpunten, dus de standaard vrije-vormomtrek wordt gebruikt.",
     "motorNoDesignation": "Motorhouder \"{{mount}}\": de motor in het bestand heeft geen aanduiding, dus kon niet worden opgezocht.",
@@ -1708,7 +1717,8 @@
     "pasteEmpty": "Niets om te plakken: knip of kopieer eerst een onderdeel",
     "pasteNowhere": "{{part}} kan niet in of na {{target}}",
     "theDesign": "het ontwerp",
-    "ignoredTag": "genegeerd"
+    "ignoredTag": "genegeerd",
+    "ignoredInside": "in een genegeerd onderdeel"
   },
   "prop": {
     "selectHint": "Kies een onderdeel in de boom of de tekening om de eigenschappen ervan te bewerken.",
@@ -1726,6 +1736,8 @@
     "offset": "Verschuiving",
     "length": "Lengte",
     "thickness": "Dikte",
+    "wallLeavesNoBore": "Niet gewijzigd: de wand moet een binnendiameter van minstens {{least}} overlaten.",
+    "shoulderNeedsDiameter": "Niet gewijzigd: een schouder met een lengte heeft een diameter boven 0 nodig.",
     "filled": "Gevuld",
     "comment": "Opmerking",
     "foreDiameter": "Voorste diameter",
@@ -2116,6 +2128,7 @@
     "importHint": "De afbeelding wordt zwart-wit gelezen, gebruik dus een effen donkere vorm op een lichte achtergrond. De vin moet de onderrand raken, die de voet wordt. Eén pixel is één millimeter, schaal de vin daarna.",
     "badImage": "Geen vin gevonden. De vorm moet effen en donker zijn en de onderrand van de afbeelding raken.",
     "imageTooComplex": "De omtrek is te gedetailleerd om over te trekken. Gebruik een eenvoudigere, effen vorm.",
+    "imageTooLarge": "De afbeelding is te groot om over te trekken (meer dan {{max}} megapixel). Gebruik een kleinere afbeelding.",
     "imageUnreadable": "Dat bestand kon niet als afbeelding worden gelezen."
   },
   "material": {
@@ -2175,6 +2188,8 @@
     "result": "{{lib}}: {{added}} toegevoegd, {{replaced}} vervangen, {{refused}} geweigerd",
     "settingsRestored": "Instellingen: hersteld",
     "settingsRefused": "Instellingen: niet leesbaar, de jouwe blijven ongewijzigd",
+    "decalsNotStored_one": "{{count}} stickerafbeelding kon niet worden opgeslagen: de browseropslag is vol. Je ziet hem tot je herlaadt, daarna is hij weg.",
+    "decalsNotStored_other": "{{count}} stickerafbeeldingen konden niet worden opgeslagen: de browseropslag is vol. Je ziet ze tot je herlaadt, daarna zijn ze weg.",
     "lib": {
       "materials": "Eigen materialen",
       "parts": "Eigen onderdelen",
@@ -2489,7 +2504,7 @@
     "laterTitle": "Herinner me over ongeveer {{hours}} uur opnieuw",
     "dismiss": "Sluiten",
     "otherTab": "De app is in een ander tabblad bijgewerkt.",
-    "otherTabHeld": "Dit tabblad is niet herladen, dus je werk hierin blijft bewaard. Herlaad wanneer je klaar bent.",
+    "otherTabHeld": "Dit tabblad is niet herladen, dus je werk hierin blijft bewaard. Een simulatie uitvoeren of een dialoogvenster openen dat je nog niet hebt geopend, kan pas na het herladen. Herlaad wanneer je klaar bent.",
     "check": "Controleren op updates",
     "checking": "Controleren…",
     "upToDate": "Je gebruikt de nieuwste versie.",
@@ -2537,7 +2552,22 @@
     "lineDensityOutlier": "{{part}}: een koorddichtheid van {{density}} {{unit}} ligt ver buiten wat echte koorden wegen, waarschijnlijk een eenheidsfout. Kies het onderdeel opnieuw uit de onderdelenlijst of stel het materiaal in.",
     "motorBlocked": "{{part}}: motor \"{{motor}}\" steekt {{overlap}} in {{blocker}}, dus hij kan in de echte raket niet worden geladen. De simulatie vliegt hem toch. Verplaats {{blocker}}, geef de motor overhang of kies een kortere motor.",
     "motorBlockedBehind": "{{part}}: motor \"{{motor}}\" steekt uit de houder in {{blocker}}, dat in de weg zit, dus hij kan in de echte raket niet worden geladen. De simulatie vliegt hem toch. Verplaats {{blocker}}, maak het wijder of verklein de overhang van de motor.",
-    "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm breed en de boring van de houder {{bore}} mm, dus de echte raket kan zo niet worden gebouwd. De simulatie vliegt hem toch. Kies een motor die past, of controleer de binnendiameter van de houder."
+    "motorTooWide": "{{part}}: motor \"{{motor}}\" is {{diameter}} mm breed en de boring van de houder {{bore}} mm, dus de echte raket kan zo niet worden gebouwd. De simulatie vliegt hem toch. Kies een motor die past, of controleer de binnendiameter van de houder.",
+    "tubeFinTooThin": "{{part}}: de buisvinnen hebben een straal van 0,1 mm of minder, te dun om hol te zijn of te bouwen. Maak ze breder.",
+    "dismissNote": "Melding sluiten"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}}: de wand was dikker dan de straal, dus is hij op de straal gezet en is het onderdeel nu massief.",
+    "shellWall": "{{part}}: de wand was dikker dan de grootste straal, dus is hij op die straal gezet en is de schaal nu massief.",
+    "ringOuter": "{{part}}: de buitendiameter was kleiner dan de binnendiameter, dus is hij verhoogd tot die waarde.",
+    "ringBore": "{{part}}: de binnendiameter was groter dan de automatische buitendiameter, dus is hij verlaagd tot die waarde.",
+    "railButton": "{{part}}: de maten van de railknop pasten niet bij elkaar, dus zijn ze aangepast.",
+    "shoulderEnd": "{{part}}: een schouder was breder dan het uiteinde waar hij in past, dus is hij versmald tot dat uiteinde.",
+    "shoulderSeed": "{{part}}: een schouder had een lengte maar geen diameter, dus heeft hij de diameter gekregen waarmee de simulatie vliegt.",
+    "shoulderWall": "{{part}}: een schouderwand was dikker dan de straal van de schouder, dus is hij op de straal gezet.",
+    "finTab": "{{part}}: de vinlip was dieper dan de straal van de romp bij de lip, dus is hij ondieper gemaakt zodat hij past.",
+    "shapeParameter": "{{part}}: de vormparameter lag buiten het bereik van de vorm, dus is hij op de dichtstbijzijnde waarde binnen het bereik gezet.",
+    "range": "{{part}}: de waarde van {{field}} lag buiten het bereik, dus is hij op de dichtstbijzijnde toegestane waarde gezet."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "Het bergingsmiddel ging open terwijl de raket nog hard ging. De schok belast de romp en de koepel tegelijk: hij kan de rompbuis openscheuren, de parachute verscheuren of de lijnen eruit trekken. Open dichter bij het apogeum, of vlieg met dubbel openen, een drogue en een lagere hoofdparachute.",

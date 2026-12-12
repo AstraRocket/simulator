@@ -44,6 +44,9 @@ describe('sniffDesignFormat', () => {
     expect(sniffDesignFormat(new Uint8Array([0x1f, 0x8b, 1, 2, 3]).buffer)).toBe('ork');
   });
 
+  // `GeneralRocketLoader.java:151-176` (under `engine-java/.openrocket-build/core/src/main/java/info/openrocket/core/
+  // file/`): a gzip is unwrapped, and a zip entry named `*.[rR][kK][tT]` in any letter case is read. Desktop reads only
+  // the first entry (`in.getNextEntry()` once), so it opens nothing from the last case; the app looks past the first.
   it.each([
     ['zipped', () => zipSync({ 'ROCKET.RKT': strToU8(RKT) })],
     ['gzipped', () => gzipSync(strToU8(RKT))],

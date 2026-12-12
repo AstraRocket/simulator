@@ -72,6 +72,7 @@ function AeroTableRow({
 }) {
   const { t } = useTranslation();
   const setAeroTable = useWorkspaceStore((s) => s.setAeroTable);
+  const simId = useWorkspaceStore((s) => selectActive(s).id);
   const simName = useWorkspaceStore((s) => selectActive(s).name);
   const [shown, setShown] = useState(false);
   const gridId = useId();
@@ -80,8 +81,10 @@ function AeroTableRow({
   const range = useMemo(() => (rows ? aeroTableRange(rows) : null), [rows]);
 
   const onFile = async (file: File) => {
+    // The read is async; the table belongs to the simulation it was picked for.
+    const target = simId;
     try {
-      setAeroTable(kind, { file: file.name, rows: aeroTableRows(await readFileText(file), kind) });
+      setAeroTable(kind, { file: file.name, rows: aeroTableRows(await readFileText(file), kind) }, target);
       onError(null);
     } catch (e) {
       onError(actionError('sims.aeroTableFailed', e, t, { file: file.name }));

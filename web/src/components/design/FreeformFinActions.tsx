@@ -19,6 +19,25 @@ import { useFilePick } from '../common/useFilePick';
 import { StatusLine } from '../common/StatusLine';
 import { PanelButton } from './PanelButton';
 
+// 8192 x 8192, as for decals. A small, highly compressed file can declare a bitmap of gigabytes.
+const MAX_IMAGE_PIXELS = 8192 * 8192;
+
+/** `load` reads the header, so the size is known before any pixels are decoded. */
+async function declaredSize(file: Blob): Promise<{ width: number; height: number }> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('image'));
+      img.src = url;
+    });
+    return { width: img.naturalWidth, height: img.naturalHeight };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export function FreeformFinActions({ node }: { node: ComponentNode }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -47,23 +66,17 @@ export function FreeformFinActions({ node }: { node: ComponentNode }) {
     setError(null);
     try {
       assertImportSize(file.size);
-      // Resized before any canvas: a phone photo can pass the browser's canvas area limit.
-      const full = await createImageBitmap(file);
-      // Read before any close: a closed bitmap reports a size of 0 x 0.
-      const { width: fullW, height: fullH } = full;
-      const size = traceSize(fullW, fullH);
-      let bitmap = full;
-      if (size.width !== fullW || size.height !== fullH) {
-        try {
-          bitmap = await createImageBitmap(full, {
-            resizeWidth: size.width,
-            resizeHeight: size.height,
-            resizeQuality: 'pixelated',
-          });
-        } finally {
-          full.close();
-        }
+      const { width: fullW, height: fullH } = await declaredSize(file);
+      if (fullW * fullH > MAX_IMAGE_PIXELS) {
+        throw new KeyedError('freeform.imageTooLarge', { max: Math.floor(MAX_IMAGE_PIXELS / 1e6) });
       }
+      // Decoded straight to the tracing size: a phone photo can pass the browser's canvas area limit.
+      const size = traceSize(fullW, fullH);
+      const resize: ImageBitmapOptions | undefined =
+        size.width === fullW && size.height === fullH
+          ? undefined
+          : { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'pixelated' };
+      const bitmap = await createImageBitmap(file, resize);
       // One source pixel is one millimeter.
       const sx = fullW / size.width;
       const sy = fullH / size.height;

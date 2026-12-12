@@ -11,10 +11,11 @@ import { rocketSideView } from '../../src/services/report/reportGeometry';
 import { writeTemplatesSection } from '../../src/services/report/templatesSection';
 import type { PdfPage } from '../../src/services/report/pdfPage';
 import { stationRadius } from '../../src/tree/shapeProfile';
-import { finCutContour, finMountOf, parentRadiusOf } from '../../src/tree/finPlanform';
+import { finCutContour, finMountOf } from '../../src/tree/finPlanform';
+import { parentRadiusOf } from '../testing/parentRadius';
 import { boreAt, tubeRadii } from '../../src/tree/discGeometry';
 import { autoFinTab } from '../../src/services/design/finTabAuto';
-import { stageParts } from '../../src/services/report/reportModel';
+import { finSetPositions, stageParts } from '../../src/services/report/reportModel';
 import { solidFor } from '../../src/services/exports/rocketPrintExport';
 import { componentToDxf } from '../../src/services/exports/dxfExport';
 import { exportRkt } from '../../src/services/files/rktExport';
@@ -24,6 +25,8 @@ import { exportCdx1 } from '../../src/services/files/rasaeroExport';
 import { fitContextFor } from '../../src/services/parts/componentFit';
 import { flutterFin } from '../../src/services/flight/finFlutter';
 import { ejectionBay } from '../../src/services/flight/ejectionBay';
+import { markingGuides } from '../../src/services/report/markingGuide';
+import { motorRooms } from '../../src/services/design/motorBlocked';
 import { ENGLISH_LABELS } from '../testing/schematicLabels';
 
 type Reader = (tree: RocketTree, node: ComponentNode) => unknown;
@@ -111,6 +114,32 @@ function bayFor(tree: RocketTree, partId = 'part'): [RocketTree, string] {
   return [{ ...tree, components: visit(tree.components) }, chute.id];
 }
 
+/**
+ * A motor mount at the aft end of the last body tube beside the part (or the part itself), wide enough that a
+ * narrowing shell or a ring ahead of it stops a motor its bore holds.
+ */
+function mounted(tree: RocketTree, partId = 'part'): RocketTree {
+  const mount = {
+    type: 'innertube',
+    id: 'mount',
+    motorMount: true,
+    length: 0.07,
+    outerRadius: 0.02,
+    thickness: 0.0005,
+    position: { method: 'bottom', offset: 0 },
+  };
+  const visit = (nodes: ComponentNode[]): ComponentNode[] => {
+    const tubes = nodes.flatMap((n, i) => (n.type === 'bodytube' ? [i] : []));
+    const holder = nodes.some((n) => n.id === partId) ? (tubes.at(-1) ?? -1) : -1;
+    return nodes.map((n, i) => {
+      const kids = n.children ? visit(n.children) : undefined;
+      const out = (kids ? { ...n, children: kids } : n) as ComponentNode;
+      return i === holder ? ({ ...out, children: [...(out.children ?? []), mount] } as ComponentNode) : out;
+    });
+  };
+  return { ...tree, components: visit(tree.components) };
+}
+
 const READERS: Record<string, Reader> = {
   'station radius': (_tree, node) =>
     [0, 0.25, 0.5, 0.75, 1].map((f) => round(stationRadius(node, f * (node['length'] as number)))),
@@ -166,6 +195,9 @@ const READERS: Record<string, Reader> = {
   },
   'part fitting': (tree, node) => round(fitContextFor(tree, node.id ?? null)),
   'ejection bay': (tree) => round(ejectionBay(...bayFor(tree))),
+  // `motorBlocked.ts`: a nose cone or transition's shell (`shellOf`), its shoulders and the rings ahead of the mount.
+  'motor room': (tree) =>
+    round([...motorRooms(mounted(tree)).values()].map((r) => [r.lengthM, r.limitedBy?.id ?? null])),
 };
 
 interface Flag {
@@ -427,6 +459,14 @@ const UNAFFECTED: Record<string, string> = {
       ],
     ),
   ),
+  // `motorBlocked.ts` reads a body tube's wall nowhere: the motor rides in its mount, which is the passage.
+  'filled body tube / motor room': 'a body tube is no obstacle to a motor in its mount, filled or not',
+  'capped transition fore shoulder / motor room':
+    "the fore shoulder's own wall already stops a motor this wide ahead of the cap, and the shell deeper still",
+  // Solid throughout: the motor stops at the aft end whichever way the cone faces or whatever its outline.
+  'flipped filled nose cone / motor room': 'a filled cone stops a motor at its aft end, whichever way it faces',
+  'filled flipped nose cone / motor room': "a flipped cone's tip is already its aft end, where a motor stops",
+  'unclipped filled transition / motor room': 'a filled transition stops a motor at its aft end, whatever its outline',
 };
 
 const KNOWN: Record<string, string> = {};
@@ -561,7 +601,9 @@ const FIN_READERS: Record<string, Reader> = {
     round(
       buildAftScene(tree.components, undefined, ((k: string) => k) as unknown as TFunction)
         .outer.filter((s) => s.key.startsWith(`${String(FIN.id)}:`))
-        .map((s) => (s.kind === 'fin' ? [s.angle, s.from, s.to] : s.kind === 'poly' ? s.points : null)),
+        .map((s) =>
+          s.kind === 'fin' ? [s.angle, s.from, s.to] : s.kind === 'poly' ? s.points : [s.y, s.z, s.r, s.fill],
+        ),
     ),
   'fin cut contour': (tree) => round(finCutContour(finIn(tree), finMountOf(tree, String(FIN.id)))),
   'fin printable solid': (tree) => positions(solidFor(tree, finIn(tree))),
@@ -582,13 +624,19 @@ const FIN_READERS: Record<string, Reader> = {
     ),
   'fin flutter': (tree) => round(flutterFin(finIn(tree), finMountOf(tree, String(FIN.id)))),
   // Each file reader keeps only the fin's own entry: the parent's flag is in the file too.
-  'fin RockSim export': (tree) => exportRkt('t', tree).xml.match(/<(Custom)?FinSet>[\s\S]*?<\/(Custom)?FinSet>/g),
+  'fin RockSim export': (tree) =>
+    exportRkt('t', tree).xml.match(/<(Custom|Tube)?FinSet>[\s\S]*?<\/(Custom|Tube)?FinSet>/g),
   'fin Onshape export': (tree) => round(onshapeEntry(exportOnshape({ name: 't', tree }).payload, String(FIN.id))),
   'fin RASAero export': (tree, node) => {
     const xml = READERS['RASAero export']!(tree, node) as string;
     // RASAero carries fins on body tubes only, so a fin on a cone is left out.
     return xml.startsWith('refused') ? xml : (xml.match(/<Fin>[\s\S]*?<\/Fin>/g) ?? 'no fin');
   },
+  // `markingGuide.ts` `finSlot`: no slot for a canted fin or on a filled tube; the tab span from the tube's radius.
+  'fin marking guide': (tree) => round(markingGuides(tree)),
+  // The kernel's place for the set, fixed here, less `cantFrontShift`: what the table moves itself.
+  'fin position table': (tree) =>
+    round(finSetPositions(tree.components[0]!, { componentInfo: () => ({ positionX: 0.1 }) })),
 };
 
 function onshapeEntry(v: unknown, id: string): unknown {
@@ -622,6 +670,16 @@ const FIN_SHAPE = {
 };
 const TRAPEZOID = { ...FIN_SHAPE, type: 'trapezoidfinset', tipChord: 0.02, sweep: 0.015 } as unknown as ComponentNode;
 const ELLIPSE = { ...FIN_SHAPE, type: 'ellipticalfinset' } as unknown as ComponentNode;
+// No wall of its own: it takes the body tube's, held 0.1 mm short of its radius (`tubeFinWall`). Eight auto-size under
+// the body radius.
+const TUBE_FINS = {
+  type: 'tubefinset',
+  id: FIN.id,
+  finCount: 8,
+  length: 0.04,
+  outerRadiusAuto: true,
+  position: { method: 'top', offset: 0.01 },
+} as unknown as ComponentNode;
 
 const FIN_FLAGS: Flag[] = [
   {
@@ -685,16 +743,40 @@ const FIN_FLAGS: Flag[] = [
     on: { filled: true },
     like: 'fins on a filled transition',
   },
+  // Tube fins with no wall of their own take the parent's, held 0.1 mm short of their radius (`tubeFinWall`).
+  {
+    name: 'tube fins on a filled body tube',
+    part: { ...TUBE, children: [TUBE_FINS] } as ComponentNode,
+    on: { filled: true },
+  },
 ];
 
-// `FinSet.getRootPoints` and `getMaxTabHeight` read only the parent's outer radius.
+// `FinSet.getRootPoints` and `getMaxTabHeight` read only the parent's outer radius. Planar fins only: a tube fin's
+// derived wall follows its parent's, so filling moves it.
 const FILL_REASON = 'a fin stands on the outer surface, which filling does not move';
 
 const FIN_UNAFFECTED: Record<string, string> = {
   ...Object.fromEntries(
     ['fins on a filled nose cone', 'fins on a filled transition', 'fins on a filled body tube'].flatMap((flag) =>
-      Object.keys(FIN_READERS).map((reader) => [`${flag} / ${reader}`, FILL_REASON]),
+      Object.keys(FIN_READERS)
+        // A filled tube has no wall to cut a slot through, so the guide marks none.
+        .filter((reader) => !(flag === 'fins on a filled body tube' && reader === 'fin marking guide'))
+        .map((reader) => [`${flag} / ${reader}`, FILL_REASON]),
     ),
+  ),
+  // A guide wraps a body tube; a set on a nose cone or transition is listed as left out, whatever its parent's shape.
+  ...Object.fromEntries(
+    ['fins on a flipped nose cone', 'fins on an unclipped transition', 'canted fins on a nose cone'].map((flag) => [
+      `${flag} / fin marking guide`,
+      'a marking guide wraps body tubes only, and lists a set on a cone or transition as left out',
+    ]),
+  ),
+  // `componentInfo` is the kernel's place, which the parent's shape moves there; the table shifts only a canted set.
+  ...Object.fromEntries(
+    ['fins on a flipped nose cone', 'fins on an unclipped transition'].map((flag) => [
+      `${flag} / fin position table`,
+      "the set's place comes from the kernel; the table itself moves only a canted set's front",
+    ]),
   ),
   // `FreeformFinSet.getSpan` subtracts only a trailing point below the root.
   'fins on an unclipped transition / fin parts table':
@@ -710,9 +792,35 @@ const FIN_UNAFFECTED: Record<string, string> = {
   'fins on an unclipped transition / fin RockSim export':
     'RockSim has no clip flag, and the points are stored as drawn',
   'fins on an unclipped transition / fin RASAero export': 'a transition that is not conical is refused, clipped or not',
+  // Each reads the tube fins' outer radius and place, which the derived wall does not move.
+  'tube fins on a filled body tube / schematic fins': 'drawn side on at their outer radius; walls are not drawn',
+  'tube fins on a filled body tube / aft view fins': 'drawn end on as open circles at their outer radius',
+  'tube fins on a filled body tube / fin template': 'templates are drawn for planar fins only',
+  'tube fins on a filled body tube / report side view fins': 'outline only',
+  'tube fins on a filled body tube / fin tab limit': "reads the parent's outer radius, which filling does not move",
+  'tube fins on a filled body tube / fin RASAero export': 'RASAero has no tube fins, so none is written',
+  'tube fins on a filled body tube / fin marking guide':
+    'marks the angle each tube stands at, which the wall does not move',
+  'tube fins on a filled body tube / fin position table': "the set's place comes from the kernel",
 };
 
 const FIN_KNOWN: Record<string, string> = {};
+
+/** Readers with nothing to show for the flag's fin set: each must give nothing with the flag off and on. */
+const FIN_NOT_READ: Record<string, string> = {
+  ...Object.fromEntries(
+    (
+      [
+        ['fin cut contour', 'a tube fin has no planform to cut'],
+        ['fin DXF', 'a DXF cuts flat plate parts only, and a tube fin is not one'],
+        ['fin tab auto', 'a tube fin has no tab'],
+        ['fin flutter', 'the flutter check reads planar fins only'],
+      ] as const
+    ).map(([reader, reason]) => [`tube fins on a filled body tube / ${reader}`, reason]),
+  ),
+};
+
+const isEmpty = (v: unknown): boolean => v == null || (Array.isArray(v) && v.every(isEmpty));
 
 describe('every shape flag on the part a fin set stands on reaches every fin reader', () => {
   for (const flag of FIN_FLAGS) {
@@ -720,6 +828,14 @@ describe('every shape flag on the part a fin set stands on reaches every fin rea
     const on = { ...flag.part, ...flag.on } as ComponentNode;
     for (const [reader, read] of Object.entries(FIN_READERS)) {
       const pair = `${flag.name} / ${reader}`;
+      const notRead = FIN_NOT_READ[pair];
+      if (notRead !== undefined) {
+        it(`${pair}: not read, ${notRead}`, () => {
+          expect(isEmpty(read(design(off), off))).toBe(true);
+          expect(isEmpty(read(design(on), on))).toBe(true);
+        });
+        continue;
+      }
       const reason = FIN_UNAFFECTED[pair] ?? (flag.like ? FIN_UNAFFECTED[`${flag.like} / ${reader}`] : undefined);
       const known = FIN_KNOWN[pair] ?? (flag.like ? FIN_KNOWN[`${flag.like} / ${reader}`] : undefined);
       const expected = reason === undefined && known === undefined;
@@ -754,5 +870,13 @@ describe('a filled body tube has no bore', () => {
   it('draws in the 3D view as a solid rod', () => {
     expect(minRadius(view(TUBE))).toBeCloseTo(bore, 7);
     expect(minRadius(view(filled))).toBeCloseTo(0, 7);
+  });
+
+  // Its wall is the tube's radius, which the tube fins take held 0.1 mm short of their own, so they stay tubes.
+  it('prints the tube fins on it as hollow tubes, not skipped', () => {
+    const tree = design({ ...filled, children: [TUBE_FINS] } as ComponentNode);
+    const fins = finIn(tree);
+    expect(fins['thickness']).toBeCloseTo((fins['outerRadius'] as number) - 0.0001, 12);
+    expect(minRadius(solidFor(tree, fins))).toBeCloseTo(0.0001, 7);
   });
 });

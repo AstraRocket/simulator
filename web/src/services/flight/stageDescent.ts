@@ -12,18 +12,26 @@ export function deviceStageIndex(tree: RocketTree, id: string): number | null {
   return i < 0 ? null : i;
 }
 
-// In the kernel's order, ignored stages left out: `stageFigures` weighs these.
+// In the kernel's order, ignored stages left out.
 const builtStages = (tree: RocketTree): ComponentNode[] =>
   tree.components.every((c) => c.type === 'stage') ? withoutIgnored(tree.components) : [];
 
-// `n` is from the configured tree, so a configuration's separation is already on it.
-const holdsJoinedPod = (n: ComponentNode, config: FlightConfig): boolean =>
-  n.type === 'parallelstage'
-    ? typeof n.id === 'string' && stageFlies(config, n.id) && designSeparation(n).separationEvent === 'never'
-    : (n.children ?? []).some((c) => holdsJoinedPod(c, config));
+/**
+ * Adds to `out` every booster under `n` that comes down with it: one that flies and never separates, and the boosters
+ * that come down with that one. `n` is from the configured tree, so a configuration's separation is already on it.
+ */
+function addJoinedPods(n: ComponentNode, config: FlightConfig, out: Set<string>): void {
+  for (const c of n.children ?? []) {
+    if (c.type !== 'parallelstage') addJoinedPods(c, config, out);
+    else if (typeof c.id === 'string' && stageFlies(config, c.id) && designSeparation(c).separationEvent === 'never') {
+      out.add(c.id);
+      addJoinedPods(c, config, out);
+    }
+  }
+}
 
 export interface StageDescent {
-  /** kg: the stages that come down together, dry, with their own motors burned out. */
+  /** kg: the stages and boosters that come down together, dry, with their own motors burned out. */
   mass: number;
   /** The one stage that comes down alone, or null when it stays joined to another. */
   alone: { index: number; name: string } | null;
@@ -31,14 +39,15 @@ export interface StageDescent {
 
 /**
  * With no flight to read: what comes down with the stage at `index`. A stage joins the one above it when it never
- * separates. Null when that is the whole rocket, the engine weighs too few stages, or a booster pod that never
- * separates comes down with it. A pod that separates is not counted.
+ * separates, and a booster that never separates comes down with its stage. Null when that is the whole rocket, or when
+ * `weigh` cannot answer. `weigh` gives the dry structure of the stages and boosters it is handed, and nothing else
+ * (`keptDryMass` on the live build).
  */
 export function stageDescent(
   tree: RocketTree,
   config: FlightConfig,
   index: number,
-  stageMasses: readonly number[],
+  weigh: (keep: ReadonlySet<string>) => number | null,
 ): StageDescent | null {
   const flown = configuredTree(tree, config);
   const all = builtStages(flown);
@@ -55,15 +64,11 @@ export function stageDescent(
   if (top === 0 && bottom === flying.length - 1) return null;
 
   const body = flying.slice(top, bottom + 1);
-  // The engine weighs no booster pod, so one that rides down with the body leaves the whole rocket as the estimate.
-  if (body.some(({ s }) => (s.children ?? []).some((n) => holdsJoinedPod(n, config)))) return null;
-  let mass = 0;
-  for (const { i } of body) {
-    const m = stageMasses[i];
-    if (m == null || !(m > 0)) return null;
-    mass += m;
-  }
   const ids = new Set(body.map(({ s }) => s.id as string));
+  for (const { s } of body) addJoinedPods(s, config, ids);
+  const dry = weigh(ids);
+  if (dry == null || !(dry > 0)) return null;
+  let mass = dry;
   for (const m of seatedMotors(tree, config)) {
     if (m.stageId == null || !ids.has(m.stageId)) continue;
     const masses = m.spec.masses;

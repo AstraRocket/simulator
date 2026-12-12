@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { serveData } from '../../testing/serveData';
 
 // Applying the update in one tab hands the new worker every tab it was offered to; the library
 // then calls `onNeedReload` in each. Only the tab that asked, or one with nothing to lose, reloads.
@@ -81,11 +82,43 @@ describe('an update another tab applied', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  // Its old files are gone, so a restarted sim worker or a lazy dialog fails to load.
+  it('tells a held tab that runs and dialogs not opened yet need the reload', async () => {
+    const { useWorkspaceStore } = await boot();
+    useWorkspaceStore.setState({ past: [{} as never] });
+    takeOver();
+    expect(screen.getByRole('status').textContent).toContain(
+      'Running a simulation or opening a dialog you have not opened yet needs the reload.',
+    );
+  });
+
   it('holds a tab whose edit is not stored yet', async () => {
     const { useWorkspaceStore } = await boot();
     useWorkspaceStore.setState({ configs: [...useWorkspaceStore.getState().configs] });
     takeOver();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('holds a tab with a material draft open in its dialog, and lets it go once the dialog closes', async () => {
+    await boot();
+    serveData();
+    const { setMaterialStore } = await import('../../../src/services/materials/materialStore');
+    setMaterialStore({ list: async () => [], add: async () => {}, remove: async () => {} });
+    const { MyMaterialsDialog } = await import('../../../src/components/design/MyMaterialsDialog');
+    const { SettingsProvider } = await import('../../../src/state/SettingsProvider');
+    const dialog = render(
+      <SettingsProvider>
+        <MyMaterialsDialog onClose={() => {}} />
+      </SettingsProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'New material' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'G10' } });
+    takeOver();
+    expect(reload).not.toHaveBeenCalled();
+
+    dialog.unmount();
+    const { workInProgress } = await import('../../../src/state/workInProgress');
+    expect(workInProgress()).toBe(false);
   });
 
   it('does not reload a held tab in the background while the work is still there', async () => {

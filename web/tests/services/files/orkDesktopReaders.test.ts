@@ -10,9 +10,14 @@ const ork = (rocket: string, parts: string): string => `<?xml version='1.0' enco
 
 const firstPart = (parts: string): ComponentNode => importOrk(ork('', parts)).tree.components[0]!.children![0]!;
 
+// Desktop's readers are in `engine-java/.openrocket-build/core/src/main/java/info/openrocket/core/file/`, cited below
+// by path under it; the bridge has no .ork loader, so these hold the app to the source, not to a run of desktop.
+
 const tube = (inner: string) =>
   `<bodytube><name>T</name><length>0.2</length><radius>0.012</radius><thickness>0.001</thickness>${inner}</bodytube>`;
 
+// `openrocket/importt/MaterialSetter.java:76-80`: a stated type must name the setter's own (`Material.Type`, set per
+// tag in `DocumentConfig`); an absent one passes.
 describe('a <material> with no type, as MaterialSetter reads it', () => {
   it('is bulk on a structural part', () => {
     const n = firstPart(tube('<material density="500" group="WOODS">Custom wood</material>'));
@@ -47,6 +52,8 @@ describe('a <material> with no type, as MaterialSetter reads it', () => {
   });
 });
 
+// `openrocket/importt/BooleanSetter.java:24-29` (`equalsIgnoreCase("true")`) and `DoubleSetter.java:130, :160`
+// (`special.equalsIgnoreCase`, the "auto" and "filled" words `DocumentConfig.java:168, :180` give it).
 describe('case in special words, as BooleanSetter and DoubleSetter read it', () => {
   it('takes Filled as filled', () => {
     const n = firstPart(
@@ -77,6 +84,8 @@ describe('case in special words, as BooleanSetter and DoubleSetter read it', () 
   });
 });
 
+// `openrocket/importt/MotorMountHandler.java:64-84`: any valid configid gets its configuration
+// (`rkt.createFlightConfiguration(fcid)`), declared or not.
 describe('a motor whose configid nothing declares, as MotorMountHandler reads it', () => {
   const motor = (id: string, designation: string) =>
     `<motor configid="${id}"><designation>${designation}</designation><delay>5</delay></motor>`;
@@ -99,6 +108,10 @@ describe('a motor whose configid nothing declares, as MotorMountHandler reads it
   });
 });
 
+// `AbstractElementHandler.java:63-70` (under `file/`) reads an unreadable number as NaN, and
+// `openrocket/importt/DeploymentConfigurationHandler.java:30-41` keeps the part's own value for a NaN. An unreadable
+// ignition delay leaves `IgnitionConfigurationHandler.ignitionDelay` null (`:49-54`), which
+// `MotorMountHandler.java:96` unboxes and throws on, so desktop does not open that file; the app keeps the mount's delay instead.
 describe('an unreadable configuration number, as desktop parseDouble leaves it', () => {
   const chute = (inner: string) =>
     tube(`<subcomponents><parachute><name>C</name><diameter>0.3</diameter><deployevent>altitude</deployevent>

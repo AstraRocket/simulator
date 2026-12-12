@@ -59,7 +59,7 @@ describe('the optimizer', () => {
   beforeEach(() => {
     pointMock.mockReset();
     pointMock.mockImplementation(async (p: OptPointPayload) => pointFor(p));
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     useWorkspaceStore.setState({ optimizer: null, optimizerRun: null, err: null });
     seatMotor(st().sims[0]!.name, C6);
   });

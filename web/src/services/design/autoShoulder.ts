@@ -1,10 +1,10 @@
 import type { ComponentNode, RocketTree } from '../../engine/types';
 import { boreAt, endAt } from '../../tree/discGeometry';
 import { noseConeAftRadius, num } from '../../tree/nodeProps';
-import { KERNEL_AUTO_RADIUS } from '../../tree/kernelDefaults';
+import { KERNEL_AUTO_RADIUS, KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { mapTreePreserving, type MapContext } from '../../tree/treeWalk';
-import { isZero, mathEquals } from '../motors/mathEquals';
+import { isZero } from '../motors/mathEquals';
 import { symmetricNeighbors, type Neighbors } from './autoRadius';
 
 // Auto shoulders need an explicit flag: an absent shoulder already means "no shoulder".
@@ -19,7 +19,9 @@ const shoulderKeys = (prefix: string, side: -1 | 1) => ({
   side,
 });
 
-const SHOULDERS: Record<string, readonly ReturnType<typeof shoulderKeys>[]> = {
+export type ShoulderKeys = ReturnType<typeof shoulderKeys>;
+
+export const SHOULDERS: Record<string, readonly ShoulderKeys[]> = {
   nosecone: [shoulderKeys('shoulder', 1)],
   transition: [shoulderKeys('foreShoulder', -1), shoulderKeys('aftShoulder', 1)],
 };
@@ -83,33 +85,6 @@ export function shoulderSeed(
   return out;
 }
 
-// The bridge sets shoulders unclamped, so the edit carries the clamp (Transition.java:121, :232, :446-457, :558-569).
-export function endShoulderClamp(
-  before: ComponentNode,
-  after: ComponentNode,
-  edit: Partial<ComponentNode>,
-): Partial<ComponentNode> {
-  const out: Record<string, unknown> = {};
-  for (const s of SHOULDERS[after.type] ?? []) {
-    const endKey = after.type === 'nosecone' || s.side === 1 ? 'aftRadius' : 'foreRadius';
-    if (!(endKey in edit) || s.radius in edit || after[`${endKey}Auto`] === true) continue;
-    const was = before[endKey];
-    const now = after[endKey];
-    // The setter returns before clamping when a fixed end is set to its own value.
-    if (
-      typeof now !== 'number' ||
-      (typeof was === 'number' && mathEquals(was, now) && before[`${endKey}Auto`] !== true)
-    )
-      continue;
-    const end = shoulderEnd(after, s.side);
-    const radius = num(after, s.radius, 0);
-    if (end === null || !(radius > end)) continue;
-    out[s.radius] = end;
-    if (num(after, s.thickness, 0) > end) out[s.thickness] = end;
-  }
-  return out;
-}
-
 const solidWall = (node: ComponentNode): number => {
   const open = { ...node, filled: false };
   return Math.max(endAt(open, 'fore')?.outer ?? 0, endAt(open, 'aft')?.outer ?? 0);
@@ -119,11 +94,36 @@ const solidWall = (node: ComponentNode): number => {
 const sideOf = (node: ComponentNode, side: -1 | 1): -1 | 1 =>
   node.type === 'nosecone' && node['flipped'] === true ? -1 : side;
 
-const shoulderEnd = (node: ComponentNode, side: -1 | 1): number | null => {
+export const shoulderEnd = (node: ComponentNode, side: -1 | 1): number | null => {
   if (node.type === 'nosecone') return noseConeAftRadius(node);
   const r = num(node, side === -1 ? 'foreRadius' : 'aftRadius', NaN);
   return Number.isFinite(r) ? r : null;
 };
+
+/**
+ * The kernel builds each part alone, so `Transition.setForeShoulderLength` / `setAftShoulderLength` seed a shoulder
+ * with no radius from `DEFAULT_RADIUS` less the part's own wall (`getAutoForeThickness` with no part
+ * ahead), held to that end as built: a nose cone's stored base, a transition's stated end or `DEFAULT_RADIUS` for an
+ * automatic one. The wall is clamped to the widest end (`setThickness`), and a filled part's wall is that end.
+ */
+export function builtShoulderSeed(node: ComponentNode, side: -1 | 1): number {
+  let end: number;
+  let widest: number;
+  if (node.type === 'nosecone') {
+    end = Math.max(num(node, 'aftRadius', KERNEL_DEFAULTS.nosecone.aftRadius), 0);
+    widest = end;
+  } else {
+    const built = (key: 'foreRadius' | 'aftRadius'): number => {
+      const r = num(node, key, NaN);
+      return node[`${key}Auto`] === true || Number.isNaN(r) ? KERNEL_AUTO_RADIUS : Math.max(r, 0);
+    };
+    end = built(side === -1 ? 'foreRadius' : 'aftRadius');
+    widest = Math.max(built('foreRadius'), built('aftRadius'));
+  }
+  const own = num(node, 'thickness', KERNEL_DEFAULTS[node.type as 'nosecone' | 'transition'].thickness);
+  const wall = node['filled'] === true ? widest : Math.min(Math.max(own, 0), widest);
+  return Math.min(KERNEL_AUTO_RADIUS - wall, end);
+}
 
 export function syncAutoShoulders(tree: RocketTree): RocketTree {
   let neighbors: Map<ComponentNode, Neighbors> | null = null;
@@ -138,6 +138,12 @@ export function syncAutoShoulders(tree: RocketTree): RocketTree {
       const end = shoulderEnd(node, s.side);
       const fit = bore === null ? null : end === null ? bore : Math.min(bore, end);
       if (fit !== null && node[s.radius] !== fit) node = { ...node, [s.radius]: fit };
+    }
+    for (const s of SHOULDERS[node.type] ?? []) {
+      if (isZero(num(node, s.length, 0)) || typeof node[s.radius] === 'number') continue;
+      const seed = builtShoulderSeed(node, s.side);
+      // The kernel refuses a negative key, and seeds a stored 0 again.
+      if (seed > 0) node = { ...node, [s.radius]: seed };
     }
     // `ComponentFactory.settleFlippedShoulders` clamps a flipped cone's shoulder to its base.
     if (node.type === 'nosecone' && node['flipped'] === true) {

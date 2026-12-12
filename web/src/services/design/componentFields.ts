@@ -4,9 +4,8 @@ import { CLUSTER_OPTIONS, clusterCount } from '../../tree/cluster';
 import type { DerivedName } from './derivedFields';
 import type { IgnitionEvent } from '../../engine/types';
 import { KERNEL_DEPLOYMENT, KERNEL_FINISHES } from '../../tree/kernelDefaults';
-import { RAIL_BUTTON_BOUNDS, RAIL_BUTTON_FALLBACK, RING_BOUNDS, type DimensionBounds } from './linkedDimensions';
+import { RAIL_BUTTON_FALLBACK, sizeBounds, type DimensionBounds } from './sizeRules';
 import { OPENS_AT, OPENS_AT_KEY } from '../flight/opensAt';
-import { num } from '../../tree/nodeProps';
 import { shapeOptions } from '../../tree/shapeProfile';
 
 export type PanelSection =
@@ -31,7 +30,7 @@ type FieldFlags = {
   /** May be negative, bounded both ways by the part's axial length. */
   signedWithinLength?: true;
   signed?: true;
-  /** In node units. */
+  /** In node units; read from the size rules (`sizeRules.ts`), never written here. */
   bounds?: DimensionBounds;
   whenAbsent?: number;
 };
@@ -183,17 +182,10 @@ const railButtonLength = (key: keyof typeof RAIL_BUTTON_FALLBACK): Field => ({
   label: key,
   kind: 'length',
   whenAbsent: RAIL_BUTTON_FALLBACK[key],
-  ...(RAIL_BUTTON_BOUNDS[key] ? { bounds: RAIL_BUTTON_BOUNDS[key] } : {}),
 });
 
 const LENGTH: Field = { key: 'length', label: 'length', kind: 'length' };
 const WALL: Field = { key: 'thickness', label: 'thickness', kind: 'length' };
-
-const atMostRadius = (...keys: string[]): DimensionBounds => ({
-  max: (n) => Math.max(...keys.map((k) => num(n, k, Infinity))),
-});
-
-const TUBE_WALL_THICKNESS: Field = { ...WALL, bounds: atMostRadius('outerRadius') };
 
 const FILLED: Field = { key: 'filled', label: 'filled', kind: 'bool' };
 
@@ -205,7 +197,7 @@ const OUTER_DIAMETER: Field = {
   auto: { flag: 'outerRadiusAuto', tip: 'autoRadius' },
 };
 
-const TUBE_WALL: Field[] = [LENGTH, OUTER_DIAMETER, TUBE_BORE, TUBE_WALL_THICKNESS];
+const TUBE_WALL: Field[] = [LENGTH, OUTER_DIAMETER, TUBE_BORE, WALL];
 
 export const IGNITION_EVENTS: IgnitionEvent[] = ['automatic', 'launch', 'ejectioncharge', 'burnout', 'never'];
 
@@ -301,7 +293,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
       auto: { flag: 'aftRadiusAuto', tip: 'autoRadius' },
     },
     FILLED,
-    { ...WALL, bounds: atMostRadius('aftRadius') },
+    WALL,
     { key: 'flipped', label: 'flipped', kind: 'bool' },
     { key: 'shoulderLength', label: 'shoulderLength', kind: 'length', section: 'shoulder' },
     {
@@ -310,14 +302,13 @@ const RAW_FIELDS: Record<string, Field[]> = {
       kind: 'length',
       diameter: true,
       auto: { flag: 'shoulderAuto', tip: 'autoShoulder' },
-      bounds: atMostRadius('aftRadius'),
       section: 'shoulder',
     },
     { key: 'shoulderThickness', label: 'shoulderThickness', kind: 'length', section: 'shoulder' },
     { key: 'shoulderCapped', label: 'shoulderCapped', kind: 'bool', section: 'shoulder' },
     FINISH,
   ],
-  bodytube: [LENGTH, OUTER_DIAMETER, TUBE_BORE, FILLED, TUBE_WALL_THICKNESS, ...MOTOR_MOUNT, FINISH],
+  bodytube: [LENGTH, OUTER_DIAMETER, TUBE_BORE, FILLED, WALL, ...MOTOR_MOUNT, FINISH],
   transition: [
     {
       key: 'shape',
@@ -343,7 +334,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
       auto: { flag: 'aftRadiusAuto', tip: 'autoRadius' },
     },
     FILLED,
-    { ...WALL, bounds: atMostRadius('foreRadius', 'aftRadius') },
+    WALL,
     { key: 'clipped', label: 'clipped', kind: 'bool' },
     { key: 'foreShoulderLength', label: 'foreShoulderLength', kind: 'length', section: 'foreShoulder' },
     {
@@ -352,7 +343,6 @@ const RAW_FIELDS: Record<string, Field[]> = {
       kind: 'length',
       diameter: true,
       auto: { flag: 'foreShoulderAuto', tip: 'autoShoulder' },
-      bounds: atMostRadius('foreRadius'),
       section: 'foreShoulder',
     },
     { key: 'foreShoulderThickness', label: 'foreShoulderThickness', kind: 'length', section: 'foreShoulder' },
@@ -364,7 +354,6 @@ const RAW_FIELDS: Record<string, Field[]> = {
       kind: 'length',
       diameter: true,
       auto: { flag: 'aftShoulderAuto', tip: 'autoShoulder' },
-      bounds: atMostRadius('aftRadius'),
       section: 'aftShoulder',
     },
     { key: 'aftShoulderThickness', label: 'aftShoulderThickness', kind: 'length', section: 'aftShoulder' },
@@ -400,7 +389,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
       auto: { flag: 'outerRadiusAuto', tip: 'autoRadius' },
     },
     TUBE_BORE,
-    TUBE_WALL_THICKNESS,
+    WALL,
     FIN_ROTATION,
     FINISH,
   ],
@@ -408,7 +397,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
     LENGTH,
     { key: 'outerRadius', label: 'diameter', kind: 'length', diameter: true },
     TUBE_BORE,
-    TUBE_WALL_THICKNESS,
+    WALL,
     ...MOTOR_MOUNT,
     {
       key: 'cluster',
@@ -440,7 +429,6 @@ const RAW_FIELDS: Record<string, Field[]> = {
       kind: 'length',
       diameter: true,
       auto: { flag: 'outerRadiusAuto', tip: 'autoRadius' },
-      bounds: RING_BOUNDS.outerRadius,
     },
     {
       key: 'innerRadius',
@@ -448,7 +436,6 @@ const RAW_FIELDS: Record<string, Field[]> = {
       kind: 'length',
       diameter: true,
       auto: { flag: 'innerRadiusAuto', tip: 'autoRadius' },
-      bounds: RING_BOUNDS.innerRadius,
     },
     ...LINE_INSTANCES,
     ...RADIAL_PLACEMENT,
@@ -464,7 +451,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
     { key: 'length', label: 'length', kind: 'length' },
     { key: 'outerRadius', label: 'diameter', kind: 'length', diameter: true },
     TUBE_BORE,
-    TUBE_WALL_THICKNESS,
+    WALL,
     { key: 'angleOffset', label: 'rotation', kind: 'angle', section: 'placement' },
     ...LINE_INSTANCES,
     FINISH,
@@ -567,8 +554,10 @@ const RAW_FIELDS: Record<string, Field[]> = {
 export const FIELDS: Record<string, Field[]> = Object.fromEntries(
   Object.entries(RAW_FIELDS).map(([type, fields]) => [
     type,
-    [...fields, COMMENT].map((f) =>
-      (REQUIRED_COMPONENT_FIELDS[type] ?? []).includes(f.key) ? { ...f, required: true } : f,
-    ),
+    [...fields, COMMENT].map((f) => {
+      const bounds = f.kind === 'length' ? sizeBounds(type, f.key) : undefined;
+      const required = (REQUIRED_COMPONENT_FIELDS[type] ?? []).includes(f.key);
+      return { ...f, ...(bounds ? { bounds } : {}), ...(required ? { required: true as const } : {}) };
+    }),
   ]),
 );

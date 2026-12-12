@@ -166,7 +166,7 @@ export function liftBaseDragHack(tree: RocketTree): RocketTree {
   const last = parts.at(-1);
   const trimmed = parts.slice(0, -1);
   // Behind another part: a design that is only a nose cone has no tail to correct.
-  if (!last || !trimmed.length || !isBaseDragHackCone(last, aftBodyRadius(trimmed))) return tree;
+  if (!last || !trimmed.length || !isBaseDragHackCone(last, aftBodyRadius(withoutIgnored(trimmed)))) return tree;
   const allStages = tree.components.every((c) => c.type === 'stage');
   const components = allStages
     ? tree.components.map((st, i) => (i === tree.components.length - 1 ? { ...st, children: trimmed } : st))

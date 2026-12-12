@@ -78,6 +78,8 @@ function NumberRow({
           <NumberInput
             value={ui}
             step={(hi - lo) / 100}
+            min={lo}
+            max={hi}
             disabled={disabled}
             commitOnBlur
             ariaLabel={label}

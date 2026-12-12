@@ -68,6 +68,15 @@ describe('the schematic caliper readouts', () => {
   });
 });
 
+describe('the drag view without a build', () => {
+  it('asks for a valid rocket, not a simulation run', () => {
+    useWorkspaceStore.setState({ view: 'drag', info: null, rocket: null });
+    renderWithProviders(<CenterCanvas flight={null} pathResult={null} ctrlSlot={null} presetSlot={null} />);
+    expect(screen.getByText('Build a valid rocket to see its drag.')).toBeTruthy();
+    expect(screen.queryByText('Run a simulation to see the flight profile.')).toBeNull();
+  });
+});
+
 describe('the 2D roll slider', () => {
   it('carries the formatted angle as its value text', () => {
     seedSettings({ units: { angle: 'rad' } });

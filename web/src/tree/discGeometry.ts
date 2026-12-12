@@ -9,8 +9,6 @@ import { COMPONENT_DEFAULTS } from './componentDefaults';
 
 // No three.js or writers here, so importing it does not pull the DXF serializer into first paint.
 
-const FALLBACK_RADIUS = 0.012;
-
 // Per type, so a bore is the same asked as the part or as the tube around something.
 const TUBE_WALL = {
   bodytube: COMPONENT_DEFAULTS.bodytube.thickness,
@@ -30,14 +28,14 @@ export function tubeRadii(node: ComponentNode): Tube | null {
     const or = num(node, 'outerRadius', built);
     // A filled body tube is solid: `BodyTube.getInnerRadius` is 0.
     if (t === 'bodytube' && node['filled'] === true && !Number.isNaN(or)) return { outerR: or, innerR: 0 };
-    if (!Number.isNaN(or)) return { outerR: or, innerR: Math.max(0, or - num(node, 'thickness', TUBE_WALL[t])) };
+    if (!Number.isNaN(or)) return { outerR: or, innerR: or - num(node, 'thickness', TUBE_WALL[t]) };
   } else if (t === 'nosecone') {
     const ar = noseConeAftRadius(node);
-    return { outerR: ar, innerR: Math.max(0, ar - num(node, 'thickness', COMPONENT_DEFAULTS.nosecone.thickness)) };
+    return { outerR: ar, innerR: ar - num(node, 'thickness', COMPONENT_DEFAULTS.nosecone.thickness) };
   } else if (t === 'transition') {
     const or = transitionOuterRadius(node);
     if (or > 0) {
-      return { outerR: or, innerR: Math.max(0, or - num(node, 'thickness', COMPONENT_DEFAULTS.transition.thickness)) };
+      return { outerR: or, innerR: or - num(node, 'thickness', COMPONENT_DEFAULTS.transition.thickness) };
     }
   }
   return null;
@@ -45,9 +43,22 @@ export function tubeRadii(node: ComponentNode): Tube | null {
 
 export function plateOuter(node: ComponentNode, enclosing: Tube | null): number {
   const explicit = num(node, 'outerRadius', NaN);
-  if (!Number.isNaN(explicit)) return explicit;
-  if (enclosing && enclosing.innerR > 0) return enclosing.innerR;
-  return FALLBACK_RADIUS;
+  // `RadiusRingComponent.getOuterRadius`: in a part with no bore, an automatic disc keeps its stored 0.
+  const outer = Number.isNaN(explicit) ? (enclosing?.innerR ?? 0) : explicit;
+  return ringOuterWithBore(node, outer, enclosing !== null);
+}
+
+/**
+ * The kernel sets a ring's outer radius before its bore, and `RadiusRingComponent.setInnerRadius` widens the
+ * outer radius to a wider stated bore. An automatic outer radius in a part with a bore is read from that bore
+ * later, so only a fixed one, or an automatic one in a part with no bore, is widened.
+ */
+export function ringOuterWithBore(node: ComponentNode, outer: number, parentHasBore: boolean): number {
+  if (node.type !== 'centeringring' || node['innerRadiusAuto'] === true) return outer;
+  const bore = num(node, 'innerRadius', NaN);
+  if (!(bore > outer)) return outer;
+  const auto = node['outerRadiusAuto'] === true || Number.isNaN(num(node, 'outerRadius', NaN));
+  return auto && parentHasBore ? outer : bore;
 }
 
 /** `parentStart` is the parent's rocket-frame start, which an `absolute` child is measured against. */
@@ -174,13 +185,14 @@ export function nodeContext(
       return true;
     }
     const kids = node.children ?? [];
-    const childEnclosing = tubeRadii(node) ?? enclosing; // a tube redefines the bore for its children
+    // The parent's own bore: a disc in a mass component does not see the tube around it.
+    const childEnclosing = tubeRadii(node);
     for (const kid of kids) if (walk(kid, childEnclosing, kids, node)) return true;
     return false;
   };
   for (const stage of tree.components) {
     const kids = stage.type === 'stage' ? (stage.children ?? []) : [stage];
-    for (const kid of kids) if (walk(kid, tubeRadii(kid) ?? null, kids, stage.type === 'stage' ? stage : null)) break;
+    for (const kid of kids) if (walk(kid, null, kids, stage.type === 'stage' ? stage : null)) break;
   }
   return found;
 }
@@ -229,8 +241,6 @@ export function discDims(
       'length',
       node.type === 'engineblock' ? COMPONENT_DEFAULTS.engineblock.length : COMPONENT_DEFAULTS.tubecoupler.length,
     );
-    // Wall equal to the radius is a legitimately solid part; a thicker one is refused.
-    if (!(wall <= outerR)) return null;
     return { outerR, innerR: outerR - wall, length };
   }
   return null;

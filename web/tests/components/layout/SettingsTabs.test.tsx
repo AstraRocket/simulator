@@ -60,6 +60,16 @@ describe('a speed warning limit', () => {
     const sim = readSettings()['simulation'] as Record<string, number>;
     expect(sim['railExitVelocityMin']).toBeCloseTo(0.1, 9);
   });
+
+  it("offers desktop's drogue low-speed warning, and says no run warns on it", () => {
+    renderWithProviders(<SimTab />);
+    const box = screen.getByRole('spinbutton', { name: 'Drogue deploy speed (min)' });
+    expect(screen.getByText(/does not warn on it yet, so neither does this app/)).toBeTruthy();
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: '5' } });
+    fireEvent.blur(box);
+    expect((readSettings()['simulation'] as Record<string, number>)['drogueLowSpeedWarn']).toBe(5);
+  });
 });
 
 describe('the aerodynamic model', () => {

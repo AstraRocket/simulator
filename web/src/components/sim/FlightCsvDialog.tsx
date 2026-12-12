@@ -1,9 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../state/useSettings';
 import { useUnits } from '../../prefs/useUnits';
 import { Dialog } from '../common/Dialog';
-import { flightColumns, type FlightColumn } from '../../services/flight/flightColumns';
+import {
+  CSV_SEPARATORS,
+  flightColumns,
+  startsFormula,
+  usableCommentChar,
+  type FlightColumn,
+} from '../../services/flight/flightColumns';
 import { useWorkspaceStore, selectDesignName } from '../../state/store';
 import { flightDataCsv, CSV_MIME } from '../../services/exports/csvExport';
 import { exportFilename } from '../../services/files/saveFile';
@@ -33,8 +39,6 @@ export function FlightCsvDialog({
 
   const branches = result.branches ?? [];
   const [branchIndex, setBranchIndex] = useState(0);
-  // The "#" fallback waits for blur: written at once, Backspace then "%" would read "#%".
-  const [commentDraft, setCommentDraft] = useState<string | null>(null);
   const columns = useMemo(() => flightColumns(result, branchIndex), [result, branchIndex]);
 
   const available = new Set(columns.map((c) => c.key));
@@ -124,10 +128,11 @@ export function FlightCsvDialog({
                   value={saved.separator}
                   onChange={(e) => patch({ separator: e.target.value })}
                 >
-                  <option value=",">,</option>
-                  <option value=";">;</option>
-                  <option value={'\t'}>{t('csv.tab')}</option>
-                  <option value=" ">{t('csv.space')}</option>
+                  {CSV_SEPARATORS.map((sep) => (
+                    <option key={sep} value={sep}>
+                      {sep === '\t' ? t('csv.tab') : sep === ' ' ? t('csv.space') : sep}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -169,22 +174,11 @@ export function FlightCsvDialog({
                   label={t(labelKey)}
                 />
               ))}
-              <div className="flex items-center justify-between gap-2">
-                <span>{t('csv.commentChar')}</span>
-                <input
-                  className={`${field} w-16`}
-                  aria-label={t('csv.commentChar')}
-                  value={commentDraft ?? saved.commentChar}
-                  onChange={(e) => {
-                    setCommentDraft(e.target.value);
-                    if (e.target.value) patch({ commentChar: e.target.value });
-                  }}
-                  onBlur={() => {
-                    if (commentDraft === '') patch({ commentChar: '#' });
-                    setCommentDraft(null);
-                  }}
-                />
-              </div>
+              <CommentCharField
+                value={saved.commentChar}
+                className={field}
+                onChange={(commentChar) => patch({ commentChar })}
+              />
             </div>
           </div>
 
@@ -208,5 +202,57 @@ export function FlightCsvDialog({
         </div>
       </div>
     </Dialog>
+  );
+}
+
+function CommentCharField({
+  value,
+  className,
+  onChange,
+}: {
+  value: string;
+  className: string;
+  onChange: (commentChar: string) => void;
+}) {
+  const { t } = useTranslation();
+  // The "#" fallback waits for blur: written at once, Backspace then "%" would read "#%".
+  const [draft, setDraft] = useState<string | null>(null);
+  // A character that starts a formula is refused in the box: the old one stays and the note says why.
+  const [formulaRefused, setFormulaRefused] = useState(false);
+  const noteId = useId();
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <span>{t('csv.commentChar')}</span>
+        <input
+          className={`${className} w-16`}
+          aria-label={t('csv.commentChar')}
+          aria-describedby={formulaRefused ? noteId : undefined}
+          maxLength={1}
+          value={draft ?? value}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (startsFormula(next)) {
+              setFormulaRefused(true);
+              setDraft(null);
+              return;
+            }
+            if (next && !usableCommentChar(next)) return;
+            setFormulaRefused(false);
+            setDraft(next);
+            if (next) onChange(next);
+          }}
+          onBlur={() => {
+            if (draft === '') onChange('#');
+            setDraft(null);
+          }}
+        />
+      </div>
+      {formulaRefused && (
+        <p id={noteId} className="text-[11px] leading-snug text-warn-300">
+          {t('csv.commentCharFormula')}
+        </p>
+      )}
+    </>
   );
 }

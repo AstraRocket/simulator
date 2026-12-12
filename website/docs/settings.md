@@ -118,7 +118,7 @@ Under **Simulator options**:
   Picking the MMRocket model marks every simulation that has already run as **outdated**. Going back to OpenRocket brings back the earlier results' status.
 
 - **Time step**: the integrator step size. Smaller is more accurate but slower.
-- **Max sim time**: a safety cap on simulated flight time, which ends a run that never lands. 1,200 s (20 minutes) by default, as in desktop OpenRocket, and at most 2,400 s (40 minutes).
+- **Max sim time**: a safety cap on simulated flight time, which ends a run that never lands. 1,200 s (20 minutes) by default and with no upper limit, as in desktop OpenRocket.
 - **Max angle step**: the most the rocket may rotate in one integration step. Smaller is more accurate through a fast pitch-over, and slower.
 - **Random seed**: fixes the wind/turbulence randomness so a run is reproducible; leave it unset for varied runs.
 - **Simulation method**: the integrator the flight steps with, **6-DOF Runge-Kutta 6** (the default) or **6-DOF Runge-Kutta 4** (desktop OpenRocket's default). RK6 is a higher-order step and slightly slower; the two usually agree closely. A simulation opened from a `.ork` keeps the method the file names, and one that names none (saved before desktop had RK6) flies RK4. Descent under a parachute and tumbling use their own steppers either way. Saved in the `.ork`; a desktop OpenRocket without RK6 flies RK4.
@@ -193,6 +193,8 @@ The last two apply only to **dual deployment** (a stage carrying a drogue), wher
 
 Both depend on the rocket saying which chute is which. That is set on the stage: choose **Dual deployment** under **Recovery deployment type** and pick the parachute or streamer that opens at apogee as the **Drogue device**, and the flight is judged as dual deployment. With **Single deployment** the whole stage is judged against **Deploy-speed warning above** alone.
 
+**Drogue deploy speed (min)** is the slowest a drogue should open at apogee. Desktop OpenRocket saves it in the `.ork` but does not warn on it yet, so neither does the app: it reaches no engine and colors no tile. It is kept so a file opened from desktop saves back with its value.
+
 Each of the four deployment thresholds can also be overridden per simulation, in the simulation's own options.
 
 Changing any of those four marks every simulation that has already run as **outdated**, because its saved results no longer match the current settings. A simulation that pins the setting for itself is left alone, since its own value still applies. Run it again to bring the numbers up to date.
@@ -203,7 +205,7 @@ Also on the **Simulation** tab. Everything above decides when a flight *warns*. 
 
 - **Guide-aware launcher clearance**: off by default, which is OpenRocket's own behavior: the rocket stays on the launcher for its full length wherever its launch lugs or rail buttons sit. OpenRocket computes a guide-aware length and then never uses it, so a guide mounted above the rocket's aft end is credited with guided travel it does not have, and rail buttons are not considered at all.
 
-  Turn it on and the guided phase ends by a rule for each kind of guide. A launch lug guides until its aft end leaves the rod. A rail needs two rail buttons and guides only until the second-to-last button leaves it, so a single rail button gives no guided travel at all. The rocket is released at that moment as well as reported there, so the flight itself changes, not just the number. Expect the rocket to leave a little sooner and the exit velocity to come out a little lower. A design with no guide at all is a tower launcher and flies identically either way.
+  Turn it on and the guided phase ends by a rule for each kind of guide. A launch lug guides until its aft end leaves the rod. A rail needs two rail buttons and guides only until the second-to-last button leaves it, so a single rail button gives no guided travel at all. The simulation's launcher picks the guide: a **Rail** follows the rail buttons and a **Rod** the launch lugs, so a design with both rides the one you chose. A design with only the other kind rides on that instead. The rocket is released at that moment as well as reported there, so the flight itself changes, not just the number. Expect the rocket to leave a little sooner and the exit velocity to come out a little lower. A design with no guide at all is a tower launcher and flies identically either way.
 
   It is a setting rather than a correction because the engine is tested to match desktop OpenRocket flight for flight. Left off, a run matches OpenRocket exactly.
 

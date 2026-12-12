@@ -7,8 +7,8 @@ import {
   finOutlinePoints,
   finRootPoints,
   finTabPoints,
-  parentRadiusOf,
 } from '../../../src/tree/finPlanform';
+import { parentRadiusOf } from '../../testing/parentRadius';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { kernelGeometry, loadEngine, walkTree, type KernelGeometry } from '../../testing/kernelGeometry';
 
@@ -215,7 +215,8 @@ function dedupe(pts: Pt[]): Pt[] {
   return out;
 }
 
-// A tab wholly beyond the fin is left off (`isTabBeyondFin`).
+// A tab wholly beyond the fin is left off (`isTabBeyondFin`). The kernel compares against its stated length, which the
+// last fin point carries with float noise, so a tab whose offset is held to the fin's end still touches it.
 function kernelCutOutline(k: KernelGeometry, chord: number): Pt[] | null {
   const pts = (xs: [number | null, number | null][] | undefined): Pt[] | null =>
     xs && xs.every(([x, y]) => typeof x === 'number' && typeof y === 'number') ? (xs as Pt[]) : null;
@@ -225,7 +226,8 @@ function kernelCutOutline(k: KernelGeometry, chord: number): Pt[] | null {
   const back = [...root].reverse();
   const tab = k.tabPoints ? pts(k.tabPoints) : undefined;
   if (tab === null) return null;
-  const beyond = tab && ((tab[0]![0] > chord && tab[3]![0] > chord) || (tab[0]![0] < 0 && tab[3]![0] < 0));
+  const end = chord + 1e-9;
+  const beyond = tab && ((tab[0]![0] > end && tab[3]![0] > end) || (tab[0]![0] < -1e-9 && tab[3]![0] < -1e-9));
   if (!tab || beyond) return dedupe([...fin, ...back]);
   const x0 = tab[0]![0];
   const x1 = tab[3]![0];

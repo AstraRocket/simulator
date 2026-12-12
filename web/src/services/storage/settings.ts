@@ -10,7 +10,7 @@ import { MAX_ANGLE_STEP_RANGE, seedFromInput, stepperOf } from '../flight/simula
 import type { SimStepper } from '../../engine/types';
 import { DEFAULT_HEADING_DEG } from '../flight/windLevels';
 import { NORTH_REFERENCES, type NorthReference } from '../flight/bearing';
-import { defaultCsvFormat, type CsvFormat } from '../flight/flightColumns';
+import { CSV_SEPARATORS, defaultCsvFormat, usableCommentChar, type CsvFormat } from '../flight/flightColumns';
 import { usableWindLevels } from '../flight/windLevels';
 import { usableAtmosphereLevels } from '../flight/atmosphereLevels';
 import {
@@ -82,6 +82,8 @@ export interface SimulationSettings {
   /** m/s. */
   mainHighSpeedWarn: number;
   mainLowSpeedWarn: number;
+  /** m/s. Desktop stores it but never warns on it (the check is commented out), so no engine sees it. */
+  drogueLowSpeedWarn: number;
   /** m/s. */
   railExitVelocityMin: number;
   /** Changes the flight itself; false matches OpenRocket (full rod length, buttons ignored). */
@@ -247,10 +249,13 @@ const clampPlayback = (v: unknown): number => {
   return PLAYBACK_SPEEDS.reduce((best, s) => (gap(s) < gap(best) ? s : best), PLAYBACK_SPEEDS[0]);
 };
 
-/** SI; `maxAngleStep` in radians. A run cannot be interrupted, so `maxTime / timeStep` stays bounded. */
+/**
+ * SI; `maxAngleStep` in radians. The max time has no ceiling, as on desktop (`SimulationOptions`): a run too long to
+ * finish meets the worker's timeout.
+ */
 export const SIM_BOUNDS = {
   timeStep: { min: 0.001, max: 10 },
-  maxTime: { min: 1, max: 2_400 },
+  maxTime: { min: 1, max: Infinity },
   maxAngleStep: MAX_ANGLE_STEP_RANGE,
 } as const;
 
@@ -281,6 +286,7 @@ export const DEFAULT_SETTINGS: Settings = {
     deploymentSpeedWarn: 20,
     mainHighSpeedWarn: 30.48,
     mainLowSpeedWarn: 15.24,
+    drogueLowSpeedWarn: 3.048,
     railExitVelocityMin: 15,
     guideAwareRodClearance: false,
     aeroModel: 'openrocket',
@@ -441,6 +447,7 @@ export function settingsFrom(value: unknown): Settings {
       sim.deploymentSpeedWarn = pos(sim.deploymentSpeedWarn, DEFAULT_SETTINGS.simulation.deploymentSpeedWarn);
       sim.mainHighSpeedWarn = pos(sim.mainHighSpeedWarn, DEFAULT_SETTINGS.simulation.mainHighSpeedWarn);
       sim.mainLowSpeedWarn = pos(sim.mainLowSpeedWarn, DEFAULT_SETTINGS.simulation.mainLowSpeedWarn);
+      sim.drogueLowSpeedWarn = pos(sim.drogueLowSpeedWarn, DEFAULT_SETTINGS.simulation.drogueLowSpeedWarn);
       sim.railExitVelocityMin = pos(sim.railExitVelocityMin, DEFAULT_SETTINGS.simulation.railExitVelocityMin);
       // The bridge fails the whole run on a wrong type here.
       sim.guideAwareRodClearance = sim.guideAwareRodClearance === true;
@@ -554,10 +561,11 @@ export function settingsFrom(value: unknown): Settings {
         : DEFAULT_SETTINGS.flightCsv.columns;
       // `toFixed` throws outside 0..100.
       c.decimals = Number.isFinite(c.decimals) ? Math.min(Math.max(Math.round(c.decimals), 0), 12) : 3;
-      if (typeof c.separator !== 'string' || !c.separator) c.separator = ',';
       // A stored two-character backslash-t names the tab character.
       if (c.separator === '\\t') c.separator = '\t';
-      if (typeof c.commentChar !== 'string' || !c.commentChar) c.commentChar = '#';
+      // Security: both are written raw into every flight CSV, so a restored backup could plant a formula.
+      if (!(CSV_SEPARATORS as readonly unknown[]).includes(c.separator)) c.separator = ',';
+      if (!usableCommentChar(c.commentChar)) c.commentChar = '#';
       // A stored "false" string is truthy in the writer's branches.
       for (const k of ['exponential', 'simDescription', 'fieldDescriptions', 'flightEvents'] as const) {
         if (typeof c[k] !== 'boolean') c[k] = DEFAULT_SETTINGS.flightCsv[k];

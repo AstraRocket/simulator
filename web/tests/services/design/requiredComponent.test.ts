@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { badDimensions, isDimension, REQUIRED_COMPONENT_FIELDS } from '../../../src/services/design/requiredComponent';
+import {
+  badDimensions,
+  isDimension,
+  REQUIRED_COMPONENT_FIELDS,
+  hairlineTubeFins,
+} from '../../../src/services/design/requiredComponent';
 import { designBlocker, designBlockerText } from '../../../src/services/flight/runnability';
 import type { RocketTree } from '../../../src/engine/types';
 
@@ -146,5 +151,26 @@ describe('designBlocker', () => {
     expect(msg).toContain('part.field.outerDiameter');
     expect(msg).toContain('part.field.height');
     expect(msg.match(/Button/g)).toHaveLength(1);
+  });
+});
+
+describe('hairlineTubeFins', () => {
+  const fins = (outerRadius: number) =>
+    tree({
+      tube: { children: [{ id: 'f', name: 'Fins', type: 'tubefinset', finCount: 6, length: 0.1, outerRadius }] },
+    });
+
+  it('flags tube fins 0.1 mm or less in radius, too thin to be hollow', () => {
+    expect(hairlineTubeFins(fins(0.0001))).toEqual([{ id: 'f', type: 'tubefinset', name: 'Fins' }]);
+    expect(hairlineTubeFins(fins(0.00005))).toHaveLength(1);
+  });
+
+  it('leaves tube fins that can hold a bore alone', () => {
+    expect(hairlineTubeFins(fins(0.0002))).toEqual([]);
+    expect(hairlineTubeFins(fins(0.005))).toEqual([]);
+  });
+
+  it('is a warning, not a blocker', () => {
+    expect(designBlocker(fins(0.0001))).toBeNull();
   });
 });
