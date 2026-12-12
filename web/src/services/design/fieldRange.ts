@@ -1,5 +1,4 @@
 import type { ComponentInfo, ComponentNode, RocketTree } from '../../engine/types';
-import { fairingEnds } from '../../tree/fairingEnds';
 import { KERNEL_DEFAULTS, KERNEL_DEPLOYMENT, KERNEL_SEPARATION } from '../../tree/kernelDefaults';
 import { MAX_INSTANCE_COUNT, num, str } from '../../tree/nodeProps';
 import { nodeShape, shapeIsClippable, shapeParamDefault, shapeUsesParameter } from '../../tree/shapeProfile';
@@ -86,9 +85,6 @@ function absentValue(node: ComponentNode, f: Field): number | undefined {
 export function fieldValue(node: ComponentNode, f: Field): number | boolean | string | undefined {
   switch (f.kind) {
     case 'select':
-      // A fairing's ends read through the older single shape when they have no key of their own.
-      if (f.key === 'fairingForeShape') return fairingEnds(node).fore;
-      if (f.key === 'fairingAftShape') return fairingEnds(node).aft;
       return typeof node[f.key] === 'string' ? (node[f.key] as string) : (f.fallback ?? f.options[0]);
     case 'bool':
       // Transition.setShapeType sets clipped to isClippable().

@@ -13,13 +13,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  astraHelpers,
-  buildAstraDesign,
-  type AstraDesign,
-  type ReplayPoint,
-} from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { astraHelpers, buildAstraDesign, type AstraDesign, type ReplayPoint } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { __setEngineForTests, checkExpressions } from '../../src/engine/backends/openrocket/openRocketEngine';

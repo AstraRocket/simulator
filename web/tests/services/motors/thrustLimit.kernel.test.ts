@@ -10,12 +10,13 @@ import { customMotorToSpec } from '../../../src/services/motors/motorSpec';
 import type { CustomMotor } from '../../../src/services/motors/motorStore';
 import { loadEngine } from '../../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
 // `ThrustCurveMotor.Builder.build` refuses a thrust above MAX_THRUST (`t > MAX_THRUST`), so the limit itself flies.
 
-const JAVA = join(process.cwd(), '../engine-java/src/java/info/openrocket/core/motor/ThrustCurveMotor.java');
+const ENGINE_JAVA = engineJavaDir();
 const ABOVE = 10_000_000.001;
 
 const eng = (peak: number) => `TC10 24 70 3-5 0.010 0.025 Test Mfr
@@ -90,8 +91,8 @@ async function kernelRefusal(motor: CustomMotor): Promise<string | null> {
 }
 
 describe('the motor thrust limit', () => {
-  it('is the kernel’s MAX_THRUST', () => {
-    const java = readFileSync(JAVA, 'utf8');
+  it.skipIf(!ENGINE_JAVA)('is the kernel’s MAX_THRUST', () => {
+    const java = readFileSync(join(ENGINE_JAVA!, 'src/java/info/openrocket/core/motor/ThrustCurveMotor.java'), 'utf8');
     const stated = /MAX_THRUST\s*=\s*([0-9.eE+]+)\s*;/.exec(java);
     expect(stated).not.toBeNull();
     expect(MAX_THRUST_N).toBe(Number(stated![1]));

@@ -324,6 +324,8 @@ const BASELINE = [
   'src/engine/backends/openrocket/openRocketEngine.ts#__setEngineForTests',
   // Swaps in a kernel loaded from bytes: in Node there is no page to fetch the kernel from.
   'src/engine/backends/astra.ts#__setAstraKernelForTests',
+  // The error a read astra does not answer would throw; the comparison skips it by name, so only tests construct it.
+  'src/engine/astra/design.ts#AstraNotImplemented',
   // Clears the tool's inputs, kept for the session, so one test's entries do not reach the next.
   'src/components/tools/ejectionToolMemory.ts#forgetEjectionTool',
   // Clears the tool's inputs, kept for the session, so one test's entries do not reach the next.

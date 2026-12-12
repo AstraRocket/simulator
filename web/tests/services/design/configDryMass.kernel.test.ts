@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { __setEngineForTests } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { __setAstraKernelForTests } from '../../../src/engine/backends/astra';
 import { engine } from '../../../src/engine/backend';
-import { loadKernel } from '../../../src/engine/vendor/astra/kernel';
+import { loadKernel } from '../../../src/engine/astra/kernel';
 import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { buildConfiguredRocket, configDryMass, keptDryMass } from '../../../src/services/design/buildRocket';
 import { newFlightConfig, type FlightConfig } from '../../../src/services/flight/flightConfigs';

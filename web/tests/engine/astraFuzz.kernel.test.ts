@@ -25,8 +25,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { astraHelpers, buildAstraDesign, type AstraDesign } from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { astraHelpers, buildAstraDesign, type AstraDesign } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { EngineCallError, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';

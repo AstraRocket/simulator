@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { KERNEL_IMPORTS } from '../../src/engine/vendor/astra/kernel';
+import { KERNEL_IMPORTS } from '../../src/engine/astra/kernel';
 import type { RocketTree, SimulationOptions } from '../../src/engine/types';
 import { astraKernelBytes } from '../testing/astraKernel';
 
@@ -127,7 +127,7 @@ describe('astra backend', () => {
   it('answers every contract read itself, throwing AstraNotImplemented for none', async () => {
     const { astraBackend } = await loadedBackend();
     // From the module graph the backend just loaded, so `instanceof` compares the class it throws.
-    const { AstraNotImplemented } = await import('../../src/engine/vendor/astra/design');
+    const { AstraNotImplemented } = await import('../../src/engine/astra/design');
     const d = astraBackend.build(tree);
     const curve: [number, number][] = [
       [0, 0],

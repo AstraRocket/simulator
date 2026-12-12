@@ -1,4 +1,5 @@
-// Usage: npm run check:fields -- <samples dir>. Needs `npm run openrocket:build`.
+// Usage: npm run check:fields -- <samples dir>. Needs an engine-java checkout (ENGINE_JAVA, or the repo beside the
+// simulator) and `npm run openrocket:build`.
 // KNOWN (lib/desktopFieldsKnown.mjs) is checked both ways: a new difference fails, and so does an entry that no longer occurs.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -7,11 +8,12 @@ import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engineBuild } from './lib/openrocketJava.mjs';
 import { KNOWN, knownEntry } from './lib/desktopFieldsKnown.mjs';
+import { requireEngineJava } from './lib/engineCheckouts.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SOURCES = [
   resolve(HERE, 'ork-check/OrkFields.java'),
-  resolve(HERE, '../../engine-java/src/api/java/api/ComponentFields.java'),
+  join(requireEngineJava(), 'src/api/java/api/ComponentFields.java'),
 ];
 
 // Relative: a `.rkt` carries millimeters and grams to a few places.

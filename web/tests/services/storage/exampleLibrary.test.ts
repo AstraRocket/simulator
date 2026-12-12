@@ -6,12 +6,14 @@ import { importOrk } from '../../../src/services/files/orkFile';
 import { matchCatalogMotor, type CatalogMotor } from '../../../src/services/motors/motorDb';
 import { __setEngineForTests, OpenRocketDesign } from '../../../src/engine/backends/openrocket/openRocketEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
 // `import.meta.url` is not a file: URL under jsdom, so paths hang off cwd (`web/`).
 const PUBLIC = resolve(process.cwd(), 'public');
 const EXAMPLES = join(PUBLIC, 'examples');
+const ENGINE_JAVA = engineJavaDir();
 
 interface Entry {
   id: string;
@@ -37,8 +39,8 @@ beforeAll(async () => {
 });
 
 describe('the bundled examples index', () => {
-  it('is pinned to the same upstream the engine was extracted from', () => {
-    const upstream = readFileSync(resolve(process.cwd(), '../engine-java/extract/UPSTREAM'), 'utf8');
+  it.skipIf(!ENGINE_JAVA)('is pinned to the same upstream the engine was extracted from', () => {
+    const upstream = readFileSync(join(ENGINE_JAVA!, 'extract/UPSTREAM'), 'utf8');
     expect(index.source.ref).toBe(upstream.match(/^ref\s*=\s*(\S+)/m)?.[1]);
   });
 

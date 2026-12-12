@@ -7,8 +7,9 @@ import { exportOrk } from '../../../src/services/files/orkExport';
 import { importOrk } from '../../../src/services/files/orkImport';
 import { FIELDS } from '../../../src/services/design/componentFields';
 import { fieldValue } from '../../../src/services/design/fieldRange';
-import { astraHelpers } from '../../../src/engine/vendor/astra/design';
-import type { AstraKernel } from '../../../src/engine/vendor/astra/kernel';
+import { astraHelpers } from '../../../src/engine/astra/design';
+import type { AstraKernel } from '../../../src/engine/astra/kernel';
+import { withFairingEnds } from '../../../src/tree/fairingEnds';
 import { sharedAstraKernel } from '../../testing/astraKernel';
 
 const tube = (children: ComponentNode[]): ComponentNode => ({
@@ -112,12 +113,15 @@ describe("mmrocket-sim's parts in an .ork", () => {
 describe('a fairing saved with only the older single shape', () => {
   const legacy: ComponentNode = { type: 'fairing', id: 'f', name: 'Fairing', fairingShape: 'streamlined' };
 
-  it('shows that shape for both ends, and flies it', () => {
+  it('is cleaned to that shape on both ends, which it shows and flies', () => {
+    const cleaned = withFairingEnds(tree([legacy]));
+    const fairing = find(cleaned, 'fairing')!;
+    expect(fairing['fairingShape']).toBeUndefined();
     const fore = FIELDS['fairing']!.find((f) => f.key === 'fairingForeShape')!;
     const aft = FIELDS['fairing']!.find((f) => f.key === 'fairingAftShape')!;
-    expect([fieldValue(legacy, fore), fieldValue(legacy, aft)]).toEqual(['streamlined', 'streamlined']);
+    expect([fieldValue(fairing, fore), fieldValue(fairing, aft)]).toEqual(['streamlined', 'streamlined']);
     // Streamlined both ends: a 0.3-length ramp at each end of the strake the flight builds.
-    const carrier = find(withAttachmentCarriers(tree([legacy])), 'freeformfinset')!;
+    const carrier = find(withAttachmentCarriers(cleaned), 'freeformfinset')!;
     expect(carrier['points']).toEqual([
       [0, 0],
       [0.3 * 0.08, 0.02],

@@ -1,4 +1,3 @@
-// COPIED from engine-astra/ts/design.ts by engine-astra's `npm run build`. Do not edit here.
 // The astra design: a handle on a design the kernel built from the app's tree (kernel/src/api.rs), set up like an
 // OpenRocket design (motors, ignition, grounded stages) and read through the same methods. Every answer is the
 // kernel's; this file only calls it.
@@ -6,7 +5,8 @@
 // The design keeps its tree and the setters it was given, so a design built before a kernel trapped is built again,
 // as it was, on the kernel loaded after it.
 //
-// The contract's shapes are astra's own (../contract/types.ts), so this imports nothing from the app.
+// The contract's shapes are the app's (../types.ts); this imports nothing else from the app.
+import type { EngineDesign } from '../contract';
 import type { AstraKernel } from './kernel';
 import type {
   AeroModelId,
@@ -22,7 +22,7 @@ import type {
   MotorStatistics,
   SimulationOptions,
   StaticInfo,
-} from '../../types';
+} from '../types';
 
 /** What a design reads from its backend: the loaded kernel, and the length unit warnings compare text in. */
 export interface DesignEnvironment {
@@ -146,12 +146,11 @@ export class AstraKernelUnavailable extends Error {
   }
 }
 
-export interface AstraDesign {
-  setMotorById(componentId: string, motor: MotorSpec): void;
-  setMotorIgnitionById(componentId: string, event: IgnitionEvent, delayS?: number): void;
-  setStageActiveById(componentId: string, active: boolean): void;
-  /** The app's aerodynamic model: exactly its term replacements, every other one off. */
-  setAeroModel(model: AeroModelId): void;
+/** The contract's setters, with the same meaning. setAeroModel applies exactly the model's term replacements, every other one off. */
+export interface AstraDesign extends Pick<
+  EngineDesign,
+  'setMotorById' | 'setMotorIgnitionById' | 'setStageActiveById' | 'setAeroModel'
+> {
   setRogersKbf(enabled: boolean): void;
   /** astra only, with no contract setter: OpenRocket's setSupersonicAero. */
   setSupersonicAero(enabled: boolean): void;
@@ -211,7 +210,10 @@ export interface AstraDesign {
    * replayed through the expressions the options calculate. Each point holds the built-in types' values in
    * expressionSymbols' order, whether the listener ran there, the time step then, and the storedBits parts stored by it.
    */
-  replayExpressions(options: SimulationOptions, points: readonly ReplayPoint[]): { ran: boolean; expressions: number[][] };
+  replayExpressions(
+    options: SimulationOptions,
+    points: readonly ReplayPoint[],
+  ): { ran: boolean; expressions: number[][] };
   /** Frees the design in the kernel; every call after it throws. */
   free(): void;
 }
@@ -374,7 +376,10 @@ class KernelDesign implements AstraDesign {
   batchBuffers(request: BatchRequest): { models: number[]; samples: number[] } {
     return this.read('batchBuffers', request);
   }
-  replayExpressions(options: SimulationOptions, points: readonly ReplayPoint[]): { ran: boolean; expressions: number[][] } {
+  replayExpressions(
+    options: SimulationOptions,
+    points: readonly ReplayPoint[],
+  ): { ran: boolean; expressions: number[][] } {
     return this.read('replayExpressions', options, points);
   }
   free(): void {

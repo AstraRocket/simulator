@@ -3,7 +3,7 @@
 > The app reaches the physics only through a typed contract, and three backends answer it: OpenRocket's kernel in
 > two builds, and `astra`, AstraRocket's own engine. `astra` answers every contract read and is selectable in
 > Settings ▸ Simulation ▸ Engine as a beta; OpenRocket stays the default. To work on `astra`, start with
-> [engine-astra/README.md](../engine-astra/README.md). This page is how the engines fit together, why `astra`
+> [engine-astra's README](https://github.com/AstraRocket/engine-astra#readme). This page is how the engines fit together, why `astra`
 > exists, how it is verified, its performance budgets, and, at the end, the record of how it was built.
 
 ## Summary
@@ -27,7 +27,7 @@ OpenRocket is **heavy for what the app uses it for**. The extracted kernel is ab
 - **The simulation loop.** Generalized for desktop plugins: `SimulationStatus` objects, simulation listeners, `FlightDataBranch` with its type registry, and warning collection on every step, none of which the app uses.
 - **The aerodynamic calculators.** A calculator looked up per component, plus caches that are invalidated whenever the mutable model changes. The design works around the mutable model rather than reading a fixed description of the rocket.
 
-The app reaches OpenRocket only through the `@JSExport` facade (`engine-java/src/api/java/api/OpenRocketEngine.java`), with the design tree in as JSON and results out as JSON. That clean boundary is what made a second engine possible: [the contract](#2-the-contract) is the only thing it has to honor. `astra` takes the lean shape instead:
+The app reaches OpenRocket only through the `@JSExport` facade (engine-java's [`src/api/java/api/OpenRocketEngine.java`](https://github.com/AstraRocket/engine-java/blob/dev/src/api/java/api/OpenRocketEngine.java)), with the design tree in as JSON and results out as JSON. That clean boundary is what made a second engine possible: [the contract](#2-the-contract) is the only thing it has to honor. `astra` takes the lean shape instead:
 
 1. **Input:** the app's `ComponentNode` tree as it is, validated and frozen. No second component model, no `ComponentFactory`.
 2. **Compile step:** tree plus flight configuration becomes a flat model of plain records holding only what the physics needs: positions, reference areas and the aero coefficients that do not change during flight, the mass breakdown, motors with their timing, and recovery devices. This runs once per analysis or simulation instead of re-walking the tree.
@@ -39,7 +39,7 @@ The app reaches OpenRocket only through the `@JSExport` facade (`engine-java/src
 
 **What it buys:**
 
-- **Speed.** Compile once, then a tight numeric loop: a flight is 19 to 33 times faster than on or-wasm and a batch 42 to 75 times ([engine-astra/README.md, Performance](../engine-astra/README.md#performance)), so optimization and sweeps are cheap.
+- **Speed.** Compile once, then a tight numeric loop: a flight is 19 to 33 times faster than on or-wasm and a batch 42 to 75 times ([engine-astra's README, Performance](https://github.com/AstraRocket/engine-astra#performance)), so optimization and sweeps are cheap.
 - **A small engine we can read**, debug with ordinary browser tools, and change without the extract, patch, `DIVERGENCE.txt` and `LEDGER.md` cycle.
 - **New physics as a function to write**, not an OpenRocket class to patch: the fairing, protuberances, event rules and roll control landed this way, and similar items in `TODO.md` would too.
 - **No TeaVM workarounds** on `astra`: `LongUUID`, `Geo2D`, the `Collator` stub, the reflection-free calculator chain and the WASM-GC `clone` fix are OpenRocket-backend concerns only.
@@ -47,7 +47,7 @@ The app reaches OpenRocket only through the `@JSExport` facade (`engine-java/src
 **What it costs:**
 
 - **The trust story.** The project's rule is that CP, CG, mass and stability come from the kernel. On the OpenRocket backends that is OpenRocket's own code; on `astra`, every number is ours to defend, which is why it is checked against OpenRocket on every figure ([Verification](#verification)).
-- **Free upstream fixes.** An OpenRocket upgrade is a re-extraction and a review for the OpenRocket backends. For `astra`, every upstream fix worth having is ported by hand, the way the mmrocket-sim RASAero changes already are (`engine-java/extract/MMROCKET-SIM`).
+- **Free upstream fixes.** An OpenRocket upgrade is a re-extraction and a review for the OpenRocket backends. For `astra`, every upstream fix worth having is ported by hand, the way the mmrocket-sim RASAero changes already are (engine-java's [`extract/MMROCKET-SIM`](https://github.com/AstraRocket/engine-java/tree/dev/extract/MMROCKET-SIM)).
 - **Users comparing against desktop.** A result that is right but different from desktop OpenRocket still reads as a bug report. Every deliberate divergence needs to be decided and written down.
 
 ## Goals
@@ -69,7 +69,7 @@ The app reaches OpenRocket only through the `@JSExport` facade (`engine-java/src
 
 ### 1. Shared types
 
-Every type the app shares with an engine (the design tree, motor spec, flight configuration input, options, and every result shape) is defined in `engine-astra/contract/types.ts` and re-exported to the app as `web/src/engine/types.ts`. They are the app's types, not OpenRocket's, and the OpenRocket adapter converts to and from them.
+Every type the app shares with an engine (the design tree, motor spec, flight configuration input, options, and every result shape) is defined in the app's `web/src/engine/types.ts`. They are the app's types, not OpenRocket's, and the OpenRocket adapter converts to and from them.
 
 ### 2. The contract
 
@@ -137,13 +137,13 @@ What the app's real use decided:
 
 ```
 web/src/engine/
-  types.ts                shared types, re-exported from engine-astra/contract/
+  types.ts                the shared types: the engine contract's inputs and results
   contract.ts             EngineBackend, EngineDesign, BackendId, BackendPref
   backend.ts              engine(), the preference (stored setting, aliases)
   backends/
     openrocket/           openRocketEngine.ts: loader for both targets, handle table, envelope
                           parsing, OpenRocketDesign; kernelLogSink.ts
-    astra.ts              thin adapter over engine-astra's loader
+    astra.ts              thin adapter over the astra loader
     compare.ts            OpenRocket checked against astra, reporting differences (dev only)
   compareResults.ts       the structural diff with per-path bands (compare backend, contract scenarios)
   astraOnly.ts            AstraOnlyOptionError, AstraOnlyReductionError: what OpenRocket refuses
@@ -153,16 +153,17 @@ web/src/engine/
   simClient.ts            the sim worker pool (simulateInWorker, optimizePointInWorker)
   simWorker.ts            the worker: one engine per worker, the same backend as the page
   simProtocol.ts          the worker's request and answer types
-  vendor/astra/           kernel.ts and design.ts, copied from engine-astra/ts/ by its build (do not edit here;
-                          CI's `--loader-check` fails a copy that differs from the source)
-  vendor/openrocket-engine.mjs   the TeaVM build of engine-java (JS target; the .wasm is in web/public/engine/)
-engine-astra/             astra, its own package (layout in engine-astra/README.md)
+  astra/                  kernel.ts and design.ts: the loader for engine-astra's kernel .wasm
+  vendor/openrocket-engine.mjs   the TeaVM build of engine-java (JS target; the .wasm is in web/public/engine/),
+                          copied by `npm run engines`, committed
+web/public/engine/        the engines' .wasm files, copied by `npm run engines`, committed
+web/engines.json          the versions of the committed engine builds
 ```
 
 - **`openrocket`**: one adapter, two loaders.
-- **`engine-astra/`** is a top-level package beside `engine-java/`, with no imports from `web/`. The web app loads the kernel `.wasm` from `web/public/engine/` through a thin TypeScript loader (`engine-astra/ts/kernel.ts` and `design.ts`), which engine-astra's `npm run build` copies into `web/src/engine/vendor/astra/`. Everything that computes is in the kernel, and a lint boundary keeps engine-astra's TypeScript from importing app code, which keeps the project rule intact: the numbers come from the engine, not from the app.
-- **The kernel `.wasm` is committed**, as the TeaVM outputs are, so the web app builds without a Rust toolchain. Only changing the kernel needs Rust.
-- **`astra` never falls back**, and there is no per-method routing between engines. How a missing read or an unloaded kernel fails is in [engine-astra/README.md](../engine-astra/README.md).
+- **[engine-astra](https://github.com/AstraRocket/engine-astra)** is its own repo: the Rust kernel only. The web app loads the kernel `.wasm` from `web/public/engine/` through a thin TypeScript loader of its own (`web/src/engine/astra/kernel.ts` and `design.ts`). Everything that computes is in the kernel, which keeps the project rule intact: the numbers come from the engine, not from the app.
+- **The engine builds are committed in the app.** Each engine repo builds into its own `dist/` and checks itself in its own CI. `npm run engines` copies those builds into `web/` and records their versions in `web/engines.json`, and they are committed, so the web app builds without a Rust toolchain or a JDK. Only changing an engine needs them.
+- **`astra` never falls back**, and there is no per-method routing between engines. How a missing read or an unloaded kernel fails is in [engine-astra's README](https://github.com/AstraRocket/engine-astra#readme).
 - **`compare`** is OpenRocket with a checker: it builds on OpenRocket and `astra`, answers with OpenRocket, and logs any difference beyond tolerance. It is for development, never a user setting.
 
 ### 4. Selection
@@ -179,18 +180,18 @@ engine-astra/             astra, its own package (layout in engine-astra/README.
 
 ### 5. Inside `astra`
 
-The design from [Why astra](#why-astra), split into two layers inside one Rust kernel, so that speed lives where it matters and the once-per-design work stays out of the hot path. The diagram of the two layers and the buffers between them is in [engine-astra/README.md, How astra works](../engine-astra/README.md#how-astra-works).
+The design from [Why astra](#why-astra), split into two layers inside one Rust kernel, so that speed lives where it matters and the once-per-design work stays out of the hot path. The diagram of the two layers and the buffers between them is in [engine-astra's README, How astra works](https://github.com/AstraRocket/engine-astra#how-astra-works).
 
-**TypeScript loader (`engine-astra/ts/`)**: `kernel.ts` loads the `.wasm` and moves JSON in and out of its memory; `design.ts` is the `AstraDesign` API as a class over a kernel handle. Nothing in it computes. `ts/mass/fairingEnds.ts` stays beside them because the app's panel, drawing and `.ork` writer read a fairing's ends from it synchronously.
+**TypeScript loader (`web/src/engine/astra/`)**: `kernel.ts` loads the `.wasm` and moves JSON in and out of its memory; `design.ts` is the `AstraDesign` API as a class over a kernel handle. Nothing in it computes. The app's panel, drawing and `.ork` writer read a fairing's ends synchronously from `web/src/tree/fairingEnds.ts`.
 
-**Front end (`engine-astra/kernel/src/front/`)**, not on the hot path:
+**Front end (engine-astra's `kernel/src/front/`)**, not on the hot path:
 
 - **Compile:** the design tree (`RocketTree`, with the design's motors, ignition and stage settings) becomes a flat, immutable model (positions, reference areas, mass breakdown, motors with timing, recovery devices, stage and event setup) written into one numeric buffer with a documented layout. Computed once per design.
 - **Geometry and static analysis** that run once per design: mass, CG, inertia, component info and stage figures. Edge cases (freeform fins, fin tabs, transitions, pods, auto-sizing) are translated close to verbatim from OpenRocket rather than redesigned. If profiling shows any of it is hot, it moves into the hot path.
 - **Results:** the hot path's output becomes `FlightResult`, `AeroSweep` and the other app shapes, as JSON.
 - **Custom expressions:** a small parser of our own, not a port of OpenRocket's. OpenRocket's evaluator is its bundled copy of exp4j (20 files) plus its own extensions, three of which we already patch (`CustomExpression`, `IndexExpression`, `RangeExpression`). The grammar is small: numbers, operators, functions, flight-data variables by symbol, and the `[index]` and `[from:to]` forms. The parser accepts exactly OpenRocket's grammar, so expressions in a `.ork` round-trip unchanged, and the existing expression parity scenarios define what "exactly" means. `checkExpressions` reports faults with the same keys as the OpenRocket backends. The parser (`front/expressions/`) compiles each expression that flies into postfix ops (layout `ExpressionSet`) in the flight's options buffer; the kernel evaluates them during the flight, as OpenRocket's listener does after each step, so a batch can reduce them without recording a series.
 
-**Hot path (the rest of `engine-astra/kernel/src/`)**:
+**Hot path (the rest of engine-astra's `kernel/src/`)**:
 
 - **Terms:** aero as separate pure functions, one per OpenRocket method they correspond to, with a mapping table so upstream and mmrocket-sim diffs land in an obvious place.
 - **Models:** a registry of named term replacements (`kernel/src/aero/models.rs`). The model buffer's list of model ids (`ModelEntry`) selects them from the design's aero model: `mmrocket` selects `rogersKbf`, `supersonicAero` and `stubbyNoseFloor` together, and `openrocket` selects none (`aero_model_terms` in `kernel/src/front/design.rs`).
@@ -229,8 +230,8 @@ The alternative calculations are the mmrocket-sim RASAero-style extensions (supe
 **Tracking mmrocket-sim:**
 
 - Their changes arrive as Java edits to OpenRocket's calculator classes. The OpenRocket backends mostly take them across as they are; on `astra`, every review is a translation.
-- Each term function corresponds to the OpenRocket method it replaces, with a mapping table ([engine-astra/README.md, Where OpenRocket maps to astra](../engine-astra/README.md#where-openrocket-maps-to-astra)), so a diff on their side lands in one obvious place on ours.
-- Each review is recorded twice: `engine-java/extract/MMROCKET-SIM` notes what the OpenRocket backends took or skipped, and `engine-astra/MMROCKET-SIM.md` what `astra` translated.
+- Each term function corresponds to the OpenRocket method it replaces, with a mapping table ([engine-astra's README, Where OpenRocket maps to astra](https://github.com/AstraRocket/engine-astra#where-openrocket-maps-to-astra)), so a diff on their side lands in one obvious place on ours.
+- Each review is recorded twice: engine-java's [`extract/MMROCKET-SIM`](https://github.com/AstraRocket/engine-java/tree/dev/extract/MMROCKET-SIM) notes what the OpenRocket backends took or skipped, and engine-astra's [`MMROCKET-SIM.md`](https://github.com/AstraRocket/engine-astra/blob/dev/MMROCKET-SIM.md) what `astra` translated.
 - The further `astra`'s structure drifts from OpenRocket's, the more each review costs. That is the main reason the terms follow OpenRocket's own breakdown even though everything around them is new.
 
 ## Verification
@@ -263,14 +264,14 @@ A JVM runner for these files was dropped from the plan: the kernel-level parity 
 - **Tolerance bands** are per output: relative and absolute bounds for scalars, and for flight series a bound on the channel plus event times within one step. Bands live with the scenarios and only tighten.
 - **The contract suite** (`tests/contract/contract.kernel.test.ts`) runs every scenario on each backend against the golden files, plus `astra` against or-js live with each model set and six flight options, and checks that every scenario has its golden file. Error and edge-input checks are per backend, in `tests/engine/` (`engineBoundary.test.ts`, `openRocketEngine.errors.test.ts`, `astraBackend.test.ts`).
 - **Differential fuzzing** (`npm run fuzz:astra`, `tests/engine/astraFuzz.kernel.test.ts`): random designs flown on `astra` and OpenRocket. A failing case is shrunk and written to `test-results/fuzz/`; the committed cases in `tests/engine/fuzz-cases/` replay with `-- --case`.
-- **Kernel checks in CI** (the `astra` job, `npm run check` in engine-astra): the unit tests, the JVM goldens (`kernel/tests/java_goldens.rs`, against answers `npm run goldens` records from engine-java's facade), the flight and batch goldens and `kernel/tests/malformed_input.rs`.
+- **Kernel checks in engine-astra's CI** (its `check` script, see [its README](https://github.com/AstraRocket/engine-astra#tests-and-saved-answers)): the unit tests, the JVM goldens (`kernel/tests/java_goldens.rs`, against answers its `goldens` script records from engine-java's facade), the flight and batch goldens and `kernel/tests/malformed_input.rs`.
 - **`astra`'s own golden** is exact, because its math is deterministic: the native build and the WASM build must print identical lines, the same check `or-js` and `or-wasm` pass against the JVM. Bands apply only between `astra` and OpenRocket.
 - **Performance budgets:** speed is a goal of this engine, so it is tested like correctness. A change that misses a budget fails `npm run bench:astra` ([Performance](#performance)).
-- **Known differences** go in `engine-astra/DIVERGENCE.md`, one entry per deliberate difference from OpenRocket with the reason and the affected scenarios. A difference with no entry is a bug.
+- **Known differences** go in engine-astra's [`DIVERGENCE.md`](https://github.com/AstraRocket/engine-astra/blob/dev/DIVERGENCE.md), one entry per deliberate difference from OpenRocket with the reason and the affected scenarios. A difference with no entry is a bug.
 
 ## Performance
 
-How `astra` compares with or-wasm, and how to run the bench, is in [engine-astra/README.md, Performance](../engine-astra/README.md#performance). This section holds the budgets and how the times got there.
+How `astra` compares with or-wasm, and how to run the bench, is in [engine-astra's README, Performance](https://github.com/AstraRocket/engine-astra#performance). This section holds the budgets and how the times got there.
 
 Besides the budgets, `npm run bench:astra` prints the same flights with the 39 expressions; then each design's flight split at the kernel boundary (time in the kernel against `JSON.stringify`, `JSON.parse` and the rest of the JS side, and the answer's size); and, when cargo and an engine-astra kernel are present, the kernel's own time split natively into request parsing, compiling, the hot path, shaping and encoding (`boundary_cost` in `kernel/src/api.rs`, over the requests the test captured). The splits only print and never fail the bench. `-- --or` adds or-wasm's times beside astra's.
 
@@ -295,17 +296,55 @@ Of the three, only a-simple-model-rocket deploys before apogee (its recorded fli
 
 With custom expressions on (the 39 test expressions, every operator, function, index and range, a third of them ranges over the whole flight), a flight takes 10.4, 9.6 and 9.5 ms and a batch of 100 samples 1.17 s, 0.86 s and 0.71 s; before the ranges were folded and the coast flight forked, 28.5, 25.5 and 30.1 ms and 2.9 s, 2.2 s and 1.7 s.
 
+## Working on astra from the app
+
+engine-astra builds and releases the kernel and tests it natively ([its README](https://github.com/AstraRocket/engine-astra/blob/dev/README.md)). Everything between that `.wasm` and the app is here: the adapter `web/src/engine/backends/astra.ts` loads the kernel once per page or worker and builds designs through the loader in `web/src/engine/astra/` (`kernel.ts` instantiates the `.wasm`, checks its exports against `REQUIRED_EXPORTS` and throws `KernelTrapped` or `KernelOutOfMemory`; `design.ts` is `AstraDesign`, a class over a kernel handle that rebuilds its design on a fresh kernel after a trap, replaying its setters).
+
+### The tests on the kernel
+
+Run Vitest under PowerShell: under Git Bash every file fails with "reading 'config'".
+
+| tests (`web/tests/`)                                                                                                                               | what they hold                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `engine/astraKernel.test.ts`, `astraBackend.test.ts`                                                                                               | the loader, its refusals, traps and memory; the adapter answering every contract read                |
+| `engine/astraMass`, `astraStatic`, `astraAero`, `astraTable`, `astraEnvironment`, `astraMotor` (`.kernel.test.ts`)                                 | each slice against or-js (and or-wasm with `CONTRACT_WASM=1`), with its bands                        |
+| `engine/astraFlight`, `astraFlightMessages`, `astraBatch`, `astraExpressions`, `astraMotorCurve` (`.kernel.test.ts`), `astraFlightOptions.test.ts` | flights, failures, batches, custom expressions and motor curves against OpenRocket; the WASM goldens |
+| `engine/astraScorecard.kernel.test.ts`                                                                                                             | the validation scorecard and its floors (`npm run score:astra` also writes the scorecards)           |
+| `engine/astraCompareRun.kernel.test.ts`, `astraBench.kernel.test.ts`                                                                               | run only through `npm run compare:astra` and `npm run bench:astra`                                   |
+| `contract/` (`contract.kernel.test.ts`, bands in `astraBands.ts`)                                                                                  | every contract scenario on astra against the golden files, per model, to astra's bands               |
+
+All but the compare run and the bench are part of `npm run test`; `npm run test -- tests/engine/astra tests/contract` runs only astra's. `ASTRA_FLIGHT_NUDGE=1` makes `astraFlight.kernel.test.ts` fly each case again with the wind direction one ulp off (`ASTRA_FLIGHT_NUDGE=windAverage`: the wind's average) and print how far astra's own flight moves; that is how the bands for last-bit effects in engine-astra's `DIVERGENCE.md` were measured.
+
+The fuzz run (`npm run fuzz:astra`) shrinks a read past astra's bands to the smallest design that keeps it outside and writes it to `web/test-results/fuzz/<read>-<seed>-<index>.json`. `--seed`, `--start` and `--count` pick the cases, `--no-shrink` only reports, `--jobs 4` runs four Vitest runs side by side, `--budget` is each run's seconds (150 by default), and `--case tests/engine/fuzz-cases/<file>.json` replays one saved case. A find worth keeping goes in `web/tests/engine/fuzz-cases/`, and its fix gets its own test.
+
+### Recording the kernel's fixtures
+
+engine-astra's flight and batch goldens fly buffers recorded from the design's `flightBuffers` and `batchBuffers` reads. After a layout change, record them again from an engine-astra checkout's own build: in that checkout run `node build-kernel.mjs --wasm`, then here run `npm run engines` and the recording tests with `ENGINE_ASTRA` set to the checkout:
+
+| env var                         | read by                                       | what it rewrites                                     |
+| ------------------------------- | --------------------------------------------- | ---------------------------------------------------- |
+| `ASTRA_WRITE_FLIGHT_FIXTURES=1` | `web/tests/engine/astraFlight.kernel.test.ts` | the buffers in the checkout's `kernel/tests/flights` |
+| `ASTRA_WRITE_BATCH_FIXTURES=1`  | `web/tests/engine/astraBatch.kernel.test.ts`  | the buffers in the checkout's `kernel/tests/batches` |
+
+Without them, those tests hold the recorded buffers to what the front end compiles today. Then `npm run build` in the checkout must pass on the new buffers.
+
+### Adding to astra from the app
+
+- **An aerodynamic model the app offers.** Add its id to `AeroModelId` (`web/src/engine/types.ts`), its term list to the kernel's `aero_model_terms`, and its label and translations in `services/flight/aeroModel.ts`. The contract carries only the id (`aeroModel`, `setAeroModel`, `setAeroModelDefault`).
+- **A contract read.** Add it to `web/src/engine/contract.ts`, implement it in the OpenRocket adapter and in astra (a method in the kernel's `api.rs` dispatch, its call in `web/src/engine/astra/`, then `web/src/engine/backends/astra.ts`), add it to the scenario runner (`web/tests/contract/scenario.ts`) and its golden files (`npm run contract:bless`, a deliberate change only), and to the checks in `web/src/engine/backends/compare.ts`.
+- **A kernel export.** Its signature goes in the loader's interface (`web/src/engine/astra/kernel.ts`) and its name in `REQUIRED_EXPORTS`, after a kernel release that has it.
+
 ## Upkeep
 
 - **OpenRocket upgrades** flow into the OpenRocket backends through extraction. Whether a given upstream fix is also ported to `astra` is decided per fix, using the term mapping table, and recorded.
-- **mmrocket-sim reviews** cover both: taken into the OpenRocket patches (`engine-java/extract/MMROCKET-SIM`), and translated into `astra` terms (`engine-astra/MMROCKET-SIM.md`).
+- **mmrocket-sim reviews** cover both: taken into the OpenRocket patches (engine-java's [`extract/MMROCKET-SIM`](https://github.com/AstraRocket/engine-java/tree/dev/extract/MMROCKET-SIM)), and translated into `astra` terms (engine-astra's [`MMROCKET-SIM.md`](https://github.com/AstraRocket/engine-astra/blob/dev/MMROCKET-SIM.md)).
 - **Optimization and sweeps** are to move onto `runBatch`, which runs on any backend and is fast on `astra`; today they fly one `simulate` per point. Monte Carlo, when it comes, builds on the same entry point.
 - **New physics** (fairing drag, new corrections) lands in `astra` first. Whether it is also carried in the OpenRocket backends is a per-feature choice; a feature that exists only in `astra` is not shown when another backend is selected.
 
 ## Risks
 
 - **Two engines to maintain.** Every contract change lands in both backends for as long as the OpenRocket backends stay supported.
-- **A second language.** The kernel adds Rust beside TypeScript and Java. The committed `.wasm` and the vendored loader keep it out of the web build: only changing the kernel needs Rust.
+- **A second language.** The kernel adds Rust beside TypeScript and Java. The released `.wasm` keeps it out of the web build: only changing the kernel needs Rust.
 - **Aero tables trade accuracy for speed.** Their interpolation bound is verified against direct evaluation (slice 3d), and flights do not use them, so a flight's accuracy does not depend on the grid.
 - **The long tail of edge cases.** The physics that matters is a fraction of OpenRocket's 59k lines; the cost is in validating the edge cases. Geometry and aero edge cases (freeform fins, fin tabs, transitions, fins on pods, parts that size themselves to their neighbors) are translated close to verbatim. Staging, clusters, dual deploy and recovery are where an engine looks right on a single-stage rocket and diverges on the rest, which is why the flight checks fly each of them (slices 4d and 4e).
 
@@ -327,7 +366,7 @@ How the app's engine code looked before this work began, kept as the starting po
 - About 250 app files import from it, almost all for **types** (`ComponentNode` and `RocketTree` dominate). Only a handful call the engine: `services/design/buildRocket.ts`, `autoRadius.ts`, `treeEdit.ts`, `services/files/loadOrk.ts`, the stage-figure helpers of two file exports, `services/report/reportModel.ts`, `state/exportSlice.ts`, `components/canvas/aero/useAeroSweep.ts`, and the simulation worker.
 - Configuration is **imperative and global**: build a handle, then `setMotorById`, `setMotorIgnitionById`, `setStageActiveById`, `setRogersKbf`; the length unit and the Rogers Kbf choice are module-level (`setKernelLengthUnit`, `setKernelRogersKbf`).
 - Backend choice is `BackendPref = 'wasm' | 'js' | 'auto'`, resolved on the main thread (`backendPref()`) and passed to the worker in every `WorkerRequest`.
-- Parity scenarios are Java code in `engine-java/test/parity/ParityMain.java` (about 1,400 lines), printed as lines and compared against `golden.txt` on JVM, JS and WASM. Some scenarios exercise the facade; others exercise kernel internals (UUID, `Collator`, `Mutable`, preferences, quaternions).
+- Parity scenarios are Java code in engine-java's `test/parity/ParityMain.java` (about 1,400 lines), printed as lines and compared against `golden.txt` on JVM, JS and WASM. Some scenarios exercise the facade; others exercise kernel internals (UUID, `Collator`, `Mutable`, preferences, quaternions).
 
 ### Rollout
 
@@ -397,11 +436,11 @@ _Slice 3a, done:_ `aeroSweep` and `worstThetaDeg`.
   - CP and CNa within 1e-13;
   - per-part figures within 1e-13, except one nose's supersonic-model pressure drag at Mach 0.05 (7.1e-12).
 - **Contract suite.** Holds `astra`'s `sweep` section to 1e-10.
-- **`worstThetaDeg` can pick a different angle.** With three or more fins the CP is flat in roll, and `libm`'s sine differs from the browser's in the last bit on about 1 in 140 arguments. So in 49 of the 220 cases measured, `astra` picks a different angle that is just as bad. The CP at the angle it picks matches OpenRocket's worst CP within 5e-16 (`engine-astra/DIVERGENCE.md`).
+- **`worstThetaDeg` can pick a different angle.** With three or more fins the CP is flat in roll, and `libm`'s sine differs from the browser's in the last bit on about 1 in 140 arguments. So in 49 of the 220 cases measured, `astra` picks a different angle that is just as bad. The CP at the angle it picks matches OpenRocket's worst CP within 5e-16 (engine-astra's [`DIVERGENCE.md`](https://github.com/AstraRocket/engine-astra/blob/dev/DIVERGENCE.md)).
 
 _Slice 3b, done:_ the model flags are named term replacements. `kernel/src/aero/models.rs` holds the registry: `rogersKbf`, `supersonicAero` and `stubbyNoseFloor`, each a list of the terms it replaces (13 terms, among them fin body carryover, fin interference drag, boattail wave drag, the base drag cap), and every term asks the selected set instead of a flag. The model buffer carries the selection as a list of model ids (layout version 4, `ModelEntry`); an id the registry does not know is refused. Results are unchanged from 3a: the same comparisons give the same largest differences on both builds, figure for figure. The contract suite runs every scenario with each model alone and all together, `astra` against or-js live, static and sweep sections, at `astra`'s bands.
 
-_Slice 3c, done:_ `npm run score:astra` (`web/tests/engine/astraScorecard.kernel.test.ts`) scores `engine-java/validation`'s anchors on `astra`, reading `anchors.json`, the fixtures and `floors.json` without writing there, and writes the scorecards to `engine-astra/validation/`. It applies `score.mjs`'s checks and `floors.json`'s gates: every fixture builds to its recorded length and reference diameter, `astra`'s pinned CD, CNa and CP agree with the recorded OpenRocket pins within 1e-3, the gated set is 135 points with the floors' hash, and the score holds the floor. `astra` scores 13/135 classic and 61/135 supersonic, the floors and the committed OpenRocket scorecards' scores, and every row of both scorecards matches the committed ones. The committed scorecards print an older gated-set hash than `floors.json`; `astra`'s matches `floors.json`. The unit suite runs it too, without writing.
+_Slice 3c, done:_ `npm run score:astra` (`web/tests/engine/astraScorecard.kernel.test.ts`) scores engine-java's `validation/` anchors (from an engine-java checkout) on `astra`, reading `anchors.json`, the fixtures and `floors.json` without writing there, and writes the scorecards to the engine-astra checkout's `validation/`. It applies `score.mjs`'s checks and `floors.json`'s gates: every fixture builds to its recorded length and reference diameter, `astra`'s pinned CD, CNa and CP agree with the recorded OpenRocket pins within 1e-3, the gated set is 135 points with the floors' hash, and the score holds the floor. `astra` scores 13/135 classic and 61/135 supersonic, the floors and the committed OpenRocket scorecards' scores, and every row of both scorecards matches the committed ones. The committed scorecards print an older gated-set hash than `floors.json`; `astra`'s matches `floors.json`. The unit suite runs it too, without writing.
 
 _Slice 3d, done:_ aero tables (`kernel/src/aero/table.rs`).
 
@@ -642,7 +681,7 @@ The completion criteria, measured:
 - **Scorecard:** `npm run score:astra` scores 13/135 classic and 61/135 supersonic, the floors.
 - **The full e2e suite on `astra`:** `E2E_ENGINE=astra` seeds the stored choice (`e2e/base.ts`), so the suite runs on any backend without changing the default. All 61 spec files, the new `engine-picker.spec.ts` among them, pass on `astra` (635 tests) and on OpenRocket (635). One failure was `astra`'s and is fixed in the app: the badge in capitals wrapped the header's row in Dutch at 1180 px, so `astra` shows in its own lower case. `workbench-header.spec.ts` looked for an OpenRocket tooltip and now accepts Astra's.
 - **Compare run:** `npm run compare:astra` (`tests/engine/astraCompareRun.kernel.test.ts`) flies `astra` against or-js over 51 `.ork` files, each file once by content, in every flight configuration (124 in all). It is not part of the unit suite.
-  - Files: the 16 examples, the 3 e2e fixtures, and 32 others under `engine-java/` (OpenRocket's own examples, its test files and its parts libraries, read only).
+  - Files: the 16 examples, the 3 e2e fixtures, and 32 others in an engine-java checkout (OpenRocket's own examples, its test files and its parts libraries, read only).
   - Reads: static figures, masses, component info, stage figures, the sweep, a flight, a three-sample batch, and the statistics and similarity of each design's motors.
   - Static figures, masses, component info, stage figures and sweeps are within the contract's bands on all 124. 95 motor statistics and 195 similarity pairs agree to the bit. No file has custom expressions.
   - Flights: 120 within the contract's bands; 2 within the shifted-flight bands (three-stage-low-power-rocket in configuration da326836, both the example and OpenRocket's copy); 2 within `astra`'s own last-bit spread (the same design in configuration b13e8ca2).
@@ -650,11 +689,11 @@ The completion criteria, measured:
   - None is outside. DIVERGENCE.md records each with its measured bounds.
 
 **Phase 7: the front end in Rust. Done.**
-The TypeScript front end was ported into the kernel (`kernel/src/front/`), held to engine-java's answers rather than to the TypeScript's (`kernel/tests/java_goldens.rs`; the plan is `engine-astra/PORT.md`).
+The TypeScript front end was ported into the kernel (`kernel/src/front/`), held to engine-java's answers rather than to the TypeScript's (`kernel/tests/java_goldens.rs`; the plan is engine-astra's [`PORT.md`](https://github.com/AstraRocket/engine-astra/blob/dev/PORT.md)).
 
 - **What moved.** The mass model (`ts/mass/` to `front/`, with `build.ts` to `front/design.rs` and `front/design/`), the compile step (`ts/aero/` to `front/aero/`; `models.ts`'s term lists to `front/design.rs` and `front/aero/compile.rs`), flight options and results (`ts/sim/flight.ts` to `front/sim/setup.rs` and `result.rs`), batches, motors, motor curves, guides, rules and lookup tables (`front/sim/`), custom expressions (`front/expressions/`) and Java's number text (`front/text.rs`).
 - **The API.** A design is a handle: `astra_design_new` builds one, `astra_design_call` runs any `AstraDesign` read or setter by name (`{method, args}`), and `astra_design_free` and `astra_design_count` manage the handles. `astra_call` runs the helpers that need no design. Every call is JSON in and JSON out (`kernel/src/api.rs`). The per-read buffer exports named in the slices above (`astra_check_model`, `astra_layout_version`, `astra_aero_forces`, `astra_aero_sweep`, `astra_worst_theta`, `astra_aero_point`, `astra_aero_table`, `astra_aero_table_lookup`, `astra_motor_timeline`, `astra_motor_eval`, `astra_flight`, `astra_expression_replay`, `astra_batch`) are gone.
-- **What stayed in TypeScript.** `ts/kernel.ts` and `ts/design.ts`, a thin loader that engine-astra's `npm run build` copies into `web/src/engine/vendor/astra/`, and `ts/mass/fairingEnds.ts`, which the app reads synchronously. The loader throws a refusal as an `Error` with the kernel's message, a trap as `KernelTrapped` (memory the kernel cannot grow to included) and a request or answer no allocation can hold as `KernelOutOfMemory`; `KernelRefused` and `FlightFailed` are gone.
+- **What stayed in TypeScript.** A thin loader, now the app's own `web/src/engine/astra/kernel.ts` and `design.ts`. The app reads a fairing's ends itself (`web/src/tree/fairingEnds.ts`): the cleanup step writes both ends of a fairing that has the older single `fairingShape`, so the app reads the two keys alone. The loader throws a refusal as an `Error` with the kernel's message, a trap as `KernelTrapped` (memory the kernel cannot grow to included) and a request or answer no allocation can hold as `KernelOutOfMemory`; `KernelRefused` and `FlightFailed` are gone.
 - **What went.** `ts/layout.generated.ts`, the `typescript_layout_is_current` test, the layout script and `ASTRA_WRITE_LAYOUT`: the buffers no longer leave the kernel. The fixtures in `kernel/tests/flights` and `kernel/tests/batches` are still written by the web tests with `ASTRA_WRITE_FLIGHT_FIXTURES=1` and `ASTRA_WRITE_BATCH_FIXTURES=1`, through the `flightBuffers` and `batchBuffers` reads, and the golden lines come from `kernel/src/golden.rs`, printed natively and by the `.wasm`.
 
 #### Completion criteria

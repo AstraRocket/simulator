@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 import type { ComponentNode } from '../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../src/tree/kernelDefaults';
 import {
@@ -11,10 +12,15 @@ import {
   isAssembly,
 } from '../../src/tree/assembly';
 
-const JAVA_ROOT = fileURLToPath(
-  new URL('../../../engine-java/src/java/info/openrocket/core/rocketcomponent/', import.meta.url),
-);
-const javaSource = (file: string): string => readFileSync(JAVA_ROOT + file, 'utf8').replace(/\s+/g, ' ');
+const ENGINE_JAVA = engineJavaDir();
+// Empty without an engine-java checkout, whose describe is skipped but still collected.
+const javaSource = (file: string): string =>
+  ENGINE_JAVA
+    ? readFileSync(join(ENGINE_JAVA, 'src/java/info/openrocket/core/rocketcomponent', file), 'utf8').replace(
+        /\s+/g,
+        ' ',
+      )
+    : '';
 
 const pod = (children: ComponentNode[], props: Record<string, unknown> = {}): ComponentNode => ({
   type: 'podset',
@@ -60,7 +66,7 @@ describe('assemblyBoundingRadius', () => {
 });
 
 // The expected values are transcribed from the Java below, not summed by hand.
-describe('resolveAssemblyRadius vs RadiusMethod.java', () => {
+describe.skipIf(!ENGINE_JAVA)('resolveAssemblyRadius vs RadiusMethod.java', () => {
   const radiusMethod = javaSource('position/RadiusMethod.java');
   const assembly = javaSource('ComponentAssembly.java');
 

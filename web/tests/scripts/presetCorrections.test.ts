@@ -3,15 +3,17 @@ import { join, resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error - a plain .mjs build script helper, no types
 import { PRESET_CORRECTIONS, applyPresetCorrections } from '../../scripts/lib/presetCorrections.mjs';
-// @ts-expect-error - a plain .mjs build script helper, no types
-import { ENGINE_COMPONENTS } from '../../scripts/lib/openrocketJava.mjs';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 import { RECOVERY_DENSITY_RANGE } from '../../src/services/design/recoveryDensity';
 
 type Row = Record<string, unknown>;
 type Correction = { mfr: string; partNo: string; field: string; from: number; to: number | undefined };
 
 /** The copy desktop loads, from the build `npm run openrocket:build` makes; absent without one. */
-const QUEST_LEGACY = join(ENGINE_COMPONENTS as string, 'internal/Quest-legacy.orc');
+const JAVA = engineJavaDir();
+const QUEST_LEGACY = JAVA
+  ? join(JAVA, '.openrocket-build/core/build/resources/main/datafiles/components/internal/Quest-legacy.orc')
+  : '';
 
 const streamer = (partNo: string, materialDensity: number): Row => ({
   type: 'streamer',

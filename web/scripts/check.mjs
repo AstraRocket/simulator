@@ -5,7 +5,7 @@
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { astraSteps, cargoProblem, extraSteps, logTo, npmRun, run, WEB } from './lib/checkSteps.mjs';
+import { extraSteps, logTo, npmRun, run, WEB } from './lib/checkSteps.mjs';
 import { failureDigest } from './lib/checkDigest.mjs';
 import { engineBuildProblem } from './lib/openrocketJava.mjs';
 
@@ -30,13 +30,10 @@ const STEPS = {
   helpers: [extra.helpers],
   // Every e2e spec, and the offline and service worker checks.
   e2e: [() => npmRun('test:e2e:sections')],
-  engine: [() => npmRun('audit', join(WEB, '../engine-java'))],
-  astra: astraSteps,
 };
 const openrocket = { problem: engineBuildProblem, fix: 'npm run openrocket:build' };
-const rust = { problem: cargoProblem, fix: 'install rustup (https://rustup.rs)' };
 // What a step needs that this machine may not have, and how to get it.
-const NEEDS = { desktop: openrocket, helpers: openrocket, astra: rust };
+const NEEDS = { desktop: openrocket, helpers: openrocket };
 const ONLY_WHEN_NAMED = ['coverage', 'desktop', 'helpers'];
 
 const chosen = process.argv.slice(2);

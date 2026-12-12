@@ -4,22 +4,22 @@
 // drop below `min`. Each fixture must still build to its recorded length and reference diameter, and astra's pinned
 // CD, CNa and CP must agree with the fixture's recorded OpenRocket pins within 1e-3, as score.mjs requires.
 //   npm run score:astra   writes the scorecards to engine-astra/validation/ (never to engine-java/)
+// The checkouts are ENGINE_JAVA and ENGINE_ASTRA, or the ones beside the simulator; without engine-java it is skipped.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign, type AstraDesign } from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { buildAstraDesign, type AstraDesign } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import type { AeroSweepOptions, RocketTree } from '../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';
+import { engineAstraDir, engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4 });
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
-const validation = join(root, 'engine-java', 'validation');
-const outDir = join(root, 'engine-astra', 'validation');
+const engineJava = engineJavaDir();
+const validation = engineJava && join(engineJava, 'validation');
 
 interface Series {
   id: string;
@@ -48,12 +48,22 @@ interface Fixture extends RocketTree {
   _expect: { length: number; refDiameter: number; aero: Record<string, number> };
 }
 
-const anchors = JSON.parse(readFileSync(join(validation, 'anchors.json'), 'utf8')) as Record<string, unknown>;
-const floors = JSON.parse(readFileSync(join(validation, 'floors.json'), 'utf8')) as {
+interface Floors {
   gates: number;
   gateHash: string;
   min: { classic: number; supersonic: number };
-};
+}
+
+// Empty without an engine-java checkout, when the scorecard is skipped.
+const anchors = (validation ? JSON.parse(readFileSync(join(validation, 'anchors.json'), 'utf8')) : {}) as Record<
+  string,
+  unknown
+>;
+const floors = (
+  validation
+    ? JSON.parse(readFileSync(join(validation, 'floors.json'), 'utf8'))
+    : { gates: 0, gateHash: '', min: { classic: 0, supersonic: 0 } }
+) as Floors;
 
 const EXPECT_MACHS = [0.5, 2.0] as const;
 const EXPECT_REL_TOL = 1e-3;
@@ -123,7 +133,7 @@ function score(supersonic: boolean): Card {
   for (const [name, entry] of Object.entries(anchors)) {
     if (name.startsWith('_')) continue;
     const spec = entry as Anchor;
-    const tree = JSON.parse(readFileSync(join(validation, 'fixtures', spec.fixture), 'utf8')) as Fixture;
+    const tree = JSON.parse(readFileSync(join(validation!, 'fixtures', spec.fixture), 'utf8')) as Fixture;
     const info = design(tree, supersonic).staticInfo();
     const expectations = tree._expect;
     for (const key of ['length', 'refDiameter'] as const) {
@@ -233,13 +243,16 @@ beforeAll(async () => {
   kernel = await loadKernel(astraKernelBytes());
 });
 
-describe.each([
+describe.skipIf(!validation).each([
   ['classic', false],
   ['supersonic', true],
 ] as const)('astra validation scorecard, %s', (model, supersonic) => {
   it('builds every fixture as recorded, matches its pins, and holds the floors', () => {
     const card = score(supersonic);
     if (process.env.ASTRA_SCORE_WRITE === '1') {
+      const engineAstra = engineAstraDir();
+      if (!engineAstra) throw new Error('Writing the scorecards needs an engine-astra checkout: set ENGINE_ASTRA.');
+      const outDir = join(engineAstra, 'validation');
       mkdirSync(outDir, { recursive: true });
       writeFileSync(join(outDir, `scorecard-${model}.md`), `${card.text}\n`);
     }

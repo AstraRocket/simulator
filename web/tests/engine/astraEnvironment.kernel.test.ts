@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../src/engine/vendor/astra/kernel';
+import { loadKernel } from '../../src/engine/astra/kernel';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';

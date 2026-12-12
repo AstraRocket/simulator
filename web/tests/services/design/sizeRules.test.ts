@@ -459,3 +459,49 @@ describe('the notes', () => {
     expect(withSizeNotes([a], [])).toEqual([a]);
   });
 });
+
+describe('a fairing with the older single shape', () => {
+  const withFairing = (fairing: Record<string, unknown>): RocketTree => ({
+    name: 'r',
+    components: [
+      {
+        type: 'stage',
+        id: 's',
+        children: [
+          {
+            type: 'bodytube',
+            id: 'bt',
+            length: 0.3,
+            outerRadius: 0.02,
+            thickness: 0.001,
+            children: [{ type: 'fairing', id: 'f', name: 'Shroud', ...fairing } as ComponentNode],
+          },
+        ],
+      },
+    ],
+  });
+
+  it('is cleaned to its two ends, with no note', () => {
+    const { tree, notes } = settleSizes(withFairing({ fairingShape: 'box', fairingAftShape: 'streamlined' }));
+    const f = findNode(tree, 'f')!;
+    expect(f['fairingShape']).toBeUndefined();
+    expect([f['fairingForeShape'], f['fairingAftShape']]).toEqual(['box', 'streamlined']);
+    expect(notes).toEqual([]);
+  });
+
+  it('leaves a fairing that names its own ends as it is', () => {
+    const tree = withFairing({ fairingForeShape: 'box', fairingAftShape: 'halfround' });
+    expect(settleSizes(tree).tree).toBe(tree);
+  });
+
+  it('is cleaned when a file opens', () => {
+    const res = importOrk(
+      ork(
+        '<bodytube><name>B</name><length>0.3</length><radius>0.02</radius><thickness>0.001</thickness><subcomponents><fairing><name>Shroud</name><length>0.08</length><width>0.02</width><height>0.02</height><fairingshape>streamlined</fairingshape></fairing></subcomponents></bodytube>',
+      ),
+    );
+    const f = named(res.tree, 'Shroud');
+    expect(f['fairingShape']).toBeUndefined();
+    expect([f['fairingForeShape'], f['fairingAftShape']]).toEqual(['streamlined', 'streamlined']);
+  });
+});

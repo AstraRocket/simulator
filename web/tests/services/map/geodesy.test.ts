@@ -1,19 +1,24 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import { isLatLon, offsetToLatLon, KERNEL_EARTH_RADIUS_M } from '../../../src/services/map/geodesy';
 
 const DEG = 180 / Math.PI;
 
-// WorldCoordinate.REARTH read from the kernel source, meters.
+const ENGINE_JAVA = engineJavaDir();
+
+// WorldCoordinate.REARTH read from the kernel source, meters; null without an engine-java checkout.
 const JAVA_REARTH = (() => {
-  const file = fileURLToPath(
-    new URL('../../../../engine-java/src/java/info/openrocket/core/util/WorldCoordinate.java', import.meta.url),
-  );
+  if (!ENGINE_JAVA) return null;
+  const file = join(ENGINE_JAVA, 'src/java/info/openrocket/core/util/WorldCoordinate.java');
   const m = readFileSync(file, 'utf8').match(/static\s+final\s+double\s+REARTH\s*=\s*([\d.eE+-]+)\s*;/);
   if (!m) throw new Error('WorldCoordinate.java declares no REARTH');
   return Number(m[1]);
 })();
+
+// The app's radius stands in without a checkout; it is held to the Java's only with one.
+const REARTH = JAVA_REARTH ?? KERNEL_EARTH_RADIUS_M;
 
 /** Haversine, meters. */
 function distance(lat1: number, lon1: number, lat2: number, lon2: number, r: number): number {
@@ -36,20 +41,20 @@ function bearing(lat1: number, lon1: number, lat2: number, lon2: number): number
 
 // Ports SPHERICAL GeodeticComputationStrategy.addCoordinate.
 describe('offsetToLatLon (kernel spherical)', () => {
-  it('uses the kernel Earth radius', () => {
+  it.skipIf(!ENGINE_JAVA)('uses the kernel Earth radius', () => {
     expect(KERNEL_EARTH_RADIUS_M).toBe(JAVA_REARTH);
   });
 
   it('moves due north along the meridian by d / R', () => {
     const ll = offsetToLatLon(45, -105, { east: 0, north: 10_000 });
-    expect(ll.lat).toBeCloseTo(45 + (10_000 / JAVA_REARTH) * DEG, 12);
+    expect(ll.lat).toBeCloseTo(45 + (10_000 / REARTH) * DEG, 12);
     expect(ll.lon).toBeCloseTo(-105, 12);
   });
 
   it('moves due east on the equator along it by d / R', () => {
     const ll = offsetToLatLon(0, 10, { east: 5_000, north: 0 });
     expect(ll.lat).toBeCloseTo(0, 12);
-    expect(ll.lon).toBeCloseTo(10 + (5_000 / JAVA_REARTH) * DEG, 12);
+    expect(ll.lon).toBeCloseTo(10 + (5_000 / REARTH) * DEG, 12);
   });
 
   it('follows the great circle off the equator, which bends toward the pole', () => {
@@ -65,7 +70,7 @@ describe('offsetToLatLon (kernel spherical)', () => {
   ])('lands $east m east, $north m north of ($lat, $lon) on the great circle at that bearing', (c) => {
     const ll = offsetToLatLon(c.lat, c.lon, { east: c.east, north: c.north });
     const d = Math.hypot(c.east, c.north);
-    expect(distance(c.lat, c.lon, ll.lat, ll.lon, JAVA_REARTH)).toBeCloseTo(d, 4);
+    expect(distance(c.lat, c.lon, ll.lat, ll.lon, REARTH)).toBeCloseTo(d, 4);
     expect(bearing(c.lat, c.lon, ll.lat, ll.lon)).toBeCloseTo(Math.atan2(c.east, c.north), 9);
   });
 

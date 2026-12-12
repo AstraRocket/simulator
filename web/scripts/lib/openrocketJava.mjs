@@ -2,46 +2,56 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { engineJavaDir, requireEngineJava } from './engineCheckouts.mjs';
 
-const ENGINE_JAVA = fileURLToPath(new URL('../../../engine-java/', import.meta.url));
-
-/** The build engine-java's `npm run openrocket:build` makes (engine-java/build-openrocket.mjs). Gitignored there. */
-const ENGINE_BUILD = join(ENGINE_JAVA, '.openrocket-build');
+/**
+ * The build engine-java's `npm run openrocket:build` makes (engine-java/build-openrocket.mjs), in the checkout `dir`.
+ * Gitignored there.
+ */
+const engineBuildDir = (dir) => join(dir, '.openrocket-build');
 // Written by engine-java/build-openrocket.mjs, which holds the same path.
 const CLASSPATH_FILE = 'build/classpath.txt';
 
-/** The parts files the build packs into its library: `database/` (the submodule's `.orc`) and `internal/`. */
-export const ENGINE_COMPONENTS = join(ENGINE_BUILD, 'core/build/resources/main/datafiles/components');
+/**
+ * The parts files the build packs into its library: `database/` (the submodule's `.orc`) and `internal/`.
+ * Exits without a checkout.
+ */
+export const engineComponents = () =>
+  join(engineBuildDir(requireEngineJava()), 'core/build/resources/main/datafiles/components');
 
-/** The parts database at the commit the engine's OpenRocket pins as its submodule. */
-export const ENGINE_PARTS_DATABASE = join(ENGINE_BUILD, 'core/resources-src/datafiles/openrocket-database/orc');
+/** The parts database at the commit the engine's OpenRocket pins as its submodule. Exits without a checkout. */
+export const enginePartsDatabase = () =>
+  join(engineBuildDir(requireEngineJava()), 'core/resources-src/datafiles/openrocket-database/orc');
 
 /** The commit the engine is extracted from. `extract/UPSTREAM` is the only copy of it. */
-function upstreamPin() {
-  const text = readFileSync(join(ENGINE_JAVA, 'extract/UPSTREAM'), 'utf8');
+function upstreamPin(dir) {
+  const text = readFileSync(join(dir, 'extract/UPSTREAM'), 'utf8');
   const field = (name) => text.match(new RegExp(`^${name}\\s*=\\s*(\\S+)`, 'm'))?.[1];
   return { repo: field('repo'), ref: field('ref') };
 }
 
 /** The catalogs and the desktop checks follow the engine's own commit, so a build of any other commit is refused. */
 export function engineBuild() {
+  const dir = requireEngineJava();
   const problem = engineBuildProblem();
   if (problem) {
     console.error(`${problem}\nRun: npm run openrocket:build`);
     process.exit(2);
   }
-  const list = join(ENGINE_BUILD, 'core', CLASSPATH_FILE);
-  return { cp: readFileSync(list, 'utf8').trim(), label: `OpenRocket ${upstreamPin().ref.slice(0, 9)}` };
+  const list = join(engineBuildDir(dir), 'core', CLASSPATH_FILE);
+  return { cp: readFileSync(list, 'utf8').trim(), label: `OpenRocket ${upstreamPin(dir).ref.slice(0, 9)}` };
 }
 
 export function engineBuildProblem() {
-  if (!existsSync(join(ENGINE_BUILD, 'core', CLASSPATH_FILE))) {
-    return `No build of the engine's OpenRocket at ${ENGINE_BUILD}.`;
+  const dir = engineJavaDir();
+  if (!dir) return 'No engine-java checkout found: clone it beside the simulator or set ENGINE_JAVA to its folder.';
+  const build = engineBuildDir(dir);
+  if (!existsSync(join(build, 'core', CLASSPATH_FILE))) {
+    return `No build of the engine's OpenRocket at ${build}.`;
   }
-  const { ref } = upstreamPin();
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ENGINE_BUILD, encoding: 'utf8' }).trim();
-  return head === ref ? null : `${ENGINE_BUILD} is at ${head}, but the engine is pinned to ${ref}.`;
+  const { ref } = upstreamPin(dir);
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: build, encoding: 'utf8' }).trim();
+  return head === ref ? null : `${build} is at ${head}, but the engine is pinned to ${ref}.`;
 }
 
 export function runDumper({ cp, javaSrc, className }) {

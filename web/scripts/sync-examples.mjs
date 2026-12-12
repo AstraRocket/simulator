@@ -8,12 +8,14 @@ import { arg } from './lib/args.mjs';
 import { localSource, recordedSource } from './lib/exampleSource.mjs';
 import { rawDownloadUrl } from './lib/githubUrls.mjs';
 import { xmlText } from './lib/orcText.mjs';
+import { requireEngineJava } from './lib/engineCheckouts.mjs';
 
 const OUT_DIR = fileURLToPath(new URL('../public/examples', import.meta.url));
-const UPSTREAM = fileURLToPath(new URL('../../engine-java/extract/UPSTREAM', import.meta.url));
 const EXAMPLES_PATH = 'core/src/main/resources/datafiles/examples';
 
+/** The engine's pinned upstream, from an engine-java checkout's `extract/UPSTREAM`; exits naming ENGINE_JAVA without one. */
 function pinnedUpstream() {
+  const UPSTREAM = join(requireEngineJava(), 'extract', 'UPSTREAM');
   const text = readFileSync(UPSTREAM, 'utf8');
   const field = (k) => text.match(new RegExp(`^${k}\\s*=\\s*(\\S+)`, 'm'))?.[1];
   const repo = field('repo');

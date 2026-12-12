@@ -1,4 +1,5 @@
 import type { ComponentNode, RocketTree } from '../../engine/types';
+import { withFairingEnds } from '../../tree/fairingEnds';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import { FIN_SET_TYPES, PLANAR_FIN_TYPES } from '../../tree/componentKinds';
 import { kernelDefault } from '../../tree/kernelDefaults';
@@ -570,7 +571,7 @@ export function withSizeNotes(shown: readonly SizeNote[], added: readonly SizeNo
  * Returns the same tree when every size already holds.
  */
 export function settleSizes(tree: RocketTree): SettledSizes {
-  let current = tree;
+  let current = withFairingEnds(tree);
   const notes: SizeNote[] = [];
   const seen = new Set<string>();
   for (let pass = 0; pass < MAX_PASSES; pass++) {

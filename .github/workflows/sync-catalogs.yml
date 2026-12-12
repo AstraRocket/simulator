@@ -25,7 +25,7 @@ name: Sync Catalogs
 # has to exist: the deployed app has no other copy of the two catalogs.
 #
 # It runs on the Monday schedule, by hand, and on a push to master that changes
-# web/scripts/**, this file, the vendored engine or the OpenRocket pin, so a
+# web/scripts/**, this file, or the engine versions (web/engines.json), so a
 # pipeline change republishes the catalogs when it lands instead of waiting out
 # the schedule. The engine is one of its inputs: the density of every part that
 # states a mass is that mass over the volume the engine measures
@@ -38,9 +38,8 @@ on:
     paths:
       - 'web/scripts/**'
       - '.github/workflows/sync-catalogs.yml'
-      - 'web/src/engine/vendor/**'
-      # The engine-java submodule: a pin move in its extract/UPSTREAM reaches this repo as a new submodule commit.
-      - 'engine-java'
+      # The engine releases, and the OpenRocket build engine-java's was made from.
+      - 'web/engines.json'
   schedule:
     # Mondays 06:00 UTC. Scheduled runs always use the default branch (master).
     - cron: '0 6 * * 1'
@@ -77,13 +76,27 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      # The engine-java checkout below, which the OpenRocket build and the digest steps read.
+      ENGINE_JAVA: ${{ github.workspace }}/engine-java
     # Actions are pinned by commit SHA, the tag in the comment beside it: a tag
     # can be moved to other code.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: recursive
           # Nothing in this job pushes; keep the token out of .git/config.
+          persist-credentials: false
+
+      # engine-java at the release web/engines.json pins: its build-openrocket.mjs builds
+      # the desktop OpenRocket that release was made from.
+      - id: pin
+        run: echo "java=v$(node -p "require('./web/engines.json').java.version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AstraRocket/engine-java
+          ref: ${{ steps.pin.outputs.java }}
+          path: engine-java
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -141,7 +154,7 @@ jobs:
       # which a saved .ork drops its link to the part, and a stated mass, which
       # becomes the part's density so it weighs what the catalog says, come from
       # its loader. The digests depend on the build, so the scripts refuse any
-      # build but the commit in engine-java/extract/UPSTREAM.
+      # build but the commit web/engines.json pins (java.openrocket.ref).
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin

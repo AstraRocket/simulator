@@ -8,6 +8,7 @@ import { KERNEL_DEFAULTS, KERNEL_MATERIALS } from '../../../src/tree/kernelDefau
 import type { ComponentNode, ComponentType, RocketTree } from '../../../src/engine/types';
 import { KERNEL_TEST_TIMEOUT_MS } from '../../testing/kernelTimeout';
 import { loadEngine, type KernelGeometry } from '../../testing/kernelGeometry';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -374,8 +375,9 @@ describe('a catalog parachute', () => {
   });
 });
 
-const JAVA_ROOT = join(__dirname, '../../../../engine-java/src/java/info/openrocket/core/rocketcomponent/');
-const javaSource = (file: string): string => readFileSync(join(JAVA_ROOT, file), 'utf8').replace(/\s+/g, ' ');
+const ENGINE_JAVA = engineJavaDir();
+const javaSource = (file: string): string =>
+  readFileSync(join(ENGINE_JAVA!, 'src/java/info/openrocket/core/rocketcomponent', file), 'utf8').replace(/\s+/g, ' ');
 
 // `Parachute.loadFromPreset` takes Cd, line count and length only when above 0 (Parachute.java:233-282).
 describe('a catalog parachute stating a zero', () => {
@@ -405,7 +407,7 @@ describe('a catalog parachute stating a zero', () => {
 });
 
 describe('a picked recovery part', () => {
-  it('is generated from the rules the patch was written against', () => {
+  it.skipIf(!ENGINE_JAVA)('is generated from the rules the patch was written against', () => {
     expect(javaSource('Streamer.java')).toContain('this.length = this.stripWidth;');
     expect(javaSource('RecoveryDevice.java')).toContain('} else { this.material = defaultMaterial; }');
     expect(javaSource('Parachute.java')).toContain(

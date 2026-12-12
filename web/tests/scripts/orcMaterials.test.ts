@@ -3,8 +3,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error - a plain .mjs build script helper, no types
 import { ownMaterials, siDensity, withoutComments } from '../../scripts/lib/orcMaterials.mjs';
-// @ts-expect-error - a plain .mjs build script helper, no types
-import { ENGINE_PARTS_DATABASE } from '../../scripts/lib/openrocketJava.mjs';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 // @ts-expect-error - a plain .mjs build script helper, no types
 import { PRESET_CORRECTIONS } from '../../scripts/lib/presetCorrections.mjs';
 
@@ -52,7 +51,10 @@ describe("a parts file's own materials", () => {
     expect(() => siDensity('SURFACE', 1, 'kg/m3')).toThrow(/no SURFACE density unit/);
   });
 
-  const giantLeap = join(ENGINE_PARTS_DATABASE as string, 'giantleaprocketry.orc');
+  const java = engineJavaDir();
+  const giantLeap = java
+    ? join(java, '.openrocket-build/core/resources-src/datafiles/openrocket-database/orc/giantleaprocketry.orc')
+    : '';
   it.skipIf(!existsSync(giantLeap))("reads Giant Leap's g/m² nylon at the density desktop flies", () => {
     // The TAC correction states the value desktop reads, which it replaces.
     const tac = (PRESET_CORRECTIONS as { partNo: string; from: number }[]).find((c) => c.partNo === 'TAC-24')!;

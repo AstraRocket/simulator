@@ -25,28 +25,17 @@ const footerCopyright = (): string => {
   return line;
 };
 
-const pinFile = (path: string) => {
-  const fields = new Map(
-    readFileSync(new URL(path, import.meta.url), 'utf-8')
-      .split('\n')
-      .map((line) => /^(\w+)\s*=\s*(\S+)/.exec(line))
-      .filter((m) => m !== null)
-      .map((m) => [m[1]!, m[2]!] as const),
-  );
-  return (key: string): string => {
-    const value = fields.get(key);
-    if (!value) throw new Error(`${path} has no \`${key}\` line`);
-    return value;
-  };
-};
-
-const upstreamField = pinFile('../engine-java/extract/UPSTREAM');
-const upstreamRef = upstreamField('ref');
+// The OpenRocket build engine-java's committed build was made from: web/engines.json is the only copy.
+interface EnginePins {
+  java: { openrocket: { repo: string; ref: string; date: string } };
+}
+const { openrocket } = (JSON.parse(readFileSync(new URL('../web/engines.json', import.meta.url), 'utf-8')) as EnginePins)
+  .java;
 const upstream = {
-  ref: upstreamRef,
-  shortRef: upstreamRef.slice(0, 9),
-  date: upstreamField('date'),
-  commitUrl: `${upstreamField('repo').replace(/\.git$/, '')}/commit/${upstreamRef}`,
+  ref: openrocket.ref,
+  shortRef: openrocket.ref.slice(0, 9),
+  date: openrocket.date,
+  commitUrl: `${openrocket.repo.replace(/\.git$/, '')}/commit/${openrocket.ref}`,
 };
 
 const appUrl = process.env.DOCS_BASE_URL

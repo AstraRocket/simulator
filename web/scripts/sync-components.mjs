@@ -5,12 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { STAGED_COMPONENTS } from './lib/catalogStaging.mjs';
 import { nearestMaterial } from './lib/nearestMaterial.mjs';
 import { builtInMaterials } from './lib/builtInMaterials.mjs';
-import { ENGINE_COMPONENTS, ENGINE_PARTS_DATABASE, engineBuild } from './lib/openrocketJava.mjs';
+import { engineBuild, engineComponents, enginePartsDatabase } from './lib/openrocketJava.mjs';
 import { byFileName, lenM, num, str, tag, xmlText } from './lib/orcText.mjs';
 import { ownMaterials, withoutComments } from './lib/orcMaterials.mjs';
 import { uniqueRows } from './lib/partRows.mjs';
 
-const SRC = ENGINE_PARTS_DATABASE;
 const DATA_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const OUT = resolve(DATA_DIR, 'components.generated.json');
 
@@ -38,6 +37,8 @@ const orcFiles = (dir) =>
   );
 
 const { cp } = engineBuild();
+const SRC = enginePartsDatabase();
+const ENGINE_COMPONENTS = engineComponents();
 const database = orcFiles(SRC);
 
 // The library desktop loads is the copy the build packed, so a stale build would publish other parts.

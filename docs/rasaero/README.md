@@ -12,9 +12,9 @@ document pulls the physics and the code out on their own so they can be reviewed
   24.12** (`info.openrocket.core.*`). 7 files, ~705 added lines.
 - **Everything is default-OFF / input-gated**: with the flag off (or the input absent) every
   number is bit-identical to stock OpenRocket. Proven two ways: the JVM↔JS parity test
-  (`engine-java/test/parity/parity.mjs`, 362 golden values) and the classic-mode validation scorecard.
+  (engine-java's `test/parity/parity.mjs`, 362 golden values) and the classic-mode validation scorecard.
 
-Authorship of these extensions is recorded in `engine-java/ATTRIBUTION.md`.
+Authorship of these extensions is recorded in engine-java's [`ATTRIBUTION.md`](https://github.com/AstraRocket/engine-java/blob/dev/ATTRIBUTION.md).
 
 ## Why: Extended Barrowman above Mach ~1.5
 
@@ -253,7 +253,7 @@ The classic-off failure is the *point*: it quantifies where stock OpenRocket is 
   bit-identical (verified by the JVM↔JS parity test and the classic scorecard). A PR can keep
   that guarantee and expose the flags in the Swing preferences/analysis UI.
 - **The diffs** in `diffs/` are against the stock 24.12 sources; regenerate with
-  `diff -u <stock>/info/openrocket/core/<f> engine-java/src/java/info/openrocket/core/<f>`.
+  `diff -u <stock>/info/openrocket/core/<f> <engine-java checkout>/src/java/info/openrocket/core/<f>`.
 
 ### File map
 
@@ -270,8 +270,8 @@ The classic-off failure is the *point*: it quantifies where stock OpenRocket is 
 ### Validation
 
 The scoring harness, anchors, fixtures and scorecards live in
-[`engine-java/validation/`](../../engine-java/validation/): one copy, next to the engine it
-scores, which is what `docs/DEVELOPER.md` points contributors at.
+engine-java's [`validation/`](https://github.com/AstraRocket/engine-java/tree/dev/validation): one copy, next to the engine it
+scores, which engine-java's README describes.
 
 A byte-identical second copy used to sit here under `docs/rasaero/validation/`. Two copies of the
 same anchors drift, and a contributor re-scoring the engine could not tell which was

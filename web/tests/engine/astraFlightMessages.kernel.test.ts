@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildAstraDesign } from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { buildAstraDesign } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { EngineCallError, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { MotorSpec, RocketTree, SimulationOptions } from '../../src/engine/types';

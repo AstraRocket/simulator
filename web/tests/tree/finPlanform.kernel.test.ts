@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 import type { ComponentNode } from '../../src/engine/types';
 import type { RocketTree } from '../../src/engine/types';
 import {
@@ -20,12 +22,15 @@ import { tubeFinRadius } from '../../src/tree/tubefins';
 import { FREEFORM_SNAP_LARGER_THAN, axialLength, freeformPoints } from '../../src/tree/position';
 import { finPlanformMm } from '../../src/services/report/reportGeometry';
 
-const JAVA_ROOT = fileURLToPath(new URL('../../../engine-java/src/java/info/openrocket/core/', import.meta.url));
+const ENGINE_JAVA = engineJavaDir();
+const JAVA_ROOT = ENGINE_JAVA && join(ENGINE_JAVA, 'src/java/info/openrocket/core');
 
+/** The source, or empty without an engine-java checkout: the describes that read it skip then, but are still collected. */
 function javaSource(relPath: string): string {
+  if (!JAVA_ROOT) return '';
   let raw: string;
   try {
-    raw = readFileSync(JAVA_ROOT + relPath, 'utf8');
+    raw = readFileSync(join(JAVA_ROOT, relPath), 'utf8');
   } catch {
     // A failure, not a skip: the gate must not silently disable itself.
     throw new Error(
@@ -38,7 +43,7 @@ function javaSource(relPath: string): string {
 
 const node = (props: Record<string, unknown>): ComponentNode => ({ id: 'f1', ...props }) as unknown as ComponentNode;
 
-describe('elliptical fin planform vs EllipticalFinSet.java', () => {
+describe.skipIf(!ENGINE_JAVA)('elliptical fin planform vs EllipticalFinSet.java', () => {
   const src = javaSource('rocketcomponent/EllipticalFinSet.java');
 
   it('is generated from the formulas the port was written against', () => {
@@ -118,7 +123,7 @@ describe('elliptical fin planform vs EllipticalFinSet.java', () => {
   });
 });
 
-describe('trapezoid fin planform vs TrapezoidFinSet.java', () => {
+describe.skipIf(!ENGINE_JAVA)('trapezoid fin planform vs TrapezoidFinSet.java', () => {
   const src = javaSource('rocketcomponent/TrapezoidFinSet.java');
 
   it('is generated from the formulas the port was written against', () => {
@@ -150,7 +155,7 @@ describe('trapezoid fin planform vs TrapezoidFinSet.java', () => {
   });
 });
 
-describe('tube-fin auto radius vs TubeFinSet.java', () => {
+describe.skipIf(!ENGINE_JAVA)('tube-fin auto radius vs TubeFinSet.java', () => {
   const src = javaSource('rocketcomponent/TubeFinSet.java');
 
   it('is generated from the formulas the port was written against', () => {
@@ -195,7 +200,7 @@ describe('tube-fin auto radius vs TubeFinSet.java', () => {
   });
 });
 
-describe('freeform outline vs FreeformFinSet.setPoints', () => {
+describe.skipIf(!ENGINE_JAVA)('freeform outline vs FreeformFinSet.setPoints', () => {
   const src = javaSource('rocketcomponent/FreeformFinSet.java');
 
   it('is generated from the rules the port was written against', () => {
@@ -237,7 +242,7 @@ describe('freeform outline vs FreeformFinSet.setPoints', () => {
   });
 });
 
-describe('through-the-wall tab vs FinSet.java', () => {
+describe.skipIf(!ENGINE_JAVA)('through-the-wall tab vs FinSet.java', () => {
   const src = javaSource('rocketcomponent/FinSet.java');
 
   it('clamps tab height the way the kernel does', () => {
@@ -303,7 +308,7 @@ describe('through-the-wall tab vs FinSet.java', () => {
 });
 
 // Expected values are written out from the Java, never read back from the module under test.
-describe('a fin on its parent vs FinSet.java and FreeformFinSet.java', () => {
+describe.skipIf(!ENGINE_JAVA)('a fin on its parent vs FinSet.java and FreeformFinSet.java', () => {
   const finSet = javaSource('rocketcomponent/FinSet.java');
   const freeform = javaSource('rocketcomponent/FreeformFinSet.java');
 

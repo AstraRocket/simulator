@@ -203,7 +203,7 @@ describe('the fairing in the 3D view', () => {
   });
 
   it('rounds its half-round ends, its top short of both ends', () => {
-    const r = top({ fairingShape: 'halfround' });
+    const r = top({ fairingForeShape: 'halfround', fairingAftShape: 'halfround' });
     expect(r.from).toBeGreaterThan(1e-4);
     expect(r.to).toBeLessThan(LEN - 1e-4);
     expect(r.height).toBeCloseTo(HGT, 6);

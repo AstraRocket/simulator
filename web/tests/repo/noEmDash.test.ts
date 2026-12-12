@@ -17,21 +17,7 @@ const repo = slashed(new URL('../../..', import.meta.url));
 const isForeignLocale = (path: string): boolean =>
   /\/i18n\/locales\/(?!en\.json$)[^/]+\.json$/.test(path) || /\/website\/i18n\/(?!en\/)/.test(path);
 
-const skipped = [
-  '/src/engine/vendor',
-  '/docs/rasaero/diffs',
-  '/website/build',
-  '/website/.docusaurus',
-  '/engine-java/src/java',
-  // Patched copies of upstream OpenRocket sources: their comments are upstream's text, kept as written.
-  '/engine-java/patches/info',
-  '/engine-java/.openrocket-src',
-  '/engine-java/.openrocket-build',
-  '/engine-java/build',
-  '/engine-java/reference/build',
-  '/engine-java/.gradle',
-  '/engine-java/bin',
-];
+const skipped = ['/src/engine/vendor', '/docs/rasaero/diffs', '/website/build', '/website/.docusaurus'];
 
 const walk = (dir: string, keep: (path: string) => boolean, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {
@@ -72,7 +58,6 @@ const files = [
   `${web}public/capability.js`,
   ...tree(`${repo}website`, anyFile),
   ...tree(`${repo}.github`, anyFile),
-  ...tree(`${repo}engine-java`, anyFile),
   ...tree(`${repo}docs`, markdown),
   ...tree(`${repo}onshape`, anyFile),
   ...tree(`${repo}design`, authored),
@@ -112,11 +97,6 @@ describe('the em dash', () => {
     expect(files.some((f) => f.includes('/website/docs/'))).toBe(true);
     expect(files.some((f) => f.includes('/website/i18n/es/'))).toBe(false);
     expect(files.some((f) => f.includes('/website/build/'))).toBe(false);
-    expect(files.some((f) => f.endsWith('/engine-java/src/api/java/api/OpenRocketEngine.java'))).toBe(true);
-    expect(files.some((f) => f.includes('/engine-java/src/java/'))).toBe(false);
-    expect(files.some((f) => f.endsWith('/engine-java/build.gradle'))).toBe(true);
-    expect(files.some((f) => f.endsWith('/engine-java/extract/manifest.txt'))).toBe(true);
-    expect(files.some((f) => f.includes('/engine-java/.openrocket-src/'))).toBe(false);
     expect(files.some((f) => f.endsWith('/web/vitest.config.ts'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/compatibility.html'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/public/capability.js'))).toBe(true);

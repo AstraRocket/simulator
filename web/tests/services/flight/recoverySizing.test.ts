@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import {
   airDensity,
   canopyDiameter,
@@ -14,6 +15,8 @@ import {
   propellantMass,
   siteAirDensity,
 } from '../../../src/services/flight/recoverySizing';
+
+const ENGINE_JAVA = engineJavaDir();
 
 // `new ExtendedISAModel().getConditions(h)` on the engine's commit: [m, K, Pa].
 const KERNEL_ISA: [number, number, number][] = [
@@ -166,11 +169,8 @@ describe('launch-site air density', () => {
     });
   });
 
-  it('still matches the rule the bridge hands the kernel', () => {
-    const bridge = readFileSync(
-      resolve(process.cwd(), '../engine-java/src/api/java/api/OpenRocketEngine.java'),
-      'utf8',
-    );
+  it.skipIf(!ENGINE_JAVA)('still matches the rule the bridge hands the kernel', () => {
+    const bridge = readFileSync(join(ENGINE_JAVA!, 'src/api/java/api/OpenRocketEngine.java'), 'utf8');
     expect(bridge).toMatch(
       /if \(!Double\.isNaN\(temperature\) \|\| !Double\.isNaN\(pressure\) \|\| !Double\.isNaN\(humidity\)\)/,
     );
@@ -178,7 +178,7 @@ describe('launch-site air density', () => {
     expect(bridge).toContain('Double.isNaN(pressure) ? ExtendedISAModel.STANDARD_PRESSURE : pressure');
 
     const model = readFileSync(
-      resolve(process.cwd(), '../engine-java/src/java/info/openrocket/core/models/atmosphere/ExtendedISAModel.java'),
+      join(ENGINE_JAVA!, 'src/java/info/openrocket/core/models/atmosphere/ExtendedISAModel.java'),
       'utf8',
     );
     expect(model).toContain('STANDARD_TEMPERATURE = 288.15');

@@ -9,8 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import { engineAstraDir } from './lib/engineCheckouts.mjs';
 
 const withOr = process.argv.includes('--or');
 const out = join(tmpdir(), `astra-bench-${process.pid}.json`);
@@ -35,16 +35,16 @@ const NAMES = {
 const flight = (ms) => `${ms < 10 ? ms.toFixed(1) : ms.toFixed(0)} ms`;
 const pct = (part, whole) => `${Math.round((100 * part) / whole)}%`;
 const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
-// The engine-astra repo beside the simulator when there is one (where the kernel is worked on), else the submodule.
-const KERNEL = [
-  fileURLToPath(new URL('../../../engine-astra/kernel/', import.meta.url)),
-  fileURLToPath(new URL('../../engine-astra/kernel/', import.meta.url)),
-].find((dir) => existsSync(join(dir, 'Cargo.toml')));
+// The kernel of the engine-astra checkout (ENGINE_ASTRA, or the repo beside the simulator), when it has one.
+const ASTRA = engineAstraDir();
+const KERNEL = ASTRA && existsSync(join(ASTRA, 'kernel', 'Cargo.toml')) ? join(ASTRA, 'kernel') : null;
 
 /** The kernel's own time per flight, split natively over the requests the test captured; null without cargo. */
 function nativeSplit(rows) {
   if (!KERNEL) {
-    console.log("\nThe kernel's native split did not run (no engine-astra kernel found).");
+    console.log(
+      "\nThe kernel's native split did not run: no engine-astra kernel found (set ENGINE_ASTRA to an engine-astra checkout).",
+    );
     return null;
   }
   const requests = join(tmpdir(), `astra-boundary-requests-${process.pid}.json`);

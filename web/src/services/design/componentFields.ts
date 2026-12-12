@@ -7,6 +7,7 @@ import { KERNEL_DEPLOYMENT, KERNEL_FINISHES } from '../../tree/kernelDefaults';
 import { RAIL_BUTTON_FALLBACK, sizeBounds, type DimensionBounds } from './sizeRules';
 import { OPENS_AT, OPENS_AT_KEY } from '../flight/opensAt';
 import { shapeOptions } from '../../tree/shapeProfile';
+import { FAIRING_SHAPES } from '../../tree/fairingEnds';
 
 export type PanelSection =
   | 'placement'
@@ -116,7 +117,6 @@ const FIN_CROSS_SECTION: Field = {
 };
 
 /** mmrocket-sim's fairing ends, each with its own drag (Hoerner, on the frontal area). */
-const FAIRING_SHAPES = ['streamlined', 'halfround', 'box'] as const;
 
 /** mmrocket-sim's protuberance drag classes: a streamlined bump, one with a blunt base, or a plate at an angle. */
 export const PROTUBERANCE_CLASSES = ['streamlined', 'streamlinedbase', 'plate'] as const;

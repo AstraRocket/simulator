@@ -1,15 +1,15 @@
-# AUDIT_PROMPT_ENGINE - `engine-java/` audit (AstraRocket)
+# AUDIT_PROMPT_ENGINE - engine-java audit (AstraRocket)
 
 Companion to `docs/AUDIT_PROMPT.md`, which audits `web/` and explicitly puts the kernel out of scope. This one covers the other side of that boundary.
 
-It is a different kind of audit, and the difference is the whole point. Most of `engine-java/` is byte-for-byte OpenRocket that must not be "improved": changing it breaks the extraction's reproducibility gate and forks us from upstream. The auditable surface is where a human hand touched the physics (the patches, the bridge in `src/api`, the shims and the JDK stub), plus the build and the gates. A prompt that does not say this precisely will get back a report full of findings against OpenRocket.
+It is a different kind of audit, and the difference is the whole point. Most of engine-java is byte-for-byte OpenRocket that must not be "improved": changing it breaks the extraction's reproducibility gate and forks us from upstream. The auditable surface is where a human hand touched the physics (the patches, the bridge in `src/api`, the shims and the JDK stub), plus the build and the gates. A prompt that does not say this precisely will get back a report full of findings against OpenRocket.
 
-Paste the block below to a capable agent. Run from the repo root (`simulator/`); all paths are repo-root-relative.
+Paste the block below to a capable agent. Run from the root of an [engine-java](https://github.com/AstraRocket/engine-java) checkout, with a simulator checkout beside it (`../simulator`); paths are relative to the engine-java checkout, except those starting with `web/`, which are in the simulator.
 
 ---
 
-Do a full engineering audit of the **`engine-java/`** module in this repo. It turns the OpenRocket simulation core (`info.openrocket.core`) into two browser engine modules (TeaVM to WASM-GC and to JavaScript) that the `web/` app loads. 
-Read `engine-java/README.md` and `engine-java/patches/LEDGER.md` first: they explain the extract/patch/shim/jdkstub mechanism, and the audit is largely a test of whether what they claim is true.
+Do a full engineering audit of the **engine-java** repo. It turns the OpenRocket simulation core (`info.openrocket.core`) into two browser engine modules (TeaVM to WASM-GC and to JavaScript) that the `web/` app loads. 
+Read `README.md` and `patches/LEDGER.md` first: they explain the extract/patch/shim/jdkstub mechanism, and the audit is largely a test of whether what they claim is true.
 
 ## Scope: what is and is not auditable here
 
@@ -57,11 +57,11 @@ unverified is the 10,400 lines under `patches/`, which is precisely where
 someone hand-edited physics.
 
 **So: get the pinned upstream and diff against it.** Read
-`engine-java/extract/UPSTREAM` for the repo and the exact ref, and clone or
+`extract/UPSTREAM` for the repo and the exact ref, and clone or
 sparse-check-out `core/src/main/java` at it. Take the ref from that file rather
 than from anywhere else, including this prompt: a revision copied into a second
 place is a second place to drift, which is the problem slice 4 asks you to
-check between `UPSTREAM` and `gates.yml`. A different ref reports ordinary
+check between `UPSTREAM` and `.github/workflows/ci.yml`. A different ref reports ordinary
 version difference as if it were tampering.
 
 ## Slices
@@ -217,7 +217,7 @@ shim and the real class is invisible at compile time and wrong at runtime.
   `extract/DIVERGENCE.txt` pins
   each patch's line delta plus a sha256 of the patch and of the upstream file it
   replaces, so any byte change to a patch fails the check until it is
-  re-recorded with `npm run extract:bless` (which refuses to bless a leftover)
+  re-recorded with the `extract:bless` script (which refuses to bless a leftover)
   and its fingerprint is quoted in the LEDGER. The same bless re-records
   `extract/SHIMS.txt`, the hash of each upstream class a shim shadows and of
   that shim, and each of those hashes has to be quoted in the LEDGER too.
@@ -233,7 +233,7 @@ shim and the real class is invisible at compile time and wrong at runtime.
   mode, and any flag that could make the two targets differ in floating-point
   behavior. `-Pparity` builds a variant - confirm the variant that gets
   compared is the variant that ships.
-- Confirm the `engine` job in `gates.yml` takes the ref only from `extract/UPSTREAM` (through `extract:check`).
+- Confirm the CI in `.github/workflows/ci.yml` takes the ref only from `extract/UPSTREAM` (through `extract:check`).
 
 ### 5. The gates themselves: `test/parity/` and `validation/`
 
@@ -252,7 +252,7 @@ gate's scope covers what it says it covers.
   that crashes, hangs, or produces no output at all? Does the comparison fail,
   or can an empty result compare equal? `TARGET_COMPLETE` and the stdout
   synchronization are load-bearing here.
-- **`validation/` is a ratchet in CI.** The `engine` job in `gates.yml` runs
+- **`validation/` is a ratchet in CI.** The CI in `.github/workflows/ci.yml` runs
   `score.mjs --check-floors` on both models, which reads
   `validation/floors.json`: the gated set must be exactly 135 points with the
   recorded `gateHash`, and the score must not drop below 13/135 (classic) or
@@ -281,10 +281,10 @@ Do not relay agent claims unchecked.
 ## Known state - verify, do not blindly carry forward
 
 - The engine is **GPL-3.0**, derived from OpenRocket. The RASAero extensions
-  are separate original work; see `engine-java/ATTRIBUTION.md`. Flag any
+  are separate original work; see `ATTRIBUTION.md`. Flag any
   license-header or attribution problem you find in the extracted or
   original files.
-- `engine-java/package.json` declares **no dependencies by design**; there is
+- `package.json` declares **no dependencies by design**; there is
   nothing to `npm ci` and no lockfile to audit. Do not report that as a gap.
 - The app loads WASM-GC by default and falls back to JS, so **both targets
   ship**. A finding that affects only one target still matters.

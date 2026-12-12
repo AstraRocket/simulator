@@ -18,6 +18,7 @@ import { FIN_MATERIALS } from '../../src/services/flight/finFlutter';
 import { TEST_RESULTS } from '../../src/services/flight/recoveryBays';
 import { EXHAUST_IDS } from '../../src/services/motors/exhaust';
 import { SOURCE_CHOICES, SPARKY_CHOICES } from '../../src/services/motors/motorDb';
+import { engineAstraDir, engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 import { VERSION_DIFFERENCES } from '../../src/services/motors/currentVersion';
 import { EXPORT_FORMATS } from '../../src/services/exports/flightPathExport';
 import { EXPORT_PRESETS } from '../../src/services/exports/pathExportPresets';
@@ -72,8 +73,8 @@ const fieldTables = Object.values(FIELDS).flat();
 const FIELD_OPTIONS = (family: string) =>
   fieldTables.flatMap((f) => (f.kind === 'select' && f.optI18n === family ? f.options : []));
 
-function kernelWarningKeys(): string[] {
-  const root = join(__dirname, '../../../engine-java/src/java/info/openrocket/core');
+function kernelWarningKeys(engineJava: string, engineAstra: string): string[] {
+  const root = join(engineJava, 'src/java/info/openrocket/core');
   const keys = new Set<string>();
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -85,11 +86,15 @@ function kernelWarningKeys(): string[] {
   };
   walk(root);
   // astra's own warnings, which no Java source names: the keys the kernel gives its warning kinds.
-  const astra = readFileSync(join(__dirname, '../../../engine-astra/kernel/src/front/sim/result.rs'), 'utf8');
+  const astra = readFileSync(join(engineAstra, 'kernel/src/front/sim/result.rs'), 'utf8');
   for (const m of astra.matchAll(/fixed\("([A-Z_]+)"/g)) keys.add(m[1]!);
   return [...keys];
 }
-const KERNEL_WARNINGS = kernelWarningKeys();
+const ENGINE_JAVA = engineJavaDir();
+const ENGINE_ASTRA = engineAstraDir();
+// Null without both engine checkouts: en.json's `warn.` and `warnHelp.` keys then go unchecked.
+const KERNEL_WARNINGS = ENGINE_JAVA && ENGINE_ASTRA ? kernelWarningKeys(ENGINE_JAVA, ENGINE_ASTRA) : null;
+const WARNING_KEY = /^warn(Help)?\./;
 
 const NOSE_SHAPES = FIELD_OPTIONS('noseShape');
 
@@ -291,11 +296,11 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
       'motionBlurAmount',
     ],
   },
-  { prefix: 'warn.', values: KERNEL_WARNINGS },
+  { prefix: 'warn.', values: KERNEL_WARNINGS ?? [] },
   { prefix: 'rules.action.', values: RULE_ACTIONS },
   { prefix: 'rules.add.', values: RULE_ACTIONS },
   { prefix: 'rules.event.', values: RULE_EVENTS },
-  { prefix: 'warnHelp.', values: KERNEL_WARNINGS },
+  { prefix: 'warnHelp.', values: KERNEL_WARNINGS ?? [] },
   { prefix: 'backup.lib.', values: ['materials', 'parts', 'locations', 'motors', 'templates', 'settings'] },
   { prefix: 'myMaterials.type.', values: ['bulk', 'surface', 'line'] },
   {
@@ -335,6 +340,7 @@ describe('en.json keys', () => {
     const referenced = (key: string) =>
       src.includes(`'${key}'`) || src.includes(`"${key}"`) || src.includes(`\`${key}\``);
     const dead = flatten(en as Tree).filter((full) => {
+      if (!KERNEL_WARNINGS && WARNING_KEY.test(full)) return false;
       const key = full.replace(PLURAL_SUFFIX, '');
       // Try the key itself first: `tools.tool_rail` is a real key, not a variant.
       const live = (k: string) => referenced(k) || DYNAMIC_KEYS.has(k) || KNOWN_DEAD.includes(k);

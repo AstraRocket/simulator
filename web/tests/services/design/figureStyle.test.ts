@@ -9,15 +9,15 @@ import {
   readLineStyle,
   withFigureDefaults,
 } from '../../../src/services/design/figureStyle';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
+
+const ENGINE_JAVA = engineJavaDir();
 
 const node = (extra: Record<string, unknown>) => ({ type: 'bodytube', ...extra }) as unknown as ComponentNode;
 
 describe('line styles', () => {
-  it("are LineStyle's constants, as RocketComponentSaver writes them, with their dashes", () => {
-    const src = readFileSync(
-      join(__dirname, '../../../../engine-java/src/java/info/openrocket/core/util/LineStyle.java'),
-      'utf8',
-    );
+  it.skipIf(!ENGINE_JAVA)("are LineStyle's constants, as RocketComponentSaver writes them, with their dashes", () => {
+    const src = readFileSync(join(ENGINE_JAVA!, 'src/java/info/openrocket/core/util/LineStyle.java'), 'utf8');
     const desktop = [...src.matchAll(/^\s*(\w+)\("LineStyle\.[^"]+", new float\[\] \{([^}]*)\}\)/gm)].map((m) => ({
       name: m[1]!.toLowerCase(),
       dashes: m[2]!.split(',').map((d) => Number(d.trim().replace(/f$/, ''))),

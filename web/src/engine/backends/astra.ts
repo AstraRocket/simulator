@@ -2,10 +2,10 @@
 // read. It answers only from astra, every contract read; nothing is handed to OpenRocket, and a failed kernel load
 // fails the engine's load rather than falling back. Selected in Settings (docs/ENGINE.md, Phase 6); the compare
 // backend and the tests use it too.
-// The loader is engine-astra/ts/, vendored into vendor/astra/ by engine-astra's build with the kernel it loads.
-import { loadKernel, type AstraKernel } from '../vendor/astra/kernel';
+// The loader is ../astra/; the kernel it loads is engine-astra's release, pinned in engines.json.
+import { loadKernel, type AstraKernel } from '../astra/kernel';
 import { withoutNoneSections } from '../noneSection';
-import { AstraKernelUnavailable, astraHelpers, buildAstraDesign, type AstraDesign } from '../vendor/astra/design';
+import { AstraKernelUnavailable, astraHelpers, buildAstraDesign, type AstraDesign } from '../astra/design';
 import type { EngineBackend, EngineDesign } from '../contract';
 import type { AeroModelId, BatchRequest, BatchSummary } from '../types';
 import { errorMessage } from '../../services/app/errorMessage';

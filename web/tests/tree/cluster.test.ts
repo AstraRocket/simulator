@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 import {
   CLUSTER_POINTS,
   CLUSTER_OPTIONS,
@@ -9,15 +10,15 @@ import {
   isClusterPattern,
 } from '../../src/tree/cluster';
 
-const JAVA = readFileSync(
-  fileURLToPath(
-    new URL(
-      '../../../engine-java/src/java/info/openrocket/core/rocketcomponent/ClusterConfiguration.java',
-      import.meta.url,
-    ),
-  ),
-  'utf8',
-).replace(/\s+/g, ' ');
+const ENGINE_JAVA = engineJavaDir();
+
+// Empty without an engine-java checkout; the tests that read it skip then.
+const JAVA = ENGINE_JAVA
+  ? readFileSync(
+      join(ENGINE_JAVA, 'src/java/info/openrocket/core/rocketcomponent/ClusterConfiguration.java'),
+      'utf8',
+    ).replace(/\s+/g, ' ')
+  : '';
 
 function kernelPatterns(): [string, number[]][] {
   const R5 = 1.0 / (2 * Math.sin((2 * Math.PI) / 10));
@@ -42,7 +43,7 @@ function kernelPatterns(): [string, number[]][] {
   return out;
 }
 
-describe('CLUSTER_POINTS vs ClusterConfiguration.java', () => {
+describe.skipIf(!ENGINE_JAVA)('CLUSTER_POINTS vs ClusterConfiguration.java', () => {
   it('is generated from the helper constants the table was written against', () => {
     expect(JAVA).toContain('private static final double R5 = 1.0 / (2 * Math.sin(2 * Math.PI / 10));');
     expect(JAVA).toContain('private static final double SQRT2 = 1.4142135623730951;');
@@ -120,7 +121,7 @@ describe('clusterOffsets', () => {
   });
 
   // Independent transcription of ClusterConfiguration.getPoints (ClusterConfiguration.java:108-119).
-  it('matches ClusterConfiguration.getPoints for every pattern and rotation', () => {
+  it.skipIf(!ENGINE_JAVA)('matches ClusterConfiguration.getPoints for every pattern and rotation', () => {
     expect(JAVA).toContain('ret.add(x * cos + y * sin); ret.add(-x * sin + y * cos);');
     const kernelPoints = (pts: number[], rotation: number) => {
       const cos = Math.cos(rotation);

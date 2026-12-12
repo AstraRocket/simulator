@@ -16,6 +16,7 @@ import { parentRadiusOf } from '../testing/parentRadius';
 import { num, positionOf } from '../../src/tree/nodeProps';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
@@ -222,9 +223,13 @@ const BELOW_FLOOR: Partial<Record<Field['kind'], number>> = {
   mass: 0.1,
 };
 
-// `ComponentFactory.NON_NEGATIVE`, read from the Java so it cannot drift.
+const ENGINE_JAVA = engineJavaDir();
+
+// `ComponentFactory.NON_NEGATIVE`, read from the Java so it cannot drift; empty without an engine-java checkout,
+// when the test that uses it skips.
 const BRIDGE_NON_NEGATIVE: ReadonlySet<string> = (() => {
-  const java = readFileSync(join(process.cwd(), '../engine-java/src/api/java/api/ComponentFactory.java'), 'utf8');
+  if (!ENGINE_JAVA) return new Set<string>();
+  const java = readFileSync(join(ENGINE_JAVA, 'src/api/java/api/ComponentFactory.java'), 'utf8');
   const from = java.indexOf('NON_NEGATIVE = ');
   const list = java.slice(from, java.indexOf('));', from));
   const keys = [...list.matchAll(/"([A-Za-z]+)"/g)].map((m) => m[1]!);
@@ -306,7 +311,7 @@ function agrees(app: unknown, kernel: unknown, angle: boolean): boolean {
   return norm(app) === norm(kernel);
 }
 
-describe('the panel shows what the kernel flies', () => {
+describe.skipIf(!ENGINE_JAVA)('the panel shows what the kernel flies', () => {
   it('for every field, with keys absent, at the ends of each range, and on Auto', async () => {
     const engine = await loadEngine();
     const misses: Miss[] = [];

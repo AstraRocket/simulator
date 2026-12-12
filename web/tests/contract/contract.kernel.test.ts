@@ -10,8 +10,8 @@ import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRo
 import { engine } from '../../src/engine/backend';
 import type { EngineBackend } from '../../src/engine/contract';
 import { astraBackend, __setAstraKernelForTests } from '../../src/engine/backends/astra';
-import { loadKernel } from '../../src/engine/vendor/astra/kernel';
-import { buildAstraDesign } from '../../src/engine/vendor/astra/design';
+import { loadKernel } from '../../src/engine/astra/kernel';
+import { buildAstraDesign } from '../../src/engine/astra/design';
 import { loadEngine } from '../testing/kernelGeometry';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { compareResults, type Bands } from '../../src/engine/compareResults';

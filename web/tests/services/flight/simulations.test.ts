@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import { MAX_ROD_ANGLE_RAD } from '../../../src/services/flight/safetyLimits';
 import {
   simConditions,
@@ -158,9 +160,11 @@ describe('launch into the wind with a multilevel profile', () => {
 });
 
 describe('a negative rod angle', () => {
-  const java = (rel: string) => readFileSync(new URL(`../../../../engine-java/src/${rel}`, import.meta.url), 'utf8');
+  const engineJava = engineJavaDir();
+  const java = (rel: string) => readFileSync(join(engineJava!, 'src', rel), 'utf8');
 
-  it('is sent as its radians, inside the range desktop admits', () => {
+  // Read from an engine-java checkout; skipped without one.
+  it.skipIf(!engineJava)('is sent as its radians, inside the range desktop admits', () => {
     const options = java('java/info/openrocket/core/simulation/SimulationOptions.java');
     const m = options.match(/MAX_LAUNCH_ROD_ANGLE\s*=\s*Math\.PI\s*\/\s*(\d+)\s*;/);
     if (!m) throw new Error('SimulationOptions.java declares no MAX_LAUNCH_ROD_ANGLE');

@@ -7,7 +7,7 @@ import {
   KernelTrapped,
   loadKernel,
   type AstraKernel,
-} from '../../src/engine/vendor/astra/kernel';
+} from '../../src/engine/astra/kernel';
 import type { RocketTree } from '../../src/engine/types';
 import { astraKernelBytes } from '../testing/astraKernel';
 

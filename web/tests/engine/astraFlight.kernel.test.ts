@@ -18,13 +18,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  astraHelpers,
-  buildAstraDesign,
-  type AstraDesign,
-  type AstraFlight,
-} from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { engineAstraDir } from '../../scripts/lib/engineCheckouts.mjs';
+import { astraHelpers, buildAstraDesign, type AstraDesign, type AstraFlight } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
@@ -1439,21 +1435,24 @@ const EXPRESSION_CASES: Case[] = [
   },
 ];
 
-const flightsDir = fileURLToPath(new URL('../../../engine-astra/kernel/tests/flights/', import.meta.url));
+// The recorded buffers live in the engine-astra checkout; without one the golden is skipped.
+const engineAstra = engineAstraDir();
+const flightsDir = engineAstra && join(engineAstra, 'kernel/tests/flights');
 const slug = (id: string): string =>
   id
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-describe('the flight golden: the WASM build against the native one', () => {
+describe.skipIf(!flightsDir)('the flight golden: the WASM build against the native one', () => {
   beforeAll(async () => {
     kernel = await loadKernel(kernelBytes);
   });
 
   it('flies the recorded buffers to the lines the native build printed', () => {
     const write = process.env.ASTRA_WRITE_FLIGHT_FIXTURES === '1';
-    if (write) mkdirSync(flightsDir, { recursive: true });
+    const dir = flightsDir!;
+    if (write) mkdirSync(dir, { recursive: true });
     const lines: string[] = [];
     for (const id of [...GOLDEN].sort((a, b) => (slug(a) < slug(b) ? -1 : 1))) {
       const c = [...CASES, ...EXPRESSION_CASES].find((k) => k.id === id)!;
@@ -1465,8 +1464,8 @@ describe('the flight golden: the WASM build against the native one', () => {
       const flights: [string, Uint8Array][] = [[slug(id), new Uint8Array(buffers.options)]];
       if (buffers.probe !== null) flights.push([`${slug(id)}-probe`, new Uint8Array(buffers.probe)]);
       for (const [name, options] of flights) {
-        const modelFile = join(flightsDir, `${name}.model.bin`);
-        const optionsFile = join(flightsDir, `${name}.options.bin`);
+        const modelFile = join(dir, `${name}.model.bin`);
+        const optionsFile = join(dir, `${name}.options.bin`);
         if (write) {
           writeFileSync(modelFile, model);
           writeFileSync(optionsFile, options);
@@ -1481,7 +1480,7 @@ describe('the flight golden: the WASM build against the native one', () => {
       }
     }
     if (write) return;
-    const golden = readFileSync(join(flightsDir, 'golden.txt'), 'utf8').replace(/\r\n/g, '\n');
+    const golden = readFileSync(join(dir, 'golden.txt'), 'utf8').replace(/\r\n/g, '\n');
     expect(`${lines.join('\n')}\n`).toBe(golden);
   });
 });

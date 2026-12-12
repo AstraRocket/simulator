@@ -3,7 +3,7 @@
 > How to build the project, run it, and submit a change. Internal documentation: it assumes a
 > source checkout, so it lives in the repo rather than in the app's Help.
 
-AstraRocket is a monorepo: a **web app** (`web/`), the **OpenRocket engine** (`engine-java/`) compiled to WebAssembly + JavaScript by TeaVM, and **astra** (`engine-astra/`), the project's own engine, a Rust kernel compiled to WebAssembly with a TypeScript front end ([engine-astra/README.md](../engine-astra/README.md)). This page is how to build it, run it and submit a change.
+This repo is the **web app** (`web/`) and its Help site (`website/`). The two engines it runs live in their own repos and reach the app as GitHub releases: the **OpenRocket engine** ([engine-java](https://github.com/AstraRocket/engine-java)), compiled to WebAssembly + JavaScript by TeaVM, and **astra** ([engine-astra](https://github.com/AstraRocket/engine-astra)), the project's own engine, a Rust kernel compiled to WebAssembly. This page is how to build the app, run it and submit a change; each engine's README covers building and testing that engine.
 
 - **[Architecture & internals](./ARCHITECTURE.md)** - how it all fits together: the extracted engine, the WASM/JS build pipeline and backend selection, threading (the simulation Web Worker), and the motor / material / component / `.ork` data flows.
 - **[Contributing](../CONTRIBUTING.md)**: reporting bugs, suggesting features, translating, and the docs.
@@ -11,12 +11,14 @@ AstraRocket is a monorepo: a **web app** (`web/`), the **OpenRocket engine** (`e
 
 ## Project layout
 
-It's a monorepo with three parts:
+The parts:
 
 - **`web/`** - the app: **Vite + React + TypeScript + Tailwind CSS**. This is where the vast majority of contributions happen (UI, 2D/3D views, `.ork` import/export, editor, simulation setup).
   Colors come from the semantic tokens in `web/src/index.css` (`bg-surface`, `text-ink-muted`, `ring-line/10`, `text-accent-300`, `text-warn-400`), never a Tailwind palette class such as `bg-slate-800`. A color set in code (an SVG `stroke`, a gradient stop, an inline style) uses `token('name')` from `web/src/components/common/colorTokens.ts`, and the name is defined on `:root` in `index.css`. The 3D views read `scene-*` tokens through `useSceneColors()` (`web/src/components/canvas/rocket3d/sceneColors.ts`), because three.js and a canvas need a value rather than a variable; the schematic draws with `sch-*` tokens on screen, and `PRINT_COLORS` in `services/exports/schematicExport.ts` gives each its color in a downloaded SVG. Hex colors are kept only where the color is not the interface's: part paint, the motor flame, file formats and print output. `tests/colorTokens.test.ts` enforces all three. The themes are those tokens with other values: dark is the base `:root` block, and light and daylight are `:root[data-theme='light']` and `:root[data-theme='daylight']` blocks below it, which may only set tokens the base defines (`tests/services/app/theme.test.ts`). `services/app/theme.ts` turns the setting into the `data-theme` attribute and the `theme-color` meta; an inline script in `index.html` sets the attribute before the first paint, and `main.tsx` applies it again. A new color token needs a value in the base block, and in the light blocks when the dark value does not read on white.
-- **`engine-java/`** - OpenRocket's physics `core`, extracted and compiled by **TeaVM** to **WebAssembly + JavaScript**. The app loads the committed build (WASM by default, JS as a fallback) through the typed wrapper `web/src/engine/backends/openrocket/openRocketEngine.ts`.
-- **`engine-astra/`** - astra, AstraRocket's own engine: a Rust kernel compiled to WASM (committed at `web/public/engine/astra-kernel.wasm`) and a TypeScript front end, behind the same contract ([ENGINE.md](./ENGINE.md)); building, testing and its rules are in [engine-astra/README.md](../engine-astra/README.md). Users pick it in Settings ▸ Simulation ▸ Engine; the default stays OpenRocket. `npm run contract`, `npm run score:astra` and `npm run compare:astra` (astra against OpenRocket over every `.ork` in the repo) check it against OpenRocket; `E2E_ENGINE=astra npm run gate:e2e` runs the end-to-end suite on it.
+- **`website/`** - the Help site (Docusaurus), in English and Spanish.
+- **`web/engines.json`** - the versions of the engine builds committed in `web/`, and for engine-java the OpenRocket build it was made from (`java.openrocket`). `npm run engines` writes it (see **Engines** below). It is the only copy: the About dialog (`web/vite.config.ts`) and the docs site (`website/docusaurus.config.ts`) read the versions and the OpenRocket pin from it.
+- **[engine-java](https://github.com/AstraRocket/engine-java)** - OpenRocket's physics `core`, extracted and compiled by **TeaVM** to **WebAssembly + JavaScript**. The app loads its build, committed in `web/` (WASM by default, JS as a fallback) through the typed wrapper `web/src/engine/backends/openrocket/openRocketEngine.ts`.
+- **[engine-astra](https://github.com/AstraRocket/engine-astra)** - astra, AstraRocket's own engine: a Rust kernel compiled to WASM, behind the same contract ([ENGINE.md](./ENGINE.md)). The app's loader for it is its own code (`web/src/engine/astra/kernel.ts` and `design.ts`), and the engine contract types are `web/src/engine/types.ts`. Building, testing and the kernel's rules are in [engine-astra's README](https://github.com/AstraRocket/engine-astra#readme). Users pick it in Settings ▸ Simulation ▸ Engine; the default stays OpenRocket. `npm run contract`, `npm run score:astra` and `npm run compare:astra` (astra against OpenRocket over every `.ork` in the repo) check it against OpenRocket; `E2E_ENGINE=astra npm run gate:e2e` runs the end-to-end suite on it.
 
 For the full architecture - engine build pipeline, WASM/JS backend selection, threading (the sim Web Worker), and the motor/materials/`.ork` data flows - see **[Architecture & internals](./ARCHITECTURE.md)** in the repo.
 
@@ -24,11 +26,11 @@ For the full architecture - engine build pipeline, WASM/JS backend selection, th
 
 **Requirements**
 
-- **Node 24+** (npm ships with Node) - for the web app and the catalog tools.
-- **Only if you rebuild the engine or refresh the parts catalog:** a **JDK** (the engine builds with Temurin **21**; CI pins 21.0.12). You don't need to install Gradle - it's bundled via the wrapper (`engine-java/gradlew`). The catalog steps `sync:components`, `sync:motor-digests` and `sync:preset-digests` compile small Java programs against the build of OpenRocket that `npm run openrocket:build` makes. Most contributors never need this; the built engine and the catalogs are committed.
-- **Only if you change the astra kernel:** [rustup](https://rustup.rs/). `engine-astra/rust-toolchain.toml` pins the Rust version and the `wasm32-unknown-unknown` target, and rustup installs them the first time `cargo` runs there. The built kernel (`web/public/engine/astra-kernel.wasm`) is committed, so the app and astra's TypeScript front end build without Rust.
+- **Node 24+** (npm ships with Node) - for the web app and the catalog tools. Running, building and testing the app needs nothing else: no Rust and no JDK.
+- **Only for the catalog tools and the desktop checks:** a **JDK** (Temurin **21**; CI pins 21.0.12) and an [engine-java](https://github.com/AstraRocket/engine-java) checkout. `npm run openrocket:build`, `sync:components`, `sync:motor-digests`, `sync:preset-digests`, `check:ork`, `check:fields` and `npm run check -- desktop helpers` use the checkout named by `ENGINE_JAVA`, or else a sibling folder `<simulator>/../engine-java` (`web/scripts/lib/engineCheckouts.mjs`). Most contributors never need this; the catalogs are committed.
+- **Only if you change an engine:** that engine's repo and its own requirements (a JDK for engine-java, [rustup](https://rustup.rs/) for engine-astra), as its README describes.
 
-**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies. `engine-java/` and `engine-astra/` have **no** `npm install` (they use the bundled Gradle wrapper or cargo, plus plain-Node scripts):
+**Install** - `web/` and `website/` (the Help site, which `npm run docs:build` builds) have npm dependencies:
 
 ```bash
 cd web
@@ -43,7 +45,7 @@ npm install
 npm run check
 ```
 
-It covers `npm run build`, `npm run test` and `npm run test:e2e`, so there is no need to run those as well, and adds what they leave out: format, spell, knip, dupes, the repo checks, the docs typecheck and the astra kernel's fmt, clippy and `cargo test`, which CI gates too, and the engine audit, which no CI job runs. After a change to the `.ork` or `.rkt` writer, an importer or the catalogs, also run `npm run check -- desktop helpers`. Every step runs even after one fails, and a pass/fail table comes at the end. The steps are listed below under `npm run test:<step>` and `npm run typecheck:docs`.
+It covers `npm run build`, `npm run test` and `npm run test:e2e`, so there is no need to run those as well, and adds what they leave out: format, spell, knip, dupes, the repo checks and the docs typecheck, which CI gates too. After a change to the `.ork` or `.rkt` writer, an importer or the catalogs, also run `npm run check -- desktop helpers`. Every step runs even after one fails, and a pass/fail table comes at the end. The steps are listed below under `npm run test:<step>` and `npm run typecheck:docs`.
 
 **Run the app** (from `web/`):
 
@@ -67,21 +69,20 @@ npm run test:e2e:sections # the same suite one section at a time (shell, design,
                      # scripts/lib/e2eSectionList.mjs.
 npm run check        # THE ONE TO RUN BEFORE YOU PUSH, in place of build, test and
                      # test:e2e: every test and check in the project (all unit tests,
-                     # all e2e, the offline and update checks, format, spell, the
-                     # engine audit, the astra kernel), then one pass/fail table.
-                     # A step whose prerequisite is missing (desktop and helpers need
-                     # `npm run openrocket:build`, astra needs cargo) is SKIP in the
-                     # table, with the command that sets it up; named on its own, it
-                     # stops the run. The engine step needs a JDK and fails without one.
+                     # all e2e, the offline and update checks, format, spell, knip,
+                     # dupes, the repo checks, the docs typecheck), then one pass/fail
+                     # table. A step whose prerequisite is missing (desktop and helpers
+                     # need `npm run openrocket:build`) is SKIP in the table, with the
+                     # command that sets it up; named on its own, it stops the run.
 npm run check -- desktop helpers # only when named, after a change to the .ork or
                      # .rkt writer, an importer or the catalogs. desktop opens the
                      # files the app saves in desktop OpenRocket and compares every
                      # part read back with what the app's kernel flies; helpers
                      # compiles the Java helpers. Both need a JDK and
-                     # `npm run openrocket:build`, once and after each engine repin.
+                     # `npm run openrocket:build`, once and after each engine-java pin.
 npm run check -- <step> ... # only those steps, e.g. `npm run check -- repo desktop`
 npm run test:<step>  # one step of check: types, lint, build, format, spell, knip,
-                     # dupes, unit, repo, desktop, helpers, e2e, engine, astra
+                     # dupes, unit, repo, desktop, helpers, e2e
 npm run typecheck:docs # the docs step of check: `npm run typecheck` in website/
 npm run test:coverage # the unit suite with coverage and its floors. `check` leaves it
                      # out, since it repeats the unit suite; `npm run check -- coverage`
@@ -92,16 +93,16 @@ npm run test:quick   # the fast pass while you work, by hand or for an AI assist
 npm run metrics      # the figures docs/CODE_QUALITY.md grades on: function size, complexity,
                      # non-null assertions, casts, and the functions over each limit
 npm run dupes        # jscpd copy-paste check over src (see below); part of check
-npm run openrocket:build # clones and builds the OpenRocket commit the engine is
-                     # extracted from, into engine-java/.openrocket-build.
-                     # It runs engine-java's own `npm run openrocket:build`.
+npm run openrocket:build # clones and builds the OpenRocket commit engine-java is
+                     # extracted from, into .openrocket-build in the engine-java
+                     # checkout, by running that checkout's build-openrocket.mjs.
                      # ~350 s, which is why it is not a CI gate and you run it by hand.
 ```
 
 `npm run dupes` runs jscpd with `web/.jscpd.json`. It scans the TypeScript and TSX under `web/src` and fails on any repeated block of at least 45 tokens and 5 lines (the reported duplication threshold is 0%), so a copied helper, formula, parser step or option list fails the gate before the two copies can drift apart. Below that size, the repeats are JSX table and chart boilerplate. What it leaves out, and why:
 
 - `web/tests`: fixtures and parallel test cases repeat by design, and a scan of them reports hundreds of clones.
-- `src/engine/vendor` (generated) and `*.d.ts` (declarations mirror the engine's parallel signatures and hold no logic).
+- `src/engine/vendor` (the downloaded engine build) and `*.d.ts` (declarations mirror the engine's parallel signatures and hold no logic).
 - Import blocks (`ignorePattern`): two files importing the same modules is not duplicated logic.
 
 When it fails, move the shared code into one function, component, type or constant and call it from both places. When the repeat is structure that should stay separate (two charts drawing their series at different weights, say), wrap one copy in `// jscpd:ignore-start` and `// jscpd:ignore-end` (`{/* jscpd:ignore-start */}` inside JSX) with a one-line reason on the start marker.
@@ -124,7 +125,7 @@ A few house rules that keep the codebase consistent:
 - **A new lint rule is proven by planting a violation.** A rule can pass while checking nothing: `import-x/no-cycle` follows no import until its parser settings are in place. Plant one violation in each config block the rule has to reach, see it fail, and remove it.
 - **Script names say what they are for.** `test:*` is a check to run by hand and `gate:*` is a set CI runs, with one command per job. `web/tests/repo/docsMatchTheProject.test.ts` fails on a guide that names an npm script that does not exist, or that leaves out a job in `gates.yml`.
 - **Coverage floors sit about 2 points below actual,** in `web/vitest.config.ts`. Raise them as coverage grows. Lowering one needs a reason in the change that does it.
-- **Comments and test titles state the present constraint.** A comment says what holds and why; a test title says what it guards, not the bug it came from. No change history, issue or PR tags, audit finding IDs, dates or named people. `web/tests/repo/commentsStateTheConstraint.test.ts` scans comments and `describe`/`it`/`test` titles in `web/src` (not `src/engine/vendor`), `web/tests`, `web/e2e`, `web/scripts`, the config files at the `web` root, `web/index.html`, `website/src` and the website config, `engine-java` (not the upstream source, its patches or build output), `onshape`, `design`, the issue templates and the workflows for issue references (`#123`, `PR #12`, `issue 12`, `openrocket#123`), audit IDs (`finding 12`, an ID beside the word audit or finding), ISO dates, and history phrases such as "until now", "previously", "used to be" and "we now". String literals and Markdown are not scanned. A line that needs one of these for a present-tense reason goes in the test's `ALLOWED` list with that reason.
+- **Comments and test titles state the present constraint.** A comment says what holds and why; a test title says what it guards, not the bug it came from. No change history, issue or PR tags, audit finding IDs, dates or named people. `web/tests/repo/commentsStateTheConstraint.test.ts` scans comments and `describe`/`it`/`test` titles in `web/src` (not `src/engine/vendor`), `web/tests`, `web/e2e`, `web/scripts`, the config files at the `web` root, `web/index.html`, `website/src` and the website config, `onshape`, `design`, the issue templates and the workflows for issue references (`#123`, `PR #12`, `issue 12`, `openrocket#123`), audit IDs (`finding 12`, an ID beside the word audit or finding), ISO dates, and history phrases such as "until now", "previously", "used to be" and "we now". String literals and Markdown are not scanned. A line that needs one of these for a present-tense reason goes in the test's `ALLOWED` list with that reason.
 
 ## Where a number comes from
 
@@ -165,35 +166,33 @@ Windows is never tested for: a Windows tablet runs desktop programs, and it repo
 
 **Known gaps.** A browser set to "request desktop site" changes its user agent, so the fallback sees a desktop (`formFactors` is not fooled). ChromeOS is a desktop to the fallback. Tests stub `window.matchMedia`, `navigator.userAgent` and `navigator.userAgentData`; see `tests/services/app/device.test.ts` and `tests/components/layout/FileMenu.test.tsx`.
 
-## Working on the engine
+## Engines
 
-Most contributions don't touch the engine. If you do:
+The engine builds the app runs are committed in `web/`: the files the WebAssembly builds load (`astra-kernel.wasm`, `openrocket-engine.wasm`, `openrocket-engine.wasm-runtime.js`) in `web/public/engine/`, and the JS build in `web/src/engine/vendor/openrocket-engine.mjs`. Dev, the build, the tests, CI and the deploy use them as they are, and nothing downloads or builds an engine.
 
-- **Before patching a kernel file to change flight behavior, try a `SimulationListener` first.** The bridge can add one to `SimulationConditions`, which costs no patched file, no `DIVERGENCE.txt` re-bless, and leaves the default path byte-identical because the listener is simply not attached when the feature is off. `api/GuideClearanceListener.java` is the worked example; see [**The extracted engine**](./ARCHITECTURE.md#the-extracted-engine-engine-javasrcjava) for the hooks it relies on and the two traps.
-- **Don't edit the extracted OpenRocket sources under `engine-java/src/java/` directly** - they track OpenRocket's **unstable** branch. Necessary tweaks go through a documented override in `engine-java/patches/` (see also `engine-java/ATTRIBUTION.md`).
-- AstraRocket's own engine glue - the `@JSExport` facade, the component-tree builder, overrides, etc. - lives in `engine-java/src/api/`. That's fair game.
-- Changing the engine requires a **JDK** (see **Requirements** above) and rebuilding **both** targets (WASM-GC is the default backend, JS the fallback):
+- **`npm run engines`** (`web/scripts/copy-engines.mjs`) copies those files from the engine checkouts' `dist/` folders (`<simulator>/../engine-astra/dist` and `<simulator>/../engine-java/dist`; `ENGINE_ASTRA` or `ENGINE_JAVA` names another checkout), and writes `web/engines.json`: each engine's version (from engine-astra's `kernel/Cargo.toml` and engine-java's `package.json`) and the OpenRocket build engine-java is extracted from (its `extract/UPSTREAM`). It stops when a `dist/` file is missing.
 
-  ```bash
-  cd engine-java
-  node build-engine.mjs           # builds + vendors BOTH targets (the default)
-  ```
+**Updating an engine:** make the change in the engine's repo and build it there (`npm run build`), run `npm run engines` here, run the checks, and commit the copied files with `engines.json`.
 
-- **Keep the Java change and _both_ regenerated artifacts (`.mjs` + `.wasm`) in the same PR**: they must stay in sync, or the app runs stale physics (and the two backends must match).
-- **astra** (`engine-astra/`) has its own guide, [engine-astra/README.md](../engine-astra/README.md): the Rust toolchain, building and vendoring the kernel, the saved answers it is held to, and the checks a change needs before it counts as done. A kernel change ships with its rebuilt `astra-kernel.wasm`. CI runs the Rust checks, the byte comparison of the vendored kernel and the comparison of the vendored loader (the `astra` and `astra-wasm` jobs below), and the unit suite checks the scorecard floors; the compare run, the bench and rewriting the scorecards with `npm run score:astra` are run by hand.
+Most contributions don't touch the engines. If you do, work in the engine's repo and follow its README ([engine-java](https://github.com/AstraRocket/engine-java#readme), [engine-astra](https://github.com/AstraRocket/engine-astra#readme)): how to build it, the extraction and patch rules for OpenRocket's sources, the parity and validation checks, and the saved answers astra is held to. Some rules that shape a change from the app's side:
+
+- **Before patching an OpenRocket file in engine-java to change flight behavior, try a `SimulationListener` first.** The bridge can add one to `SimulationConditions`, which costs no patched file, no `DIVERGENCE.txt` re-bless, and leaves the default path byte-identical because the listener is simply not attached when the feature is off. `api/GuideClearanceListener.java` is the worked example; see [**The extracted engine**](./ARCHITECTURE.md#the-extracted-engine-engine-java) for the hooks it relies on and the two traps.
+- **engine-java's extracted OpenRocket sources (`src/java/`) are not edited directly** - they track OpenRocket's **unstable** branch. Necessary tweaks go through a documented override in its [`patches/`](https://github.com/AstraRocket/engine-java/tree/dev/patches) (see also its [`ATTRIBUTION.md`](https://github.com/AstraRocket/engine-java/blob/dev/ATTRIBUTION.md)). AstraRocket's own engine glue (the `@JSExport` facade, the component-tree builder, overrides) lives in its `src/api/`.
+- **Tests that compare the app with engine source** (OpenRocket's Java in engine-java's `src/java`, engine-java's facade, engine-astra's recorded fixtures and `DIVERGENCE.md`) read the checkout `ENGINE_JAVA` or `ENGINE_ASTRA` names, else the sibling folder, and are skipped when there is none, as in CI. The kernel recording tests write fixtures into the engine-astra checkout.
+- **astra** is checked from the app's side by the contract suite and, with an engine-java checkout, the scorecard floors in the unit suite; the compare run, the bench and rewriting the scorecards with `npm run score:astra` are run by hand.
 
 ## Catalog tools
 
-The reference catalogs - motors and components - are **build artifacts** under `web/public/data/`, regenerated by scripts in `web/scripts/` and committed. The app fetches them at runtime rather than bundling them, so a refresh can ship without rebuilding (see **Catalog publishing** below). Run them from `web/`. The sync scripts need only Node; `sync:components` and the two digest steps also need a JDK, and every step that reads OpenRocket needs the build `npm run openrocket:build` makes of the engine's commit:
+The reference catalogs - motors and components - are **build artifacts** under `web/public/data/`, regenerated by scripts in `web/scripts/` and committed. The app fetches them at runtime rather than bundling them, so a refresh can ship without rebuilding (see **Catalog publishing** below). Run them from `web/`. The sync scripts need only Node; `sync:components` and the two digest steps also need a JDK, and every step that reads OpenRocket needs an engine-java checkout (`ENGINE_JAVA`, else `<simulator>/../engine-java`) and the build `npm run openrocket:build` makes of the commit it pins:
 
 ```bash
 cd web
 npm run sync:all                     # every step below, in this order, stopping at the first failure
-npm run openrocket:build             # clone and build OpenRocket at engine-java/extract/UPSTREAM, with the parts database it pins
+npm run openrocket:build             # clone and build OpenRocket at the engine-java checkout's extract/UPSTREAM, with the parts database it pins
 npm run sync:motors                  # sweep thrustcurve.org → a staged motor catalog (~1,150 motors), not yet in public/data
 npm run sync:motor-digests           # after sync:motors: OpenRocket's motor digests → public/data/motors.generated.json (needs a JDK and the build)
 npm run sync:materials               # OpenRocket's material database + ours → public/data/materials.generated.json (97 materials)
-#   reads the extractor's own .openrocket-src, or --src <openrocket checkout>. The app's OWN materials
+#   reads the engine-java checkout's .openrocket-src, or --src <openrocket checkout>. The app's OWN materials
 #   (adhesives, and corrections to upstream values that are wrong) are in scripts/data/materials.app.json,
 #   hand-maintained; this merges them in but never writes to that file. Every row keeps a `kind` saying
 #   which input it came from, and `extract --check` holds the upstream rows to upstream.
@@ -205,7 +204,7 @@ npm run sync:preset-digests          # after sync:components: each part's digest
 #   runs scripts/preset-digests/PresetDump.java against the build
 npm run check:digests                # the digest coverage per type, and a failure below the floors the publish step holds the catalogs to
 npm run sync:examples                # OpenRocket's example rockets → public/examples/ (16 designs, ~1.3 MB)
-#   pulls from the commit engine-java/extract/UPSTREAM pins, and strips each file's stored flight data
+#   pulls from the commit the engine-java checkout's extract/UPSTREAM pins, and strips each file's stored flight data
 #   (90% of the bytes). --src <full-openrocket-checkout> to work offline; the extractor's own sparse
 #   .openrocket-src does NOT have them (it is limited to core/src/main/java).
 npm run sync:contributors            # GitHub contributors → public/data/contributors.generated.json (About dialog)
@@ -217,18 +216,13 @@ npm run sync:nozzle-exits -- --source <path>   # mmrocket-sim's published nozzle
 #   motor catalog refresh changes a designation, or when mmrocket-sim publishes a new nozzles.json.
 ```
 
-**The pinned build.** The catalogs are built against the OpenRocket commit the engine is extracted from (`ref` in `engine-java/extract/UPSTREAM`), the same build the desktop checks use. `npm run openrocket:build` (engine-java's `build-openrocket.mjs`) fetches that commit into `engine-java/.openrocket-build` (gitignored), checks out the parts database it pins as its submodule, and builds it. Every step that reads OpenRocket refuses a build of any other commit, because a digest is right only for the build it was computed with. Bumping `UPSTREAM` therefore moves the catalogs too: rebuild, then rerun the sync steps.
+**The pinned build.** The catalogs are built against the OpenRocket commit engine-java is extracted from (`ref` in the engine-java checkout's `extract/UPSTREAM`, the same commit as `java.openrocket.ref` in `web/engines.json` for the pinned release), the same build the desktop checks use. `npm run openrocket:build` runs engine-java's `build-openrocket.mjs` in that checkout, which fetches the commit into the checkout's `.openrocket-build` (gitignored), checks out the parts database it pins as its submodule, and builds it. Every step that reads OpenRocket refuses a build of any other commit, because a digest is right only for the build it was computed with. Bumping `UPSTREAM` therefore moves the catalogs too: rebuild, then rerun the sync steps.
 
-**Verified Gradle downloads.** Gradle runs what it downloads, so all three Gradle builds (the engine in `engine-java/`, the pristine reference in `engine-java/reference/`, and upstream's build in `.openrocket-build`) check every Maven and plugin artifact against a committed SHA-256. A build that resolves anything unrecorded, or anything whose bytes changed, stops with "Dependency verification failed".
-
-- Before Gradle starts, the wrapper is checked against `engine-java/gradle-pins.mjs`: its jar must be the one Gradle published for its version, and the distribution must carry Gradle's published checksum. engine-java's wrapper states it in `distributionSha256Sum`; upstream's checkout gets the pinned value written in for the build and put back afterward.
-- **Bumping `UPSTREAM`:** run `npm run openrocket:build -- --write-verification` to record the new commit's dependencies into `engine-java/extract/upstream-verification-metadata.xml`, review what changed, then build again without the flag.
-- **Changing engine-java's dependencies:** run Gradle with `--write-verification-metadata sha256 --rerun-tasks` and the tasks that use them (`classes generateJavaScript buildWasmGC` for the engine; `-p reference classes` for the reference build), and review the change to the `gradle/verification-metadata.xml` it writes. `--rerun-tasks` matters: TeaVM fetches source jars only while it compiles.
-- **A new Gradle version:** add its distribution and wrapper jar checksums (`services.gradle.org/distributions/<file>.sha256`) to `gradle-pins.mjs`, and the distribution checksum to `engine-java/gradle/wrapper/gradle-wrapper.properties`.
+**Verified Gradle downloads.** Upstream's build in `.openrocket-build` checks every Maven and plugin artifact against a SHA-256 engine-java records (`extract/upstream-verification-metadata.xml`), and its Gradle wrapper against engine-java's `gradle-pins.mjs`. A build that resolves anything unrecorded, or anything whose bytes changed, stops with "Dependency verification failed". When engine-java bumps `UPSTREAM`, `npm run openrocket:build -- --write-verification` records the new commit's dependencies; review what changed, then build again without the flag. The rest of engine-java's Gradle verification is described in [its README](https://github.com/AstraRocket/engine-java#build).
 
 **Staging.** The motor and parts catalogs are each made in two steps, and only the digest step writes them. `sync-motors.mjs` and `sync-components.mjs` write their rows to a staging file in the system temp folder, named for the checkout so two checkouts never share one (`web/scripts/lib/catalogStaging.mjs`), not to `public/data`. `sync-motor-digests.mjs` and `sync-preset-digests.mjs` read the staged catalog, add the digests, write the finished catalog to `public/data`, refresh `manifest.json` and remove the staged file. A digest step that fails leaves `public/data` holding the last finished catalog, and running it again reads the same staged file. Run on its own, with nothing staged, a digest step reads and rewrites the catalog already in `public/data`. `sync:materials` and `sync:contributors` write their own files and refresh the manifest too.
 
-The parts catalog takes both steps, in that order. `sync-components.mjs` reads the two sets of `.orc` files desktop's parts library reads: the community database and the files OpenRocket packs into its build (the legacy manufacturer files, several parachute makers and `RailButton_Database.orc`). The submodule's database has to match the copy the build packed file for file (line endings aside); a stale build stops the run, and `npm run openrocket:build` makes it again. A part's material is looked up the way desktop's loader does it: in the part's own file by type and exact name, then among desktop's built-in materials (read from the build by `scripts/preset-digests/MaterialDump.java`; name compared ignoring case), and with neither the part gets density 0. A row is dropped only when an earlier one matches it in every field, and for a parachute that includes the line count, line length, packed size and materials the digest step later fills in (`scripts/lib/partRows.mjs`), because desktop keeps parts that share a part number and tells them apart by digest. Nose cone rows carry their wall and shoulder; rail buttons are a catalog type of their own.
+The parts catalog takes both steps, in that order. `sync-components.mjs` reads the two sets of `.orc` files desktop's parts library reads: the community database and the files OpenRocket packs into its build (the legacy manufacturer files, several parachute makers and `RailButton_Database.orc`). The database the build checked out has to match the copy the build packed file for file (line endings aside); a stale build stops the run, and `npm run openrocket:build` makes it again. A part's material is looked up the way desktop's loader does it: in the part's own file by type and exact name, then among desktop's built-in materials (read from the build by `scripts/preset-digests/MaterialDump.java`; name compared ignoring case), and with neither the part gets density 0. A row is dropped only when an earlier one matches it in every field, and for a parachute that includes the line count, line length, packed size and materials the digest step later fills in (`scripts/lib/partRows.mjs`), because desktop keeps parts that share a part number and tells them apart by digest. Nose cone rows carry their wall and shoulder; rail buttons are a catalog type of their own.
 
 `sync-preset-digests.mjs` then adds what only OpenRocket's loader knows, matched on type, manufacturer, part number and description (or type, manufacturer and part number when that names one part): the digest a saved `.ork` needs to keep its link to the part, and the part's stated mass. The manufacturer matches under any name desktop knows the maker by ("LOC Precision" is desktop's "LOC/Precision"), the part number is compared trimmed and then takes desktop's spelling, trailing spaces included, and parts that share all four but differ in size each take the preset of their own size. A stated mass becomes the row's `materialDensity`, the mass divided by the part's volume, and the volume is measured in the app's own engine (`scripts/lib/presetVolume.mjs`) because OpenRocket builds disagree on a preset's volume. A parachute's stated mass becomes its mass override, and a parachute row also takes the line count and length, packed size, and canopy and line materials desktop applies when the part is picked. A rail button's mass override is the button, screw and nut masses from its file, and a stated drag coefficient becomes its drag override. Both digest steps refuse to write a catalog in which a row that is in both the previous and the new catalog lost its digest, or one below the floors in `scripts/lib/digestCoverage.mjs`. A row the source dropped takes its digest with it; that is reported, not refused.
 
@@ -236,11 +230,11 @@ The parts catalog takes both steps, in that order. `sync-components.mjs` reads t
 
 `diff:motors` lists which motors were added, removed or changed between two motor catalogs, matched on the row key, with the fields that changed. The sync workflow runs it against the `data` branch's copy before publishing, so each run's job summary says what ThrustCurve changed, and the run's front page carries a notice with the counts when anything did. Locally, keep a copy of `public/data/motors.generated.json` before a refresh and run `npm run diff:motors -- <that copy>` afterward.
 
-Examples are the one artifact here that is **not** published to the `data` branch: they are pinned to the engine's upstream ref, so they change with a rebuild rather than on a schedule, and they are precached so an example opens offline. Re-run `sync:examples` when bumping `extract/UPSTREAM`; `exampleLibrary.test.ts` fails if the index's ref and `UPSTREAM` disagree.
+Examples are the one artifact here that is **not** published to the `data` branch: they are pinned to the engine's upstream ref, so they change with a rebuild rather than on a schedule, and they are precached so an example opens offline. Re-run `sync:examples` after pinning an engine-java release built from a new OpenRocket commit; `exampleLibrary.test.ts` fails if the index's ref and the engine-java checkout's `extract/UPSTREAM` disagree (it is skipped without a checkout).
 
 ## Catalog publishing
 
-Catalogs do not ride along with a deploy. `.github/workflows/sync-catalogs.yml` (Mondays at 06:00 UTC; on a push to `master` that changes `web/scripts/`, the workflow, the vendored engine or the `engine-java` pin; and by **Run workflow**, which can regenerate just the motors or just the components) regenerates the motor and component catalogs and pushes them, with a manifest of just those two, to an orphan **`data`** branch, which jsDelivr serves. It sets up Java, builds OpenRocket at the commit in `engine-java/extract/UPSTREAM` (`npm run openrocket:build`, which brings in the parts database that commit pins), and runs `sync:motors` then `sync:motor-digests`, and `sync:components` then `sync:preset-digests`, against it, then `check:digests`, which fails the run before it publishes if either catalog has fewer digests than its floor (`scripts/lib/digestCoverage.mjs`) and puts the coverage per type in the job summary. It starts from the catalogs already on the `data` branch and never commits the copy under `web/public/data`. It publishes only `motors.generated.json` and `components.generated.json`, with a manifest that names only those two, and removes any materials or contributors file an earlier run left on the branch. After the push it asks jsDelivr to purge the two catalogs and then the manifest, so a refresh does not wait up to 12 hours for the CDN copy to expire; a failed purge is a warning, not a failure. Every action the workflow uses is pinned by commit SHA, because the job holds a write token for the branch the live app reads. The built app reads that branch via `VITE_DATA_BASE` (set in `deploy.yml`), so **a catalog refresh goes live without rebuilding or redeploying the app**.
+Catalogs do not ride along with a deploy. `.github/workflows/sync-catalogs.yml` (Mondays at 06:00 UTC; on a push to `master` that changes `web/scripts/`, the workflow or the engine versions in `web/engines.json`; and by **Run workflow**, which can regenerate just the motors or just the components) regenerates the motor and component catalogs and pushes them, with a manifest of just those two, to an orphan **`data`** branch, which jsDelivr serves. It sets up Java, checks out AstraRocket/engine-java at the tag `v<java.version>` from `web/engines.json` into `engine-java/` with `ENGINE_JAVA` pointing at it, builds OpenRocket at the commit that checkout's `extract/UPSTREAM` names (`npm run openrocket:build`, which brings in the parts database that commit pins), and runs `sync:motors` then `sync:motor-digests`, and `sync:components` then `sync:preset-digests`, against it, then `check:digests`, which fails the run before it publishes if either catalog has fewer digests than its floor (`scripts/lib/digestCoverage.mjs`) and puts the coverage per type in the job summary. It starts from the catalogs already on the `data` branch and never commits the copy under `web/public/data`. It publishes only `motors.generated.json` and `components.generated.json`, with a manifest that names only those two, and removes any materials or contributors file an earlier run left on the branch. After the push it asks jsDelivr to purge the two catalogs and then the manifest, so a refresh does not wait up to 12 hours for the CDN copy to expire; a failed purge is a warning, not a failure. Every action the workflow uses is pinned by commit SHA, because the job holds a write token for the branch the live app reads. The built app reads that branch via `VITE_DATA_BASE` (set in `deploy.yml`), so **a catalog refresh goes live without rebuilding or redeploying the app**.
 
 The deployed app reads the motors and components from the `data` branch and nowhere else, so it never shows a catalog older than the published one. Its build leaves its own copy of the two out of the output and the precache (`vite.config.ts`). Offline, the service worker answers from its cached download, which `src/services/app/warmCatalogs.ts` fetches in the background on the first visit. The copy committed under `web/public/data/` is what dev, preview and the tests read; refresh it by running the scripts above and committing.
 
@@ -300,7 +294,7 @@ Open a PR from your branch to **`dev`** (or to **`hotfix`** for a hotfix, see [B
 2. The underlying cause.
 3. How you fixed it.
 
-Make sure `npm run check` passes (every test and check in the project), and that you've checked the change in the browser. Add or update tests for any logic you touch under `web/src/services` or `web/src/engine`. Keep engine `.mjs`/`.wasm` regenerations in the same PR as their Java changes.
+Make sure `npm run check` passes (every test and check in the project), and that you've checked the change in the browser. Add or update tests for any logic you touch under `web/src/services` or `web/src/engine`. An engine change is made in that engine's repo; a PR here that needs it copies the new build in with `npm run engines` and commits it.
 
 What CI gates on the PR itself (`.github/workflows/gates.yml`):
 
@@ -312,15 +306,12 @@ What CI gates on the PR itself (`.github/workflows/gates.yml`):
 | `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`          |
 | `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways  |
 | `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                     |
-| `engine`         | `npm run extract:check` and both scorecard floor checks in `engine-java/` (Node only, no JDK)                  |
-| `astra`          | `npm run check` in `engine-astra/`: `cargo fmt --check`, `cargo clippy` (warnings as errors) and `cargo test` |
-| `astra-wasm`     | on Windows: the kernel's release build must equal the vendored `web/public/engine/astra-kernel.wasm`, and `web/src/engine/vendor/astra/` must equal `engine-astra/ts/` (`build-kernel.mjs --loader-check`) |
 
 `.github/workflows/dependency-audit.yml` runs `npm audit --omit=dev` in `web/` and `website/`, the packages that end up in what users load. It reads only the lock files, so it installs nothing and runs no dependency code. It runs on a pull request or a push to `master` that changes a lockfile, on Mondays at 07:00 UTC (after the catalog sync) for advisories against packages already in use, and by hand; not on every pull request, so a new advisory against an untouched package does not turn unrelated work red. Fix a failure with `npm audit fix` in that folder, or an `overrides` entry in its `package.json` when the fix is in a dependency's dependency.
 
-Parity and the engine rebuild are not CI gates. After a change under `engine-java/` or to the vendored engine, run `npm run audit` in `engine-java/` (needs a JDK): parity, a rebuild that fails if the vendored engine binaries are not a build of the source, the extraction check, the pinned upstream date, and the aero scorecards. It stops at the first failure and names the step.
+No job here checks out an engine or checks one. Each engine repo runs its own CI (`.github/workflows/ci.yml`) and its own pre-release checks, such as engine-java's parity and validation (see [engine-java's tests](https://github.com/AstraRocket/engine-java#tests) and [engine-astra's "Before a change counts as done"](https://github.com/AstraRocket/engine-astra#before-a-change-counts-as-done)). The tests here that read engine source skip without a checkout, as they do in CI.
 
-The checks against desktop OpenRocket are not CI gates either, since they need a JDK and a build of OpenRocket. They run against the commit the engine is extracted from (`ref` in `engine-java/extract/UPSTREAM`), which `npm run openrocket:build` clones and builds, and they refuse a build of any other commit. The catalog sync scripts read the same build. `npm run check:ork` in `web/` opens the `.ork` and `.rkt` files the app writes in desktop; `orkDesktopSamples.test.ts` writes them when `ORK_SAMPLES_DIR` is set (see `web/scripts/check-ork-opens.mjs`). `npm run check:fields` reads every part of those files back in desktop and compares it with what the app's kernel flies, which the samples test writes beside each file (see `web/scripts/check-desktop-fields.mjs`). Run `npm run check -- desktop`, which does all three, after changing anything either writer emits or anything the bridge builds. The catalog Java helpers under `web/scripts/` (`MotorDump.java`, `PresetDump.java`, `MaterialDump.java`) compile when a sync step runs them, by hand or in the catalog workflow. `npm run check -- helpers` (a step that runs only when named) compiles every Java helper under `web/scripts/`, the `ork-check/` programs included, with `engine-java`'s `ComponentFields.java`.
+The checks against desktop OpenRocket are not CI gates either, since they need a JDK and a build of OpenRocket. They run against the commit engine-java is extracted from (`ref` in the engine-java checkout's `extract/UPSTREAM`), which `npm run openrocket:build` clones and builds, and they refuse a build of any other commit. The catalog sync scripts read the same build. `npm run check:ork` in `web/` opens the `.ork` and `.rkt` files the app writes in desktop; `orkDesktopSamples.test.ts` writes them when `ORK_SAMPLES_DIR` is set (see `web/scripts/check-ork-opens.mjs`). `npm run check:fields` reads every part of those files back in desktop and compares it with what the app's kernel flies, which the samples test writes beside each file (see `web/scripts/check-desktop-fields.mjs`). Run `npm run check -- desktop`, which does all three, after changing anything either writer emits or anything the bridge builds. The catalog Java helpers under `web/scripts/` (`MotorDump.java`, `PresetDump.java`, `MaterialDump.java`) compile when a sync step runs them, by hand or in the catalog workflow. `npm run check -- helpers` (a step that runs only when named) compiles every Java helper under `web/scripts/`, the `ork-check/` programs included, with the engine-java checkout's `src/api/java/api/ComponentFields.java`.
 
 Every change goes through the change audit in [`docs/AUDIT_PROMPT_CHANGES.md`](./AUDIT_PROMPT_CHANGES.md) before it is called done, and every fix for an audit finding ships with a test whose expected value comes from the kernel, the Java or desktop and that fails without the fix ("Fixes" in [`docs/AUDIT_PROMPT.md`](./AUDIT_PROMPT.md)).
 
@@ -336,9 +327,9 @@ The service worker checks (`npm run e2e:update`, `npm run e2e:offline-data` and 
 
 The axe scans (`a11y.spec.ts`, `a11y-phone.spec.ts`) are not in `CORE_SPECS`. There are about 300 of them, and on a runner's two workers they take longer than a pull request should wait. They run in the full suite.
 
-Each `gates.yml` job that installs npm dependencies restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed. The `astra` jobs install the toolchain `engine-astra/rust-toolchain.toml` pins with rustup and cache the crates.io downloads: `astra` caches them and the kernel's `target` folder, keyed on `rust-toolchain.toml` and `Cargo.lock`; `astra-wasm` caches only the downloads, keyed on `Cargo.lock`, and builds clean.
+Each `gates.yml` job that installs npm dependencies restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed. A job that builds or tests the app uses the engine builds committed in `web/`; none downloads or builds an engine.
 
-`astra-wasm` runs on Windows because the kernel's build is byte-reproducible across machines and paths but not across operating systems: each panic location in the `.wasm` holds a source path with the host's separator. Vendor the kernel with `npm run build` in `engine-astra/` on Windows, after any kernel edit, even one that only moves lines. The compare run, the bench and rewriting the scorecards with `npm run score:astra` stay manual (the unit suite checks the scorecard floors) (`engine-astra/README.md`, "Before a change counts as done").
+The astra compare run, the bench and rewriting the scorecards with `npm run score:astra` stay manual (with an engine-java checkout, the unit suite checks the scorecard floors).
 
 `gates.yml` is a reusable workflow, which `ci.yml` calls on a PR. Add a gate to `gates.yml`, not to `ci.yml`.
 
@@ -349,7 +340,7 @@ A PR into `dev`, `beta`, `hotfix` or `master` runs the same gates. A merge into 
 |                                                         | For                                                                                          | Example                                         |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | **`.test.ts`** (Vitest, node)                           | Pure logic: parsers, transforms, conversions, stores. Most tests are these.                  | `prefs/units.test.ts`                           |
-| **`.kernel.test.ts`** (Vitest, node, the real engine)   | App-side copies of kernel math checked against the vendored engine. Part of `npm run test`.  | `services/design/geometryParity.kernel.test.ts` |
+| **`.kernel.test.ts`** (Vitest, node, the real engine)   | App-side copies of kernel math checked against the downloaded engine. Part of `npm run test`.  | `services/design/geometryParity.kernel.test.ts` |
 | **`.test.tsx`** (Vitest + React Testing Library, jsdom) | A rule that lives in a component and has no service to test instead.                         | `components/common/UnitChip.test.tsx`           |
 | **`e2e/*.spec.ts`** (Playwright)                        | Whole journeys, and anything needing the real engine, layout or persistence across a reload. | `e2e/units.spec.ts`                             |
 
@@ -371,26 +362,9 @@ Occasional, advanced tasks - you won't need them for a typical change.
 
 ### Validation & fidelity tests
 
-Two harnesses guard the engine (both need Node 24+, and parity also needs a JDK; run from the repo root):
+The engines' own harnesses (engine-java's parity test, which proves the TeaVM WASM-GC and JS builds return numbers identical to the JVM, its aero validation against wind-tunnel anchors, its differential check against pristine upstream, and engine-astra's recorded goldens) live in the engine repos and run there. Their scripts and what each does are in [engine-java's README](https://github.com/AstraRocket/engine-java#tests) and [engine-astra's README](https://github.com/AstraRocket/engine-astra#tests-and-saved-answers).
 
-```bash
-# 1. Parity test - proves BOTH browser engines (TeaVM WASM-GC and JS) return numbers
-#    identical to the reference JVM. Builds and vendors the shipped engine (the scenarios
-#    compile into every build, exported as runParity()), runs the same scenarios on the
-#    JVM (Gradle's parityJvm) and on each target, and diffs them line by line. Both
-#    targets by default; --js / --wasm narrow it to one.
-node engine-java/test/parity/parity.mjs
-
-# 2. Aero validation - scores the engine against wind-tunnel anchors (ARCAS /
-#    Basic Finner / HB-2).
-node engine-java/validation/score.mjs               # classic Extended Barrowman
-node engine-java/validation/score.mjs --supersonic  # with the supersonic-aero model on
-node engine-java/validation/score.mjs --strict      # exit 1 on any gate-point failure
-```
-
-From inside `engine-java/` these have shorter names: `npm run parity`, `npm run validate`, `npm run build`. Same scripts, no dependencies to install - see `engine-java/README.md`.
-
-The parity scenarios compile into **every** build and ship in the engine (about 2% of its size, never run by the app), so parity checks the exact binary users get: a separate harness build would link a different set of code. After any engine change run `npm run audit` in `engine-java/`, which runs the parity test along with the other engine checks.
+The parity scenarios compile into **every** engine-java build and ship in the engine (about 2% of its size, never run by the app), so parity checks the exact binary users get.
 
 ### Other scripts
 
@@ -401,7 +375,7 @@ The scripts the sections above do not cover, by folder.
 | script | what it does |
 | --- | --- |
 | `npm run format` | `prettier --write .`, the fix for a `format:check` failure |
-| `npm run lint` / `npm run typecheck` | the two halves of `build` on their own; lint covers `engine-astra/ts` and `engine-astra/contract` too |
+| `npm run lint` / `npm run typecheck` | the two halves of `build` on their own |
 | `npm run e2e:ui` | Playwright's interactive UI mode |
 | `npm run contract` | the engine contract scenarios (`tests/contract/`, `docs/ENGINE.md`) on or-js against their golden files; `-- --wasm` adds or-wasm |
 | `npm run contract:gen` | rewrite `tests/contract/scenarios/` from `public/examples/` |
@@ -411,30 +385,10 @@ The scripts the sections above do not cover, by folder.
 | `npm run gen:icons` | the PWA icons in `public/`, from `public/favicon.svg` on the boot splash's background color |
 | `npm run build:inc` | bump the patch version and date in `package.json` (what `version.sh` and `pushversion.sh` call) |
 | `npm run updates` | `npm-check-updates`, a report of newer versions; read [DEPENDENCIES.md](./DEPENDENCIES.md) before acting on it |
+| `npm run engines` | copy the engine builds from the engine checkouts into `web/` and record their versions (see [Engines](#engines)) |
 
-`engine-java/`:
+The engines' own scripts are listed in their READMEs: [engine-java](https://github.com/AstraRocket/engine-java#build) and [engine-astra](https://github.com/AstraRocket/engine-astra#build).
 
-| script | what it does |
-| --- | --- |
-| `npm run build:js` / `npm run build:wasm` | build and vendor one target only |
-| `npm run parity:js` / `npm run parity:wasm` | parity on one target only |
-| `npm run parity:golden` | rewrite the parity golden, for a deliberate physics change only; it says how many values moved |
-| `npm run validate:supersonic` | aero validation with the supersonic model on; CI runs it with `-- --check-floors` |
-| `npm run validate:strict` | aero validation that exits 1 on any gate-point failure |
-| `npm run reference` / `npm run reference:show` | the differential check against pristine upstream core (`engine-java/reference/README.md`) |
+### Upgrading OpenRocket
 
-`engine-astra/`: `npm run goldens` replays every design input through engine-java's facade on the JVM (`src/astra/GoldenMain.java`) and writes the answers astra is held to under `kernel/tests/java` (needs a JDK; set `ENGINE_JAVA` when engine-java is not beside `engine-astra/`). See `engine-astra/README.md`.
-
-### Re-extraction / upgrading OpenRocket
-
-The extracted OpenRocket sources are a committed snapshot - you only touch this when adopting a newer OpenRocket. `engine-java/extract/extract.mjs` regenerates `src/java/` from the OpenRocket commit pinned in `extract/UPSTREAM`, which it fetches itself, and overlays the patches in `patches/`. `--src` (or `OPENROCKET_SRC`) points it at another tree instead (repo checkout, plain source tree, or an extracted `-sources.jar`):
-
-```bash
-cd engine-java
-npm run extract:check        # verify only, against the pinned commit: report drift & missing files (CI runs this)
-npm run extract              # regenerate src/java/ from the pinned commit
-npm run extract:bless        # re-record extract/DIVERGENCE.txt and SHIMS.txt, after reviewing each change
-node extract/extract.mjs --check --src /path/to/openrocket   # the same check against another tree
-```
-
-`--check` writes nothing; it reports any manifest file missing upstream (version mismatch) and any extracted file that differs from `upstream (+patch)`. To adopt a newer OpenRocket, bump `ref` and `date` together in `extract/UPSTREAM` (`npm run audit` fails a date that does not match the commit), re-diff each file in `patches/` against the new upstream, re-extract, review every line the "patch(es) changed since the last bless" report names, then `npm run extract:bless` (refused for a tree given by `--src` or `OPENROCKET_SRC`: the baselines must come from the pinned commit) and rebuild. Record what the bump changed, and every golden value it moved, in `patches/LEDGER.md` under "Repinned to upstream".
+Adopting a newer OpenRocket happens in engine-java: re-extracting its sources, re-diffing its patches and re-recording its baselines are described in [engine-java's README](https://github.com/AstraRocket/engine-java#extraction--upgrading-openrocket). Once engine-java builds from the new commit, copy that build in with `npm run engines`, which writes the new `java.openrocket` pin into `web/engines.json`. Then, with that engine-java checkout, run `npm run openrocket:build` and the catalog sync steps (`sync:all`), re-run `sync:examples`, and run `npm run check -- desktop helpers`.

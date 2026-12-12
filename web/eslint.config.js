@@ -34,8 +34,7 @@ const banLayers = (...layers) => {
 };
 
 /**
- * The type-aware set every TypeScript file gets. Its project is web's `tsconfig.json`, which also holds
- * engine-astra's TypeScript.
+ * The type-aware set every TypeScript file gets.
  * @param {string[]} files
  * @returns {import('typescript-eslint').ConfigWithExtends}
  */
@@ -69,29 +68,6 @@ const productionCode = (files, nonNull = NON_NULL_OUTSIDE_INDEX) => ({
     complexity: ['error', { max: 30 }],
   },
 });
-
-/**
- * engine-astra's TypeScript ships in the app (its loader copied into src/engine/vendor/astra/, its fairing reader and
- * contract types imported as source), so it is held to what web's source is.
- * ESLint lints a file with the config nearest to it, and only files under that config's directory, so
- * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts and engine-astra/contract.
- */
-export const engineAstraConfig = tseslint.config(
-  {
-    ...typeChecked(['ts/**/*.ts', 'contract/**/*.ts']),
-    rules: {
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/no-misused-promises': 'error',
-    },
-  },
-  // engine-astra imports nothing from the app, so `must` is not there to use.
-  productionCode(['ts/**/*.ts', 'contract/**/*.ts'], {
-    ...NON_NULL_OUTSIDE_INDEX,
-    message: 'Narrow the value, or throw where the code guarantees it.',
-  }),
-  prettier,
-);
 
 export default tseslint.config(
   {
