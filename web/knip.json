@@ -14,5 +14,6 @@
     "interface": true,
     "type": true
   },
-  "ignoreBinaries": ["java", "javac"]
+  "ignoreBinaries": ["java", "javac"],
+  "ignoreDependencies": ["astrarocket-engine", "astrarocket-engine-astra"]
 }

@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { CATALOG_CACHE, MAP_TILE_CACHE } from './src/services/app/cacheNames.ts';
 import { FRAME_SCRIPT } from './src/services/weather/anonymousFrameScript.ts';
 import { withContentSecurityPolicy } from './scripts/lib/contentSecurityPolicy.mjs';
-import { readPins } from './scripts/lib/engineFiles.mjs';
+import { readEngineVersions } from './scripts/lib/engineFiles.mjs';
 
 interface PackageInfo {
   version: string;
@@ -52,9 +52,9 @@ const helpUrl: string = process.env.HELP_URL || pkg.wiki?.url || (repoUrl ? `${r
 const contributorsUrl: string =
   process.env.CONTRIBUTORS_URL ?? pkg.contributorsPage?.url ?? (repoUrl ? `${repoUrl}/graphs/contributors` : '');
 
-// The engine versions the app loads, and the OpenRocket build engine-java's was made from: engines.json is the only
-// copy (scripts/copy-engines.mjs writes it).
-const pins = readPins();
+// The engine releases the app loads, and the OpenRocket build engine-java's was made from: read from the installed
+// packages (scripts/lib/engineFiles.mjs).
+const pins = readEngineVersions();
 const openrocket = pins.java.openrocket;
 const upstream = {
   // `git describe` of the pin, less its hash and tag prefix: release-24.12-2533-g5496188d8 is 24.12-2533.

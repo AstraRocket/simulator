@@ -10,8 +10,8 @@ package-lock.json
 # regeneration a huge diff.
 #
 # The `public/data` catalogs are committed for the static host. `public/engine`
-# and `src/engine/vendor` hold the engine builds `npm run engines` copies from
-# the engine checkouts, committed as built.
+# and `src/engine/vendor` hold the engine builds, gitignored: `npm ci` copies
+# the released ones in, `npm run engines` those of the engine checkouts.
 # `public/docs` is the built Docusaurus site: gitignored, and produced by
 # `npm run docs:build` into this tree for the offline Help check and for the
 # deploy.
