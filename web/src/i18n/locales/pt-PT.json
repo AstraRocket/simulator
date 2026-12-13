@@ -401,9 +401,7 @@
     "setFlyer": "Guarde o seu nome e as suas associações em Definições ▸ Piloto para os preencher aqui."
   },
   "engine": {
-    "wasmTip": "Motor de física: WebAssembly (via rápida)",
-    "jsTip": "Motor de física: JavaScript (alternativa)",
-    "astraTip": "Motor de física: Astra (beta)",
+    "betaWarn": "O Astra está em beta. É o motor próprio do AstraRocket, verificado face ao OpenRocket, e os seus resultados ainda podem diferir dos do OpenRocket para computador.",
     "slow": "O motor de física está a demorar mais do que o habitual a carregar.",
     "needsIt": "O projeto funciona sem ele; os valores de estabilidade e as simulações precisam dele.",
     "retry": "Tentar novamente",

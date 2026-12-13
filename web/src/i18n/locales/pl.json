@@ -401,9 +401,7 @@
     "setFlyer": "Zapisz imię i członkostwa w Ustawienia ▸ Pilot, aby je tu uzupełnić."
   },
   "engine": {
-    "wasmTip": "Silnik fizyki: WebAssembly (szybka ścieżka)",
-    "jsTip": "Silnik fizyki: JavaScript (wariant zapasowy)",
-    "astraTip": "Silnik fizyki: Astra (beta)",
+    "betaWarn": "Astra jest w wersji beta. To własny silnik AstraRocket, sprawdzany względem OpenRocket, a jego wyniki mogą jeszcze różnić się od wyników OpenRocket na komputer.",
     "slow": "Silnik fizyczny ładuje się dłużej niż zwykle.",
     "needsIt": "Projektowanie działa bez niego; wartości stabilności i symulacje go wymagają.",
     "retry": "Spróbuj ponownie",

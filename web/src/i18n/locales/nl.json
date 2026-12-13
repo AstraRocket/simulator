@@ -401,9 +401,7 @@
     "setFlyer": "Bewaar je naam en lidmaatschappen onder Instellingen ▸ Vlieger om ze hier in te vullen."
   },
   "engine": {
-    "wasmTip": "Fysicamotor: WebAssembly (snelle route)",
-    "jsTip": "Fysicamotor: JavaScript (terugvaloptie)",
-    "astraTip": "Fysicamotor: Astra (bèta)",
+    "betaWarn": "Astra is in bèta. Het is de eigen engine van AstraRocket, gecontroleerd tegen OpenRocket, en de resultaten kunnen nog afwijken van die van OpenRocket voor desktop.",
     "slow": "De natuurkundemotor laadt langer dan gebruikelijk.",
     "needsIt": "Ontwerpen werkt zonder; stabiliteitswaarden en simulaties hebben hem nodig.",
     "retry": "Opnieuw proberen",
