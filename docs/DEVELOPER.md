@@ -329,7 +329,7 @@ The service worker checks (`npm run e2e:update`, `npm run e2e:offline-data` and 
 
 The axe scans (`a11y.spec.ts`, `a11y-phone.spec.ts`) are not in `CORE_SPECS`. There are about 300 of them, and on a runner's two workers they take longer than a pull request should wait. They run in the full suite.
 
-Each `gates.yml` job that installs npm dependencies restores `node_modules` from a cache keyed on the lockfile and runs `npm ci` only when the lockfile changed. A job that builds or tests the app uses the engine builds committed in `web/`; none downloads or builds an engine.
+Each `gates.yml` job in `web/` runs a full `npm ci`, with `setup-node` caching npm's downloads, so its `postinstall` always copies in the released engines `web/package.json` names; no job builds an engine. The jobs that need the docs site restore `website/node_modules` from a cache keyed on its lockfile and run `npm ci` there only when it changed.
 
 The astra compare run, the bench and rewriting the scorecards with `npm run score:astra` stay manual (with an engine-java checkout, the unit suite checks the scorecard floors).
 

@@ -50,7 +50,7 @@ The UI is **responsive**: the workbench has six tabs (Design Â· Configurations Â
 
 Just want to use it? Open **<https://astrarocket.github.io/simulator/>** - that's the current `master` build, deployed to GitHub Pages.
 
-To run it locally you need only **Node 24+** (no Rust, no JDK). The engine builds are committed in `web/`:
+To run it locally you need only **Node 24+** (no Rust, no JDK). `npm install` fetches the released engines:
 
 ```bash
 cd web && npm install && npm run dev
