@@ -401,9 +401,7 @@
     "setFlyer": "Enregistrez votre nom et vos adhésions dans Réglages ▸ Pilote pour les remplir ici."
   },
   "engine": {
-    "wasmTip": "Moteur physique : WebAssembly (voie rapide)",
-    "jsTip": "Moteur physique : JavaScript (solution de repli)",
-    "astraTip": "Moteur physique : Astra (bêta)",
+    "betaWarn": "Astra est en bêta. C'est le moteur propre d'AstraRocket, vérifié par rapport à OpenRocket, et ses résultats peuvent encore différer de ceux d'OpenRocket sur ordinateur.",
     "slow": "Le moteur physique met plus de temps que d’habitude à charger.",
     "needsIt": "La conception fonctionne sans lui ; les valeurs de stabilité et les simulations en ont besoin.",
     "retry": "Réessayer",

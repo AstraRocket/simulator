@@ -401,9 +401,7 @@
     "setFlyer": "Save your name and memberships under Settings ▸ Flyer to fill these in."
   },
   "engine": {
-    "wasmTip": "Physics engine: WebAssembly (fast path)",
-    "jsTip": "Physics engine: JavaScript (fallback)",
-    "astraTip": "Physics engine: Astra (beta)",
+    "betaWarn": "Astra is in beta. It is AstraRocket's own engine, checked against OpenRocket, and its results can still differ from desktop OpenRocket's.",
     "slow": "The physics engine is taking longer than usual to load.",
     "needsIt": "Designing works without it; stability figures and simulations need it.",
     "retry": "Retry",
