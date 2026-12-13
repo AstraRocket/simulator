@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findMounts, findRecoveryDevices, findSeparators, findStages } from '../../tree/findParts';
 import { useWorkspaceStore, selectEditedConfig } from '../../state/store';
@@ -83,7 +83,7 @@ export function ConfigEditor() {
           const waiting = dependents.filter((d) => d.plugged.includes(mt)).map((d) => partLabel(t, d.part));
           return (
             // Keyed per configuration: a card's ignition scope belongs to it.
-            <Fragment key={`${config.id}:${id}`}>
+            <div key={`${config.id}:${id}`}>
               <MotorRow
                 title={mounts.length > 1 ? `${t('sims.motor')} - ${partLabel(t, mt)}` : undefined}
                 motor={seated?.spec ?? null}
@@ -105,10 +105,13 @@ export function ConfigEditor() {
                 onCommit={onCommit}
                 used={configs.flatMap((c) => (c.id !== config.id && c.motors[id]?.spec ? [c.motors[id].spec] : []))}
               />
-              {pending?.fromId === id && (
-                <OtherMountsOffer key={pending.pick} pending={pending} onDone={() => setPending(null)} />
-              )}
-            </Fragment>
+              {/* Mounted before the offer: most screen readers skip a live region created with its text. */}
+              <div role="status" aria-live="polite" className="not-empty:mt-4">
+                {pending?.fromId === id && (
+                  <OtherMountsOffer key={pending.pick} pending={pending} onDone={() => setPending(null)} />
+                )}
+              </div>
+            </div>
           );
         })}
     </div>

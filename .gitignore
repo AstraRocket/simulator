@@ -5,7 +5,7 @@ engine-java/build/
 engine-java/bin/
 !engine-java/gradle/wrapper/gradle-wrapper.jar
 
-# Cargo (engine-astra); the release .wasm is vendored into web/public/engine/
+# Cargo (engine-astra)
 engine-astra/kernel/target/
 
 # Node / Vite (web)
@@ -30,14 +30,6 @@ web/test-results/
 web/playwright-report/
 web/blob-report/
 web/.playwright/
-
-# NOTE: web/src/engine/vendor/openrocket-engine.mjs IS committed. It is the built engine
-# artifact so the web app builds without a JDK (regenerate via engine-java).
-
-# NOTE: web/public/engine/openrocket-engine.wasm (+ its .wasm-runtime.js) ARE
-# committed. The WASM-GC engine is the default backend (JS falls back), so a
-# fresh checkout ships it without a JDK. Regenerate via
-# `node engine-java/build-engine.mjs --wasm`.
 
 # IDE / OS
 .idea/

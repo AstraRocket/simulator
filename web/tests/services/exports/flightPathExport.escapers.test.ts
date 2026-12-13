@@ -27,8 +27,13 @@ describe('renderUserTemplate escapers', () => {
     expect(render('tsv', '=HYPERLINK("http://x")')).toBe(`'=HYPERLINK("http://x")`);
     expect(render('TSV', '@SUM(A1)')).toBe("'@SUM(A1)");
     expect(render('tsv', '-80.6')).toBe('-80.6');
-    expect(render('tsv', 'a\t=1+1')).toBe("a '=1+1");
-    expect(render('tsv', 'row\n+forged')).toBe("row '+forged");
+    // The tab and newline become spaces, so the rest stays inside the cell.
+    expect(render('tsv', 'a\t=1+1')).toBe('a =1+1');
+    expect(render('tsv', 'row\n+forged')).toBe('row +forged');
+  });
+
+  it('strips TSV control characters before neutralizing, so a stripped control cannot expose a trigger', () => {
+    expect(render('tsv', '\x01=HYPERLINK("http://x")')).toBe(`' =HYPERLINK("http://x")`);
   });
 
   it('strips control characters for an unknown extension', () => {

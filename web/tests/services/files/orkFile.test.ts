@@ -565,7 +565,7 @@ describe('editable component options round-trip', () => {
                 sweep: 0.03,
                 height: 0.05,
                 thickness: 0.003,
-                tabHeight: 0.02,
+                tabHeight: 0.01,
                 tabLength: 0.04,
                 tabOffset: 0,
                 tabOffsetMethod: 'top',
@@ -620,7 +620,7 @@ describe('editable component options round-trip', () => {
 
   it('preserves the fin tab (height/length/reference)', () => {
     const fin = findByType(out.tree, 'trapezoidfinset') as Record<string, unknown>;
-    expect(fin.tabHeight).toBeCloseTo(0.02, 6);
+    expect(fin.tabHeight).toBeCloseTo(0.01, 6);
     expect(fin.tabLength).toBeCloseTo(0.04, 6);
     expect(fin.tabOffsetMethod).toBe('top');
   });

@@ -11,11 +11,11 @@ import {
   selectActive,
   selectConfig,
   configOf,
-  selectRunIds,
   selectRunFailed,
   selectEditedConfig,
   workspaceSnapshot,
 } from '../../src/state/store';
+import { selectRunIds } from '../../src/state/simSlice';
 import { C6 } from '../../src/engine/api';
 import { setDesignLibrary } from '../../src/services/storage/designLibrary';
 import { useConfirmStore } from '../../src/state/confirmStore';
@@ -277,7 +277,7 @@ describe('simulation undo/redo', () => {
     s().addSim();
     const addedId = active().id;
     expect(s().sims).toHaveLength(2);
-    s().deleteSim(addedId);
+    s().deleteSims([addedId]);
     expect(s().sims).toHaveLength(1);
     s().undo();
     expect(s().sims).toHaveLength(2);
@@ -434,7 +434,7 @@ describe('a simulation flies one configuration', () => {
     const mount = s().selectedId!;
     s().setMountMotor(config().id, mount, { ...C6, designation: 'D12' });
     const src = s().activeId;
-    s().duplicateSim(src);
+    s().duplicateSims([src]);
     expect(s().activeId).not.toBe(src);
     expect(selectActive(s()).configId).toBe(s().sims.find((x) => x.id === src)!.configId);
     expect(config().motors[mount]!.spec.designation).toBe('D12');
@@ -941,7 +941,7 @@ describe('running a selection', () => {
     s().addSim();
     const both = s().sims.map((x) => x.id);
     await s().runSims(both);
-    s().deleteSim(both[1]!);
+    s().deleteSims([both[1]!]);
     expect(s().lastRunIds).toEqual([both[0]]);
   });
 
@@ -961,7 +961,7 @@ describe('running a selection', () => {
     s().addSim();
     const ids = s().sims.map((x) => x.id);
     s().setSimsSelected(ids);
-    s().deleteSim(ids[0]!);
+    s().deleteSims([ids[0]!]);
     expect(s().selectedSimIds).toEqual([ids[1]]);
   });
 

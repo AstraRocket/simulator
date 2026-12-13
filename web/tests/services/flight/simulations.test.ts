@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import { MAX_ROD_ANGLE_RAD } from '../../../src/services/flight/safetyLimits';
 import {
   simConditions,
@@ -37,6 +39,7 @@ const PREFS: SimPrefs = {
   deploymentSpeedWarn: 20,
   mainHighSpeedWarn: 30.48,
   mainLowSpeedWarn: 15.24,
+  drogueLowSpeedWarn: 3.048,
   guideAwareRodClearance: false,
   railExitVelocityMin: 15,
   aeroModel: 'openrocket',
@@ -157,9 +160,11 @@ describe('launch into the wind with a multilevel profile', () => {
 });
 
 describe('a negative rod angle', () => {
-  const java = (rel: string) => readFileSync(new URL(`../../../../engine-java/src/${rel}`, import.meta.url), 'utf8');
+  const engineJava = engineJavaDir();
+  const java = (rel: string) => readFileSync(join(engineJava!, 'src', rel), 'utf8');
 
-  it('is sent as its radians, inside the range desktop admits', () => {
+  // Read from an engine-java checkout; skipped without one.
+  it.skipIf(!engineJava)('is sent as its radians, inside the range desktop admits', () => {
     const options = java('java/info/openrocket/core/simulation/SimulationOptions.java');
     const m = options.match(/MAX_LAUNCH_ROD_ANGLE\s*=\s*Math\.PI\s*\/\s*(\d+)\s*;/);
     if (!m) throw new Error('SimulationOptions.java declares no MAX_LAUNCH_ROD_ANGLE');
@@ -215,6 +220,48 @@ describe('a profile kept under the Average model', () => {
     const tree = { components: [{ type: 'nosecone', id: 'n', length: 0.1 }] } as never;
     const config = newFlightConfig();
     const sim = (launch: CompleteLaunch) => newSimulation('A', config.id, launch);
+    expect(resultKey(tree, config, sim({ ...base, launcher: 'rail' }), PREFS)).toBe(
+      resultKey(tree, config, sim(base), PREFS),
+    );
+  });
+});
+
+// Guide-aware clearance follows the launcher's own guide: buttons on a rail, lugs on a rod, else whichever it has.
+describe('the launcher under guide-aware clearance', () => {
+  const aware = { ...PREFS, guideAwareRodClearance: true, randomSeed: 7 };
+  const guides = (...types: string[]) =>
+    ({
+      components: [{ type: 'bodytube', id: 'b', children: types.map((type, i) => ({ type, id: `g${i}` })) }],
+    }) as never;
+  const config = newFlightConfig();
+  const sim = (launch: CompleteLaunch) => newSimulation('A', config.id, launch);
+
+  it('is sent only with guide-aware clearance on, a rod when the simulation names none', () => {
+    expect(simConditions({ ...base, launcher: 'rail' }, { ...PREFS, randomSeed: 7 })).not.toHaveProperty('launcher');
+    expect(simConditions({ ...base, launcher: 'rail' }, aware).launcher).toBe('rail');
+    expect(simConditions(base, aware).launcher).toBe('rod');
+  });
+
+  it('ages a result of a design with both lugs and buttons', () => {
+    const tree = guides('launchlug', 'railbutton');
+    expect(resultKey(tree, config, sim({ ...base, launcher: 'rail' }), aware)).not.toBe(
+      resultKey(tree, config, sim(base), aware),
+    );
+    expect(resultKey(tree, config, sim({ ...base, launcher: 'rod' }), aware)).toBe(
+      resultKey(tree, config, sim(base), aware),
+    );
+  });
+
+  it('leaves a design with one kind of guide alone, which flies it either way', () => {
+    for (const tree of [guides('launchlug'), guides('railbutton', 'railbutton')]) {
+      expect(resultKey(tree, config, sim({ ...base, launcher: 'rail' }), aware)).toBe(
+        resultKey(tree, config, sim(base), aware),
+      );
+    }
+  });
+
+  it('leaves every result alone with guide-aware clearance off', () => {
+    const tree = guides('launchlug', 'railbutton');
     expect(resultKey(tree, config, sim({ ...base, launcher: 'rail' }), PREFS)).toBe(
       resultKey(tree, config, sim(base), PREFS),
     );

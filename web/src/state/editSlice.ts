@@ -4,15 +4,17 @@ import type { RocketTree, ComponentNode, ComponentType as PartType } from '../en
 import { findNode } from '../tree/findParts';
 import {
   patchChangesNode,
-  updateNode,
+  updateNodeDraft,
   removeNode,
   addPart,
   addStage,
   moveNode,
   setStageDrogue,
   setStageMain,
+  sizeNotesOf,
   syncDerived,
 } from '../services/design/treeEdit';
+import { withSizeNotes, type SizeNote } from '../services/design/sizeRules';
 import { canRemove, duplicateNode, pasteNode, type PastePlace } from '../services/design/clipboard';
 import { moveNodeTo } from '../services/design/treeMove';
 import { writePartClipboard } from '../services/storage/partClipboard';
@@ -67,14 +69,30 @@ export interface EditSlice {
   addDocumentMaterial: (m: DocumentMaterial) => void;
 }
 
+/** An open panel edit: the tree it last stored, the same edit before the size rules, and the notes before it began. */
+export interface EditDraft {
+  stored: RocketTree;
+  draft: RocketTree;
+  notesBefore: readonly SizeNote[];
+}
+
 interface EditSliceShared {
   beginEdit: () => void;
   recordStep: () => void;
   commitTree: (next: RocketTree, extra?: Partial<WorkspaceState>, origins?: ReadonlyMap<string, string>) => boolean;
+  /** Null outside a panel edit, or once anything else changed the tree. */
+  editDraft: () => EditDraft | null;
+  setEditDraft: (draft: EditDraft) => void;
 }
 
 export const createEditSlice =
-  ({ beginEdit, recordStep, commitTree }: EditSliceShared): StateCreator<WorkspaceState, [], [], EditSlice> =>
+  ({
+    beginEdit,
+    recordStep,
+    commitTree,
+    editDraft,
+    setEditDraft,
+  }: EditSliceShared): StateCreator<WorkspaceState, [], [], EditSlice> =>
   (set, get) => {
     const setDocumentMaterials = (change: (list: DocumentMaterial[]) => DocumentMaterial[]) => {
       const { tree } = get();
@@ -109,7 +127,11 @@ export const createEditSlice =
         // Otherwise a clamped keystroke costs a kernel rebuild and an empty undo step.
         if (!patchChangesNode(tree, selectedId, patch)) return;
         beginEdit();
-        const next = updateNode(tree, selectedId, patch);
+        // Each keystroke edits the draft, so a size other parts pass through on the way is not kept.
+        const open = editDraft();
+        const { tree: next, draft } = updateNodeDraft(open?.draft ?? tree, selectedId, patch);
+        const notesBefore = open?.notesBefore ?? get().sizeNotes;
+        setEditDraft({ stored: next, draft, notesBefore });
         const touchesMounts = 'motorMount' in patch;
         const reconciled = touchesMounts ? reconcileConfigs(next, configs) : configs;
         const touchesIgnition = 'ignitionEvent' in patch || 'ignitionDelay' in patch;
@@ -117,6 +139,7 @@ export const createEditSlice =
         const now = findNode(next, selectedId);
         set({
           tree: next,
+          sizeNotes: withSizeNotes(notesBefore, sizeNotesOf(next)),
           configs: touchesIgnition && was && now ? followMountIgnition(reconciled, selectedId, was, now) : reconciled,
         });
       },

@@ -181,4 +181,36 @@ describe('the launch documents', () => {
     expect(docs.certLevel).toBe(1);
     expect(docs.devices.map((d) => d.node.name)).toEqual(['Main chute']);
   });
+
+  it("leaves out a grounded booster's ejection charges", () => {
+    const charge = (id: string) => ({ id, type: 'masscomponent', name: 'Main charge', mass: 0.001 });
+    const sus = tree.components[0]!;
+    const body = sus.children![0]!;
+    const booster = {
+      id: 'pods',
+      type: 'parallelstage',
+      name: 'Boosters',
+      children: [{ id: 'pod', type: 'bodytube', name: 'Pod', children: [charge('podCharge')] }],
+    };
+    const withBooster = {
+      name: 'R',
+      components: [
+        { ...sus, children: [{ ...body, children: [...(body.children ?? []), charge('bodyCharge')] }, booster] },
+      ],
+    } as unknown as RocketTree;
+    const docsWith = (grounded: string[]) =>
+      launchDocs({
+        designName: 'Rocket',
+        simName: 'Sim 1',
+        configName: 'Sustainer only',
+        outdated: false,
+        tree: withBooster,
+        config: { id: 'c', motors: { body: { spec: motor(300, 8) } }, grounded } as unknown as FlightConfig,
+        info,
+        flight,
+        launch,
+      });
+    expect(docsWith([]).charges.map((c) => c.tubeName)).toEqual(['Body', 'Pod']);
+    expect(docsWith(['pods']).charges.map((c) => c.tubeName)).toEqual(['Body']);
+  });
 });

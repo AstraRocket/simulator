@@ -34,8 +34,7 @@ const banLayers = (...layers) => {
 };
 
 /**
- * The type-aware set every TypeScript file gets. Its project is web's `tsconfig.json`, which also holds
- * engine-astra's TypeScript.
+ * The type-aware set every TypeScript file gets.
  * @param {string[]} files
  * @returns {import('typescript-eslint').ConfigWithExtends}
  */
@@ -70,32 +69,35 @@ const productionCode = (files, nonNull = NON_NULL_OUTSIDE_INDEX) => ({
   },
 });
 
-/**
- * engine-astra's TypeScript ships in the app (its loader copied into src/engine/vendor/astra/, its fairing reader and
- * contract types imported as source), so it is held to what web's source is.
- * ESLint lints a file with the config nearest to it, and only files under that config's directory, so
- * engine-astra/eslint.config.js re-exports this one; web's lint script names engine-astra/ts and engine-astra/contract.
- */
-export const engineAstraConfig = tseslint.config(
-  {
-    ...typeChecked(['ts/**/*.ts', 'contract/**/*.ts']),
-    rules: {
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/no-misused-promises': 'error',
-    },
-  },
-  // engine-astra imports nothing from the app, so `must` is not there to use.
-  productionCode(['ts/**/*.ts', 'contract/**/*.ts'], {
-    ...NON_NULL_OUTSIDE_INDEX,
-    message: 'Narrow the value, or throw where the code guarantees it.',
-  }),
-  prettier,
-);
-
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'public', 'src/engine/vendor'],
+    // public/ is copied to the build untouched; capability.js is the one file in it written by hand.
+    ignores: [
+      'dist',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'public/*',
+      '!public/capability.js',
+      'src/engine/vendor',
+    ],
+  },
+  // The startup gate runs as a classic script in the old browsers it turns away, so it must parse as ES5:
+  // a parse error here blanks the gate for every visitor. Its empty catches are deliberate probes.
+  {
+    files: ['public/capability.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 5,
+      sourceType: 'script',
+      // Typed arrays predate ES2015 in every browser with WebGL, which is all that reaches for them.
+      globals: { ...globals.browser, Uint8Array: 'readonly', Float32Array: 'readonly' },
+    },
+    rules: {
+      // ES5 has no optional catch binding, so `catch (e)` stays even when `e` is unused.
+      'no-unused-vars': ['error', { caughtErrors: 'none' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
   },
   {
     files: ['scripts/**/*.mjs', '*.js', '*.mjs'],

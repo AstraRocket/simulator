@@ -69,7 +69,9 @@ export function CustomExpressionsDialog({ onClose }: { onClose: () => void }) {
       const data = await file.arrayBuffer();
       const { importOrk } = await import('../../services/files/orkImport');
       const found = customExpressionsOf(importOrk(data).tree);
-      const { list: next, added, skipped } = importExpressions(list, found);
+      // The list as it is now: it may have been edited while the file was read.
+      const have = customExpressionsOf(useWorkspaceStore.getState().tree);
+      const { list: next, added, skipped } = importExpressions(have, found);
       if (added) apply(next);
       setStatus(
         found.length

@@ -18,6 +18,7 @@ import { driftEllipse } from '../../../services/flight/driftEllipse';
 import { isComplete } from '../../../services/flight/requiredLaunch';
 import { flyForecastHours, refusalKeys, type HourLanding } from '../../../services/flight/forecastHours';
 import { configPowerClass } from '../../../services/flight/powerClass';
+import { configDryMass } from '../../../services/design/buildRocket';
 import { readWeatherKey } from '../../../services/weather/weatherKey';
 import { LandingMap } from '../../common/map/LandingMap';
 import { formatCoord } from '../../../services/map/slippyMap';
@@ -51,7 +52,7 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
   const simPrefs = useWorkspaceStore((s) => s.simPrefs);
   const tree = useWorkspaceStore((s) => s.tree);
   const configs = useWorkspaceStore((s) => s.configs);
-  const dryMass = useWorkspaceStore((s) => s.info?.massEmpty);
+  const rocket = useWorkspaceStore((s) => s.rocket);
   const sim = useWorkspaceStore((s) => s.sims.find((x) => x.id === flight.id));
   // The hours fly the current design, so an outdated result waits for a re-run.
   const outdated = useWorkspaceStore((s) => {
@@ -92,7 +93,7 @@ export function EnvironmentLanding({ flight }: { flight: ResultFlight }) {
         {
           tree,
           config,
-          powerClass: configPowerClass(tree, config, dryMass),
+          powerClass: configPowerClass(tree, config, configDryMass(rocket, tree, config)),
           launch: sim.launch,
           source,
           prefs: effectivePrefs(simPrefs, sim.prefs),

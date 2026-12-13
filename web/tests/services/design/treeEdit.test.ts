@@ -18,7 +18,10 @@ import type { ComponentNode } from '../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import { stageNodes } from '../../../src/tree/treeWalk';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join } from 'node:path';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
+
+const ENGINE_JAVA = engineJavaDir();
 
 const makeTree = (): RocketTree =>
   ({
@@ -167,11 +170,8 @@ describe('catalogPatch', () => {
       });
     });
 
-    it('is still what the kernel reads solidness from', () => {
-      const factory = readFileSync(
-        resolve(process.cwd(), '../engine-java/src/api/java/api/ComponentFactory.java'),
-        'utf8',
-      );
+    it.skipIf(!ENGINE_JAVA)('is still what the kernel reads solidness from', () => {
+      const factory = readFileSync(join(ENGINE_JAVA!, 'src/api/java/api/ComponentFactory.java'), 'utf8');
       expect(factory).toContain('nose.setFilled(bool(node, "filled", false));');
     });
   });
@@ -612,12 +612,12 @@ describe('updateNode and the catalog link', () => {
     expect(kept(node, patch)).toBe(true);
   });
 
-  it('follows the setters these cases are written from', () => {
+  it.skipIf(!ENGINE_JAVA)('follows the setters these cases are written from', () => {
     const java = (file: string) =>
-      readFileSync(
-        resolve(process.cwd(), '../engine-java/src/java/info/openrocket/core/rocketcomponent', file),
-        'utf8',
-      ).replace(/\s+/g, ' ');
+      readFileSync(join(ENGINE_JAVA!, 'src/java/info/openrocket/core/rocketcomponent', file), 'utf8').replace(
+        /\s+/g,
+        ' ',
+      );
     expect(java('BodyTube.java')).toContain('if ((this.outerRadius == radius) && (autoRadius == false)) return;');
     expect(java('RingComponent.java')).toContain('if (this.length == l) return; this.length = l; clearPreset();');
     expect(java('ExternalComponent.java')).toContain('if (material.equals(mat)) return;');

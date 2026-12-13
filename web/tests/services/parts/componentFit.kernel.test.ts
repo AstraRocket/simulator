@@ -19,7 +19,8 @@ const part = (id: string, type: string, extra: Record<string, unknown> = {}, chi
   ({ id, type, length: 0.1, ...extra, children }) as unknown as ComponentNode;
 
 // Desktop's "Match fore/aft diameter" (`ComponentPresetRowFilter`): within
-// `max(0.05 * d, 0.001)`; a flipped nose cone takes the previous part; across stages.
+// `max(0.05 * d, 0.001)`; across stages. A flipped nose cone takes the aft end of the part ahead, which its base meets;
+// desktop reads that part's fore end (`docs/CODE_QUALITY.md`).
 const foreColumn = (p: Component): number | null =>
   p.type === 'bodytube' ? p.outerDiameter : p.type === 'transition' ? p.foreOuterDiameter : null;
 const aftColumn = (p: Component): number | null =>
@@ -67,10 +68,24 @@ const designs: { what: string; tree: RocketTree; stack: string[] }[] = [
       ],
     } as unknown as RocketTree,
   },
+  {
+    what: 'a tail cone behind a transition that narrows',
+    stack: ['nose', 'tube', 'boattail', 'tail'],
+    tree: {
+      components: [
+        stage('s1', [
+          part('nose', 'nosecone', { shape: 'ogive', aftRadius: 0.0331 }),
+          part('tube', 'bodytube', { outerRadius: 0.0331, thickness: 0.0005, length: 0.3 }),
+          part('boattail', 'transition', { shape: 'conical', foreRadius: 0.0331, aftRadius: 0.0205, thickness: 0.001 }),
+          part('tail', 'nosecone', { shape: 'conical', aftRadius: 0.0205, flipped: true }),
+        ]),
+      ],
+    } as unknown as RocketTree,
+  },
 ];
 
 describe("the picker's diameter match", () => {
-  it.each(designs)('keeps the rows desktop keeps on $what', async ({ tree: raw, stack }) => {
+  it.each(designs)('keeps the rows that fit on $what', async ({ tree: raw, stack }) => {
     const tree = syncDerived(raw);
     const nodes = new Map<string, ComponentNode>();
     const walk = (ns: readonly ComponentNode[]) => {
@@ -89,7 +104,8 @@ describe("the picker's diameter match", () => {
       const flipped = node.type === 'nosecone' && node['flipped'] === true;
       const aftSide = flipped ? prevId : nextId;
       const fore = prevId ? kernelAft(geo.get(prevId)!, nodes.get(prevId)!.type) * 2 : null;
-      const aft = aftSide ? kernelFore(geo.get(aftSide)!, nodes.get(aftSide)!.type) * 2 : null;
+      const aftEnd = flipped ? kernelAft : kernelFore;
+      const aft = aftSide ? aftEnd(geo.get(aftSide)!, nodes.get(aftSide)!.type) * 2 : null;
 
       const rows = catalog.filter((p) => p.type === node.type);
       const filters: ((p: Component) => boolean)[] = [];

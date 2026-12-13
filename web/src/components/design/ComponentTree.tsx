@@ -221,7 +221,7 @@ function Row({
   );
 }
 
-/** Struck through inside an ignored part; the tag marks only the part that was ignored. */
+/** Struck through inside an ignored part; the tag marks only the part that was ignored, the rest say so to a screen reader. */
 function RowName({
   name,
   selected,
@@ -252,6 +252,7 @@ function RowName({
           {t('tree.ignoredTag')}
         </span>
       )}
+      {ignored && !ownIgnored && <span className="sr-only">{t('tree.ignoredInside')}</span>}
     </>
   );
 }

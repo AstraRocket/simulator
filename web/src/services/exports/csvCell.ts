@@ -9,7 +9,11 @@ const EMBEDDED_TRIGGER = /([,;\t\r\n] *)(?=[=+\-@\t\r])/g;
 const LEADING_TRIGGER = /^ *[=+\-@\t\r]/;
 
 export function neutralizeFormula(s: string): string {
-  if (NUMBER.test(s)) return s;
+  return NUMBER.test(s) ? s : neutralizeCellStart(s);
+}
+
+/** No number exemption, for a value that opens a cell with more text after it (`-1 C6` reads as a formula). */
+export function neutralizeCellStart(s: string): string {
   // Embedded first, so the `'` for a leading tab does not hide the trigger after it.
   const inner = s.replace(EMBEDDED_TRIGGER, "$1'");
   return LEADING_TRIGGER.test(inner) ? `'${inner}` : inner;

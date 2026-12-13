@@ -1,11 +1,13 @@
 // Usage: npm run check:ork -- <file.ork|file.rkt> [...]. Needs `npm run openrocket:build`.
 // A KNOWN entry that no named file produced also fails, so a fix must remove its entry.
+// So does a file desktop could not open, or one the report never reached.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, delimiter, dirname, join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engineBuild } from './lib/openrocketJava.mjs';
+import { readOrkReport } from './lib/orkCheckReport.mjs';
 
 const KNOWN = [
   {
@@ -44,17 +46,18 @@ for (const f of files) {
 const { cp, label } = engineBuild();
 console.log(`opening in ${label}`);
 const work = mkdtempSync(join(tmpdir(), 'or-check-'));
+const paths = files.map((f) => resolve(f));
 let out;
 try {
   execFileSync('javac', ['-cp', cp, '-d', work, JAVA_SRC], { stdio: 'inherit' });
   try {
-    out = execFileSync('java', ['-cp', `${cp}${delimiter}${work}`, 'OrkCheck', ...files.map((f) => resolve(f))], {
+    out = execFileSync('java', ['-cp', `${cp}${delimiter}${work}`, 'OrkCheck', ...paths], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'inherit'],
       maxBuffer: 64 * 1024 * 1024,
     });
   } catch (e) {
-    // OrkCheck exits 1 on any warning; its report is still on stdout.
+    // OrkCheck exits 1 on any warning or failed file; its report is still on stdout, and a crash leaves it short.
     if (typeof e.stdout !== 'string') throw e;
     out = e.stdout;
   }
@@ -63,21 +66,11 @@ try {
 }
 process.stdout.write(out);
 
-const shortName = (path) => (basename(dirname(path)) === 'source' ? `source/${basename(path)}` : basename(path));
-const opened = new Set(files.map((f) => shortName(resolve(f))));
-const seen = new Set();
-const unknown = [];
-let file = '';
-for (const line of out.split(/\r?\n/)) {
-  if (line.startsWith('== ')) file = shortName(line.slice(3).trim());
-  const warning = line.match(/^\s+(WARNING: .*|FAILED: .*)$/)?.[1];
-  if (!warning) continue;
-  const known = KNOWN.find((k) => k.file === file && warning.includes(k.warning));
-  if (known) seen.add(known);
-  else unknown.push(`${file}: ${warning}`);
-}
-const stale = KNOWN.filter((k) => opened.has(k.file) && !seen.has(k));
+const { unknown, missing, seen, stale } = readOrkReport(out, paths, KNOWN);
+for (const m of missing) console.log(`NOT READ ${m}`);
 for (const u of unknown) console.log(`NEW ${u}`);
 for (const k of stale) console.log(`NO LONGER WARNS ${k.file}: ${k.warning} (${k.reason}): remove it from KNOWN`);
-console.log(`${unknown.length} new warnings, ${seen.size} known, ${stale.length} stale entries`);
-process.exit(unknown.length || stale.length ? 1 : 0);
+console.log(
+  `${unknown.length} new warnings or failures, ${missing.length} files not read, ${seen.size} known, ${stale.length} stale entries`,
+);
+process.exit(unknown.length || missing.length || stale.length ? 1 : 0);

@@ -3,13 +3,13 @@ name: Gates
 # The gate set, called by ci.yml on a PR. A reusable workflow
 # (`workflow_call`), so the jobs live apart from the trigger that runs them.
 #
-# The web jobs (build-and-test, housekeeping, unit, repo, e2e), the docs site
-# typecheck (website), the engine's Node-only checks (engine) and the astra kernel's
-# checks (astra, astra-wasm) run in parallel, and the PR is gated on all of them. The test jobs are split three ways, each slice on
-# its own runner, so the wait is one slice, not the whole job. The full e2e suite and
-# the service worker checks (update-flow) run by hand from e2e-full.yml. Parity and
-# the reproducible engine rebuild need a JDK and are run by hand with `npm run audit`
-# in engine-java.
+# The web jobs (build-and-test, housekeeping, unit, repo, e2e) and the docs site
+# typecheck (website) run in parallel, and the PR is gated on all of them. The test
+# jobs are split three ways, each slice on its own runner, so the wait is one slice,
+# not the whole job. The full e2e suite and the service worker checks (update-flow)
+# run by hand from e2e-full.yml. The engines are not built here: their builds are
+# committed in web/ (`npm run engines` copies them from the engine checkouts), and
+# engine-astra and engine-java run their own checks.
 #
 # Callers decide WHEN this runs; this file only says WHAT runs. It has no
 # trigger of its own and cannot be run directly.
@@ -36,8 +36,6 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -76,8 +74,6 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -111,8 +107,6 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -140,8 +134,6 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -195,8 +187,6 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -240,8 +230,6 @@ jobs:
         working-directory: website
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -258,117 +246,3 @@ jobs:
         run: npm ci
 
       - run: npm run typecheck
-
-  # The engine checks that need no JDK, on every PR: each takes seconds, so no path filter.
-  #
-  #   extract:check     src/java is exactly the pinned upstream plus the blessed patches.
-  #                     Fetches the pinned commit itself (shallow, sparse).
-  #   --check-floors    The vendored engine, the binary deploy ships, still meets the
-  #                     aero scorecard floors in both models.
-  #
-  # Parity and the reproducible rebuild need a JDK and minutes; they stay in
-  # `npm run audit` in engine-java. engine-java has no dependencies to install.
-  engine:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: engine-java
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-
-      - run: npm run extract:check
-      - run: npm run validate -- --check-floors
-      - run: npm run validate:supersonic -- --check-floors
-
-  # The astra kernel (engine-astra/kernel), natively, on every PR, with no path
-  # filter, as for the engine job.
-  #
-  #   npm run check     engine-astra's own check (build-kernel.mjs --check): rustfmt as
-  #                     `cargo fmt` writes it; clippy on every target, tests included,
-  #                     warnings as errors; then `cargo test`: the unit tests, the
-  #                     engine-java goldens (java_goldens.rs), the flight and batch
-  #                     goldens and malformed_input.rs.
-  #
-  # The web tests against the vendored .wasm, scorecard floors included, are in the unit
-  # job. The compare run, `npm run score:astra` and the bench run by hand
-  # (engine-astra/README.md). rustup reads the toolchain, target and components from
-  # engine-astra/rust-toolchain.toml.
-  astra:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: engine-astra
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-
-      - run: rustup toolchain install --no-self-update
-
-      # The crates.io downloads and the build of libm; the kernel itself rebuilds.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            engine-astra/kernel/target
-          key: astra-cargo-${{ runner.os }}-${{ hashFiles('engine-astra/rust-toolchain.toml', 'engine-astra/kernel/Cargo.lock') }}
-
-      - run: npm run check
-
-  # web/public/engine/astra-kernel.wasm is exactly the release build of the kernel's
-  # source: a clean build, compared byte for byte. The build is reproducible across
-  # machines and checkout paths (build-kernel.mjs remaps the Cargo home, where the
-  # dependencies' sources sit), but each panic location in the .wasm carries its source
-  # file's path with the host's separator (src\sim\... on Windows), so a Linux build
-  # differs from a Windows one and this job runs on Windows, where the vendored kernel is
-  # built. A source edit that only moves lines still changes those locations, so it
-  # needs `npm run build` too.
-  astra-wasm:
-    runs-on: windows-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        shell: bash
-        working-directory: engine-astra/kernel
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
-
-      - run: rustup toolchain install --no-self-update
-
-      # The crates.io downloads only: the build starts clean, so no cached output can
-      # stand in for what the source builds.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/registry
-          key: astra-registry-${{ runner.os }}-${{ hashFiles('engine-astra/kernel/Cargo.lock') }}
-
-      # Through build-kernel.mjs, so the flags are the ones `npm run build` uses: it remaps the Cargo home, whose
-      # path (and account name) is in each dependency's panic locations.
-      - run: node build-kernel.mjs --wasm
-        working-directory: engine-astra
-
-      - name: Check the vendored kernel is the build of the source
-        run: |
-          cmp -s target/wasm32-unknown-unknown/release/astra_kernel.wasm ../../web/public/engine/astra-kernel.wasm || {
-            echo "::error::web/public/engine/astra-kernel.wasm is not the build of engine-astra/kernel. Run \`npm run build\` in engine-astra (on Windows) and include the rebuilt .wasm in the change."
-            exit 1
-          }
-
-      # web/src/engine/vendor/astra/ is the copy of engine-astra/ts/ that `npm run build` writes.
-      - name: Check the vendored loader is the copy of the source
-        working-directory: engine-astra
-        run: node build-kernel.mjs --loader-check

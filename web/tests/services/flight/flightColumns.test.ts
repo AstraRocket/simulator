@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join } from 'node:path';
 import en from '../../../src/i18n/locales/en.json';
 import es from '../../../src/i18n/locales/es.json';
 import { DEFAULT_CSV_COLUMNS, flightBranches, flightColumns } from '../../../src/services/flight/flightColumns';
 import type { FlightResult } from '../../../src/engine/types';
 import { flightDataCsv } from '../../../src/services/exports/csvExport';
 import { METRIC_UNITS } from '../../../src/prefs/units';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
+
+const ENGINE_JAVA = engineJavaDir();
 
 const withKeys = (keys: string[]) =>
   ({ series: Object.fromEntries(keys.map((k) => [k, [0, 1]])) }) as unknown as FlightResult;
@@ -83,7 +86,8 @@ describe('flightColumns', () => {
   });
 });
 
-describe('flightColumns against FlightDataType', () => {
+// Read from an engine-java checkout; skipped without one, when `java` is empty.
+describe.skipIf(!ENGINE_JAVA)('flightColumns against FlightDataType', () => {
   const SENT_AS_APP_NAME: Record<string, string> = {
     t: 'time',
     h: 'altitude',
@@ -99,10 +103,9 @@ describe('flightColumns against FlightDataType', () => {
     α: 'aoa',
   };
   const NOT_SENT = new Set(['tc']);
-  const java = readFileSync(
-    resolve(process.cwd(), '../engine-java/src/java/info/openrocket/core/simulation/FlightDataType.java'),
-    'utf8',
-  );
+  const java = ENGINE_JAVA
+    ? readFileSync(join(ENGINE_JAVA, 'src/java/info/openrocket/core/simulation/FlightDataType.java'), 'utf8')
+    : '';
   const unescape = (x: string) =>
     x.replace(/\\u([0-9a-fA-F]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
   const symbols = [

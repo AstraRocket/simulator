@@ -420,6 +420,7 @@
     "contributorsAll": "Ver todos os colaboradores no GitHub",
     "enginePin": "Motor extraído do commit <commitLink>{{ref}}</commitLink> do OpenRocket, de {{date}}.",
     "engines": "Motor do OpenRocket {{openrocket}} · Motor Astra {{astra}}",
+    "enginesVersioned": "Motor do OpenRocket {{java}} (OpenRocket {{openrocket}}) · Motor Astra {{astra}}",
     "compatibility": "Compatibilidade com browsers",
     "privacy": "Privacidade",
     "close": "Fechar"
@@ -676,6 +677,7 @@
     },
     "mainHighSpeedWarn": "Velocidade de abertura do principal (máx.)",
     "mainLowSpeedWarn": "Velocidade de abertura do principal (mín.)",
+    "drogueLowSpeedWarn": "Velocidade de abertura do drogue (mín.)",
     "railExitMinHint": "Abaixo disto as aletas têm demasiado pouco fluxo de ar para dirigir, pelo que o foguetão pode virar-se para o vento ou ficar instável ao deixar a guia.",
     "simModel": "Modelo de voo",
     "guideAwareRodClearance": "Saída conforme as guias",
@@ -703,6 +705,7 @@
     "deploySpeedWarnHint": "Abertura única (sem drogue): acima desta velocidade, abrir o paraquedas arrisca rasgar a fuselagem a todo o comprimento ou romper o velame.",
     "mainHighSpeedWarnHint": "Abertura dupla: acima disto o PRINCIPAL está a sair demasiado depressa, normalmente por um drogue demasiado pequeno para travar o foguetão ou por um principal configurado para abrir demasiado alto.",
     "mainLowSpeedWarnHint": "Abertura dupla: abaixo disto o principal abre com o foguetão quase sem descer, o que em geral significa que abriu perto do apogeu: uma descida lenta desde a altitude máxima, com muita deriva.",
+    "drogueLowSpeedWarnHint": "Abertura dupla: a menor velocidade a que o drogue deve abrir no apogeu. O OpenRocket para computador guarda este limite, mas ainda não avisa com base nele, por isso esta aplicação também não.",
     "materialsNote": "De que é feita uma peça recém-acrescentada. O material é atribuído à peça quando a acrescenta, pelo que aparece no painel e viaja com o projeto. As peças que já estão no foguetão não são alteradas.",
     "materialSlot": {
       "parachute_surface": "Velame do paraquedas",
@@ -961,7 +964,7 @@
     "exitTwr": "Impulso/peso à saída",
     "exitTwrSub": "razão",
     "exitAoa": "Ângulo de ataque à saída",
-    "maxWind": "Vento máx. para {{angle}}",
+    "maxWindEstimated": "Vento máx. para {{angle}} (est.)",
     "railNeeded": "Comprimento de lançador necessário",
     "railNeeded_rail": "Comprimento de calha necessário",
     "railNeeded_rod": "Comprimento de haste necessário",
@@ -1148,6 +1151,7 @@
     "fieldDescriptions": "Incluir as descrições dos campos",
     "flightEvents": "Incluir os eventos de voo",
     "commentChar": "Carácter de comentário",
+    "commentCharFormula": "Não alterado: um comentário não pode começar por = + - ou @, que as folhas de cálculo leem como fórmula.",
     "stage": "Andar a exportar",
     "export": "Exportar",
     "head": {
@@ -1356,6 +1360,10 @@
     "recordTitle": "Grava o voo do lançamento à aterragem como vídeo, com altitude, velocidade e tempo. Pausar termina a gravação.",
     "recordStop": "Parar a gravação e guardar o vídeo",
     "recordFailed": "A gravação falhou: {{message}}",
+    "recordUnsupported": "Este navegador não consegue gravar vídeo.",
+    "recordNoCanvas": "Este navegador não tem uma tela 2D onde gravar.",
+    "recorderFailed": "O gravador de vídeo falhou.",
+    "recordSaveFailed": "Não foi possível guardar o ficheiro de vídeo.",
     "playbackSpeed": "Velocidade de reprodução",
     "exportCsv": "Transferir os dados de voo como CSV",
     "zoomIn": "Ampliar",
@@ -1599,7 +1607,6 @@
     "rktEllipticalOnBody": "Este projeto contém um conjunto de aletas elípticas num cone de nariz ou transição, onde não pode ser montado.",
     "rktIncompatible": "Foi omitida uma peça que não pode ser fixada onde o ficheiro a coloca: {{part}} em {{parent}}.",
     "rktSecantOgive": "{{part}}: a ogiva secante do RockSim foi importada como ogiva tangente, que é menos abaulada.",
-    "rktShapeParameter": "{{part}}: o parâmetro de forma {{value}} está fora do intervalo suportado por esta aplicação, pelo que é usado {{used}}.",
     "rktDrilledCore": "{{part}}: o núcleo perfurado não é suportado, pelo que a massa e o CG são os de um cone de nariz maciço.",
     "rktSurfaceDensity": "{{part}}: o ficheiro dá o material como densidade superficial (massa por área), mas não a espessura necessária para a converter, pelo que a peça voa com o material predefinido.",
     "rktLineDensity": "{{part}}: o ficheiro dá o material como densidade linear (massa por comprimento), mas não a secção necessária para a converter, pelo que a peça voa com o material predefinido.",
@@ -1634,6 +1641,8 @@
     "clusterUnknown": "{{part}}: o ficheiro indica uma configuração de cluster \"{{value}}\" que esta app não tem, pelo que é usado um único tubo de motor.",
     "deployEventUnknown": "{{part}}: o ficheiro indica um evento de abertura \"{{value}}\" que esta app não tem, pelo que é usado o evento predefinido.",
     "separationEventUnknown": "{{part}}: o ficheiro indica um evento de separação \"{{value}}\" que esta app não tem, pelo que é usado o evento predefinido.",
+    "radiusMethodUnknown": "{{part}}: o ficheiro indica um método de posição radial \"{{value}}\" que esta app não tem, pelo que a distância é medida a partir da superfície do componente pai.",
+    "angleMethodUnknown": "{{part}}: o ficheiro indica um método de posição angular \"{{value}}\" que esta app não tem, pelo que o ângulo é medido em relação ao componente pai.",
     "finPointsUnreadable": "{{part}}: {{count}} pontos do contorno no ficheiro não puderam ser lidos e foram ignorados.",
     "finPointsTooFew": "{{part}}: o ficheiro dá menos de três pontos de contorno utilizáveis, pelo que é usado o contorno livre predefinido.",
     "motorNoDesignation": "Suporte de motor \"{{mount}}\": o motor do ficheiro não tem designação, pelo que não foi possível procurá-lo.",
@@ -1713,7 +1722,8 @@
     "pasteEmpty": "Nada para colar: corta ou copia primeiro uma peça",
     "pasteNowhere": "{{part}} não pode ir para dentro nem depois de {{target}}",
     "theDesign": "o projeto",
-    "ignoredTag": "ignorada"
+    "ignoredTag": "ignorada",
+    "ignoredInside": "dentro de uma peça ignorada"
   },
   "prop": {
     "selectHint": "Selecione um componente na árvore ou no desenho para editar as propriedades dele.",
@@ -1731,6 +1741,8 @@
     "offset": "Desvio",
     "length": "Comprimento",
     "thickness": "Espessura",
+    "wallLeavesNoBore": "Não alterado: a parede tem de deixar um diâmetro interior de pelo menos {{least}}.",
+    "shoulderNeedsDiameter": "Não alterado: um ombro com comprimento tem de ter um diâmetro superior a 0.",
     "filled": "Maciço",
     "comment": "Comentário",
     "foreDiameter": "Diâmetro dianteiro",
@@ -2123,6 +2135,7 @@
     "importHint": "A imagem é lida a preto e branco, por isso use uma forma escura sólida sobre um fundo claro. A aleta tem de tocar a borda inferior, que passa a ser a sua base. Um pixel é um milímetro, por isso escale a aleta depois.",
     "badImage": "Nenhuma aleta encontrada. A forma tem de ser sólida e escura e tocar a borda inferior da imagem.",
     "imageTooComplex": "O contorno é demasiado pormenorizado para ser traçado. Utilize uma forma sólida mais simples.",
+    "imageTooLarge": "A imagem é demasiado grande para ser traçada (mais de {{max}} megapíxeis). Utilize uma imagem mais pequena.",
     "imageUnreadable": "Não foi possível ler esse ficheiro como imagem."
   },
   "material": {
@@ -2182,6 +2195,9 @@
     "result": "{{lib}}: {{added}} acrescentados, {{replaced}} substituídos, {{refused}} recusados",
     "settingsRestored": "Definições: restauradas",
     "settingsRefused": "Definições: não foi possível ler, as suas não mudaram",
+    "decalsNotStored_one": "Não foi possível guardar {{count}} imagem de autocolante: o armazenamento do navegador está cheio. Aparece até recarregar e depois desaparece.",
+    "decalsNotStored_many": "Não foi possível guardar {{count}} imagens de autocolante: o armazenamento do navegador está cheio. Aparecem até recarregar e depois desaparecem.",
+    "decalsNotStored_other": "Não foi possível guardar {{count}} imagens de autocolante: o armazenamento do navegador está cheio. Aparecem até recarregar e depois desaparecem.",
     "lib": {
       "materials": "Materiais personalizados",
       "parts": "Peças personalizadas",
@@ -2498,7 +2514,7 @@
     "laterTitle": "Lembrar novamente dentro de cerca de {{hours}} horas",
     "dismiss": "Dispensar",
     "otherTab": "A aplicação foi atualizada noutro separador.",
-    "otherTabHeld": "Este separador não foi recarregado, por isso o trabalho nele foi mantido. Recarregue quando quiser.",
+    "otherTabHeld": "Este separador não foi recarregado, por isso o trabalho nele foi mantido. Para executar uma simulação ou abrir uma janela que ainda não foi aberta, é preciso recarregar. Recarregue quando quiser.",
     "check": "Procurar atualizações",
     "checking": "A procurar…",
     "upToDate": "Está a usar a versão mais recente.",
@@ -2546,7 +2562,22 @@
     "lineDensityOutlier": "{{part}}: uma densidade de cordão de {{density}} {{unit}} está muito fora do que pesam os cordões reais, provavelmente um erro de unidade. Escolha novamente a peça na lista de peças ou defina o seu material.",
     "motorBlocked": "{{part}}: o motor \"{{motor}}\" entra {{overlap}} em {{blocker}}, pelo que não poderia ser carregado no foguete real. A simulação voa-o na mesma. Mova {{blocker}}, dê saliência ao motor ou escolha um motor mais curto.",
     "motorBlockedBehind": "{{part}}: o motor \"{{motor}}\" sai do suporte para dentro de {{blocker}}, que está no caminho, pelo que não poderia ser carregado no foguete real. A simulação voa-o na mesma. Mova {{blocker}}, alargue-o ou reduza a saliência do motor.",
-    "motorTooWide": "{{part}}: o motor \"{{motor}}\" tem {{diameter}} mm de diâmetro e o furo do suporte {{bore}} mm, pelo que o foguete real não poderia ser construído assim. A simulação voa-o na mesma. Escolha um motor que caiba ou verifique o diâmetro interior do suporte."
+    "motorTooWide": "{{part}}: o motor \"{{motor}}\" tem {{diameter}} mm de diâmetro e o furo do suporte {{bore}} mm, pelo que o foguete real não poderia ser construído assim. A simulação voa-o na mesma. Escolha um motor que caiba ou verifique o diâmetro interior do suporte.",
+    "tubeFinTooThin": "{{part}}: as alhetas tubulares têm raio de 0,1 mm ou menos, finas demais para serem ocas ou construídas. Torne-as mais largas.",
+    "dismissNote": "Dispensar aviso"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}}: a parede era mais grossa do que o raio, pelo que foi ajustada ao raio e a peça é agora maciça.",
+    "shellWall": "{{part}}: a parede era mais grossa do que o maior raio, pelo que foi ajustada a esse raio e a casca é agora maciça.",
+    "ringOuter": "{{part}}: o diâmetro exterior era menor do que o diâmetro interior, pelo que foi aumentado para o igualar.",
+    "ringBore": "{{part}}: o diâmetro interior era maior do que o diâmetro exterior automático, pelo que foi reduzido para o igualar.",
+    "railButton": "{{part}}: as medidas do botão de calha não encaixavam entre si, pelo que foram ajustadas.",
+    "shoulderEnd": "{{part}}: um encaixe era mais largo do que a extremidade onde encaixa, pelo que foi estreitado até essa extremidade.",
+    "shoulderSeed": "{{part}}: um encaixe tinha comprimento mas não tinha diâmetro, pelo que recebeu o diâmetro com que a simulação voa.",
+    "shoulderWall": "{{part}}: a parede de um encaixe era mais grossa do que o raio do encaixe, pelo que foi ajustada ao raio.",
+    "finTab": "{{part}}: o encaixe da aleta era mais fundo do que o raio do corpo no encaixe, pelo que foi tornado menos fundo para caber.",
+    "shapeParameter": "{{part}}: o parâmetro de forma estava fora do intervalo da forma, pelo que foi ajustado ao valor mais próximo dentro do intervalo.",
+    "range": "{{part}}: o valor de {{field}} estava fora do intervalo, pelo que foi ajustado ao valor permitido mais próximo."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "O dispositivo de recuperação abriu com o foguetão ainda a alta velocidade. O choque carrega a fuselagem e o velame ao mesmo tempo: pode rasgar o tubo do corpo a todo o comprimento, romper o paraquedas ou arrancar os tirantes. Abra mais perto do apogeu, ou voe com abertura dupla, um drogue e o principal mais baixo.",

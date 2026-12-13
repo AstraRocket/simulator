@@ -79,6 +79,14 @@ describe('apogee time fallback', () => {
     expect(s.deployT).toBe(10);
   });
 
+  it('shows no deployment for a flight with a recorded attitude and no recovery', () => {
+    const r = result({ ...arc(), events: [{ type: 'APOGEE', time: 5 }] });
+    const series = r.series as unknown as Record<string, number[]>;
+    series['Θ'] = series['time']!.map(() => Math.PI / 4);
+    series['Φ'] = series['time']!.map(() => 0);
+    expect(buildFlightScene(r, phase).deployT).toBe(Infinity);
+  });
+
   it('prefers the summary time to the last sample', () => {
     const s = buildFlightScene(result({ ...arc(), timeToApogee: 5 }), phase);
     expect(chan(s.colors[6]!)).toBe(BLUE);

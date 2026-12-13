@@ -478,7 +478,9 @@ describe('a nose cone or transition shape', () => {
     const { node, notes } = nose('<ShapeCode>6</ShapeCode><ShapeParameter>0.6</ShapeParameter>');
     expect(node['shape']).toBe('haack');
     expect(node['shapeParameter']).toBeCloseTo(1 / 3, 12);
-    expect(notes).toContain('N: the shape parameter 0.6 is outside the range this app supports, so 0.3333 is used.');
+    expect(notes).toContain(
+      "N: the shape parameter was outside the shape's range, so it was set to the nearest value in range.",
+    );
     expect(transition('<ShapeCode>4</ShapeCode><ShapeParameter>-1</ShapeParameter>')['shapeParameter']).toBe(0);
   });
 

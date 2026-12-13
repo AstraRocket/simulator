@@ -70,7 +70,7 @@ describe('a mass component type or cluster configuration the kernel does not hav
   it('keeps every name the kernel has, as the kernel spells it', () => {
     const res = importOrk(
       ork(
-        '<masscomponenttype>FLIGHTCOMPUTER</masscomponenttype>',
+        '<masscomponenttype>flightcomputer</masscomponenttype>',
         '<clusterconfiguration>3-ring</clusterconfiguration>',
       ),
     );
@@ -79,5 +79,16 @@ describe('a mass component type or cluster configuration the kernel does not hav
     expect(noteTexts(res.notes).filter((n) => n.includes('does not have'))).toEqual([]);
     expect(kernelField(res.tree, payload.id!, 'massComponentType')).toBe('flightcomputer');
     expect(kernelField(res.tree, mount.id!, 'cluster')).toBe('3-ring');
+  });
+
+  it('refuses a name in another letter case, as desktop does', () => {
+    const res = importOrk(
+      ork(
+        '<masscomponenttype>FLIGHTCOMPUTER</masscomponenttype>',
+        '<clusterconfiguration>3-ring</clusterconfiguration>',
+      ),
+    );
+    expect(partOf(res.tree, 'masscomponent', 'Payload')['massComponentType']).toBeUndefined();
+    expect(noteTexts(res.notes).filter((n) => n.includes('"FLIGHTCOMPUTER"'))).toHaveLength(1);
   });
 });

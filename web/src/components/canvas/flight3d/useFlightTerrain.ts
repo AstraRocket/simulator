@@ -97,8 +97,11 @@ async function loadField(layout: TerrainLayout, radiusM: number): Promise<Terrai
   return sampleTerrain(layout, tiles, radiusM) ?? { kind: 'coverage' };
 }
 
+/** The terrain switch, how tall to draw it, and the ground it fetched or why it failed. */
+export type FlightTerrain = ReturnType<typeof useFlightTerrain>;
+
 /** The ground's heights around the pad, fetched only while terrain is on. */
-export function useFlightTerrain(site: { lat: number; lon: number } | null, radiusM: number) {
+function useFlightTerrain(site: { lat: number; lon: number } | null, radiusM: number) {
   const [on, setOn] = useState(groundTerrain);
   const [scale, setScaleState] = useState(groundTerrainScale);
   const lat = site?.lat;

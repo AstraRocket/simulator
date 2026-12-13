@@ -133,8 +133,13 @@ describe('a shoulder grown from length 0', () => {
     expect(kernel[key(side, 'Thickness')]).toBeGreaterThan(0);
 
     const edited = findNode(updateNode(tree, id, { [key(side, 'Length')]: length }), id)!;
-    expect(edited[key(side, 'Radius')]).toBeCloseTo(kernel[key(side, 'Radius')] as number, 9);
-    expect(edited[key(side, 'Thickness')]).toBeCloseTo(kernel[key(side, 'Thickness')] as number, 9);
+    // The kernel's seed as the size rules store it: a 0 radius is seeded as a build seeds it, the wall held to it.
+    const seeded = Object.fromEntries(
+      ['Length', 'Radius', 'Thickness', 'Capped'].map((f) => [key(side, f), kernel[key(side, f)]]),
+    );
+    const want = findNode(updateNode(tree, id, seeded), id)!;
+    expect(edited[key(side, 'Radius')]).toBeCloseTo(want[key(side, 'Radius')] as number, 9);
+    expect(edited[key(side, 'Thickness')]).toBeCloseTo(want[key(side, 'Thickness')] as number, 9);
     expect(edited[key(side, 'Capped')]).toBe(kernel[key(side, 'Capped')]);
   });
 

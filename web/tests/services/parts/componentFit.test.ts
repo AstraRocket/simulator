@@ -56,6 +56,23 @@ describe('fitContextFor', () => {
     expect(fitContextFor(tree, 'nose')!.foreMatch).toBeUndefined();
   });
 
+  it("matches a tail cone's base against the aft end of the transition it meets, not its fore end", () => {
+    const tail: RocketTree = {
+      components: [
+        {
+          id: 's',
+          type: 'stage',
+          children: [
+            { id: 'tube', type: 'bodytube', outerRadius: 0.033, thickness: 0.0005, length: 0.3 },
+            { id: 'boattail', type: 'transition', foreRadius: 0.033, aftRadius: 0.0205, length: 0.05 },
+            { id: 'tail-cone', type: 'nosecone', aftRadius: 0.0205, flipped: true, length: 0.05 },
+          ],
+        },
+      ],
+    } as unknown as RocketTree;
+    expect(fitContextFor(tail, 'tail-cone')!.aftMatch).toBeCloseTo(0.041, 9);
+  });
+
   it('gives a part on a bare stage no enclosing geometry, and says so', () => {
     const ctx = fitContextFor(tree, 'booster')!;
     expect(ctx.parentInner).toBeUndefined();

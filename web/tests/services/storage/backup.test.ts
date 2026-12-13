@@ -115,6 +115,17 @@ describe('a backup file', () => {
     expect(applied!.askWhereToSave).toBe(custom.askWhereToSave);
   });
 
+  it('restores no flight CSV separator or comment character the dialog could not set', async () => {
+    const planted = {
+      ...custom,
+      flightCsv: { ...custom.flightCsv, separator: ',=HYPERLINK("http://evil/"),', commentChar: '=1+1' },
+    };
+    let applied: Settings | null = null;
+    await restoreBackup(readBackup(await makeBackup(new Set(['settings']), planted)), ALL, (s) => (applied = s));
+    expect(applied!.flightCsv.separator).toBe(',');
+    expect(applied!.flightCsv.commentChar).toBe('#');
+  });
+
   it('holds only the libraries chosen', async () => {
     await fillStores();
     const read = readBackup(await makeBackup(new Set(['parts', 'locations']), custom));
@@ -179,8 +190,31 @@ describe('a backup file', () => {
     freshStores();
     __setDecalStoreForTests(new LocalStorageKeyValueStore());
     expect(await getDecalImage(hash)).toBeNull();
-    await restoreBackup(readBackup(text), new Set(['parts']), () => {});
+    const result = await restoreBackup(readBackup(text), new Set(['parts']), () => {});
     expect((await getDecalImage(hash))?.bytes).toEqual(png);
+    expect(result.parts?.decalsNotStored).toBeUndefined();
+  });
+
+  it('reports the decal images storage refused, which would be gone after a reload', async () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 4, 3]);
+    __setDecalStoreForTests(new LocalStorageKeyValueStore());
+    const { hash } = putDecalImage(png, 'image/png');
+    const decal = { name: 'decals/logo.png', hash, offset: [0, 0], center: [0, 0], scale: [1, 1], rotation: 0 };
+    await getPresetStore().add({
+      ...part('BT-1'),
+      node: { ...part('BT-1').node, appearance: { paint: '#ffffff', alpha: 255, shine: 0.3, decal } },
+    });
+    const text = await makeBackup(new Set(['parts']), custom);
+
+    freshStores();
+    const full = new LocalStorageKeyValueStore();
+    full.set = () => Promise.resolve(false);
+    __setDecalStoreForTests(full);
+    const result = await restoreBackup(readBackup(text), new Set(['parts']), () => {});
+    expect(result.parts).toEqual({ added: 1, replaced: 0, refused: 0, decalsNotStored: 1 });
+
+    __setDecalStoreForTests(new LocalStorageKeyValueStore()); // the reload
+    expect(await getDecalImage(hash)).toBeNull();
   });
 
   it('refuses a file that is not a backup of this app, and one from a newer layout', () => {

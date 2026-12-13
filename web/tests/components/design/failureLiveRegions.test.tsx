@@ -98,6 +98,20 @@ describe('the failure line is a live region mounted before the failure', () => {
   });
 
   it('FreeformFinActions: an image that cannot be decoded', async () => {
+    // jsdom loads no image, so the header reads as a small one and the decode fails.
+    vi.stubGlobal(
+      'Image',
+      class {
+        onload: (() => void) | null = null;
+        naturalWidth = 10;
+        naturalHeight = 10;
+        set src(_url: string) {
+          queueMicrotask(() => this.onload?.());
+        }
+      },
+    );
+    URL.createObjectURL = vi.fn(() => 'blob:fin');
+    URL.revokeObjectURL = vi.fn();
     vi.stubGlobal(
       'createImageBitmap',
       vi.fn(async () => {

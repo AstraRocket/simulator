@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { offersPlugged, parseDelays } from '../../../src/services/motors/motorPicker';
 import { totalImpulse } from '../../../src/services/motors/motorMath';
 import { parseEng } from '../../../src/services/motors/engParser';
-import { MAX_CURVE_SAMPLES } from '../../../src/services/motors/curveFinalize';
+import { MAX_CURVE_SAMPLES, MAX_THRUST_N } from '../../../src/services/motors/curveFinalize';
 
 const ENG = `; a comment
 ; another comment
@@ -247,10 +247,11 @@ describe('parseEng refuses what ThrustCurveMotor.Builder.build() refuses', () =>
   });
 
   it('a thrust above the kernel’s 10,000,000 N MAX_THRUST, naming the motor and its line', () => {
-    expect(() => parseEng(ENG.replace('0.5 20', '0.5 2e7'))).toThrow(
+    // Just above, so a lower limit would also refuse it; the limit itself flies (`thrustLimit.kernel.test.ts`).
+    expect(() => parseEng(ENG.replace('0.5 20', '0.5 10000000.001'))).toThrow(
       expect.objectContaining({ key: 'errors.motorFile.engThrustTooHigh', values: { motor: 'TC10', line: 6 } }),
     );
-    expect(() => parseEng(ENG.replace('0.5 20', '0.5 1e7'))).not.toThrow();
+    expect(() => parseEng(ENG.replace('0.5 20', `0.5 ${MAX_THRUST_N}`))).not.toThrow();
   });
 
   it('a curve with no thrust anywhere, naming the motor', () => {

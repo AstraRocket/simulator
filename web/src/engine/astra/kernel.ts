@@ -1,4 +1,3 @@
-// COPIED from engine-astra/ts/kernel.ts by engine-astra's `npm run build`. Do not edit here.
 // Loads the astra kernel and moves JSON and arrays across its memory (kernel/src/api.rs). Nothing here computes: the
 // kernel builds the design, answers every read, and writes its answers in the shapes the app reads.
 //
@@ -195,7 +194,7 @@ export async function loadKernel(source: KernelSource, options: LoadKernelOption
    * Writes a request into kernel memory for one call, then frees it. A trapped kernel is never freed into. A tree goes
    * as JSON.stringify writes it, as the OpenRocket backends send theirs; a call's arguments keep NaN, infinity and -0.
    */
-  const withRequest = <T>(request: unknown, use: (ptr: number, len: number) => T, plain = false): T => {
+  const withRequest = <T>(request: unknown, write: (ptr: number, len: number) => T, plain = false): T => {
     const bytes = encoder.encode(plain ? JSON.stringify(request) : JSON.stringify(request, encodeNumber));
     const size = bytes.byteLength;
     if (size > MAX_BUFFER_BYTES) throw new KernelOutOfMemory(size);
@@ -203,7 +202,7 @@ export async function loadKernel(source: KernelSource, options: LoadKernelOption
     if (ptr === 0) throw new KernelOutOfMemory(size);
     try {
       new Uint8Array(k.memory.buffer, ptr, size).set(bytes);
-      return use(ptr, size);
+      return write(ptr, size);
     } finally {
       if (dead() === null) k.astra_free(ptr, size);
     }

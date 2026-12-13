@@ -420,6 +420,7 @@
     "contributorsAll": "Alle Mitwirkenden auf GitHub ansehen",
     "enginePin": "Engine aus OpenRocket-Commit <commitLink>{{ref}}</commitLink> vom {{date}}.",
     "engines": "OpenRocket-Engine {{openrocket}} · Astra-Engine {{astra}}",
+    "enginesVersioned": "OpenRocket-Engine {{java}} (OpenRocket {{openrocket}}) · Astra-Engine {{astra}}",
     "compatibility": "Browser-Kompatibilität",
     "privacy": "Datenschutz",
     "close": "Schließen"
@@ -675,6 +676,7 @@
     },
     "mainHighSpeedWarn": "Auswurfgeschwindigkeit Hauptschirm (max.)",
     "mainLowSpeedWarn": "Auswurfgeschwindigkeit Hauptschirm (min.)",
+    "drogueLowSpeedWarn": "Auswurfgeschwindigkeit Bremsschirm (min.)",
     "railExitMinHint": "Darunter haben die Finnen zu wenig Anströmung zum Steuern, die Rakete kann also in den Wind drehen (Windfahneneffekt) oder beim Verlassen der Startvorrichtung instabil werden.",
     "simModel": "Flugmodell",
     "guideAwareRodClearance": "Startführung berücksichtigen",
@@ -702,6 +704,7 @@
     "deploySpeedWarnHint": "Einfachauswurf (ohne Bremsschirm): Oberhalb dieser Geschwindigkeit droht beim Öffnen des Fallschirms ein Aufschlitzen der Zelle (Zippering) oder ein Reißen der Kappe.",
     "mainHighSpeedWarnHint": "Doppelauswurf: Oberhalb davon kommt der HAUPTSCHIRM zu schnell heraus – meist ein zu kleiner Bremsschirm, der die Rakete nicht genug verzögert, oder ein zu hoch eingestellter Auswurf des Hauptschirms.",
     "mainLowSpeedWarnHint": "Doppelauswurf: Unterhalb davon öffnet der Hauptschirm, während die Rakete kaum sinkt, was in der Regel einen Auswurf nahe dem Apogäum bedeutet: ein langsamer Abstieg aus voller Höhe mit weiter Abdrift.",
+    "drogueLowSpeedWarnHint": "Doppelauswurf: die geringste Geschwindigkeit, mit der sich ein Bremsschirm im Apogäum öffnen sollte. Desktop-OpenRocket speichert diesen Grenzwert, warnt aber noch nicht danach, daher tut es diese App auch nicht.",
     "materialsNote": "Woraus ein neu hinzugefügtes Bauteil besteht. Das Material wird dem Bauteil beim Hinzufügen zugewiesen, erscheint also im Panel und bleibt beim Entwurf. Bereits vorhandene Bauteile werden nicht geändert.",
     "materialSlot": {
       "parachute_surface": "Fallschirmkappe",
@@ -959,7 +962,7 @@
     "exitTwr": "Schub/Gewicht beim Verlassen",
     "exitTwrSub": "Verhältnis",
     "exitAoa": "Anstellwinkel beim Verlassen",
-    "maxWind": "Max. Wind für {{angle}}",
+    "maxWindEstimated": "Max. Wind für {{angle}} (gesch.)",
     "railNeeded": "Nötige Länge der Startvorrichtung",
     "railNeeded_rail": "Nötige Schienenlänge",
     "railNeeded_rod": "Nötige Stablänge",
@@ -1145,6 +1148,7 @@
     "fieldDescriptions": "Feldbeschreibungen einschließen",
     "flightEvents": "Flugereignisse einschließen",
     "commentChar": "Kommentarzeichen",
+    "commentCharFormula": "Nicht übernommen: Ein Kommentar darf nicht mit = + - oder @ beginnen, weil Tabellenkalkulationen das als Formel lesen.",
     "stage": "Zu exportierende Stufe",
     "export": "Exportieren",
     "head": {
@@ -1353,6 +1357,10 @@
     "recordTitle": "Den Flug vom Start bis zur Landung als Video aufnehmen, mit Höhe, Geschwindigkeit und Zeit. Pausieren beendet die Aufnahme.",
     "recordStop": "Aufnahme beenden und Video speichern",
     "recordFailed": "Aufnahme fehlgeschlagen: {{message}}",
+    "recordUnsupported": "Dieser Browser kann kein Video aufnehmen.",
+    "recordNoCanvas": "Dieser Browser hat keine 2D-Zeichenfläche für die Aufnahme.",
+    "recorderFailed": "Der Videorecorder hat einen Fehler gemeldet.",
+    "recordSaveFailed": "Die Videodatei konnte nicht gespeichert werden.",
     "playbackSpeed": "Wiedergabegeschwindigkeit",
     "exportCsv": "Flugdaten als CSV herunterladen",
     "zoomIn": "Vergrößern",
@@ -1594,7 +1602,6 @@
     "rktEllipticalOnBody": "Dieser Entwurf enthält einen elliptischen Finnensatz auf einer Spitze oder einem Übergang, wo er nicht montiert werden kann.",
     "rktIncompatible": "Ein Bauteil wurde ausgelassen, das sich dort, wo die Datei es platziert, nicht anbringen lässt: {{part}} an {{parent}}.",
     "rktSecantOgive": "{{part}}: Die sekante Ogive aus RockSim wurde als tangentiale Ogive importiert, die weniger stark gewölbt ist.",
-    "rktShapeParameter": "{{part}}: Der Formparameter {{value}} liegt außerhalb des Bereichs, den diese App unterstützt, daher wird {{used}} verwendet.",
     "rktDrilledCore": "{{part}}: Die Kernbohrung wird nicht unterstützt, daher sind Masse und CG die einer massiven Spitze.",
     "rktSurfaceDensity": "{{part}}: Die Datei gibt das Material als Flächendichte (Masse pro Fläche) an, aber nicht die zur Umrechnung nötige Dicke, daher fliegt das Teil mit dem Standardmaterial.",
     "rktLineDensity": "{{part}}: Die Datei gibt das Material als Liniendichte (Masse pro Länge) an, aber nicht den zur Umrechnung nötigen Querschnitt, daher fliegt das Teil mit dem Standardmaterial.",
@@ -1629,6 +1636,8 @@
     "clusterUnknown": "{{part}}: Die Datei nennt eine Cluster-Anordnung „{{value}}“, die diese App nicht kennt; ein einzelnes Motorrohr wird verwendet.",
     "deployEventUnknown": "{{part}}: Die Datei nennt ein Auswurfereignis „{{value}}“, das diese App nicht kennt; das Standardereignis wird verwendet.",
     "separationEventUnknown": "{{part}}: Die Datei nennt ein Trennereignis „{{value}}“, das diese App nicht kennt; das Standardereignis wird verwendet.",
+    "radiusMethodUnknown": "{{part}}: Die Datei nennt eine Methode für die radiale Position „{{value}}“, die diese App nicht kennt; der Abstand wird von der Oberfläche des Elternteils gemessen.",
+    "angleMethodUnknown": "{{part}}: Die Datei nennt eine Methode für die Winkelposition „{{value}}“, die diese App nicht kennt; der Winkel wird relativ zum Elternteil gemessen.",
     "finPointsUnreadable": "{{part}}: {{count}} Umrisspunkte in der Datei konnten nicht gelesen werden und wurden ignoriert.",
     "finPointsTooFew": "{{part}}: Die Datei enthält weniger als drei brauchbare Umrisspunkte; der Standard-Freiformumriss wird verwendet.",
     "motorNoDesignation": "Motorhalterung „{{mount}}“: Der Motor in der Datei hat keine Bezeichnung und konnte nicht nachgeschlagen werden.",
@@ -1708,7 +1717,8 @@
     "pasteEmpty": "Nichts einzufügen: schneide zuerst ein Bauteil aus oder kopiere es",
     "pasteNowhere": "{{part}} kann nicht in oder nach {{target}}",
     "theDesign": "das Design",
-    "ignoredTag": "ignoriert"
+    "ignoredTag": "ignoriert",
+    "ignoredInside": "in einem ignorierten Bauteil"
   },
   "prop": {
     "selectHint": "Wählen Sie ein Bauteil im Baum oder in der Zeichnung, um seine Eigenschaften zu bearbeiten.",
@@ -1726,6 +1736,8 @@
     "offset": "Versatz",
     "length": "Länge",
     "thickness": "Wandstärke",
+    "wallLeavesNoBore": "Nicht übernommen: Die Wand muss einen Innendurchmesser von mindestens {{least}} frei lassen.",
+    "shoulderNeedsDiameter": "Nicht übernommen: Eine Schulter mit Länge braucht einen Durchmesser über 0.",
     "filled": "Gefüllt",
     "comment": "Kommentar",
     "foreDiameter": "Vorderer Durchmesser",
@@ -2116,6 +2128,7 @@
     "importHint": "Das Bild wird schwarzweiß gelesen, verwenden Sie also eine dichte dunkle Form auf hellem Hintergrund. Das Leitwerk muss das untere Bildende berühren, das zu seiner Wurzel wird. Ein Pixel ist ein Millimeter, skalieren Sie das Leitwerk danach.",
     "badImage": "Kein Leitwerk gefunden. Die Form muss dicht und dunkel sein und das untere Bildende berühren.",
     "imageTooComplex": "Der Umriss ist zu detailliert zum Nachzeichnen. Verwenden Sie eine einfachere, dichte Form.",
+    "imageTooLarge": "Das Bild ist zu groß zum Nachzeichnen (über {{max}} Megapixel). Verwenden Sie ein kleineres Bild.",
     "imageUnreadable": "Diese Datei konnte nicht als Bild gelesen werden."
   },
   "material": {
@@ -2175,6 +2188,8 @@
     "result": "{{lib}}: {{added}} hinzugefügt, {{replaced}} ersetzt, {{refused}} abgelehnt",
     "settingsRestored": "Einstellungen: wiederhergestellt",
     "settingsRefused": "Einstellungen: nicht lesbar, deine bleiben unverändert",
+    "decalsNotStored_one": "{{count}} Aufkleberbild konnte nicht gespeichert werden: Der Browserspeicher ist voll. Es ist bis zum Neuladen zu sehen, danach ist es weg.",
+    "decalsNotStored_other": "{{count}} Aufkleberbilder konnten nicht gespeichert werden: Der Browserspeicher ist voll. Sie sind bis zum Neuladen zu sehen, danach sind sie weg.",
     "lib": {
       "materials": "Eigene Materialien",
       "parts": "Eigene Bauteile",
@@ -2489,7 +2504,7 @@
     "laterTitle": "In etwa {{hours}} Stunden erneut erinnern",
     "dismiss": "Ausblenden",
     "otherTab": "Die App wurde in einem anderen Tab aktualisiert.",
-    "otherTabHeld": "Dieser Tab wurde nicht neu geladen, damit Ihre Arbeit darin erhalten bleibt. Laden Sie neu, wenn Sie so weit sind.",
+    "otherTabHeld": "Dieser Tab wurde nicht neu geladen, damit Ihre Arbeit darin erhalten bleibt. Um eine Simulation zu starten oder einen noch nicht geöffneten Dialog zu öffnen, muss neu geladen werden. Laden Sie neu, wenn Sie so weit sind.",
     "check": "Nach Updates suchen",
     "checking": "Suche…",
     "upToDate": "Sie verwenden die neueste Version.",
@@ -2537,7 +2552,22 @@
     "lineDensityOutlier": "{{part}}: Eine Schnurdichte von {{density}} {{unit}} liegt weit außerhalb dessen, was echte Schnüre wiegen, vermutlich ein Einheitenfehler. Wählen Sie das Teil erneut aus der Teileliste oder legen Sie sein Material fest.",
     "motorBlocked": "{{part}}: Motor „{{motor}}“ ragt {{overlap}} in {{blocker}} hinein und ließe sich in der echten Rakete nicht einsetzen. Die Simulation fliegt ihn trotzdem. Verschieben Sie {{blocker}}, geben Sie dem Motor Überstand oder wählen Sie einen kürzeren Motor.",
     "motorBlockedBehind": "{{part}}: Motor „{{motor}}“ ragt aus der Halterung in {{blocker}}, das im Weg ist, und ließe sich in der echten Rakete nicht einsetzen. Die Simulation fliegt ihn trotzdem. Verschieben Sie {{blocker}}, machen Sie es weiter oder verringern Sie den Motorüberstand.",
-    "motorTooWide": "{{part}}: Motor „{{motor}}“ hat {{diameter}} mm Durchmesser, die Bohrung der Halterung {{bore}} mm, so lässt sich die echte Rakete nicht bauen. Die Simulation fliegt ihn trotzdem. Wählen Sie einen passenden Motor oder prüfen Sie den Innendurchmesser der Halterung."
+    "motorTooWide": "{{part}}: Motor „{{motor}}“ hat {{diameter}} mm Durchmesser, die Bohrung der Halterung {{bore}} mm, so lässt sich die echte Rakete nicht bauen. Die Simulation fliegt ihn trotzdem. Wählen Sie einen passenden Motor oder prüfen Sie den Innendurchmesser der Halterung.",
+    "tubeFinTooThin": "{{part}}: Die Röhrenflossen haben einen Radius von 0,1 mm oder weniger, zu dünn, um hohl oder baubar zu sein. Machen Sie sie breiter.",
+    "dismissNote": "Hinweis ausblenden"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}}: Die Wand war dicker als der Radius, daher wurde sie auf den Radius gesetzt und das Teil ist jetzt massiv.",
+    "shellWall": "{{part}}: Die Wand war dicker als der größte Radius, daher wurde sie auf diesen Radius gesetzt und die Schale ist jetzt massiv.",
+    "ringOuter": "{{part}}: Der Außendurchmesser war kleiner als der Innendurchmesser, daher wurde er auf diesen angehoben.",
+    "ringBore": "{{part}}: Der Innendurchmesser war größer als der automatische Außendurchmesser, daher wurde er auf diesen verringert.",
+    "railButton": "{{part}}: Die Maße des Schienenknopfs passten nicht zusammen, daher wurden sie angepasst.",
+    "shoulderEnd": "{{part}}: Eine Schulter war breiter als das Ende, in das sie passt, daher wurde sie auf dieses Ende verengt.",
+    "shoulderSeed": "{{part}}: Eine Schulter hatte eine Länge, aber keinen Durchmesser, daher erhielt sie den Durchmesser, mit dem die Simulation fliegt.",
+    "shoulderWall": "{{part}}: Eine Schulterwand war dicker als der Radius der Schulter, daher wurde sie auf den Radius gesetzt.",
+    "finTab": "{{part}}: Die Finnenlasche war tiefer als der Rumpfradius an der Lasche, daher wurde sie passend flacher gemacht.",
+    "shapeParameter": "{{part}}: Der Formparameter lag außerhalb des Bereichs der Form, daher wurde er auf den nächsten Wert im Bereich gesetzt.",
+    "range": "{{part}}: Der Wert von {{field}} lag außerhalb des Bereichs, daher wurde er auf den nächsten zulässigen Wert gesetzt."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "Das Bergungssystem öffnete sich, während die Rakete noch schnell unterwegs war. Der Stoß belastet Zelle und Kappe zugleich: Er kann das Rumpfrohr aufschlitzen, den Schirm zerreißen oder die Fangleinen herausreißen. Werfen Sie näher am Apogäum aus oder fliegen Sie mit Doppelauswurf, also Bremsschirm und tiefer gesetztem Hauptschirm.",

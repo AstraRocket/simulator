@@ -41,6 +41,9 @@ export const UPSTREAM: { version: string; ref: string; shortRef: string; date: s
 /** The astra engine's version: its kernel crate's (engine-astra/kernel/Cargo.toml). */
 export const ASTRA: { version: string } = __ASTRA__;
 
+/** The OpenRocket engine's own version (engine-java/package.json), apart from the OpenRocket build it extracts. */
+export const JAVA_ENGINE: { version: string | null } = __JAVA_ENGINE__;
+
 export const CONTRIBUTORS_URL: string = __CONTRIBUTORS_URL__;
 
 export const isPreRelease = (version: string = APP_VERSION): boolean => {

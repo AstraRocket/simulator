@@ -24,7 +24,8 @@ export interface ViewSlice {
   showAllParts: () => void;
 }
 
-// Every `view` write that can change the tab goes through this, or Results can open empty.
+// Every `view` write that can change the tab goes through this, so a result view shows under Results and any other
+// view under the Design sketch.
 function showing(s: { tab: Tab; designPane: DesignPane }, view: ViewMode): Partial<WorkspaceState> {
   if (s.tab === 'sim' || (s.tab === 'design' && s.designPane === 'stats')) return { view };
   return isResultView(view) ? { view, tab: 'results' } : { view, tab: 'design', designPane: 'sketch' };

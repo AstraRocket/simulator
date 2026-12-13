@@ -30,20 +30,10 @@ const slashed = (url: URL): string => fileURLToPath(url).replace(/\\/g, '/');
 const web = slashed(new URL('../..', import.meta.url));
 const repo = slashed(new URL('../../..', import.meta.url));
 
-// Build output, the extracted upstream source, and `patches/`, which holds upstream files with edits.
-const skipped = [
-  '/src/engine/vendor',
-  '/engine-java/src/java',
-  '/engine-java/.openrocket-src',
-  '/engine-java/.openrocket-build',
-  '/engine-java/build',
-  '/engine-java/reference/build',
-  '/engine-java/.gradle',
-  '/engine-java/bin',
-  '/engine-java/patches',
-];
-// Gradle and FeatureScript comment as JavaScript does.
-const isCode = (path: string): boolean => /\.(?:[cm]?[jt]sx?|java|css|gradle|fs)$/.test(path);
+// The engines' build output, vendored.
+const skipped = ['/src/engine/vendor'];
+// FeatureScript comments as JavaScript does.
+const isCode = (path: string): boolean => /\.(?:[cm]?[jt]sx?|java|css|fs)$/.test(path);
 
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {
@@ -64,7 +54,6 @@ const files = [
   ...walk(`${web}e2e`),
   ...walk(`${web}scripts`),
   ...walk(`${repo}website/src`),
-  ...walk(`${repo}engine-java`),
   ...walk(`${repo}onshape`),
   ...walk(`${repo}design`),
   `${repo}design/onshape-sheet/sheet.html`,
@@ -75,6 +64,8 @@ const files = [
     .filter((f) => isCode(f) && statSync(`${web}${f}`).isFile())
     .map((f) => `${web}${f}`),
   `${web}index.html`,
+  `${web}compatibility.html`,
+  `${web}public/capability.js`,
   ...readdirSync(workflows)
     .filter((f) => /\.ya?ml$/.test(f))
     .map((f) => `${workflows}/${f}`),
@@ -237,19 +228,16 @@ describe('comments and test titles state the constraint', () => {
     expect(files.some((f) => f.endsWith('/web/tests/repo/noEmDash.test.ts'))).toBe(true);
     expect(files.some((f) => f.includes('/web/e2e/'))).toBe(true);
     expect(files.some((f) => f.includes('/web/scripts/'))).toBe(true);
-    expect(files.some((f) => f.endsWith('/engine-java/src/api/java/api/OpenRocketEngine.java'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/vite.config.ts'))).toBe(true);
     expect(files.some((f) => f.endsWith('/web/index.html'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/compatibility.html'))).toBe(true);
+    expect(files.some((f) => f.endsWith('/web/public/capability.js'))).toBe(true);
     expect(files.some((f) => f.endsWith('/.github/workflows/gates.yml'))).toBe(true);
     expect(files.some((f) => f.includes('/website/src/'))).toBe(true);
     expect(files.some((f) => f.endsWith('/website/docusaurus.config.ts'))).toBe(true);
     expect(files.some((f) => f.endsWith('/.github/ISSUE_TEMPLATE/bug_report.yml'))).toBe(true);
-    expect(files.some((f) => f.endsWith('/engine-java/build-engine.mjs'))).toBe(true);
-    expect(files.some((f) => f.endsWith('/engine-java/build.gradle'))).toBe(true);
     expect(files.some((f) => f.endsWith('/design/onshape-sheet/build.mjs'))).toBe(true);
     expect(files.some((f) => f.endsWith('/onshape/converter/utils.fs'))).toBe(true);
-    expect(files.some((f) => f.includes('/engine-java/src/java/'))).toBe(false);
-    expect(files.some((f) => f.includes('/engine-java/patches/'))).toBe(false);
     expect(files.some((f) => f.includes('/src/engine/vendor/'))).toBe(false);
     expect(files.some((f) => f.endsWith('.md'))).toBe(false);
   });

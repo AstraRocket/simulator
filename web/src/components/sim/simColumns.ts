@@ -39,6 +39,11 @@ export interface SimResultCol {
   digits?: number;
   reading?: (u: Units) => Reading;
   value: (r: FlightSummary, flight: FlightResult | null) => number | null | undefined;
+  /**
+   * For a figure whose null is an answer, not a gap: the words shown, in the warning tone, when `value` is null.
+   * Undefined still shows as no value.
+   */
+  never?: string;
 }
 
 /** The results panel's and the table's figures from the flight data, worked out once per flight. */
@@ -121,12 +126,20 @@ export const RESULT_COLUMNS: readonly SimResultCol[] = [
   },
   {
     id: 'maxWind',
-    label: 'sim.maxWind',
+    // An app-side figure (weathercock.ts), so the heading says it is an estimate.
+    label: 'sim.maxWindEstimated',
     labelValues: (u) => ({ angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }),
     ...scoped('maxWind', 'windspeed'),
     value: (r) => maxWindMs(r.launchRodVelocity),
   },
-  { id: 'railNeeded', label: 'sim.railNeeded', ...scoped('railNeeded', 'length'), value: (r) => r.railLengthNeeded },
+  {
+    id: 'railNeeded',
+    label: 'sim.railNeeded',
+    ...scoped('railNeeded', 'length'),
+    // The engine sends null for a flight that never reaches the speed and leaves the key out when it did not work it out.
+    value: (r) => r.railLengthNeeded,
+    never: 'sim.railNeverReaches',
+  },
   { id: 'toApogee', label: 'sim.toApogee', unit: seconds, digits: 1, value: (r) => r.timeToApogee },
   { id: 'optDelay', label: 'sim.optDelay', unit: seconds, digits: 1, value: (r) => r.optimumDelay },
   {

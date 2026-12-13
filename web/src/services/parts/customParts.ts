@@ -5,11 +5,27 @@ import { KeyedError } from '../../i18n/keyedError';
 import { changeSignal } from '../app/changeSignal';
 import { shortId } from '../app/uuid';
 import { finiteOr } from '../app/numbers';
+import { IGNORED_KEY } from '../design/engineTree';
+import { BAYS_KEY } from '../flight/bayKey';
+import { MAIN_DEVICE_KEY } from '../../tree/findParts';
 
 export const DEFAULT_CUSTOM_MFR = 'Custom';
 
-/** `children`: the apply is a shallow merge, so they would replace the target's and keep their old ids. */
-const NOT_SAVED: ReadonlySet<string> = new Set(['id', 'type', 'name', 'position', 'children']);
+/**
+ * `children`: the apply is a shallow merge, so they would replace the target's and keep their old ids. The ignored
+ * flag, bay records and recovery roles belong to the part's place in a design, not to the part.
+ */
+const NOT_SAVED: ReadonlySet<string> = new Set([
+  'id',
+  'type',
+  'name',
+  'position',
+  'children',
+  IGNORED_KEY,
+  BAYS_KEY,
+  'drogue',
+  MAIN_DEVICE_KEY,
+]);
 
 export function presetNode(node: Partial<ComponentNode>): Partial<ComponentNode> {
   const out: Record<string, unknown> = {};

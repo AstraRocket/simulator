@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Phase 6 compare run (docs/ENGINE.md, "Completion criteria"): astra against or-js over every sample
-// design the app ships (public/examples/) and every real .ork file in the repo (the e2e fixtures and the files under
-// engine-java/, read only), each flight configuration of each, through the contract's reads: static figures, part
+// design the app ships (public/examples/) and every real .ork file in the repo (the e2e fixtures) and in an engine-java
+// checkout (ENGINE_JAVA, or the one beside the simulator; read only), each flight configuration of each, through the contract's reads: static figures, part
 // masses and component info, stage figures, the sweep, a flight, a batch, the motors' statistics and similarity, and
 // the custom expressions' check. Held to the contract's bands (tests/contract/astraBands.ts); a flight past them is
 // held to the shifted-flight bands when its apogee lands a share of a step apart (engine-astra/DIVERGENCE.md).
@@ -16,7 +16,7 @@ import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRo
 import { engine } from '../../src/engine/backend';
 import { astraBackend, __setAstraKernelForTests } from '../../src/engine/backends/astra';
 import type { EngineBackend } from '../../src/engine/contract';
-import { loadKernel } from '../../src/engine/vendor/astra/kernel';
+import { loadKernel } from '../../src/engine/astra/kernel';
 import { loadOrk } from '../../src/services/files/loadOrk';
 import { configuredTree } from '../../src/services/flight/flightConfigs';
 import { designSetup } from '../../src/services/design/buildRocket';
@@ -37,6 +37,7 @@ import {
   withoutSamples,
 } from '../contract/astraBands';
 import { astraKernelBytes } from '../testing/astraKernel';
+import { engineJavaDir } from '../../scripts/lib/engineCheckouts.mjs';
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 600_000 });
 
@@ -69,16 +70,22 @@ const unique = (files: string[]) =>
   });
 
 const enabled = process.env.ASTRA_COMPARE_RUN === '1';
+const engineJava = enabled ? engineJavaDir() : null;
 
 // Walked only for the run itself (every group, so a file is counted once whichever groups run); the unit suite
 // collects one skipped test.
 const picked = process.env.ASTRA_COMPARE_GROUPS?.split(',').filter(Boolean);
+// The engine-java group needs a checkout: asked for by name it is an error without one, otherwise it is left out.
+if (enabled && !engineJava && picked?.includes('engine-java'))
+  throw new Error(
+    'The engine-java group needs an engine-java checkout: clone it beside the simulator or set ENGINE_JAVA.',
+  );
 const GROUPS: [string, string[]][] = enabled
   ? (
       [
         ['examples', unique(orkFiles(join(web, 'public', 'examples')))],
         ['fixtures', unique(orkFiles(join(web, 'e2e', 'fixtures')))],
-        ['engine-java', unique(orkFiles(join(repo, 'engine-java')))],
+        ...(engineJava ? [['engine-java', unique(orkFiles(engineJava))]] : []),
       ] as [string, string[]][]
     ).filter(([name]) => !picked?.length || picked.includes(name))
   : [['off', [join(web, 'off.ork')]]];

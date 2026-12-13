@@ -4,11 +4,12 @@ import { join } from 'node:path';
 import type { ComponentNode } from '../../../src/engine/types';
 import { DERIVED, MAX_SWEEP_ANGLE } from '../../../src/services/design/derivedFields';
 import { MAX_ANGLE_STEP_RANGE } from '../../../src/services/flight/simulations';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 
 // The bridge never calls the setter that holds these limits, so the app applies them itself.
 
-const JAVA = join(process.cwd(), '../engine-java/src/java/info/openrocket/core');
-const java = (file: string) => readFileSync(join(JAVA, file), 'utf8');
+const ENGINE_JAVA = engineJavaDir();
+const java = (file: string) => readFileSync(join(ENGINE_JAVA!, 'src/java/info/openrocket/core', file), 'utf8');
 
 // Handles only numbers and `Math.PI` joined by `*` and `/`, parentheses ignored.
 function evalJava(expr: string): number {
@@ -32,7 +33,8 @@ function javaNumber(source: string, re: RegExp, what: string): number {
   return evalJava(m[1]);
 }
 
-describe('limits held to the kernel Java', () => {
+// Read from an engine-java checkout; skipped without one.
+describe.skipIf(!ENGINE_JAVA)('limits held to the kernel Java', () => {
   it("is a trapezoid fin's steepest sweep, TrapezoidFinSet.MAX_SWEEP_ANGLE", () => {
     const want = javaNumber(
       java('rocketcomponent/TrapezoidFinSet.java'),

@@ -36,11 +36,12 @@ describe('changedPrefKeys', () => {
     expect(changedPrefKeys(base, { ...base })).toEqual([]);
   });
 
-  it('covers every key a flight reads', () => {
+  it('covers every key a flight reads, and the drogue threshold a save writes', () => {
     expect([...SIM_PREF_KEYS].sort()).toEqual(
       [
         'aeroModel',
         'deploymentSpeedWarn',
+        'drogueLowSpeedWarn',
         'engine',
         'guideAwareRodClearance',
         'lengthUnit',
@@ -92,6 +93,13 @@ describe('a change to the global run preferences', () => {
     expect(isStale(row('plain'))).toBe(false);
     setGlobals({});
     expect(isStale(row('plain'))).toBe(false);
+  });
+
+  it('takes a new drogue low-speed warning for the save, but ages no row: no engine reads it', () => {
+    setGlobals({ drogueLowSpeedWarn: 5 });
+    expect(useWorkspaceStore.getState().simPrefs.drogueLowSpeedWarn).toBe(5);
+    expect(isStale(row('plain'))).toBe(false);
+    expect(isStale(row('pinned'))).toBe(false);
   });
 
   it('reads current again when the value goes back', () => {

@@ -138,6 +138,20 @@ export function flightColumns(result: FlightResult, branchIndex = 0): FlightColu
 
 export const DEFAULT_CSV_COLUMNS: readonly string[] = [...KNOWN_COLUMNS.map((c) => c.key), ...TRACK_KEYS];
 
+/** The separators the export dialog offers; a loaded setting must be one of them. */
+export const CSV_SEPARATORS = [',', ';', '\t', ' '] as const;
+
+/** A comment character that would start a spreadsheet formula on every comment line. */
+const COMMENT_TRIGGER = /[=+\-@\t\r]/;
+
+export function startsFormula(c: string): boolean {
+  return COMMENT_TRIGGER.test(c);
+}
+
+export function usableCommentChar(c: unknown): c is string {
+  return typeof c === 'string' && [...c].length === 1 && !startsFormula(c);
+}
+
 export interface CsvFormat {
   columns: string[];
   separator: string;

@@ -70,6 +70,7 @@ declare module '*openrocket-engine.mjs' {
   ): void;
   export function getStaticInfo(rocket: number): string;
   export function getRockSimStageFigures(rocket: number): string;
+  export function getDryMass(rocket: number, groundedIdsJson: string): string;
   export function getComponentInfo(rocket: number, componentId: string): string;
   export function getComponentGeometry(rocket: number, componentId: string): string;
   export function getComponentFields(rocket: number, componentId: string): string;

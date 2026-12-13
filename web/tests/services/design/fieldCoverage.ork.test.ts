@@ -17,6 +17,10 @@ const PARTNER: Record<string, Record<string, unknown>> = {
   clusterScale: { cluster: '3-ring' },
   clusterRotation: { cluster: '3-ring' },
   clipped: { shape: 'ellipsoid' },
+  // A shoulder wall is held to its shoulder's radius.
+  shoulderThickness: { shoulderRadius: 0.01 },
+  foreShoulderThickness: { foreShoulderRadius: 0.01 },
+  aftShoulderThickness: { aftShoulderRadius: 0.01 },
 };
 
 // Rail button height clamps against 2 mm base and flange defaults; cant clamps to 15 degrees.

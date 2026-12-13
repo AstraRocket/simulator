@@ -164,6 +164,19 @@ describe('a standing notice', () => {
     act(() => s().hydrate(stored()));
     expect(s().storageWarning).toBe(en.storage.degraded);
   });
+
+  // One IndexedDB read error both fails the load and degrades storage; on a cold load either can land first.
+  it.each([
+    ['after', false],
+    ['before', true],
+  ])('keeps "could not be opened" when storage is found degraded %s it', async (_when, degradedFirst) => {
+    load.mockRejectedValue(new Error('idb blocked'));
+    if (degradedFirst) act(() => s().setStorageWarning(en.storage.degraded, 'degraded'));
+    await mount();
+    act(() => degraded.fire!());
+    expect(s().storageWarning).toBe(en.storage.loadFailed);
+    expect(s().storageNotices.standing?.kind).toBe('loadFailed');
+  });
 });
 
 describe('a load that fails', () => {

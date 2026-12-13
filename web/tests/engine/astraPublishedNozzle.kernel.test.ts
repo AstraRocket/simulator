@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadKernel } from '../../src/engine/vendor/astra/kernel';
+import { loadKernel } from '../../src/engine/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { AeroModelId, MotorSpec, RocketTree } from '../../src/engine/types';

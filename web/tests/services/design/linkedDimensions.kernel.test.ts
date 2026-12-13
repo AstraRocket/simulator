@@ -5,9 +5,9 @@ import { FIELDS } from '../../../src/services/design/componentFields';
 import {
   RAIL_BUTTON_FALLBACK,
   clampToBounds,
-  settleLinkedDimensions,
   settleRailButtonLoad,
-} from '../../../src/services/design/linkedDimensions';
+  settleSizes,
+} from '../../../src/services/design/sizeRules';
 import { num } from '../../../src/tree/nodeProps';
 import { importOrk } from '../../../src/services/files/orkFile';
 import { syncAutoRadii } from '../../../src/services/design/autoRadius';
@@ -111,7 +111,7 @@ describe('stored linked dimensions settled as the kernel builds them', () => {
     ['an absent bore past a small outer diameter', { outerDiameter: 0.005, innerDiameter: undefined }],
   ])('%s', (_name, o) => {
     const raw = button(o);
-    const node = settleLinkedDimensions(design(raw)).components[0]!.children![1]!.children![0]!;
+    const node = settleSizes(design(raw)).tree.components[0]!.children![1]!.children![0]!;
     const full = Object.fromEntries(
       (['outerDiameter', 'innerDiameter', 'height', 'baseHeight', 'flangeHeight'] as const).map((k) => [
         k,
@@ -130,7 +130,7 @@ describe('stored linked dimensions settled as the kernel builds them', () => {
       outerRadius: 0.01,
       innerRadius: 0.015,
     } as ComponentNode;
-    const node = settleLinkedDimensions(design(raw)).components[0]!.children![1]!.children![0]!;
+    const node = settleSizes(design(raw)).tree.components[0]!.children![1]!.children![0]!;
     const k = flown(raw);
     expect(node['outerRadius']).toBe(k.outerRadius);
     expect(node['innerRadius']).toBe(k.innerRadius);

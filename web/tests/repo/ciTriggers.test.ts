@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const wf = (name: string) =>
@@ -105,21 +105,23 @@ describe('the dependency audit', () => {
 describe('the catalog sync trigger', () => {
   const sync = wf('sync-catalogs.yml');
 
-  it('runs on a push to master that changes the scripts, the workflow, the engine or the engine-java submodule', () => {
+  it('runs on a push to master that changes the scripts, the workflow or the engine versions', () => {
     expect(sync).toMatch(
-      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n\s*- 'web\/src\/engine\/vendor\/\*\*'\s*\n(?:\s*#.*\n)*\s*- 'engine-java'\s*\n/m,
+      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n(?:\s*#.*\n)*\s*- 'web\/engines\.json'\s*\n/m,
     );
   });
 
-  it('fetches the engine submodules in every full checkout', () => {
+  it('builds OpenRocket from engine-java at the release engines.json pins', () => {
+    expect(sync).toMatch(/require\('\.\/web\/engines\.json'\)\.java\.version/);
+    expect(sync).toMatch(
+      /repository: AstraRocket\/engine-java\s*\n\s*ref: \$\{\{ steps\.pin\.outputs\.java \}\}\s*\n\s*path: engine-java/,
+    );
+    expect(sync).toMatch(/ENGINE_JAVA: \$\{\{ github\.workspace \}\}\/engine-java/);
+  });
+
+  it('checks out no submodules', () => {
     for (const f of ['gates.yml', 'deploy.yml', 'channel-deploy.yml', 'e2e-full.yml', 'sync-catalogs.yml']) {
-      for (const step of wf(f)
-        .split(/^\s*- uses: actions\/checkout@/m)
-        .slice(1)) {
-        const opts = step.split(/^\s*- /m)[0] ?? '';
-        if (opts.includes('sparse-checkout')) continue;
-        expect(opts, f).toMatch(/submodules: recursive/);
-      }
+      expect(wf(f), f).not.toMatch(/submodules:/);
     }
   });
 
@@ -132,11 +134,13 @@ describe('the catalog sync trigger', () => {
     }
   });
 
-  it('watches the folder of the engine the volume script loads', () => {
+  it('has the engine the volume script loads in the checkout, with no step to fetch it', () => {
     const script = readFileSync(fileURLToPath(new URL('../../scripts/lib/presetVolume.mjs', import.meta.url)), 'utf8');
-    const folder = script.match(/new URL\('\.\.\/\.\.\/(src\/engine\/vendor)\/[^']+'/)?.[1];
-    expect(folder).toBe('src/engine/vendor');
-    expect(sync).toContain(`- 'web/${folder}/**'`);
+    expect(script).toMatch(/new URL\('\.\.\/\.\.\/src\/engine\/vendor\/openrocket-engine\.mjs'/);
+    expect(existsSync(fileURLToPath(new URL('../../src/engine/vendor/openrocket-engine.mjs', import.meta.url)))).toBe(
+      true,
+    );
+    expect(sync).not.toMatch(/run: npm run engines/);
   });
 
   it('keeps the schedule, the manual run and the no-cancel concurrency group', () => {
@@ -164,10 +168,11 @@ describe('the catalog sync trigger', () => {
     expect(publish).toMatch(/permissions:\s*\n\s*contents: write/);
     expect(publish).toMatch(/needs: build/);
     expect(publish).not.toMatch(/npm (ci|install|run)|gradle/);
+    // Every checkout keeps the token out of .git/config: build checks out engine-java too.
     for (const body of [build!, publish!]) {
       const checkouts = body.match(/uses: actions\/checkout@/g) ?? [];
-      expect(checkouts).toHaveLength(1);
-      expect(body).toContain('persist-credentials: false');
+      expect(checkouts.length).toBeGreaterThan(0);
+      expect(body.match(/persist-credentials: false/g)).toHaveLength(checkouts.length);
     }
   });
 });

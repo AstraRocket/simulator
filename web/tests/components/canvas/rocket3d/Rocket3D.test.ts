@@ -8,6 +8,7 @@ import {
 } from '../../../../src/components/canvas/rocket3d/rocketExportCamera';
 import { internalExtent } from '../../../../src/tree/partExtent';
 import { resolveDisc } from '../../../../src/tree/discGeometry';
+import { settleSizes } from '../../../../src/services/design/sizeRules';
 import { KERNEL_DEFAULTS } from '../../../../src/tree/kernelDefaults';
 import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 
@@ -339,8 +340,8 @@ describe('buildPieces shoulders', () => {
     expect(extent(byId(pieces, 'nose')[0]!).x1).toBeCloseTo(0.1, 6);
   });
 
-  it('clamps a shoulder wider than the part it steps down from', () => {
-    const { pieces } = buildPieces(noseTree({ shoulderLength: 0.03, shoulderRadius: 0.05 }));
+  it('draws a shoulder wider than the part it steps down from at that part once the cleanup narrows it', () => {
+    const { pieces } = buildPieces(settleSizes(noseTree({ shoulderLength: 0.03, shoulderRadius: 0.05 })).tree);
     expect(partExtent(pieces, 'nose').r1).toBeCloseTo(0.013, 6);
   });
 

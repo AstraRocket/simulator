@@ -6,7 +6,7 @@ Paste the block below to a capable agent. Run from the repo root (`simulator/`);
 
 ---
 
-Do a security audit of this repo: the browser app in **`web/`** (React 19 + TypeScript + Vite + three.js, a PWA with no backend), its GitHub Pages hosting, the build and CI under `.github/workflows/`, the scripts under `web/scripts/` and `engine-java/`, and the catalog pipeline that publishes the `data` branch the deployed app reads at runtime. `web/src/engine/vendor/` is generated TeaVM output; do not audit it, but do audit how the app loads it.
+Do a security audit of this repo: the browser app in **`web/`** (React 19 + TypeScript + Vite + three.js, a PWA with no backend), its GitHub Pages hosting, the build and CI under `.github/workflows/`, the scripts under `web/scripts/`, and the catalog pipeline that publishes the `data` branch the deployed app reads at runtime. `web/src/engine/vendor/` and `web/public/engine/` hold the engines' builds, copied from the engine repos by `npm run engines` and committed; do not audit them, but do audit how the app loads them. The engines' own build scripts are in the [engine-java](https://github.com/AstraRocket/engine-java) and [engine-astra](https://github.com/AstraRocket/engine-astra) repos, outside this audit.
 
 ## Threat model
 
@@ -52,7 +52,7 @@ ranked by severity, findings only, then a short list of what it checked and foun
    - `target="_blank"` without `noopener`, `window.open` targets;
    - storage of the Open-Meteo and Esri keys (`services/storage/userKey.ts`) and what else on the origin can read them.
 
-3. **Build, CI and supply chain**: `.github/workflows/*.yml`, `web/scripts/**`, `engine-java/*.mjs`, `engine-java/gradle/**`, `engine-java/build.gradle`, `onshape/**`, the root `push.*`, `version.*` and `pushversion.*` scripts, and `web/package.json` with its lockfile. Hunt:
+3. **Build, CI and supply chain**: `.github/workflows/*.yml`, `web/scripts/**`, `web/engines.json`, `onshape/**`, the root `push.*`, `version.*` and `pushversion.*` scripts, and `web/package.json` with its lockfile. Hunt:
    - `pull_request_target` or `workflow_run` misuse, `${{ github.event.* }}` or other untrusted text interpolated into `run:` steps, jobs or workflows without a `permissions` block, secrets reachable from fork pull requests;
    - a write token (`contents: write`, `pages: write`, `id-token: write`) in a job that also runs dependency code (`npm ci` lifecycle scripts, Gradle, upstream builds), or saved by `actions/checkout` where later steps can read it;
    - actions not pinned by commit SHA, container images not pinned by digest;

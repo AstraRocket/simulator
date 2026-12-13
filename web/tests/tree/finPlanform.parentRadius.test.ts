@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import type { ComponentNode, RocketTree } from '../../src/engine/types';
-import { finTabSpan, parentRadiusOf } from '../../src/tree/finPlanform';
+import type { RocketTree } from '../../src/engine/types';
+import { finTabSpan } from '../../src/tree/finPlanform';
+import { parentRadiusOf } from '../testing/parentRadius';
 import { KERNEL_BODYTUBE_OUTER_RADIUS } from '../../src/tree/kernelDefaults';
+import { settleSizes } from '../../src/services/design/sizeRules';
+import { findNode } from '../../src/tree/treeWalk';
 
 const treeWith = (tube: Record<string, unknown>): RocketTree =>
   ({
@@ -138,7 +141,8 @@ describe('parentRadiusOf on a tapered parent', () => {
     const f = fin({ position: { method: 'top', offset: 0 }, tabOffsetMethod: 'top', tabOffset: 0, tabLength: 0.04 });
     const limit = parentRadiusOf(treeOn(nose, f), 'f');
     expect(limit).toBe(0);
-    expect(finTabSpan(f as unknown as ComponentNode, 0.06, limit)).toBeNull();
+    const settled = settleSizes(treeOn(nose, f)).tree;
+    expect(finTabSpan(findNode(settled.components, 'f')!, 0.06)).toBeNull();
   });
 
   it('leaves a body tube at its radius wherever the tab sits', () => {

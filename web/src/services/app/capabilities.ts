@@ -10,7 +10,7 @@ export interface CapabilityRule {
 const DESKTOP: readonly DeviceClass[] = ['desktop'];
 const EVERYWHERE: readonly DeviceClass[] = ['desktop', 'mobile'];
 
-export const CAPABILITIES = {
+const CAPABILITIES = {
   'import:rocksim': {
     availableOn: DESKTOP,
     why: 'RockSim runs only on a desktop computer, so its files come from one. A .rkt handed to the .ork picker is refused too.',

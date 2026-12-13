@@ -251,43 +251,42 @@ function drawTubeFins(b: AftBuild, child: ComponentNode, at: AftParent) {
   reach(b, cy, cz, R + 2 * rt);
 }
 
+/** A part standing `out` from the surface at `R`, at its clocking from the part's +y, as a lug. */
+function pushStandoff(
+  b: AftBuild,
+  child: ComponentNode,
+  at: AftParent,
+  clock: number,
+  R: number,
+  out: number,
+  thick: number,
+) {
+  b.outer.push({
+    kind: 'fin',
+    key: keyOf(b, child, 0),
+    y: at.cy,
+    z: at.cz,
+    angle: Math.PI / 2 + clock + at.turn,
+    from: R,
+    to: R + out,
+    thick,
+    ...partInk(b, child),
+  });
+  reach(b, at.cy, at.cz, R + out);
+}
+
 function drawFairing(b: AftBuild, child: ComponentNode, at: AftParent) {
-  const { cy, cz, turn } = at;
   const wid = num(child, 'width', KERNEL_DEFAULTS.fairing.width);
   const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
   const R = surfaceUnder(at, child, num(child, 'length', KERNEL_DEFAULTS.fairing.length));
-  b.outer.push({
-    kind: 'fin',
-    key: keyOf(b, child, 0),
-    y: cy,
-    z: cz,
-    // Along the part's +y, as a lug at angle 0.
-    angle: Math.PI / 2 + turn,
-    from: R,
-    to: R + hgt,
-    thick: wid,
-    ...partInk(b, child),
-  });
-  reach(b, cy, cz, R + hgt);
+  pushStandoff(b, child, at, num(child, 'angleOffset', 0), R, hgt, wid);
 }
 
 function drawRailButton(b: AftBuild, child: ComponentNode, at: AftParent) {
-  const { cy, cz, turn } = at;
   // Length 0: RailButton never sets RocketComponent.length.
   const { diameter, reach: out } = railButtonSize(child);
   const R = surfaceUnder(at, child, 0);
-  b.outer.push({
-    kind: 'fin',
-    key: keyOf(b, child, 0),
-    y: cy,
-    z: cz,
-    angle: Math.PI / 2 + num(child, 'angleOffset', KERNEL_DEFAULTS.railbutton.angleOffset) + turn,
-    from: R,
-    to: R + out,
-    thick: diameter,
-    ...partInk(b, child),
-  });
-  reach(b, cy, cz, R + out);
+  pushStandoff(b, child, at, num(child, 'angleOffset', KERNEL_DEFAULTS.railbutton.angleOffset), R, out, diameter);
 }
 
 function drawLaunchLug(b: AftBuild, child: ComponentNode, at: AftParent) {

@@ -143,12 +143,16 @@ const texts = () => fake.named('fillText').map((c) => c.args[0]);
 describe('recordFlightVideo setup', () => {
   it('refuses when the browser records no container', () => {
     FakeRecorder.supported = () => false;
-    expect(() => recordFlightVideo(source(), () => bare())).toThrow('cannot record video');
+    expect(() => recordFlightVideo(source(), () => bare())).toThrow(
+      expect.objectContaining({ key: 'flight.recordUnsupported' }),
+    );
   });
 
   it('refuses when no 2D canvas is available', () => {
     contextAvailable = false;
-    expect(() => recordFlightVideo(source(), () => bare())).toThrow('No 2D canvas');
+    expect(() => recordFlightVideo(source(), () => bare())).toThrow(
+      expect.objectContaining({ key: 'flight.recordNoCanvas' }),
+    );
   });
 
   it('records the preferred container at even dimensions with a size-scaled bitrate', () => {
@@ -359,7 +363,7 @@ describe('recordFlightVideo markers and stop', () => {
     const rec = recordFlightVideo(source(), () => bare());
     const pending = rec.stop();
     FakeRecorder.instances[0]!.onerror!();
-    await expect(pending).rejects.toThrow('video recorder failed');
+    await expect(pending).rejects.toThrow(expect.objectContaining({ key: 'flight.recorderFailed' }));
   });
 });
 

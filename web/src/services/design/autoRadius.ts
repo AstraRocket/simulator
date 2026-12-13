@@ -5,13 +5,15 @@ import { bodyTubeRadius, noseConeAftRadius, num, str, transitionOuterRadius } fr
 import { tubeFinRadius } from '../../tree/tubefins';
 import { DISC_TYPES } from '../files/componentFormats';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
-import { boreAround, ringBore, tubeRadii } from '../../tree/discGeometry';
+import { boreAround, ringBore, ringOuterWithBore, tubeRadii } from '../../tree/discGeometry';
 import { mapTreePreserving, walkNodes, type MapContext } from '../../tree/treeWalk';
 import { axialFrames } from '../../tree/axialRebase';
 import { isPlanarFinSet } from '../../tree/tubefins';
 import { isZero } from '../motors/mathEquals';
 import { ASSEMBLY_TYPES, CHAIN_TYPES, MASS_OBJECT_TYPES } from '../../tree/componentKinds';
 import { startFromPosition } from '../../tree/position';
+import { isLeftOut, withoutIgnored } from './engineTree';
+import { thickestHollowWall } from '../../tree/tubeWall';
 
 // Mirrors OpenRocket's SymmetricComponent/Transition/BodyTube auto radii. An auto
 // tube remembers its last source (`refComp`), so results depend on evaluation order.
@@ -133,21 +135,23 @@ function partOf(node: ComponentNode | null, type: string): Part {
   return p;
 }
 
-function rocketOf(components: readonly ComponentNode[]): { rocket: Part; staged: boolean } {
+/** `flown` leaves out ignored parts, as the engine's build does. */
+function rocketOf(components: readonly ComponentNode[], flown: boolean): { rocket: Part; staged: boolean } {
   const rocket = partOf(null, 'rocket');
+  const kept = (nodes: readonly ComponentNode[]) => (flown ? nodes.filter((n) => !isLeftOut(n)) : nodes);
   const make = (node: ComponentNode, parent: Part): Part => {
     const p = partOf(node, node.type);
     p.parent = parent;
-    p.design = (node.children ?? []).map((c) => make(c, p));
+    p.design = kept(node.children ?? []).map((c) => make(c, p));
     return p;
   };
   const staged = components.some((c) => c.type === 'stage');
   if (staged) {
-    rocket.design = components.map((c) => make(c, rocket));
+    rocket.design = kept(components).map((c) => make(c, rocket));
   } else {
     const stage = partOf(null, 'stage');
     stage.parent = rocket;
-    stage.design = components.map((c) => make(c, stage));
+    stage.design = kept(components).map((c) => make(c, stage));
     rocket.design = [stage];
   }
   return { rocket, staged };
@@ -166,8 +170,9 @@ function resolveAxial(
   components: readonly ComponentNode[],
   out: Map<ComponentNode, Patch>,
   neighbors?: Map<ComponentNode, Neighbors>,
+  flown = false,
 ): void {
-  const { rocket, staged } = rocketOf(components);
+  const { rocket, staged } = rocketOf(components, flown);
   let changes = 0;
   let depth = 0;
   const located = new Set<Part>();
@@ -640,11 +645,14 @@ function parentDerived(node: ComponentNode, parent: ComponentNode | null, parent
       if (Number.isFinite(body) && body > 0)
         node['outerRadius'] = tubeFinRadius({ ...node, outerRadius: undefined }, body);
     }
-    // A filled parent's wall is its radius (`SymmetricComponent.getThickness`).
+    // A filled parent's wall is its radius (`SymmetricComponent.getThickness`). Capped short of the set's radius, where
+    // the kernel's `addChild` takes all of it, so the fins stay tubes; stored, so the kernel flies the capped wall.
     if (tubeFinWallFromParent(node)) {
       const wall = parent['filled'] === true ? body : num(parent, 'thickness', parentWallDefault(parent.type));
       const outer = num(node, 'outerRadius', NaN);
-      if (Number.isFinite(wall)) node['thickness'] = Number.isFinite(outer) ? Math.min(wall, outer) : wall;
+      if (Number.isFinite(wall)) {
+        node['thickness'] = Number.isFinite(outer) ? Math.min(wall, thickestHollowWall(outer)) : wall;
+      }
     }
     return;
   }
@@ -676,11 +684,37 @@ const tubeFinWallFromParent = (node: ComponentNode): boolean =>
 const parentWallDefault = (type: string): number =>
   (KERNEL_DEFAULTS as Record<string, { thickness?: number } | undefined>)[type]?.thickness ?? NaN;
 
+/** Every part inside an ignored one, the ignored part included. */
+function ignoredWithin(nodes: readonly ComponentNode[]): Set<ComponentNode> {
+  const out = new Set<ComponentNode>();
+  const visit = (n: ComponentNode, inside: boolean): void => {
+    const ignored = inside || isLeftOut(n);
+    if (ignored) out.add(n);
+    for (const k of n.children ?? []) visit(k, ignored);
+  };
+  for (const n of nodes) visit(n, false);
+  return out;
+}
+
 export function syncAutoRadii(tree: RocketTree): RocketTree {
+  // The engine never sees an ignored part, so the rest resolves without it. An ignored part
+  // resolves in the whole design, as it would fly if turned back on.
+  const ignored = ignoredWithin(tree.components);
   const axial = new Map<ComponentNode, Patch>();
-  resolveAxial(tree.components, axial);
+  resolveAxial(tree.components, axial, undefined, true);
+  if (ignored.size) {
+    const whole = new Map<ComponentNode, Patch>();
+    resolveAxial(tree.components, whole);
+    for (const [node, patch] of whole) if (ignored.has(node)) axial.set(node, patch);
+  }
   const frames = axialFrames(tree);
-  const resolve = (n: ComponentNode, { parent }: MapContext): ComponentNode => {
+  const flownFrames = ignored.size ? axialFrames({ ...tree, components: withoutIgnored(tree.components) }) : frames;
+  // A ring's bore reads its sibling mounts, so a flown part sees only flown ones.
+  const flownParent = (parent: ComponentNode | null): ComponentNode | null => {
+    const kids = parent?.children && withoutIgnored(parent.children);
+    return parent && kids !== parent.children ? { ...parent, children: kids } : parent;
+  };
+  const resolve = (n: ComponentNode, ctx: MapContext): ComponentNode => {
     let node = n;
     // `ComponentFactory` builds a keyless ring part, tube fin set or ring bore as automatic.
     if (KEYLESS_AUTO_OUTER.has(node.type) && !hasRadius(node, 'outerRadius') && node['outerRadiusAuto'] !== true) {
@@ -702,7 +736,10 @@ export function syncAutoRadii(tree: RocketTree): RocketTree {
         wall: node['thickness'],
       };
       const draft = { ...node };
-      parentDerived(draft, parent, (parent?.id ? frames.get(parent.id)?.start : undefined) ?? 0);
+      const leftOut = ignored.has(n);
+      const parent = leftOut ? ctx.parent : flownParent(ctx.parent);
+      const start = parent?.id ? (leftOut ? frames : flownFrames).get(parent.id)?.start : undefined;
+      parentDerived(draft, parent, start ?? 0);
       if (
         draft['outerRadius'] !== before.outer ||
         draft['innerRadius'] !== before.inner ||
@@ -711,6 +748,11 @@ export function syncAutoRadii(tree: RocketTree): RocketTree {
       ) {
         node = draft;
       }
+    }
+    if (node.type === 'centeringring') {
+      const stored = num(node, 'outerRadius', 0);
+      const outer = ringOuterWithBore(node, stored, ctx.parent !== null && tubeRadii(ctx.parent) !== null);
+      if (outer !== stored) node = { ...node, outerRadius: outer };
     }
     const patch = axial.get(n);
     if (patch && Object.entries(patch).some(([k, v]) => node[k] !== v)) node = { ...node, ...patch };
@@ -726,6 +768,7 @@ function hasKeylessRadius(nodes: readonly ComponentNode[]): boolean {
     if (n.type === 'transition' && !(hasRadius(n, 'foreRadius') && hasRadius(n, 'aftRadius'))) return true;
     if (KEYLESS_AUTO_OUTER.has(n.type) && !hasRadius(n, 'outerRadius')) return true;
     if (n.type === 'centeringring' && !hasRadius(n, 'innerRadius')) return true;
+    if (tubeFinWallFromParent(n)) return true;
   }
   return false;
 }

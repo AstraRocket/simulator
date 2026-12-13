@@ -12,6 +12,13 @@ const flight = {
   series: { time: [0, 1], altitude: [0, 10] },
 } as unknown as FlightResult;
 
+/** The file's first line, a comment while any comment line is on. */
+function exportedHead(): string {
+  const spy = vi.spyOn(saveFile, 'download').mockImplementation(() => {});
+  fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+  return (spy.mock.calls[0]![1] as string).split('\n')[0]!;
+}
+
 function exportedRows(): string[] {
   const spy = vi.spyOn(saveFile, 'download').mockImplementation(() => {});
   fireEvent.click(screen.getByRole('button', { name: 'Export' }));
@@ -58,7 +65,10 @@ describe('FlightCsvDialog separator', () => {
 });
 
 describe('FlightCsvDialog comment character', () => {
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   const box = () => screen.getByRole('textbox', { name: 'Comment character' }) as HTMLInputElement;
 
@@ -70,6 +80,39 @@ describe('FlightCsvDialog comment character', () => {
     fireEvent.change(box(), { target: { value: '%' } });
     fireEvent.blur(box());
     expect(box().value).toBe('%');
+  });
+
+  const note = "Not changed: a comment can't start with = + - or @, which spreadsheets read as a formula.";
+
+  it('refuses a character that starts a formula, keeps the old one and says why', () => {
+    renderWithProviders(<FlightCsvDialog result={flight} simName="Sim" onClose={() => {}} />);
+    fireEvent.focus(box());
+    fireEvent.change(box(), { target: { value: '' } });
+    fireEvent.change(box(), { target: { value: '=' } });
+    expect(box().value).toBe('#');
+    expect(screen.getByText(note)).toBeTruthy();
+    expect(box().getAttribute('aria-describedby')).toBe(screen.getByText(note).id);
+    fireEvent.blur(box());
+    expect(box().value).toBe('#');
+    expect(exportedHead()).toMatch(/^#/);
+  });
+
+  it('takes ";" and drops the note', () => {
+    renderWithProviders(<FlightCsvDialog result={flight} simName="Sim" onClose={() => {}} />);
+    fireEvent.change(box(), { target: { value: '@' } });
+    fireEvent.change(box(), { target: { value: ';' } });
+    expect(box().value).toBe(';');
+    expect(screen.queryByText(note)).toBeNull();
+    fireEvent.blur(box());
+    expect(exportedHead()).toMatch(/^;/);
+  });
+
+  it('holds one character only', () => {
+    renderWithProviders(<FlightCsvDialog result={flight} simName="Sim" onClose={() => {}} />);
+    expect(box().maxLength).toBe(1);
+    fireEvent.change(box(), { target: { value: '#%' } });
+    expect(box().value).toBe('#');
+    expect(screen.queryByText(note)).toBeNull();
   });
 
   it('falls back to "#" when the box is left empty', () => {

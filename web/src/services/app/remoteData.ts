@@ -71,7 +71,7 @@ function reportProgress(name: string, p: CatalogProgress): void {
   for (const cb of progressListeners.get(name) ?? []) cb(p);
 }
 
-export function manifestEntries(body: unknown): Record<string, string> {
+function manifestEntries(body: unknown): Record<string, string> {
   if (!isRecord(body)) return {};
   const out: Record<string, string> = {};
   for (const [name, hash] of Object.entries(body)) if (typeof hash === 'string' && hash) out[name] = hash;

@@ -8,6 +8,9 @@ import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { BUILDER_DEFAULT, INSIDE_COLOR_TYPES, partLooks } from '../../../src/services/design/appearance';
 import { noteTexts } from '../../testing/importNotes';
 import { DEFAULT_PART_COLORS } from '../../../src/services/design/partColors';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
+
+const ENGINE_JAVA = engineJavaDir();
 
 // Expected values are what desktop OpenRocket loads from this XML (`GeneralRocketLoader`).
 const FIXTURE = `<?xml version='1.0' encoding='utf-8'?>
@@ -180,28 +183,31 @@ describe('writing it back', () => {
 });
 
 describe('which parts have an inside', () => {
-  it('is every rocketcomponent class that implements InsideColorComponent, by our type names', () => {
-    const dir = join(__dirname, '../../../../engine-java/src/java/info/openrocket/core/rocketcomponent');
-    const classes = readdirSync(dir)
-      .filter((f) => f.endsWith('.java'))
-      .filter((f) => /class \w+[^{]*implements[^{]*\bInsideColorComponent\b/.test(readFileSync(join(dir, f), 'utf8')))
-      .map((f) => f.replace('.java', ''))
-      .sort();
-    expect(classes).toEqual(['BodyTube', 'FinSet', 'InnerTube', 'LaunchLug', 'NoseCone', 'Transition', 'TubeFinSet']);
-    expect([...INSIDE_COLOR_TYPES].sort()).toEqual(
-      [
-        'bodytube',
-        'trapezoidfinset',
-        'ellipticalfinset',
-        'freeformfinset',
-        'innertube',
-        'launchlug',
-        'nosecone',
-        'transition',
-        'tubefinset',
-      ].sort(),
-    );
-  });
+  it.skipIf(!ENGINE_JAVA)(
+    'is every rocketcomponent class that implements InsideColorComponent, by our type names',
+    () => {
+      const dir = join(ENGINE_JAVA!, 'src/java/info/openrocket/core/rocketcomponent');
+      const classes = readdirSync(dir)
+        .filter((f) => f.endsWith('.java'))
+        .filter((f) => /class \w+[^{]*implements[^{]*\bInsideColorComponent\b/.test(readFileSync(join(dir, f), 'utf8')))
+        .map((f) => f.replace('.java', ''))
+        .sort();
+      expect(classes).toEqual(['BodyTube', 'FinSet', 'InnerTube', 'LaunchLug', 'NoseCone', 'Transition', 'TubeFinSet']);
+      expect([...INSIDE_COLOR_TYPES].sort()).toEqual(
+        [
+          'bodytube',
+          'trapezoidfinset',
+          'ellipticalfinset',
+          'freeformfinset',
+          'innertube',
+          'launchlug',
+          'nosecone',
+          'transition',
+          'tubefinset',
+        ].sort(),
+      );
+    },
+  );
 });
 
 describe('what each surface is drawn with', () => {

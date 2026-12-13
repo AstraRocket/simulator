@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from '../../testing/dataDir';
 import { FIELDS, type Field } from '../../../src/services/design/componentFields';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
+
+const ENGINE_JAVA = engineJavaDir();
 
 const LOCALES = ['en', 'de', 'es', 'fr', 'pt-BR', 'pt-PT', 'nl', 'pl', 'ru', 'ja'] as const;
 
@@ -62,9 +65,9 @@ describe('select fields', () => {
 });
 
 describe('the deploy event options', () => {
-  it('cover every DeploymentConfiguration.DeployEvent', () => {
+  it.skipIf(!ENGINE_JAVA)('cover every DeploymentConfiguration.DeployEvent', () => {
     const java = readFileSync(
-      join(process.cwd(), '../engine-java/src/java/info/openrocket/core/rocketcomponent/DeploymentConfiguration.java'),
+      join(ENGINE_JAVA!, 'src/java/info/openrocket/core/rocketcomponent/DeploymentConfiguration.java'),
       'utf8',
     );
     const body = java.slice(java.indexOf('enum DeployEvent'));

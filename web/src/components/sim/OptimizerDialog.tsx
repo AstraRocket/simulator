@@ -8,6 +8,7 @@ import { useUnits, type Units } from '../../prefs/useUnits';
 import type { Quantity } from '../../prefs/units';
 import { useWorkspaceStore, isOptimizerStale, selectDesignName, selectOptimizerFor } from '../../state/store';
 import { fireAction } from '../../state/fireAction';
+import { useHoldsWork } from '../../state/holdsWork';
 import { useFlightHeld } from '../common/useFlightHeld';
 import { MAX_OPT_POINTS, optimumOf, type OptEval, type Optimization } from '../../state/optimizerSlice';
 import { optimizableParams, type OptParam } from '../../services/flight/optimizer/optParams';
@@ -108,6 +109,8 @@ function OptimizerBody({ simId, params }: { simId: string; params: OptParam[] })
   const [limitMin, setLimitMin] = useState(1);
   const [limitMax, setLimitMax] = useState(5);
   const [allPicks, setPicks] = useState<ParamPick[]>([]);
+  // The chosen parameters and their ranges are the draft a reload would drop.
+  useHoldsWork(allPicks.length > 0);
 
   // A part deleted while the dialog is open takes its parameters out of the list.
   const byId = useMemo(() => new Map(params.map((p) => [p.id, p])), [params]);
@@ -124,10 +127,12 @@ function OptimizerBody({ simId, params }: { simId: string; params: OptParam[] })
 
   const switchUnit = (next: StabilityUnit) => {
     if (next === unit) return;
-    // Calibers and a length do not convert without the design's diameter, so the limits start over.
+    // Calibers and a length do not convert without the design's diameter, so the limits start over,
+    // and so does a stability target.
     setUnit(next);
     setLimitMin(next === 'length' ? 0 : 1);
     setLimitMax(next === 'length' ? 0.5 : 5);
+    if (goal === 'stability') setTarget(0);
   };
 
   const start = () =>

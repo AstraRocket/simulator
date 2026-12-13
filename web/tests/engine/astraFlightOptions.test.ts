@@ -1,8 +1,8 @@
 // astra's flight answer through the kernel, shaped as the app's FlightResult. The options and lookup table checks
 // are the kernel's (engine-astra/kernel/src/front/sim/setup.rs, and lookup.rs for the number reader).
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildAstraDesign } from '../../src/engine/vendor/astra/design';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { buildAstraDesign } from '../../src/engine/astra/design';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import type { MotorSpec, RocketTree } from '../../src/engine/types';
 import { astraKernelBytes } from '../testing/astraKernel';
 

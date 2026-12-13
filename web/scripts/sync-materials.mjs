@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { arg } from './lib/args.mjs';
 import { writeDataManifest } from './lib/dataManifest.mjs';
+import { requireEngineJava } from './lib/engineCheckouts.mjs';
 
 const DATA_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const OUT = join(DATA_DIR, 'materials.generated.json');
 const APP_JSON = fileURLToPath(new URL('./data/materials.app.json', import.meta.url));
-const ENGINE = fileURLToPath(new URL('../../engine-java/', import.meta.url));
 const REL_JAVA = join('core', 'src', 'main', 'java', 'info', 'openrocket', 'core', 'database', 'Databases.java');
 
 const die = (msg) => {
@@ -17,6 +17,8 @@ const die = (msg) => {
   process.exit(1);
 };
 
+// Without --src, the extraction cache of an engine-java checkout: exits naming ENGINE_JAVA when there is none.
+const ENGINE = arg('src') ? null : requireEngineJava();
 const src = arg('src') ?? join(ENGINE, '.openrocket-src');
 const javaPath = [join(src, REL_JAVA), join(src, 'info', 'openrocket', 'core', 'database', 'Databases.java')].find(
   existsSync,
@@ -25,7 +27,7 @@ if (!javaPath) {
   die(
     `could not find Databases.java under ${src}\n` +
       '  Pass --src <openrocket checkout>, or populate the engine extraction cache with\n' +
-      '  `npm --prefix ../engine-java run extract:check`.',
+      `  \`npm --prefix ${ENGINE ?? '<engine-java checkout>'} run extract:check\`.`,
   );
 }
 

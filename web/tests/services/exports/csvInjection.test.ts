@@ -372,4 +372,26 @@ describe('waypoint CSV and user CSV templates', () => {
     const row = renderUserTemplate('"{{rocketName}}"', 'csv', model('Mk "II"'));
     expect(fields(row)).toEqual(['Mk "II"']);
   });
+
+  const nameCell = (rocketName: string, motor: string) => {
+    const csv = renderUserTemplate(waypointSource, 'csv', { ...model('Apogee'), rocketName, motor });
+    expect(liveCellsBySplit(csv, READER_SPLITS)).toEqual({});
+    return fields(csv.split('\r\n')[1]!)[7];
+  };
+
+  it('neutralizes a number that opens the composed name cell', () => {
+    expect(nameCell('-1', 'C6')).toMatch(/^'-1 C6 Apogee - /);
+  });
+
+  it('neutralizes a motor that opens the name cell after an empty rocket name', () => {
+    expect(nameCell('', '+1')).toMatch(/^ '\+1 Apogee - /);
+    expect(nameCell('', '-1')).toMatch(/^ '-1 Apogee - /);
+  });
+
+  it('keeps a number alone in its cell, and one after text, numeric', () => {
+    const csv = (source: string) => renderUserTemplate(source, 'csv', model('-1'));
+    expect(csv('"{{rocketName}}",{{title}}')).toBe('"-1",-1');
+    expect(csv('"x {{rocketName}}"')).toBe('"x -1"');
+    expect(csv('{{#branches}}"{{rocketName}} m"{{/branches}}')).toBe(`"'-1 m"`);
+  });
 });

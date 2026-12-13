@@ -1,0 +1,14 @@
+{
+  "astra": {
+    "version": "0.2.0"
+  },
+  "java": {
+    "version": "0.1.0",
+    "openrocket": {
+      "repo": "https://github.com/AstraRocket/openrocket.git",
+      "ref": "5496188d8e1e9d48b4c15af8fb75332a5f62b920",
+      "date": "2026-11-28",
+      "describe": "release-24.12-2533-g5496188d8"
+    }
+  }
+}

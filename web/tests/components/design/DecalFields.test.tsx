@@ -14,6 +14,9 @@ vi.mock('../../../src/services/storage/decalStore', async (orig) => ({
 }));
 
 import { DecalFields } from '../../../src/components/design/DecalFields';
+import { AppearanceSection } from '../../../src/components/design/AppearanceSection';
+import { findNode } from '../../../src/tree/findParts';
+import type { ComponentNode } from '../../../src/engine/types';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
 import type { PartAppearance } from '../../../src/services/design/appearance';
@@ -234,6 +237,31 @@ describe('uploading an image', () => {
     pickFile(PNG, 'rocket.png');
     await screen.findByText(/refused to store the image/);
     expect(commit).toHaveBeenCalledTimes(1);
+  });
+
+  it('wears the image on the part it was chosen for, when another is selected during the read', async () => {
+    const s = () => useWorkspaceStore.getState();
+    s().setSelectedId('body');
+    const body = findNode(s().tree, 'body')!;
+    renderWithProviders(
+      <AppearanceSection
+        node={body}
+        partId="body"
+        onCommitChange={(patch: Partial<ComponentNode>) => {
+          s().patchSelected(patch);
+          s().commitEdit();
+        }}
+      />,
+    );
+    let release!: (b: ArrayBuffer) => void;
+    const file = new File([PNG as BlobPart], 'rocket.png');
+    Object.defineProperty(file, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>((r) => (release = r)) });
+    fireEvent.change(fileInput(), { target: { files: [file] } });
+    s().setSelectedId('nose');
+    release(PNG.buffer);
+    const decalOf = (id: string) => (findNode(s().tree, id)?.appearance as PartAppearance | undefined)?.decal;
+    await waitFor(() => expect(decalOf('body')?.hash).toBe('h-new'));
+    expect(decalOf('nose')).toEqual(LOGO);
   });
 
   it('opens the file picker from its button', () => {

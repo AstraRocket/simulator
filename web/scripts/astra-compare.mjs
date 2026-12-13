@@ -1,6 +1,7 @@
 // astra's compare run (docs/ENGINE.md, Phase 6).
 //   npm run compare:astra                     astra against OpenRocket over the sample designs and every .ork in the repo
 //   npm run compare:astra -- examples         one or more groups: examples, fixtures, engine-java
+// The engine-java group reads the .ork files of an engine-java checkout: ENGINE_JAVA, or the repo beside the simulator.
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 

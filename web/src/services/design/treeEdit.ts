@@ -10,16 +10,33 @@ import { findNode, MAIN_DEVICE_KEY, recoveryDevices } from '../../tree/findParts
 import { uuid } from '../app/uuid';
 import { isZero, mathEquals } from '../motors/mathEquals';
 import { KeyedError } from '../../i18n/keyedError';
-import { endShoulderClamp, shoulderSeed, syncAutoShoulders } from './autoShoulder';
-import { syncAutoRadii } from './autoRadius';
+import { shoulderSeed, syncAutoShoulders } from './autoShoulder';
+import { syncAutoRadii, withKernelEnds } from './autoRadius';
 import { findNode as findNodeIn, findSiblings, replaceNode, stageNodes, lineageOf } from '../../tree/treeWalk';
 import { shapeChange } from '../../tree/shapeProfile';
 import { num } from '../../tree/nodeProps';
-import { clampToBounds, RING_BOUNDS } from './linkedDimensions';
 import { repairNode } from './repairValues';
+import { clampToLimit, settleSizes, sizeLimit, type SettledSizes, type SizeNote } from './sizeRules';
 
-/** Radii first, since a shoulder follows the bore. Every tree rewrite must end with this. */
-export const syncDerived = (tree: RocketTree): RocketTree => syncAutoShoulders(syncAutoRadii(tree));
+/** Radii first, since a shoulder follows the bore; no size rule applied. */
+const resolveDerived = (tree: RocketTree): RocketTree => syncAutoShoulders(syncAutoRadii(tree));
+
+/** The notes of the cleanup that made a tree, read when it is committed. */
+const SIZE_NOTES = new WeakMap<RocketTree, SizeNote[]>();
+
+const remember = ({ tree, notes }: SettledSizes): RocketTree => {
+  if (notes.length) SIZE_NOTES.set(tree, notes);
+  return tree;
+};
+
+/** Every tree rewrite must end with this: the derived radii and shoulders, then every size rule. */
+export const syncDerived = (tree: RocketTree): RocketTree => remember(settleSizes(resolveDerived(tree)));
+
+/** What the size rules changed in making this tree; empty for a tree they left as it was. */
+export const sizeNotesOf = (tree: RocketTree): readonly SizeNote[] => SIZE_NOTES.get(tree) ?? [];
+
+/** A stored design (loaded, or made by a tool): its keyless radii resolved, then every size rule. */
+export const settleStored = (tree: RocketTree): SettledSizes => settleSizes(withKernelEnds(tree));
 
 /** Not a counter: one restarts on page load while persisted ids remain, so ids could collide. */
 function newId(): string {
@@ -97,17 +114,31 @@ export function patchChangesNode(tree: RocketTree, id: string, patch: Partial<Co
 }
 
 export function updateNode(tree: RocketTree, id: string, patch: Partial<ComponentNode>): RocketTree {
+  return updateNodeDraft(tree, id, patch).tree;
+}
+
+/**
+ * `updateNode`, also returning the edit before the size rules: a panel edit lands per keystroke, so the next keystroke
+ * edits the draft, and a size another part passed through on the way (5 on the way to 54) is not kept.
+ */
+export function updateNodeDraft(
+  tree: RocketTree,
+  id: string,
+  patch: Partial<ComponentNode>,
+): { tree: RocketTree; draft: RocketTree } {
   let before = undefined as ComponentNode | undefined;
   const components = replaceNode(tree.components, id, (n) => {
     before = n;
     const patched = { ...n, ...patch };
-    const seeded = { ...patched, ...shoulderSeed(n, patched, patch, tree.components) };
-    const next = { ...seeded, ...endShoulderClamp(n, seeded, patch) };
+    const next = { ...patched, ...shoulderSeed(n, patched, patch, tree.components) };
     if (n['preset'] && breaksPreset(n, next, patch)) delete next['preset'];
     return next;
   });
-  const synced = syncDerived({ ...tree, components });
-  return before?.['preset'] && !('preset' in patch) ? unlinkMovedShoulder(synced, id, before) : synced;
+  const draft = resolveDerived({ ...tree, components });
+  const synced = remember(settleSizes(draft));
+  const out = before?.['preset'] && !('preset' in patch) ? unlinkMovedShoulder(synced, id, before) : synced;
+  if (out !== synced) remember({ tree: out, notes: [...sizeNotesOf(synced)] });
+  return { tree: out, draft };
 }
 
 const SHOULDER_RADII = ['shoulderRadius', 'foreShoulderRadius', 'aftShoulderRadius'];
@@ -172,12 +203,14 @@ export function catalogPatch(p: Component, node?: ComponentNode): Partial<Compon
   return pinStated(statedPatch(p, node));
 }
 
-/** A solid part's "wall" is its whole radius and would keep the new cone solid. */
+/**
+ * `SymmetricComponent.loadFromPreset` keeps the cone's own wall, filled or not, when the row states none. A wall as
+ * wide as the new cone would keep it solid, so it takes the default wall.
+ */
 function hollowWall(node: ComponentNode | undefined, radius: number): Partial<ComponentNode> {
   const n = node as Record<string, unknown> | undefined;
   const wall = typeof n?.['thickness'] === 'number' ? n['thickness'] : null;
-  const wasSolid = n?.['filled'] === true || wall == null || wall >= radius;
-  return wasSolid ? { thickness: KERNEL_DEFAULTS.nosecone.thickness } : {};
+  return wall == null || wall >= radius ? { thickness: KERNEL_DEFAULTS.nosecone.thickness } : {};
 }
 
 /**
@@ -267,11 +300,10 @@ function ringPatch(p: TubeComponent, node?: ComponentNode): Partial<ComponentNod
   const outerRadius = p.outerDiameter / 2;
   const kept = typeof node?.['innerRadius'] === 'number' ? node['innerRadius'] : null;
   const bore = p.innerDiameter != null ? p.innerDiameter / 2 : kept != null && kept > outerRadius ? kept : null;
+  const ring = { type: 'centeringring', outerRadius } as ComponentNode;
   return {
     outerRadius,
-    ...(bore != null
-      ? { innerRadius: clampToBounds({ outerRadius } as unknown as ComponentNode, RING_BOUNDS.innerRadius, bore) }
-      : {}),
+    ...(bore != null ? { innerRadius: clampToLimit(sizeLimit(ring, 'innerRadius'), bore) } : {}),
     innerRadiusAuto: false,
     length: p.length,
     ...statedMaterial(p),

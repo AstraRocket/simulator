@@ -244,6 +244,18 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
         await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       },
     },
+    {
+      // A nose cone narrower than its shoulder: the cleanup narrows the shoulder and leaves a note that can be dismissed.
+      name: 'Design / size note',
+      open: async (page) => {
+        await selectPart(page, 'Nose cone');
+        const diameter = page.getByLabel('Diameter', { exact: true });
+        await diameter.fill('1');
+        await diameter.blur();
+        await expect(page.getByText(/a shoulder was wider than the end it fits into/)).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Dismiss note' }).first()).toBeVisible();
+      },
+    },
   ],
   configs: keys(CONFIGS).map((sub): Scan => ({
     name: `Configurations / ${CONFIGS[sub]}`,
@@ -284,6 +296,10 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
     ...RESULT_VIEWS.map((view): Scan => ({
       name: `Results / ${VIEW[view]}`,
       open: (page) => resultView(page, view),
+    })),
+    ...RESULT_VIEWS.map((view): Scan => ({
+      name: `Results / ${VIEW[view]} / before a run`,
+      open: (page) => neverFlownView(page, view),
     })),
     {
       name: 'Results / Flight / one panel',
@@ -337,6 +353,25 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
 };
 
 const SCREENS: Scan[] = Object.values(TAB_SCANS).flat();
+
+// At the scans' width the full summary fits, so the compact one (glyph-only Run) shows only when chosen.
+async function compactSummary(page: Page): Promise<void> {
+  await page.addInitScript((key: string) => {
+    try {
+      const stored = (JSON.parse(localStorage.getItem(key) || '{}') as Record<string, unknown>) ?? {};
+      localStorage.setItem(key, JSON.stringify({ ...stored, headerSummary: 'compact' }));
+    } catch {
+      // No usable storage on about:blank.
+    }
+  }, nsKey('settings:v1'));
+  await ready(page);
+  const summary = page.getByRole('region', { name: 'Design summary' });
+  await expect(summary).toBeVisible();
+  await expect(summary.getByText('Stability', { exact: true })).toHaveCount(0);
+}
+
+// Settings seeded before the app starts, for markup no screen above shows at its defaults.
+const SEEDED: Scan[] = [{ name: 'Header summary / compact', boot: true, open: compactSummary }];
 
 /** The Benchtop tab with a small rocket entered, `over` replacing any of its values. */
 async function benchtop(page: Page, over: Record<string, string> = {}): Promise<void> {
@@ -400,6 +435,16 @@ async function resultView(page: Page, view: ViewMode): Promise<void> {
   await runFlight(page);
   await openTab(page, 'Results');
   await openView(page, view);
+}
+
+// Results stays open on a simulation never flown when an undo takes away the added one that was just flown.
+async function neverFlownView(page: Page, view: ViewMode): Promise<void> {
+  await openTab(page, 'Simulations');
+  await page.getByRole('button', { name: '＋ New', exact: true }).click();
+  await runFlight(page);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await openView(page, view);
+  await expect(page.getByText('Run a simulation to see the flight profile.')).toBeVisible();
 }
 
 async function selectPart(page: Page, name: string): Promise<void> {
@@ -933,24 +978,6 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
       },
     },
   ],
-  CheckMenu: [
-    {
-      name: 'Popup / dashboard columns',
-      open: async (page) => {
-        await menu(page, 'Motor Dashboard');
-        const dialog = await dialogOpen(page);
-        await openDetails(dialog.locator('summary', { hasText: 'Columns' }));
-      },
-    },
-    {
-      name: 'Popup / motor manufacturers',
-      open: async (page) => {
-        await menu(page, 'Motor Dashboard');
-        const dialog = await dialogOpen(page);
-        await openDetails(dialog.locator('summary', { hasText: 'All manufacturers' }).first());
-      },
-    },
-  ],
   ComponentExportButton: [
     {
       name: 'Popup / part export menu',
@@ -1072,6 +1099,14 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
   ],
   MotorFilterBar: [
     {
+      name: 'Popup / motor manufacturers',
+      open: async (page) => {
+        await menu(page, 'Motor Dashboard');
+        const dialog = await dialogOpen(page);
+        await openDetails(dialog.locator('summary', { hasText: 'All manufacturers' }).first());
+      },
+    },
+    {
       name: 'Popup / motor performance filters',
       open: async (page) => {
         await menu(page, 'Motor Dashboard');
@@ -1079,6 +1114,16 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
         const more = dialog.getByRole('button', { name: /^More filters/ });
         await more.click();
         await expect(more).toHaveAttribute('aria-expanded', 'true');
+      },
+    },
+  ],
+  MotorGrid: [
+    {
+      name: 'Popup / dashboard columns',
+      open: async (page) => {
+        await menu(page, 'Motor Dashboard');
+        const dialog = await dialogOpen(page);
+        await openDetails(dialog.locator('summary', { hasText: 'Columns' }));
       },
     },
   ],
@@ -1134,6 +1179,36 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
       },
     },
   ],
+  // The Name column cannot be hidden, so its box is disabled; the shown columns carry move buttons.
+  SimulationsPane: [
+    {
+      name: 'Popup / simulation columns',
+      open: async (page) => {
+        await openTab(page, 'Simulations');
+        await openDetails(page.locator('summary', { hasText: 'Columns' }));
+        await expect(page.getByRole('checkbox', { name: 'Name', exact: true })).toBeDisabled();
+      },
+    },
+  ],
+  // Opened by right-click, with no trigger to carry aria-expanded.
+  TreeContextMenu: [
+    {
+      name: 'Popup / component row menu',
+      open: async (page) => {
+        await openTab(page, 'Design');
+        await page
+          .getByRole('tree', { name: 'Components' })
+          .getByRole('treeitem', { name: 'Body tube' })
+          .first()
+          .click({
+            button: 'right',
+          });
+        const rowMenu = page.getByRole('menu', { name: /^Body tube/ });
+        await expect(rowMenu).toBeVisible();
+        await expect(rowMenu.getByRole('menuitem').first()).toBeFocused();
+      },
+    },
+  ],
 };
 const POPUPS: Scan[] = keys(POPUP_SCANS).flatMap((id) => POPUP_SCANS[id]);
 
@@ -1151,7 +1226,7 @@ for (const id of keys(HEADER_DIALOGS)) {
 
 for (const theme of THEMES) {
   test.describe(`axe in the ${theme} theme`, () => {
-    for (const scan of [...SCREENS, ...DIALOGS, ...POPUPS, ...BOOT]) {
+    for (const scan of [...SCREENS, ...SEEDED, ...DIALOGS, ...POPUPS, ...BOOT]) {
       test.describe(() => {
         if (scan.wip) test.use({ wip: scan.wip });
         const themed = (page: Page) =>

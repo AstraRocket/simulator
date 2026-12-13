@@ -6,7 +6,7 @@ Paste the block below to a capable agent. Run from the repo root (`simulator/`);
 
 ---
 
-Audit the **`web/src`** tree of this repo (React 19 + TypeScript + Vite + zustand + three.js) for duplication and missed reuse. Do not report security, correctness, accessibility or style findings unless they are a direct consequence of duplication (two copies that disagree). `web/src/engine/vendor/` is generated TeaVM output; do not audit it.
+Audit the **`web/src`** tree of this repo (React 19 + TypeScript + Vite + zustand + three.js) for duplication and missed reuse. Do not report security, correctness, accessibility or style findings unless they are a direct consequence of duplication (two copies that disagree). `web/src/engine/vendor/` holds the downloaded TeaVM build of engine-java; do not audit it.
 
 ## What counts as a finding
 
@@ -32,7 +32,7 @@ Reject these before they reach the report:
 
 - **Coincidental similarity.** Two blocks that look alike but change for different reasons (the `.ork` reader and the `.rkt` reader each mirror their own format's spec; a 2D schematic and a 3D mesh can share a profile but not a renderer). Merging them couples unrelated changes.
 - **Consolidations that cost more than they save.** If the shared version needs more parameters, flags or callbacks than the lines it removes, say so and drop it.
-- **Ported kernel math consolidated by majority vote.** `web/src/tree/*` and the geometry services re-implement OpenRocket math. If two copies of a port disagree, the right one is whichever matches the Java under `engine-java/src/java/info/openrocket/core/`, not the older or the more common one. Open the Java and compare term by term. Fin planform geometry is already centralized in `web/src/tree/finPlanform.ts`; any other module that samples a fin outline is a `DRIFT` finding.
+- **Ported kernel math consolidated by majority vote.** `web/src/tree/*` and the geometry services re-implement OpenRocket math. If two copies of a port disagree, the right one is whichever matches the Java under engine-java's [`src/java/info/openrocket/core/`](https://github.com/AstraRocket/engine-java/tree/dev/src/java/info/openrocket/core), not the older or the more common one. Open the Java and compare term by term. Fin planform geometry is already centralized in `web/src/tree/finPlanform.ts`; any other module that samples a fin outline is a `DRIFT` finding.
 - **App-side physics as the "shared" home.** CP, CG, calibers and the stability margin come from the kernel. Never propose a shared app-side formula for them; if you find copies, the fix is to read the kernel figure.
 - **Test-only exports** that exist so a unit test can reach an internal helper. Intentional.
 - **Generated or vendored code**, locale JSON, and CSS. (CSS duplication is out of scope for this audit.)

@@ -67,6 +67,17 @@ describe('presetNode', () => {
     const withFins: ComponentNode = { ...tube(), children: [{ type: 'trapezoidfinset', id: 'f1', finCount: 3 }] };
     expect(presetNode(withFins).children).toBeUndefined();
   });
+
+  it("drops the ignored flag, bay records and recovery roles, which belong to the part's place in a design", () => {
+    const placed: ComponentNode = {
+      ...tube(),
+      ignored: true,
+      recoveryBays: { main: { primaryKg: 0.001, tests: [] } },
+      drogue: true,
+      mainDevice: true,
+    };
+    expect(presetNode(placed)).toEqual(presetNode(tube()));
+  });
 });
 
 describe('a saved part as a picker row', () => {

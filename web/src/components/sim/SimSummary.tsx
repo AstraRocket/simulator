@@ -83,9 +83,9 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
       {/* Exit speed times tan 20°: the wind that keeps rail-exit AoA within 20°. */}
       <Stat
         card
-        label={t('sim.maxWind', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) })}
+        label={t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) })}
         value={maxWindUnit.fmt(maxWindMs(s.launchRodVelocity))}
-        sub={maxWindUnit.chip(t('sim.maxWind', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }))}
+        sub={maxWindUnit.chip(t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }))}
       />
       {/* Undefined when not reported; null when no rod is long enough. */}
       {s.railLengthNeeded !== undefined && (

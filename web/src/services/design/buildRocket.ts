@@ -56,10 +56,79 @@ export function designSetup(tree: RocketTree, config: FlightConfig, sent: Rocket
         : {}),
     });
   }
-  const groundedStages = findStages(tree)
+  return { motors, groundedStages: groundedIn(tree, config, present) };
+}
+
+/** The stages and boosters `config` leaves on the pad that the build holds, in the tree's order. */
+function groundedIn(tree: RocketTree, config: FlightConfig, present: ReadonlySet<string>): string[] {
+  return findStages(tree)
     .map((stage) => stage.id as string)
     .filter((id) => present.has(id) && !stageFlies(config, id));
-  return { motors, groundedStages };
+}
+
+const dryMasses = new WeakMap<EngineDesign, Map<string, number | null>>();
+
+/**
+ * kg: what a build of `config` reads as `massEmpty`, from the live build of any configuration: the engine weighs the
+ * structure with that configuration's grounded stages and boosters off. Null before a build, or when the build cannot
+ * answer (a handle a later build voided, or a stage the build does not hold yet while a rebuild waits).
+ */
+export function configDryMass(
+  rocket: EngineDesign | null | undefined,
+  tree: RocketTree,
+  config: FlightConfig,
+): number | null {
+  if (!rocket) return null;
+  return weighWithout(rocket, groundedIn(tree, config, builtIds(tree, config)));
+}
+
+/**
+ * kg: the dry structure of the stages and boosters in `keep` alone, from the live build of any configuration: every
+ * other stage and booster the build holds is weighed as grounded. Null as {@link configDryMass} is.
+ */
+export function keptDryMass(
+  rocket: EngineDesign | null | undefined,
+  tree: RocketTree,
+  config: FlightConfig,
+  keep: ReadonlySet<string>,
+): number | null {
+  if (!rocket) return null;
+  const present = builtIds(tree, config);
+  const grounded = findStages(tree)
+    .map((stage) => stage.id as string)
+    .filter((id) => present.has(id) && !keep.has(id));
+  return weighWithout(rocket, grounded);
+}
+
+/** The ids a build of `config` holds: ignored parts are left out. */
+function builtIds(tree: RocketTree, config: FlightConfig): Set<string> {
+  const present = new Set<string>();
+  for (const n of walkNodes(engineTree(configuredTree(tree, config), 'flight').components))
+    if (typeof n.id === 'string') present.add(n.id);
+  return present;
+}
+
+function weighWithout(rocket: EngineDesign, grounded: readonly string[]): number | null {
+  const key = grounded.join(',');
+  let cache = dryMasses.get(rocket);
+  if (!cache) {
+    cache = new Map<string, number | null>();
+    dryMasses.set(rocket, cache);
+  }
+  const known = cache.get(key);
+  if (known !== undefined) return known;
+  const mass = weigh(rocket, grounded);
+  cache.set(key, mass);
+  return mass;
+}
+
+function weigh(rocket: EngineDesign, grounded: readonly string[]): number | null {
+  try {
+    const m = rocket.dryMass(grounded);
+    return Number.isFinite(m) ? m : null;
+  } catch {
+    return null;
+  }
 }
 
 function applySetup(r: EngineDesign, setup: DesignSetup): void {

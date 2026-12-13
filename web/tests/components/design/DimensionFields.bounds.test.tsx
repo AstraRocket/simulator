@@ -26,15 +26,7 @@ const typeInto = (node: Record<string, unknown>, key: string, label: string, tex
 
 describe('a wall is at most the radius it is cut from', () => {
   it.each([
-    // SymmetricComponent.setThickness: clamp(t, 0, getMaxRadius()).
-    [{ type: 'bodytube', outerRadius: 0.013, thickness: 0.001 }, 0.013],
-    // ThicknessRingComponent.setThickness: clamp(t, 0, getOuterRadius()).
-    [{ type: 'tubecoupler', outerRadius: 0.012, thickness: 0.001 }, 0.012],
-    [{ type: 'innertube', outerRadius: 0.009, thickness: 0.001 }, 0.009],
-    // LaunchLug.setThickness: clamp(t, 0, radius).
-    [{ type: 'launchlug', outerRadius: 0.003, thickness: 0.0005 }, 0.003],
-    // TubeFinSet.setThickness: clamp(t, 0, getOuterRadius()).
-    [{ type: 'tubefinset', outerRadius: 0.01, thickness: 0.001 }, 0.01],
+    // SymmetricComponent.setThickness: clamp(t, 0, getMaxRadius()). Tubes refuse such a wall instead (`tree/tubeWall.ts`).
     [{ type: 'nosecone', aftRadius: 0.02, thickness: 0.002 }, 0.02],
     [{ type: 'transition', foreRadius: 0.02, aftRadius: 0.03, thickness: 0.002 }, 0.03],
   ])('%o', (node, max) => {

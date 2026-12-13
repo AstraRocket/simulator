@@ -10,7 +10,12 @@ vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIM
 
 // With ORK_SAMPLES_DIR set, files are written there for `npm run check:ork` to open in desktop.
 
-const saved = vi.hoisted(() => ({ archives: [] as Uint8Array[], inputs: [] as unknown[], rkt: [] as string[] }));
+const saved = vi.hoisted(() => ({
+  archives: [] as Uint8Array[],
+  inputs: [] as unknown[],
+  rkt: [] as string[],
+  stageFigures: undefined as readonly unknown[] | undefined,
+}));
 vi.mock('../../../src/services/files/saveOrk', async (orig) => {
   const real = await orig<typeof import('../../../src/services/files/saveOrk')>();
   return {
@@ -23,6 +28,7 @@ vi.mock('../../../src/services/files/saveOrk', async (orig) => {
       const { exportRkt } = await import('../../../src/services/files/rktExport');
       const { xml, skipped } = exportRkt(name, tree, componentInfo, stageFigures);
       saved.rkt.push(xml);
+      saved.stageFigures = stageFigures;
       return skipped;
     },
   };
@@ -79,15 +85,19 @@ const rktCopies = (n: ComponentNode): number =>
       ? Number(n['instanceCount'] ?? 1)
       : 1;
 
+/** A `.rkt`'s stages carry the figures its writer was given, which `check:fields` expects desktop to read back. */
 function writeKernelFields(name: string): void {
   if (!OUT) return;
   const tree = s().tree;
   engine.reset();
   const handle = engine.buildRocket(JSON.stringify(tree));
+  const figures = name.endsWith('.rkt') ? saved.stageFigures : undefined;
+  let stage = 0;
   const parts = inOrder(tree.components).map(({ node: n, depth }) => {
     const fields = JSON.parse(engine.getComponentFields(handle, n.id)) as Record<string, unknown>;
     expect(fields.error, `${name}: ${n.type}`).toBeUndefined();
-    return { type: n.type, name: n.name ?? '', depth, rktCopies: rktCopies(n), fields };
+    const rktStage = figures && n.type === 'stage' && depth === 0 ? { index: stage++, figures } : undefined;
+    return { type: n.type, name: n.name ?? '', depth, rktCopies: rktCopies(n), fields, ...(rktStage && { rktStage }) };
   });
   writeFileSync(join(OUT, `${name}.kernel.json`), JSON.stringify(parts));
 }
@@ -417,6 +427,7 @@ async function save(): Promise<Uint8Array> {
 
 async function saveRkt(): Promise<string> {
   saved.rkt.length = 0;
+  saved.stageFigures = undefined;
   useWorkspaceStore.setState({ rocket: buildRocketTree(s().tree) });
   await s().saveRkt();
   expect(saved.rkt).toHaveLength(1);

@@ -442,7 +442,7 @@ function paramsOf(ctx: Ctx, node: ComponentNode, parent: ComponentNode): Record<
         innerRadius,
         ...(node['outerRadiusAuto'] === true ? { autoOuterRadius: true } : {}),
         ...(node['innerRadiusAuto'] === true ? { autoInnerRadius: true } : {}),
-        thickness: Math.max(outerRadius - innerRadius, 0),
+        thickness: outerRadius - innerRadius,
         length: disc?.length ?? partLength(node),
         filled: false,
         clusterConfiguration: 'single',

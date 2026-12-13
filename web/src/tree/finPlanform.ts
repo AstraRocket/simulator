@@ -4,7 +4,7 @@ import { findWithParent } from './treeWalk';
 import { parentStartOf } from './axialRebase';
 import { axialLength, freeformPoints, freeformRootChord, partLength, startFromPosition } from './position';
 import { nodeShape, stationRadius } from './shapeProfile';
-import { isFinSet, isPlanarFinSet } from './tubefins';
+import { isFinSet } from './tubefins';
 import { FIN_DEFAULTS, KERNEL_DEFAULTS } from './kernelDefaults';
 import { isZero } from '../services/motors/mathEquals';
 
@@ -124,14 +124,9 @@ export function finSpan(node: ComponentNode, parent: FinParent = null): number {
   );
 }
 
-/** Height clamped as `FinSet.setTabHeight()`; the span is not clamped into the root chord (the kernel does not). */
-export function finTabSpan(
-  node: ComponentNode,
-  rootChord: number,
-  parentRadius: number | null,
-): { x0: number; x1: number; height: number } | null {
-  const maxH = parentRadius != null && Number.isFinite(parentRadius) ? parentRadius : Infinity;
-  const height = Math.min(num(node, 'tabHeight', 0), maxH);
+/** The stored height, held to the body by size rule R9; the span is not clamped into the root chord (the kernel does not). */
+export function finTabSpan(node: ComponentNode, rootChord: number): { x0: number; x1: number; height: number } | null {
+  const height = num(node, 'tabHeight', 0);
   const length = num(node, 'tabLength', 0);
   if (!(height > 0) || !(length > 0)) return null;
   const x0 = finTabFrontEdge(node, rootChord);
@@ -317,8 +312,8 @@ export function finOutlinePoints(fin: ComponentNode, parent: FinParent): Pt[] | 
 
 /** `FinSet.getTabPoints()`. */
 export function finTabPoints(fin: ComponentNode, parent: FinParent): Pt[] | null {
-  const { mount, clamp } = resolveMount(parent);
-  const tab = finTabSpan(fin, finRootChord(fin), clamp ? mountTabLimit(fin, mount) : null);
+  const { mount } = resolveMount(parent);
+  const tab = finTabSpan(fin, finRootChord(fin));
   if (!tab) return null;
   const yFin = mount.radiusAt(mount.front);
   const yFront = mount.radiusAt(mount.front + tab.x0) - yFin;
@@ -396,20 +391,8 @@ export function finCutContour(node: ComponentNode, parent: FinParent): Pt[] | nu
   return out;
 }
 
-/** The tab depth limit for a planar fin set, or the body tube radius for other children. */
-export function parentRadiusOf(tree: RocketTree, nodeId: string): number | null {
-  for (const stage of tree.components) {
-    const hit = findWithParent(stage.children ?? [], nodeId, stage);
-    if (!hit) continue;
-    if (!hit.parent) return null;
-    if (isPlanarFinSet(hit.node.type)) return finTabLimit(hit.node, hit.parent, parentStartOf(tree, hit.parent));
-    return hit.parent.type === 'bodytube' ? bodyTubeRadius(hit.parent) : null;
-  }
-  return null;
-}
-
 /** `FinSet.getMaxTabHeight()`. */
-function finTabLimit(fin: ComponentNode, parent: ComponentNode, parentStart: number): number | null {
+export function finTabLimit(fin: ComponentNode, parent: ComponentNode, parentStart: number): number | null {
   const mount = finMount(fin, parent, parentStart);
   return mount ? mountTabLimit(fin, mount) : null;
 }

@@ -4,14 +4,17 @@ import { usePromptStore } from './promptStore';
 import { jobRunning } from './runSlice';
 import { unchangedSinceWrite } from './writtenWorkspace';
 import { savingFile } from '../services/files/saveFile';
+import { holdingWork } from './holdsWork';
 
-// Open dialogs count: an import can be waiting on one mid-action. So does a save, from the dialog to the last write.
+// Open dialogs count: an import can be waiting on one mid-action. So does a save, from the dialog to the last write,
+// and a dialog draft or a recording (holdsWork.ts).
 export function workInProgress(): boolean {
   return (
     jobRunning(useWorkspaceStore.getState()) ||
     savingFile() ||
     useConfirmStore.getState().request !== null ||
-    usePromptStore.getState().request !== null
+    usePromptStore.getState().request !== null ||
+    holdingWork()
   );
 }
 

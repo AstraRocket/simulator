@@ -245,8 +245,10 @@ describe('the lower stage separation deploy event at the .ork boundary', () => {
     expect(res.configs.find((c) => c.id === 'cfg-a')!.deployments[chute]).toBeUndefined();
   });
 
-  it('reads the underscored spelling too', () => {
+  // `findEnum` strips the underscores from the name, not from the file text.
+  it('refuses the underscored spelling, as desktop does', () => {
     const res = importOrk(respelled('lower_stage_separation'));
-    expect(chuteNode(res.tree)['deployEvent']).toBe('lower_stage_separation');
+    expect(chuteNode(res.tree)['deployEvent']).toBeUndefined();
+    expect(res.notes?.length).toBeGreaterThan(0);
   });
 });

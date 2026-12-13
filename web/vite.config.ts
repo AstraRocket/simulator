@@ -1,12 +1,13 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
-import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { CATALOG_CACHE, MAP_TILE_CACHE } from './src/services/app/cacheNames.ts';
 import { FRAME_SCRIPT } from './src/services/weather/anonymousFrameScript.ts';
 import { withContentSecurityPolicy } from './scripts/lib/contentSecurityPolicy.mjs';
+import { readPins } from './scripts/lib/engineFiles.mjs';
 
 interface PackageInfo {
   version: string;
@@ -51,38 +52,20 @@ const helpUrl: string = process.env.HELP_URL || pkg.wiki?.url || (repoUrl ? `${r
 const contributorsUrl: string =
   process.env.CONTRIBUTORS_URL ?? pkg.contributorsPage?.url ?? (repoUrl ? `${repoUrl}/graphs/contributors` : '');
 
-const upstreamText = readFileSync(new URL('../engine-java/extract/UPSTREAM', import.meta.url), 'utf-8');
-const upstreamFields = new Map(
-  upstreamText
-    .split('\n')
-    .map((line) => /^(\w+)\s*=\s*(\S+)/.exec(line))
-    .filter((m) => m !== null)
-    .map((m) => [m[1]!, m[2]!] as const),
-);
-const upstreamField = (key: string): string => {
-  const value = upstreamFields.get(key);
-  if (!value) throw new Error(`engine-java/extract/UPSTREAM has no \`${key}\` line`);
-  return value;
-};
-const upstreamRef = upstreamField('ref');
-const upstreamRepo = upstreamField('repo').replace(/\.git$/, '');
+// The engine versions the app loads, and the OpenRocket build engine-java's was made from: engines.json is the only
+// copy (scripts/copy-engines.mjs writes it).
+const pins = readPins();
+const openrocket = pins.java.openrocket;
 const upstream = {
   // `git describe` of the pin, less its hash and tag prefix: release-24.12-2533-g5496188d8 is 24.12-2533.
-  version: upstreamField('describe')
-    .replace(/-g[0-9a-f]+$/, '')
-    .replace(/^release-/, ''),
-  ref: upstreamRef,
-  shortRef: upstreamRef.slice(0, 9),
-  date: upstreamField('date'),
-  commitUrl: `${upstreamRepo}/commit/${upstreamRef}`,
+  version: openrocket.describe.replace(/-g[0-9a-f]+$/, '').replace(/^release-/, ''),
+  ref: openrocket.ref,
+  shortRef: openrocket.ref.slice(0, 9),
+  date: openrocket.date,
+  commitUrl: `${openrocket.repo.replace(/\.git$/, '')}/commit/${openrocket.ref}`,
 };
-
-// astra's version is its kernel crate's: engine-astra/kernel/Cargo.toml is the only copy.
-const astraVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(
-  readFileSync(new URL('../engine-astra/kernel/Cargo.toml', import.meta.url), 'utf-8'),
-)?.[1];
-if (!astraVersion) throw new Error('engine-astra/kernel/Cargo.toml has no [package] version');
-const astra = { version: astraVersion };
+const astra = { version: pins.astra.version };
+const javaEngine: { version: string | null } = { version: pins.java.version };
 
 const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
   ? ['data/motors.generated.json', 'data/components.generated.json']
@@ -90,9 +73,11 @@ const hostedCatalogs = process.env.VITE_DATA_BASE?.trim()
 
 // The page policy (scripts/lib/contentSecurityPolicy.mjs). The anonymous fetch frame (services/weather) is srcdoc, so
 // it runs under the page's policy and its script is hashed with the page's own.
+const catalogBase = process.env.VITE_DATA_BASE?.trim();
 const cspOptions = {
   extraScripts: [FRAME_SCRIPT],
-  dataOrigin: process.env.VITE_DATA_BASE?.trim() ? new URL(process.env.VITE_DATA_BASE.trim()).origin : '',
+  // The folder services/app/remoteData.ts reads, with its trailing slash, so the source matches by prefix.
+  dataBase: catalogBase ? new URL(catalogBase).href.replace(/\/*$/, '/') : '',
 };
 
 export default defineConfig({
@@ -306,6 +291,7 @@ export default defineConfig({
     __CONTRIBUTORS_URL__: JSON.stringify(contributorsUrl),
     __UPSTREAM__: JSON.stringify(upstream),
     __ASTRA__: JSON.stringify(astra),
+    __JAVA_ENGINE__: JSON.stringify(javaEngine),
   },
   build: {
     // compatibility.html is its own page: it must still load in a browser the app cannot run in.
@@ -319,6 +305,5 @@ export default defineConfig({
   // The sim worker dynamic-imports the engine; only ES format can code-split.
   // astra's fairing reader and contract types are source in ../engine-astra; without this the dev server refuses files
   // outside web/.
-  server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), resolvePath(process.cwd(), '../engine-astra')] } },
   worker: { format: 'es' },
 });

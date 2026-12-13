@@ -11,21 +11,14 @@ import { presetVolumes } from './lib/presetVolume.mjs';
 import { statedMassTally } from './lib/statedMass.mjs';
 import { nearestMaterial } from './lib/nearestMaterial.mjs';
 import { applyPresetCorrections } from './lib/presetCorrections.mjs';
+import { densityDifferences } from './lib/presetDensity.mjs';
+import { descKey, presetMatcher } from './lib/presetMatch.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CATALOG = resolve(HERE, '../public/data/components.generated.json');
 const JAVA_SRC = resolve(HERE, 'preset-digests/PresetDump.java');
 
 const appType = (kernelType) => kernelType.toLowerCase().replace(/_/g, '');
-
-/** As `Manufacturer.matches` compares: "LOC Precision" and "LOC/Precision" are one. */
-const makerKey = (name) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-const descKey = (desc) => desc.replace(/\s+/g, ' ').trim();
 
 function pairs(field) {
   const out = {};
@@ -39,29 +32,6 @@ function pairs(field) {
 const positive = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
 /** Zero is allowed (a weightless line). */
 const density = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : null);
-
-const SIZE_FIELDS = {
-  OuterDiameter: ['outerDiameter'],
-  InnerDiameter: ['innerDiameter'],
-  Length: ['length', 'stripLength'],
-  Diameter: ['diameter'],
-  ForeOuterDiameter: ['foreOuterDiameter'],
-  AftOuterDiameter: ['aftOuterDiameter'],
-  Width: ['stripWidth'],
-  Height: ['height'],
-};
-
-function sizeGap(row, geometry) {
-  let gap = 0;
-  for (const [key, value] of Object.entries(geometry)) {
-    const field = SIZE_FIELDS[key]?.find((f) => typeof row[f] === 'number');
-    if (!field) continue;
-    const a = row[field];
-    const b = Number(value);
-    gap += Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9);
-  }
-  return gap;
-}
 
 const PARACHUTE_FIELDS = [
   'lineCount',
@@ -99,17 +69,31 @@ function parachuteFields(field, builtIn) {
   return out;
 }
 
-/** On a size tie, prefer a preset no earlier row took, so same-number parts each get their own digest. */
 function dump(cp) {
   const builtIn = builtInMaterials(cp);
-  const byPart = new Map();
+  const parsed = [];
   const presets = [];
-  for (const [type, names, partNo, digest, mass, geometry, chute, legacy, massDensity, desc = ''] of runDumper({
+  for (const [
+    type,
+    names,
+    partNo,
+    digest,
+    mass,
+    geometry,
+    chute,
+    legacy,
+    massDensity,
+    desc = '',
+    material = '',
+    materialDensity = '',
+  ] of runDumper({
     cp,
     javaSrc: JAVA_SRC,
     className: 'PresetDump',
   })) {
     const preset = {
+      type: appType(type),
+      makers: names.split('|'),
       partNo,
       digest,
       mass: positive(mass),
@@ -119,32 +103,13 @@ function dump(cp) {
       legacy: legacy === 'true',
       // The dumper reports an infinite density when desktop has no volume.
       massHasVolume: massDensity === '' || Number.isFinite(Number(massDensity)),
+      material,
+      density: density(materialDensity),
     };
+    parsed.push(preset);
     presets.push({ digest, label: `${appType(type)} ${names.split('|')[0]} ${partNo.trim()} (${digest})` });
-    for (const maker of new Set(names.split('|').map(makerKey))) {
-      const key = JSON.stringify([appType(type), maker, partNo.trim()]);
-      if (!byPart.has(key)) byPart.set(key, []);
-      byPart.get(key).push(preset);
-    }
   }
-  const taken = new Set();
-  const keyOf = (row) => JSON.stringify([row.type, makerKey(row.mfr), row.partNo.trim()]);
-  const holds = (row) => byPart.has(keyOf(row));
-  const presetFor = (row) => {
-    const all = byPart.get(keyOf(row)) ?? [];
-    const described = all.filter((p) => p.desc === descKey(row.desc));
-    const candidates = described.length ? described : all.length === 1 ? all : [];
-    let best;
-    let bestGap = Infinity;
-    for (const p of candidates) {
-      const gap = sizeGap(row, p.geometry);
-      const tie = Math.abs(gap - bestGap) < 1e-9;
-      if ((!tie && gap < bestGap) || (tie && taken.has(best) && !taken.has(p))) [best, bestGap] = [p, gap];
-    }
-    if (best) taken.add(best);
-    return best;
-  };
-  return { holds, presetFor, presets };
+  return { ...presetMatcher(parsed), parsed, presets, builtIn };
 }
 
 const digestState = (row) => ({ key: `${row.type}|${row.mfr}|${row.partNo.trim()}`, digested: Boolean(row.digest) });
@@ -153,7 +118,7 @@ async function main() {
   const { cp, label } = engineBuild();
   console.log(`reading presets from ${label}`);
   console.log('dumping presets:');
-  const { holds, presetFor, presets } = dump(cp);
+  const { holds, presetFor, presets, parsed, builtIn } = dump(cp);
   const volumeOf = await presetVolumes();
 
   const previous = existsSync(CATALOG) ? JSON.parse(readFileSync(CATALOG, 'utf8')) : null;
@@ -196,6 +161,12 @@ async function main() {
   if (masses.degenerate.length) {
     console.log(`stated masses the desktop gives no volume either, not applied: ${masses.degenerate.join(', ')}`);
   }
+  // Before the corrections, which depart from desktop on purpose.
+  const { differences, standIns } = densityDifferences(catalog.components, parsed, builtIn);
+  if (differences.length) {
+    console.log(`material densities desktop gives otherwise: ${differences.join('; ')}`);
+  }
+  console.log(`nearest built-in stand-ins for materials desktop weighs at nothing, not listed: ${standIns}`);
   const corrected = applyPresetCorrections(catalog.components);
   const { lost, gone } = digestChanges(baseline, catalog.components.map(digestState));
   const goneText = goneSection('Parts', gone);

@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { STAGED_COMPONENTS } from './lib/catalogStaging.mjs';
 import { nearestMaterial } from './lib/nearestMaterial.mjs';
 import { builtInMaterials } from './lib/builtInMaterials.mjs';
-import { ENGINE_COMPONENTS, ENGINE_PARTS_DATABASE, engineBuild } from './lib/openrocketJava.mjs';
+import { engineBuild, engineComponents, enginePartsDatabase } from './lib/openrocketJava.mjs';
 import { byFileName, lenM, num, str, tag, xmlText } from './lib/orcText.mjs';
+import { ownMaterials, withoutComments } from './lib/orcMaterials.mjs';
 import { uniqueRows } from './lib/partRows.mjs';
 
-const SRC = ENGINE_PARTS_DATABASE;
 const DATA_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const OUT = resolve(DATA_DIR, 'components.generated.json');
 
@@ -37,6 +37,8 @@ const orcFiles = (dir) =>
   );
 
 const { cp } = engineBuild();
+const SRC = enginePartsDatabase();
+const ENGINE_COMPONENTS = engineComponents();
 const database = orcFiles(SRC);
 
 // The library desktop loads is the copy the build packed, so a stale build would publish other parts.
@@ -55,27 +57,16 @@ if (differ.length) {
   process.exit(1);
 }
 
-const sources = [...database, ...orcFiles(join(ENGINE_COMPONENTS, 'internal'))];
+// Without comments: desktop never reads a commented-out part or material.
+const sources = [...database, ...orcFiles(join(ENGINE_COMPONENTS, 'internal'))].map((f) => ({
+  ...f,
+  text: withoutComments(f.text),
+}));
 
 const builtIn = builtInMaterials(cp);
 
 // As `BaseComponentDTO.find`: own file first (legacy files reuse database names at other densities), then built-ins.
-const fileMaterials = new Map();
-for (const { name: file, text } of sources) {
-  const own = new Map();
-  fileMaterials.set(file, own);
-  const section = text.match(/<Materials>([\s\S]*?)<\/Materials>/);
-  if (!section) continue;
-  for (const b of section[1].match(/<Material\b[^>]*>[\s\S]*?<\/Material>/g) ?? []) {
-    const name = xmlText(b.match(/<Name>([^<]*)<\/Name>/)?.[1] ?? '').trim();
-    const type = b.match(/<Type>([^<]*)<\/Type>/)?.[1]?.trim();
-    const density = Number(b.match(/<Density>([^<]*)<\/Density>/)?.[1]);
-    if (!name || !type || !Number.isFinite(density)) continue;
-    // First definition wins, as desktop's lookup does.
-    const key = `${type}\u0000${name}`;
-    if (!own.has(key)) own.set(key, density);
-  }
-}
+const fileMaterials = new Map(sources.map(({ name, text }) => [name, ownMaterials(text, name)]));
 
 const { rows: components, push } = uniqueRows();
 // Trimmed here though desktop keeps trailing spaces; sync-preset-digests restores desktop's spelling.

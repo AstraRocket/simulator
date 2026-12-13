@@ -18,7 +18,7 @@ const guides = [
 ];
 
 const scripts = new Set(
-  ['web', 'website', 'engine-java', 'engine-astra'].flatMap((dir) =>
+  ['web', 'website'].flatMap((dir) =>
     Object.keys((JSON.parse(read(`${dir}/package.json`)) as { scripts: Record<string, string> }).scripts),
   ),
 );

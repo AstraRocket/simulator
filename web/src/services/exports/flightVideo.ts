@@ -1,4 +1,5 @@
 import type { VideoMarker } from './videoMarkers';
+import { KeyedError } from '../../i18n/keyedError';
 
 // MP4 first: it plays everywhere; WebM is what Firefox and older Chrome can write.
 const VIDEO_TYPES = [
@@ -324,12 +325,12 @@ export interface FlightVideoRecording {
 /** Copies the 3D canvas each frame onto a 2D one with the overlay drawn in, and records that. */
 export function recordFlightVideo(source: HTMLCanvasElement, overlay: () => FlightOverlay): FlightVideoRecording {
   const mime = pickVideoType((type) => MediaRecorder.isTypeSupported(type));
-  if (!mime) throw new Error('This browser cannot record video.');
+  if (!mime) throw new KeyedError('flight.recordUnsupported');
   const out = document.createElement('canvas');
   out.width = even(source.width);
   out.height = even(source.height);
   const ctx = out.getContext('2d');
-  if (!ctx) throw new Error('No 2D canvas to record into.');
+  if (!ctx) throw new KeyedError('flight.recordNoCanvas');
   // The drawing buffer is device pixels; the overlay is laid out in CSS pixels.
   const scale = source.clientWidth > 0 ? source.width / source.clientWidth : 1;
 
@@ -383,7 +384,7 @@ export function recordFlightVideo(source: HTMLCanvasElement, overlay: () => Flig
         recorder.stream.getTracks().forEach((track) => track.stop());
         done();
       };
-      recorder.onerror = () => reject(new Error('The video recorder failed.'));
+      recorder.onerror = () => reject(new KeyedError('flight.recorderFailed'));
       recorder.stop();
     });
 

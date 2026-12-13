@@ -127,7 +127,7 @@ function finSlot(fin: ComponentNode, tube: ComponentNode): GuideSlot | null {
   const type = String(fin.type);
   if (!isPlanarFinSet(type) || finCant(fin) !== 0 || bool(tube, 'filled')) return null;
   const root = finRootChord(fin);
-  const tab = finTabSpan(fin, root, bodyTubeRadius(tube));
+  const tab = finTabSpan(fin, root);
   if (!tab) return null;
   const thickness = kernelDefault(type, 'thickness') ?? 0;
   return {

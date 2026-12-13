@@ -3,10 +3,11 @@ import {
   duplicateAltitudeRows,
   isUsableLevel,
   padLevelWind,
+  rodHeadingDeg,
   usableWindLevels,
   windFrom,
 } from '../../../src/services/flight/windLevels';
-import type { WindLevel } from '../../../src/services/design/orkTree';
+import type { LaunchConditions, WindLevel } from '../../../src/services/design/orkTree';
 
 const lvl = (altitudeM: number, speed = 4): WindLevel => ({ altitudeM, speed, directionDeg: 90, stddev: 0 });
 
@@ -112,5 +113,27 @@ describe('windFrom', () => {
   it('reduces any heading to [0, 360), as PinkNoiseWindModel.setDirection does', () => {
     expect(windFrom(3, 401)).toEqual({ speed: 3, directionDeg: 41 });
     expect(windFrom(3, -90)).toEqual({ speed: 3, directionDeg: 270 });
+  });
+});
+
+// Differs from desktop on purpose (docs/CODE_QUALITY.md): desktop reads an AGL profile at the site elevation.
+describe('launching into the wind with a profile above ground', () => {
+  const launch = (windAltitudeReference: 'agl' | 'msl') =>
+    ({
+      launchIntoWind: true,
+      launchAltitudeM: 1400,
+      windAltitudeReference,
+      windLevels: [
+        { altitudeM: 0, speed: 5, directionDeg: 0, stddev: 0 },
+        { altitudeM: 1400, speed: 5, directionDeg: 90, stddev: 0 },
+      ],
+    }) as unknown as LaunchConditions;
+
+  it('aims into the wind at the pad, not at the site elevation up the profile', () => {
+    expect(rodHeadingDeg(launch('agl'))).toBeCloseTo(0, 9);
+  });
+
+  it('reads a sea-level profile at the site elevation, which is the pad', () => {
+    expect(rodHeadingDeg(launch('msl'))).toBeCloseTo(90, 9);
   });
 });

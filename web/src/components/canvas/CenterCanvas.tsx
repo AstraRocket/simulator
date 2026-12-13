@@ -173,7 +173,10 @@ export function CenterCanvas({
       ) : view === 'card' ? (
         <div className="h-full">{flight ? <FlightCard flight={flight} /> : prompt}</div>
       ) : (
-        <div className="h-full p-2">{info ? <AeroAnalysis /> : prompt}</div>
+        // Not the run prompt: drag comes from the build, and AeroAnalysis says when there is none.
+        <div className="h-full p-2">
+          <AeroAnalysis />
+        </div>
       )}
     </div>
   );

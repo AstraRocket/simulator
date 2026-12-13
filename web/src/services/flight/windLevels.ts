@@ -94,8 +94,9 @@ export function surfaceWind(launch: LaunchConditions): { speedMs: number; headin
 }
 
 /**
- * The rod heading the kernel flies, true degrees in [0, 360), as `SimulationOptions.getLaunchRodDirection`: into the
- * wind, where the pad wind comes from; otherwise the stated rod direction. Both are kept reduced there.
+ * The rod heading the kernel flies, true degrees in [0, 360): into the wind, where the pad wind comes from; otherwise
+ * the stated rod direction. Both are kept reduced, as `SimulationOptions.getLaunchRodDirection`. Not as desktop with an
+ * AGL profile: desktop reads it at the site elevation, this at the pad (docs/CODE_QUALITY.md).
  */
 export function rodHeadingDeg(launch: LaunchConditions): number {
   return norm360(

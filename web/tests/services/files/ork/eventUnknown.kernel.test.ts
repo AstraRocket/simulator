@@ -101,15 +101,29 @@ describe('an event name the kernel does not have', () => {
     expect(notes.filter((n) => n.includes('separation event "bogus"'))).toHaveLength(1);
   });
 
-  it('matches the names desktop writes, with or without underscores', () => {
+  it('matches the names desktop writes', () => {
     const res = importOrk(
       ork({
         deploy: '<deployevent>lowerstageseparation</deployevent>',
-        separation: '<separationevent>UPPER_IGNITION</separationevent>',
+        separation: '<separationevent>upperignition</separationevent>',
       }),
     );
     expect(partOf(res.tree, 'parachute', 'Chute')['deployEvent']).toBe('lower_stage_separation');
     expect(partOf(res.tree, 'stage', 'Booster')['separationEvent']).toBe('upperignition');
     expect(noteTexts(res.notes).some((n) => n.includes('event'))).toBe(false);
+  });
+
+  it('refuses the enum name as Java spells it, as desktop does', () => {
+    const res = importOrk(
+      ork({
+        deploy: '<deployevent>LOWER_STAGE_SEPARATION</deployevent>',
+        separation: '<separationevent>UPPER_IGNITION</separationevent>',
+      }),
+    );
+    expect(partOf(res.tree, 'parachute', 'Chute')['deployEvent']).toBeUndefined();
+    expect(partOf(res.tree, 'stage', 'Booster')['separationEvent']).toBeUndefined();
+    const notes = noteTexts(res.notes);
+    expect(notes.filter((n) => n.includes('deployment event "LOWER_STAGE_SEPARATION"'))).toHaveLength(1);
+    expect(notes.filter((n) => n.includes('separation event "UPPER_IGNITION"'))).toHaveLength(1);
   });
 });

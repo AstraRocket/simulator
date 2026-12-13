@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import { DEFAULT_SETTINGS } from '../../../src/services/storage/settings';
 import en from '../../../src/i18n/locales/en.json';
 
 describe('the launch-defaults note', () => {
-  const java = (rel: string) => readFileSync(new URL(`../../../../engine-java/src/${rel}`, import.meta.url), 'utf8');
+  const engineJava = engineJavaDir();
+  const java = (rel: string) => readFileSync(join(engineJava!, 'src', rel), 'utf8');
 
-  it('quotes the wind desktop seeds a new simulation with', () => {
+  // Read from an engine-java checkout; skipped without one.
+  it.skipIf(!engineJava)('quotes the wind desktop seeds a new simulation with', () => {
     const prefs = java('shims/java/info/openrocket/core/preferences/ApplicationPreferences.java');
     const average = prefs.match(/setAverage\(getDouble\(WIND_AVERAGE,\s*([\d.]+)\)\)/);
     if (!average) throw new Error('ApplicationPreferences.java seeds no WIND_AVERAGE');

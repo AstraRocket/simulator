@@ -7,10 +7,11 @@ import { ejectionBay, PIN_SIZES, type EjectionBay, type PinSize, type ShearPins 
 import { deviceRoles, recoveryCharges, stageNamesById, withCharges, type ChargeRole } from './recoveryCharges';
 import { isFiniteNumber, isRecord } from '../app/numbers';
 import { str } from '../../tree/nodeProps';
+import { BAYS_KEY } from './bayKey';
 
 // The `.ork` stores BAYS_KEY inside the tube's element (`orkBays`) because part ids are minted fresh on every load.
 
-export const BAYS_KEY = 'recoveryBays';
+export { BAYS_KEY };
 
 export const TEST_RESULTS = ['clean', 'violent', 'partial', 'none', 'pinsHeld'] as const;
 export type TestResult = (typeof TEST_RESULTS)[number];

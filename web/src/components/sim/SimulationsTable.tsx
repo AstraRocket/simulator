@@ -12,6 +12,8 @@ import { sharedLauncher } from '../../services/design/launcher';
 import { useLauncherT } from '../common/useLauncher';
 import { useFlutterFindings } from './useFlutterFindings';
 import { flutterWarningText } from './flutterWarningText';
+import { useAeroRangeFindings } from './useAeroRangeFindings';
+import { aeroRangeWarningText } from './aeroRangeWarningText';
 import { pluggedWarningText, usePluggedFindings } from './usePluggedFindings';
 import { useTranslation } from 'react-i18next';
 import { aeroTablesOf, calcMethodKey, hasAeroTables } from '../../services/flight/aeroTables';
@@ -43,9 +45,11 @@ function WarningsButton({
   const u = useUnits();
   const flutter = useFlutterFindings(sim);
   const plugged = usePluggedFindings(sim);
+  const aeroRange = useAeroRangeFindings(sim);
   const lines = [
     ...plugged.map((f) => pluggedWarningText(f, t)),
     ...flutter.map((f) => flutterWarningText(f, t)),
+    ...aeroRange.map((f) => aeroRangeWarningText(f, t)),
     ...(sim.result?.warnings ?? []).map((w) => warningText(w.message, t, (q, si) => u.fmtSym(q, si))),
   ];
   if (!lines.length) return null;
@@ -207,6 +211,12 @@ export function SimulationsTable({
                 const cell = cells.get(id);
                 if (cell) {
                   const v = r ? cell.col.value(r, s.result) : null;
+                  if (r && v === null && cell.col.never)
+                    return (
+                      <Num key={id} className="text-warn-400">
+                        {t(cell.col.never)}
+                      </Num>
+                    );
                   return (
                     <Num key={id} className={dim}>
                       {v != null && Number.isFinite(v) ? cell.fmt(v) : null}

@@ -9,9 +9,9 @@ The UI is **responsive**: the workbench has six tabs (Design · Configurations �
 ## Highlights
 
 **Real OpenRocket physics, fast, in the browser**
-- The actual OpenRocket core (extended Barrowman aerodynamics, mass/CG, RK4/RK6 flight), compiled to **WebAssembly** (JavaScript fallback) via TeaVM. The kernel is upstream OpenRocket at a pinned commit with a small set of patches (`engine-java/patches`), and parity tests check that the browser builds return numbers identical to the same kernel run on the JVM.
+- The actual OpenRocket core (extended Barrowman aerodynamics, mass/CG, RK4/RK6 flight), compiled to **WebAssembly** (JavaScript fallback) via TeaVM. The kernel is upstream OpenRocket at a pinned commit with a small set of patches ([`patches/` in engine-java](https://github.com/AstraRocket/engine-java/tree/dev/patches)), and parity tests check that the browser builds return numbers identical to the same kernel run on the JVM.
 - Flight simulations run in a **Web Worker**, off the main thread, so the UI stays responsive during a run.
-- **Astra engine (beta)** - AstraRocket's own engine, a TypeScript front end over a Rust kernel compiled to WebAssembly, offered beside OpenRocket's in **Settings ▸ Simulation ▸ Engine**. It answers everything the app asks of an engine, is checked against OpenRocket on every figure, and records each measured difference in [engine-astra/DIVERGENCE.md](engine-astra/DIVERGENCE.md). OpenRocket stays the default.
+- **Astra engine (beta)** - AstraRocket's own engine, a Rust kernel compiled to WebAssembly, offered beside OpenRocket's in **Settings ▸ Simulation ▸ Engine**. It answers everything the app asks of an engine, is checked against OpenRocket on every figure, and records each measured difference in [DIVERGENCE.md](https://github.com/AstraRocket/engine-astra/blob/dev/DIVERGENCE.md). OpenRocket stays the default.
 
 **Design & analyze**
 - Component-tree editor with **live CG / CP / stability** as you edit - calibers, % of length, **on-pad *and* launcher-exit** margins, and fineness ratio.
@@ -50,20 +50,24 @@ The UI is **responsive**: the workbench has six tabs (Design · Configurations �
 
 Just want to use it? Open **<https://astrarocket.github.io/simulator/>** - that's the current `master` build, deployed to GitHub Pages.
 
-To run it locally you need only **Node 24+** - no JDK (it uses a committed engine build):
+To run it locally you need only **Node 24+** (no Rust, no JDK). The engine builds are committed in `web/`:
 
 ```bash
 cd web && npm install && npm run dev
 ```
 
-Full setup (dev server, build, engine rebuild, catalog tools, and tests) is in the **[Developer Guide](docs/DEVELOPER.md)**. The user guide is the **[Documentation](https://astrarocket.github.io/simulator/docs/)** site.
+Full setup (dev server, build, engine updates, catalog tools, and tests) is in the **[Developer Guide](docs/DEVELOPER.md)**. The user guide is the **[Documentation](https://astrarocket.github.io/simulator/docs/)** site.
 
 ## Layout
 
 - `web/` - the app: Vite + React + TypeScript + Tailwind CSS.
-- `engine-java/` - OpenRocket's physics core, extracted + patched for TeaVM and compiled to the WebAssembly + JavaScript modules the app loads (GPL-3.0).
-- `engine-astra/` - astra, AstraRocket's own engine (beta): a TypeScript front end and a Rust kernel compiled to WebAssembly (GPL-3.0). See [engine-astra/README.md](engine-astra/README.md).
+- `web/engines.json` - the versions of the committed engine builds, and the OpenRocket build engine-java was made from.
 - `website/` - the [Documentation](https://astrarocket.github.io/simulator/docs/) site (Docusaurus), in English and Spanish.
+
+The engines live in their own repos; `npm run engines` copies their builds into `web/`:
+
+- [engine-java](https://github.com/AstraRocket/engine-java) - OpenRocket's physics core, extracted + patched for TeaVM and compiled to the WebAssembly + JavaScript modules the app loads (GPL-3.0).
+- [engine-astra](https://github.com/AstraRocket/engine-astra) - astra, AstraRocket's own engine (beta): a Rust kernel compiled to WebAssembly (GPL-3.0). The app's TypeScript loader for it is in `web/src/engine/astra/`.
 
 ## Documentation
 
@@ -71,7 +75,7 @@ Full setup (dev server, build, engine rebuild, catalog tools, and tests) is in t
 - **[Safety](https://astrarocket.github.io/simulator/docs/safety)** - what a simulation result is worth, what the model does not know, and what to check on the rocket you actually built before you fly it.
 - **[Architecture & internals](docs/ARCHITECTURE.md)** - how the extracted engine, motor/material/component data, `.ork` I/O, and swappable stores work (the developer reference).
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** - how to report bugs, translate, and submit changes.
-- **[Developer Guide](docs/DEVELOPER.md)** - requirements, install, running the app, rebuilding the engine, the catalog tools, tests and the PR gates.
+- **[Developer Guide](docs/DEVELOPER.md)** - requirements, install, running the app, updating the engines, the catalog tools, tests and the PR gates.
 - **[Code of Conduct](CODE_OF_CONDUCT.md)**
 
 ## Contributing
@@ -92,4 +96,4 @@ This software is provided "as is", without warranty of any kind, express or impl
 
 ## Attribution & license
 
-The engine derives from the OpenRocket core (GPL-3.0) at one pinned commit, named in [`engine-java/extract/UPSTREAM`](engine-java/extract/UPSTREAM) and shown, with its date, in the app's About dialog and on the docs' [comparison pages](https://astrarocket.github.io/simulator/docs/comparison-openrocket); the opt-in supersonic-aero (RASAero) extensions, the fairing component and the published nozzle exit diameters are the original work of the mmrocket-sim project. Full credits and license lineage: **[`engine-java/ATTRIBUTION.md`](engine-java/ATTRIBUTION.md)** (and `docs/rasaero/` for the extensions' physics + diffs). The PDF report's Noto fonts in `web/public/fonts/` are under the SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`).
+The engine derives from the OpenRocket core (GPL-3.0) at one pinned commit, named in `web/engines.json` (and in engine-java's [`extract/UPSTREAM`](https://github.com/AstraRocket/engine-java/blob/dev/extract/UPSTREAM)) and shown, with its date, in the app's About dialog and on the docs' [comparison pages](https://astrarocket.github.io/simulator/docs/comparison-openrocket); the opt-in supersonic-aero (RASAero) extensions, the fairing component and the published nozzle exit diameters are the original work of the mmrocket-sim project. Full credits and license lineage: **[`ATTRIBUTION.md`](ATTRIBUTION.md)** for what this repository carries (the example rockets, shape descriptions, mmrocket-sim's app-side work and the report fonts) and **[engine-java's `ATTRIBUTION.md`](https://github.com/AstraRocket/engine-java/blob/dev/ATTRIBUTION.md)** for the engine (and `docs/rasaero/` for the extensions' physics + diffs). The PDF report's Noto fonts in `web/public/fonts/` are under the SIL Open Font License 1.1 (`web/public/fonts/OFL.txt`).

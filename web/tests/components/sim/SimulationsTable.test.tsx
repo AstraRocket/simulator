@@ -3,7 +3,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { SimulationsTable } from '../../../src/components/sim/SimulationsTable';
-import { useWorkspaceStore } from '../../../src/state/store';
+import { configOf, useWorkspaceStore } from '../../../src/state/store';
+import { resultKey } from '../../../src/services/flight/simulations';
+import { withAeroTable } from '../../../src/services/flight/aeroTables';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import type { FlightResult } from '../../../src/engine/types';
 
@@ -51,6 +53,39 @@ describe('SimulationsTable warning count', () => {
     );
     fireEvent.click(count);
     expect(onOpenResults).toHaveBeenCalledWith(sim.id);
+  });
+
+  it("counts a flight past its drag table's Mach range, as Results does", () => {
+    const s = useWorkspaceStore.getState();
+    const base = s.sims[0]!;
+    const xmlExtra = withAeroTable(undefined, 'drag', { file: 'drag.csv', rows: ['mach,cd', '0,0.5', '0.3,0.45'] });
+    const result = {
+      summary: { maxMachNumber: 0.8, timeToApogee: 4, flightTime: 30 },
+      events: [],
+      series: { time: [0], aoa: [0], altitude: [0], velocity: [0] },
+      warnings: [],
+    } as unknown as FlightResult;
+    const flown = { ...base, xmlExtra, result };
+    const sim = { ...flown, resultKey: resultKey(s.tree, configOf(s.configs, flown), flown, s.simPrefs) };
+    renderWithProviders(
+      <SimulationsTable
+        sims={[sim]}
+        activeId={sim.id}
+        selectedIds={[]}
+        runs={{}}
+        tree={s.tree}
+        configs={s.configs}
+        simPrefs={s.simPrefs}
+        onPick={() => {}}
+        onToggle={() => {}}
+        onToggleAll={() => {}}
+        onOpenResults={() => {}}
+      />,
+    );
+    const count = screen.getByRole('button', { name: 'Flight warnings (1)' });
+    expect(document.getElementById(count.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Drag table ends at Mach 0.3, but this flight reaches Mach 0.8.',
+    );
   });
 });
 
@@ -181,5 +216,67 @@ describe('SimulationsTable row picking', () => {
     const sim = render(onPick);
     fireEvent.click(screen.getByRole('button', { name: sim.name }), { ctrlKey: true });
     expect(onPick.mock.calls).toEqual([[sim.id, 'toggle']]);
+  });
+});
+
+describe('SimulationsTable rail length needed', () => {
+  // The engine sends null for "no rod is long enough" and leaves the key out when it did not work it out.
+  it('says a flight never reaches the speed, in the warning tone, and leaves a figure it did not work out empty', () => {
+    {
+      const s = useWorkspaceStore.getState();
+      const base = s.sims[0]!;
+      const flown = (id: string, rail: Record<string, unknown>) => ({
+        ...base,
+        id,
+        name: id,
+        result: {
+          summary: {
+            maxAltitude: 100,
+            maxVelocity: 50,
+            maxAcceleration: 100,
+            maxMachNumber: 0.2,
+            timeToApogee: 4,
+            flightTime: 30,
+            groundHitVelocity: 5,
+            launchRodVelocity: 20,
+            deploymentVelocity: null,
+            optimumDelay: null,
+            ...rail,
+          },
+          events: [],
+          series: { time: [0] },
+        } as unknown as FlightResult,
+      });
+      renderWithProviders(
+        <SimulationsTable
+          sims={[
+            flown('never', { railLengthNeeded: null }),
+            flown('unasked', {}),
+            flown('reaches', { railLengthNeeded: 1 }),
+          ]}
+          activeId={base.id}
+          selectedIds={[]}
+          runs={{}}
+          tree={s.tree}
+          configs={s.configs}
+          simPrefs={s.simPrefs}
+          onPick={() => {}}
+          onToggle={() => {}}
+          onToggleAll={() => {}}
+          onOpenResults={() => {}}
+          order={['status', 'name', 'railNeeded']}
+        />,
+      );
+      const heads = screen.getAllByRole('columnheader');
+      // Worded for the launcher: Rod or Rail length needed.
+      const col = heads.findIndex((h) => /length needed/.test(h.textContent ?? ''));
+      expect(col).toBeGreaterThan(0);
+      const cellOf = (name: string) => screen.getByText(name).closest('tr')!.children[col]!;
+      expect(cellOf('never').textContent).toBe('Never reaches it');
+      expect(cellOf('never').className).toContain('text-warn-400');
+      expect(cellOf('unasked').textContent).not.toBe('Never reaches it');
+      expect(cellOf('unasked').className).not.toContain('text-warn-400');
+      expect(cellOf('reaches').textContent).toMatch(/\d/);
+    }
   });
 });

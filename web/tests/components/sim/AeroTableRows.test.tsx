@@ -59,6 +59,18 @@ describe('AeroTableRows', () => {
     expect(vi.mocked(download)).toHaveBeenCalledWith('drag.csv', expect.any(Blob));
   });
 
+  it('gives the table to the simulation it was picked for, when another becomes active during the read', async () => {
+    renderWithProviders(<AeroTableRows multi={false} />);
+    const picked = active().id;
+    upload('Drag table', 'mach,cd\n0.3,0.35\n', 'drag.csv');
+    s().addSim();
+    const other = active().id;
+    expect(other).not.toBe(picked);
+    const simById = (id: string) => s().sims.find((x) => x.id === id)!;
+    await waitFor(() => expect(aeroTablesOf(simById(picked).xmlExtra).dragLookup).toEqual(['mach,cd', '0.3,0.35']));
+    expect(simById(other).xmlExtra).toBeUndefined();
+  });
+
   it('says why a file was refused and changes nothing', async () => {
     renderWithProviders(<AeroTableRows multi={false} />);
     upload('Stability table', 'mach,cn,cp\n0.3,0.1,0.4', 'cn.csv');

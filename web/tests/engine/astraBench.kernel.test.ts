@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { KERNEL_IMPORTS, loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
+import { KERNEL_IMPORTS, loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { engine } from '../../src/engine/backend';
 import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';

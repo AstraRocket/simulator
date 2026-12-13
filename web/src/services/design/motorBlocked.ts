@@ -72,7 +72,7 @@ function obstacle(
     case 'engineblock': {
       const outerR = plateOuter(n, enclosing);
       const wall = num(n, 'thickness', KERNEL_DEFAULTS.engineblock.thickness);
-      return { node: n, ...span, innerR: Math.max(0, outerR - wall), outerR, centers: centersOf(n) };
+      return { node: n, ...span, innerR: outerR - wall, outerR, centers: centersOf(n) };
     }
     case 'centeringring': {
       const outerR = plateOuter(n, enclosing);
@@ -104,7 +104,7 @@ function shoulderObstacles(n: ComponentNode, frame: { start: number; length: num
   const add = (s: Shoulder, start: number, stop: number, capAtStart: boolean) => {
     if (!hasShoulder(s)) return;
     const centers = [{ y: 0, z: 0 }];
-    const wall = Math.min(s.thickness, s.radius);
+    const wall = s.thickness;
     out.push({ node: n, start, end: stop, innerR: s.radius - wall, outerR: s.radius, centers, aheadOnly: true });
     if (s.capped && wall > 0) {
       const [a, b] = capAtStart ? [start, start + wall] : [stop - wall, stop];
@@ -219,8 +219,12 @@ function podsOf(tree: RocketTree): Map<string, string | null> {
   return out;
 }
 
-/** Whether a motor of radius `r` centered at `m` crosses the annulus around `c`. */
+/**
+ * Whether a motor of radius `r` centered at `m` crosses the annulus around `c`. A ring whose bore is as wide as it is
+ * (an automatic ring in a filled tube, whose outer radius is 0) has no material: `RadiusRingComponent.getThickness`.
+ */
 function crosses(m: Center, r: number, c: Center, o: Obstacle): boolean {
+  if (!(o.outerR > o.innerR)) return false;
   const d = Math.hypot(m.y - c.y, m.z - c.z);
   return d - r < o.outerR - RADIAL_TOUCH_M && d + r > o.innerR + RADIAL_TOUCH_M;
 }

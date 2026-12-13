@@ -6,6 +6,8 @@ Date: 2026-11-29. Branch `dev`. Run per `docs/AUDIT_PROMPT_ENGINE.md`, slices 1 
 
 Paths and line numbers are as of this pass. If one does not match, search for the quoted expression.
 
+engine-java is its own repo, [AstraRocket/engine-java](https://github.com/AstraRocket/engine-java): a path here that does not start with `web/`, `docs/` or `.github/` is in it, and the scripts named here (`audit`, `parity`, `parity:golden`, `extract:check`) are its npm scripts, run in an engine-java checkout. See [its README](https://github.com/AstraRocket/engine-java#tests).
+
 ## How to read this
 
 - **Pinned upstream was obtained and confirmed.** `engine-java/extract/UPSTREAM` pins `319bc7914bb60c62b0c18e1664de5dc7ff121fc5` (2026-11-17). The extractor's checkout at `engine-java/.openrocket-src/` was used for every diff; nothing was cloned. Confirmed three ways, with no git command run:
@@ -59,7 +61,7 @@ All other old ids are still open and carried below under new numbers.
 | Validation gated set (recomputed, no engine run) | Pass: 135 gated points (52 informational), gate hash `911e0d8f5ab2...` equals `floors.json`. |
 | Golden (static) | `golden.txt` holds 407 values; header sha `a466e71913db...` recomputed and matching; `audit.mjs:62` expects 407. |
 
-**Not run** (per the user's rules: no tests, builds or audits): `npm run audit` and every step in it, `parity` (both targets and the golden compare), the `committed` rebuild, `extract --check` itself (it shells out to git), the `date` step, both `score.mjs --check-floors` runs (their scores were not recomputed; only the gated-set hash was), any Gradle or TeaVM build, vitest, and any probe of the vendored `.mjs` or `.wasm`. Findings that earlier reports measured by probe are carried as REPORTED where this pass could only re-read the code.
+**Not run** (per the user's rules: no tests, builds or audits): engine-java's `audit` script and every step in it, `parity` (both targets and the golden compare), the `committed` rebuild, `extract --check` itself (it shells out to git), the `date` step, both `score.mjs --check-floors` runs (their scores were not recomputed; only the gated-set hash was), any Gradle or TeaVM build, vitest, and any probe of the vendored `.mjs` or `.wasm`. Findings that earlier reports measured by probe are carried as REPORTED where this pass could only re-read the code.
 
 ### Change audit of the E5 and E6 fixes - 2026-11-29
 
@@ -73,7 +75,7 @@ Run per `docs/AUDIT_PROMPT_CHANGES.md`, judged by slices 4 and 5 of `docs/AUDIT_
 | Current baseline against the new rule (by inspection) | Pass: all 25 fingerprints in `DIVERGENCE.txt` (23 patches, `@manifest`, `@upstream`) sit in a list item that names their file under a dated heading; 17 of them in the bare list at `LEDGER.md:1492-1510`, which carries no reason. |
 | Cross-target comparison | Its tolerances in `lineMatch.mjs` (5e-3 flight, 1e-2 gusty, 1e-4 absolute, 5 samples for `serieslens`, 1e-13 otherwise) match this report's E6 description of the old code; not compared with the old file byte for byte (no git). Nothing else imports the removed constants (grep; `engine-java/bin/main/parity/` holds IDE copies of the new files). |
 
-**Not run:** `npm run audit` in `engine-java/` (its `extract` and `parity` steps are the only real run of these changes), `extract --check`, `parity`, CI.
+**Not run:** engine-java's `audit` script (its `extract` and `parity` steps are the only real run of these changes), `extract --check`, `parity`, CI.
 
 ### Change audit of the E48 to E52 fixes - 2026-11-29 (second round)
 
@@ -93,7 +95,7 @@ Same method and bar. Files read whole: `extract/ledgerQuote.mjs`, `extract/extra
 
 `golden.txt` on disk is already v2 (`generated=2026-11-30T02:21:00.001Z`, recorded on `win32-x64 Eclipse_Temurin_21.0.12.1+1-LTS`, sha and 407 lines verify), although the run record above says only `parityJvm` ran; LEDGER `:1709-1710` and E51's status still call it v1. Its data were not compared with the v1 file (no git).
 
-**Not run:** `npm run audit` in `engine-java/` (`extract --check`, `parity`, `committed`), `npm run parity:golden`, CI, any Gradle run with the configuration cache reused, and GitHub's rendering of the E54 cases (judged by the CommonMark spec).
+**Not run:** engine-java's `audit` script (`extract --check`, `parity`, `committed`), engine-java's `parity:golden` script, CI, any Gradle run with the configuration cache reused, and GitHub's rendering of the E54 cases (judged by the CommonMark spec).
 
 ### Change audit of the E53 to E58 fixes - 2026-11-29 (third round)
 
@@ -103,13 +105,13 @@ Same method and bar. Files read whole: `extract/ledgerQuote.mjs` (twice: it chan
 | --- | --- |
 | All files in `web/tests/scripts`, `node --check` on the `.mjs` files, spell (run by the fixer) | Pass |
 | Every `DIVERGENCE.txt` fingerprint against today's LEDGER (run by the fixer; repeated here) | Pass: all 25, LF and CRLF |
-| `npm run parity:golden` (run by the person) | Wrote `golden.txt` v2, recorded on `win32-x64 Eclipse_Temurin_21.0.12.1+1-LTS` |
+| engine-java's `parity:golden` script (run by the person) | Wrote `golden.txt` v2, recorded on `win32-x64 Eclipse_Temurin_21.0.12.1+1-LTS` |
 | The filled `--bless` template appended to today's LEDGER (`ledgerExplains`, here) | Pass for the patch line and `@manifest`, LF and CRLF, with zero, one or two newlines before it, indented two spaces or not. A reason holding `` `List<Foo>` ``, `a < b`, a bare URL or a prose `\|` passes; a bare `List<Foo>` and `x[0] (first)` are refused |
 | `golden.txt` on disk (`readGoldenText`, here) | Clean: v2, 407 lines, sha verifies, recorded on the platform above; LF on disk, and a CRLF copy also reads clean |
 | Golden v2 edits short of a new sha (`readGoldenText`, here) | The platform line moved to the end, trailing whitespace on it or on a data line, `lines=` edited, a blank line among the data: no effect on what is compared. A commented-out or indented data line, a tab inside the platform line, a second `# golden v2` header and a `# golden v1` line anywhere fail. No edit of the data or the platform passes without a new sha |
 | Fail-closed refusals against legitimate entries (`ledgerExplains`, here) | `` `List<Foo>` ``, `a < b`, a bare URL and a prose `\|` (including one on a wrapped line) pass in an entry; a bare `List<Foo>`, `a<b`, `<https://...>`, `[1] (upstream)` and `a[i] (index)` are refused; a code span holding `<` in a dated heading makes the section undated (E62) |
 
-**Not run:** `npm run audit` in `engine-java/` (`extract --check`, `parity` with the new `#jvm|` refusal, `committed`), CI, and GitHub's rendering of the E59 to E61 and E63 cases (judged by the CommonMark and GFM specs and HTML parsing; E63 depends on GitHub's math support and is REPORTED).
+**Not run:** engine-java's `audit` script (`extract --check`, `parity` with the new `#jvm|` refusal, `committed`), CI, and GitHub's rendering of the E59 to E61 and E63 cases (judged by the CommonMark and GFM specs and HTML parsing; E63 depends on GitHub's math support and is REPORTED).
 
 ### Change audit of the E59 to E63 fixes - 2026-11-29 (fourth round)
 
@@ -123,7 +125,7 @@ Same method and bar, judged by `docs/AUDIT_PROMPT_ENGINE.md`'s gate rules. The f
 | The `--bless` template as printed, filled in, appended to today's LEDGER (`ledgerExplains`, here) | Pass for the patch line (`644 -> 645` and `new -> 645`) and `@manifest`, LF and CRLF, indented two spaces. **Fails** when the reason wraps with `WHY:` at the end of a line (E66) |
 | Other shapes tried (`ledgerExplains`, here) | Pass, and shown on the page: an entry in a block quote or an indented code block, emphasis around the spans, `&lt;details&gt;` (an entity, shown as text), a code span over two lines, a `###` heading inside the section, `## ... - 2026-11-29 ##`, CRLF. Refused, failing closed: a dated `##` heading inside a list item or block quote. Passing although the page hides the entry: E64, E67 |
 
-**Not run:** `npm run audit` in `engine-java/` (`extract --check` itself, `parity`, `committed`), CI, and GitHub's rendering of the E64 and E67 cases (E64 judged by the CommonMark spec and HTML parsing; E67 depends on GitHub's math support and is REPORTED).
+**Not run:** engine-java's `audit` script (`extract --check` itself, `parity`, `committed`), CI, and GitHub's rendering of the E64 and E67 cases (E64 judged by the CommonMark spec and HTML parsing; E67 depends on GitHub's math support and is REPORTED).
 
 ### Change audit of the E64 to E67 fixes - 2026-11-29 (fifth round)
 
@@ -137,7 +139,7 @@ Same method and bar, judged by `docs/AUDIT_PROMPT_ENGINE.md`'s gate rules. The f
 | The E64 to E67 demonstrations (`ledgerExplains`, here) | All refused: a lone, escaped or in-reason backtick before `<!--` or `<details>`; the quoted, list-item and info-string-closed math fences. A wrapped reason after `WHY:` and `WHY: Reason: ...` pass |
 | Other shapes tried (`ledgerExplains`, here) | Refused, failing closed: a footnote definition, a `~~~` fence with a no-break space before `math`, a setext underline with a tab or trailing spaces. Passing although the page hides the entry: E68 to E71 |
 
-**Not run:** `npm run audit` in `engine-java/` (`extract --check` itself, `parity`, `committed`), CI, and GitHub's rendering of the E68 to E71 cases (judged by the CommonMark and GFM specs; not rendered).
+**Not run:** engine-java's `audit` script (`extract --check` itself, `parity`, `committed`), CI, and GitHub's rendering of the E68 to E71 cases (judged by the CommonMark and GFM specs; not rendered).
 
 ## Patch hunk classification
 
@@ -223,12 +225,12 @@ Ours `FinSet.java:1716` / upstream `:1641` (`String.format(indent+"      ....[%2
 `test/parity/parity.mjs:103-124, :190-207`. Non-flight lines are exact (`:119`); `flight.*` lines pass within `5e-3 * 0.6 = 3e-3` relative or `6e-5` absolute, `flight.conditions.*` within 6e-3, `serieslens` within 5 samples. Demonstration (reasoned): a blessed, LEDGER-quoted patch scaling gravity by 1.002 moves only `flight.*` lines by about 0.2% and passes the golden; parity stays green because all three targets agree. `parity.mjs:280-281` already reads the recording platform and only prints it.
 **Trade-off:** documented as G8 (headroom over 1.9e-3 cross-OS drift).
 **Fix:** exact match when `platform()` equals the recorded platform; keep the band only across platforms.
-**Status: fixed 2026-11-29.** The matching moved to `test/parity/lineMatch.mjs`; `goldenLineMatch` is exact when the golden's `# recorded on:` line equals this run's platform and keeps G8's band otherwise, and `parity.mjs` says which applied. Pinned by `web/tests/scripts/parityGolden.test.ts` (a 0.2% apogee change is refused on the recording platform; with the same-platform branch taken out, that test fails). The golden was recorded on `win32-x64` JDK 21.0.12.1, the platform the audit runs on, so the next `npm run audit` in `engine-java/` is the first run under the exact rule; not run here.
+**Status: fixed 2026-11-29.** The matching moved to `test/parity/lineMatch.mjs`; `goldenLineMatch` is exact when the golden's `# recorded on:` line equals this run's platform and keeps G8's band otherwise, and `parity.mjs` says which applied. Pinned by `web/tests/scripts/parityGolden.test.ts` (a 0.2% apogee change is refused on the recording platform; with the same-platform branch taken out, that test fails). The golden was recorded on `win32-x64` JDK 21.0.12.1, the platform the audit runs on, so the next run of engine-java's `audit` script is the first run under the exact rule; not run here.
 **Change audit: incomplete.** The switch that picks exact or band is the golden's `# recorded on:` line, which the golden's sha does not cover (E51), and `platform()` names the launcher's `java -version` first line rather than the JVM that ran `ParityMain` (E52).
 
 ### E7 | LOW | CI scores the vendored binary but nothing in CI ties it to the source | VERIFIED (code) | Was E6/E11 remainder
 
-`.github/workflows/gates.yml:259-275` runs `extract:check` (source) and `--check-floors` (the vendored `.mjs`, `score.mjs:12-14`). Demonstration: edit `src/api/java/api/OpenRocketEngine.java` and do not rebuild: CI is green, and deploy ships a binary that is not a build of the merged source. Only `npm run audit`'s `committed` step, run by hand, catches it.
+`.github/workflows/gates.yml:259-275` runs `extract:check` (source) and `--check-floors` (the vendored `.mjs`, `score.mjs:12-14`). Demonstration: edit `src/api/java/api/OpenRocketEngine.java` and do not rebuild: CI is green, and deploy ships a binary that is not a build of the merged source. Only the `committed` step of engine-java's `audit` script, run by hand, catches it.
 **Assessment:** the trade-off (JDK and minutes) is stated in `gates.yml:9-12, :250-258`. LOW because `audit.mjs` now catches it correctly (E6 old is fixed) and README asks for an audit after any engine change.
 **Fix:** none required; optionally a cheap CI check that the vendored files are newer than every engine source, or a hash of the source tree embedded at build time and compared in CI.
 
@@ -259,7 +261,7 @@ No npm script, `audit.mjs` step or workflow references `test/parity/golden-guard
 
 ### E12 | LOW | `--golden` skips the line-count check | VERIFIED (code) | Was E18
 
-`parity.mjs:216-237` against `:265`; the header's `lines=` is never read. A scenario dropped from `ParityMain` writes a shorter golden that matches its own sha. The next `npm run audit` fails on `--expect-lines 407` (`audit.mjs:62`) unless that number is edited in the same change.
+`parity.mjs:216-237` against `:265`; the header's `lines=` is never read. A scenario dropped from `ParityMain` writes a shorter golden that matches its own sha. The next run of engine-java's `audit` script fails on `--expect-lines 407` (`audit.mjs:62`) unless that number is edited in the same change.
 **Fix:** enforce `--expect-lines` in golden mode and cross-check `lines=`.
 
 ### E13 | LOW | `floors.json` has no shape check, so a renamed key switches its check off | VERIFIED (code) | Was E14
@@ -351,7 +353,7 @@ Last `ref =` wins in `web/vite.config.ts:55-61` and `website/docusaurus.config.t
 `test/parity/parity.mjs:149-153` drops every `#` line before hashing (`:224`), and `:182, :239-241` take `samePlatform` from that unhashed line. Demonstration: E6's blessed, LEDGER-quoted patch scaling gravity by 1.002, then `golden.txt:2` changed to `# recorded on: elsewhere`, or deleted: the sha still matches, `samePlatform` is false, every flight line is within 3e-3, and the run prints "golden ok" plus one line naming the other platform. The header the run writes (`:200-201`) says a hand edit "fails the gate instead of quietly becoming the new truth".
 **Why it matters:** E6's demonstration passes again with a one-line edit to a file whose header lines change on every legitimate rewrite (`generated=`, `commit=`), so a review is unlikely to stop on it.
 **Fix:** include the `recorded on` value in the hashed text (or the magic line), and fail when it is missing.
-**Status: fixed 2026-11-29.** `test/parity/golden.mjs` writes `# golden v2`, whose sha256 covers the `# recorded on:` line with the data; a v2 file with that line edited, deleted or doubled fails its own hash. A v1 file (today's `golden.txt`) still verifies, but never compares exactly, and the run says to re-record it. Pinned by `web/tests/scripts/parityGolden.test.ts` ("fails its own hash when the recording platform line is edited or deleted"). Exact comparison starts once `npm run parity:golden` re-records the golden.
+**Status: fixed 2026-11-29.** `test/parity/golden.mjs` writes `# golden v2`, whose sha256 covers the `# recorded on:` line with the data; a v2 file with that line edited, deleted or doubled fails its own hash. A v1 file (today's `golden.txt`) still verifies, but never compares exactly, and the run says to re-record it. Pinned by `web/tests/scripts/parityGolden.test.ts` ("fails its own hash when the recording platform line is edited or deleted"). Exact comparison starts once engine-java's `parity:golden` script re-records the golden.
 **Change audit (second round): incomplete.** A v2 file cannot be edited past its hash (header order, trailing whitespace, `lines=`, a second magic line and CRLF change nothing; a doubled, indented or respaced platform line fails). But a v1 file is accepted for good, so restoring the previous `golden.txt` turns the exact rule off with no hash to compute (E57).
 
 ### E52 | LOW | `platform()` names the launcher's `java -version` line, not the JVM that ran the reference | VERIFIED (code; `java -version` probe) | New (E6 remainder)
@@ -401,7 +403,7 @@ Each of these sits under the 2026-11-29 heading with `` `FinSetCalc.java` `` and
 `test/parity/golden.mjs:51, :56-62` take a `# golden v1` header as valid whenever its sha covers the data, and `parity.mjs:207, :220-221` then band every flight line. Demonstration: E6's blessed, LEDGER-quoted patch scaling gravity by 1.002, and `golden.txt` replaced by the v1 file it replaced (same 407 data lines, v1 sha over those lines; `readGoldenText` returns no error, `version: 1`): every flight line is within 3e-3, and the run prints "golden ok" plus the line asking for a re-record. No hash is computed by hand; the file is a restore of one that was in the tree.
 **Why it matters:** the same switch E51 closed for a v2 file, through the format's own fallback, and a format change in a diff is easy to read as a regeneration.
 **Fix:** now that the golden is v2, refuse v1 (or have `audit.mjs` require v2), and pin that in `parityGolden.test.ts`.
-**Status: fixed 2026-11-29.** `readGoldenText` refuses a v1 file and a second header. Pinned by `parityGolden.test.ts` ("refuses a v1 file ...", "refuses a second header", and the file on disk read as v2). The golden on disk is v2, re-recorded by `npm run parity:golden`; the 2026-11-29 LEDGER entry now says so.
+**Status: fixed 2026-11-29.** `readGoldenText` refuses a v1 file and a second header. Pinned by `parityGolden.test.ts` ("refuses a v1 file ...", "refuses a second header", and the file on disk read as v2). The golden on disk is v2, re-recorded by engine-java's `parity:golden` script; the 2026-11-29 LEDGER entry now says so.
 **Change audit (third round): complete.** `readGoldenText` refuses a `# golden v1` line anywhere and a second `# golden v2` header; the on-disk file reads clean (LF, and as CRLF). No edit of a v2 file's data or platform line passes its hash: what passes (the platform line moved, trailing whitespace, `lines=`, a blank data line) changes nothing that is compared. Forging a new sha with `goldenDigest` remains possible, as it always was for a self-hashed file, and is the same act as a `--golden` rewrite.
 
 ### E58 | LOW | The check bands a run whose `parityJvm` printed no `#jvm|` line | VERIFIED (`jvmReference` on written strings) | New (E52 remainder)
@@ -409,8 +411,8 @@ Each of these sits under the 2026-11-29 heading with `` `FinSetCalc.java` `` and
 `golden.mjs:28` returns a null platform without the line, or with an empty vendor or version (`#jvm||21`); `--golden` refuses that (`parity.mjs:166-169`), but the check (`:205-208`) takes it as another platform and bands. Demonstration: the 1.002 gravity patch plus the `doFirst` at `build.gradle:150-153` deleted: "golden ok", and one line naming "an unidentified JVM".
 **Why it matters:** E52's fix asked for exactly this refusal; a reference that cannot say which JVM wrote it is a harness failure. Needs a build-script edit, which is why LOW.
 **Fix:** fail the check, as `--golden` does, when `jvmPlatform` is null.
-**Status: fixed 2026-11-29.** `parity.mjs` fails both the check and `--golden` when `parityJvm` prints no `#jvm|vendor|version` line or leaves either part empty. `parityGolden.test.ts` pins the null platform; the refusal itself is in `parity.mjs`, which runs only under `npm run audit`.
-**Change audit (third round): complete for the demonstration.** With the `doFirst` deleted, `jvmReference` returns a null platform and `parity.mjs:166-169` exits 1 before either branch, check or `--golden`. Two notes, neither a new finding: a whitespace-only part (`#jvm| |21`) is not "empty" to `jvmReference` (`golden.mjs` `vendor && version` tests the untrimmed strings) and yields the platform `win32-x64 _21`; and any `build.gradle` edit that prints another identity (`#jvm|x|y`) still selects the band, which no check can refuse without a second, pinned record of the JVM. The refusal was read, not run (`npm run audit` was not run).
+**Status: fixed 2026-11-29.** `parity.mjs` fails both the check and `--golden` when `parityJvm` prints no `#jvm|vendor|version` line or leaves either part empty. `parityGolden.test.ts` pins the null platform; the refusal itself is in `parity.mjs`, which runs only under engine-java's `audit` script.
+**Change audit (third round): complete for the demonstration.** With the `doFirst` deleted, `jvmReference` returns a null platform and `parity.mjs:166-169` exits 1 before either branch, check or `--golden`. Two notes, neither a new finding: a whitespace-only part (`#jvm| |21`) is not "empty" to `jvmReference` (`golden.mjs` `vendor && version` tests the untrimmed strings) and yields the platform `win32-x64 _21`; and any `build.gradle` edit that prints another identity (`#jvm|x|y`) still selects the band, which no check can refuse without a second, pinned record of the JVM. The refusal was read, not run (engine-java's `audit` script was not run).
 
 ### E59 | MED | The LEDGER check ends a comment, script, style or CDATA block at a blank line; the page runs it to its terminator | VERIFIED (`ledgerExplains` on written strings; page side by the CommonMark spec) | New (E54 fix)
 

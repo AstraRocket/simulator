@@ -101,7 +101,7 @@ describe('a motor guide', () => {
       designation: cat.designation,
       ejectionDelay: delay,
     }));
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     useWorkspaceStore.setState({
       sims: st().sims.map((x) => ({ ...x, result: null })),
       motorGuide: null,

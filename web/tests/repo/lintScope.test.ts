@@ -20,6 +20,17 @@ describe('the generated trees are outside the linter', () => {
     }
   });
 
+  // It runs as a classic script in the old browsers it turns away, so a newer syntax there blanks the startup gate.
+  it('lints the startup gate in public/ as an ES5 script', async () => {
+    expect(await eslint.isPathIgnored('public/capability.js')).toBe(false);
+    expect(await eslint.isPathIgnored('public/data/manifest.json')).toBe(true);
+    const cfg = await eslint.calculateConfigForFile('public/capability.js');
+    expect(cfg.languageOptions?.ecmaVersion).toBe(5);
+    expect(cfg.languageOptions?.sourceType).toBe('script');
+    const [result] = await eslint.lintText('f(1,\n);\n', { filePath: 'public/capability.js' });
+    expect(result?.messages[0]?.message).toMatch(/Parsing error/);
+  });
+
   it('still lints the tests and the e2e specs', async () => {
     for (const rel of ['tests/repo/lintScope.test.ts', 'e2e/base.ts']) {
       expect(await eslint.isPathIgnored(rel), rel).toBe(false);
@@ -70,21 +81,3 @@ describe('the rules that are enabled are enabled on real files', () => {
     expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(0);
   });
 });
-
-// engine-astra's TypeScript ships in the app, and takes web's rules through engine-astra/eslint.config.js.
-describe.each(['../engine-astra/ts/design.ts', '../engine-astra/contract/types.ts'])(
-  "engine-astra's TypeScript is linted as web's sources are: %s",
-  (file) => {
-    it('is not ignored', async () => {
-      expect(await eslint.isPathIgnored(file)).toBe(false);
-    });
-
-    it('resolves the type-aware rules, the size limits and the non-null ban', async () => {
-      const cfg = await eslint.calculateConfigForFile(file);
-      expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(2);
-      expect(severity(cfg.rules, 'complexity')).toBe(2);
-      expect(severity(cfg.rules, 'max-lines-per-function')).toBe(2);
-      expect(JSON.stringify(cfg.rules?.['no-restricted-syntax'])).toContain('TSNonNullExpression');
-    });
-  },
-);

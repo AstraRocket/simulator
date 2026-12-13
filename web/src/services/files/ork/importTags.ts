@@ -225,7 +225,8 @@ function readPosition(el: Element): ComponentPosition | undefined {
   return { method, offset: finiteNum(off.textContent) ?? 0 };
 }
 
-const enumToken = (raw: string): string => raw.trim().toLowerCase().replace(/_/g, '');
+/** The file form of an enum name (`DocumentConfig.findEnum`), which the file text must match exactly. */
+const enumToken = (name: string): string => name.toLowerCase().replace(/_/g, '');
 
 /** Includes `ComponentFactory.finishOf`'s `regular` alias for NORMAL. */
 const FINISHES: ReadonlyMap<string, string> = new Map([
@@ -248,9 +249,19 @@ function enumTag(
   node: ComponentNode,
   notes: ImportNote[] | undefined,
 ): string | undefined {
-  const raw = text(el, `:scope > ${tag}`);
+  return enumValue(text(el, `:scope > ${tag}`), accepted, noteKey, node, notes);
+}
+
+/** {@link enumTag} for a value read from elsewhere, such as an attribute. */
+export function enumValue(
+  raw: string | null,
+  accepted: ReadonlyMap<string, string>,
+  noteKey: string,
+  node: ComponentNode,
+  notes: ImportNote[] | undefined,
+): string | undefined {
   if (raw === null || raw.trim() === '') return undefined;
-  const value = accepted.get(enumToken(raw));
+  const value = accepted.get(raw.trim());
   if (value !== undefined) return value;
   notes?.push(keyedNote(noteKey, { part: notePartName(node), value: raw.trim().slice(0, NOTE_VALUE_CHARS) }));
   return undefined;

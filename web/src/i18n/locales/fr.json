@@ -420,6 +420,7 @@
     "contributorsAll": "Voir tous les contributeurs sur GitHub",
     "enginePin": "Moteur extrait du commit OpenRocket <commitLink>{{ref}}</commitLink>, daté du {{date}}.",
     "engines": "Moteur OpenRocket {{openrocket}} · Moteur Astra {{astra}}",
+    "enginesVersioned": "Moteur OpenRocket {{java}} (OpenRocket {{openrocket}}) · Moteur Astra {{astra}}",
     "compatibility": "Compatibilité des navigateurs",
     "privacy": "Confidentialité",
     "close": "Fermer"
@@ -676,6 +677,7 @@
     },
     "mainHighSpeedWarn": "Vitesse de déploiement du principal (max.)",
     "mainLowSpeedWarn": "Vitesse de déploiement du principal (min.)",
+    "drogueLowSpeedWarn": "Vitesse de déploiement du drogue (min.)",
     "railExitMinHint": "En dessous, les ailerons reçoivent trop peu d'écoulement pour guider la fusée, qui peut girouetter face au vent ou devenir instable en quittant la rampe.",
     "simModel": "Modèle de vol",
     "guideAwareRodClearance": "Sortie selon les guides",
@@ -703,6 +705,7 @@
     "deploySpeedWarnHint": "Déploiement simple (sans drogue) : au-dessus de cette vitesse, l'ouverture du parachute risque de déchirer le tube (effet zipper) ou la voilure.",
     "mainHighSpeedWarnHint": "Double déploiement : au-dessus, le PRINCIPAL sort trop vite – en général un drogue trop petit pour freiner la fusée, ou un principal réglé pour s'ouvrir trop haut.",
     "mainLowSpeedWarnHint": "Double déploiement : en dessous, le principal s'ouvre alors que la fusée descend à peine, ce qui signifie normalement un déploiement près de l'apogée : une descente lente depuis l'altitude maximale, qui dérive loin.",
+    "drogueLowSpeedWarnHint": "Double déploiement : la vitesse la plus basse à laquelle le drogue devrait s'ouvrir à l'apogée. OpenRocket bureau enregistre cette limite mais n'avertit pas encore en fonction d'elle, donc cette application non plus.",
     "materialsNote": "Le matériau d'une pièce nouvellement ajoutée. Il est attribué à la pièce au moment de l'ajout : il apparaît donc dans le panneau et suit la conception. Les pièces déjà présentes dans la fusée ne sont pas modifiées.",
     "materialSlot": {
       "parachute_surface": "Voilure du parachute",
@@ -961,7 +964,7 @@
     "exitTwr": "Poussée/poids à la sortie",
     "exitTwrSub": "rapport",
     "exitAoa": "Angle d'attaque à la sortie",
-    "maxWind": "Vent max. pour {{angle}}",
+    "maxWindEstimated": "Vent max. pour {{angle}} (est.)",
     "railNeeded": "Longueur de rampe nécessaire",
     "railNeeded_rail": "Longueur de rail nécessaire",
     "railNeeded_rod": "Longueur de tige nécessaire",
@@ -1148,6 +1151,7 @@
     "fieldDescriptions": "Inclure la description des champs",
     "flightEvents": "Inclure les événements de vol",
     "commentChar": "Caractère de commentaire",
+    "commentCharFormula": "Non modifié : un commentaire ne peut pas commencer par = + - ou @, que les tableurs lisent comme une formule.",
     "stage": "Étage à exporter",
     "export": "Exporter",
     "head": {
@@ -1356,6 +1360,10 @@
     "recordTitle": "Enregistrer le vol du décollage à l'atterrissage en vidéo, avec l'altitude, la vitesse et le temps. La pause termine l'enregistrement.",
     "recordStop": "Arrêter l'enregistrement et sauvegarder la vidéo",
     "recordFailed": "Échec de l'enregistrement : {{message}}",
+    "recordUnsupported": "Ce navigateur ne peut pas enregistrer de vidéo.",
+    "recordNoCanvas": "Ce navigateur n'a pas de canevas 2D où enregistrer.",
+    "recorderFailed": "L'enregistreur vidéo a échoué.",
+    "recordSaveFailed": "Impossible d'enregistrer le fichier vidéo.",
     "playbackSpeed": "Vitesse de lecture",
     "exportCsv": "Télécharger les données de vol en CSV",
     "zoomIn": "Zoom avant",
@@ -1599,7 +1607,6 @@
     "rktEllipticalOnBody": "Cette conception contient un jeu d'ailerons elliptiques sur une ogive ou une transition, où il ne peut pas être monté.",
     "rktIncompatible": "Une pièce qui ne peut pas être fixée à l'endroit indiqué par le fichier a été omise : {{part}} sur {{parent}}.",
     "rktSecantOgive": "{{part}} : l'ogive sécante de RockSim a été importée comme ogive tangente, moins bombée.",
-    "rktShapeParameter": "{{part}} : le paramètre de forme {{value}} est hors de la plage prise en charge par cette application ; {{used}} est utilisé.",
     "rktDrilledCore": "{{part}} : le noyau percé n'est pas pris en charge ; la masse et le CG sont ceux d'une ogive pleine.",
     "rktSurfaceDensity": "{{part}} : le fichier donne son matériau en densité surfacique (masse par surface) mais pas l'épaisseur nécessaire pour la convertir ; la pièce vole avec le matériau par défaut.",
     "rktLineDensity": "{{part}} : le fichier donne son matériau en densité linéique (masse par longueur) mais pas la section nécessaire pour la convertir ; la pièce vole avec le matériau par défaut.",
@@ -1634,6 +1641,8 @@
     "clusterUnknown": "{{part}} : le fichier indique une configuration de grappe « {{value}} » que cette application ne connaît pas ; un seul tube moteur est utilisé.",
     "deployEventUnknown": "{{part}} : le fichier indique un événement de déploiement « {{value}} » que cette application ne connaît pas ; l'événement par défaut est utilisé.",
     "separationEventUnknown": "{{part}} : le fichier indique un événement de séparation « {{value}} » que cette application ne connaît pas ; l'événement par défaut est utilisé.",
+    "radiusMethodUnknown": "{{part}} : le fichier indique une méthode de position radiale « {{value}} » que cette application ne connaît pas ; la distance est mesurée depuis la surface du parent.",
+    "angleMethodUnknown": "{{part}} : le fichier indique une méthode de position angulaire « {{value}} » que cette application ne connaît pas ; l'angle est mesuré par rapport au parent.",
     "finPointsUnreadable": "{{part}} : {{count}} points du contour dans le fichier n'ont pas pu être lus et ont été ignorés.",
     "finPointsTooFew": "{{part}} : le fichier donne moins de trois points de contour utilisables ; le contour libre par défaut est utilisé.",
     "motorNoDesignation": "Support moteur « {{mount}} » : le moteur du fichier n'a pas de désignation, il n'a donc pas pu être recherché.",
@@ -1713,7 +1722,8 @@
     "pasteEmpty": "Rien à coller : coupe ou copie d’abord une pièce",
     "pasteNowhere": "{{part}} ne peut aller ni dans ni après {{target}}",
     "theDesign": "le modèle",
-    "ignoredTag": "ignorée"
+    "ignoredTag": "ignorée",
+    "ignoredInside": "dans une pièce ignorée"
   },
   "prop": {
     "selectHint": "Sélectionnez un composant dans l'arborescence ou le dessin pour modifier ses propriétés.",
@@ -1731,6 +1741,8 @@
     "offset": "Décalage",
     "length": "Longueur",
     "thickness": "Épaisseur",
+    "wallLeavesNoBore": "Non modifié : la paroi doit laisser un diamètre intérieur d'au moins {{least}}.",
+    "shoulderNeedsDiameter": "Non modifié : un épaulement avec une longueur doit avoir un diamètre supérieur à 0.",
     "filled": "Plein",
     "comment": "Commentaire",
     "foreDiameter": "Diamètre avant",
@@ -2123,6 +2135,7 @@
     "importHint": "L'image est lue en noir et blanc : utilisez une forme foncée et pleine sur un fond clair. L'aileron doit toucher le bord inférieur, qui devient son emplanture. Un pixel vaut un millimètre, redimensionnez donc l'aileron ensuite.",
     "badImage": "Aucun aileron trouvé. La forme doit être pleine et foncée, et toucher le bord inférieur de l'image.",
     "imageTooComplex": "Le contour est trop détaillé pour être tracé. Utilisez une forme pleine plus simple.",
+    "imageTooLarge": "L'image est trop grande pour être tracée (plus de {{max}} mégapixels). Utilisez une image plus petite.",
     "imageUnreadable": "Ce fichier n'a pas pu être lu comme une image."
   },
   "material": {
@@ -2182,6 +2195,9 @@
     "result": "{{lib}} : {{added}} ajoutés, {{replaced}} remplacés, {{refused}} refusés",
     "settingsRestored": "Réglages : restaurés",
     "settingsRefused": "Réglages : illisibles, les vôtres sont inchangés",
+    "decalsNotStored_one": "{{count}} image de décalcomanie n'a pas pu être enregistrée : le stockage du navigateur est plein. Elle reste visible jusqu'au rechargement, puis disparaît.",
+    "decalsNotStored_many": "{{count}} images de décalcomanie n'ont pas pu être enregistrées : le stockage du navigateur est plein. Elles restent visibles jusqu'au rechargement, puis disparaissent.",
+    "decalsNotStored_other": "{{count}} images de décalcomanie n'ont pas pu être enregistrées : le stockage du navigateur est plein. Elles restent visibles jusqu'au rechargement, puis disparaissent.",
     "lib": {
       "materials": "Matériaux personnalisés",
       "parts": "Pièces personnalisées",
@@ -2498,7 +2514,7 @@
     "laterTitle": "Me le rappeler dans environ {{hours}} heures",
     "dismiss": "Ignorer",
     "otherTab": "L’application a été mise à jour dans un autre onglet.",
-    "otherTabHeld": "Cet onglet n’a pas été rechargé, votre travail y est donc conservé. Rechargez quand vous êtes prêt.",
+    "otherTabHeld": "Cet onglet n’a pas été rechargé, votre travail y est donc conservé. Lancer une simulation ou ouvrir une boîte de dialogue pas encore ouverte nécessite le rechargement. Rechargez quand vous êtes prêt.",
     "check": "Rechercher des mises à jour",
     "checking": "Recherche…",
     "upToDate": "Vous utilisez la dernière version.",
@@ -2546,7 +2562,22 @@
     "lineDensityOutlier": "{{part}} : une densité de cordon de {{density}} {{unit}} est très éloignée du poids des cordons réels, probablement une erreur d’unité. Choisissez à nouveau la pièce dans la liste des pièces, ou définissez son matériau.",
     "motorBlocked": "{{part}} : le moteur « {{motor}} » entre de {{overlap}} dans {{blocker}} ; il ne pourrait pas être chargé dans la fusée réelle. La simulation le fait voler quand même. Déplacez {{blocker}}, donnez du dépassement au moteur ou choisissez un moteur plus court.",
     "motorBlockedBehind": "{{part}} : le moteur « {{motor}} » dépasse du support dans {{blocker}}, qui le gêne ; il ne pourrait pas être chargé dans la fusée réelle. La simulation le fait voler quand même. Déplacez {{blocker}}, élargissez-le ou réduisez le dépassement du moteur.",
-    "motorTooWide": "{{part}} : le moteur « {{motor}} » fait {{diameter}} mm de diamètre et l’alésage du support {{bore}} mm ; la fusée réelle ne pourrait pas être construite ainsi. La simulation le fait voler quand même. Choisissez un moteur qui rentre, ou vérifiez le diamètre intérieur du support."
+    "motorTooWide": "{{part}} : le moteur « {{motor}} » fait {{diameter}} mm de diamètre et l’alésage du support {{bore}} mm ; la fusée réelle ne pourrait pas être construite ainsi. La simulation le fait voler quand même. Choisissez un moteur qui rentre, ou vérifiez le diamètre intérieur du support.",
+    "tubeFinTooThin": "{{part}} : les ailerons tubulaires ont un rayon de 0,1 mm ou moins, trop fins pour être creux ou pour être construits. Élargissez-les.",
+    "dismissNote": "Ignorer la note"
+  },
+  "sizeNote": {
+    "tubeWall": "{{part}} : la paroi était plus épaisse que le rayon, elle a donc été ramenée au rayon et la pièce est maintenant pleine.",
+    "shellWall": "{{part}} : la paroi était plus épaisse que le plus grand rayon, elle a donc été ramenée à ce rayon et la coque est maintenant pleine.",
+    "ringOuter": "{{part}} : le diamètre extérieur était inférieur au diamètre intérieur, il a donc été augmenté pour l’égaler.",
+    "ringBore": "{{part}} : le diamètre intérieur était supérieur au diamètre extérieur automatique, il a donc été réduit pour l’égaler.",
+    "railButton": "{{part}} : les dimensions du bouton de rail ne s’accordaient pas, elles ont donc été ajustées.",
+    "shoulderEnd": "{{part}} : un épaulement était plus large que l’extrémité dans laquelle il s’emboîte, il a donc été rétréci à cette extrémité.",
+    "shoulderSeed": "{{part}} : un épaulement avait une longueur mais pas de diamètre, il a donc reçu le diamètre avec lequel la simulation vole.",
+    "shoulderWall": "{{part}} : la paroi d’un épaulement était plus épaisse que le rayon de l’épaulement, elle a donc été ramenée au rayon.",
+    "finTab": "{{part}} : la languette d’aileron était plus profonde que le rayon du corps à la languette, elle a donc été réduite pour s’y loger.",
+    "shapeParameter": "{{part}} : le paramètre de forme était hors de la plage de la forme, il a donc été ramené à la valeur la plus proche dans la plage.",
+    "range": "{{part}} : la valeur de {{field}} était hors limites, elle a donc été ramenée à la valeur autorisée la plus proche."
   },
   "warnHelp": {
     "RECOVERY_HIGH_SPEED": "Le système de récupération s'est ouvert alors que la fusée allait encore vite. Le choc sollicite la structure et la voilure en même temps : il peut déchirer le tube de corps (effet zipper), déchirer le parachute ou arracher les suspentes. Déployez plus près de l'apogée, ou volez en double déploiement, avec un drogue et un principal plus bas.",

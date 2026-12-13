@@ -4,8 +4,12 @@
 // by hash, so injected markup cannot run.
 import { createHash } from 'node:crypto';
 
-/** Map imagery (services/map/slippyMap.ts) and terrain heights (services/map/terrainTiles.ts). */
-export const TILE_HOSTS = ['https://server.arcgisonline.com', 'https://s3.amazonaws.com'];
+/**
+ * Map imagery (services/map/slippyMap.ts) and terrain heights (services/map/terrainTiles.ts). The terrain source is
+ * its bucket's path, not all of S3, which would let a script send data to any bucket. A source path ending in `/`
+ * matches by prefix.
+ */
+export const TILE_SOURCES = ['https://server.arcgisonline.com', 'https://s3.amazonaws.com/elevation-tiles-prod/'];
 
 const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
 const CHARSET = /<meta charset="[^"]*"\s*\/?>/i;
@@ -17,10 +21,11 @@ export const scriptHash = (text) => `'sha256-${createHash('sha256').update(text,
  * The policy for one page: every inline script in it, plus `extraScripts` (scripts that run under the page's
  * policy without being in it, such as a srcdoc frame's), allowed by hash.
  * @param {string} html
- * @param {{ extraScripts?: string[], dataOrigin?: string }} [options]
+ * @param {{ extraScripts?: string[], dataBase?: string }} [options] `dataBase`: the catalog URL (`VITE_DATA_BASE`),
+ *   a path source, so only that folder of the CDN is allowed, not all of it.
  * @returns {string}
  */
-export function contentSecurityPolicy(html, { extraScripts = [], dataOrigin = '' } = {}) {
+export function contentSecurityPolicy(html, { extraScripts = [], dataBase = '' } = {}) {
   const inline = [...html.matchAll(INLINE_SCRIPT)].map((m) => m[1] ?? '');
   const hashes = [...new Set([...inline, ...extraScripts].map(scriptHash))];
   /** @type {Record<string, string[]>} */
@@ -28,7 +33,7 @@ export function contentSecurityPolicy(html, { extraScripts = [], dataOrigin = ''
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", ...hashes],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', ...TILE_HOSTS],
+    'img-src': ["'self'", 'data:', 'blob:', ...TILE_SOURCES],
     'font-src': ["'self'", 'data:'],
     // Open-Meteo's weather, archive, geocoding and keyed customer hosts.
     'connect-src': [
@@ -36,8 +41,8 @@ export function contentSecurityPolicy(html, { extraScripts = [], dataOrigin = ''
       'data:',
       'blob:',
       'https://*.open-meteo.com',
-      ...TILE_HOSTS,
-      ...(dataOrigin ? [dataOrigin] : []),
+      ...TILE_SOURCES,
+      ...(dataBase ? [dataBase] : []),
     ],
     'media-src': ["'self'", 'data:', 'blob:'],
     'worker-src': ["'self'", 'blob:'],
@@ -55,7 +60,7 @@ export function contentSecurityPolicy(html, { extraScripts = [], dataOrigin = ''
 /**
  * The page with its policy in a meta tag right after `<meta charset>`, before any script it governs.
  * @param {string} html
- * @param {{ extraScripts?: string[], dataOrigin?: string }} [options]
+ * @param {{ extraScripts?: string[], dataBase?: string }} [options]
  * @returns {string}
  */
 export function withContentSecurityPolicy(html, options) {

@@ -1,5 +1,3 @@
-// cspell:ignore astrarrocketjs -- the misspelled prefix, named below where the
-// kernel's patch marker is explained.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +16,6 @@ const ALLOWED = new Set([
 
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {
-    // `engine-java` holds the deliberately misspelled `PATCH(astrarrocketjs)` marker, not a storage key.
     if (
       [
         'node_modules',
@@ -30,7 +27,6 @@ const walk = (dir: string, out: string[] = []): string[] => {
         'public',
         '.docusaurus',
         'test-results',
-        'engine-java',
         // Cargo's build output under engine-astra/kernel: thousands of files, none of them ours.
         'target',
       ].includes(entry)

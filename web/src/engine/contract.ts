@@ -31,6 +31,8 @@ export interface EngineDesign {
   componentMasses(): ComponentMass[];
   /** The first three stages, in order: each one's structure mass alone, and the structure CG of the stack from the sustainer through it. */
   stageFigures(): { mass: number; stackCg: number }[];
+  /** kg: the structure with every stage on but these, as a build of the configuration that grounds them weighs it. */
+  dryMass(groundedStageIds: readonly string[]): number;
   aeroSweep(options?: AeroSweepOptions): AeroSweep;
   worstThetaDeg(mach?: number, aoaDeg?: number): number;
   simulate(options?: SimulationOptions): FlightResult;

@@ -14,8 +14,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadKernel, type AstraKernel } from '../../src/engine/vendor/astra/kernel';
-import { astraHelpers, buildAstraDesign } from '../../src/engine/vendor/astra/design';
+import { engineAstraDir } from '../../scripts/lib/engineCheckouts.mjs';
+import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
+import { astraHelpers, buildAstraDesign } from '../../src/engine/astra/design';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
 import { AstraOnlyReductionError } from '../../src/engine/astraOnly';
 import { batchBySimulating } from '../../src/engine/batch';
@@ -247,14 +248,17 @@ const GOLDEN = [
 /** A recorded batch whose samples also reduce the flown expressions. */
 const EXPRESSION_BATCH = 'two-stage-high-power-rocket';
 
-const batchesDir = fileURLToPath(new URL('../../../engine-astra/kernel/tests/batches/', import.meta.url));
+// The recorded buffers live in the engine-astra checkout; without one the golden is skipped.
+const engineAstra = engineAstraDir();
+const batchesDir = engineAstra && join(engineAstra, 'kernel/tests/batches');
 
-describe('the batch golden: the WASM build against the native one', () => {
+describe.skipIf(!batchesDir)('the batch golden: the WASM build against the native one', () => {
   // ASTRA_WRITE_BATCH_FIXTURES=1 rewrites the recorded buffers (after a layout change), then
   // `ASTRA_WRITE_GOLDEN=1 cargo test --test batch_golden` in engine-astra/kernel the golden.
   it('flies the recorded buffers to the lines the native build printed, no sample flown again in full', () => {
     const write = process.env.ASTRA_WRITE_BATCH_FIXTURES === '1';
-    if (write) mkdirSync(batchesDir, { recursive: true });
+    const dir = batchesDir!;
+    if (write) mkdirSync(dir, { recursive: true });
     const lines: string[] = [];
     const batches = [
       ...GOLDEN.map((id) => [id, id] as const),
@@ -273,8 +277,8 @@ describe('the batch golden: the WASM build against the native one', () => {
       design.free();
       const models = new Uint8Array(buffers.models);
       const samples = new Uint8Array(buffers.samples);
-      const modelsFile = join(batchesDir, `${name}.models.bin`);
-      const samplesFile = join(batchesDir, `${name}.samples.bin`);
+      const modelsFile = join(dir, `${name}.models.bin`);
+      const samplesFile = join(dir, `${name}.samples.bin`);
       if (write) {
         writeFileSync(modelsFile, models);
         writeFileSync(samplesFile, samples);
@@ -289,7 +293,7 @@ describe('the batch golden: the WASM build against the native one', () => {
     }
     for (const line of lines) expect(line).toMatch(/ flown_again=0 /);
     if (write) return;
-    const golden = readFileSync(join(batchesDir, 'golden.txt'), 'utf8').replace(/\r\n/g, '\n');
+    const golden = readFileSync(join(dir, 'golden.txt'), 'utf8').replace(/\r\n/g, '\n');
     expect(`${lines.join('\n')}\n`).toBe(golden);
   });
 });

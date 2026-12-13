@@ -58,7 +58,7 @@ The function, assertion, cast and disable figures come from `npm run metrics`, c
 - **New 2026-11-30:** `components/canvas/` is grouped by view: `schematic/` (side and aft), `rocket3d/`, `flight3d/` (with `body/`, `scenery/` and `export/`), `charts/`, `aero/`, `environment/` and `photo/`. The center pane's shell and the controls the views share stay at the top, 23 files where there were 154. The tests mirror the same folders.
 - **New 2026-12-01:** `tree/` reads a design and `services/design/` changes, checks or styles it; `docs/ARCHITECTURE.md` ("Where code goes in `web/src`") states the line. Files that crossed it moved: `scaleRocket` to `services/design/`; `discGeometry`, `componentDefaults`, `finOutline` and `overriddenBy` to `tree/`; the finders and part-kind rules out of `treeEdit` into `tree/findParts.ts` and `tree/componentKinds.ts`. `tree/schematicGeometry.ts`, mostly drawing code, split into `tree/partExtent.ts` (the geometry) and `components/canvas/` (`schematic/schematicLayout.ts`, `zoom.ts`, `stabilityText.ts`).
 - Separate tsconfigs for app, tests, e2e and node, each with a clear scope.
-- The vendored OpenRocket Java is kept apart in `engine-java/`, with its own patches, reference data and validation folders.
+- The extracted OpenRocket Java is kept apart in its own repo, [engine-java](https://github.com/AstraRocket/engine-java), with its own patches, reference data and validation folders.
 - CI goes through one place: `.github/workflows/gates.yml` defines the checks and `ci.yml` only calls it.
 
 ### Weaknesses
@@ -174,11 +174,11 @@ The function, assertion, cast and disable figures come from `npm run metrics`, c
   - `eslint --report-unused-disable-directives` finds none unused. Two `react-hooks/exhaustive-deps` disables (`FlightGroundMap.tsx`, `NumberInput.tsx`) were replaced with `useEffectEvent`, leaving 20. All 20 are deliberate and give their reason. 19 are `jsx-a11y` rules: 15 on ARIA patterns the rules do not model (roving tabindex in menus and the tree, focusable chart crosshairs and the site map, the window splitter, dialog backdrop clicks) and 4 where the rule sees only the JSX (link text filled in by `<Trans>`, a scrollable pane that needs a tab stop, an Enter handler catching keys bubbled up from a form). The last is the `any` in `lazyNamed`, which is `React.lazy`'s own constraint. One added since, in `components/common/useFilePick.ts`, states a reason that holds, making 21.
   - `web/src` has no TODO markers. The earlier count matched a reference to `TODO.md` and currency codes in the vendored engine bundle. The 50 in `engine-java/src` are all upstream OpenRocket's own and are left as-is, so the extracted code stays comparable with upstream.
 - `services/storage/workspaceStore.ts` (352 lines) is the likeliest home left for race and ordering bugs. `store.ts` and `fileSlice.ts` have been split (see Structure and Recommendations), and the unload journal moved to `workspaceJournal.ts` on 2026-11-04. The rest is one class whose methods all share the same fields (active id, generation, last-seen stamp), so it stays whole on purpose: splitting it would spread that state across files and make the ordering harder to follow. The generation counters and claim tokens are the guard here.
-- The repo checks in `npm run audit` failed, and knip reported two unused exports. Both ran only by hand, so they could fail unnoticed. **Resolved 2026-11-04,** and both are now CI gates (the `repo` and `housekeeping` jobs in `gates.yml`):
+- The repo checks in the `audit` script failed, and knip reported two unused exports. Both ran only by hand, so they could fail unnoticed. **Resolved 2026-11-04,** and both are now CI gates (the `repo` and `housekeeping` jobs in `gates.yml`):
   - `srcExportReach.test.ts` flagged 18 exports. 11 were deliberate test hooks and joined its baseline. 6 were names `flightPathExport.ts` re-exported for tests alone, and those tests now import from `flightPath/`. `findCatalogMotor` had no production caller and was removed.
   - `scriptsReferenced.test.ts` had two faults in the test itself: it missed sibling imports such as `./rankCurves.mjs`, and it relied on comments the trim removed.
   - knip: the unused `Key` type was deleted, and `DEADLINE_MS` is no longer exported.
-- The desktop checks in `npm run audit` compared against the OpenRocket 24.12 release, far behind the commit the engine runs, so most of their expected differences were version noise. **Resolved 2026-11-04:** they now build and compare against the engine's own commit (`npm run openrocket:build`). The catalog's motor and preset digests are still synced from the 24.12 release, so they differ from what the engine's commit computes. Desktop still resolves the same motors by name.
+- The desktop checks in the `audit` script compared against the OpenRocket 24.12 release, far behind the commit the engine runs, so most of their expected differences were version noise. **Resolved 2026-11-04:** they now build and compare against the engine's own commit (`npm run openrocket:build`). The catalog's motor and preset digests are still synced from the 24.12 release, so they differ from what the engine's commit computes. Desktop still resolves the same motors by name.
 - The e2e suite once passed 596 of 597, failing on a preview-server refusal under load. `openApp` now pauses between retries. **Resolved 2026-11-04:** the full suite passed after that change.
 
 ## Where the app differs from desktop on purpose
@@ -196,6 +196,10 @@ Desktop's Scale (`ScaleDialog`'s scaler table) leaves these at their old size. T
 
 A design scaled in the app and saved as `.ork` therefore differs from the same design scaled in desktop in these values. `tests/services/design/scaleRocket.test.ts` ("the Scale tool's keys") holds the app's keys to desktop's table plus this list, part type by part type.
 
+### "Launch into the wind" aims at the pad wind with an above-ground profile
+
+With **Always launch into the wind** and a wind profile whose altitudes are above ground (AGL), the app aims the guide into the wind at the pad, 0 m AGL. Desktop (`SimulationOptions.getLaunchRodDirection`) reads the profile at the site elevation through the two-argument `getWindDirection`, which ignores the reference (`MultiLevelPinkNoiseWindModel.java`), so at a 1,400 m site it aims into the wind 1,400 m up the profile. The app keeps the pad wind because that is the wind the rocket leaves the guide in. With a sea-level (MSL) profile the two agree. The engines fly the heading the app sends (`launchRodDirection` from `rodHeadingDeg`), so a design flown in the app and in desktop can differ in rod heading, and so in drift, when the profile's direction changes with height. `tests/services/flight/windLevels.test.ts` ("launching into the wind with a profile above ground") holds it.
+
 ### Catalog parts with no material weight get a stand-in
 
 24 parts in the parts library desktop ships have a material of density 0, so desktop weighs them at 0 g. The catalog gives each the nearest built-in material instead (`web/scripts/lib/nearestMaterial.mjs`), so a chute or streamer picked from the catalog weighs something. The `.ork` writer writes the stand-in after the preset, so desktop opens the file with the stand-in's weight too.
@@ -209,6 +213,14 @@ A design scaled in the app and saved as `.ork` therefore differs from the same d
 | Balsa, bulk, Estes typical | Balsa               | SEMROC nose cone BNC-5NAS                                                                                                                              |
 
 `nearestMaterial` refuses a stand-in that is not a built-in material, so a renamed built-in stops the sync.
+
+### A RockSim mass object keeps its diameter
+
+A RockSim `MassObject` states its diameter in `<Dia>`. The app reads it as the radius of a mass component, and of a shock cord whose parent is not a tube it packs into (a cord in a body tube, inner tube, coupler or engine block takes the bore, as on desktop). Desktop's `MassObjectHandler` never reads `Dia`; it reads `Len`, `KnownMass`, `KnownCG`, `TypeCode` and `Material`, so the part keeps the 12.5 mm default radius. The app keeps RockSim's value because it is the part's real size. Mass and CG are the same either way; the drawn size and the part's moments of inertia follow the radius, so the e2e fixture `rocksim.rkt`'s "Altimeter" (`<Dia>20</Dia>`) opens at 10 mm here and 12.5 mm on desktop. `tests/services/files/rktImport.test.ts` ("splits a MassObject into a shock cord or a mass by TypeCode") holds it, and the `rkt:masscomponent.radius` entry in `web/scripts/check-desktop-fields.mjs` points here.
+
+### "Fits only" matches a tail cone's base against the end it meets
+
+For a flipped nose cone (a tail cone), the parts picker's **Fits only** filter ranks catalog cones against the aft end of the part ahead, which the cone's base meets. Desktop's `ComponentPresetChooserDialog` reads that part's fore end (`getForeRadius` of the previous symmetric component), so behind a transition that narrows from 66 mm to 41 mm it offers 66 mm cones and hides the 41 mm ones that fit. Behind a body tube both ends are the same and the two agree. Only the picker's filter differs; nothing flies differently. `tests/services/parts/componentFit.test.ts` ("matches a tail cone's base against the aft end of the transition it meets, not its fore end") and `componentFit.kernel.test.ts` ("a tail cone behind a transition that narrows") hold it.
 
 ## Recommendations
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { confirm, confirmDelete } from '../../state/confirmStore';
 import { errorText } from '../../i18n/keyedError';
+import { useHoldsWork } from '../../state/holdsWork';
 
 export function useGuardedSelection(discardMessage: string) {
   const { t } = useTranslation();
@@ -10,6 +11,7 @@ export function useGuardedSelection(discardMessage: string) {
   const [err, setErr] = useState<string | null>(null);
   // Stable: the editor passes it to an effect that would otherwise rerun every keystroke.
   const onDirtyChange = useCallback((d: boolean) => setDirty(d), []);
+  useHoldsWork(dirty);
 
   const select = async (id: string | null): Promise<boolean> => {
     if (dirty && id !== selectedId) {

@@ -56,7 +56,7 @@ describe('a batch over the worker pool', () => {
     });
 
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'A');
     st().addSim();
     st().renameSim(st().sims[1]!.id, 'B');
@@ -157,7 +157,7 @@ describe('canceling a batch', () => {
     });
 
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'A');
     st().addSim();
     st().renameSim(st().sims[1]!.id, 'B');
@@ -208,7 +208,7 @@ describe('running everything outdated', () => {
     simulateMock.mockReset();
     simulateMock.mockResolvedValue(result(50));
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'Fresh');
     st().addSim();
     st().renameSim(st().sims[1]!.id, 'Stale');
@@ -261,7 +261,7 @@ describe('a simulation edited while it is in the air', () => {
     });
 
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'A');
     st().addSim();
     st().renameSim(st().sims[1]!.id, 'B');

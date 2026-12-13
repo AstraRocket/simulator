@@ -1,9 +1,12 @@
 import type { RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
-import { finCant, str } from '../../tree/nodeProps';
+import { finCant, num, str } from '../../tree/nodeProps';
+import { kernelDefault } from '../../tree/kernelDefaults';
+import { withKernelEnds } from './autoRadius';
 import { finMountOf, finRootChord } from '../../tree/finPlanform';
 import { isPlanarFinSet } from '../../tree/tubefins';
 import { freeformPoints, freeformRootChord } from '../../tree/position';
+import { MIN_BORE_RADIUS } from '../../tree/tubeWall';
 
 /** Only these stop a kernel run (bridge refusal or NaN mass); other zeros fly, as on desktop. */
 export const REQUIRED_COMPONENT_FIELDS: Record<string, readonly string[]> = {
@@ -44,6 +47,17 @@ export function badDimensions(tree: RocketTree): BadDimension[] {
     if (n.type === 'freeformfinset' && !(freeformRootChord(freeformPoints(n), 0) > 0)) {
       out.push({ id: n.id, type: n.type, name: str(n, 'name'), field: 'length' });
     }
+  }
+  return out;
+}
+
+/** Not a blocker: a tube fin this thin cannot hold the least bore, so it flies as a bare skin. */
+export function hairlineTubeFins(tree: RocketTree): NamedPart[] {
+  const out: NamedPart[] = [];
+  for (const n of walkNodes(withKernelEnds(tree).components ?? [])) {
+    if (n.type !== 'tubefinset') continue;
+    const radius = num(n, 'outerRadius', kernelDefault(n.type, 'outerRadius') ?? NaN);
+    if (radius > 0 && radius <= MIN_BORE_RADIUS) out.push({ id: n.id, type: n.type, name: str(n, 'name') });
   }
   return out;
 }

@@ -181,11 +181,14 @@ describe('solid mesher (per component)', () => {
     ).toBeNull();
   });
 
-  it('returns null for a wall at least as thick as the radius, rather than a solid rod', () => {
+  it('prints a wall thicker than the radius as a solid rod, as the engine clamps and flies it', () => {
     const n = (o: object) => solidForNode(o as unknown as ComponentNode);
-    expect(n({ type: 'bodytube', length: 0.3, outerRadius: 0.012, thickness: 0.02 })).toBeNull();
-    expect(n({ type: 'bodytube', length: 0.3, outerRadius: 0.012, thickness: 0.012 })).toBeNull();
-    expect(n({ type: 'innertube', length: 0.07, outerRadius: 0.0095, thickness: 0.05 })).toBeNull();
+    const rod = n({ type: 'bodytube', length: 0.3, outerRadius: 0.012, filled: true })!;
+    const thick = n({ type: 'bodytube', length: 0.3, outerRadius: 0.012, thickness: 0.02 });
+    expect(thick?.getAttribute('position').array).toEqual(rod.getAttribute('position').array);
+    expect(n({ type: 'innertube', length: 0.07, outerRadius: 0.0095, thickness: 0.05 })).not.toBeNull();
+    expect(n({ type: 'launchlug', length: 0.03, outerRadius: 0.005, thickness: 0.006 })).not.toBeNull();
+    expect(n({ type: 'tubefinset', finCount: 6, length: 0.05, outerRadius: 0.005, thickness: 0.005 })).not.toBeNull();
     expect(n({ type: 'bodytube', length: 0.3, outerRadius: 0.012, thickness: 0.0119 })).not.toBeNull();
   });
 

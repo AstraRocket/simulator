@@ -18,7 +18,7 @@ describe('editing across a selection', () => {
     st().resetWorkspace();
     const s = st();
     s.setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     const first = st().sims[0]!.id;
     st().renameSim(first, 'A');
     st().setActiveId(first);
@@ -156,7 +156,7 @@ describe('duplicate, delete and configuration across a selection', () => {
   beforeEach(() => {
     st().resetWorkspace();
     st().setSimsSelected([]);
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     st().renameSim(st().sims[0]!.id, 'A');
     for (const n of ['B', 'C']) {
       st().addSim();

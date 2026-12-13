@@ -176,6 +176,11 @@ export function BackupDialog({ mode, onClose }: { mode: 'backup' | 'restore'; on
                         {lib === 'settings'
                           ? t(r.replaced ? 'backup.settingsRestored' : 'backup.settingsRefused')
                           : t('backup.result', { lib: t(`backup.lib.${lib}`), ...r })}
+                        {!!r.decalsNotStored && (
+                          <span className="block text-warn-400">
+                            {t('backup.decalsNotStored', { count: r.decalsNotStored })}
+                          </span>
+                        )}
                       </li>
                     );
                   })}

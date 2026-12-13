@@ -90,13 +90,14 @@ const C6 = {
 
 const MAX_TIME = 0.5;
 
-function fly(tree: RocketTree, guideAware: boolean): { speed: number; time: number } {
+function fly(tree: RocketTree, guideAware: boolean, launcher?: 'rail' | 'rod'): { speed: number; time: number } {
   const d = OpenRocketDesign.buildTree(tree);
   d.setMotorById('tube', C6);
   // LAUNCHROD lands at a step end, so a 1 ms step resolves departures 40 mm apart.
   const r = d.simulate({
     launchRodLength: 2,
     guideAwareRodClearance: guideAware,
+    ...(launcher ? { launcher } : {}),
     randomSeed: 1,
     timeStep: 0.001,
     maxTime: MAX_TIME,
@@ -181,17 +182,40 @@ describe('a rail is guided by two buttons, not one', () => {
 describe('a design with both a lug and buttons', () => {
   const aftPair = () => [button(0.08, 0.3), button(0.08, 0.5)];
 
-  it('takes the shorter of the two', () => {
-    const both = fly(design([lug(0.04), ...aftPair()]), true);
+  it('rides a rail on its buttons, even when the lug leaves first', () => {
     const lugOnly = fly(design(lug(0.04)), true);
     const railOnly = fly(design(aftPair()), true);
     expect(railOnly.time).toBeGreaterThan(lugOnly.time);
-    expect(both.time).toBeCloseTo(lugOnly.time, 9);
+    const onRail = fly(design([lug(0.04), ...aftPair()]), true, 'rail');
+    expect(onRail.time).toBeCloseTo(railOnly.time, 9);
   });
 
-  it('ignores buttons that cannot guide rather than counting them as nothing', () => {
-    const withStray = fly(design([lug(0.04), button(0.08, 0.3)]), true);
+  it('rides a rod on its lug, the default when no launcher is named', () => {
+    const lugOnly = fly(design(lug(0.04)), true);
+    expect(fly(design([lug(0.04), ...aftPair()]), true, 'rod').time).toBeCloseTo(lugOnly.time, 9);
+    expect(fly(design([lug(0.04), ...aftPair()]), true).time).toBeCloseTo(lugOnly.time, 9);
+  });
+
+  it('on a rod, ignores buttons that cannot guide', () => {
+    const withStray = fly(design([lug(0.04), button(0.08, 0.3)]), true, 'rod');
     const lugOnly = fly(design(lug(0.04)), true);
     expect(withStray.time).toBeCloseTo(lugOnly.time, 9);
+  });
+
+  it('on a rail, gives a single button no guided travel, whatever the lug does', () => {
+    const onRail = fly(design([lug(0.04), button(0.08, 0.3)]), true, 'rail');
+    const one = fly(design(button(0.08)), true);
+    expect(onRail.time).toBeCloseTo(one.time, 9);
+  });
+});
+
+describe('a design whose guides do not match the launcher', () => {
+  it('rides a rail on its lug when it has no buttons', () => {
+    expect(fly(design(lug(0.04)), true, 'rail').time).toBeCloseTo(fly(design(lug(0.04)), true, 'rod').time, 9);
+  });
+
+  it('rides a rod on its buttons when it has no lug', () => {
+    const pair = [button(0.08, 0.3), button(0.08, 0.5)];
+    expect(fly(design(pair), true, 'rod').time).toBeCloseTo(fly(design(pair), true, 'rail').time, 9);
   });
 });

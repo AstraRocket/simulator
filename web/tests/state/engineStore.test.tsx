@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { KERNEL_IMPORTS } from '../../src/engine/vendor/astra/kernel';
+import { KERNEL_IMPORTS } from '../../src/engine/astra/kernel';
 import type { RocketTree } from '../../src/engine/types';
 import { renderWithProviders } from '../testing/renderWithProviders';
 import { astraKernelBytes } from '../testing/astraKernel';
@@ -58,7 +58,7 @@ describe('the engine store, when the astra kernel traps on the main thread', () 
     localStorage.setItem((await import('../../src/engine/backend')).ENGINE_PREF_KEY, 'astra');
     vi.resetModules();
     const { engine } = await import('../../src/engine/backend');
-    const { AstraKernelUnavailable } = await import('../../src/engine/backends/astra');
+    const { AstraKernelUnavailable } = await import('../../src/engine/astra/design');
     const { useEngineStore } = await import('../../src/state/engineStore');
     const { EngineNotice } = await import('../../src/components/layout/EngineNotice');
 

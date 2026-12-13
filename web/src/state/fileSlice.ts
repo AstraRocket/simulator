@@ -6,6 +6,7 @@ import { sharedLauncher } from '../services/design/launcher';
 import type { RocketTree } from '../engine/types';
 import type { LaunchConditions } from '../services/design/orkTree';
 import { repairValues } from '../services/design/repairValues';
+import { settleStored } from '../services/design/treeEdit';
 import { wireLoadedOrk } from '../services/files/wireLoadedOrk';
 import { assertImportSize } from '../services/files/decodeText';
 // Static: a dynamic import here only triggers rolldown's ineffective-dynamic-import warning.
@@ -183,8 +184,10 @@ export const createFileSlice =
         const home = await enterHome(tree.name ?? '', stale);
         if (!home) return;
         const s0 = firstSim(config.id, launch);
+        const settled = settleStored(tree);
         replaceWorkspace(() => ({
-          tree: { ...tree, name: home.name },
+          tree: { ...settled.tree, name: home.name },
+          sizeNotes: settled.notes,
           loadedMeta: null,
           sims: [s0],
           configs: [config],

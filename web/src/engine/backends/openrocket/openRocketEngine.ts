@@ -389,6 +389,11 @@ export class OpenRocketDesign implements EngineDesign {
     return parseEnvelope<{ stages: { mass: number; stackCg: number }[] }>('stageFigures', raw).stages;
   }
 
+  dryMass(groundedStageIds: readonly string[]): number {
+    const raw = callEngine('dryMass', () => eng().getDryMass(this.handle, JSON.stringify(groundedStageIds)));
+    return parseEnvelope<{ mass: number }>('dryMass', raw).mass;
+  }
+
   staticInfo(): StaticInfo {
     const raw = callEngine('staticInfo', () => eng().getStaticInfo(this.handle));
     return parseEnvelope<StaticInfo>('staticInfo', raw);
@@ -460,6 +465,7 @@ export class OpenRocketDesign implements EngineDesign {
           mainHighSpeedWarn: options.mainHighSpeedWarn,
           mainLowSpeedWarn: options.mainLowSpeedWarn,
           guideAwareRodClearance: options.guideAwareRodClearance,
+          launcher: options.launcher,
           railExitMinSpeed: options.railExitMinSpeed,
           dragLookup: options.dragLookup,
           stabilityLookup: options.stabilityLookup,

@@ -5,6 +5,7 @@ import { useEngineStore } from '../../state/engineStore';
 import { launchDiffKeys, prefDiffKeys } from '../../services/flight/simDiff';
 import { configFor, configLabel, loadoutLabel } from '../../services/flight/flightConfigs';
 import { configPowerClass } from '../../services/flight/powerClass';
+import { configDryMass } from '../../services/design/buildRocket';
 import { useSettings } from '../../state/useSettings';
 import { RunButton } from './RunButton';
 import { useIsDesktop } from '../common/useMediaQuery';
@@ -60,11 +61,16 @@ export function SimEditor() {
   const prefDiff = useMemo(() => prefDiffKeys(targets), [targets]);
   const configMixed = new Set(targets.map((x) => x.configId)).size > 1;
 
-  const dryMass = useWorkspaceStore((s) => s.info?.massEmpty);
+  const rocket = useWorkspaceStore((s) => s.rocket);
   const powerClass = useMemo(() => {
-    const classes = new Set(targets.map((x) => configPowerClass(tree, configFor(configs, x.configId), dryMass)));
+    const classes = new Set(
+      targets.map((x) => {
+        const config = configFor(configs, x.configId);
+        return configPowerClass(tree, config, configDryMass(rocket, tree, config));
+      }),
+    );
     return classes.size === 1 ? [...classes][0]! : null;
-  }, [targets, tree, configs, dryMass]);
+  }, [targets, tree, configs, rocket]);
 
   // Always mounted: a live region created with its text is not announced.
   const banner = (

@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/types';
 import { FieldLabel } from '../common/FieldMark';
@@ -10,14 +10,21 @@ import { num } from '../../tree/nodeProps';
 import { shapeSelect } from '../../tree/shapeProfile';
 import { FIELDS, type Field } from '../../services/design/componentFields';
 import { DERIVED } from '../../services/design/derivedFields';
-import { clampToBounds, type DimensionBounds } from '../../services/design/linkedDimensions';
+import {
+  clampToBounds,
+  sizeContextOf,
+  tabDepthLimit,
+  typedRefusal,
+  type DimensionBounds,
+} from '../../services/design/sizeRules';
 import { isKernelAutoKey, fieldOptions, fieldRange, fieldValue, liveBounds } from '../../services/design/fieldRange';
-import { parentRadiusOf } from '../../tree/finPlanform';
 import { PropSection } from './PropSection';
 import { rebaseTabOffset } from '../../tree/finPlanform';
 import { useWorkspaceStore } from '../../state/store';
 import { trimFloatNoise, finiteOr } from '../../services/app/numbers';
 import { NumberWithUnit } from '../common/NumberRow';
+import { fmtUpTo, withUnit } from '../../i18n/format';
+import { MIN_BORE_RADIUS } from '../../tree/tubeWall';
 import { SelectRow } from '../common/SelectRow';
 import { commitWith, sectionFields } from './fieldHelpers';
 
@@ -41,7 +48,10 @@ function useKernelAutoValue(node: ComponentNode, f: Field): number | undefined {
 // `FinSet.getMaxTabHeight()`: the parent's radius at the tab's ends, which no field bound can read.
 function useTabDepthLimit(node: ComponentNode, f: Field): number | null {
   const id = f.key === 'tabHeight' && typeof node.id === 'string' ? node.id : null;
-  return useWorkspaceStore((s) => (id === null ? null : parentRadiusOf(s.tree, id)));
+  return useWorkspaceStore((s) => {
+    const ctx = id === null ? null : sizeContextOf(s.tree, id);
+    return ctx ? tabDepthLimit(node, ctx) : null;
+  });
 }
 
 export function FieldSection({
@@ -116,6 +126,7 @@ interface NumberFieldProps {
   max?: number;
   required?: boolean;
   auto?: { on: boolean; label: string; title: string; onToggle: (on: boolean) => void };
+  caution?: string;
   onChange: (v: number) => void;
   onCommit?: () => void;
 }
@@ -129,6 +140,7 @@ export function NumberField({
   max,
   required,
   auto,
+  caution,
   onChange,
   onCommit,
 }: NumberFieldProps) {
@@ -139,6 +151,25 @@ export function NumberField({
     if (v === null && required) return;
     onChange(v ?? 0);
   };
+  if (caution) {
+    return (
+      <div>
+        <NumberField
+          label={label}
+          unit={unit}
+          value={value}
+          step={step}
+          min={min}
+          max={max}
+          required={required}
+          auto={auto}
+          onChange={onChange}
+          onCommit={onCommit}
+        />
+        <p className="mt-0.5 text-[11px] leading-snug text-warn-300">{caution}</p>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-between gap-2">
       {/* Not one big <label>: a label binds one control, so "Auto" would focus the box. */}
@@ -198,19 +229,20 @@ interface NumericContext<F extends Field = Field> {
   patchNumber: (patch: Partial<ComponentNode>) => void;
 }
 
+// What the field for `key` shows, the kernel's default for a key the node leaves out included.
+function shownLength(node: ComponentNode, key: string): number {
+  const field = FIELDS[node.type]?.find((x) => x.key === key);
+  const v = field ? fieldValue(node, field) : undefined;
+  return typeof v === 'number' ? v : num(node, key);
+}
+
 function boreProps({ node, u, scope, patchNumber }: NumericContext): NumericProps {
   // Not stored: writes the wall and keeps the outer radius, as OpenRocket's linked tube fields do.
   const fu = u.at(scope, 'length');
-  // What the OD and wall fields beside it show, the kernel's default for a key the node leaves out included.
-  const shown = (key: string): number => {
-    const field = FIELDS[node.type]?.find((x) => x.key === key);
-    const v = field ? fieldValue(node, field) : undefined;
-    return typeof v === 'number' ? v : num(node, key);
-  };
-  const od = 2 * shown('outerRadius');
+  const od = 2 * shownLength(node, 'outerRadius');
   return {
     unit: <UnitChip quantity="length" scope={scope} />,
-    value: fu.toUi(Math.max(0, od - 2 * shown('thickness'))),
+    value: fu.toUi(Math.max(0, od - 2 * shownLength(node, 'thickness'))),
     step: fu.step(0.0005),
     min: 0,
     max: fu.toUi(od),
@@ -347,6 +379,23 @@ export function FieldRow({ node, field: f, onChange, onCommit, stageBelow }: Nod
     if (Object.values(patch).some((v) => v === null || (typeof v === 'number' && !Number.isFinite(v)))) return;
     onChange(patch);
   };
+  // A typed value the size rules refuse keeps the old one and says why.
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const patchLimited = (patch: Partial<ComponentNode>) => {
+    const radius = shownLength(node, 'outerRadius');
+    const refused =
+      Object.entries(patch)
+        .map(([key, v]) => typedRefusal(node, key, v, radius))
+        .find((r) => r !== null) ?? null;
+    setRefusal(refused);
+    if (refused === null) patchNumber(patch);
+  };
+  const fieldCaution = () => {
+    if (refusal === null) return {};
+    const fu = u.at(scope, 'length');
+    const least = withUnit(fmtUpTo(fu.toUi(2 * MIN_BORE_RADIUS), 3), fu.sym);
+    return { caution: t(refusal, { least }) };
+  };
   const autoFlag = f.auto?.flag ?? '';
   const autoProp = () =>
     f.auto
@@ -425,7 +474,7 @@ export function FieldRow({ node, field: f, onChange, onCommit, stageBelow }: Nod
       return inUnit('angle', degToRad(f.step ?? 5), min === undefined ? undefined : (fu) => fu.toUi(min), max);
     }
     case 'bore':
-      return numeric(boreProps({ node, f, u, scope, patchNumber }));
+      return numeric({ ...boreProps({ node, f, u, scope, patchNumber: patchLimited }), ...fieldCaution() });
     case 'derived':
       return numeric(derivedProps({ node, f, u, scope, patchNumber }));
     default: {
@@ -443,9 +492,12 @@ export function FieldRow({ node, field: f, onChange, onCommit, stageBelow }: Nod
         step: fu.step(0.0005),
         ...range,
         ...autoProp(),
+        ...fieldCaution(),
         onChange: (v) => {
           const si = fu.toSi(v, (s) => s / k);
-          patchNumber({ [f.key]: si === null ? si : clampToBounds(node, bounds, si) });
+          patchLimited({
+            [f.key]: si === null ? si : clampToBounds(node, bounds, si),
+          });
         },
       });
     }

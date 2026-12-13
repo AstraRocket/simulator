@@ -100,6 +100,11 @@ export class DesignLibrary {
     return parseJsonList(await this.getChecked(INDEX_KEY), isMeta).some((m) => m.id === id) ? id : null;
   }
 
+  /** As `list`, but rejects on a failed read instead of reading it as an empty library. */
+  async listChecked(): Promise<DesignMeta[]> {
+    return parseJsonList(await this.getChecked(INDEX_KEY), isMeta).sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
   private async getChecked(key: string): Promise<string | null> {
     return this.kv.getChecked ? await this.kv.getChecked(key) : await this.kv.get(key);
   }

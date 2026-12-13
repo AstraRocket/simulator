@@ -18,11 +18,11 @@ window.matchMedia = ((query: string) => ({
 
 afterEach(cleanup);
 
-function bounds(): Record<string, [number, number]> {
-  const out: Record<string, [number, number]> = {};
+function bounds(): Record<string, [number, string | null]> {
+  const out: Record<string, [number, string | null]> = {};
   for (const name of ['Time step', 'Max sim time', 'Max angle step']) {
     const box = screen.getByRole('spinbutton', { name });
-    out[name] = [Number(box.getAttribute('min')), Number(box.getAttribute('max'))];
+    out[name] = [Number(box.getAttribute('min')), box.getAttribute('max')];
   }
   return out;
 }
@@ -36,9 +36,10 @@ describe('the solver boxes', () => {
     const override = bounds();
 
     expect(override).toEqual(global);
-    expect(global['Time step']).toEqual([SIM_BOUNDS.timeStep.min, SIM_BOUNDS.timeStep.max]);
-    expect(global['Max sim time']).toEqual([SIM_BOUNDS.maxTime.min, SIM_BOUNDS.maxTime.max]);
+    expect(global['Time step']).toEqual([SIM_BOUNDS.timeStep.min, String(SIM_BOUNDS.timeStep.max)]);
+    // Desktop sets no ceiling on the max time.
+    expect(global['Max sim time']).toEqual([SIM_BOUNDS.maxTime.min, null]);
     // Shown in degrees, stored in radians.
-    expect(global['Max angle step']![1]).toBeCloseTo((SIM_BOUNDS.maxAngleStep.max * 180) / Math.PI, 6);
+    expect(Number(global['Max angle step']![1])).toBeCloseTo((SIM_BOUNDS.maxAngleStep.max * 180) / Math.PI, 6);
   });
 });

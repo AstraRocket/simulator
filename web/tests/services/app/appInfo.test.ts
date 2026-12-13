@@ -2,7 +2,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { engineJavaDir } from '../../../scripts/lib/engineCheckouts.mjs';
 import { defaultDesignName, designNameOf, isPreRelease, LOGO_URL } from '../../../src/services/app/appInfo';
+
+const ENGINE_JAVA = engineJavaDir();
 
 describe('isPreRelease', () => {
   it('is true for pre-1.0 (major 0) versions', () => {
@@ -23,8 +26,9 @@ describe('isPreRelease', () => {
   });
 });
 
-describe('engine-java/extract/UPSTREAM', () => {
-  const text = readFileSync(resolve(process.cwd(), '../engine-java/extract/UPSTREAM'), 'utf8');
+// Read from an engine-java checkout; skipped without one.
+describe.skipIf(!ENGINE_JAVA)('engine-java/extract/UPSTREAM', () => {
+  const text = ENGINE_JAVA ? readFileSync(join(ENGINE_JAVA, 'extract/UPSTREAM'), 'utf8') : '';
   const field = (key: string) =>
     text
       .split('\n')

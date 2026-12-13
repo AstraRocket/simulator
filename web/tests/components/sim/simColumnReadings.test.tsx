@@ -141,8 +141,8 @@ describe('simulation table headings', () => {
     expect(simColumnLabel('gone', t, u)).toBe('gone');
   });
 
-  it('fills the weathercock angle into the max wind heading', () => {
-    expect(simColumnLabel('maxWind', t, u)).toMatch(/^Max wind for 20\s?°$/);
+  it('fills the weathercock angle into the max wind heading and marks it an estimate', () => {
+    expect(simColumnLabel('maxWind', t, u)).toMatch(/^Max wind for 20\s?° \(est\.\)$/);
   });
 });
 

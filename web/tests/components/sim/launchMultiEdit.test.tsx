@@ -21,7 +21,7 @@ function Editor() {
 describe('editing the wind of several simulations at once', () => {
   beforeEach(() => {
     st().resetWorkspace();
-    while (st().sims.length > 1) st().deleteSim(st().sims[st().sims.length - 1]!.id);
+    while (st().sims.length > 1) st().deleteSims([st().sims[st().sims.length - 1]!.id]);
     const a = st().sims[0]!.id;
     st().renameSim(a, 'A');
     st().setActiveId(a);

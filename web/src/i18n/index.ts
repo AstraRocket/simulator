@@ -75,7 +75,7 @@ setUiText(
   () => i18n.resolvedLanguage || 'en',
 );
 
-export const LANGUAGE_WAIT_MS = 3000;
+const LANGUAGE_WAIT_MS = 3000;
 
 /** Asks of `language` itself: until its bundle is in, i18next resolves to English and reports it loaded. */
 export function isLanguageReady(instance: typeof i18n = i18n): boolean {

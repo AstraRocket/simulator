@@ -121,8 +121,8 @@ describe('mountFit', () => {
     expect(mountFit({ type: 'innertube', length: 0.07 })!.bore).toBeCloseTo(18, 9);
   });
 
-  it('never reports a negative bore', () => {
-    expect(mountFit({ type: 'innertube', outerRadius: 0.01, thickness: 0.02 })!.bore).toBe(0);
+  it('reports no bore for a mount the cleanup made solid', () => {
+    expect(mountFit({ type: 'innertube', outerRadius: 0.01, thickness: 0.01 })!.bore).toBe(0);
   });
 });
 

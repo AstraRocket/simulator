@@ -21,7 +21,10 @@ function innerDiameter(n: ComponentNode): number | undefined {
   return innerR > 0 ? innerR * 2 : undefined;
 }
 
-/** As desktop's `ComponentPresetChooserDialog`: a flipped nose cone's aft column matches the part ahead. */
+/**
+ * As desktop's `ComponentPresetChooserDialog`, except a flipped nose cone: its aft column (its base) matches the aft end
+ * of the part ahead, which it meets. Desktop reads that part's fore end (`docs/CODE_QUALITY.md`).
+ */
 function neighborMatches(tree: RocketTree, node: ComponentNode): Pick<FitContext, 'foreMatch' | 'aftMatch'> {
   if (node.type !== 'bodytube' && node.type !== 'nosecone' && node.type !== 'transition') return {};
   const around = symmetricNeighbors(tree.components).get(node);
@@ -30,7 +33,7 @@ function neighborMatches(tree: RocketTree, node: ComponentNode): Pick<FitContext
   const aftSide = flipped ? around.previous : around.next;
   return {
     foreMatch: around.previous ? endDiameter(around.previous, 'aft') : undefined,
-    aftMatch: aftSide ? endDiameter(aftSide, 'fore') : undefined,
+    aftMatch: aftSide ? endDiameter(aftSide, flipped ? 'aft' : 'fore') : undefined,
   };
 }
 

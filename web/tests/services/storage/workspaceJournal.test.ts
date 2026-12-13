@@ -455,3 +455,98 @@ describe('a journal of what the design already holds', () => {
     expect(journalKeys()).toEqual([]);
   });
 });
+
+describe('after a degraded boot held the boot journal', () => {
+  class BrokenKv extends FakeKv {
+    broken = false;
+    override async get(k: string) {
+      return this.broken ? null : await super.get(k);
+    }
+    async getChecked(k: string) {
+      if (this.broken) throw new Error('IndexedDB read failed');
+      return await super.get(k);
+    }
+  }
+
+  it('journals the next design the user opens, and still keeps the boot journal', async () => {
+    const broken = new BrokenKv();
+    const bootLib = new DesignLibrary(broken);
+    setDesignLibrary(bootLib);
+    const a = await bootLib.create('A', ws('saved'));
+    putJournal(a.id, ws('unsaved'));
+
+    broken.broken = true;
+    setDesignLibrary(new DesignLibrary(broken));
+    const session = new LibraryWorkspaceStore();
+    expect(nameOf(await session.load())).toBe('unsaved');
+
+    session.setActiveId(null);
+    session.saveSync(ws('new-design'));
+    const names = journalKeys().map((k) => nameOf(JSON.parse(localStorage.getItem(k)!).w));
+    expect(names.sort()).toEqual(['new-design', 'unsaved']);
+  });
+});
+
+describe('an index read that fails once at boot', () => {
+  // The active pointer and its check read fine; the read that sorts journals into kept and stale fails.
+  class OnceKv extends FakeKv {
+    indexReads = 0;
+    failAt = -1;
+    override async get(k: string) {
+      try {
+        return await this.getChecked(k);
+      } catch {
+        return null;
+      }
+    }
+    async getChecked(k: string) {
+      if (k === nsKey('designs:index') && this.indexReads++ === this.failAt) throw new Error('IndexedDB read failed');
+      return await super.get(k);
+    }
+  }
+
+  it("keeps another design's journal instead of dropping it as stale", async () => {
+    const once = new OnceKv();
+    const onceLib = new DesignLibrary(once);
+    setDesignLibrary(onceLib);
+    const a = await onceLib.create('A', ws('a'));
+    const b = await onceLib.create('B', ws('b'));
+    await onceLib.setActive(a.id);
+    putJournal(b.id, ws('b-unsaved'));
+
+    once.indexReads = 0;
+    once.failAt = 1;
+    expect(nameOf(await new LibraryWorkspaceStore().load())).toBe('a');
+    expect(journalKeys()).toEqual([`${UNLOAD_KEY}:${b.id}`]);
+
+    once.failAt = -1;
+    expect(nameOf(await new LibraryWorkspaceStore().openActive(b.id))).toBe('b-unsaved');
+  });
+});
+
+describe('a journal replay racing another tab', () => {
+  it("leaves the other tab's save that lands during the replay, and drops the journal", async () => {
+    const a = await lib.create('A', ws('saved'));
+    putJournal(a.id, ws('journal'));
+
+    // Another tab saves between the replay's stamp check and its write (the read of the stored blob is between).
+    const other = new DesignLibrary(kv);
+    const racing = new (class extends DesignLibrary {
+      raced = false;
+      override async read(id: string) {
+        const out = await super.read(id);
+        if (!this.raced) {
+          this.raced = true;
+          await new Promise((r) => setTimeout(r, 2));
+          await other.write(id, 'A', ws('other-tab'), 'tab-b');
+        }
+        return out;
+      }
+    })(kv);
+    setDesignLibrary(racing);
+
+    expect(nameOf(await new LibraryWorkspaceStore().openActive(a.id))).toBe('other-tab');
+    expect(nameOf(await lib.read(a.id))).toBe('other-tab');
+    expect(journalKeys()).toEqual([]);
+  });
+});
