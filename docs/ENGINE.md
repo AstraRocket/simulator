@@ -155,14 +155,13 @@ web/src/engine/
   simProtocol.ts          the worker's request and answer types
   astra/                  kernel.ts and design.ts: the loader for engine-astra's kernel .wasm
   vendor/openrocket-engine.mjs   the TeaVM build of engine-java (JS target; the .wasm is in web/public/engine/),
-                          copied by `npm run engines`, committed
-web/public/engine/        the engines' .wasm files, copied by `npm run engines`, committed
-web/engines.json          the versions of the committed engine builds
+                          copied from its release by `npm ci`, gitignored
+web/public/engine/        the engines' .wasm files, copied from their releases by `npm ci`, gitignored
 ```
 
 - **`openrocket`**: one adapter, two loaders.
 - **[engine-astra](https://github.com/AstraRocket/engine-astra)** is its own repo: the Rust kernel only. The web app loads the kernel `.wasm` from `web/public/engine/` through a thin TypeScript loader of its own (`web/src/engine/astra/kernel.ts` and `design.ts`). Everything that computes is in the kernel, which keeps the project rule intact: the numbers come from the engine, not from the app.
-- **The engine builds are committed in the app.** Each engine repo builds into its own `dist/` and checks itself in its own CI. `npm run engines` copies those builds into `web/` and records their versions in `web/engines.json`, and they are committed, so the web app builds without a Rust toolchain or a JDK. Only changing an engine needs them.
+- **The app installs the engines' releases.** Each engine repo builds into its own `dist/`, checks itself in its own CI, and publishes a GitHub release with an npm tarball of that build. `web/package.json` names each tarball's URL, so `npm ci` installs them and copies the files into `web/` (its postinstall), and the web app builds without a Rust toolchain or a JDK. Only changing an engine needs them; `npm run engines` copies an engine checkout's build in to run it unreleased.
 - **`astra` never falls back**, and there is no per-method routing between engines. How a missing read or an unloaded kernel fails is in [engine-astra's README](https://github.com/AstraRocket/engine-astra#readme).
 - **`compare`** is OpenRocket with a checker: it builds on OpenRocket and `astra`, answers with OpenRocket, and logs any difference beyond tolerance. It is for development, never a user setting.
 

@@ -105,14 +105,14 @@ describe('the dependency audit', () => {
 describe('the catalog sync trigger', () => {
   const sync = wf('sync-catalogs.yml');
 
-  it('runs on a push to master that changes the scripts, the workflow or the engine versions', () => {
+  it('runs on a push to master that changes the scripts, the workflow or the engine releases', () => {
     expect(sync).toMatch(
-      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n(?:\s*#.*\n)*\s*- 'web\/engines\.json'\s*\n/m,
+      /^on:\s*\n\s*push:\s*\n\s*branches:\s*\[master\]\s*\n\s*paths:\s*\n\s*- 'web\/scripts\/\*\*'\s*\n\s*- '\.github\/workflows\/sync-catalogs\.yml'\s*\n(?:\s*#.*\n)*\s*- 'web\/package\.json'\s*\n/m,
     );
   });
 
-  it('builds OpenRocket from engine-java at the release engines.json pins', () => {
-    expect(sync).toMatch(/require\('\.\/web\/engines\.json'\)\.java\.version/);
+  it('builds OpenRocket from engine-java at the release web/package.json names', () => {
+    expect(sync).toMatch(/require\('\.\/web\/package\.json'\)\.dependencies\['astrarocket-engine'\]/);
     expect(sync).toMatch(
       /repository: AstraRocket\/engine-java\s*\n\s*ref: \$\{\{ steps\.pin\.outputs\.java \}\}\s*\n\s*path: engine-java/,
     );
@@ -134,13 +134,15 @@ describe('the catalog sync trigger', () => {
     }
   });
 
-  it('has the engine the volume script loads in the checkout, with no step to fetch it', () => {
+  it('has the released engine the volume script loads from `npm ci`, never an engine checkout', () => {
     const script = readFileSync(fileURLToPath(new URL('../../scripts/lib/presetVolume.mjs', import.meta.url)), 'utf8');
     expect(script).toMatch(/new URL\('\.\.\/\.\.\/src\/engine\/vendor\/openrocket-engine\.mjs'/);
     expect(existsSync(fileURLToPath(new URL('../../src/engine/vendor/openrocket-engine.mjs', import.meta.url)))).toBe(
       true,
     );
-    expect(sync).not.toMatch(/run: npm run engines/);
+    // `npm ci`'s postinstall copies the released engine in; `npm run engines` would take an engine checkout's.
+    expect(sync).toMatch(/run: npm ci\s*$/m);
+    expect(sync).not.toMatch(/run: npm run engines\s*$/m);
   });
 
   it('keeps the schedule, the manual run and the no-cancel concurrency group', () => {
@@ -225,5 +227,33 @@ describe('every job has a timeout', () => {
 
   it('leaves no cap at the 360-minute default by writing it out', () => {
     for (const f of FILES) expect(wf(f), f).not.toMatch(/timeout-minutes:\s*360/);
+  });
+});
+
+describe('the released engines', () => {
+  const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')) as {
+    scripts: Record<string, string>;
+    dependencies: Record<string, string>;
+  };
+
+  it('installs each engine from its GitHub release tarball, the tag and the file at one version', () => {
+    for (const [name, repo] of [
+      ['astrarocket-engine-astra', 'engine-astra'],
+      ['astrarocket-engine', 'engine-java'],
+    ] as const) {
+      expect(pkg.dependencies[name], name).toMatch(
+        new RegExp(`^https://github\\.com/AstraRocket/${repo}/releases/download/v([\\d.]+)/${name}-\\1\\.tgz$`),
+      );
+    }
+  });
+
+  it('copies them into web/ on every install', () => {
+    expect(pkg.scripts['postinstall']).toBe('node scripts/copy-engines.mjs --release');
+  });
+
+  it('runs a full install in every web job, so the postinstall always copies them in', () => {
+    for (const f of readdirSync(fileURLToPath(new URL('../../../.github/workflows', import.meta.url)))) {
+      expect(wf(f), f).not.toContain('path: web/node_modules');
+    }
   });
 });

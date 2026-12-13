@@ -7,9 +7,9 @@ name: Gates
 # typecheck (website) run in parallel, and the PR is gated on all of them. The test
 # jobs are split three ways, each slice on its own runner, so the wait is one slice,
 # not the whole job. The full e2e suite and the service worker checks (update-flow)
-# run by hand from e2e-full.yml. The engines are not built here: their builds are
-# committed in web/ (`npm run engines` copies them from the engine checkouts), and
-# engine-astra and engine-java run their own checks.
+# run by hand from e2e-full.yml. The engines are not built here: `npm ci` installs
+# the releases web/package.json names (their GitHub release tarballs) and copies
+# them into web/, and engine-astra and engine-java run their own checks.
 #
 # Callers decide WHEN this runs; this file only says WHAT runs. It has no
 # trigger of its own and cannot be run directly.
@@ -40,16 +40,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # node_modules from the cache; `npm ci` only when the lockfile changed.
-      - id: web-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: web/node_modules
-          key: web-modules-${{ runner.os }}-node24-${{ hashFiles('web/package-lock.json') }}
-
-      - if: steps.web-modules.outputs.cache-hit != 'true'
-        run: npm ci
+      # Always a full install: its postinstall copies in the released engines web/package.json names.
+      - run: npm ci
 
       # The three parts of `npm run build`, one per runner. `npm run test:quick` runs
       # typecheck and lint locally and adds the unit suite, which is the unit job below:
@@ -78,16 +73,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # node_modules from the cache; `npm ci` only when the lockfile changed.
-      - id: web-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: web/node_modules
-          key: web-modules-${{ runner.os }}-node24-${{ hashFiles('web/package-lock.json') }}
-
-      - if: steps.web-modules.outputs.cache-hit != 'true'
-        run: npm ci
+      # Always a full install: its postinstall copies in the released engines web/package.json names.
+      - run: npm ci
 
       - run: npm run ${{ matrix.check }}
 
@@ -111,16 +101,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # node_modules from the cache; `npm ci` only when the lockfile changed.
-      - id: web-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: web/node_modules
-          key: web-modules-${{ runner.os }}-node24-${{ hashFiles('web/package-lock.json') }}
-
-      - if: steps.web-modules.outputs.cache-hit != 'true'
-        run: npm ci
+      # Always a full install: its postinstall copies in the released engines web/package.json names.
+      - run: npm ci
 
       - run: npx vitest run --shard=${{ matrix.shard }}/3
 
@@ -138,16 +123,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # node_modules from the cache; `npm ci` only when the lockfile changed.
-      - id: web-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: web/node_modules
-          key: web-modules-${{ runner.os }}-node24-${{ hashFiles('web/package-lock.json') }}
-
-      - if: steps.web-modules.outputs.cache-hit != 'true'
-        run: npm ci
+      # Always a full install: its postinstall copies in the released engines web/package.json names.
+      - run: npm ci
 
       # `websiteFooter.test.ts` loads the docs site's config, whose tsconfig extends `@docusaurus/tsconfig`.
       - id: website-modules
@@ -191,16 +171,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # node_modules from the cache; `npm ci` only when the lockfile changed.
-      - id: web-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: web/node_modules
-          key: web-modules-${{ runner.os }}-node24-${{ hashFiles('web/package-lock.json') }}
-
-      - if: steps.web-modules.outputs.cache-hit != 'true'
-        run: npm ci
+      # Always a full install: its postinstall copies in the released engines web/package.json names.
+      - run: npm ci
 
       - name: Check the image matches Playwright
         run: |

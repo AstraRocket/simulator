@@ -1,18 +1,21 @@
 #!/usr/bin/env node
-// Copies the engine builds the app loads from the engine checkouts' dist/ folders into web/ (DESTINATION in
-// engineFiles.mjs), and writes each engine's version, and the OpenRocket build engine-java extracts from, into
-// engines.json for the About dialog and the docs. The copied files are committed: CI and the deploy use them as they
-// are. Build each engine in its own checkout first (`npm run build` there).
-//   npm run engines
-// ENGINE_ASTRA / ENGINE_JAVA name a checkout; unset, the folder beside the simulator is used (engineCheckouts.mjs).
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Copies the engine builds the app loads into web/ (DESTINATION in engineFiles.mjs), from one of two places:
+//   --release (postinstall)    the released engines npm installed (PACKAGES in engineFiles.mjs; their tarball URLs
+//                              are in package.json). So `npm ci` puts the released engines in place.
+//   npm run engines            the engine checkouts' dist/ folders, to run the app and its tests on engine work that
+//                              is not released yet. Build each engine in its own checkout first (`npm run build`
+//                              there). ENGINE_ASTRA / ENGINE_JAVA name a checkout; unset, the folder beside the
+//                              simulator is used (engineCheckouts.mjs). The next `npm ci` puts the releases back.
+// The copied files are not committed (.gitignore).
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
-import { DESTINATION, PINS, WEB } from './lib/engineFiles.mjs';
+import { DESTINATION, PACKAGES, WEB, installedPackage } from './lib/engineFiles.mjs';
 import { requireEngineAstra, requireEngineJava } from './lib/engineCheckouts.mjs';
 
-const astraDir = requireEngineAstra();
-const javaDir = requireEngineJava();
+const release = process.argv.includes('--release');
+const astraDir = release ? installedPackage(PACKAGES.astra) : requireEngineAstra();
+const javaDir = release ? installedPackage(PACKAGES.java) : requireEngineJava();
 
 /**
  * @param {string} dir
@@ -22,7 +25,11 @@ function copy(dir, files) {
   for (const file of files) {
     const src = join(dir, 'dist', file);
     if (!existsSync(src)) {
-      console.error(`copy-engines: ${src} is missing. Run \`npm run build\` in ${dir} first.`);
+      console.error(
+        release
+          ? `copy-engines: ${src} is missing from the installed package.`
+          : `copy-engines: ${src} is missing. Run \`npm run build\` in ${dir} first.`,
+      );
       process.exit(1);
     }
     const dest = join(WEB, DESTINATION[file]);
@@ -34,38 +41,3 @@ function copy(dir, files) {
 
 copy(astraDir, ['astra-kernel.wasm']);
 copy(javaDir, ['openrocket-engine.mjs', 'openrocket-engine.wasm', 'openrocket-engine.wasm-runtime.js']);
-
-// The [package] version in kernel/Cargo.toml, the kernel's only copy of it.
-const cargo = readFileSync(join(astraDir, 'kernel', 'Cargo.toml'), 'utf8');
-const astraVersion = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/ms.exec(cargo)?.[1];
-if (!astraVersion) throw new Error(`copy-engines: no [package] version in ${astraDir}/kernel/Cargo.toml`);
-
-const javaVersion = /** @type {{ version?: string }} */ (
-  JSON.parse(readFileSync(join(javaDir, 'package.json'), 'utf8'))
-).version;
-if (!javaVersion) throw new Error(`copy-engines: no version in ${javaDir}/package.json`);
-
-// extract/UPSTREAM's `key = value` lines: the OpenRocket commit engine-java is extracted from.
-const upstream = new Map(
-  readFileSync(join(javaDir, 'extract', 'UPSTREAM'), 'utf8')
-    .split('\n')
-    .map((line) => /^(\w+)\s*=\s*(\S+)/.exec(line))
-    .filter((m) => m !== null)
-    .map((m) => [m[1], m[2]]),
-);
-const field = (/** @type {string} */ key) => {
-  const value = upstream.get(key);
-  if (!value) throw new Error(`copy-engines: ${javaDir}/extract/UPSTREAM has no \`${key}\` line`);
-  return value;
-};
-
-/** @type {import('./lib/engineFiles.mjs').EngineVersions} */
-const versions = {
-  astra: { version: astraVersion },
-  java: {
-    version: javaVersion,
-    openrocket: { repo: field('repo'), ref: field('ref'), date: field('date'), describe: field('describe') },
-  },
-};
-writeFileSync(PINS, `${JSON.stringify(versions, null, 2)}\n`);
-console.log(`copy-engines: astra ${astraVersion}, engine-java ${javaVersion} -> engines.json`);

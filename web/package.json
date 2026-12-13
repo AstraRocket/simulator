@@ -1,10 +1,10 @@
 {
   "name": "astrarocket-web",
-  "version": "0.5.64",
+  "version": "0.5.65",
   "version_major": 0,
   "version_minor": 5,
-  "version_patch": 64,
-  "version_date": "12/12/2026",
+  "version_patch": 65,
+  "version_date": "12/13/2026",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -42,6 +42,7 @@
     "docs:build": "node scripts/build-docs.mjs",
     "dupes": "jscpd",
     "engines": "node scripts/copy-engines.mjs",
+    "postinstall": "node scripts/copy-engines.mjs --release",
     "gate:e2e": "playwright test",
     "gate:e2e:core": "node scripts/e2e-core.mjs",
     "test:e2e:sections": "node scripts/e2e-sections.mjs",
@@ -91,6 +92,8 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "astrarocket-engine": "https://github.com/AstraRocket/engine-java/releases/download/v0.2.1/astrarocket-engine-0.2.1.tgz",
+    "astrarocket-engine-astra": "https://github.com/AstraRocket/engine-astra/releases/download/v0.3.1/astrarocket-engine-astra-0.3.1.tgz",
     "fflate": "^0.8.3",
     "i18next": "^27.1.3",
     "i18next-browser-languagedetector": "^8.3.0",

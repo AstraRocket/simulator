@@ -13,6 +13,10 @@ web/node_modules/
 web/dist/
 # The build harnesses (web/scripts/check-*.mjs) build here and remove it when they finish.
 web/dist-*/
+# The engine builds: `npm ci` copies in the released engines package.json names,
+# and `npm run engines` those of the engine checkouts beside the simulator.
+web/public/engine/
+web/src/engine/vendor/
 *.local
 # TypeScript incremental build state: the typecheck runs `tsc --noEmit` and
 # reads none, and an editor that writes one would make it a diff on every run.
