@@ -1,5 +1,5 @@
 // astra's validation scorecard (docs/ENGINE.md, slice 3c).
-//   npm run score:astra   score engine-java/validation's anchors on astra, classic and supersonic, gated by its
+//   npm run score:astra   score engine-java/validation's anchors on astra, classic and the MMRocket model, gated by its
 //                         floors.json, and write the scorecards to engine-astra/validation/
 // Needs both checkouts: ENGINE_JAVA and ENGINE_ASTRA, or the repos beside the simulator.
 import { spawnSync } from 'node:child_process';

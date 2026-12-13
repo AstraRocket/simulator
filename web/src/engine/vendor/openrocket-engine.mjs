@@ -16284,14 +16284,21 @@ ioca_BarrowmanDragCalculator__clinit_ = () => {
 };
 function ioca_RASAeroDragCalculator() {
     let a = this; ioca_BarrowmanDragCalculator.call(a);
-    a.$supersonicAero0 = 0;
-    a.$rogersKbf1 = 0;
+    a.$supersonicAero1 = 0;
+    a.$rogersKbf = 0;
     a.$stubbyNoseFloor1 = 0;
 }
-let ioca_RASAeroDragCalculator__init_0 = $this => {
+let ioca_RASAeroDragCalculator_R100_MACH = null,
+ioca_RASAeroDragCalculator_R100_BASE_CD = null,
+ioca_RASAeroDragCalculator_$callClinit = () => {
+    ioca_RASAeroDragCalculator_$callClinit = $rt_eraseClinit(ioca_RASAeroDragCalculator);
+    ioca_RASAeroDragCalculator__clinit_();
+},
+ioca_RASAeroDragCalculator__init_0 = $this => {
+    ioca_RASAeroDragCalculator_$callClinit();
     ioca_BarrowmanDragCalculator__init_($this);
-    $this.$supersonicAero0 = 0;
-    $this.$rogersKbf1 = 0;
+    $this.$supersonicAero1 = 0;
+    $this.$rogersKbf = 0;
     $this.$stubbyNoseFloor1 = 0;
 },
 ioca_RASAeroDragCalculator__init_ = () => {
@@ -16300,10 +16307,10 @@ ioca_RASAeroDragCalculator__init_ = () => {
     return var_0;
 },
 ioca_RASAeroDragCalculator_setSupersonicAero = ($this, $enabled) => {
-    $this.$supersonicAero0 = $enabled;
+    $this.$supersonicAero1 = $enabled;
 },
 ioca_RASAeroDragCalculator_setRogersKbf = ($this, $enabled) => {
-    $this.$rogersKbf1 = $enabled;
+    $this.$rogersKbf = $enabled;
 },
 ioca_RASAeroDragCalculator_setStubbyNoseFloor = ($this, $enabled) => {
     $this.$stubbyNoseFloor1 = $enabled;
@@ -16313,31 +16320,51 @@ ioca_RASAeroDragCalculator_createCalcObject = ($this, $comp) => {
     $calc = ioca_BarrowmanDragCalculator_createCalcObject($this, $comp);
     if ($calc instanceof iocab_FinSetCalc) {
         var$3 = $calc;
-        var$3.$setRogersKbf($this.$rogersKbf1);
-        var$3.$setSupersonicAero($this.$supersonicAero0);
+        var$3.$setRogersKbf($this.$rogersKbf);
+        var$3.$setSupersonicAero($this.$supersonicAero1);
     } else if ($calc instanceof iocab_SymmetricComponentCalc) {
         var$3 = $calc;
-        var$3.$setSupersonicAero($this.$supersonicAero0);
+        var$3.$setRogersKbf($this.$rogersKbf);
+        var$3.$setSupersonicAero($this.$supersonicAero1);
         var$3.$setStubbyNoseFloor($this.$stubbyNoseFloor1);
     }
     return $calc;
 },
 ioca_RASAeroDragCalculator_effectiveBaseCD = ($this, $mach) => {
-    let $cd;
+    let $cd, $upper, $lower, $fraction, $r100;
     $cd = ioca_BarrowmanDragCalculator_effectiveBaseCD($this, $mach);
-    if ($this.$supersonicAero0 && $mach > 1.0)
+    if ($this.$supersonicAero1 && $mach > 1.0)
         $cd = jl_Math_min($cd, 1.2 / ($mach * $mach));
+    if (!(!$this.$rogersKbf && !$this.$supersonicAero1) && $mach >= 1.3 && $mach <= 4.0) {
+        $upper = 1;
+        while (true) {
+            ioca_RASAeroDragCalculator_$callClinit();
+            if ($upper >= (ioca_RASAeroDragCalculator_R100_MACH.data.length - 1 | 0))
+                break;
+            if (!($mach > ioca_RASAeroDragCalculator_R100_MACH.data[$upper]))
+                break;
+            $upper = $upper + 1 | 0;
+        }
+        $lower = $upper - 1 | 0;
+        $fraction = ($mach - ioca_RASAeroDragCalculator_R100_MACH.data[$lower]) / (ioca_RASAeroDragCalculator_R100_MACH.data[$upper] - ioca_RASAeroDragCalculator_R100_MACH.data[$lower]);
+        $r100 = ioca_RASAeroDragCalculator_R100_BASE_CD.data[$lower] + $fraction * (ioca_RASAeroDragCalculator_R100_BASE_CD.data[$upper] - ioca_RASAeroDragCalculator_R100_BASE_CD.data[$lower]);
+        $cd = jl_Math_max($cd, $r100);
+    }
     return $cd;
 },
 ioca_RASAeroDragCalculator_turbulentCompressibility = ($this, $mach) => {
     let $c2, $cVD, $t;
     $c2 = ioca_BarrowmanDragCalculator_turbulentCompressibility($this, $mach);
-    if ($this.$supersonicAero0 && $mach > 3.5) {
+    if ($this.$supersonicAero1 && $mach > 3.5) {
         $cVD = 1.0 / jl_Math_pow(1.0 + 0.144 * iocu_MathUtil_pow2($mach), 0.65);
         $t = iocu_MathUtil_clamp(($mach - 3.5) / 1.0, 0.0, 1.0);
         $c2 = $c2 * (1.0 - $t) + $cVD * $t;
     }
     return $c2;
+},
+ioca_RASAeroDragCalculator__clinit_ = () => {
+    ioca_RASAeroDragCalculator_R100_MACH = $rt_createDoubleArrayFromData([1.3, 1.5, 1.7, 1.95, 2.0, 2.3, 2.36, 2.55, 3.0, 3.5, 3.9, 4.0]);
+    ioca_RASAeroDragCalculator_R100_BASE_CD = $rt_createDoubleArrayFromData([0.189, 0.178, 0.165, 0.1514, 0.1475, 0.1287, 0.1255, 0.1153, 0.0953, 0.0779, 0.0662, 0.0638]);
 };
 function iocl_Warning$LowSpeedMainDeployment() {
     iocl_Warning.call(this);
@@ -20257,9 +20284,11 @@ function iocab_SymmetricComponentCalc() {
     a.$planformCenter = 0.0;
     a.$wetArea0 = 0.0;
     a.$sinphi = 0.0;
-    a.$supersonicAero1 = 0;
+    a.$jointSinphi = 0.0;
+    a.$supersonicAero0 = 0;
     a.$isNoseShape = 0;
     a.$stubbyNoseFloor0 = 0;
+    a.$rogersKbf0 = 0;
     a.$isTube = 0;
     a.$cnaCache = 0.0;
     a.$cpCache = 0.0;
@@ -20287,7 +20316,13 @@ iocab_SymmetricComponentCalc_$callClinit = () => {
     iocab_SymmetricComponentCalc__clinit_();
 },
 iocab_SymmetricComponentCalc_setSupersonicAero = ($this, $enabled) => {
-    $this.$supersonicAero1 = $enabled;
+    $this.$supersonicAero0 = $enabled;
+},
+iocab_SymmetricComponentCalc_setRogersKbf = ($this, $enabled) => {
+    $this.$rogersKbf0 = $enabled;
+},
+iocab_SymmetricComponentCalc_waveSinphi = $this => {
+    return !$this.$rogersKbf0 && !$this.$supersonicAero0 ? $this.$sinphi : $this.$jointSinphi;
 },
 iocab_SymmetricComponentCalc_setStubbyNoseFloor = ($this, $enabled) => {
     $this.$stubbyNoseFloor0 = $enabled;
@@ -20296,9 +20331,10 @@ iocab_SymmetricComponentCalc__init_0 = ($this, $c) => {
     let var$2, var$3, var$4, $component, $componentMaxR, $r;
     iocab_SymmetricComponentCalc_$callClinit();
     iocab_RocketComponentCalc__init_($this, $c);
-    $this.$supersonicAero1 = 0;
+    $this.$supersonicAero0 = 0;
     $this.$isNoseShape = 0;
     $this.$stubbyNoseFloor0 = 0;
+    $this.$rogersKbf0 = 0;
     $this.$isTube = 0;
     $this.$cnaCache = NaN;
     $this.$cpCache = NaN;
@@ -20336,6 +20372,7 @@ iocab_SymmetricComponentCalc__init_0 = ($this, $c) => {
         $this.$param = 0.0;
         $this.$frontalArea = 0.0;
         $this.$sinphi = 0.0;
+        $this.$jointSinphi = 0.0;
     } else {
         if (!($component instanceof iocr_Transition)) {
             var$2 = new jl_UnsupportedOperationException;
@@ -20350,6 +20387,7 @@ iocab_SymmetricComponentCalc__init_0 = ($this, $c) => {
         $this.$param = var$2.$getShapeParameter();
         $this.$frontalArea = jl_Math_abs(3.141592653589793 * ($this.$foreRadius * $this.$foreRadius - $this.$aftRadius * $this.$aftRadius));
         $r = $component.$getRadius0(0.99 * $this.$length5);
+        $this.$jointSinphi = ($this.$aftRadius - $r) / iocu_MathUtil_hypot($this.$aftRadius - $r, 0.01 * $this.$length5);
         var$2 = $this.$shape;
         iocr_Transition$Shape_$callClinit();
         if (jl_Enum_equals(var$2, iocr_Transition$Shape_OGIVE) && $this.$param === 1.0)
@@ -20381,7 +20419,7 @@ iocab_SymmetricComponentCalc_calculateNonaxialForces = ($this, $conditions, $tra
         }
     }
     $cnaEff = $this.$cnaCache;
-    if ($this.$supersonicAero1 && !$this.$isTube && $this.$isNoseShape) {
+    if ($this.$supersonicAero0 && !$this.$isTube && $this.$isNoseShape) {
         $m = $conditions.$getMach();
         if ($m > 1.0) {
             var$12 = $this.$shape;
@@ -20427,7 +20465,7 @@ iocab_SymmetricComponentCalc_calculateFrictionCD = ($this, $conditions, $compone
     return $componentCf * $this.$wetArea0 / $conditions.$getRefArea();
 },
 iocab_SymmetricComponentCalc_calculatePressureCD = ($this, $conditions, $stagnationCD, $baseCD, $warnings) => {
-    let $cdSub, $machB, $theta, $frontalRatio, $cdPeak, $t, $s, $mach, $mEnd, $cd, $coeff, var$16, var$17, var$18, var$19;
+    let $cdSub, $machB, $theta, $frontalRatio, $cdPeak, $t, $s, $mach, $mEnd, $cd, $coeff;
     if (iocu_MathUtil_equals($this.$foreRadius, $this.$aftRadius))
         return 0.0;
     if ($this.$length5 < 0.001) {
@@ -20444,7 +20482,7 @@ iocab_SymmetricComponentCalc_calculatePressureCD = ($this, $conditions, $stagnat
                 $cdSub = $cdSub * (3.0 - $this.$fineness) / 2.0;
         }
         $machB = $conditions.$getMach();
-        if ($this.$supersonicAero1 && !($machB <= 0.9)) {
+        if ($this.$supersonicAero0 && !($machB <= 0.9)) {
             $theta = jl_Math_min(jl_Math_atan2($this.$foreRadius - $this.$aftRadius, $this.$length5), 0.349);
             $frontalRatio = $this.$frontalArea / $conditions.$getRefArea();
             $cdPeak = iocab_SymmetricComponentCalc_pmExpansionCp(1.2, $theta) * $frontalRatio;
@@ -20461,7 +20499,7 @@ iocab_SymmetricComponentCalc_calculatePressureCD = ($this, $conditions, $stagnat
     if ($this.$interpolator0 === null)
         iocab_SymmetricComponentCalc_calculateNoseInterpolator($this);
     $mach = $conditions.$getMach();
-    if ($this.$supersonicAero1 && $mach > iocab_SymmetricComponentCalc_interpolatorMaxMach($this)) {
+    if ($this.$supersonicAero0 && $mach > iocab_SymmetricComponentCalc_interpolatorMaxMach($this)) {
         $mEnd = iocab_SymmetricComponentCalc_interpolatorMaxMach($this);
         if ($this.$fleemanNose)
             $cd = (1.59 + 1.83 / ($mach * $mach)) * $this.$fleemanN;
@@ -20472,11 +20510,8 @@ iocab_SymmetricComponentCalc_calculatePressureCD = ($this, $conditions, $stagnat
             $t = iocu_MathUtil_clamp(($mach - 4.0) / 4.0, 0.0, 1.0);
             if ($t > 0.0)
                 $coeff = 2.1 * (1.0 - $t) + iocab_SymmetricComponentCalc_stagnationCpMax($mach) * $t;
-            var$16 = $this.$analyticMul;
-            var$17 = $coeff * iocu_MathUtil_pow2($this.$sinphi);
-            var$18 = 0.5 * $this.$sinphi;
-            var$19 = $mach * $mach - 1.0;
-            $cd = var$16 * (var$17 + var$18 / iocu_MathUtil_safeSqrt(var$19));
+            $s = iocab_SymmetricComponentCalc_waveSinphi($this);
+            $cd = $this.$analyticMul * ($coeff * iocu_MathUtil_pow2($s) + 0.5 * $s / iocu_MathUtil_safeSqrt($mach * $mach - 1.0));
         }
     } else
         $cd = $this.$interpolator0.$getValue2($mach);
@@ -20531,7 +20566,7 @@ iocab_SymmetricComponentCalc_interpolatorMaxMach = $this => {
     return var$2[var$2.length - 1 | 0];
 },
 iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
-    let $int1, $int2, $p, var$4, var$5, var$6, var$7, var$8, var$9, $int3, var$11, var$12, var$13, $m, $tableShape, $log4, $stag, $min, $minValue, $cdMach0, $minDeriv, var$22, $b, $a;
+    let $int1, $int2, $p, var$4, var$5, var$6, var$7, var$8, var$9, $int3, var$11, var$12, var$13, $m, var$15, $tableShape, $log4, $stag, $min, $minValue, $cdMach0, $minDeriv, $b, $a;
     a: {
         $int1 = null;
         $int2 = null;
@@ -20545,14 +20580,20 @@ iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
                 $this.$analyticMul = 0.72 * iocu_MathUtil_pow2((-0.5)) + 0.82;
                 break a;
             case 2:
-                if ($this.$supersonicAero1 && $this.$isNoseShape && $this.$param >= 0.35) {
+                if ($this.$supersonicAero0 && $this.$isNoseShape && $this.$param >= 0.35) {
                     $this.$interpolator0 = iocab_SymmetricComponentCalc_calculateFleemanNoseInterpolator($this);
                     break a;
                 }
-                var$4 = $this.$param;
-                var$5 = $this.$fineness;
-                var$6 = 1.0 / iocu_MathUtil_safeSqrt(1.0 + 4.0 * iocu_MathUtil_pow2(var$5));
-                $this.$interpolator0 = iocab_SymmetricComponentCalc_calculateOgiveNoseInterpolator(var$4, var$6);
+                if (!$this.$rogersKbf0 && !$this.$supersonicAero0) {
+                    var$4 = $this.$param;
+                    var$5 = $this.$fineness;
+                    var$6 = 1.0 / iocu_MathUtil_safeSqrt(1.0 + 4.0 * iocu_MathUtil_pow2(var$5));
+                    $this.$interpolator0 = iocab_SymmetricComponentCalc_calculateOgiveNoseInterpolator(var$4, var$6);
+                    $this.$analyticNose = 1;
+                    $this.$analyticMul = 0.72 * iocu_MathUtil_pow2($this.$param - 0.5) + 0.82;
+                    break a;
+                }
+                $this.$interpolator0 = iocab_SymmetricComponentCalc_calculateOgiveNoseInterpolator($this.$param, $this.$jointSinphi);
                 $this.$analyticNose = 1;
                 $this.$analyticMul = 0.72 * iocu_MathUtil_pow2($this.$param - 0.5) + 0.82;
                 break a;
@@ -20635,12 +20676,12 @@ iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
                 var$13 = var$13 + 1 | 0;
             }
             var$11 = ($int2.$getXPoints()).data;
-            var$12 = var$11.length;
-            var$13 = 0;
-            while (var$13 < var$12) {
-                $m = var$11[var$13];
+            var$15 = var$11.length;
+            var$12 = 0;
+            while (var$12 < var$15) {
+                $m = var$11[var$12];
                 $int3.$addPoint0($m, $p * $int2.$getValue2($m) + (1.0 - $p) * $int1.$getValue2($m));
-                var$13 = var$13 + 1 | 0;
+                var$12 = var$12 + 1 | 0;
             }
         }
         $tableShape = $int3 === null ? 0 : 1;
@@ -20648,29 +20689,29 @@ iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
             if ($int3 !== null) {
                 $log4 = jl_Math_log($this.$fineness + 1.0) / jl_Math_log(4.0);
                 var$11 = ($int3.$getXPoints()).data;
-                var$12 = var$11.length;
-                var$13 = 0;
+                var$15 = var$11.length;
+                var$12 = 0;
                 while (true) {
-                    if (var$13 >= var$12)
+                    if (var$12 >= var$15)
                         break b;
-                    $m = var$11[var$13];
+                    $m = var$11[var$12];
                     iocab_SymmetricComponentCalc_$callClinit();
                     $stag = iocab_SymmetricComponentCalc_bluntInterpolator.$getValue2($m);
                     $this.$interpolator0.$addPoint0($m, $stag * jl_Math_pow($int3.$getValue2($m) / $stag, $log4));
-                    var$13 = var$13 + 1 | 0;
+                    var$12 = var$12 + 1 | 0;
                 }
             }
         }
         c: {
             $min = ($this.$interpolator0.$getXPoints()).data[0];
             $minValue = $this.$interpolator0.$getValue2($min);
-            $cdMach0 = 0.8 * iocu_MathUtil_pow2($this.$sinphi);
+            $cdMach0 = 0.8 * iocu_MathUtil_pow2(iocab_SymmetricComponentCalc_waveSinphi($this));
             $minDeriv = ($this.$interpolator0.$getValue2($min + 0.01) - $minValue) / 0.01;
             if ($minValue >= 0.001 && $cdMach0 < $minValue - 0.01 && $minDeriv > 0.01) {
                 var$6 = $min * $minDeriv;
-                var$22 = $minValue - $cdMach0;
-                $b = var$6 / var$22;
-                $a = var$22 / jl_Math_pow($min, $b);
+                var$4 = $minValue - $cdMach0;
+                $b = var$6 / var$4;
+                $a = var$4 / jl_Math_pow($min, $b);
                 $m = 0.0;
                 while (true) {
                     if (!($m < $min))
@@ -20680,7 +20721,23 @@ iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
                 }
             }
         }
-        iocab_SymmetricComponentCalc_applyStubbyNoseFloor($this, $this.$interpolator0, $min, $tableShape);
+        d: {
+            e: {
+                var$7 = $this.$interpolator0;
+                var$8 = $this.$shape;
+                iocr_Transition$Shape_$callClinit();
+                if (var$8 === iocr_Transition$Shape_OGIVE) {
+                    if ($this.$rogersKbf0)
+                        break e;
+                    if ($this.$supersonicAero0)
+                        break e;
+                }
+                var$15 = 0;
+                break d;
+            }
+            var$15 = 1;
+        }
+        iocab_SymmetricComponentCalc_applyStubbyNoseFloor($this, var$7, $min, $tableShape, var$15);
         return;
     }
     var$7 = new iocu_BugException;
@@ -20690,9 +20747,9 @@ iocab_SymmetricComponentCalc_calculateNoseInterpolator = $this => {
     iocu_BugException__init_(var$7, jl_StringBuilder_toString(var$9));
     $rt_throw(var$7);
 },
-iocab_SymmetricComponentCalc_applyStubbyNoseFloor = ($this, $interpolator, $min, $tableShape) => {
-    let $cone, $taper, $floor, $m;
-    if ($tableShape && $this.$isNoseShape) {
+iocab_SymmetricComponentCalc_applyStubbyNoseFloor = ($this, $interpolator, $min, $tableShape, $ogiveShape) => {
+    let $cone, $taper, $floor, $m, var$9, var$10, var$11;
+    if (!(!$tableShape && !$ogiveShape) && $this.$isNoseShape) {
         if (!$this.$stubbyNoseFloor0)
             return;
         if ($this.$fineness > 0.0 && !($this.$fineness >= 1.8)) {
@@ -20709,6 +20766,21 @@ iocab_SymmetricComponentCalc_applyStubbyNoseFloor = ($this, $interpolator, $min,
             }
             if ($interpolator.$getValue2($min) < $floor)
                 $interpolator.$addPoint0($min, $floor);
+            a: {
+                if ($ogiveShape) {
+                    var$9 = ($interpolator.$getXPoints()).data;
+                    var$10 = var$9.length;
+                    var$11 = 0;
+                    while (true) {
+                        if (var$11 >= var$10)
+                            break a;
+                        $m = var$9[var$11];
+                        if ($interpolator.$getValue2($m) < $floor)
+                            $interpolator.$addPoint0($m, $floor);
+                        var$11 = var$11 + 1 | 0;
+                    }
+                }
+            }
             return;
         }
         return;
@@ -37208,7 +37280,7 @@ function a_OpenRocketEngine$RocketCtx() {
     a.$fcid1 = null;
     a.$ids = null;
     a.$nozzleDia = null;
-    a.$rogersKbf0 = 0;
+    a.$rogersKbf3 = 0;
     a.$supersonicAero2 = 0;
     a.$stubbyNoseFloor = 0;
 }
@@ -37216,7 +37288,7 @@ let a_OpenRocketEngine$RocketCtx__init_0 = ($this, $rocket, $stage, $fcid) => {
     jl_Object__init_($this);
     $this.$ids = ju_HashMap__init_();
     $this.$nozzleDia = ju_HashMap__init_();
-    $this.$rogersKbf0 = 0;
+    $this.$rogersKbf3 = 0;
     $this.$supersonicAero2 = 0;
     $this.$stubbyNoseFloor = 0;
     $this.$rocket = $rocket;
@@ -40240,6 +40312,7 @@ function iocab_FinSetCalc() {
     a.$span0 = 0.0;
     a.$cosGamma = 0.0;
     a.$cosGammaLead = 0.0;
+    a.$cosGammaTrail = 0.0;
     a.$rollSum = 0.0;
     a.$interferenceFinCount = 0;
     a.$chordLead = null;
@@ -40257,9 +40330,11 @@ function iocab_FinSetCalc() {
     a.$airfoilLeDiamond0 = 0.0;
     a.$airfoilTeDiamond0 = 0.0;
     a.$finLeRadius0 = 0.0;
-    a.$rogersKbf = 0;
+    a.$rogersKbf1 = 0;
     a.$supersonicAero = 0;
     a.$afterbodyFactor = 0.0;
+    a.$ssBridgeInterp = null;
+    a.$ssBridgeInterpTop = 0.0;
 }
 let iocab_FinSetCalc_CNA_SUPERSONIC_B = 0.0,
 iocab_FinSetCalc_K1 = null,
@@ -40271,7 +40346,7 @@ iocab_FinSetCalc_$callClinit = () => {
     iocab_FinSetCalc__clinit_();
 },
 iocab_FinSetCalc_setRogersKbf = ($this, $enabled) => {
-    $this.$rogersKbf = $enabled;
+    $this.$rogersKbf1 = $enabled;
 },
 iocab_FinSetCalc_setSupersonicAero = ($this, $enabled) => {
     $this.$supersonicAero = $enabled;
@@ -40289,15 +40364,18 @@ iocab_FinSetCalc__init_0 = ($this, $component) => {
         $this.$span0 = NaN;
         $this.$cosGamma = NaN;
         $this.$cosGammaLead = NaN;
+        $this.$cosGammaTrail = NaN;
         $this.$rollSum = NaN;
         $this.$interferenceFinCount = (-1);
         $this.$chordLead = $rt_createDoubleArray(48);
         $this.$chordTrail = $rt_createDoubleArray(48);
         $this.$chordLength = $rt_createDoubleArray(48);
         $this.$geometryWarnings = iocl_WarningSet__init_();
-        $this.$rogersKbf = 0;
+        $this.$rogersKbf1 = 0;
         $this.$supersonicAero = 0;
         $this.$afterbodyFactor = 1.0;
+        $this.$ssBridgeInterp = null;
+        $this.$ssBridgeInterpTop = NaN;
         $this.$thickness2 = $component.$getThickness();
         $this.$bodyRadius = $component.$getBodyRadius();
         $this.$finCount0 = $component.$getFinCount();
@@ -40330,27 +40408,74 @@ iocab_FinSetCalc__init_ = var_0 => {
     return var_1;
 },
 iocab_FinSetCalc_calculateAfterbodyFactor = ($this, $component) => {
-    let $rootChord, $parent, $finTopInParent, var$5, $grand, $after, $i, $c;
+    let $rootChord, $parent, $finTopInParent, var$5, $grand, $n, $fore, $aft, $len, $m, $i, $c, $f, $l, $j, var$17, var$18, var$19, var$20, $bodyEnd, $k, var$23;
     $rootChord = $component.$getLength();
     $parent = iocr_RocketComponent_getParent($component);
     if ($parent !== null && $rootChord > 1.0E-8) {
         iocrp_AxialMethod_$callClinit();
         $finTopInParent = $component.$getAxialOffset(iocrp_AxialMethod_TOP);
-        var$5 = jl_Math_max(0.0, $parent.$getLength() - ($finTopInParent + $rootChord));
-        $grand = iocr_RocketComponent_getParent($parent);
-        if ($grand !== null) {
-            $after = 0;
-            $i = 0;
-            while ($i < iocr_RocketComponent_getChildCount($grand)) {
-                $c = iocr_RocketComponent_getChild($grand, $i);
-                if ($c === $parent)
-                    $after = 1;
-                else if ($after && $c instanceof iocr_SymmetricComponent)
-                    var$5 = var$5 + $c.$getLength();
-                $i = $i + 1 | 0;
+        var$5 = $parent.$getLength() - ($finTopInParent + $rootChord);
+        if (var$5 < 0.0 && var$5 > (-1.0E-6))
+            var$5 = 0.0;
+        a: {
+            $grand = iocr_RocketComponent_getParent($parent);
+            if ($grand !== null) {
+                $n = iocr_RocketComponent_getChildCount($grand);
+                $fore = $rt_createDoubleArray($n);
+                $aft = $rt_createDoubleArray($n);
+                $len = $rt_createDoubleArray($n);
+                $m = 0;
+                $i = 0;
+                while ($i < $n) {
+                    $c = iocr_RocketComponent_getChild($grand, $i);
+                    if ($c !== $parent && $c instanceof iocr_SymmetricComponent) {
+                        $f = ($c.$getPosition()).$getX();
+                        $l = $c.$getLength();
+                        $j = $m;
+                        while ($j > 0) {
+                            var$17 = $fore.data;
+                            var$18 = $j - 1 | 0;
+                            if (!(var$17[var$18] > $f))
+                                break;
+                            var$19 = $len.data;
+                            var$20 = $aft.data;
+                            var$17[$j] = var$17[var$18];
+                            var$20[$j] = var$20[var$18];
+                            var$19[$j] = var$19[var$18];
+                            $j = $j + (-1) | 0;
+                        }
+                        var$19 = $len.data;
+                        var$20 = $aft.data;
+                        $fore.data[$j] = $f;
+                        var$20[$j] = $f + $l;
+                        var$19[$j] = $l;
+                        $m = $m + 1 | 0;
+                    }
+                    $i = $i + 1 | 0;
+                }
+                $bodyEnd = ($parent.$getPosition()).$getX() + $parent.$getLength();
+                $k = 0;
+                while ($k < $m) {
+                    var$17 = $fore.data;
+                    if (var$17[$k] > $bodyEnd + 1.0E-6)
+                        break a;
+                    if (var$17[$k] >= $bodyEnd - 1.0E-6) {
+                        var$20 = $aft.data;
+                        var$5 = var$5 + $len.data[$k];
+                        $bodyEnd = jl_Math_max($bodyEnd, var$20[$k]);
+                    } else {
+                        var$17 = $aft.data;
+                        if (var$17[$k] > $bodyEnd) {
+                            var$5 = var$5 + jl_Math_max(0.0, var$17[$k] - $bodyEnd);
+                            $bodyEnd = var$17[$k];
+                        }
+                    }
+                    $k = $k + 1 | 0;
+                }
             }
         }
-        $this.$afterbodyFactor = jl_Math_min(1.0, 0.5 + var$5 / $rootChord);
+        var$23 = jl_Math_max(0.0, var$5);
+        $this.$afterbodyFactor = jl_Math_min(1.0, 0.5 + var$23 / $rootChord);
     } else
         $this.$afterbodyFactor = 1.0;
 },
@@ -40431,7 +40556,7 @@ iocab_FinSetCalc_calculateNonaxialForces = ($this, $conditions, $transform, $for
         $forces.$setCrollDamp(iocab_FinSetCalc_calculateDampingMoment($this, $conditions));
         $forces.$setCroll($forces.$getCrollForce() - $forces.$getCrollDamp());
         $cp = iocu_Coordinate__init_0($finCp, 0.0, 0.0, $fallbackCna);
-        if ($this.$rogersKbf && !$this.$supersonicAero && !$nacaActive && $tau > 0.0) {
+        if ($this.$rogersKbf1 && !$this.$supersonicAero && !$nacaActive && $tau > 0.0) {
             $rootLead = $this.$chordLead.data[0];
             $rootTrail = $this.$chordTrail.data[0];
             if (!(isNaN($rootLead) ? 1 : 0) && !jl_Double_isInfinite($rootLead) && !(isNaN($rootTrail) ? 1 : 0) && !jl_Double_isInfinite($rootTrail))
@@ -40579,6 +40704,7 @@ iocab_FinSetCalc_calculateFinGeometry = ($this, $component) => {
     $this.$macSpan = 0.0;
     $this.$cosGamma = 0.0;
     $this.$cosGammaLead = 0.0;
+    $this.$cosGammaTrail = 0.0;
     $this.$rollSum = 0.0;
     $area = 0.0;
     $radius = ($component.$getFinFront()).$getY();
@@ -40604,6 +40730,10 @@ iocab_FinSetCalc_calculateFinGeometry = ($this, $component) => {
             var$8 = iocu_MathUtil_hypot(var$8, $dy);
             if (var$8 !== 0.0)
                 $this.$cosGammaLead = $this.$cosGammaLead + $dy / var$8;
+            var$8 = $this.$chordTrail.data[$i] - $this.$chordTrail.data[var$9];
+            var$8 = iocu_MathUtil_hypot(var$8, $dy);
+            if (var$8 !== 0.0)
+                $this.$cosGammaTrail = $this.$cosGammaTrail + $dy / var$8;
         }
         $i = $i + 1 | 0;
     }
@@ -40623,6 +40753,7 @@ iocab_FinSetCalc_calculateFinGeometry = ($this, $component) => {
     }
     $this.$cosGamma = $this.$cosGamma / 47.0;
     $this.$cosGammaLead = $this.$cosGammaLead / 47.0;
+    $this.$cosGammaTrail = $this.$cosGammaTrail / 47.0;
 },
 iocab_FinSetCalc_createBodyFinInterferenceModel = ($this, $finSet) => {
     let $trapezoidFinSet, var$3, $bodyTube, $finFront, $bodyEnd, $model, var$8, var$9, var$10, var$11;
@@ -40701,7 +40832,7 @@ iocab_FinSetCalc_calculateBodyFinInterferenceFactor = ($tau, $mach) => {
     return $finInBodyFactor + $bodyContributionWeight * $bodyInFinFactor;
 },
 iocab_FinSetCalc_calculateFinCNa1 = ($this, $conditions) => {
-    let $mach, $ref, var$4, var$5, $alpha, var$7, var$8, var$9, var$10, $sq, $subV, $subD, $sscale, $superV, $superD;
+    let $mach, $ref, var$4, var$5, $alpha, var$7, var$8, var$9, $mTop, $sqS, $subVS, $subDS, $superVS, $superDS, var$16, $sq, $subV, $subD, $superV, $superD;
     $mach = $conditions.$getMach();
     $ref = $conditions.$getRefArea();
     var$4 = $conditions.$getAOA();
@@ -40715,34 +40846,48 @@ iocab_FinSetCalc_calculateFinCNa1 = ($this, $conditions) => {
             var$9 = 1.0 + var$7 * iocu_MathUtil_pow2(iocu_MathUtil_pow2(var$8) / ($this.$finArea * $this.$cosGamma));
             return var$5 / (1.0 + iocu_MathUtil_safeSqrt(var$9)) / $ref;
         }
-        if ($mach >= 1.5) {
-            if ($this.$supersonicAero) {
+        if ($this.$supersonicAero) {
+            $mTop = iocab_FinSetCalc_ssBridgeTopMach($this);
+            if ($mach >= $mTop) {
                 var$5 = $this.$finArea * iocab_FinSetCalc_ssaeroScale($this, $mach);
                 var$4 = iocab_FinSetCalc_k1Analytic($mach) + iocab_FinSetCalc_k2Analytic($mach) * $alpha;
                 var$5 = var$5 * (var$4 + iocab_FinSetCalc_k3Analytic($mach) * iocu_MathUtil_pow2($alpha)) / $ref;
                 return var$5;
             }
+            $sqS = iocu_MathUtil_safeSqrt(1.0 + (1.0 - iocu_MathUtil_pow2(0.9)) * iocu_MathUtil_pow2($this.$span0 * $this.$span0 / ($this.$finArea * $this.$cosGamma)));
+            var$5 = 6.283185307179586 * iocu_MathUtil_pow2($this.$span0) / $ref;
+            var$4 = 1.0 + $sqS;
+            $subVS = var$5 / var$4;
+            var$5 = 5.654866776461628 * jl_Math_pow($this.$span0, 6.0);
+            var$9 = iocu_MathUtil_pow2($this.$finArea * $this.$cosGamma) * $ref * $sqS;
+            $subDS = var$5 / (var$9 * iocu_MathUtil_pow2(var$4));
+            var$5 = $this.$finArea * iocab_FinSetCalc_ssaeroScale($this, $mTop);
+            var$4 = iocab_FinSetCalc_k1Analytic($mTop) + iocab_FinSetCalc_k2Analytic($mTop) * $alpha;
+            $superVS = var$5 * (var$4 + iocab_FinSetCalc_k3Analytic($mTop) * iocu_MathUtil_pow2($alpha)) / $ref;
+            $superDS = $this.$finArea * iocab_FinSetCalc_ssSupersonicCNaSlope($this, $mTop, $alpha) / $ref;
+            return (iocab_FinSetCalc_ssBridge($this, $mTop)).$interpolate2($mach, $rt_createDoubleArrayFromData([$subVS, $superVS, $subDS, $superDS, 0.0]));
+        }
+        if ($mach >= 1.5) {
             var$5 = $this.$finArea;
             iocab_FinSetCalc_$callClinit();
             var$4 = iocab_FinSetCalc_K1.$getValue2($mach) + iocab_FinSetCalc_K2.$getValue2($mach) * $alpha;
-            var$10 = iocab_FinSetCalc_K3;
-            var$5 = var$5 * (var$4 + var$10.$getValue2($mach) * iocu_MathUtil_pow2($alpha)) / $ref;
+            var$16 = iocab_FinSetCalc_K3;
+            var$5 = var$5 * (var$4 + var$16.$getValue2($mach) * iocu_MathUtil_pow2($alpha)) / $ref;
             return var$5;
         }
         $sq = iocu_MathUtil_safeSqrt(1.0 + (1.0 - iocu_MathUtil_pow2(0.9)) * iocu_MathUtil_pow2($this.$span0 * $this.$span0 / ($this.$finArea * $this.$cosGamma)));
-        var$4 = 6.283185307179586 * iocu_MathUtil_pow2($this.$span0) / $ref;
-        var$5 = 1.0 + $sq;
-        $subV = var$4 / var$5;
-        var$4 = 5.654866776461628 * jl_Math_pow($this.$span0, 6.0);
+        var$5 = 6.283185307179586 * iocu_MathUtil_pow2($this.$span0) / $ref;
+        var$4 = 1.0 + $sq;
+        $subV = var$5 / var$4;
+        var$5 = 5.654866776461628 * jl_Math_pow($this.$span0, 6.0);
         var$9 = iocu_MathUtil_pow2($this.$finArea * $this.$cosGamma) * $ref * $sq;
-        $subD = var$4 / (var$9 * iocu_MathUtil_pow2(var$5));
-        $sscale = !$this.$supersonicAero ? 1.0 : iocab_FinSetCalc_ssaeroScale($this, 1.5);
-        var$4 = $sscale * $this.$finArea;
+        $subD = var$5 / (var$9 * iocu_MathUtil_pow2(var$4));
+        var$4 = $this.$finArea;
         iocab_FinSetCalc_$callClinit();
         var$5 = iocab_FinSetCalc_K1.$getValue2(1.5) + iocab_FinSetCalc_K2.$getValue2(1.5) * $alpha;
-        var$10 = iocab_FinSetCalc_K3;
-        $superV = var$4 * (var$5 + var$10.$getValue2(1.5) * iocu_MathUtil_pow2($alpha)) / $ref;
-        $superD = $sscale *  -$this.$finArea / $ref * 2.0 * 1.5 / iocab_FinSetCalc_CNA_SUPERSONIC_B;
+        var$16 = iocab_FinSetCalc_K3;
+        $superV = var$4 * (var$5 + var$16.$getValue2(1.5) * iocu_MathUtil_pow2($alpha)) / $ref;
+        $superD =  -$this.$finArea / $ref * 2.0 * 1.5 / iocab_FinSetCalc_CNA_SUPERSONIC_B;
         return iocab_FinSetCalc_cnaInterpolator.$interpolate2($mach, $rt_createDoubleArrayFromData([$subV, $superV, $subD, $superD, 0.0]));
     }
     return 0.0;
@@ -40753,20 +40898,91 @@ iocab_FinSetCalc_ssaeroScale = ($this, $mach) => {
     $corr = jl_Math_max(1.0 - 1.0 / (2.0 * $this.$ar * $beta), 0.25);
     return 2.0 * $corr;
 },
-iocab_FinSetCalc_sweepWaveFactor = ($this, $mach) => {
-    let $c2, $mn, $beta, $betaN, $t, $s;
-    $c2 = iocu_MathUtil_pow2($this.$cosGammaLead);
-    $mn = $mach * $this.$cosGammaLead;
-    if ($mn <= 0.9)
-        return $c2;
-    if (!($mn < 1.05)) {
-        $beta = iocu_MathUtil_safeSqrt($mach * $mach - 1.0);
-        $betaN = iocu_MathUtil_safeSqrt($mn * $mn - 1.0);
-        return jl_Math_min(1.0, jl_Math_max($c2, $beta * $this.$cosGammaLead / $betaN));
+iocab_FinSetCalc_ssBridgeTopMach = $this => {
+    if (!($this.$ar > 0.0))
+        return 1.5;
+    return iocu_MathUtil_clamp(jl_Math_sqrt(1.0 + 1.0 / iocu_MathUtil_pow2($this.$ar)), 1.2, 1.5);
+},
+iocab_FinSetCalc_ssBridge = ($this, $mTop) => {
+    let var$2, var$3, var$4, var$5;
+    if (!($this.$ssBridgeInterp !== null && $this.$ssBridgeInterpTop === $mTop)) {
+        var$2 = new iocu_PolyInterpolator;
+        var$3 = $rt_createArray($rt_arraycls($rt_doublecls), 3);
+        var$4 = var$3.data;
+        var$4[0] = $rt_createDoubleArrayFromData([0.9, $mTop]);
+        var$4[1] = $rt_createDoubleArrayFromData([0.9, $mTop]);
+        var$5 = $rt_createDoubleArray(1);
+        var$5.data[0] = 0.9;
+        var$4[2] = var$5;
+        iocu_PolyInterpolator__init_(var$2, var$3);
+        $this.$ssBridgeInterp = var$2;
+        $this.$ssBridgeInterpTop = $mTop;
     }
-    $t = ($mn - 0.9) / 0.15;
-    $s = $t * $t * (3.0 - 2.0 * $t);
-    return $c2 + (1.0 - $c2) * $s;
+    return $this.$ssBridgeInterp;
+},
+iocab_FinSetCalc_ssSupersonicCNaSlope = ($this, $mach, $alpha) => {
+    let $b2, $beta, $corr, $scale, $dScale, $k, $dk1, var$10, var$11, $dk2, $p, $dp, $beta7, $dk3;
+    $b2 = $mach * $mach - 1.0;
+    $beta = iocu_MathUtil_safeSqrt($b2);
+    $corr = 1.0 - 1.0 / (2.0 * $this.$ar * $beta);
+    $scale = 2.0 * jl_Math_max($corr, 0.25);
+    $dScale = !($corr > 0.25) ? 0.0 : $mach / ($this.$ar * $beta * $b2);
+    $k = iocab_FinSetCalc_k1Analytic($mach) + iocab_FinSetCalc_k2Analytic($mach) * $alpha + iocab_FinSetCalc_k3Analytic($mach) * iocu_MathUtil_pow2($alpha);
+    $dk1 = (-2.0) * $mach / ($beta * $b2);
+    var$10 = (-2.4) * jl_Math_pow($mach, 3.0);
+    var$11 = $b2 * $b2;
+    $dk2 = var$10 / (var$11 * $b2) + 2.0 * $mach / var$11;
+    var$10 = 2.4 * jl_Math_pow($mach, 8.0) + (2.0 * iocu_MathUtil_pow2(1.4) - 9.799999999999999 - 5.0) * jl_Math_pow($mach, 6.0);
+    $p = var$10 + 24.0 * jl_Math_pow($mach, 4.0) + 8.0;
+    var$10 = 19.2 * jl_Math_pow($mach, 7.0) + 6.0 * (2.0 * iocu_MathUtil_pow2(1.4) - 9.799999999999999 - 5.0) * jl_Math_pow($mach, 5.0);
+    $dp = var$10 + 96.0 * jl_Math_pow($mach, 3.0);
+    $beta7 = jl_Math_pow($beta, 7.0);
+    var$10 = 6.0 * $beta7;
+    $dk3 = $dp / var$10 - 7.0 * $mach * $p / (var$10 * $b2);
+    return $dScale * $k + $scale * ($dk1 + $dk2 * $alpha + $dk3 * iocu_MathUtil_pow2($alpha));
+},
+iocab_FinSetCalc_thicknessWaveSweepFactor = ($this, $mach, $tau, $namedSection, $forwardWeight, $forwardFraction, $aftFraction) => {
+    let $beta;
+    $beta = $namedSection && !$this.$supersonicAero ? jl_Math_sqrt(iocu_MathUtil_pow2(jl_Math_max($mach, 1.2)) - 1.0) : iocab_FinSetCalc_betaEffThickness(jl_Math_max($mach, 1.05), $tau);
+    return iocab_FinSetCalc_sectionSweepFactor($this, $beta, $forwardWeight, $forwardFraction, $aftFraction);
+},
+iocab_FinSetCalc_sectionSweepFactor = ($this, $beta, $forwardWeight, $forwardFraction, $aftFraction) => {
+    let $forward, $aft;
+    if ($this.$span0 > 0.0 && (isFinite($this.$span0) ? 1 : 0) && $beta > 0.0 && (isFinite($beta) ? 1 : 0)) {
+        $forward = iocab_FinSetCalc_sweepFamily($this, $beta, $this.$cosGammaLead, $forwardFraction * $this.$macLength);
+        if ($forwardWeight === 1.0)
+            return $forward;
+        $aft = iocab_FinSetCalc_sweepFamily($this, $beta, $this.$cosGammaTrail, $aftFraction * $this.$macLength);
+        if ($forward === 1.0 && $aft === 1.0)
+            return 1.0;
+        return $forwardWeight * $forward + (1.0 - $forwardWeight) * $aft;
+    }
+    return 1.0;
+},
+iocab_FinSetCalc_sweepFamily = ($this, $beta, $cosine, $faceLength) => {
+    let $tangent, $chi, $p;
+    if ($cosine >= 1.0)
+        return 1.0;
+    if (!($cosine >= 2.2250738585072014E-308))
+        return 0.0;
+    $tangent = jl_Math_sqrt(1.0 - iocu_MathUtil_pow2($cosine)) / $cosine;
+    if ($tangent <= $beta)
+        return 1.0;
+    $chi = $beta / $tangent;
+    $p = iocab_FinSetCalc_slenderSweepSlope($faceLength / $this.$span0 / $tangent);
+    return jl_Math_min(1.0, $chi * ($p + (1.0 - $p) * iocu_MathUtil_pow2(iocu_MathUtil_pow2($chi))));
+},
+iocab_FinSetCalc_slenderSweepSlope = $x => {
+    let $delta, $middle;
+    iocab_FinSetCalc_$callClinit();
+    if ($x > 1.0E-9 && (isFinite($x) ? 1 : 0)) {
+        if ($x > 1.0)
+            $x = 1.0 / $x;
+        $delta = 1.0 - $x;
+        $middle = !($delta > 1.0E-12) ? 0.0 : iocu_MathUtil_pow2($delta) * jl_Math_log1p( -$x);
+        return (iocu_MathUtil_pow2(1.0 + $x) * jl_Math_log1p($x) + $middle - 2.0 * iocu_MathUtil_pow2($x) * jl_Math_log($x)) / (3.141592653589793 * $x);
+    }
+    return 0.0;
 },
 iocab_FinSetCalc_betaEffThickness = ($mach, $tau) => {
     let $beta, var$4, var$5, $betaT;
@@ -40884,7 +41100,7 @@ iocab_FinSetCalc_calculateFrictionCD = ($this, $conditions, $componentCf, $warni
     let $cd;
     if (!($this.$finArea < 1.0E-8) && !($this.$macLength < 1.0E-8)) {
         $cd = $componentCf * (1.0 + 2.0 * $this.$thickness2 / $this.$macLength) * 2.0 * $this.$finArea / $conditions.$getRefArea();
-        if (!(!$this.$rogersKbf && !$this.$supersonicAero))
+        if (!(!$this.$rogersKbf1 && !$this.$supersonicAero))
             $cd = $cd * 1.8;
         return $cd;
     }
@@ -40895,7 +41111,7 @@ iocab_FinSetCalc_calculatePressureCD = ($this, $conditions, $stagnationCD, $base
     if ($this.$finArea < 1.0E-8)
         return 0.0;
     $mach = $conditions.$getMach();
-    if ($this.$airfoilSection0 !== null && !(!$this.$rogersKbf && !$this.$supersonicAero))
+    if ($this.$airfoilSection0 !== null && !(!$this.$rogersKbf1 && !$this.$supersonicAero))
         return iocab_FinSetCalc_sectionPressureCD($this, $conditions, $baseCD);
     if ($this.$supersonicAero) {
         var$6 = $this.$crossSection;
@@ -40903,25 +41119,27 @@ iocab_FinSetCalc_calculatePressureCD = ($this, $conditions, $stagnationCD, $base
         if (var$6 === iocr_FinSet$CrossSection_AIRFOIL) {
             $tc = !($this.$macLength > 1.0E-8) ? 0.0 : $this.$thickness2 / $this.$macLength;
             $wave = iocab_FinSetCalc_thicknessWave($this, $mach, 5.333333333333333, $tc);
-            return $wave * iocab_FinSetCalc_sweepWaveFactor($this, $mach) * $this.$finArea / $conditions.$getRefArea();
+            var$9 = $wave * iocab_FinSetCalc_thicknessWaveSweepFactor($this, $mach, $tc, 0, 0.5, 0.5, 0.5) * $this.$finArea;
+            var$9 = var$9 / $conditions.$getRefArea();
+            return var$9;
         }
     }
-    var$9 = $this.$crossSection;
+    var$10 = $this.$crossSection;
     iocr_FinSet$CrossSection_$callClinit();
-    if (var$9 !== iocr_FinSet$CrossSection_AIRFOIL && $this.$crossSection !== iocr_FinSet$CrossSection_ROUNDED) {
+    if (var$10 !== iocr_FinSet$CrossSection_AIRFOIL && $this.$crossSection !== iocr_FinSet$CrossSection_ROUNDED) {
         if ($this.$crossSection !== iocr_FinSet$CrossSection_SQUARE) {
             var$6 = new jl_UnsupportedOperationException;
-            var$9 = jl_String_valueOf($this.$crossSection);
-            var$10 = jl_StringBuilder__init_();
-            jl_StringBuilder_append(jl_StringBuilder_append(var$10, $rt_s(1557)), var$9);
-            jl_UnsupportedOperationException__init_0(var$6, jl_StringBuilder_toString(var$10));
+            var$10 = jl_String_valueOf($this.$crossSection);
+            var$11 = jl_StringBuilder__init_();
+            jl_StringBuilder_append(jl_StringBuilder_append(var$11, $rt_s(1557)), var$10);
+            jl_UnsupportedOperationException__init_0(var$6, jl_StringBuilder_toString(var$11));
             $rt_throw(var$6);
         }
     } else
         $stagnationCD = $mach < 0.9 ? jl_Math_pow(1.0 - iocu_MathUtil_pow2($mach), (-0.417)) - 1.0 : $mach < 1.0 ? 1.0 - 1.785 * ($mach - 0.9) : 1.214 - 0.502 / iocu_MathUtil_pow2($mach) + 0.1095 / iocu_MathUtil_pow2(iocu_MathUtil_pow2($mach));
-    var$11 = $stagnationCD * iocu_MathUtil_pow2($this.$cosGammaLead);
-    var$11 = var$11 * $this.$span0 * $this.$thickness2 / $conditions.$getRefArea();
-    return var$11;
+    var$9 = $stagnationCD * iocu_MathUtil_pow2($this.$cosGammaLead);
+    var$9 = var$9 * $this.$span0 * $this.$thickness2 / $conditions.$getRefArea();
+    return var$9;
 },
 iocab_FinSetCalc_calculateComponentBaseCD = ($this, $conditions, $baseCD, $warnings) => {
     let $cd, var$5, var$6;
@@ -40936,7 +41154,7 @@ iocab_FinSetCalc_calculateComponentBaseCD = ($this, $conditions, $baseCD, $warni
     return var$6;
 },
 iocab_FinSetCalc_sectionPressureCD = ($this, $conditions, $baseCD) => {
-    let $mach, $tau, $f1, $f2, $baseFrac, $leR, var$9, var$10, $thicknessFactor, $m, var$13, var$14, $wave, $beta12, var$17, $wave12, $beta, $base, $le, $cdLE;
+    let $mach, $tau, $f1, $f2, $baseFrac, $leR, $forwardWeight, $m, $aftFraction, var$12, var$13, $thicknessFactor, var$15, var$16, $wave, $beta12, var$19, $wave12, $beta, var$22, $base, $le, $cdLE;
     $mach = $conditions.$getMach();
     $tau = !($this.$macLength > 1.0E-8) ? 0.0 : $this.$thickness2 / $this.$macLength;
     $f1 = $this.$airfoilLeDiamond0 > 0.0 && $this.$macLength > 1.0E-8 ? iocu_MathUtil_clamp($this.$airfoilLeDiamond0 / $this.$macLength, 0.05, 0.95) : NaN;
@@ -40944,50 +41162,56 @@ iocab_FinSetCalc_sectionPressureCD = ($this, $conditions, $baseCD) => {
     a: {
         $baseFrac = 0.0;
         $leR = $this.$finLeRadius0;
-        var$9 = $this.$airfoilSection0;
-        var$10 = (-1);
-        switch (jl_String_hashCode(var$9)) {
+        $forwardWeight = 0.5;
+        $m = 0.5;
+        $aftFraction = 0.5;
+        var$12 = $this.$airfoilSection0;
+        var$13 = (-1);
+        switch (jl_String_hashCode(var$12)) {
             case -1710013588:
-                if (!jl_String_equals(var$9, $rt_s(1558)))
+                if (!jl_String_equals(var$12, $rt_s(1558)))
                     break a;
-                var$10 = 5;
+                var$13 = 5;
                 break a;
             case -1596024445:
-                if (!jl_String_equals(var$9, $rt_s(1559)))
+                if (!jl_String_equals(var$12, $rt_s(1559)))
                     break a;
-                var$10 = 2;
+                var$13 = 2;
                 break a;
             case -1359660469:
-                if (!jl_String_equals(var$9, $rt_s(1560)))
+                if (!jl_String_equals(var$12, $rt_s(1560)))
                     break a;
-                var$10 = 0;
+                var$13 = 0;
                 break a;
             case -444400121:
-                if (!jl_String_equals(var$9, $rt_s(1561)))
+                if (!jl_String_equals(var$12, $rt_s(1561)))
                     break a;
-                var$10 = 4;
+                var$13 = 4;
                 break a;
             case 3373393:
-                if (!jl_String_equals(var$9, $rt_s(1562)))
+                if (!jl_String_equals(var$12, $rt_s(1562)))
                     break a;
-                var$10 = 1;
+                var$13 = 1;
                 break a;
             case 635517422:
-                if (!jl_String_equals(var$9, $rt_s(1563)))
+                if (!jl_String_equals(var$12, $rt_s(1563)))
                     break a;
-                var$10 = 3;
+                var$13 = 3;
                 break a;
             default:
         }
     }
     b: {
-        switch (var$10) {
+        switch (var$13) {
             case 0:
                 if (isNaN($f1) ? 1 : 0)
                     $f1 = 0.3333333333333333;
                 if (isNaN($f2) ? 1 : 0)
                     $f2 = 0.3333333333333333;
                 $thicknessFactor = 1.0 / $f1 + 1.0 / $f2;
+                $forwardWeight = $f2 / ($f1 + $f2);
+                $m = $f1;
+                $aftFraction = $f2;
                 break b;
             case 1:
                 $thicknessFactor = 5.333333333333333;
@@ -40995,7 +41219,9 @@ iocab_FinSetCalc_sectionPressureCD = ($this, $conditions, $baseCD) => {
                 break b;
             case 2:
                 $m = (isNaN($f1) ? 1 : 0) ? 0.5 : iocu_MathUtil_clamp($f1, 0.1, 0.9);
-                $thicknessFactor = 1.0 / ($m * (1.0 - $m));
+                $aftFraction = 1.0 - $m;
+                $thicknessFactor = 1.0 / ($m * $aftFraction);
+                $forwardWeight = $aftFraction;
                 break b;
             case 3:
                 $thicknessFactor = 5.333333333333333;
@@ -41005,42 +41231,48 @@ iocab_FinSetCalc_sectionPressureCD = ($this, $conditions, $baseCD) => {
                     $f1 = 0.3333333333333333;
                 $thicknessFactor = 1.0 / $f1;
                 $baseFrac = 1.0;
+                $forwardWeight = 1.0;
+                $aftFraction = 0.0;
+                $m = $f1;
                 break b;
             case 5:
                 $thicknessFactor = 1.0;
                 $baseFrac = 1.0;
+                $forwardWeight = 1.0;
+                $m = 1.0;
+                $aftFraction = 0.0;
                 break b;
             default:
         }
-        var$9 = new jl_UnsupportedOperationException;
-        var$13 = $this.$airfoilSection0;
-        var$14 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(var$14, $rt_s(1564)), var$13);
-        jl_UnsupportedOperationException__init_0(var$9, jl_StringBuilder_toString(var$14));
-        $rt_throw(var$9);
+        var$15 = new jl_UnsupportedOperationException;
+        var$12 = $this.$airfoilSection0;
+        var$16 = jl_StringBuilder__init_();
+        jl_StringBuilder_append(jl_StringBuilder_append(var$16, $rt_s(1564)), var$12);
+        jl_UnsupportedOperationException__init_0(var$15, jl_StringBuilder_toString(var$16));
+        $rt_throw(var$15);
     }
     $wave = 0.0;
     if ($this.$supersonicAero)
         $wave = iocab_FinSetCalc_thicknessWave($this, $mach, $thicknessFactor, $tau);
     else if ($mach > 0.9 && $tau > 0.0) {
         $beta12 = iocu_MathUtil_safeSqrt(0.43999999999999995);
-        var$17 = $thicknessFactor * $tau * $tau;
-        $wave12 = var$17 / $beta12;
+        var$19 = $thicknessFactor * $tau * $tau;
+        $wave12 = var$19 / $beta12;
         if (!($mach >= 1.2))
             $wave = $wave12 * ($mach - 0.9) / 0.3;
         else {
             $beta = iocu_MathUtil_safeSqrt($mach * $mach - 1.0);
-            $wave = var$17 / $beta;
+            $wave = var$19 / $beta;
         }
     }
-    var$17 = $wave * ($this.$supersonicAero ? iocab_FinSetCalc_sweepWaveFactor($this, $mach) : iocu_MathUtil_pow2($this.$cosGammaLead));
+    var$22 = $wave * iocab_FinSetCalc_thicknessWaveSweepFactor($this, $mach, $tau, 1, $forwardWeight, $m, $aftFraction);
     $base = $baseFrac * $baseCD * $tau;
     $le = 0.0;
     if ($leR > 0.0 && $this.$macLength > 1.0E-8) {
         $cdLE = $mach < 0.9 ? jl_Math_pow(1.0 - iocu_MathUtil_pow2($mach), (-0.417)) - 1.0 : $mach < 1.0 ? 1.0 - 1.785 * ($mach - 0.9) : 1.214 - 0.502 / iocu_MathUtil_pow2($mach) + 0.1095 / iocu_MathUtil_pow2(iocu_MathUtil_pow2($mach));
         $le = $cdLE * iocu_MathUtil_pow2($this.$cosGammaLead) * 2.0 * $leR / $this.$macLength;
     }
-    return (var$17 + $base + $le) * $this.$finArea / $conditions.$getRefArea();
+    return (var$22 + $base + $le) * $this.$finArea / $conditions.$getRefArea();
 },
 iocab_FinSetCalc_calculateInterferenceFinCount = ($this, $component) => {
     let $parent, $lead, var$4, $trail, var$6, $c, $finLead, $finTrail, var$10, var$11, var$12;
@@ -47166,6 +47398,9 @@ jl_Math_hypot = ($x, $y) => {
 },
 jl_Math_expm1 = $x => {
     return jl_Math_exp($x) - 1.0;
+},
+jl_Math_log1p = $x => {
+    return jl_Math_log($x + 1.0);
 };
 function iocal_MachAoALookup$Builder() {
     let a = this; jl_Object.call(a);
@@ -53788,7 +54023,7 @@ a_OpenRocketEngine_setStageActiveById = ($rocketHandle, $componentId, $active) =
 },
 a_OpenRocketEngine_setRogersModifiedBarrowman = ($rocketHandle, $enabled) => {
     a_OpenRocketEngine_$callClinit();
-    (a_OpenRocketEngine_get($rocketHandle, $rt_cls(a_OpenRocketEngine$RocketCtx), $rt_s(1987))).$rogersKbf0 = $enabled;
+    (a_OpenRocketEngine_get($rocketHandle, $rt_cls(a_OpenRocketEngine$RocketCtx), $rt_s(1987))).$rogersKbf3 = $enabled;
 },
 a_OpenRocketEngine_setStubbyNoseDrag = ($rocketHandle, $enabled) => {
     a_OpenRocketEngine_$callClinit();
@@ -53807,7 +54042,7 @@ a_OpenRocketEngine_rasAeroStability = $ctx => {
     a_OpenRocketEngine_$callClinit();
     $stab = ioca_RASAeroStabilityCalculator__init_();
     $stab.$setSupersonicAero($ctx.$supersonicAero2);
-    $stab.$setRogersKbf($ctx.$rogersKbf0);
+    $stab.$setRogersKbf($ctx.$rogersKbf3);
     return $stab;
 },
 a_OpenRocketEngine_rasAeroDrag = $ctx => {
@@ -53815,7 +54050,7 @@ a_OpenRocketEngine_rasAeroDrag = $ctx => {
     a_OpenRocketEngine_$callClinit();
     $drag = ioca_RASAeroDragCalculator__init_();
     $drag.$setSupersonicAero($ctx.$supersonicAero2);
-    $drag.$setRogersKbf($ctx.$rogersKbf0);
+    $drag.$setRogersKbf($ctx.$rogersKbf3);
     $drag.$setStubbyNoseFloor($ctx.$stubbyNoseFloor);
     return $drag;
 },
@@ -63476,8 +63711,11 @@ ioca_RASAeroStabilityCalculator_createCalcObject = ($this, $comp) => {
         var$3 = $calc;
         var$3.$setRogersKbf($this.$rogersKbf2);
         var$3.$setSupersonicAero($this.$supersonicAero3);
-    } else if ($calc instanceof iocab_SymmetricComponentCalc)
-        $calc.$setSupersonicAero($this.$supersonicAero3);
+    } else if ($calc instanceof iocab_SymmetricComponentCalc) {
+        var$3 = $calc;
+        var$3.$setRogersKbf($this.$rogersKbf2);
+        var$3.$setSupersonicAero($this.$supersonicAero3);
+    }
     return $calc;
 };
 function ju_DuplicateFormatFlagsException() {
@@ -68811,8 +69049,8 @@ $rt_wrapFunction1(jur_MatchResultImpl_getEnterCounter), "$setEnterCounter", $rt_
 $rt_wrapFunction0(jur_MatchResultImpl_getRightBound), "$setMode", $rt_wrapFunction1(jur_MatchResultImpl_setMode), "$mode", $rt_wrapFunction0(jur_MatchResultImpl_mode), "$useAnchoringBounds", $rt_wrapFunction1(jur_MatchResultImpl_useAnchoringBounds), "$hasAnchoringBounds", $rt_wrapFunction0(jur_MatchResultImpl_hasAnchoringBounds), "$hasTransparentBounds", $rt_wrapFunction0(jur_MatchResultImpl_hasTransparentBounds), "$getPreviousMatchEnd", $rt_wrapFunction0(jur_MatchResultImpl_getPreviousMatchEnd)],
 ioca_BarrowmanDragCalculator, "BarrowmanDragCalculator", 38, jl_Object, [ioca_DragCalculator], 1, [0,0,0], () => ioca_BarrowmanDragCalculator_$callClinit(), ["$_init_0", $rt_wrapFunction0(ioca_BarrowmanDragCalculator__init_), "$calculateDrag", function(var_1, var_2, var_3, var_4, var_5, var_6) { ioca_BarrowmanDragCalculator_calculateDrag(this, var_1, var_2, var_3, var_4, var_5, var_6); }, "$toAxialDrag", $rt_wrapFunction2(ioca_BarrowmanDragCalculator_toAxialDrag), "$voidAerodynamicCache", $rt_wrapFunction0(ioca_BarrowmanDragCalculator_voidAerodynamicCache),
 "$effectiveBaseCD", $rt_wrapFunction1(ioca_BarrowmanDragCalculator_effectiveBaseCD), "$turbulentCompressibility", $rt_wrapFunction1(ioca_BarrowmanDragCalculator_turbulentCompressibility), "$buildCalcMap", $rt_wrapFunction1(ioca_BarrowmanDragCalculator_buildCalcMap), "$createCalcObject", $rt_wrapFunction1(ioca_BarrowmanDragCalculator_createCalcObject)],
-ioca_RASAeroDragCalculator, "RASAeroDragCalculator", 38, ioca_BarrowmanDragCalculator, [], 1, [0,0,0], 0, ["$_init_0", $rt_wrapFunction0(ioca_RASAeroDragCalculator__init_0), "$setSupersonicAero", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setSupersonicAero), "$setRogersKbf", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setRogersKbf), "$setStubbyNoseFloor", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setStubbyNoseFloor), "$createCalcObject", $rt_wrapFunction1(ioca_RASAeroDragCalculator_createCalcObject), "$effectiveBaseCD",
-$rt_wrapFunction1(ioca_RASAeroDragCalculator_effectiveBaseCD), "$turbulentCompressibility", $rt_wrapFunction1(ioca_RASAeroDragCalculator_turbulentCompressibility)],
+ioca_RASAeroDragCalculator, "RASAeroDragCalculator", 38, ioca_BarrowmanDragCalculator, [], 1, [0,0,0], () => ioca_RASAeroDragCalculator_$callClinit(), ["$_init_0", $rt_wrapFunction0(ioca_RASAeroDragCalculator__init_0), "$setSupersonicAero", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setSupersonicAero), "$setRogersKbf", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setRogersKbf), "$setStubbyNoseFloor", $rt_wrapFunction1(ioca_RASAeroDragCalculator_setStubbyNoseFloor), "$createCalcObject", $rt_wrapFunction1(ioca_RASAeroDragCalculator_createCalcObject),
+"$effectiveBaseCD", $rt_wrapFunction1(ioca_RASAeroDragCalculator_effectiveBaseCD), "$turbulentCompressibility", $rt_wrapFunction1(ioca_RASAeroDragCalculator_turbulentCompressibility)],
 iocl_Warning$LowSpeedMainDeployment, "Warning$LowSpeedMainDeployment", 56, iocl_Warning, [], 1, [iocl_Warning,0,"LowSpeedMainDeployment"], 0, ["$_init_189", $rt_wrapFunction2(iocl_Warning$LowSpeedMainDeployment__init_), "$getMessageDescription", $rt_wrapFunction0(iocl_Warning$LowSpeedMainDeployment_getMessageDescription), "$replaceBy", $rt_wrapFunction1(iocl_Warning$LowSpeedMainDeployment_replaceBy), "$clone1", $rt_wrapFunction0(iocl_Warning$LowSpeedMainDeployment_clone)],
 iocrp_DistanceMethod, 0, jl_Object, [], 1537, 0, 0, 0,
 iocrp_AxialMethod, "AxialMethod", 54, jl_Enum, [iocrp_DistanceMethod], 66561, [0,0,0], () => iocrp_AxialMethod_$callClinit(), ["$toString", $rt_wrapFunction0(iocrp_AxialMethod_toString)],
@@ -68903,8 +69141,8 @@ iocm_IgnitionEvent$4, "IgnitionEvent$4", 36, iocm_IgnitionEvent, [], 65552, [ioc
 jur_AbstractCharClass$LazyJavaTitleCase$1, "AbstractCharClass$LazyJavaTitleCase$1", 5, jur_AbstractCharClass, [], 0, [jur_AbstractCharClass$LazyJavaTitleCase,0,0], 0, ["$_init_135", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1__init_), "$contains0", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1_contains)],
 iocm_IgnitionEvent$3, "IgnitionEvent$3", 36, iocm_IgnitionEvent, [], 65552, [iocm_IgnitionEvent,0,0], 0, ["$isActivationEvent0", $rt_wrapFunction3(iocm_IgnitionEvent$3_isActivationEvent)],
 ju_TreeMap$NavigableMapValues, "TreeMap$NavigableMapValues", 4, ju_AbstractCollection, [ju_SequencedCollection], 0, [ju_TreeMap,0,0], 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_74", $rt_wrapFunction1(ju_TreeMap$NavigableMapValues__init_), "$isEmpty", $rt_wrapFunction0(ju_TreeMap$NavigableMapValues_isEmpty), "$size", $rt_wrapFunction0(ju_TreeMap$NavigableMapValues_size), "$iterator", $rt_wrapFunction0(ju_TreeMap$NavigableMapValues_iterator)],
-iocab_SymmetricComponentCalc, "SymmetricComponentCalc", 40, iocab_RocketComponentCalc, [], 1, [0,0,0], () => iocab_SymmetricComponentCalc_$callClinit(), ["$setSupersonicAero", $rt_wrapFunction1(iocab_SymmetricComponentCalc_setSupersonicAero), "$setStubbyNoseFloor", $rt_wrapFunction1(iocab_SymmetricComponentCalc_setStubbyNoseFloor), "$_init_22", $rt_wrapFunction1(iocab_SymmetricComponentCalc__init_0), "$calculateNonaxialForces", $rt_wrapFunction4(iocab_SymmetricComponentCalc_calculateNonaxialForces), "$getLiftCP",
-$rt_wrapFunction2(iocab_SymmetricComponentCalc_getLiftCP), "$calculateFrictionCD0", $rt_wrapFunction3(iocab_SymmetricComponentCalc_calculateFrictionCD), "$calculatePressureCD0", $rt_wrapFunction4(iocab_SymmetricComponentCalc_calculatePressureCD)],
+iocab_SymmetricComponentCalc, "SymmetricComponentCalc", 40, iocab_RocketComponentCalc, [], 1, [0,0,0], () => iocab_SymmetricComponentCalc_$callClinit(), ["$setSupersonicAero", $rt_wrapFunction1(iocab_SymmetricComponentCalc_setSupersonicAero), "$setRogersKbf", $rt_wrapFunction1(iocab_SymmetricComponentCalc_setRogersKbf), "$setStubbyNoseFloor", $rt_wrapFunction1(iocab_SymmetricComponentCalc_setStubbyNoseFloor), "$_init_22", $rt_wrapFunction1(iocab_SymmetricComponentCalc__init_0), "$calculateNonaxialForces", $rt_wrapFunction4(iocab_SymmetricComponentCalc_calculateNonaxialForces),
+"$getLiftCP", $rt_wrapFunction2(iocab_SymmetricComponentCalc_getLiftCP), "$calculateFrictionCD0", $rt_wrapFunction3(iocab_SymmetricComponentCalc_calculateFrictionCD), "$calculatePressureCD0", $rt_wrapFunction4(iocab_SymmetricComponentCalc_calculatePressureCD)],
 iocm_IgnitionEvent$2, "IgnitionEvent$2", 36, iocm_IgnitionEvent, [], 65552, [iocm_IgnitionEvent,0,0], 0, ["$isActivationEvent0", $rt_wrapFunction3(iocm_IgnitionEvent$2_isActivationEvent)],
 iocm_IgnitionEvent$1, "IgnitionEvent$1", 36, iocm_IgnitionEvent, [], 65552, [iocm_IgnitionEvent,0,0], 0, ["$isActivationEvent0", $rt_wrapFunction3(iocm_IgnitionEvent$1_isActivationEvent)],
 iocse_SimulationException, "SimulationException", 42, jl_Exception, [], 1, [0,0,0], 0, ["$_init_", $rt_wrapFunction1(iocse_SimulationException__init_)],

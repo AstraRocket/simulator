@@ -1,7 +1,7 @@
 // astra's validation scorecard: engine-java/validation's anchors scored on astra, read-only, the way
-// engine-java/validation/score.mjs scores the OpenRocket backends, classic and with the supersonic model, and gated by
+// engine-java/validation/score.mjs scores the OpenRocket backends, classic and the MMRocket model as flown, and gated by
 // the same floors.json: the gated set must be exactly `gates` points with hash `gateHash`, and the score must not
-// drop below `min`. Each fixture must still build to its recorded length and reference diameter, and astra's pinned
+// drop below `min`. Each fixture, cdDelta reference fixtures included, must still build to its recorded length and reference diameter, and astra's pinned
 // CD, CNa and CP must agree with the fixture's recorded OpenRocket pins within 1e-3, as score.mjs requires.
 //   npm run score:astra   writes the scorecards to engine-astra/validation/ (never to engine-java/)
 // The checkouts are ENGINE_JAVA and ENGINE_ASTRA, or the ones beside the simulator; without engine-java it is skipped.
@@ -23,7 +23,7 @@ const validation = engineJava && join(engineJava, 'validation');
 
 interface Series {
   id: string;
-  quantity: 'cd' | 'cpPctL' | 'cpOverL' | 'cnaPerRad' | 'cnaPerDeg';
+  quantity: 'cd' | 'cdAfterbody' | 'cdDelta' | 'cpPctL' | 'cpOverL' | 'cnaPerRad' | 'cnaPerDeg';
   base?: 'included' | 'excluded';
   source: string;
   gate?: boolean;
@@ -31,7 +31,9 @@ interface Series {
   gateMinMach?: number;
   tol?: number;
   relTol?: number;
-  points: [number, number][];
+  referenceFixture?: string;
+  /** [mach, value] or [mach, value, tolerance]: a point's own tolerance overrides the series'. */
+  points: ([number, number] | [number, number, number])[];
 }
 
 interface Anchor {
@@ -51,7 +53,7 @@ interface Fixture extends RocketTree {
 interface Floors {
   gates: number;
   gateHash: string;
-  min: { classic: number; supersonic: number };
+  min: Record<Model, number>;
 }
 
 // Empty without an engine-java checkout, when the scorecard is skipped.
@@ -62,7 +64,7 @@ const anchors = (validation ? JSON.parse(readFileSync(join(validation, 'anchors.
 const floors = (
   validation
     ? JSON.parse(readFileSync(join(validation, 'floors.json'), 'utf8'))
-    : { gates: 0, gateHash: '', min: { classic: 0, supersonic: 0 } }
+    : { gates: 0, gateHash: '', min: { classic: 0, mmrocket: 0 } }
 ) as Floors;
 
 const EXPECT_MACHS = [0.5, 2.0] as const;
@@ -71,9 +73,12 @@ const DEG_PER_RAD = 57.29577951308232;
 
 let kernel: AstraKernel;
 
-const design = (tree: RocketTree, supersonic: boolean): AstraDesign => {
+type Model = 'classic' | 'mmrocket';
+const MODELS: Model[] = ['classic', 'mmrocket'];
+
+const design = (tree: RocketTree, model: Model): AstraDesign => {
   const d = buildAstraDesign(tree, { kernel, lengthUnit: () => 'cm' });
-  if (supersonic) d.setSupersonicAero(true);
+  if (model === 'mmrocket') d.setAeroModel('mmrocket');
   return d;
 };
 
@@ -86,11 +91,11 @@ function interp(xs: number[], ys: number[], x: number): number {
   return ys[i - 1]! + t * (ys[i]! - ys[i - 1]!);
 }
 
-/** score.mjs's aeroPin: CD, CNa and CP at Mach 0.5 and 2, both models, to seven significant figures. */
+/** score.mjs's aeroPin: CD, CNa and CP at Mach 0.5 and 2, every model, to seven significant figures. */
 function aeroPin(tree: RocketTree): Record<string, number> {
   const pin: Record<string, number> = {};
-  for (const model of ['classic', 'supersonic'] as const) {
-    const s = design(tree, model === 'supersonic').aeroSweep({
+  for (const model of MODELS) {
+    const s = design(tree, model).aeroSweep({
       machMin: EXPECT_MACHS[0],
       machMax: EXPECT_MACHS[1],
       machStep: EXPECT_MACHS[1] - EXPECT_MACHS[0],
@@ -117,45 +122,76 @@ interface Card {
   problems: string[];
 }
 
+const MODEL_NAMES: Record<Model, string> = {
+  classic: 'classic Extended Barrowman',
+  mmrocket: 'MMRocket model (Rogers Kbf, supersonic aero and stubby-nose floor)',
+};
+
+/** A point's tolerance, as score.mjs takes it: its own third element, else the series' relTol or tol. */
+function toleranceOf(
+  series: Series,
+  anchor: number,
+  pointTol: number | undefined,
+): { tol: number; label: string } | null {
+  if (pointTol != null) return { tol: pointTol, label: `point ${pointTol}` };
+  if (series.relTol != null) return { tol: Math.abs(anchor) * series.relTol, label: `rel ${series.relTol}` };
+  if (series.tol != null) return { tol: series.tol, label: `abs ${series.tol}` };
+  return null;
+}
+
 /** score.mjs's scoring, on astra, for one model. */
-function score(supersonic: boolean): Card {
+function score(modelName: Model): Card {
   const out: string[] = [];
   const problems: string[] = [];
   const gatedIds: string[] = [];
   let gateTotal = 0;
   let gatePass = 0;
-  out.push(`# Anchor scorecard, astra: ${supersonic ? 'SUPERSONIC AERO model' : 'classic Extended Barrowman'}`);
+  // score.mjs's loadFixture: each fixture checked against its recorded build and pins once, its geometry hashed.
+  const fixtures = new Map<
+    string,
+    { tree: Fixture; info: ReturnType<AstraDesign['staticInfo']>; geometryHash: string }
+  >();
+  const loadFixture = (file: string) => {
+    const known = fixtures.get(file);
+    if (known) return known;
+    const tree = JSON.parse(readFileSync(join(validation!, 'fixtures', file), 'utf8')) as Fixture;
+    const info = design(tree, 'classic').staticInfo();
+    const expectations = tree._expect;
+    for (const key of ['length', 'refDiameter'] as const) {
+      if (!(Math.abs(info[key] - expectations[key]) <= 5e-4)) {
+        problems.push(`${file} built ${key} = ${info[key]}, expected ${expectations[key]}`);
+      }
+    }
+    for (const [key, want] of Object.entries(aeroPin(tree))) {
+      const was = expectations.aero[key];
+      if (!(Number.isFinite(was) && Math.abs(want - was!) <= Math.abs(was!) * EXPECT_REL_TOL)) {
+        problems.push(`${file} gives ${key} = ${want}, OpenRocket recorded ${was}`);
+      }
+    }
+    const { _expect: _, ...geometry } = tree;
+    const entry = { tree, info, geometryHash: createHash('sha256').update(JSON.stringify(geometry)).digest('hex') };
+    fixtures.set(file, entry);
+    return entry;
+  };
+  out.push(`# Anchor scorecard, astra: ${MODEL_NAMES[modelName]}`);
   out.push('');
   out.push(
-    'Generated by web/tests/engine/astraScorecard.kernel.test.ts (npm run score:astra) from engine-java/validation, as validation/score.mjs scores the OpenRocket backends. Quantities: cd = drag coefficient (base included/excluded per series), cpPctL = CP as % of body length from nose, cpOverL = CP/length, cnaPerRad / cnaPerDeg = normal-force slope. gate=false rows are informational.',
+    'Generated by web/tests/engine/astraScorecard.kernel.test.ts (npm run score:astra) from engine-java/validation, as validation/score.mjs scores the OpenRocket backends. Quantities: cd = drag coefficient (base included/excluded per series), cdAfterbody = afterbody pressure plus base drag (nose pressure and friction excluded), cdDelta = the fixture total CD minus a reference fixture total CD, cpPctL = CP as % of body length from nose, cpOverL = CP/length, cnaPerRad / cnaPerDeg = normal-force slope. gate=false rows are informational.',
   );
   out.push('');
   for (const [name, entry] of Object.entries(anchors)) {
     if (name.startsWith('_')) continue;
     const spec = entry as Anchor;
-    const tree = JSON.parse(readFileSync(join(validation!, 'fixtures', spec.fixture), 'utf8')) as Fixture;
-    const info = design(tree, supersonic).staticInfo();
-    const expectations = tree._expect;
-    for (const key of ['length', 'refDiameter'] as const) {
-      if (!(Math.abs(info[key] - expectations[key]) <= 5e-4)) {
-        problems.push(`${spec.fixture} built ${key} = ${info[key]}, expected ${expectations[key]}`);
-      }
-    }
-    const { _expect: _, ...geometry } = tree;
+    const { tree, info, geometryHash } = loadFixture(spec.fixture);
+    const scale = spec.refAreaScale ?? 1;
     const anchorInputs = [
       spec.fixture,
-      createHash('sha256').update(JSON.stringify(geometry)).digest('hex'),
-      `scale ${spec.refAreaScale ?? 1}`,
+      geometryHash,
+      `scale ${scale}`,
       `aoa ${spec.aoaDeg ?? 0}`,
-      `alt ${spec.machAlt === undefined ? '' : String(spec.machAlt)}`,
+      `alt ${JSON.stringify(spec.machAlt ?? '')}`,
       `maxMach ${spec.maxMach ?? 10}`,
     ].join('|');
-    for (const [key, want] of Object.entries(aeroPin(tree))) {
-      const was = expectations.aero[key];
-      if (!(Number.isFinite(was) && Math.abs(want - was!) <= Math.abs(was!) * EXPECT_REL_TOL)) {
-        problems.push(`${spec.fixture} gives ${key} = ${want}, OpenRocket recorded ${was}`);
-      }
-    }
     const options: AeroSweepOptions = {
       machMin: 0.05,
       machMax: spec.maxMach ?? 10,
@@ -163,8 +199,37 @@ function score(supersonic: boolean): Card {
       aoaDeg: spec.aoaDeg ?? 0,
       machAlt: spec.machAlt,
     };
-    const sweep = design(tree, supersonic).aeroSweep(options);
-    const scale = spec.refAreaScale ?? 1;
+    const sweep = design(tree, modelName).aeroSweep(options);
+    // cdAfterbody needs a nose and one afterbody: a tube adds its base alone, a transition its pressure less the nose's.
+    let noseSweep: ReturnType<AstraDesign['aeroSweep']> | undefined;
+    let cylindricalAfterbody = false;
+    if (spec.series.some((series) => series.quantity === 'cdAfterbody')) {
+      const [nose, afterbody] = tree.components as { type: string; children?: unknown[] }[];
+      if (
+        tree.components.length !== 2 ||
+        nose?.type !== 'nosecone' ||
+        !['transition', 'bodytube'].includes(afterbody?.type ?? '') ||
+        (tree.components as { children?: unknown[] }[]).some((c) => c.children?.length)
+      ) {
+        problems.push(`${name}: cdAfterbody needs a fixture of a nose and one afterbody only`);
+        continue;
+      }
+      cylindricalAfterbody = afterbody!.type === 'bodytube';
+      if (!cylindricalAfterbody) {
+        const { _expect: _, ...bare } = tree;
+        noseSweep = design({ ...bare, components: [nose] } as RocketTree, modelName).aeroSweep(options);
+      }
+    }
+    // cdDelta: this fixture's total CD minus its reference fixture's, both under the same model and conditions.
+    const referenceSweeps = new Map<string, ReturnType<AstraDesign['aeroSweep']>>();
+    for (const series of spec.series) {
+      if (series.quantity !== 'cdDelta' || !series.referenceFixture || referenceSweeps.has(series.referenceFixture))
+        continue;
+      referenceSweeps.set(
+        series.referenceFixture,
+        design(loadFixture(series.referenceFixture).tree, modelName).aeroSweep(options),
+      );
+    }
     out.push(`## ${name}: ${tree.name}`);
     out.push('');
     out.push(
@@ -173,6 +238,19 @@ function score(supersonic: boolean): Card {
     out.push('');
     const model = (series: Series, mach: number): number => {
       switch (series.quantity) {
+        case 'cdAfterbody': {
+          const base = interp(sweep.machs, sweep.powerOff.base, mach);
+          if (cylindricalAfterbody) return base * scale;
+          const pressure = interp(sweep.machs, sweep.powerOff.pressure, mach);
+          const nosePressure = interp(noseSweep!.machs, noseSweep!.powerOff.pressure, mach);
+          return (pressure - nosePressure + base) * scale;
+        }
+        case 'cdDelta': {
+          const ref = referenceSweeps.get(series.referenceFixture!)!;
+          return (
+            (interp(sweep.machs, sweep.powerOff.total, mach) - interp(ref.machs, ref.powerOff.total, mach)) * scale
+          );
+        }
         case 'cd': {
           let cd = interp(sweep.machs, sweep.powerOff.total, mach);
           if (series.base === 'excluded') cd -= interp(sweep.machs, sweep.powerOff.base, mach);
@@ -189,15 +267,27 @@ function score(supersonic: boolean): Card {
       }
     };
     for (const series of spec.series) {
+      if (series.quantity === 'cdDelta' && !series.referenceFixture) {
+        problems.push(`${name}/${series.id}: cdDelta needs referenceFixture`);
+        continue;
+      }
+      const reference = series.referenceFixture
+        ? `${series.referenceFixture} ${loadFixture(series.referenceFixture).geometryHash}`
+        : '';
       out.push(`### ${series.id} (${series.quantity}${series.base ? `, base ${series.base}` : ''})`);
       out.push('');
       out.push(`_${series.source}_`);
       out.push('');
       out.push('| Mach | anchor | model | delta | tol | result |');
       out.push('|---|---|---|---|---|---|');
-      for (const [mach, anchor] of series.points) {
+      for (const [mach, anchor, pointTol] of series.points) {
+        const tolerance = toleranceOf(series, anchor, pointTol);
+        if (!tolerance) {
+          problems.push(`${name}/${series.id} M${mach} has no tolerance`);
+          continue;
+        }
+        const tol = tolerance.tol;
         const m = model(series, mach);
-        const tol = series.relTol != null ? Math.abs(anchor) * series.relTol : series.tol!;
         const delta = m - anchor;
         const inTol = Math.abs(delta) <= tol;
         const gated =
@@ -215,7 +305,8 @@ function score(supersonic: boolean): Card {
               series.base ?? '',
               mach,
               anchor,
-              series.relTol != null ? `rel ${series.relTol}` : `abs ${series.tol}`,
+              tolerance.label,
+              reference,
               anchorInputs,
             ].join('|'),
           );
@@ -243,12 +334,9 @@ beforeAll(async () => {
   kernel = await loadKernel(astraKernelBytes());
 });
 
-describe.skipIf(!validation).each([
-  ['classic', false],
-  ['supersonic', true],
-] as const)('astra validation scorecard, %s', (model, supersonic) => {
+describe.skipIf(!validation).each(MODELS)('astra validation scorecard, %s', (model) => {
   it('builds every fixture as recorded, matches its pins, and holds the floors', () => {
-    const card = score(supersonic);
+    const card = score(model);
     if (process.env.ASTRA_SCORE_WRITE === '1') {
       const engineAstra = engineAstraDir();
       if (!engineAstra) throw new Error('Writing the scorecards needs an engine-astra checkout: set ENGINE_ASTRA.');
