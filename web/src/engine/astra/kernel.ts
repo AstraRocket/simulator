@@ -93,10 +93,19 @@ export type KernelSource = WebAssembly.Module | BufferSource | Response | Promis
 
 /**
  * What the kernel imports: the host's monotonic clock in milliseconds (kernel/src/sim/clock.rs), which only a flight's
- * computation time reads. The window and every worker have `performance`.
+ * computation time reads, the observer a flight or batch can be watched by (kernel/src/front/sim/observe.rs), and the
+ * extension it can be extended by (kernel/src/front/sim/extend.rs). The app never asks to watch or extend one, so the
+ * kernel never calls those four; they are here because the kernel declares them (the extension's answer 0 would only
+ * mean "go on"). The window and every worker have `performance`.
  */
 export const KERNEL_IMPORTS: WebAssembly.Imports = {
-  astra: { astra_now_ms: () => performance.now() },
+  astra: {
+    astra_now_ms: () => performance.now(),
+    astra_observe_event: () => {},
+    astra_observe_step: () => {},
+    astra_extend_message: () => 0,
+    astra_extend: () => 0,
+  },
 };
 
 async function instantiate(source: KernelSource): Promise<WebAssembly.Instance> {
