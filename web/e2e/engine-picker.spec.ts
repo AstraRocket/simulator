@@ -33,12 +33,13 @@ const pickEngine = async (page: Page, option: string) => {
 const startedOn = (value: string) => (value === 'astra' ? ASTRA : AUTO);
 const otherThan = (option: string) => (option === ASTRA ? AUTO : ASTRA);
 
-const badge = (page: Page) => page.locator('header [title^="Physics engine: "]');
+// The badge is a button named by its short label; the engine's full name is in the tooltip it points to.
+const badge = (page: Page) => page.locator('header').getByRole('button', { name: /^(astra|wasm|js)$/i });
 
 const expectEngine = async (page: Page, option: string) => {
   if (option === ASTRA) {
-    await expect(badge(page)).toHaveAttribute('title', 'Physics engine: Astra (beta)');
-    await expect(badge(page)).toHaveText(/^astra$/i);
+    await expect(badge(page)).toHaveAccessibleName(/^astra$/i);
+    await expect(badge(page)).toHaveAccessibleDescription(/Astra \(beta\)/);
   } else {
     await expect(badge(page)).toHaveText(/^(wasm|js)$/i);
   }

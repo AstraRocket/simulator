@@ -413,7 +413,7 @@
     "body": "{{name}} is een snelle app die ook op je telefoon werkt, om modelraketten te ontwerpen en te simuleren. De echte fysicamotor van OpenRocket, gecompileerd naar WASM en JavaScript, draait volledig in je browser: er is niets te installeren en er verlaat niets je apparaat.",
     "ork": "Volledige OpenRocket-ondersteuning (.ork): je ontwerpen openen, bewerken en weer opslaan.",
     "scope": "Het is een compacte interface op dezelfde vertrouwde simulatiekern, gericht op de kern van de zaak: CG / CP / stabiliteit live, 2D- en 3D-weergaven en vluchtsimulatie. Heb je meer nodig, kijk dan bij <orLink>OpenRocket</orLink>.",
-    "wip": "⚠️ In ontwikkeling (vóór 1.0): functies kunnen onvolledig zijn, veranderen of stukgaan.",
+    "wip": "⚠ In ontwikkeling (vóór 1.0): functies kunnen onvolledig zijn, veranderen of stukgaan.",
     "contributors": "Gemaakt door deze bijdragers:",
     "contributorsAll": "Alle bijdragers op GitHub bekijken",
     "enginePin": "Motor gelicht uit OpenRocket-commit <commitLink>{{ref}}</commitLink> van {{date}}.",

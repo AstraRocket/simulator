@@ -413,7 +413,7 @@
     "body": "{{name}} est une application rapide et adaptée au mobile pour concevoir et simuler des modèles réduits de fusées. Elle exécute le véritable moteur physique d'OpenRocket – compilé en WASM et en JavaScript – entièrement dans votre navigateur : rien à installer, et rien ne quitte votre appareil.",
     "ork": "Prise en charge complète d'OpenRocket (.ork) : ouvrez, modifiez et réenregistrez vos conceptions sans perte.",
     "scope": "C'est une interface épurée posée sur le même cœur de simulation éprouvé, centrée sur l'essentiel : CG / CP / stabilité en direct, vues 2D et 3D, et simulation de vol. Si vous avez besoin de davantage de ses possibilités, reportez-vous à <orLink>OpenRocket</orLink>.",
-    "wip": "⚠️ Travail en cours (avant la 1.0) – des fonctionnalités peuvent être incomplètes, changer ou ne pas fonctionner.",
+    "wip": "⚠ Travail en cours (avant la 1.0) – des fonctionnalités peuvent être incomplètes, changer ou ne pas fonctionner.",
     "contributors": "Réalisé par ces contributeurs :",
     "contributorsAll": "Voir tous les contributeurs sur GitHub",
     "enginePin": "Moteur extrait du commit OpenRocket <commitLink>{{ref}}</commitLink>, daté du {{date}}.",

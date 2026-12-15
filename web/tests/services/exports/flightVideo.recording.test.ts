@@ -5,6 +5,7 @@ import {
   recordFlightVideo,
   type FlightOverlay,
 } from '../../../src/services/exports/flightVideo';
+import { canvasFont } from '../../../src/services/app/fonts';
 
 interface Call {
   name: string;
@@ -197,7 +198,7 @@ describe('recordFlightVideo overlay', () => {
   it('lays the overlay out in CSS pixels on a high density canvas', () => {
     recordFlightVideo(source(1280, 720, 640), () => bare({ hud: [{ label: 'Alt', value: '1 m' }] }));
     const value = fake.named('fillText').find((c) => c.args[0] === '1 m')!;
-    expect(value.state.font).toBe('600 26px system-ui, sans-serif');
+    expect(value.state.font).toBe(canvasFont(26, 600));
     expect(fake.named('roundRect')[0]!.args.slice(0, 2)).toEqual([24, 24]);
   });
 

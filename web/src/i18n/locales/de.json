@@ -413,7 +413,7 @@
     "body": "{{name}} ist eine schnelle, mobiltaugliche App zum Entwerfen und Simulieren von Modellraketen. Sie führt die echte OpenRocket-Physik-Engine – nach WASM und JavaScript kompiliert – vollständig in Ihrem Browser aus: nichts muss installiert werden, und nichts verlässt Ihr Gerät.",
     "ork": "Volle Unterstützung für OpenRocket (.ork): Entwürfe öffnen, bearbeiten und verlustfrei zurückspeichern.",
     "scope": "Es ist eine aufgeräumte Oberfläche über demselben bewährten Simulationskern, konzentriert auf das Wesentliche: CG / CP / Stabilität in Echtzeit, 2D- und 3D-Ansichten sowie Flugsimulation. Wenn Sie mehr von dessen Möglichkeiten brauchen, sehen Sie bitte bei <orLink>OpenRocket</orLink> nach.",
-    "wip": "⚠️ In Arbeit (vor 1.0) – Funktionen können unvollständig sein, sich ändern oder fehlschlagen.",
+    "wip": "⚠ In Arbeit (vor 1.0) – Funktionen können unvollständig sein, sich ändern oder fehlschlagen.",
     "contributors": "Erstellt von diesen Mitwirkenden:",
     "contributorsAll": "Alle Mitwirkenden auf GitHub ansehen",
     "enginePin": "Engine aus OpenRocket-Commit <commitLink>{{ref}}</commitLink> vom {{date}}.",

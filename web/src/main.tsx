@@ -4,8 +4,10 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { SettingsProvider } from './state/SettingsProvider';
 import { useEngineStore } from './state/engineStore';
+import './fonts.css';
 import './index.css';
 import './i18n';
+import { registerJapaneseFonts } from './services/app/fonts';
 import { applyTheme } from './services/app/theme';
 import { loadSettings } from './services/storage/settings';
 import { warmCatalogs } from './services/app/warmCatalogs';
@@ -27,4 +29,5 @@ ReactDOM.createRoot(must(document.getElementById('root'), 'root element')).rende
 );
 
 warmCatalogs();
+void registerJapaneseFonts();
 sweepDecalsWhenIdle(liveDecalTexts);

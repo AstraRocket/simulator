@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { GROUND_LAYER, GROUND_ROTATION } from './groundMapLayout';
 import { useSceneColors } from '../../rocket3d/sceneColors';
+import { useCanvasFont } from '../../../common/useCanvasFont';
 import { textTexture } from './textTexture';
 
 const DEG = Math.PI / 180;
@@ -59,11 +60,15 @@ export function PadRose({
   const rose = ink['scene-rose'];
   const windInk = ink['scene-wind'];
 
+  const family = useCanvasFont(labels ? [...labels.cardinals, labels.wind].join('') : '');
   const letters = useMemo(
-    () => (labels ? labels.cardinals.map((text, i) => textTexture(text, i === 0 ? north : rose)) : []),
-    [labels, north, rose],
+    () => (labels ? labels.cardinals.map((text, i) => textTexture(text, i === 0 ? north : rose, family)) : []),
+    [labels, north, rose, family],
   );
-  const windLabel = useMemo(() => (labels ? textTexture(labels.wind, windInk) : null), [labels, windInk]);
+  const windLabel = useMemo(
+    () => (labels ? textTexture(labels.wind, windInk, family) : null),
+    [labels, windInk, family],
+  );
   const arrowLength = radius * 0.5;
   const arrow = useMemo(() => new THREE.ShapeGeometry(arrowShape(arrowLength)), [arrowLength]);
   useEffect(

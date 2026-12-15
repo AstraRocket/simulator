@@ -413,7 +413,7 @@
     "body": "O {{name}} é uma aplicação rápida e adaptada ao telemóvel para projetar e simular foguetões de modelismo. Executa o motor de física real do OpenRocket, compilado para WASM e JavaScript, inteiramente no seu navegador: não há nada a instalar e nada sai do seu dispositivo.",
     "ork": "Suporte completo a OpenRocket (.ork): abra, edite e guarde os seus projetos de ida e volta.",
     "scope": "É uma interface simplificada sobre o mesmo núcleo de simulação de confiança, centrada no essencial: CG / CP / estabilidade em tempo real, vistas 2D e 3D e simulação de voo. Se precisar de mais capacidades, consulte o <orLink>OpenRocket</orLink>.",
-    "wip": "⚠️ Em desenvolvimento (pré-1.0): as funcionalidades podem estar incompletas, mudar ou avariar.",
+    "wip": "⚠ Em desenvolvimento (pré-1.0): as funcionalidades podem estar incompletas, mudar ou avariar.",
     "contributors": "Feito por estes colaboradores:",
     "contributorsAll": "Ver todos os colaboradores no GitHub",
     "enginePin": "Motor extraído do commit <commitLink>{{ref}}</commitLink> do OpenRocket, de {{date}}.",

@@ -1,4 +1,5 @@
 import type { VideoMarker } from './videoMarkers';
+import { canvasFont } from '../app/fonts';
 import { KeyedError } from '../../i18n/keyedError';
 
 // MP4 first: it plays everywhere; WebM is what Firefox and older Chrome can write.
@@ -111,7 +112,7 @@ const INK_SOFT = 'rgba(255, 255, 255, 0.7)';
 const INK_FAINT = 'rgba(255, 255, 255, 0.35)';
 const NORTH = '#f87171';
 const WIND = '#38bdf8';
-const font = (px: number, weight = 400) => `${weight} ${px}px system-ui, sans-serif`;
+const font = canvasFont;
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.fillStyle = PANEL;

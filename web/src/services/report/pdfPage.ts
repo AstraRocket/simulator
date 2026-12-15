@@ -76,14 +76,18 @@ export function createPdfPage(
 
 export function setStyle(p: PdfPage, style: FontStyle): jsPDF {
   p.style = style;
-  return p.doc.setFont('helvetica', style);
+  return setFace(p, p.fonts.latin ?? null);
+}
+
+// Noto has no italic face here, so italic falls back to upright. Helvetica is the stand-in when Noto cannot be fetched.
+function setFace(p: PdfPage, family: string | null): jsPDF {
+  return family ? p.doc.setFont(family, p.style === 'bold' ? 'bold' : 'normal') : p.doc.setFont('helvetica', p.style);
 }
 
 function unicodeFamily(p: PdfPage, s: string): string | null {
   const script = scriptOf(s);
-  if (!script) return null;
-  p.needs.add(script);
-  return p.fonts[script] ?? null;
+  if (script) p.needs.add(script);
+  return p.fonts[script ?? 'latin'] ?? null;
 }
 
 function winAnsi(p: PdfPage, s: string): string {
@@ -113,15 +117,14 @@ function covered(p: PdfPage, s: string): string {
   return out;
 }
 
-// The Unicode families have no italic face, so italic falls back to upright.
 function inFont<R>(p: PdfPage, s: string, draw: (fit: (s: string) => string) => R): R {
   const family = unicodeFamily(p, s);
-  if (!family) return draw((x) => winAnsi(p, x));
-  p.doc.setFont(family, p.style === 'bold' ? 'bold' : 'normal');
+  setFace(p, family);
   try {
+    if (!family) return draw((x) => winAnsi(p, x));
     return draw((x) => covered(p, x));
   } finally {
-    p.doc.setFont('helvetica', p.style);
+    setFace(p, p.fonts.latin ?? null);
   }
 }
 

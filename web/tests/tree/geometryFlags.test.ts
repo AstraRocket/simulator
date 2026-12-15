@@ -76,6 +76,7 @@ function recordingPage(): { page: PdfPage; calls: unknown[] } {
     t: (k: string) => k,
     units: {},
     opts: {},
+    fonts: {},
     PW: 210,
     PH: 297,
     M: 10,

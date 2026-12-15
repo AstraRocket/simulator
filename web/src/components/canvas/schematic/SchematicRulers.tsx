@@ -147,6 +147,9 @@ export function SchematicRulerLayer(props: RulerFrameProps) {
   );
 }
 
+/** The unit at the ruler's end, and half a number before it (viewBox px). */
+const UNIT_ROOM = 24;
+
 function LengthRuler({
   baseY,
   dir,
@@ -199,9 +202,11 @@ function LengthRuler({
         return (
           <g key={i}>
             <line x1={x} y1={baseY} x2={x} y2={baseY + dir * 12} className="stroke-line/90" strokeWidth={1.5} />
-            <text x={x} y={labelY} textAnchor="middle" className="fill-ink-strong text-[8px] tabular-nums">
-              {u.fmt('length', m, rulerDigits)}
-            </text>
+            {x < x1 - UNIT_ROOM && (
+              <text x={x} y={labelY} textAnchor="middle" className="fill-ink-strong text-[8px] tabular-nums">
+                {u.fmt('length', m, rulerDigits)}
+              </text>
+            )}
           </g>
         );
       })}

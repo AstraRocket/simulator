@@ -1,0 +1,2 @@
+/* Its own file: the list of which of 120 files holds which characters is 100 KB, so it loads after startup. */
+@import '@fontsource-variable/noto-sans-jp/wght.css';
