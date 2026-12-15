@@ -162,7 +162,7 @@ What is kept out of the precache and cached at runtime instead (`workbox.globIgn
 - The **JS fallback engine** (~1.1 MB, emitted twice - main thread and sim worker), `CacheFirst` on first use. WASM-GC is the path essentially every current browser takes, so precaching ~2.2 MB of unused fallback on every install is a bad trade.
 - The **astra kernel** (`astra-kernel.wasm`), `NetworkFirst` once a backend loads it, so only those who choose Astra download it.
 - The **`data`-branch catalogs**, which the deployed build leaves out of its own files (`hostedCatalogs`): `StaleWhileRevalidate`, so they render instantly from cache and refresh in the background - which is how a weekly catalog refresh reaches an installed copy. The branch's `manifest.json` is `NetworkFirst` (3 s timeout), not stale-while-revalidate, because an old manifest names hashes nothing cached offline.
-- The screen's **Japanese font** (120 files, 5 MB), `CacheFirst` as each is shown. The other screen fonts (`src/fonts.css`) are precached.
+- The screen's **Japanese font** (120 files, 5 MB), `CacheFirst` as each is shown. The other screen fonts (`src/fonts.css`) are precached. The docs site and `compatibility.html` use that file too; the docs build emits its own copies, one set per language, and the precache leaves out the alphabets the guide does not use.
 - The PDF report's **fonts** and Photo Studio's **skies**, `CacheFirst` on first use.
 - The docs **search index**, which is not cached.
 

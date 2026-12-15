@@ -161,8 +161,10 @@ export default defineConfig({
         // The astra kernel is cached on first use too, once a backend loads it (docs/ENGINE.md).
         globIgnores: [
           '**/openrocket-engine-*.js',
-          // 120 files, 5 MB: cached as Japanese text is shown.
-          '**/noto-sans-jp-*.woff2',
+          // 120 files, 5 MB: cached as Japanese text is shown. The guide's one such file is precached with it.
+          'assets/noto-sans-jp-*.woff2',
+          // Alphabets the guide, in English and Spanish, does not use.
+          'docs/**/noto-sans-{cyrillic,cyrillic-ext,devanagari,greek-ext,latin-ext,vietnamese}-*.woff2',
           '**/astra-kernel.wasm',
           '**/search-index*.json',
           '**/sw-build-*.js',

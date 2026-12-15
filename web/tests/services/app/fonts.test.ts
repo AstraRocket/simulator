@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { embedFonts, FONT_FAMILY, loadFonts } from '../../../src/services/app/fonts';
 
 const SRC = resolve(__dirname, '../../../src');
+const WEB = resolve(__dirname, '../../..');
+const WEBSITE = resolve(WEB, '../website');
 const PACKAGES = resolve(__dirname, '../../../node_modules/@fontsource-variable');
 
 const spansOf = (css: string): [number, number][] =>
@@ -34,6 +36,41 @@ describe('the bundled fonts', () => {
       }
     }
     expect([...missing]).toEqual([]);
+  });
+
+  it('have every character of the guide and the compatibility page, in files the app keeps offline', () => {
+    const custom = read(join(WEBSITE, 'src/css/custom.css'));
+    // The alphabets vite.config.ts leaves out of the guide's offline copy.
+    const left = /noto-sans-\{([^}]+)\}/.exec(read(join(WEB, 'vite.config.ts')))![1]!.split(',');
+    const kept = read(join(PACKAGES, 'noto-sans/wght.css'))
+      .split('@font-face')
+      .filter((face) => !left.some((name) => face.includes(`noto-sans-${name}-wght`)));
+    const spans = [read(join(SRC, 'fonts.css')), custom, ...kept].flatMap(spansOf);
+    const pages = ['docs', 'i18n', 'src'].flatMap((dir) =>
+      readdirSync(join(WEBSITE, dir), { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.(mdx?|json|tsx?)$/.test(file))
+        .map((file) => join(WEBSITE, dir, file)),
+    );
+    expect(pages.length).toBeGreaterThan(40);
+    const missing = new Set<string>();
+    for (const file of [...pages, join(WEB, 'compatibility.html'), join(WEB, 'public/capability.js')]) {
+      for (const ch of read(file)) {
+        const c = ch.codePointAt(0)!;
+        if (c >= 0x20 && !spans.some(([from, to]) => c >= from && c <= to)) missing.add(`${ch} U+${c.toString(16)}`);
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+
+  it('are the ones the guide and the compatibility page name', () => {
+    const custom = read(join(WEBSITE, 'src/css/custom.css'));
+    const mono = /--font-mono: ([^;]+);/.exec(read(join(SRC, 'index.css')))![1]!;
+    expect(custom).toContain(`--ifm-font-family-base: ${FONT_FAMILY};`);
+    expect(custom).toContain(`--ifm-font-family-monospace: ${mono};`);
+    expect(read(join(WEBSITE, 'docusaurus.config.ts'))).toContain('"../web/src/fonts.css"');
+    const page = read(join(WEB, 'compatibility.html'));
+    expect(page).toContain("@import './src/fonts.css';");
+    expect(page).toContain("font-family: 'Noto Sans Variable', 'Noto Icons', sans-serif;");
   });
 
   it('are the ones index.css gives the page', () => {

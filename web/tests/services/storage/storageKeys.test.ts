@@ -29,7 +29,9 @@ const walk = (dir: string, out: string[] = []): string[] => {
         'test-results',
         // Cargo's build output under engine-astra/kernel: thousands of files, none of them ours.
         'target',
-      ].includes(entry)
+      ].includes(entry) ||
+      // The builds of the update and offline checks, there while one runs or after one is interrupted.
+      entry.startsWith('dist-')
     )
       continue;
     const full = `${dir}/${entry}`;

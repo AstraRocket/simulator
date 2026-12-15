@@ -278,6 +278,16 @@ function fitHeader(p: PdfPage, title: string, avail: number): HeaderFit {
   return { lines: shape.lines, size: Math.floor(((HEADER_PT * avail) / shape.w) * 100) / 100 };
 }
 
+const CELL_PT = 8;
+
+/** A cell's text in lines that fit `avail` mm, each keeping the indent that shows a part's depth. */
+function fitCell(p: PdfPage, cell: string, avail: number): string[] {
+  if (textWidth(p, cell) <= avail) return [cell];
+  const text = cell.trimStart();
+  const indent = cell.slice(0, cell.length - text.length);
+  return splitText(p, text, avail - (indent ? textWidth(p, indent) : 0)).map((line) => indent + line);
+}
+
 export function table(p: PdfPage, cols: Col[], rows: string[][], boldLast = false): void {
   const { doc, M, CW } = p;
   ensure(p, 10);
@@ -304,26 +314,28 @@ export function table(p: PdfPage, cols: Col[], rows: string[][], boldLast = fals
     .setDrawColor(20)
     .setLineWidth(0.3)
     .line(M, p.y, M + CW, p.y);
-  p.y += 3.2;
-  doc.setFontSize(8).setTextColor(30);
+  p.y += 0.8;
+  doc.setFontSize(CELL_PT).setTextColor(30);
+  const cellPitch = CELL_PT * HEADER_LEADING * PT_TO_MM;
   rows.forEach((row, ri) => {
-    ensure(p, 5);
     const last = boldLast && ri === rows.length - 1;
     setStyle(p, last ? 'bold' : 'normal');
+    const cells = row.map((cell, i) => fitCell(p, cell, cols[i]!.w - 2 * CELL_PAD_MM));
+    const height = 4.6 + (Math.max(1, ...cells.map((lines) => lines.length)) - 1) * cellPitch;
+    ensure(p, height);
     let x2 = M;
-    row.forEach((cell, i) => {
+    cells.forEach((lines, i) => {
       const c = cols[i]!;
-      drawText(p, cell, c.align === 'right' ? x2 + c.w - CELL_PAD_MM : x2 + CELL_PAD_MM, p.y + 3, {
-        align: c.align ?? 'left',
-      });
+      const x = c.align === 'right' ? x2 + c.w - CELL_PAD_MM : x2 + CELL_PAD_MM;
+      lines.forEach((line, li) => drawText(p, line, x, p.y + 3.2 + li * cellPitch, { align: c.align ?? 'left' }));
       x2 += c.w;
     });
-    p.y += 4.4;
+    p.y += height;
     if (!last)
       doc
         .setDrawColor(235)
         .setLineWidth(0.1)
-        .line(M, p.y - 1.4, M + CW, p.y - 1.4);
+        .line(M, p.y - 0.2, M + CW, p.y - 0.2);
   });
   p.y += 3;
 }

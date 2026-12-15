@@ -85,8 +85,9 @@ engine-java's `extract/MMROCKET-SIM` records the commit these were last reviewed
 
 ## Fonts: Noto
 
-Every font the app shows or writes is Noto, under the **SIL Open Font License 1.1**, whose text
-and copyright lines are in `web/public/fonts/OFL.txt`.
+Every font the app, its Help pages and the browser compatibility page show or write is Noto,
+under the **SIL Open Font License 1.1**, whose text and copyright lines are in
+`web/public/fonts/OFL.txt`.
 
 On screen, Noto Sans and Noto Sans JP come unchanged from the npm packages
 `@fontsource-variable/noto-sans` and `@fontsource-variable/noto-sans-jp`. Two files are ours, in
