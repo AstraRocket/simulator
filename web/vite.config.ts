@@ -156,11 +156,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,wasm,json,ork}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,wasm,json,ork,woff2}'],
         // The JS engine fallback is runtime-cached on use; the docs search index is hidden in Help.
         // The astra kernel is cached on first use too, once a backend loads it (docs/ENGINE.md).
         globIgnores: [
           '**/openrocket-engine-*.js',
+          // 120 files, 5 MB: cached as Japanese text is shown. The guide's one such file is precached with it.
+          'assets/noto-sans-jp-*.woff2',
+          // Alphabets the guide, in English and Spanish, does not use.
+          'docs/**/noto-sans-{cyrillic,cyrillic-ext,devanagari,greek-ext,latin-ext,vietnamese}-*.woff2',
           '**/astra-kernel.wasm',
           '**/search-index*.json',
           '**/sw-build-*.js',
@@ -234,6 +238,15 @@ export default defineConfig({
             options: {
               cacheName: 'astra-engine-js',
               expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: /\/noto-sans-jp-[\w-]+\.woff2$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'astra-japanese-fonts',
+              expiration: { maxEntries: 130 },
               cacheableResponse: { statuses: [200] },
             },
           },

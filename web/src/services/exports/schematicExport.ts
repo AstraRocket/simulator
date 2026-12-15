@@ -7,6 +7,7 @@ import { KeyedError } from '../../i18n/keyedError';
 import { fmtList, fmtNum, fmtUpTo, ladderDigits, withUnit } from '../../i18n/format';
 import { staticInfoRows } from '../report/designInfo';
 import { fixedDecimal } from '../files/numberText';
+import { canvasFont, embedFonts, FONT_FAMILY, loadFonts } from '../app/fonts';
 import { canvas2d } from './offscreenRaster';
 
 export interface ExportData {
@@ -158,12 +159,15 @@ export function svgWithHeader(
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${totalH}"
   width="${size(viewW)}" height="${size(totalH)}"
-  font-family="Arial, Helvetica, sans-serif" fill="#20242c">${metadata}
+  font-family="${SVG_FAMILY}" fill="#20242c">${metadata}
   <rect x="0" y="0" width="${viewW}" height="${totalH}" fill="#ffffff"/>
   <g>${header}</g>
   <g transform="translate(0 ${headerH})">${inner}</g>
 </svg>`;
 }
+
+// For a drawing program that ignores the fonts inside the file (embedFonts).
+const SVG_FAMILY = FONT_FAMILY.replace('sans-serif', "'Noto Sans', Arial, sans-serif");
 
 export type ImageFormat = 'png' | 'jpeg';
 export const IMAGE_FORMAT_EXT: Record<ImageFormat, string> = { png: 'png', jpeg: 'jpg' };
@@ -179,9 +183,10 @@ export const encodeCanvas = (canvas: HTMLCanvasElement, format: ImageFormat): Pr
     );
   });
 
-export function svgToImage(svgString: string, widthPx = 3840, format: ImageFormat = 'png'): Promise<Blob> {
+export async function svgToImage(svgString: string, widthPx = 3840, format: ImageFormat = 'png'): Promise<Blob> {
+  const svg = await embedFonts(svgString);
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([svgString], { type: 'image/svg+xml' }));
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     const img = new Image();
     img.onload = () => {
       try {
@@ -206,28 +211,24 @@ export function svgToImage(svgString: string, widthPx = 3840, format: ImageForma
 }
 
 // A live WebGL `glCanvas` needs preserveDrawingBuffer for drawImage to see the frame.
-export function snapshotWithHeader(
+export async function snapshotWithHeader(
   glCanvas: HTMLCanvasElement,
   d: ExportData,
   format: ImageFormat = 'png',
 ): Promise<Blob> {
   const w = glCanvas.width;
   const { fs, lineH, lines, headerH } = headerBand(w, d);
-  let made: ReturnType<typeof canvas2d>;
-  try {
-    made = canvas2d(w, headerH + glCanvas.height);
-  } catch (e) {
-    return Promise.reject(e instanceof Error ? e : new KeyedError('errors.export.imageTooLarge'));
-  }
-  const { canvas, ctx: c } = made;
+  const { canvas, ctx: c } = canvas2d(w, headerH + glCanvas.height);
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, canvas.width, canvas.height);
+  // Before any wait: the live canvas's frame may be gone after one.
+  c.drawImage(glCanvas, 0, headerH);
+  await loadFonts(lines.join(''));
   c.fillStyle = '#20242c';
   lines.forEach((l, i) => {
-    c.font = `${i === 0 ? 'bold ' : ''}${i === 0 ? Math.round(fs * 1.25) : fs}px Arial, Helvetica, sans-serif`;
+    c.font = canvasFont(i === 0 ? Math.round(fs * 1.25) : fs, i === 0 ? 700 : 400);
     c.fillText(l, Math.round(fs * 0.8), lineH * (i + 1));
   });
-  c.drawImage(glCanvas, 0, headerH);
   return encodeCanvas(canvas, format);
 }
 

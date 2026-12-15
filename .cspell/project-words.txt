@@ -772,6 +772,7 @@ WCAG
 weathercocking
 weathersource
 webglcontextrestored
+wght
 Wildman
 windaverage
 winddirection

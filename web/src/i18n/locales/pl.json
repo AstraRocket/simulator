@@ -413,7 +413,7 @@
     "body": "Aplikacja {{name}} działa szybko i wygodnie także na telefonie, pozwalając projektować modele rakiet i symulować ich lot. Prawdziwy silnik fizyki OpenRocket, skompilowany do WASM i JavaScriptu, pracuje w całości w twojej przeglądarce: nie ma czego instalować i nic nie opuszcza twojego urządzenia.",
     "ork": "Pełna obsługa formatu OpenRocket (.ork): otwieraj, edytuj i zapisuj swoje projekty bez strat.",
     "scope": "To uproszczony interfejs nad tym samym sprawdzonym rdzeniem symulacji, skupiony na najważniejszym: SC / SP / stabilność na bieżąco, widoki 2D i 3D oraz symulacja lotu. Jeśli potrzebujesz więcej możliwości, zajrzyj do <orLink>OpenRocket</orLink>.",
-    "wip": "⚠️ W trakcie prac (przed 1.0): funkcje mogą być niepełne, zmieniać się lub przestać działać.",
+    "wip": "⚠ W trakcie prac (przed 1.0): funkcje mogą być niepełne, zmieniać się lub przestać działać.",
     "contributors": "Stworzone przez tych współtwórców:",
     "contributorsAll": "Zobacz wszystkich współtwórców na GitHubie",
     "enginePin": "Silnik pochodzi z commita OpenRocket <commitLink>{{ref}}</commitLink> z dnia {{date}}.",

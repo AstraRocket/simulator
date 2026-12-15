@@ -21,6 +21,10 @@
         if (pref === 'light' || pref === 'daylight') document.documentElement.setAttribute('data-theme', 'light');
       } catch (e) {}
     </script>
+    <!-- The build writes the font rules in here. A browser that cannot read them uses its own font. -->
+    <style>
+      @import './src/fonts.css';
+    </style>
     <style>
       /* The app's own tokens (src/index.css), as hex: the oklch originals do not parse in the old browsers this page reports on. */
       :root {
@@ -61,13 +65,7 @@
         min-height: 100%;
         background: var(--canvas);
         color: var(--ink);
-        font-family:
-          ui-sans-serif,
-          system-ui,
-          -apple-system,
-          Segoe UI,
-          Roboto,
-          sans-serif;
+        font-family: 'Noto Sans Variable', 'Noto Icons', sans-serif;
         font-size: 14px;
         line-height: 1.5;
       }

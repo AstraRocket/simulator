@@ -119,7 +119,10 @@ const config: Config = {
             "https://github.com/AstraRocket/simulator/tree/master/website/",
         },
         blog: false,
-        theme: { customCss: "./src/css/custom.css" },
+        // The app's own fonts, from web/ (its `npm ci` comes first, as for UPSTREAM above).
+        theme: {
+          customCss: ["../web/src/fonts.css", "./src/css/custom.css"],
+        },
       } satisfies Preset.Options,
     ],
   ],

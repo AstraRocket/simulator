@@ -83,12 +83,25 @@ theirs too.
 
 engine-java's `extract/MMROCKET-SIM` records the commit these were last reviewed against.
 
-## Report fonts: Noto
+## Fonts: Noto
 
-`web/public/fonts/` holds the fonts the PDF report draws text outside WinAnsi in (Cyrillic,
-Polish, Greek, Japanese, arrows). They are fetched only by a report that needs them. All are
+Every font the app, its Help pages and the browser compatibility page show or write is Noto,
 under the **SIL Open Font License 1.1**, whose text and copyright lines are in
 `web/public/fonts/OFL.txt`.
+
+On screen, Noto Sans and Noto Sans JP come unchanged from the npm packages
+`@fontsource-variable/noto-sans` and `@fontsource-variable/noto-sans-jp`. Two files are ours, in
+`web/src/assets/fonts/`:
+
+- `NotoIcons.woff2`: the symbols and emoji, merged from Noto Sans, Noto Sans Math
+  (https://github.com/notofonts/math), Noto Sans Symbols and Noto Sans Symbols 2
+  (https://github.com/notofonts/symbols), and Noto Emoji (https://github.com/googlefonts/noto-emoji).
+  Subset and merged with fontTools, scaled to one em size, renamed "Noto Icons", and given the
+  line height of Noto Sans.
+- `NotoSansMono.woff2`: Noto Sans Mono (https://github.com/notofonts/latin-greek-cyrillic) at
+  normal width, subset with fontTools to Latin, Greek and Cyrillic. It keeps the slashed zero.
+
+`web/public/fonts/` holds the fonts of the PDF report, fetched when one is saved:
 
 - `NotoSans-Regular.ttf`, `NotoSans-Bold.ttf`: Noto Sans (The Noto Project Authors,
   https://github.com/notofonts/latin-greek-cyrillic), with the arrows and mathematical

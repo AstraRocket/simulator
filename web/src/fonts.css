@@ -1,0 +1,30 @@
+/* One set of fonts on every system: nothing here falls to the machine's own. Japanese is fontsJapanese.css. */
+@import '@fontsource-variable/noto-sans/wght.css';
+@import '@fontsource-variable/noto-sans/wght-italic.css';
+
+/* Symbols and emoji, merged from Noto (ATTRIBUTION.md). The weight range keeps a browser from faking a bold. */
+@font-face {
+  font-family: 'Noto Icons';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/NotoIcons.woff2') format('woff2');
+  unicode-range:
+    U+2070-2071, U+2074-208E, U+2090-209C, U+2150-218B, U+2190-23B9, U+23BE-23EA, U+23ED-23EF, U+23F1-23FF, U+24D8,
+    U+25A0-2704, U+2706-2709, U+270B-274B, U+274D, U+274F-2753, U+2756-2794, U+2798-27AF, U+27B1-27BE, U+27DC,
+    U+27F0-27FF, U+2900-297F, U+299B, U+29A0, U+29A3, U+29B8, U+29F5, U+2ADE, U+2AE3-2AE5, U+2AEE, U+2B00-2B73,
+    U+2B76-2B95, U+2B97-2BFF, U+1F4BE, U+1F4C8, U+1F4CA, U+1F4CD, U+1F4D0, U+1F4F7, U+1F507, U+1F50A, U+1F50D, U+1F525,
+    U+1F5FA, U+1F680, U+1F6A7, U+1F9F0;
+}
+
+/* Our own subset: the packaged one leaves out the slashed zero that `font-data` turns on. */
+@font-face {
+  font-family: 'Noto Sans Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/NotoSansMono.woff2') format('woff2');
+  unicode-range:
+    U+20-7E, U+A0-AC, U+AE-24F, U+2C6-2DD, U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3E1, U+3F0-45F,
+    U+490-491, U+1E80-1EFF, U+2010-2027, U+2030-203A, U+20AC, U+2116, U+2122, U+2212;
+}

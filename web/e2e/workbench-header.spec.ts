@@ -1,9 +1,6 @@
 // cspell:ignore Инструменты Hulpmiddelen Opgeslagen язык
 import { test, expect, runFlight, ready, box } from './base';
 
-// `system-ui` is about 12% wider on Linux than on Windows, so measure in one wide face everywhere.
-const WIDE_FACE = 'html, body, header, header * { font-family: Verdana, sans-serif !important; }';
-
 test('the workbench tabs live in the header rather than a row of their own', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await ready(page);
@@ -12,7 +9,7 @@ test('the workbench tabs live in the header rather than a row of their own', asy
   const header = page.locator('header').first();
   // The header is tightest once the debounced save status lands.
   await expect(header.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible();
-  await page.addStyleTag({ content: WIDE_FACE });
+  await page.evaluate(() => document.fonts.ready);
 
   const nav = page.getByRole('navigation', { name: /Workbench/i });
   await expect(nav.getByRole('button')).toHaveCount(6);
@@ -40,13 +37,13 @@ test('the identity block is the same at every width, and the row fits from 1180'
   await expect(header.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible();
   await page.getByRole('combobox', { name: /language|idioma/i }).selectOption('pt-PT');
   await expect(header.getByRole('status').filter({ hasText: /^Guardado/ })).toBeVisible();
-  await page.addStyleTag({ content: WIDE_FACE });
+  await page.evaluate(() => document.fonts.ready);
 
   const title = header.getByRole('heading', { level: 1 });
   const mark = header.locator('img[src$="favicon.svg"]');
-  // The backend tooltip is latin in every language.
+  // The version and the backend badge read the same in every language.
   const version = header.getByRole('button', { name: /^v\d/ });
-  const backend = header.getByTitle(/WebAssembly|JavaScript|Astra/);
+  const backend = header.getByRole('button', { name: /^(astra|wasm|js)$/i });
 
   for (const width of [1440, 1280, 1180, 1120, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });

@@ -147,4 +147,29 @@ describe('report table headers', () => {
     expect(tw.map((r) => r.text)).toEqual(['THRUST:', 'WEIGHT']);
     expect(tw[1]!.y).toBeGreaterThan(tw[0]!.y);
   });
+
+  it('wraps a long material within its column, and moves the next row down', async () => {
+    const t = tFor(en);
+    const material = 'Paper, spiral kraft glassine, Estes avg, bulk, with a name longer than its column';
+    const row = { depth: 1, type: 'bodytube', name: 'Body', length: 0.6, outerR: 0.038, mass: 0.1 };
+    const long = {
+      ...model,
+      partsByStage: [
+        {
+          stage: 'S',
+          rows: [
+            { ...row, material },
+            { ...row, name: 'After', material: 'Balsa' },
+          ],
+        },
+      ],
+    } as unknown as ReportModel;
+    await downloadReportPdf(long, tree, t, opts, METRIC_UNITS, { fetch: serveFonts, notice: () => {} });
+    const [part, mat] = partColumns(t, contentWidth);
+    const lines = runs.filter((r) => Math.abs(r.x - (margin + part!.w + 1)) < 1e-6 && material.includes(r.text));
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.map((r) => r.text).join(' ')).toBe(material);
+    for (const r of lines) expect(r.width).toBeLessThanOrEqual(mat!.w - 2 + 1e-6);
+    expect(runs.find((r) => r.text === 'Balsa')!.y).toBeGreaterThan(lines.at(-1)!.y);
+  });
 });

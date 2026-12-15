@@ -1,4 +1,18 @@
+/* The guide's one Japanese character, the app's "＋ Add": the rest of that font is 120 files. */
+@font-face {
+  font-family: 'Noto Sans JP Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../web/node_modules/@fontsource-variable/noto-sans-jp/files/noto-sans-jp-103-wght-normal.woff2')
+    format('woff2');
+  unicode-range: U+FF0B;
+}
+
 :root {
+  /* The families of web/src/index.css. */
+  --ifm-font-family-base: 'Noto Sans Variable', 'Noto Icons', 'Noto Sans JP Variable', sans-serif;
+  --ifm-font-family-monospace: 'Noto Sans Mono', 'Noto Icons', 'Noto Sans JP Variable', monospace;
   --ifm-color-primary: #2e8555;
   --ifm-color-primary-dark: #29784c;
   --ifm-color-primary-darker: #277148;
@@ -19,6 +33,14 @@
   --ifm-color-primary-lighter: #32d8b4;
   --ifm-color-primary-lightest: #4fddbf;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* A browser gives form controls a font of the machine's own. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* WCAG 1.4.1: links must differ from text by more than color. */

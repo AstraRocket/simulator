@@ -1,13 +1,15 @@
 import { must } from '../../../services/app/must';
+import { canvasFont } from '../../../services/app/fonts';
+import { useCanvasFont } from '../../common/useCanvasFont';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { Line } from '@react-three/drei';
 
-function labelTexture(text: string, color: string): { texture: THREE.CanvasTexture; aspect: number } {
+function labelTexture(text: string, color: string, family: string): { texture: THREE.CanvasTexture; aspect: number } {
   const px = 96;
   const canvas = document.createElement('canvas');
   const ctx = must(canvas.getContext('2d'), 'canvas 2D context');
-  const font = `700 ${px}px system-ui, 'Segoe UI', sans-serif`;
+  const font = canvasFont(px, 700, family);
   ctx.font = font;
   const w = Math.ceil(ctx.measureText(text).width + px * 0.3);
   const h = Math.ceil(px * 1.25);
@@ -42,7 +44,8 @@ function CalloutLabel({
   gap: number;
   place?: 'right' | 'left' | 'above' | 'below';
 }) {
-  const { texture, aspect } = useMemo(() => labelTexture(text, color), [text, color]);
+  const family = useCanvasFont(text);
+  const { texture, aspect } = useMemo(() => labelTexture(text, color, family), [text, color, family]);
   // The JSX-declared material is R3F-disposed on unmount; its map is ours.
   useEffect(() => () => texture.dispose(), [texture]);
   const center = useMemo(

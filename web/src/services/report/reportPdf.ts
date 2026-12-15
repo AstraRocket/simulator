@@ -49,12 +49,11 @@ export async function downloadReportPdf(
     return page;
   };
 
+  // Drawn once in Helvetica to learn whether any text is Japanese, then in Noto, unless it cannot be fetched.
   let page = draw({});
-  if (page.needs.size) {
-    const fonts = await loadReportFonts(page.needs, hooks.fetch);
-    if (hooks.canceled?.()) return;
-    if (Object.keys(fonts).length) page = draw(fonts);
-  }
+  const fonts = await loadReportFonts(new Set([...page.needs, 'latin']), hooks.fetch);
+  if (hooks.canceled?.()) return;
+  if (Object.keys(fonts).length) page = draw(fonts);
   if (page.lost) hooks.notice?.(t('report.fontFallback'));
   else if (page.uncovered) hooks.notice?.(t('report.scriptUncovered'));
   // saveBlob, not doc.save(): its `<a download>` click does nothing in an iOS PWA.

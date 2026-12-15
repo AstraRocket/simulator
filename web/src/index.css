@@ -9,6 +9,9 @@
 
 /* Components use these role names, never a Tailwind palette color; e2e/a11y.spec.ts checks 4.5:1 contrast per theme. */
 @theme inline {
+  /* services/app/fonts.ts names the same families, for canvases and exports. */
+  --font-sans: 'Noto Sans Variable', 'Noto Icons', 'Noto Sans JP Variable', sans-serif;
+  --font-mono: 'Noto Sans Mono', 'Noto Icons', 'Noto Sans JP Variable', monospace;
   --color-canvas: var(--c-canvas);
   --color-surface: var(--c-surface);
   --color-raised: var(--c-raised);
@@ -54,7 +57,7 @@
 
 /* Motor designations: I, l and 1 must read apart ("I200" is not "1200"). */
 @utility font-data {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace;
+  font-family: 'Noto Sans Mono', 'Noto Icons', 'Noto Sans JP Variable', monospace;
   font-variant-numeric: slashed-zero tabular-nums;
 }
 

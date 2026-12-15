@@ -13,11 +13,15 @@ import { METRIC_UNITS } from '../../../src/prefs/units';
 import { resetReportFontsForTests, scriptOf, toWinAnsi } from '../../../src/services/report/reportFonts';
 const runs: { font: string; text: string }[] = [];
 const added: string[] = [];
+/** The runs of the last document drawn: the first only finds which scripts the report needs. */
+let docStart = 0;
+const finalRuns = () => runs.slice(docStart);
 vi.mock('jspdf', async (importOriginal) => {
   const real = await importOriginal<typeof import('jspdf')>();
   // jsPDF sets its methods on each instance, so they are wrapped per document.
   function SpyPdf(...args: ConstructorParameters<typeof real.jsPDF>) {
     const doc = new real.jsPDF(...args);
+    docStart = runs.length;
     const text = doc.text.bind(doc);
     const addFont = doc.addFont.bind(doc);
     doc.text = ((...a: Parameters<typeof text>) => {
@@ -115,6 +119,7 @@ const pdfText = async () => new TextDecoder('latin1').decode(await saved.at(-1)!
 
 beforeEach(() => {
   runs.length = 0;
+  docStart = 0;
   added.length = 0;
   fetched.length = 0;
   saved.length = 0;
@@ -127,11 +132,10 @@ describe('report fonts', () => {
     await downloadReportPdf(model('Ракета'), tree, tFor(ru), opts, METRIC_UNITS, { fetch: serveFonts, notice });
     expect(fetched.sort()).toEqual(['/fonts/NotoSans-Bold.ttf', '/fonts/NotoSans-Regular.ttf']);
     expect(added.sort()).toEqual(['NotoSans/bold', 'NotoSans/normal']);
-    const heading = runs.find((r) => r.text === ru.report.title)!;
+    const heading = finalRuns().find((r) => r.text === ru.report.title)!;
     expect(heading.font).toBe('NotoSans');
-    expect(runs.find((r) => r.text === 'Ракета')!.font).toBe('NotoSans');
-    expect(runs.filter((r) => scriptOf(r.text) === null).every((r) => r.font === 'helvetica')).toBe(true);
-    expect(runs.filter((r) => scriptOf(r.text) !== null).every((r) => r.font === 'NotoSans')).toBe(true);
+    expect(finalRuns().find((r) => r.text === 'Ракета')!.font).toBe('NotoSans');
+    expect(finalRuns().every((r) => r.font === 'NotoSans')).toBe(true);
     const pdf = await pdfText();
     expect(pdf).toMatch(/\/BaseFont \/NotoSans/);
     expect(pdf).toMatch(/\/FontFile2/);
@@ -143,34 +147,32 @@ describe('report fonts', () => {
     await downloadReportPdf(model('ロケット'), tree, tFor(ja), opts, METRIC_UNITS, { fetch: serveFonts, notice });
     expect(fetched.sort()).toEqual(['/fonts/NotoSansJP-Bold.ttf', '/fonts/NotoSansJP-Regular.ttf']);
     expect(notice).not.toHaveBeenCalled();
-    expect(runs.find((r) => r.text === ja.report.title)!.font).toBe('NotoSansJP');
-    expect(runs.find((r) => r.text === 'ロケット')!.font).toBe('NotoSansJP');
+    expect(finalRuns().map((r) => r.text)).toEqual(expect.arrayContaining([ja.report.title, 'ロケット']));
+    expect(finalRuns().every((r) => r.font === 'NotoSansJP')).toBe(true);
     expect(await pdfText()).toMatch(/\/BaseFont \/NotoSansJP/);
   });
 
   it('draws Polish letters Helvetica lacks in Noto Sans', async () => {
     await downloadReportPdf(model('Rakieta'), tree, tFor(pl), opts, METRIC_UNITS, { fetch: serveFonts });
-    const polish = runs.filter((r) => /[łśćżęąńź]/i.test(r.text));
+    const polish = finalRuns().filter((r) => /[łśćżęąńź]/i.test(r.text));
     expect(polish.length).toBeGreaterThan(0);
     expect(polish.every((r) => r.font === 'NotoSans')).toBe(true);
   });
 
-  it('fetches nothing for a report Helvetica can write', async () => {
-    const fetcher = vi.fn(serveFonts);
-    const t = (key: string, o?: Record<string, unknown>) => tFor(en)(key, o).replace('α', 'a');
-    await downloadReportPdf(model('Rocket – Mk II'), tree, t, opts, METRIC_UNITS, { fetch: fetcher });
-    expect(fetcher).not.toHaveBeenCalled();
-    expect(added).toEqual([]);
-    expect(runs.every((r) => r.font === 'helvetica')).toBe(true);
-    // The en dash goes over as its WinAnsi byte, which Helvetica draws.
-    expect(runs.map((r) => r.text)).toContain('Rocket \u0096 Mk II');
+  it('draws an English report in Noto Sans throughout', async () => {
+    await downloadReportPdf(model('Rocket – Mk II'), tree, tFor(en), opts, METRIC_UNITS, { fetch: serveFonts });
+    expect(fetched.sort()).toEqual(['/fonts/NotoSans-Bold.ttf', '/fonts/NotoSans-Regular.ttf']);
+    const drawn = finalRuns();
+    expect(drawn.every((r) => r.font === 'NotoSans')).toBe(true);
+    expect(drawn.map((r) => r.text)).toContain('Rocket – Mk II');
+    expect(drawn.some((r) => r.text.includes('α'))).toBe(true);
   });
 
-  it('fetches Noto Sans for the English "CNα" row alone', async () => {
-    await downloadReportPdf(model('Rocket'), tree, tFor(en), opts, METRIC_UNITS, { fetch: serveFonts });
-    expect(fetched.sort()).toEqual(['/fonts/NotoSans-Bold.ttf', '/fonts/NotoSans-Regular.ttf']);
-    expect(runs.find((r) => r.text.includes('α'))!.font).toBe('NotoSans');
-    expect(runs.find((r) => r.text === en.report.title)!.font).toBe('helvetica');
+  it('writes the en dash in Helvetica offline, as its WinAnsi byte', async () => {
+    await downloadReportPdf(model('Rocket – Mk II'), tree, tFor(en), opts, METRIC_UNITS, { fetch: offline });
+    expect(added).toEqual([]);
+    expect(runs.every((r) => r.font === 'helvetica')).toBe(true);
+    expect(runs.map((r) => r.text)).toContain('Rocket \u0096 Mk II');
   });
 
   it('saves in Helvetica and says so when the font cannot be fetched', async () => {
@@ -198,7 +200,6 @@ describe('report fonts', () => {
       fetch: offline,
       notice,
     });
-    expect(fetched).toEqual([]);
     expect(runs.map((r) => r.text)).toContain('Fusée 1\u00a0234 2\u00a03 4\u00a05');
     expect(notice).not.toHaveBeenCalled();
   });
@@ -207,7 +208,7 @@ describe('report fonts', () => {
     const notice = vi.fn();
     // Hangul is not CJK to the router and Noto Sans has no glyph for it.
     await downloadReportPdf(model('Ракета 로켓'), tree, tFor(ru), opts, METRIC_UNITS, { fetch: serveFonts, notice });
-    const name = runs.find((r) => r.text.startsWith('Ракета'))!;
+    const name = finalRuns().find((r) => r.text.startsWith('Ракета'))!;
     expect(name).toEqual({ font: 'NotoSans', text: 'Ракета ??' });
     expect(notice).toHaveBeenCalledWith(ru.report.scriptUncovered);
   });
@@ -229,7 +230,7 @@ describe('report fonts', () => {
     await downloadReportPdf(model('Ракета'), tree, tFor(ru), opts, METRIC_UNITS, { fetch: offline, notice: () => {} });
     runs.length = 0;
     await downloadReportPdf(model('Ракета'), tree, tFor(ru), opts, METRIC_UNITS, { fetch: serveFonts });
-    expect(runs.find((r) => r.text === 'Ракета')!.font).toBe('NotoSans');
+    expect(finalRuns().find((r) => r.text === 'Ракета')!.font).toBe('NotoSans');
   });
 });
 
