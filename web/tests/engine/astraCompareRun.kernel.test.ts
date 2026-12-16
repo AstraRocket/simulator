@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// The Phase 6 compare run (docs/ENGINE.md, "Completion criteria"): astra against or-js over every sample
+// The Phase 6 compare run (docs/ENGINE.md, "Completion criteria"): astra against desktop OpenRocket
+// (engine-java on the JVM, answering live: scripts/lib/desktopEngine.mjs) over every sample
 // design the app ships (public/examples/) and every real .ork file in the repo (the e2e fixtures) and in an engine-java
 // checkout (ENGINE_JAVA, or the one beside the simulator; read only), each flight configuration of each, through the contract's reads: static figures, part
 // masses and component info, stage figures, the sweep, a flight, a batch, the motors' statistics and similarity, and
@@ -24,7 +25,7 @@ import { engineTree } from '../../src/services/design/engineTree';
 import { customExpressionsOf } from '../../src/services/flight/customExpressions';
 import { compareResults, type Difference } from '../../src/engine/compareResults';
 import type { MotorSpec, SimulationOptions } from '../../src/engine/types';
-import { loadEngine } from '../testing/kernelGeometry';
+import { desktopEngine } from '../testing/desktopEngine';
 import { serveData } from '../testing/serveData';
 import { DATA_DIR } from '../testing/dataDir';
 import { runScenario, type Scenario, type ScenarioResult, type SectionName } from '../contract/scenario';
@@ -101,14 +102,12 @@ const FLIGHT = {
 };
 
 /**
- * within: the contract's bands against or-js. shifted: a flight whose apogee lands a share of a step apart, within
- * the shifted-flight bands. orWasm: within the contract's bands against or-wasm, the other OpenRocket build (the two
- * builds differ by more than astra's bands on some flights). ownSpread: every figure past the bands differs from
- * or-js by no more than astra's own flight moves with the wind or the latitude 1 to 3 ulp off, the events the same
+ * within: the contract's bands against desktop OpenRocket. shifted: a flight whose apogee lands a share of a step
+ * apart, within the shifted-flight bands. ownSpread: every figure past the bands differs from desktop's by no more than astra's own flight moves with the wind or the latitude 1 to 3 ulp off, the events the same
  * types from the same parts in the same order (DIVERGENCE.md, "A flight carries last-bit differences into its
  * attitude"); the samples, which follow the attitude, are not held. outside: none of these, a bug until explained.
  */
-type Verdict = 'within' | 'shifted' | 'orWasm' | 'ownSpread' | 'outside';
+type Verdict = 'within' | 'shifted' | 'ownSpread' | 'outside';
 interface Tally {
   files: number;
   notDesigns: string[];
@@ -120,32 +119,15 @@ interface Tally {
 const tally: Tally = { files: 0, notDesigns: [], configs: 0, reads: {}, outside: [], explained: [] };
 
 function count(read: string, verdict: Verdict): void {
-  const r = (tally.reads[read] ??= { within: 0, shifted: 0, orWasm: 0, ownSpread: 0, outside: 0 });
+  const r = (tally.reads[read] ??= { within: 0, shifted: 0, ownSpread: 0, outside: 0 });
   r[verdict]++;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = join(web, 'public', 'engine');
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  // Bytes, not a path: given a path, the runtime never closes the file handle.
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-type RawEngine = Parameters<typeof __setEngineForTests>[0];
-let orJs: RawEngine = null;
-let orWasm: RawEngine = null;
 let ready: Promise<void> | null = null;
 function load(): Promise<void> {
   ready ??= (async () => {
     serveData();
-    orJs = (await loadEngine()) as RawEngine;
-    orWasm = (await loadWasmEngine()) as RawEngine;
-    __setEngineForTests(orJs);
+    __setEngineForTests(desktopEngine());
     __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
   })();
   return ready;
@@ -185,7 +167,7 @@ const ATTITUDE_BOUNDS: Record<string, number> = { 'flight.summary.maxAcceleratio
 const EVENT_TIME =
   /^flight\.(events\.\d+\.time|branches\.\d+\.events\.\d+\.time|summary\.(timeToApogee|optimumDelay))$/;
 
-/** True when every difference is a number no further from or-js than astra's own seeded flights move it. */
+/** True when every difference is a number no further from desktop's than astra's own seeded flights move it. */
 function withinOwnSpread(
   diffs: Difference[],
   mine: Partial<ScenarioResult>,
@@ -228,13 +210,6 @@ function compareSection(
   ) {
     tally.explained.push(`shifted ${name}: ${where}`);
     return count(name, 'shifted');
-  }
-  __setEngineForTests(orWasm);
-  const wasm = flightPartsRenamed(withoutKeys(runScenario(engine(), scenario, [name])));
-  __setEngineForTests(orJs);
-  if (compareResults(wasm, got, ASTRA_BANDS).length === 0) {
-    tally.explained.push(`${name} within or-wasm's bands: ${where}`);
-    return count(name, 'orWasm');
   }
   if (name === 'flight' || name === 'batch') {
     // The flight's own seeds, and for a batch each sample's, flown as a batch of its own (each is its flight).
@@ -391,7 +366,7 @@ afterAll(() => {
     ...tally.notDesigns.map((n) => `  not a design: ${n}`),
     ...Object.entries(tally.reads).map(
       ([read, r]) =>
-        `  ${read}: ${r.within} within bands, ${r.shifted} shifted, ${r.orWasm} within or-wasm's, ${r.ownSpread} within astra's own spread, ${r.outside} outside`,
+        `  ${read}: ${r.within} within bands, ${r.shifted} shifted, ${r.ownSpread} within astra's own spread, ${r.outside} outside`,
     ),
     ...tally.explained.map((s) => `  ${s}`),
     ...tally.outside.map((o) => `  OUTSIDE ${o.read} ${o.where}: ${JSON.stringify(o.diffs)}`),

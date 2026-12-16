@@ -680,7 +680,7 @@
     "guideAwareRodClearance": "Guide-aware launcher clearance",
     "guideAwareRodClearanceHint": "OpenRocket guides the rocket for the launcher's full length, wherever its lugs or rail buttons sit. When on, a lug guides until its aft end leaves the rod, and a rail until its second-to-last button leaves it, so one button gives no guided travel. Expect an earlier exit and a slightly lower exit velocity. When off, results match OpenRocket.",
     "aeroModel": "Aerodynamic model",
-    "aeroModelHint": "OpenRocket's own Extended Barrowman, as desktop OpenRocket flies, or MMRocket: mmrocket-sim's model, built on RASAero II's methods and fitted to wind-tunnel data. It corrects the CP, normal force and drag past Mach 1, adds RASAero's fin interference drag (80% more fin friction drag) at every speed, puts a floor under a short, blunt nose's drag, and reads each fin set's RASAero section. The Design tab's CP and margin follow it, as flights do. A simulation can pick its own in its options.",
+    "aeroModelHint": "OpenRocket's own Extended Barrowman, as desktop OpenRocket flies, or MMRocket: mmrocket-sim's model, built on RASAero II's methods and fitted to wind-tunnel data. It corrects the CP, normal force and drag past Mach 1, adds RASAero's fin interference drag (80% more fin friction drag) at every speed, puts a floor under a short, blunt nose's drag, and reads each fin set's RASAero section. Below about Mach 1 it limits the body's base drag to the level measured in wind tunnels, and at every speed it damps pitch and yaw more. The Design tab's CP and margin follow it, as flights do. A simulation can pick its own in its options.",
     "aeroModelOption": {
       "openrocket": "OpenRocket (Extended Barrowman)",
       "mmrocket": "MMRocket (Astra)"

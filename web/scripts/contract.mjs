@@ -1,8 +1,9 @@
 // The engine contract scenarios (tests/contract/, docs/ENGINE.md).
-//   npm run contract             every scenario on or-js against the golden files
+//   npm run contract             every scenario on or-js and astra against the golden files
 //   npm run contract -- --wasm   or-wasm too
 //   npm run contract:gen         rewrite tests/contract/scenarios/ from public/examples/
-//   npm run contract:bless       rewrite tests/contract/golden/ from or-js (a deliberate change only)
+//   npm run contract:bless       record tests/contract/golden/ again from desktop OpenRocket (engine-java on the JVM;
+//                                needs the engine-java and engine-astra checkouts)
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
@@ -16,9 +17,12 @@ const env = {
 };
 const files = gen ? ['tests/contract/generate.test.ts'] : ['tests/contract/'];
 
-const res = spawnSync('npx', ['vitest', 'run', ...files], {
-  stdio: 'inherit',
-  env,
-  shell: process.platform === 'win32',
-});
-process.exit(res.status ?? 1);
+/** @param {string[]} command */
+const run = (command) =>
+  spawnSync('npx', command, { stdio: 'inherit', env, shell: process.platform === 'win32' }).status ?? 1;
+
+let status = run(['vitest', 'run', ...files]);
+if (status === 0 && args.includes('--bless')) {
+  status = run(['prettier', '--write', '--log-level', 'warn', 'tests/contract/golden']);
+}
+process.exit(status);

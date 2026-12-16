@@ -51,10 +51,10 @@ function fly(engine: any, tree: unknown, motor: Motor, options: object = OPTIONS
   return JSON.parse(engine.simulateJson(h, JSON.stringify(options)));
 }
 
-// Fuzz case 3:219, shrunk: a motor in a bare tube behind a rail button. The flight goes NaN. The
-// JVM runs without assertions and reaches OpenRocket's own NaN check. With the asserts on, WASM-GC
-// throws an AssertionError and JS crashes formatting the assert's NaN message (a NaN cast to a long
-// through BigInt).
+// A tube fin set of zero length, its motor in the tube that carries it. The flight goes NaN. The
+// JVM runs without assertions and reaches OpenRocket's own NaN check, whose message formats the NaN
+// vector. A build with the asserts on fails differently: WASM-GC throws an AssertionError and JS
+// crashes formatting the NaN message (a NaN cast to a long through BigInt).
 const NAN_TREE = {
   name: 'Fuzzed',
   components: [
@@ -63,12 +63,7 @@ const NAN_TREE = {
       id: 'st',
       children: [
         { type: 'nosecone', id: 'n' },
-        {
-          type: 'bodytube',
-          id: 'b',
-          children: [{ type: 'railbutton', id: 'rb', position: { method: 'absolute', offset: 0 } }],
-        },
-        { type: 'bodytube', id: 'm', children: [] },
+        { type: 'bodytube', id: 'm', children: [{ type: 'tubefinset', id: 'tf', length: 0 }] },
       ],
     },
   ],

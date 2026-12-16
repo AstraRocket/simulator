@@ -1,6 +1,6 @@
 // astra's performance budgets (docs/ENGINE.md, "Performance").
 //   npm run bench:astra                     time one flight and batches of 100 and 1000 on astra against the budgets
-//   npm run bench:astra -- --or             time engine-java (or-wasm) on the same work beside it (prints only)
+//   npm run bench:astra -- --or             time engine-java, WASM and JS, on the same work beside it (prints only)
 // Alone, not in the unit suite: timings taken while other test files share the machine are not a budget's.
 // The test writes its timings to a file; this prints them as one table once vitest is done. Each flight is also split
 // at the kernel's boundary: JSON and copies on the JS side, and, when cargo is here, the kernel's own time split natively
@@ -104,7 +104,9 @@ if (existsSync(out)) {
     tests.forEach(([label, key, fmt], i) => {
       const cells = [i === 0 ? name : '', label, fmt(r.astra[key])];
       if (withOr) {
-        cells.push(r.or ? fmt(r.or[key]) : '-', r.or ? `~${Math.round(r.or[key] / r.astra[key])}x` : '-');
+        for (const or of [r.orWasm, r.orJs]) {
+          cells.push(or ? fmt(or[key]) : '-', or ? `~${Math.round(or[key] / r.astra[key])}x` : '-');
+        }
       } else {
         cells.push(fmt(r.budget[key]));
       }
@@ -113,7 +115,9 @@ if (existsSync(out)) {
     exprs.push([name, flight(r.expressions.flight), batch(r.expressions.batch100)]);
   }
   print(
-    withOr ? ['Design', 'Test', 'astra', 'engine-java', 'astra is faster by'] : ['Design', 'Test', 'astra', 'budget'],
+    withOr
+      ? ['Design', 'Test', 'astra', 'engine-java WASM', 'astra is faster by', 'engine-java JS', 'astra is faster by']
+      : ['Design', 'Test', 'astra', 'budget'],
     body,
   );
   print(['astra with 39 expressions', 'one flight', 'batch of 100'], exprs);

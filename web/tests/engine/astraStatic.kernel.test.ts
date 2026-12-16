@@ -1,8 +1,6 @@
-// astra's componentInfo and staticInfo (mass, CP and CNa, margins, geometry warnings) against the real OpenRocket
-// kernel: or-js always and or-wasm with CONTRACT_WASM=1. Every figure is held to 1e-12 relative of or-js and to the
-// bit on or-wasm, as astra follows the Java source's operation order, which the WASM build keeps and the TeaVM
-// JavaScript build sometimes does not; the kernel's libm agrees with both builds' Math on every term the static CP
-// reaches. Warnings must match exactly.
+// astra's componentInfo and staticInfo (mass, CP and CNa, margins, geometry warnings) against desktop
+// OpenRocket's recorded answers. Every figure is held to 1e-12 relative, as astra follows the Java source's operation
+// order. Warnings must match exactly.
 //
 // Reads have side effects in OpenRocket (an automatic radius settles when read), so both engines are read in the
 // same order: staticInfo first, then every part's info in tree order.
@@ -13,11 +11,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildAstraDesign, type AstraDesign } from '../../src/engine/astra/design';
 import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
-import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { ComponentInfo, ComponentNode, MotorSpec, RocketTree, StaticInfo } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';
 
@@ -29,24 +26,8 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .sort()
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-/** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  // Bytes, not a path: given a path, the runtime never closes the file handle.
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-/** rel 0 means bit-exact: the WASM build follows the Java source's order, as astra does. */
-const TARGETS: { id: string; load: () => Promise<unknown>; rel: number }[] = [
-  { id: 'or-js', load: loadEngine, rel: 1e-12 },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine, rel: 0 }] : []),
-];
+/** The agreement every figure is held to, relative. */
+const REL = 1e-12;
 
 const ABS = 1e-15;
 
@@ -802,24 +783,18 @@ const WARNING_DESIGNS: { id: string; tree: RocketTree; units?: string[] }[] = [
   },
 ];
 
-afterAll(() => __setEngineForTests(null));
+const raw = onRecordedDesktop('astraStatic');
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-describe.each(TARGETS)('on $id', (target) => {
-  let raw: any;
+describe('against desktop', () => {
   beforeAll(async () => {
-    raw = await target.load();
-    __setEngineForTests(raw as Parameters<typeof __setEngineForTests>[0]);
     kernel = await loadKernel(kernelBytes);
   });
   afterAll(() => {
     unit = 'cm';
     engine().setLengthUnit('cm');
     // The measured agreement, for the record.
-    console.info(
-      `${target.id}: largest aerodynamic difference ${worstAero.rel.toExponential(2)} at ${worstAero.where}`,
-    );
-    console.info(`${target.id}: largest sweep difference ${worstSweep.rel.toExponential(2)} at ${worstSweep.where}`);
+    console.info(`largest aerodynamic difference ${worstAero.rel.toExponential(2)} at ${worstAero.where}`);
+    console.info(`largest sweep difference ${worstSweep.rel.toExponential(2)} at ${worstSweep.where}`);
   });
 
   interface Options {
@@ -837,16 +812,16 @@ describe.each(TARGETS)('on $id', (target) => {
     const or = setUp(backend.build(tree), s);
     const astra = setUp(buildAstra(tree), s);
     if (o.rogersKbf) {
-      raw.setRogersModifiedBarrowman((or as unknown as { rawHandle: number }).rawHandle, true);
+      raw.setRogersModifiedBarrowman!((or as unknown as { rawHandle: number }).rawHandle, true);
       astra.setRogersKbf(true);
     }
     if (o.supersonicAero) {
-      raw.setSupersonicAero((or as unknown as { rawHandle: number }).rawHandle, true);
+      raw.setSupersonicAero!((or as unknown as { rawHandle: number }).rawHandle, true);
       astra.setSupersonicAero(true);
     }
     const ids = nodeIds(tree.components);
     // A second round sees whatever the first settled, on both engines.
-    return [...compareReads(or, astra, ids, target.rel, where), ...compareReads(or, astra, ids, target.rel, where)];
+    return [...compareReads(or, astra, ids, REL, where), ...compareReads(or, astra, ids, REL, where)];
   };
 
   const focusedSetup = (d: FocusedDesign): Scenario['setup'] => ({
@@ -895,11 +870,11 @@ describe.each(TARGETS)('on $id', (target) => {
         const or = setUp(backend.build(s.tree), s);
         const astra = setUp(buildAstra(s.tree), s);
         if ('rogersKbf' in options) {
-          raw.setRogersModifiedBarrowman((or as unknown as { rawHandle: number }).rawHandle, true);
+          raw.setRogersModifiedBarrowman!((or as unknown as { rawHandle: number }).rawHandle, true);
           astra.setRogersKbf(true);
         }
         if ('supersonicAero' in options) {
-          raw.setSupersonicAero((or as unknown as { rawHandle: number }).rawHandle, true);
+          raw.setSupersonicAero!((or as unknown as { rawHandle: number }).rawHandle, true);
           astra.setSupersonicAero(true);
         }
         const sweep = or.aeroSweep({ machMin: 0.05, machMax: 3.0, machStep: 0.05, aoaDeg, thetaDeg });
@@ -962,13 +937,12 @@ describe.each(TARGETS)('on $id', (target) => {
     });
   });
 });
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * The airframe-step warning in 64ths of an inch: OpenRocket compares the diameters' texts, which FractionalUnit rounds
  * to the nearest 64th, so a step of a 64th warns and a step of a 256th does not (in decimal inches both would).
  */
-describe('astra staticInfo in 64ths of an inch, against or-js', () => {
+describe('astra staticInfo in 64ths of an inch, against desktop', () => {
   const stepped = (step: number): RocketTree => ({
     components: [
       {
@@ -987,7 +961,6 @@ describe('astra staticInfo in 64ths of an inch, against or-js', () => {
     ['a 256th', 0.0254 / 256, false],
     ['three and a half 64ths', (3.5 * 0.0254) / 64, true],
   ])('a step of %s', async (_label, step, warns) => {
-    __setEngineForTests((await loadEngine()) as Parameters<typeof __setEngineForTests>[0]);
     kernel = await loadKernel(kernelBytes);
     engine().setLengthUnit('in/64');
     engine().reset();

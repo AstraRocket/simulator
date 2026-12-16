@@ -1,36 +1,21 @@
-// astra's motor statistics and similarity (kernel/src/front/sim/motor_curve.rs) against the facade's getMotorStatistics
-// and getMotorSimilarity: or-js always, or-wasm with CONTRACT_WASM=1. Every curve of the bundled motor catalog, as
+// astra's motor statistics and similarity (kernel/src/front/sim/motor_curve.rs) against desktop OpenRocket's
+// getMotorStatistics and getMotorSimilarity, its recorded answers. Every curve of the bundled motor catalog, as
 // stored and as the app finalizes it, and every pair of curves one catalog motor offers, plus a pair for each curve
 // across the catalog, and hand-made edge cases (one point, no thrust, irregular grids, late starts, refused curves).
 // Answers are held to the bit, and a refused curve to OpenRocket's message.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { astraHelpers } from '../../src/engine/astra/design';
 import type { AstraKernel } from '../../src/engine/astra/kernel';
 import { sharedAstraKernel } from '../testing/astraKernel';
 import { finalizeSamples } from '../../src/services/motors/curveFinalize';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-
-const TARGETS: { id: string; load: () => Promise<any> }[] = [
-  { id: 'or-js', load: loadEngine },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
-];
-/* eslint-enable @typescript-eslint/no-explicit-any */
+const or = onRecordedDesktop('astraMotorCurve');
 
 type Curve = [number, number][];
 
@@ -86,8 +71,8 @@ const EDGES: Record<string, Curve> = {
 };
 
 /** The facade's answer as the adapter parses it, or its error envelope's message. */
-function facadeStatistics(or: { getMotorStatistics(t: number[], f: number[]): string }, curve: Curve): unknown {
-  const raw = or.getMotorStatistics(
+function facadeStatistics(curve: Curve): unknown {
+  const raw = or.getMotorStatistics!(
     curve.map((p) => p[0]),
     curve.map((p) => p[1]),
   );
@@ -115,9 +100,8 @@ function similarityOf(read: () => number): unknown {
 const same = (a: unknown, b: unknown): boolean =>
   typeof a === 'number' && typeof b === 'number' ? Object.is(a, b) : JSON.stringify(a) === JSON.stringify(b);
 
-describe.each(TARGETS)('astra motor reads on $id', (target) => {
+describe('astra motor reads against desktop', () => {
   it('gives the statistics of every catalog curve and edge case to the bit', async () => {
-    const or = await target.load();
     const curves: [string, Curve][] = [];
     for (const row of CATALOG) {
       (row.curves ?? []).forEach((c, i) => {
@@ -130,7 +114,7 @@ describe.each(TARGETS)('astra motor reads on $id', (target) => {
     let answered = 0;
     let refused = 0;
     for (const [name, curve] of curves) {
-      const want = facadeStatistics(or, curve) as Record<string, unknown>;
+      const want = facadeStatistics(curve) as Record<string, unknown>;
       const got = astraStatistics(curve) as Record<string, unknown>;
       if ('error' in want) refused++;
       else answered++;
@@ -140,14 +124,12 @@ describe.each(TARGETS)('astra motor reads on $id', (target) => {
       }
     }
     console.info(
-      `${target.id}: statistics of ${curves.length} curves (${answered} answered, ${refused} refused), ` +
-        `${off.length} apart`,
+      `statistics of ${curves.length} curves (${answered} answered, ${refused} refused), ` + `${off.length} apart`,
     );
     expect(off.slice(0, 8)).toEqual([]);
   });
 
   it('gives the similarity of every pair one motor offers, a pair per curve across the catalog and the edge cases to the bit', async () => {
-    const or = await target.load();
     const all: [string, Curve][] = CATALOG.flatMap((row) =>
       (row.curves ?? []).map((c, i): [string, Curve] => [
         `${row.manufacturer} ${row.designation} #${i}`,
@@ -180,14 +162,13 @@ describe.each(TARGETS)('astra motor reads on $id', (target) => {
     let refused = 0;
     let worst = 0;
     for (const [name, a, b] of pairs) {
-      const want = similarityOf(
-        () =>
-          or.getMotorSimilarity(
-            a.map((p) => p[0]),
-            a.map((p) => p[1]),
-            b.map((p) => p[0]),
-            b.map((p) => p[1]),
-          ) as number,
+      const want = similarityOf(() =>
+        or.getMotorSimilarity!(
+          a.map((p) => p[0]),
+          a.map((p) => p[1]),
+          b.map((p) => p[0]),
+          b.map((p) => p[1]),
+        ),
       );
       const got = similarityOf(() => motorSimilarity(a, b));
       if (typeof want !== 'number') refused++;
@@ -197,7 +178,7 @@ describe.each(TARGETS)('astra motor reads on $id', (target) => {
       if (!same(want, got)) off.push(`${name}: OpenRocket ${JSON.stringify(want)}, astra ${JSON.stringify(got)}`);
     }
     console.info(
-      `${target.id}: similarity of ${pairs.length} pairs (${sameMotor} within one motor, ${crossCatalog} across the ` +
+      `similarity of ${pairs.length} pairs (${sameMotor} within one motor, ${crossCatalog} across the ` +
         `catalog, ${pairs.length - sameMotor - crossCatalog} edge cases; ${refused} refused), ${off.length} apart, ` +
         `largest difference ${worst}`,
     );

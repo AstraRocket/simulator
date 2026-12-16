@@ -1,5 +1,4 @@
-// astra's aeroSweep and worstThetaDeg against the real OpenRocket kernel: or-js always, or-wasm with CONTRACT_WASM=1,
-// on every contract scenario and each model flag alone and together, at zero angle and at an angle with a roll
+// astra's aeroSweep and worstThetaDeg against desktop OpenRocket's recorded answers, on every contract scenario and each model flag alone and together, at zero angle and at an angle with a roll
 // rate, and with Mach-altitude pairs. Part keys are left out: astra keys parts by the app's ids, OpenRocket by its
 // own. The largest relative difference per figure is printed, so the agreement on record is a measurement.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -9,11 +8,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildAstraDesign, type AstraDesign } from '../../src/engine/astra/design';
 import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
-import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { AeroSweepOptions, ComponentNode, MotorSpec, RocketTree } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';
 
@@ -26,20 +24,6 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-
-const TARGETS: { id: string; load: () => Promise<any> }[] = [
-  { id: 'or-js', load: loadEngine },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
-];
-
 /** The agreement every figure is held to, relative, with an absolute floor for figures that cross zero. */
 const REL = 1e-9;
 const ABS = 1e-15;
@@ -246,7 +230,7 @@ function setUp<D extends EngineDesign | AstraDesign>(design: D, s: Scenario): D 
 /** Where astra's worst roll angle is a different one of the equally worst angles. */
 const thetaChoices: string[] = [];
 
-/** Largest relative difference per figure path, across everything compared on one target. */
+/** Largest relative difference per figure path, across everything compared. */
 const worst = new Map<string, { rel: number; where: string }>();
 
 /** Every difference beyond the band, walking both results together; keys are skipped. */
@@ -275,13 +259,10 @@ function compare(path: string, want: unknown, got: unknown, where: string, out: 
   if (want !== got) out.push(`${path} ${where}: OpenRocket ${JSON.stringify(want)}, astra ${JSON.stringify(got)}`);
 }
 
-afterAll(() => __setEngineForTests(null));
+const raw = onRecordedDesktop('astraAero');
 
-describe.each(TARGETS)('on $id', (target) => {
-  let raw: any;
+describe('against desktop', () => {
   beforeAll(async () => {
-    raw = await target.load();
-    __setEngineForTests(raw);
     kernel = await loadKernel(kernelBytes);
     worst.clear();
     thetaChoices.length = 0;
@@ -290,7 +271,7 @@ describe.each(TARGETS)('on $id', (target) => {
     // The measured agreement, for the record.
     const lines = [...worst].sort(([a], [b]) => a.localeCompare(b));
     console.info(
-      `${target.id} aeroSweep, largest relative difference per figure:\n` +
+      `aeroSweep, largest relative difference per figure:\n` +
         lines.map(([p, w]) => `  ${p}: ${w.rel.toExponential(2)} (${w.where})`).join('\n') +
         `\n  worstThetaDeg picked a different, equally worst angle in ${thetaChoices.length} case(s)`,
     );
@@ -303,15 +284,15 @@ describe.each(TARGETS)('on $id', (target) => {
     const astra = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s);
     const handle = (or as unknown as { rawHandle: number }).rawHandle;
     if (flags.rogersKbf) {
-      raw.setRogersModifiedBarrowman(handle, true);
+      raw.setRogersModifiedBarrowman!(handle, true);
       astra.setRogersKbf(true);
     }
     if (flags.supersonicAero) {
-      raw.setSupersonicAero(handle, true);
+      raw.setSupersonicAero!(handle, true);
       astra.setSupersonicAero(true);
     }
     if (flags.stubbyNoseFloor) {
-      raw.setStubbyNoseDrag(handle, true);
+      raw.setStubbyNoseDrag!(handle, true);
       astra.setStubbyNoseFloor(true);
     }
     return [or, astra];
@@ -333,7 +314,7 @@ describe.each(TARGETS)('on $id', (target) => {
       }
       const [or, astra] = build(s, flags);
       // The CP is flat in roll angle for three or more fins, so the worst angle is a choice among values equal to an
-      // ulp or two, and libm's sine rounds differently from the browser's in the last bit. What must agree is how far
+      // ulp or two, and libm's sine rounds differently from Java's in the last bit. What must agree is how far
       // forward the CP gets: astra's CP at OpenRocket's worst angle and at its own.
       for (const [mach, aoa] of [
         [0.3, 0],

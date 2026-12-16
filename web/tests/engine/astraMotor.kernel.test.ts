@@ -1,8 +1,7 @@
-// astra's motors (kernel/src/sim/motor/) against what OpenRocket shows of them without a flight: or-js always and
-// or-wasm with CONTRACT_WASM=1. At launch the kernel's rocket (the structure plus the motors at motor time 0, added as
+// astra's motors (kernel/src/sim/motor/) against what desktop OpenRocket shows of them without a flight, its
+// recorded answers. At launch the kernel's rocket (the structure plus the motors at motor time 0, added as
 // the simulation adds them) must carry staticInfo's mass and CG, and each placement's cluster must make
-// componentMasses' motor rows; both are held to the bit on or-wasm and to 1e-12 relative on or-js, as the mass model
-// is. The inertias are the simulation's (RigidBody.add, body by body), which staticInfo's one calculation over every
+// componentMasses' motor rows; both are held to 1e-12 relative, as the mass model is. The inertias are the simulation's (RigidBody.add, body by body), which staticInfo's one calculation over every
 // body matches on these designs to a band; on some designs it does not, by percents, and the kernel's goldens hold
 // them to a flight's launch row instead (engine-astra/kernel/tests/java_goldens.rs). What only a flight shows (thrust
 // and mass over the burn, the ignition chain) is checked here for consistency with the curves and in the kernel's own
@@ -14,11 +13,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildAstraDesign, type AstraDesign, type MotorState } from '../../src/engine/astra/design';
 import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
-import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
 import { PLUGGED_DELAY, type MotorSpec, type RocketTree } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';
 
@@ -30,23 +28,8 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .sort()
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-/** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-/** rel 0 means bit-exact: the WASM build follows the Java source's order, as astra does. */
-const TARGETS: { id: string; load: () => Promise<unknown>; rel: number }[] = [
-  { id: 'or-js', load: loadEngine, rel: 1e-12 },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine, rel: 0 }] : []),
-];
+/** The agreement the masses and centers of gravity are held to, relative. */
+const REL = 1e-12;
 
 /** The inertias' band against staticInfo's on these designs, where its one calculation matches the simulation's. */
 const INERTIA_REL = 1e-14;
@@ -253,23 +236,22 @@ const DESIGNS = [
   },
 ];
 
-/** The largest differences, for the record: the figures held to the bit on or-wasm, and the inertias. */
+/** The largest differences, for the record: the masses and centers of gravity, and the inertias. */
 const worstExact = { rel: 0, where: '' };
 const worstInertia = { rel: 0, where: '' };
 
-afterAll(() => __setEngineForTests(null));
+onRecordedDesktop('astraMotor');
 
-describe.each(TARGETS)('astra motors on $id', (target) => {
+describe('astra motors against desktop', () => {
   beforeAll(async () => {
-    __setEngineForTests((await target.load()) as Parameters<typeof __setEngineForTests>[0]);
     kernel = await loadKernel(kernelBytes);
   });
   afterAll(() => {
     console.info(
-      `${target.id}: launch mass, CG and motor rows, largest relative difference ${worstExact.rel.toExponential(2)} (${worstExact.where})`,
+      `launch mass, CG and motor rows, largest relative difference ${worstExact.rel.toExponential(2)} (${worstExact.where})`,
     );
     console.info(
-      `${target.id}: launch inertia, largest relative difference ${worstInertia.rel.toExponential(2)} (${worstInertia.where})`,
+      `launch inertia, largest relative difference ${worstInertia.rel.toExponential(2)} (${worstInertia.where})`,
     );
     Object.assign(worstExact, { rel: 0, where: '' });
     Object.assign(worstInertia, { rel: 0, where: '' });
@@ -290,7 +272,7 @@ describe.each(TARGETS)('astra motors on $id', (target) => {
     const check = (what: string, w: number | null, g: number) => {
       const r = w === null ? 0 : relative(w, g);
       if (r > worstExact.rel) Object.assign(worstExact, { rel: r, where: `${id} ${what}` });
-      const d = w === null ? `OpenRocket null, astra ${g}` : differs(w, g, target.rel);
+      const d = w === null ? `OpenRocket null, astra ${g}` : differs(w, g, REL);
       if (d) out.push(`${what}: ${d}`);
     };
     check('mass', want.mass, state.totals.mass);

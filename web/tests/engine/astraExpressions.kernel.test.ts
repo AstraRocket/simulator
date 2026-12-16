@@ -1,9 +1,8 @@
-// astra's custom expressions (kernel/src/front/expressions/, kernel/src/sim/expressions/) against OpenRocket's, live
-// on or-js, and on or-wasm too with CONTRACT_WASM=1:
+// astra's custom expressions (kernel/src/front/expressions/, kernel/src/sim/expressions/) against desktop
+// OpenRocket's recorded answers:
 //   - the grammar: checkExpressions on lists of symbols and formulas, every answer OpenRocket's;
 //   - the calculation: the kernel's evaluator replayed over OpenRocket's own flight data gives OpenRocket's series to
-//     the bit but where libm's functions part from the browser's Math in the last bit, and where the TeaVM runtime
-//     computes a function its own way (probe expressions recover where the listener ran, the time step then, and
+//     the bit but where libm's functions part from Java's in the last bit (probe expressions recover where the listener ran, the time step then, and
 //     which types the branch had);
 //   - the flights: astra's flight records each series at the same points, with the types the branch has from the
 //     same points, and the values follow the flight (engine-astra/DIVERGENCE.md for how far the flights differ);
@@ -17,13 +16,13 @@ import { astraHelpers, buildAstraDesign, type AstraDesign, type ReplayPoint } fr
 import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
 import { __setAstraKernelForTests, astraBackend } from '../../src/engine/backends/astra';
-import { __setEngineForTests, checkExpressions } from '../../src/engine/backends/openrocket/openRocketEngine';
+import { checkExpressions } from '../../src/engine/backends/openrocket/openRocketEngine';
 import { batchBySimulating } from '../../src/engine/batch';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { BatchExpression, ExpressionReduction, FlightResult, FlightSeries } from '../../src/engine/types';
 import type { CustomExpression } from '../../src/services/flight/customExpressions';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { expr, FLOWN } from './expressionCases';
 import { astraKernelBytes } from '../testing/astraKernel';
@@ -40,24 +39,11 @@ const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 const astraCheck = (list: readonly CustomExpression[]) => astraHelpers.checkExpressions(kernel, list);
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
-/** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
+onRecordedDesktop('astraExpressions');
 beforeAll(async () => {
-  __setEngineForTests(await loadEngine());
   kernel = await loadKernel(kernelBytes);
   __setAstraKernelForTests(kernel);
 });
-afterAll(() => __setEngineForTests(null));
 
 /** Formulas, each checked alone under the symbol X. */
 const FORMULAS: string[] = [
@@ -254,11 +240,11 @@ describe('the grammar: checkExpressions answers as OpenRocket does', () => {
     expect(astraCheck(list)).toEqual(checkExpressions(list));
   });
 
-  it("names a variable like a function by Java's equalsIgnoreCase, where the TeaVM runtime compares lower case", () => {
+  it("names a variable like a function by Java's equalsIgnoreCase, as desktop does", () => {
     // A long s upper-cases to S: java.lang.String finds the symbol is OpenRocket's stdev, and every formula built after
-    // it fails; the TeaVM builds lower-case both letters only, and do not (engine-astra/DIVERGENCE.md).
+    // it fails. The TeaVM builds lower-case both letters only, and do not (engine-astra/DIVERGENCE.md).
     const list = [expr('ſtdev', '1'), expr('Y', '1')];
-    expect(checkExpressions(list)[1]).toEqual({ symbol: null, expression: null });
+    expect(astraCheck(list)).toEqual(checkExpressions(list));
     expect(astraCheck(list)[1]).toEqual({ symbol: null, expression: 'formula' });
   });
 
@@ -338,17 +324,6 @@ function rowsOf(series: FlightSeries): ReplayPoint[] {
 
 const branchesOf = (r: FlightResult): FlightSeries[] => (r.branches ? r.branches.map((b) => b.series) : [r.series]);
 
-/** A flight on another OpenRocket build, or-js loaded again after. */
-async function flyOn(target: (typeof TARGETS)[number], s: Scenario, options: object): Promise<FlightResult> {
-  __setEngineForTests((await target.load()) as Parameters<typeof __setEngineForTests>[0]);
-  try {
-    engine().reset();
-    return setUp(engine().build(s.tree), s).simulate(options);
-  } finally {
-    __setEngineForTests(await loadEngine());
-  }
-}
-
 type Engine = EngineDesign | AstraDesign;
 function setUp<D extends Engine>(design: D, s: Scenario): D {
   for (const { mountId, motor, ignition } of s.setup.motors) {
@@ -368,28 +343,22 @@ const DESIGNS = [
   'tube-fin-rocket',
 ];
 
-/** The OpenRocket builds the replay is held to: or-js always, or-wasm with CONTRACT_WASM=1. */
-const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
-  { id: 'or-js', load: loadEngine },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
-];
-
 /**
  * Where the kernel's evaluator, replayed over OpenRocket's data, may part from OpenRocket's series, and by how much
- * relative to OpenRocket's value at most: pow, exp and log, where libm and the browser's Math part in the last bit, and
- * the functions the TeaVM runtime computes its own way (log10, cbrt, the hyperbolic functions, expm1). Measured on both
- * builds over the five designs (engine-astra/DIVERGENCE.md); every other expression is OpenRocket's to the bit.
+ * relative to OpenRocket's value at most: the functions where libm and Java's Math part in the last bit (pow, the
+ * trigonometric sum, exp and log, log10, cbrt, the hyperbolic sum). Each is the largest measured against desktop over
+ * the five designs, rounded up (engine-astra/DIVERGENCE.md); every other expression is OpenRocket's to the bit.
  */
 const REPLAY_BANDS: Readonly<Record<string, number>> = {
   C: 2.2e-16,
-  G: 2.3e-16,
-  LG: 3.2e-16,
+  F: 1.8e-15,
+  G: 3.6e-16,
+  LG: 1.9e-16,
   CB: 2.3e-16,
-  HY: 6.7e-16,
-  EM: 7.4e-14,
+  HY: 3.9e-16,
 };
 
-/** Per target and expression, over every design: points compared, points to the bit, and the largest difference. */
+/** Per expression, over every design: points compared, points to the bit, and the largest difference. */
 const replayed = new Map<string, { points: number; exact: number; worst: number }>();
 
 /**
@@ -404,18 +373,15 @@ let samePoints = 0;
 const flightWorst = new Map<string, { value: number; where: string }>();
 
 afterAll(() => {
-  for (const target of TARGETS) {
-    const rows = [...replayed].filter(([k]) => k.startsWith(`${target.id} `));
-    const points = rows.reduce((n, [, r]) => n + r.points, 0);
-    const exact = rows.reduce((n, [, r]) => n + r.exact, 0);
-    const whole = rows.filter(([, r]) => r.exact === r.points).length;
-    console.info(
-      `replay on ${target.id}: ${exact} of ${points} points to the bit; ${whole} of ${rows.length} expressions`,
-    );
-    for (const [k, r] of rows.filter(([, x]) => x.exact !== x.points)) {
-      console.info(`  ${k}: ${r.points - r.exact} of ${r.points} points differ, at most ${r.worst.toExponential(2)}`);
-    }
+  const rows = [...replayed];
+  const points = rows.reduce((n, [, r]) => n + r.points, 0);
+  const exact = rows.reduce((n, [, r]) => n + r.exact, 0);
+  const whole = rows.filter(([, r]) => r.exact === r.points).length;
+  console.info(`replay: ${exact} of ${points} points to the bit; ${whole} of ${rows.length} expressions`);
+  for (const [k, r] of rows.filter(([, x]) => x.exact !== x.points)) {
+    console.info(`  ${k}: ${r.points - r.exact} of ${r.points} points differ, at most ${r.worst.toExponential(2)}`);
   }
+
   console.info(`branches compared point for point: ${samePoints}`);
   for (const [k, w] of [...flightWorst].sort()) console.info(`flight ${k}: ${w.value.toExponential(2)} (${w.where})`);
 });
@@ -431,44 +397,42 @@ describe.each(DESIGNS)('expressions flown on %s', (id) => {
     mine = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s).flight(options);
   });
 
-  it("the kernel's evaluator replayed over OpenRocket's data is OpenRocket's series", async () => {
+  it("the kernel's evaluator replayed over OpenRocket's data is OpenRocket's series", () => {
     // The flight's own options buffer carries the program, its time step and its seed.
     const program = setUp(buildAstraDesign(s.tree, { kernel, lengthUnit: () => 'cm' }), s);
     const flown = { ...options, expressions: FLOWN };
     const off: string[] = [];
-    for (const target of TARGETS) {
-      const data = target.id === 'or-js' ? theirs : await flyOn(target, s, options);
-      for (const series of branchesOf(data)) {
-        const got = program.replayExpressions(flown, rowsOf(series));
-        const want = series as unknown as Record<string, (number | null)[] | undefined>;
-        expect(got).not.toBeNull();
-        FLOWN.forEach((e, k) => {
-          const key = `$${e.symbol}`;
-          const b = want[key];
-          expect(got!.ran, key).toBe(b !== undefined);
-          if (b === undefined) return;
-          const a = got!.expressions[k]!;
-          expect(a.length).toBe(b.length);
-          const tally = replayed.get(`${target.id} ${e.symbol}`) ?? { points: 0, exact: 0, worst: 0 };
-          b.forEach((w, i) => {
-            const v = Number.isFinite(a[i]!) ? a[i]! : null;
-            expect(v === null, `${target.id} ${key}[${i}]`).toBe(w === null);
-            // random draws from Math.random in OpenRocket.
-            if (v === null || w === null || e.symbol === 'AJ') return;
-            tally.points++;
-            if (Object.is(v, w)) {
-              tally.exact++;
-              return;
-            }
-            const rel = Math.abs(v - w) / Math.max(Math.abs(w), Number.MIN_VALUE);
-            tally.worst = Math.max(tally.worst, rel);
-            const band = REPLAY_BANDS[e.symbol];
-            if (band === undefined || rel > band) off.push(`${target.id} ${key}[${i}]: ${v} against ${w}`);
-          });
-          replayed.set(`${target.id} ${e.symbol}`, tally);
+    for (const series of branchesOf(theirs)) {
+      const got = program.replayExpressions(flown, rowsOf(series));
+      const want = series as unknown as Record<string, (number | null)[] | undefined>;
+      expect(got).not.toBeNull();
+      FLOWN.forEach((e, k) => {
+        const key = `$${e.symbol}`;
+        const b = want[key];
+        expect(got!.ran, key).toBe(b !== undefined);
+        if (b === undefined) return;
+        const a = got!.expressions[k]!;
+        expect(a.length).toBe(b.length);
+        const tally = replayed.get(e.symbol) ?? { points: 0, exact: 0, worst: 0 };
+        b.forEach((w, i) => {
+          const v = Number.isFinite(a[i]!) ? a[i]! : null;
+          expect(v === null, `${key}[${i}]`).toBe(w === null);
+          // random draws from Math.random in OpenRocket.
+          if (v === null || w === null || e.symbol === 'AJ') return;
+          tally.points++;
+          if (Object.is(v, w)) {
+            tally.exact++;
+            return;
+          }
+          const rel = Math.abs(v - w) / Math.max(Math.abs(w), Number.MIN_VALUE);
+          tally.worst = Math.max(tally.worst, rel);
+          const band = REPLAY_BANDS[e.symbol];
+          if (band === undefined || rel > band) off.push(`${key}[${i}]: ${v} against ${w}`);
         });
-      }
+        replayed.set(e.symbol, tally);
+      });
     }
+
     expect(off.slice(0, 10)).toEqual([]);
   });
 
@@ -525,7 +489,7 @@ describe.each(DESIGNS)('expressions flown on %s', (id) => {
   });
 });
 
-describe('where the TeaVM builds part from java.lang.Math (engine-astra/DIVERGENCE.md)', () => {
+describe('java.lang.Math, where the TeaVM builds part from it (engine-astra/DIVERGENCE.md)', () => {
   const s = scenarios.find((x) => x.id === 'a-simple-model-rocket')!;
   const fly = (expressions: CustomExpression[]) => {
     engine().reset();
@@ -544,7 +508,7 @@ describe('where the TeaVM builds part from java.lang.Math (engine-astra/DIVERGEN
     const { theirs, mine } = fly(list);
     const or = theirs();
     const astra = mine();
-    expect([first(or, 'RA'), first(or, 'TA'), first(or, 'RN')]).toEqual([-2, null, 0]);
+    expect([first(or, 'RA'), first(or, 'TA'), first(or, 'RN')]).toEqual([-2, 1, 0]);
     expect([first(astra, 'RA'), first(astra, 'TA'), first(astra, 'RN')]).toEqual([-2, 1, 0]);
   });
 

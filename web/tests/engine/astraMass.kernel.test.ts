@@ -1,19 +1,17 @@
-// astra's componentMasses against the real OpenRocket kernel, scenario by scenario: or-js always, or-wasm too with
-// CONTRACT_WASM=1 (WASM-GC under Node, as tests/contract does). astra follows the Java source's operation order, so
-// both must agree to rounding (1e-12 relative); the TeaVM JavaScript build differs from that order in a few places.
+// astra's componentMasses against desktop OpenRocket's recorded answers, scenario by scenario. astra follows the Java
+// source's operation order, so they must agree to rounding (1e-12 relative).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AstraDesign } from '../../src/engine/astra/design';
 import type { AstraKernel } from '../../src/engine/astra/kernel';
 import { astraDesignOn, sharedAstraKernel } from '../testing/astraKernel';
 import { engine } from '../../src/engine/backend';
-import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { EngineDesign } from '../../src/engine/contract';
 import type { ComponentMass, ComponentNode, MotorSpec, RocketTree } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 
 vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS, hookTimeout: KERNEL_TEST_TIMEOUT_MS });
@@ -39,36 +37,13 @@ function setUp<D extends EngineDesign | AstraDesign>(design: D, s: Scenario): D 
   return design;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-/** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  // Bytes, not a path: given a path, the runtime never closes the file handle.
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
-  { id: 'or-js', load: loadEngine },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
-];
-
 const REL = 1e-12;
 const ABS = 1e-15;
 
 /** The largest relative difference seen over every compared figure, for the summary test. */
 let worst = { rel: 0, where: '' };
 
-/** The running target's band: 0 (bit-exact) on or-wasm, which keeps the Java source's order; REL on or-js. */
-let band = REL;
-
 function close(scenario: string, row: number, field: string, want: number, got: number): string | null {
-  if (band === 0 && !Object.is(want, got))
-    return `row ${row} ${field}: OpenRocket ${want}, astra ${got} (not bit-identical)`;
   const diff = Math.abs(want - got);
   const scale = Math.max(Math.abs(want), Math.abs(got));
   const rel = scale > 0 ? diff / scale : 0;
@@ -94,7 +69,7 @@ function compare(scenario: string, want: ComponentMass[], got: ComponentMass[]):
   return out;
 }
 
-afterAll(() => __setEngineForTests(null));
+onRecordedDesktop('astraMass');
 
 const MOTOR: MotorSpec = {
   designation: 'F10',
@@ -113,11 +88,6 @@ interface FocusedDesign {
   tree: RocketTree;
   motors?: [string, MotorSpec][];
   grounded?: string[];
-  /**
-   * Why or-js, alone of the builds, lands on the other side of a discrete choice for this design. astra follows the
-   * Java source (and matches or-wasm), so on or-js the test asserts the divergence instead of agreement.
-   */
-  orJsDiverges?: string;
 }
 
 const ELLIPTICAL_FINS: ComponentNode = {
@@ -427,10 +397,6 @@ const FOCUSED: FocusedDesign[] = [
         },
       ],
     },
-    orJsDiverges:
-      'BOTTOM places the fins at -0.02 + (0.3 - 0.09) = 0.19 in Java, but or-js evaluates (-0.02 + 0.3) - 0.09 = ' +
-      '0.18999999999999997. The canted root is cut into ceil(((x + 0.09) - x) / 0.0025) slices: 36 at 0.19, 37 at ' +
-      'the or-js position, which moves the fin mass by about 1e-5 relative.',
   },
   {
     id: 'freeform fins clamped to the body: off-origin first point, sunken interior, lifted last point',
@@ -765,11 +731,9 @@ const FOCUSED: FocusedDesign[] = [
   },
 ];
 
-describe.each(TARGETS)('on $id', (target) => {
-  beforeAll(async () => {
-    __setEngineForTests((await target.load()) as Parameters<typeof __setEngineForTests>[0]);
+describe('against desktop', () => {
+  beforeAll(() => {
     worst = { rel: 0, where: '' };
-    band = target.id === 'or-wasm' ? 0 : REL;
   });
 
   describe('astra componentMasses against the OpenRocket kernel', () => {
@@ -819,10 +783,6 @@ describe.each(TARGETS)('on $id', (target) => {
       const or = setUp(backend.build(s.tree), s);
       const astra = setUp(buildAstraDesign(s.tree), s);
       const diffs = compare(d.id, or.componentMasses(), astra.componentMasses());
-      if (d.orJsDiverges !== undefined && target.id === 'or-js') {
-        expect(diffs.length, d.orJsDiverges).toBeGreaterThan(0);
-        return;
-      }
       expect(diffs.slice(0, 8), `${diffs.length} difference(s) from OpenRocket`).toEqual([]);
       // A second read sees what the first settled, on both engines.
       const again = compare(d.id, or.componentMasses(), astra.componentMasses());

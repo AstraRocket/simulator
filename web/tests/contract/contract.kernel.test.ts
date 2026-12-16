@@ -1,7 +1,9 @@
-// Every contract scenario through each engine backend, checked against tests/contract/golden/.
-//   npm run contract           or-js (always)
+// Every contract scenario through each engine backend, checked against tests/contract/golden/: the answers of
+// OpenRocket as desktop runs it, engine-java's facade on the JVM (scripts/lib/desktopEngine.mjs).
+//   npm run contract           or-js and astra (always)
 //   npm run contract -- --wasm  or-wasm too (WASM-GC under Node; off by default, see engine-java/test/parity)
-//   npm run contract:bless     rewrite the golden files from or-js (a deliberate engine or wrapper change only)
+//   npm run contract:bless     record the golden files again from desktop OpenRocket, after a new OpenRocket or a
+//                              change to a scenario or the wrapper (needs the engine-java and engine-astra checkouts)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +15,7 @@ import { astraBackend, __setAstraKernelForTests } from '../../src/engine/backend
 import { loadKernel } from '../../src/engine/astra/kernel';
 import { buildAstraDesign } from '../../src/engine/astra/design';
 import { loadEngine } from '../testing/kernelGeometry';
+import { desktopEngine } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { compareResults, type Bands } from '../../src/engine/compareResults';
 import { runScenario, type Scenario, type ScenarioResult, type SectionName } from './scenario';
@@ -33,6 +36,8 @@ vi.setConfig({ testTimeout: KERNEL_TEST_TIMEOUT_MS * 4, hookTimeout: KERNEL_TEST
 const here = fileURLToPath(new URL('.', import.meta.url));
 const scenarioDir = join(here, 'scenarios');
 const goldenDir = join(here, 'golden');
+/** The models and flight options, a file each: every scenario's answer by its id. */
+const variantDir = join(goldenDir, 'variants');
 const web = join(here, '..', '..');
 
 const scenarios: Scenario[] = readdirSync(scenarioDir)
@@ -65,21 +70,45 @@ interface Target {
 }
 
 /**
- * The two TeaVM builds are not bit-identical: static figures, masses and sweeps differ by 1 to 2 ulp (about 4e-16
- * relative), and a flight integrates that into larger but still small drift. So or-wasm is held to near-exact for what
- * is computed once and to a measured band for what is integrated. The golden files are or-js.
+ * The TeaVM builds are not bit-identical to the JVM: static figures, masses and sweeps differ by 1 to 2 ulp (about
+ * 4e-16 relative), and a flight integrates that into larger but still small drift. So they are held to near-exact for
+ * what is computed once and to a measured band for what is integrated.
  */
-const OR_WASM_BANDS: Bands = [
+const TEAVM_BANDS: Bands = [
   ['static', { rel: 1e-14 }],
   ['masses', { rel: 1e-14 }],
   ['parts', { rel: 1e-14 }],
   ['stages', { rel: 1e-14 }],
   ['sweep', { rel: 1e-14, abs: 1e-15 }],
-  ['worstThetaDeg', { rel: 1e-14 }],
-  ['flight.samples.aoa', { abs: 1e-4 }],
+  // simulation-extensions, whose apogee lands a share of a step from desktop's and moves the rest of the flight in time:
+  // 0.40 s at 163 s (2.4e-3), 0.048 s of optimum delay (3.8e-3), and each sample by its channel's rate over that time.
+  ['flight.events.*.time', { rel: 2.5e-3 }],
+  ['flight.summary.flightTime', { rel: 2.5e-3 }],
+  ['flight.summary.optimumDelay', { rel: 4e-3 }],
+  ['flight.samples.time', { rel: 2.5e-3 }],
+  ['flight.samples.altitude', { abs: 6.5, rel: 1e-3 }],
+  ['flight.samples.velocity', { abs: 0.5, rel: 1e-3 }],
+  ['flight.samples.acceleration', { abs: 0.14, rel: 1e-3 }],
+  ['flight.samples.drag', { abs: 0.95, rel: 1e-3 }],
+  ['flight.samples.thrust', { abs: 2.4, rel: 1e-3 }],
+  ['flight.samples.mass', { abs: 2e-3, rel: 1e-3 }],
+  ['flight.samples.mach', { abs: 1.5e-3, rel: 1e-3 }],
+  ['flight.samples.aoa', { abs: 1.4e-3 }],
+  // simulation-scripting: 0.137 calibers, 0.0192 m.
+  ['flight.samples.stability', { abs: 0.14, rel: 1e-3 }],
+  ['flight.samples.cpLocation', { abs: 0.02, rel: 1e-3 }],
   ['flight', { rel: 1e-3, abs: 1e-6 }],
+  // At 8 m/s: 4.3e-3 (simulation-extensions) and 1.75e-3 (three-stage-low-power-rocket).
+  ['batch.*.figures.flightTime', { rel: 4.5e-3 }],
+  ['batch.*.figures.timeToApogee', { rel: 1.8e-3 }],
   ['batch', { rel: 1e-3 }],
 ];
+
+/**
+ * worstThetaDeg is left out: for three or more fins the CP is flat in roll angle, so the worst angle is a choice among
+ * values an ulp apart, and each platform's sine rounds differently (astra's is left out alike, astraBands.ts).
+ */
+const TEAVM_SECTIONS = ASTRA_SECTIONS;
 
 /** The astra kernel, from the committed build: tests have no page to fetch it from. No OpenRocket engine is loaded. */
 async function loadAstra(): Promise<null> {
@@ -87,16 +116,15 @@ async function loadAstra(): Promise<null> {
   return null;
 }
 
-const TARGETS: Target[] = [
-  // The golden files are this backend's own output, so it must match them exactly.
-  { id: 'or-js', load: loadEngine, bands: [] },
-  ...(process.env.CONTRACT_WASM === '1' && !bless
-    ? [{ id: 'or-wasm', load: loadWasmEngine, bands: OR_WASM_BANDS }]
-    : []),
-  ...(bless
-    ? []
-    : [{ id: 'astra', load: loadAstra, bands: ASTRA_BANDS, backend: astraBackend, sections: ASTRA_SECTIONS }]),
-];
+const TARGETS: Target[] = bless
+  ? [{ id: 'desktop', load: async () => desktopEngine(), bands: [] }]
+  : [
+      { id: 'or-js', load: loadEngine, bands: TEAVM_BANDS, sections: TEAVM_SECTIONS },
+      ...(process.env.CONTRACT_WASM === '1'
+        ? [{ id: 'or-wasm', load: loadWasmEngine, bands: TEAVM_BANDS, sections: TEAVM_SECTIONS }]
+        : []),
+      { id: 'astra', load: loadAstra, bands: ASTRA_BANDS, backend: astraBackend, sections: ASTRA_SECTIONS },
+    ];
 
 afterAll(() => __setEngineForTests(null));
 
@@ -104,6 +132,27 @@ const readGolden = (id: string): ScenarioResult | null => {
   const f = join(goldenDir, `${id}.json`);
   return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as ScenarioResult) : null;
 };
+
+const variantFile = (name: string) => join(variantDir, `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`);
+
+/** A variant's recorded answer for a scenario. Recording, `desktop` answers and is kept. */
+async function desktopAnswer(
+  name: string,
+  id: string,
+  desktop: () => Promise<Partial<ScenarioResult>>,
+): Promise<Partial<ScenarioResult>> {
+  const file = variantFile(name);
+  const all = existsSync(file)
+    ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, Partial<ScenarioResult>>)
+    : {};
+  if (bless) {
+    all[id] = await desktop();
+    mkdirSync(variantDir, { recursive: true });
+    writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
+  }
+  expect(all[id], `no ${name} answer for ${id}: run npm run contract:bless`).toBeDefined();
+  return all[id]!;
+}
 
 describe.each(TARGETS)('contract scenarios on $id', (target) => {
   it.each(scenarios.map((s) => [s.id, s] as const))('%s', async (_id, scenario) => {
@@ -127,9 +176,9 @@ describe.each(TARGETS)('contract scenarios on $id', (target) => {
 });
 
 /**
- * Each alternative model alone and all together: astra with the models selected against or-js with the matching
- * flags, live (the golden files are the classic model). The models move only the aerodynamics, so the static and
- * sweep sections are compared, with astra's bands.
+ * Each alternative model alone and all together: astra with the models selected against desktop OpenRocket with the
+ * matching flags. The models move only the aerodynamics, so the static and sweep sections are compared, with astra's
+ * bands.
  */
 const MODEL_SETS: [string, ('rogersKbf' | 'supersonicAero' | 'stubbyNoseFloor')[]][] = [
   ['rogersKbf', ['rogersKbf']],
@@ -138,13 +187,11 @@ const MODEL_SETS: [string, ('rogersKbf' | 'supersonicAero' | 'stubbyNoseFloor')[
   ['every model', ['rogersKbf', 'supersonicAero', 'stubbyNoseFloor']],
 ];
 
-describe.each(bless ? [] : MODEL_SETS)('contract scenarios with %s, astra against or-js', (_label, models) => {
+describe.each(MODEL_SETS)('contract scenarios with %s, astra against desktop', (label, models) => {
   it.each(scenarios.map((s) => [s.id, s] as const))('%s', async (_id, s) => {
     /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundle is untyped */
-    const raw: any = await loadEngine();
-    __setEngineForTests(raw);
     const kernel = await loadKernel(astraKernelBytes());
-    const sections = (read: (d: any) => unknown, prepare: (d: any) => void, make: () => any) => {
+    const sections = (read: (d: any) => Partial<ScenarioResult>, prepare: (d: any) => void, make: () => any) => {
       const d = make();
       for (const { mountId, motor, ignition } of s.setup.motors) {
         d.setMotorById(mountId, motor);
@@ -155,19 +202,24 @@ describe.each(bless ? [] : MODEL_SETS)('contract scenarios with %s, astra agains
       return read(d);
     };
     const read = (d: any) => ({ static: d.staticInfo(), sweep: d.aeroSweep(s.sweep) });
-    const theirs = sections(
-      read,
-      (d) => {
-        const handle = d.rawHandle as number;
-        if (models.includes('rogersKbf')) d.setRogersKbf(true);
-        if (models.includes('supersonicAero')) raw.setSupersonicAero(handle, true);
-        if (models.includes('stubbyNoseFloor')) raw.setStubbyNoseDrag(handle, true);
-      },
-      () => {
-        engine().reset();
-        return engine().build(s.tree);
-      },
-    );
+    const theirs = await desktopAnswer(label, s.id, async () => {
+      const raw: any = desktopEngine();
+      __setEngineForTests(raw);
+      return sections(
+        read,
+        (d) => {
+          const handle = d.rawHandle as number;
+          if (models.includes('rogersKbf')) d.setRogersKbf(true);
+          if (models.includes('supersonicAero')) raw.setSupersonicAero(handle, true);
+          if (models.includes('stubbyNoseFloor')) raw.setStubbyNoseDrag(handle, true);
+        },
+        () => {
+          engine().reset();
+          return engine().build(s.tree);
+        },
+      );
+    });
+    if (bless) return;
     const mine = sections(
       read,
       (d) => {
@@ -179,7 +231,7 @@ describe.each(bless ? [] : MODEL_SETS)('contract scenarios with %s, astra agains
     );
     /* eslint-enable @typescript-eslint/no-explicit-any */
     const diffs = compareResults(withoutKeys(theirs), withoutKeys(mine), ASTRA_BANDS);
-    expect(diffs.slice(0, 8), `${diffs.length} difference(s) from or-js`).toEqual([]);
+    expect(diffs.slice(0, 8), `${diffs.length} difference(s) from desktop`).toEqual([]);
   });
 });
 
@@ -197,7 +249,7 @@ function stabilityTable(golden: ScenarioResult): string[] {
 }
 
 /**
- * simulate's options the golden files fly none of, astra against or-js live with the flight bands: the RK6 stepper,
+ * simulate's options the scenarios fly none of, astra against desktop OpenRocket with the flight bands: the RK6 stepper,
  * the drag and stability lookup tables, the guide-aware rod clearance, and the rail exit probe with and without it.
  * Each flies every scenario. The ones listed with an option move its apogee a share of a step from OpenRocket's, and
  * are held to ASTRA_SHIFTED_BANDS without their samples: those flights carry their attitude's last bits furthest
@@ -225,27 +277,33 @@ const FLIGHT_OPTIONS: [string, (golden: ScenarioResult) => SimulationOptions, st
   ],
 ];
 
-describe.each(bless ? [] : FLIGHT_OPTIONS)(
-  'contract flights with %s, astra against or-js',
-  (_label, options, shifted) => {
-    it.each(scenarios.map((s) => [s.id, s] as const))('%s', async (id, s) => {
-      const flown: Scenario = { ...s, flight: { ...s.flight, ...options(readGolden(s.id)!) } };
-      __setEngineForTests((await loadEngine()) as Parameters<typeof __setEngineForTests>[0]);
-      const theirs = runScenario(engine(), flown, ['flight']);
-      await loadAstra();
-      const mine = runScenario(astraBackend, flown, ['flight']);
-      const diffs = shifted.includes(id)
-        ? compareResults(withoutSamples(theirs), withoutSamples(mine), ASTRA_SHIFTED_BANDS)
-        : compareResults(theirs, mine, ASTRA_FLIGHT_BANDS);
-      expect(diffs.slice(0, 8), `${diffs.length} difference(s) from or-js`).toEqual([]);
+describe.each(FLIGHT_OPTIONS)('contract flights with %s, astra against desktop', (label, options, shifted) => {
+  it.each(scenarios.map((s) => [s.id, s] as const))('%s', async (id, s) => {
+    const flown: Scenario = { ...s, flight: { ...s.flight, ...options(readGolden(s.id)!) } };
+    const theirs = await desktopAnswer(label, id, async () => {
+      __setEngineForTests(desktopEngine());
+      return runScenario(engine(), flown, ['flight']);
     });
-  },
-);
+    if (bless) return;
+    await loadAstra();
+    const mine = runScenario(astraBackend, flown, ['flight']);
+    const diffs = shifted.includes(id)
+      ? compareResults(withoutSamples(theirs), withoutSamples(mine), ASTRA_SHIFTED_BANDS)
+      : compareResults(theirs, mine, ASTRA_FLIGHT_BANDS);
+    expect(diffs.slice(0, 8), `${diffs.length} difference(s) from desktop`).toEqual([]);
+  });
+});
 
 describe('contract scenarios', () => {
   it('has a golden file for every scenario and no orphans', () => {
     if (bless) return;
     const golden = existsSync(goldenDir) ? readdirSync(goldenDir).filter((f) => f.endsWith('.json')) : [];
     expect(golden.sort()).toEqual(scenarios.map((s) => `${s.id}.json`).sort());
+    const variants = [...MODEL_SETS, ...FLIGHT_OPTIONS].map(([label]) => variantFile(label));
+    expect(
+      readdirSync(variantDir)
+        .map((f) => join(variantDir, f))
+        .sort(),
+    ).toEqual(variants.sort());
   });
 });

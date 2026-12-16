@@ -9,10 +9,11 @@ document pulls the physics and the code out on their own so they can be reviewed
 **OpenRocket contribution**.
 
 - **The code**: `diffs/*.diff`: unified diffs of each touched file against **stock OpenRocket
-  24.12** (`info.openrocket.core.*`). 7 files, ~705 added lines.
+  24.12** (`info.openrocket.core.*`). 7 files, ~705 added lines. They show the extensions as first carried in;
+  the laws added since are in [Later laws](#later-laws), and their code is in engine-java's `patches/` and shims.
 - **Everything is default-OFF / input-gated**: with the flag off (or the input absent) every
   number is bit-identical to stock OpenRocket. Proven two ways: the JVM↔JS parity test
-  (engine-java's `test/parity/parity.mjs`, 362 golden values) and the classic-mode validation scorecard.
+  (engine-java's `test/parity/parity.mjs`, 463 golden lines) and the classic-mode validation scorecard.
 
 Authorship of these extensions is recorded in engine-java's [`ATTRIBUTION.md`](https://github.com/AstraRocket/engine-java/blob/dev/ATTRIBUTION.md).
 
@@ -52,7 +53,7 @@ together, as the opt-in **MMRocket** aerodynamic model (Settings → Simulation 
 simulation): it sets `rogersKbf`, `supersonicAero` and the stubby-nose floor all on, on the astra engine
 only. The OpenRocket backends still carry the flags (their tests use them), but the app never sets them there. A fin set's `airfoilSection`, its chamfers and
 leading-edge radius, and a stage's `nozzleExitDiameter` are edited in the Design tab. Validate any change
-with `node validation/score.mjs [--supersonic]` (scores vs `validation/anchors.json`).
+with `node validation/score.mjs [--mmrocket]` (scores vs `validation/anchors.json`).
 
 ---
 
@@ -130,7 +131,7 @@ Slopes bracketed by exact Taylor–Maccoll cone/ogive theory (Sims NASA SP-3004 
   conical/ogive continue on the analytic branch `2.1·sin²φ + 0.5·sinφ/β`; table shapes decay with
   the Fleeman/Bonney shape `×(1.59 + 1.83/M²)`. *(`SymmetricComponentCalc`)*
 - **Base drag cap**: `min(0.25/M, 1.2/M²)` above M1 (≈0.85 of the vacuum base limit 2/(γM²),
-  Hoerner Ch. 16). *(`BarrowmanCalculator.effectiveBaseCD`)*
+  Hoerner Ch. 16). *(`RASAeroDragCalculator.effectiveBaseCD`)*
 
 ### 1e. Hypersonic corrections (Phase 4)
 
@@ -167,11 +168,8 @@ supersonicAero`). Measured at Mach 0.3 on a 3-fin minimum-diameter test rocket: 
 CP and CNa are unchanged and CD rises 1.319 to 1.439; an elliptical set's CP moves 4.3 mm aft, CNa
 28.6 to 34.1, margin 2.79 to 2.96 cal, CD 1.341 to 1.465 (`web/tests/engine/rogersKbf.test.ts`).
 
-**In the app** it is the opt-in **RASAero fin interference (from Kbf)** setting (Settings →
-Simulation → Flight model), named for what it does here rather than as Kbf. It asks for
-confirmation when turned on. The web wrapper sets it per handle with the bridge's
-`setRogersModifiedBarrowman`: `setKernelRogersKbf` for static CP, margin and sweeps, and each
-flight's `SimulationOptions.rogersKbf`.
+**In the app** it has no setting of its own: it is part of the **MMRocket** aerodynamic model, on the
+astra engine only ([How it's wired](#how-its-wired)).
 
 ## Feature #2: Power-on base drag (`nozzleExitDiameter`)
 
@@ -218,15 +216,37 @@ not change CNα/CP (thickness is drag-only in linear theory). *Code: `FinSetCalc
 
 ---
 
+## Later laws
+
+Added from mmrocket-sim after the diffs were made, reviewed to its v0.249. Each acts with `rogersKbf` or
+`supersonicAero` on unless it says otherwise. engine-java's `patches/LEDGER.md` and engine-astra's
+`MMROCKET-SIM.md` hold the sources and the code.
+
+- **Base drag floor**: from Mach 1.3 to 4, every base has at least the turbulent base drag NASA TR R-100 measured.
+- **Ogive joint slope**: an ogive takes its wave drag from its own joint slope, not a cone's of the same length.
+- **Body base level**: below Mach 1.05 an exposed body base is at most 0.136 to Mach 0.9, then linear to 0.25/1.05.
+- **Boat-tail base** (`supersonicAero` only): above Mach 1.05 the base behind a boat tail of 16° or less is scaled by
+  its aft over fore radius, blended in to Mach 1.2.
+- **Linear pitch and yaw damping**: the rotary damping moment `ΣCNα·(x − x_cg)²·ω/(V·d)` is added to OpenRocket's
+  capped quadratic term.
+- **In-line pod bases**: on a centerline with in-line pods, what covers a base is found by station instead of by the
+  next part in the tree, and the aftmost base alone takes the nozzle relief.
+- **Thrust curve points**: a motor lit after launch has its curve's points queued from its ignition, so the flight
+  steps on them.
+
+The last two correct stock OpenRocket behavior. With the flags off it is kept.
+
+---
+
 ## Validation
 
 `validation/score.mjs` grades the drag/CP/CNα sweep against `validation/anchors.json` (ARCAS
-short/long, Basic Finner, HB-2), with per-dataset tolerances from the sources' stated accuracies.
+short/long, Basic Finner, HB-2, and NACA and NASA base-drag and boat-tail sets), with per-dataset tolerances from the sources' stated accuracies.
 
 | model | gate points within tolerance |
 |---|---|
-| classic Extended Barrowman (flag off) | **9 / 135**: supersonic CP frozen, as expected |
-| supersonic-aero model (flag on) | **61 / 135** |
+| classic Extended Barrowman (flag off) | **29 / 217**: supersonic CP frozen, as expected |
+| MMRocket model (all three flags on) | **89 / 217** |
 
 The classic-off failure is the *point*: it quantifies where stock OpenRocket is wrong above Mach 1.
 
