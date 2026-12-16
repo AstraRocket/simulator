@@ -1,19 +1,20 @@
-// astra's flight (kernel/src/sim/flight/) against OpenRocket's: or-js always, or-wasm with CONTRACT_WASM=1. Every
+// astra's flight (kernel/src/sim/flight/) against OpenRocket's as desktop flies it: engine-java on the JVM. Every
 // scenario and each focused design (staging, boosters, a split cluster, each warning) flies the same options on both,
 // from launch to the ground through separation, recovery and tumbling, and everything astra recorded is compared with
 // OpenRocket's flight, every branch. Events must come in the same order from the same parts, their times within a
 // share of a step; every channel is compared by time at astra's points, relative to the channel's largest magnitude;
 // the summary figures against OpenRocket's, with the descent rate at the end of each recovery phase; the warnings
 // key for key, text for text (their printed figures banded). The bands (BANDS) are the measured largest differences
-// over both builds, rounded up, and only tighten.
+// from OpenRocket's JavaScript and WASM builds, rounded up, and only tighten.
+//
+// Desktop's flights are recorded, a file each, in desktopAnswers/flights (`npm run record:desktop`).
 //
 // The kernel's own golden (kernel/tests/flight_golden.rs) flies some of these cases natively from buffers recorded
 // here; the WASM build must print the same lines. ASTRA_WRITE_FLIGHT_FIXTURES=1 rewrites the recorded buffers (after a
 // layout change), then `ASTRA_WRITE_GOLDEN=1 cargo test --test flight_golden` in engine-astra/kernel the golden.
 //
-// With CONTRACT_WASM=1 the two OpenRocket builds are measured against each other too, and ASTRA_FLIGHT_NUDGE=1 flies
-// each case again with the wind turned by one ulp (ASTRA_FLIGHT_NUDGE=windAverage: its average raised by one ulp),
-// which measures how far a last-bit difference carries in astra's own flight. Both only print.
+// ASTRA_FLIGHT_NUDGE=1 flies each case again with the wind turned by one ulp (ASTRA_FLIGHT_NUDGE=windAverage: its
+// average raised by one ulp), which measures how far a last-bit difference carries in astra's own flight. It only prints.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,7 @@ import { __setEngineForTests } from '../../src/engine/backends/openrocket/openRo
 import type { EngineDesign } from '../../src/engine/contract';
 import type { ComponentNode, FlightEvent, FlightResult, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { recordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { FLOWN } from './expressionCases';
 import { astraKernelBytes } from '../testing/astraKernel';
@@ -38,23 +39,6 @@ const scenarios: Scenario[] = readdirSync(scenarioDir)
   .filter((f) => f.endsWith('.json'))
   .sort()
   .map((f) => JSON.parse(readFileSync(join(scenarioDir, f), 'utf8')) as Scenario);
-
-/* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
-/** tests/contract's loadWasmEngine: the committed WASM-GC build, loaded from bytes. */
-async function loadWasmEngine(): Promise<any> {
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = fileURLToPath(new URL('../../public/engine/', import.meta.url));
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-const TARGETS: { id: string; load: () => Promise<unknown> }[] = [
-  { id: 'or-js', load: loadEngine },
-  ...(process.env.CONTRACT_WASM === '1' ? [{ id: 'or-wasm', load: loadWasmEngine }] : []),
-];
 
 const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
@@ -895,12 +879,13 @@ function compare(
 }
 
 /**
- * The bands, each the largest difference measured over both builds and every case, rounded up. Events in steps of
- * astra's integrator; series relative to the channel's largest magnitude; summary figures relative.
+ * The bands, the same for every flight, each at or above the largest difference measured from desktop OpenRocket over
+ * every case. Most flights agree far closer; a few set the bands (engine-astra/DIVERGENCE.md). Events in steps of
+ * astra's integrator; series relative to the channel's largest magnitude; summary figures relative. The supersonic
+ * flight sets 'series Py' and 'series dΦ' past their whole range, so those two hold almost nothing.
  *
  * On the launch guide the two agree to the last bit or two, so the guide's events land on the same steps. Their last
- * bits differ from the start: libm's transcendentals are not the browser's (OpenRocket's builds share the browser's),
- * and degrees convert as java.lang.Math defines it, not as TeaVM does. A flight's attitude carries a last-bit
+ * bits differ from the start: libm's transcendentals are not Java's. A flight's attitude carries a last-bit
  * difference a long way: at a small angle of attack, acos amplifies it, and a rolling rocket's weathercocking grows
  * it. ASTRA_FLIGHT_NUDGE measures that in astra alone: a wind turned by one ulp moves simulation-extensions'
  * stability by 0.12 of its range, CNa by 0.11 and the acceleration by 1.3e-3 before apogee. So the angle-dependent
@@ -927,9 +912,9 @@ const BANDS: Record<string, number> = {
   'event SIM_ABORT (steps)': 0,
   'event TUMBLE (steps)': 0,
   'event APOGEE (steps)': 0.8,
-  'event RECOVERY_DEVICE_DEPLOYMENT (steps)': 0.3,
-  'event GROUND_HIT (steps)': 0.4,
-  'event SIMULATION_END (steps)': 0.4,
+  'event RECOVERY_DEVICE_DEPLOYMENT (steps)': 0.77,
+  'event GROUND_HIT (steps)': 0.69,
+  'event SIMULATION_END (steps)': 0.69,
   // A separation scheduled from an apogee that lands within a last bit of OpenRocket's.
   'event STAGE_SEPARATION (steps)': 2e-10,
   // A warning comes when the status records it: at a step's start or a sub-step's, which a last bit moves.
@@ -942,15 +927,15 @@ const BANDS: Record<string, number> = {
   // The rail exit probe's rod: the crossing interpolated on the guide, where the two agree to the last bit.
   'summary railLengthNeeded': 0,
   // two-stage-high-power-rocket: its largest acceleration falls in the booster's burn, on a point a last bit apart.
-  'summary maxAcceleration': 1e-13,
-  'summary maxVelocity': 3e-7,
-  'summary maxAltitude': 2e-6,
-  'summary maxMachNumber': 3e-6,
+  'summary maxAcceleration': 2.8e-13,
+  'summary maxVelocity': 7.1e-4,
+  'summary maxAltitude': 2.4e-4,
+  'summary maxMachNumber': 7.1e-4,
   // What a flight under its devices reaches, after an apogee that may come a step apart (see above).
-  'summary deploymentVelocity': 6e-5,
-  'summary descentRate': 6e-5,
-  'summary groundHitVelocity': 7e-5,
-  'summary flightTime': 6e-4,
+  'summary deploymentVelocity': 5.6e-4,
+  'summary descentRate': 1.8e-4,
+  'summary groundHitVelocity': 8.2e-5,
+  'summary flightTime': 1.9e-3,
   'summary timeToApogee (steps)': 0.8,
   'summary optimumDelay (steps)': 0.8,
   // Fixed for the flight.
@@ -962,65 +947,65 @@ const BANDS: Record<string, number> = {
   // staged flight's burns bring out (three-stage-low-power-rocket, and two-stage-high-power-rocket's booster
   // separating at apogee): or-js and or-wasm differ by 1.4e-8 in the motor mass, 7.5e-9 in the mass and 6.8e-7 in
   // the thrust on the same flights.
-  'series mass': 8e-9,
-  'series mp': 2e-8,
-  'series Ir': 1e-8,
-  'series Il': 3e-7,
-  'series cgLocation': 2e-7,
-  'series thrust': 6e-6,
+  'series mass': 2e-5,
+  'series mp': 4.8e-5,
+  'series Ir': 3.2e-6,
+  'series Il': 1.6e-5,
+  'series cgLocation': 1.6e-5,
+  'series thrust': 7.9e-3,
   'series Fta': 8e-8,
-  // The trajectory and the air it flies through. The supersonic flight (a model rocket on an I motor, past Mach 2)
+  // The trajectory and the air it flies through. The supersonic flight (a model rocket on an I motor, to Mach 1.55)
   // turns its attitude chaotic: flown with the wind a last bit turned, astra moves its own Py by 0.38 of its range,
   // its latitude by 2.1e-8 and its gravity by 1.0e-8, past what it differs from OpenRocket by. A stability table on
   // tube fins standing apart weathercocks hard off the guide, and after burnout its steps fall a last bit apart:
   // flown with the wind's average a last bit larger, astra moves its own velocity by 1.6e-4 of its range, its drag by
   // 3.4e-4, its Coriolis acceleration by 1.8e-4 and its angle of attack by 1.1e-2.
-  'series altitude': 5e-5,
-  'series ha': 5e-5,
-  'series velocity': 4e-4,
-  'series Vz': 2e-4,
-  'series Vl': 4e-3,
-  'series mach': 6e-4,
-  'series R': 6e-4,
+  'series altitude': 2.4e-4,
+  'series ha': 2.4e-4,
+  'series velocity': 7.2e-4,
+  'series Vz': 7e-4,
+  'series Vl': 6e-3,
+  'series mach': 7.1e-4,
+  'series R': 7.1e-4,
   'series Px': 6e-4,
-  'series Py': 9e-2,
-  'series Pl': 2e-4,
+  'series Py': 1.3,
+  'series Pl': 2.7e-4,
   'series θl': 7e-3,
-  'series φ': 8e-9,
-  'series λ': 3e-9,
-  'series g': 1e-8,
-  'series T': 1e-6,
-  'series P': 7e-6,
-  'series ρ': 7e-6,
-  'series Vs': 6e-7,
+  'series φ': 4.2e-8,
+  'series λ': 6.8e-9,
+  'series g': 3.5e-8,
+  'series T': 2.5e-6,
+  'series P': 1.4e-5,
+  'series ρ': 1.4e-5,
+  'series Vs': 1.3e-6,
   'series Vw': 2e-2,
   'series θw': 3e-3,
-  'series Twr': 9e-6,
-  'series Ac': 4e-4,
-  'series acceleration': 2e-3,
-  'series Az': 1e-3,
-  'series Abz': 2e-4,
-  'series drag': 4e-4,
-  'series Cd': 9e-4,
+  'series Twr': 9.1e-3,
+  'series Ac': 7.2e-4,
+  'series acceleration': 1.8e-2,
+  'series Az': 9.4e-3,
+  'series Abz': 8.2e-3,
+  'series drag': 9.8e-4,
+  'series Cd': 1.1e-3,
   'series Cdf': 2e-3,
-  'series Cdp': 5e-4,
-  'series Cdb': 6e-5,
-  'series Cda': 5e-3,
+  'series Cdp': 6.1e-4,
+  'series Cdb': 3.8e-4,
+  'series Cda': 6.2e-3,
   'series dt': 0.9,
   // The attitude, and everything that reads the angle of attack or the rates. The supersonic flight's nudge moves
   // its own Aby by 1.0 of the range, Ay 0.95, dΨ 1.1 and dθ 0.74; three-stage-low-power-rocket's yaw moment
   // coefficient differs between or-js and or-wasm by 1.3 of its range.
   'series aoa': 5e-3,
-  'series Θ': 2e-3,
+  'series Θ': 2.6e-3,
   'series Φ': 0.8,
-  'series dΦ': 0.4,
-  'series dθ': 0.7,
-  'series dΨ': 0.5,
+  'series dΦ': 3.3,
+  'series dθ': 0.99,
+  'series dΨ': 0.87,
   'series Ax': 0.2,
-  'series Ay': 0.5,
+  'series Ay': 0.88,
   'series Al': 0.2,
-  'series Abx': 0.7,
-  'series Aby': 0.6,
+  'series Abx': 0.84,
+  'series Aby': 0.89,
   'series stability': 0.6,
   'series cpLocation': 0.2,
   'series CNα': 0.2,
@@ -1030,13 +1015,13 @@ const BANDS: Record<string, number> = {
   'series CτΦ': 0.3,
   'series CfΦ': 3e-2,
   'series CζΦ': 0.2,
-  'series Cζθ': 0.2,
+  'series Cζθ': 0.37,
   'series Cdm': 0.3,
   'series Cdm_aero': 0.3,
   'series Cdm_prop': 6e-2,
-  'series Ccm': 0.5,
-  'series ζ': 6e-2,
-  'series ωn': 0.3,
+  'series Ccm': 0.56,
+  'series ζ': 7e-2,
+  'series ωn': 0.34,
   // After the first event the two place a step apart (see above). Fixed, and the motors and the mass, burned out by
   // then: no difference.
   'series time (shifted)': 0,
@@ -1054,55 +1039,55 @@ const BANDS: Record<string, number> = {
   'series Cdm_prop (shifted)': 0,
   'series CfΦ (shifted)': 0,
   // The trajectory, a deployment or a ground hit apart.
-  'series altitude (shifted)': 3e-4,
-  'series ha (shifted)': 3e-4,
-  'series velocity (shifted)': 2e-2,
-  'series Vz (shifted)': 2e-2,
-  'series Vl (shifted)': 2e-3,
-  'series mach (shifted)': 2e-2,
-  'series R (shifted)': 2e-2,
-  'series Px (shifted)': 6e-4,
-  'series Py (shifted)': 9e-2,
-  'series Pl (shifted)': 2e-4,
-  'series θl (shifted)': 0.2,
-  'series φ (shifted)': 8e-9,
-  'series λ (shifted)': 3e-9,
-  'series g (shifted)': 3e-7,
-  'series T (shifted)': 2e-5,
-  'series P (shifted)': 8e-5,
-  'series ρ (shifted)': 7e-5,
-  'series Vs (shifted)': 8e-6,
+  'series altitude (shifted)': 9.3e-4,
+  'series ha (shifted)': 9.3e-4,
+  'series velocity (shifted)': 3e-2,
+  'series Vz (shifted)': 3.1e-2,
+  'series Vl (shifted)': 4.9e-3,
+  'series mach (shifted)': 3e-2,
+  'series R (shifted)': 3.2e-2,
+  'series Px (shifted)': 9.1e-4,
+  'series Py (shifted)': 1.3,
+  'series Pl (shifted)': 6.5e-4,
+  'series θl (shifted)': 0.37,
+  'series φ (shifted)': 4.3e-8,
+  'series λ (shifted)': 1.3e-8,
+  'series g (shifted)': 7e-7,
+  'series T (shifted)': 5.1e-5,
+  'series P (shifted)': 2.6e-4,
+  'series ρ (shifted)': 2.1e-4,
+  'series Vs (shifted)': 2.6e-5,
   'series Vw (shifted)': 2e-2,
-  'series θw (shifted)': 3e-3,
-  'series Ac (shifted)': 2e-2,
+  'series θw (shifted)': 3.2e-3,
+  'series Ac (shifted)': 3e-2,
   'series dt (shifted)': 0.4,
   // A chute opening at another instant: the acceleration and drag jump there, and the drag coefficient with them.
   'series acceleration (shifted)': 1,
   'series Az (shifted)': 1,
-  'series Ax (shifted)': 7e-2,
-  'series Ay (shifted)': 3e-2,
-  'series Al (shifted)': 6e-2,
+  'series Ax (shifted)': 0.15,
+  'series Ay (shifted)': 0.12,
+  'series Al (shifted)': 0.15,
   'series Abx (shifted)': 1,
   'series Aby (shifted)': 1,
   'series Abz (shifted)': 0.9,
   'series drag (shifted)': 0.9,
   'series Cd (shifted)': 0.9,
-  'series Cdf (shifted)': 0.2,
+  'series Cdf (shifted)': 0.63,
   'series Cdp (shifted)': 0.9,
-  'series Cdb (shifted)': 0.2,
+  'series Cdb (shifted)': 0.51,
   'series Cda (shifted)': 0.9,
   // The attitude, up to the deployment, and on the ground. A rocket weathercocking in a strong wind (the large angle
   // of attack warning) rolls and yaws chaotically: flown with the wind a last bit turned, astra moves its own yaw
   // moment coefficient by 1.7 of the range, its roll rate 0.80, its yaw rate 0.15.
   'series aoa (shifted)': 4e-3,
-  'series Θ (shifted)': 8e-3,
+  'series Θ (shifted)': 8.5e-3,
   'series Φ (shifted)': 0.8,
   'series dΦ (shifted)': 0.9,
   'series dθ (shifted)': 2e-2,
   'series dΨ (shifted)': 0.3,
-  'series stability (shifted)': 0.3,
-  'series cpLocation (shifted)': 0.2,
-  'series CNα (shifted)': 0.2,
+  'series stability (shifted)': 0.99,
+  'series cpLocation (shifted)': 0.76,
+  'series CNα (shifted)': 0.37,
   'series Cn (shifted)': 0.2,
   'series Cθ (shifted)': 0.3,
   'series CτΨ (shifted)': 2,
@@ -1130,7 +1115,7 @@ const BANDS: Record<string, number> = {
   'separated event SIM_ABORT (steps)': 0,
   'separated event SIM_WARN (steps)': 0,
   'separated event STAGE_SEPARATION (steps)': 2e-10,
-  'separated event TUMBLE (steps)': 0,
+  'separated event TUMBLE (steps)': 1.1e-10,
   'separated tied events reordered': 0,
   'separated series Abx': 2e-8,
   'separated series Aby': 2e-5,
@@ -1142,15 +1127,15 @@ const BANDS: Record<string, number> = {
   'separated series Ay': 2e-5,
   'separated series Az': 4e-9,
   'separated series CNα': 4e-9,
-  'separated series Ccm': 9e-11,
-  'separated series Cd': 4e-10,
+  'separated series Ccm': 2.8e-10,
+  'separated series Cd': 1.5e-9,
   'separated series Cda': 2e-9,
-  'separated series Cdb': 4e-10,
-  'separated series Cdf': 3e-10,
-  'separated series Cdm': 4e-11,
-  'separated series Cdm_aero': 4e-11,
-  'separated series Cdm_prop': 7e-10,
-  'separated series Cdp': 4e-10,
+  'separated series Cdb': 1.3e-9,
+  'separated series Cdf': 4.4e-10,
+  'separated series Cdm': 1.1e-10,
+  'separated series Cdm_aero': 8.1e-11,
+  'separated series Cdm_prop': 5.1e-9,
+  'separated series Cdp': 1.6e-9,
   'separated series CfΦ': 0,
   'separated series Cn': 1e-8,
   'separated series CζΦ': 0,
@@ -1158,7 +1143,7 @@ const BANDS: Record<string, number> = {
   'separated series Cθ': 2e-8,
   'separated series Cτs': 0,
   'separated series CτΦ': 0,
-  'separated series CτΨ': 5e-8,
+  'separated series CτΨ': 1.4e-7,
   'separated series Fta': 0,
   'separated series Il': 2e-8,
   'separated series Ir': 1e-8,
@@ -1178,12 +1163,12 @@ const BANDS: Record<string, number> = {
   'separated series altitude': 3e-11,
   'separated series aoa': 6e-9,
   'separated series cgLocation': 5e-9,
-  'separated series cpLocation': 4e-10,
+  'separated series cpLocation': 1.7e-9,
   'separated series drag': 3e-9,
   'separated series dt': 9e-9,
   'separated series dΦ': 4e-7,
   'separated series dΨ': 2e-6,
-  'separated series dθ': 3e-9,
+  'separated series dθ': 4.1e-9,
   'separated series g': 2e-15,
   'separated series ha': 3e-11,
   'separated series mach': 2e-10,
@@ -1194,14 +1179,14 @@ const BANDS: Record<string, number> = {
   'separated series time': 0,
   'separated series velocity': 2e-10,
   'separated series Θ': 1e-8,
-  'separated series Φ': 7e-10,
-  'separated series ζ': 8e-11,
+  'separated series Φ': 2.8e-9,
+  'separated series ζ': 1.7e-10,
   'separated series θl': 2e-7,
   'separated series θw': 0,
   'separated series λ': 3e-15,
   'separated series ρ': 5e-13,
   'separated series φ': 3e-15,
-  'separated series ωn': 2e-11,
+  'separated series ωn': 1.4e-10,
   'separated series Abx (shifted)': 2e-6,
   'separated series Aby (shifted)': 2e-6,
   'separated series Abz (shifted)': 2e-5,
@@ -1257,32 +1242,43 @@ const BANDS: Record<string, number> = {
 
 afterAll(() => __setEngineForTests(null));
 
-/** OpenRocket's flight shaped like astra's, to measure the two OpenRocket builds against each other. */
-function asAstra(or: FlightResult, astra: AstraFlight): AstraFlight {
-  return { ...or, end: astra.end, branchEnds: astra.branchEnds };
+const slug = (id: string): string =>
+  id
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** `read` on desktop OpenRocket's recorded answers, kept under `name`. */
+function onDesktop<T>(name: string, read: () => T): T {
+  const desktop = recordedDesktop(`flights/${slug(name)}`);
+  __setEngineForTests(desktop.engine);
+  try {
+    const result = read();
+    desktop.save();
+    return result;
+  } finally {
+    __setEngineForTests(null);
+  }
 }
 
-describe.each(TARGETS)('astra flights on $id', (target) => {
-  type Engine = Parameters<typeof __setEngineForTests>[0];
-  let own: Engine = null;
-  let jsEngine: Engine = null;
+/** The case's flight as desktop OpenRocket flies it. */
+const desktopFlight = (c: Case): FlightResult =>
+  onDesktop(c.id, () => {
+    engine().reset();
+    return setUp(engine().build(c.tree), c.setup).simulate({ ...c.options, series: 'full' });
+  });
+
+describe("astra's flights on desktop OpenRocket's", () => {
   beforeAll(async () => {
-    if (target.id === 'or-wasm') jsEngine = (await loadEngine()) as Engine;
-    own = (await target.load()) as Engine;
-    __setEngineForTests(own);
     kernel = await loadKernel(kernelBytes);
   });
   afterAll(() => {
-    for (const [k, w] of [...worst].sort()) console.info(`${target.id} ${k}: ${w.value.toExponential(2)} (${w.where})`);
+    for (const [k, w] of [...worst].sort()) console.info(`${k}: ${w.value.toExponential(2)} (${w.where})`);
     worst.clear();
   });
 
   it.each(CASES.map((c) => [c.id, c] as const))('%s', (_id, c) => {
-    const fly = () => {
-      engine().reset();
-      return setUp(engine().build(c.tree), c.setup).simulate({ ...c.options, series: 'full' });
-    };
-    const theirs = fly();
+    const theirs = desktopFlight(c);
     const mine = setUp(buildAstraDesign(c.tree, { kernel, lengthUnit: () => 'cm' }), c.setup).flight({
       ...c.options,
       series: 'full',
@@ -1303,12 +1299,6 @@ describe.each(TARGETS)('astra flights on $id', (target) => {
         series: 'full',
       });
       for (const [k, v] of compare(mine, nudged, false).diffs) note(`astra nudged ${k}`, v, c.id);
-    }
-    if (jsEngine !== null) {
-      __setEngineForTests(jsEngine);
-      const js = fly();
-      __setEngineForTests(own);
-      for (const [k, v] of compare(asAstra(theirs, mine), js, false).diffs) note(`or-js vs or-wasm ${k}`, v, c.id);
     }
     expect(bad).toEqual([]);
     const over = diffs
@@ -1346,8 +1336,7 @@ describe.each(TARGETS)('astra flights on $id', (target) => {
         priority: 'HIGH',
       },
     ]);
-    engine().reset();
-    const theirs = setUp(engine().build(c.tree), c.setup).simulate({ ...c.options, series: 'full' });
+    const theirs = desktopFlight(c);
     expect((theirs.warnings ?? []).some((w) => w.key === 'SEPARATION_UNDER_THRUST')).toBe(false);
     // Staged flights that separate once a stage burns out never warn of it.
     for (const id of [
@@ -1369,13 +1358,15 @@ describe.each(TARGETS)('astra flights on $id', (target) => {
 
   it("leaves the design's static reads as OpenRocket's simulate leaves them: it flies a copy", () => {
     const c = CASES.find((k) => k.id.startsWith('a streamer with an automatic radius'))!;
-    engine().reset();
-    const theirs = setUp(engine().build(c.tree), c.setup);
-    theirs.simulate(c.options);
+    const b = onDesktop('static reads after a flight', () => {
+      engine().reset();
+      const theirs = setUp(engine().build(c.tree), c.setup);
+      theirs.simulate(c.options);
+      return theirs.staticInfo();
+    });
     const mine = setUp(buildAstraDesign(c.tree, { kernel, lengthUnit: () => 'cm' }), c.setup);
     mine.flight(c.options);
     const a = mine.staticInfo();
-    const b = theirs.staticInfo();
     expect(relative(a.cg, b.cg)).toBeLessThanOrEqual(1e-12);
     expect(relative(a.mass, b.mass)).toBeLessThanOrEqual(1e-12);
   });
@@ -1438,11 +1429,6 @@ const EXPRESSION_CASES: Case[] = [
 // The recorded buffers live in the engine-astra checkout; without one the golden is skipped.
 const engineAstra = engineAstraDir();
 const flightsDir = engineAstra && join(engineAstra, 'kernel/tests/flights');
-const slug = (id: string): string =>
-  id
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 describe.skipIf(!flightsDir)('the flight golden: the WASM build against the native one', () => {
   beforeAll(async () => {

@@ -1,7 +1,7 @@
 // astra's performance budgets (docs/ENGINE.md, "Performance"): one flight, and batches of 100 and 1000 samples on
 // one worker, for a single stage, a dual deploy and a staged design. Run by `npm run bench:astra` alone, never in the
 // unit suite, where other files share the machine. Each budget is several times the measured time, so a loaded
-// machine passes and a change that makes astra several times slower fails. ASTRA_BENCH_OR=1 times or-wasm on the same
+// machine passes and a change that makes astra several times slower fails. ASTRA_BENCH_OR=1 times or-wasm and or-js on the same
 // work beside it, for the comparison that section records; that only prints. Each design's flight is also split at the
 // kernel's boundary (JSON and copies against the kernel's own time), and the requests it sent are kept for the native
 // split of the kernel's time (kernel/src/api.rs, boundary_cost); both only print.
@@ -18,6 +18,7 @@ import type { BatchMetric, BatchRequest, SimulationOptions } from '../../src/eng
 import type { Scenario } from '../contract/scenario';
 import { FLOWN } from './expressionCases';
 import { astraKernelBytes } from '../testing/astraKernel';
+import { loadEngine } from '../testing/kernelGeometry';
 
 vi.setConfig({ testTimeout: 1_800_000, hookTimeout: 1_800_000 });
 
@@ -125,6 +126,17 @@ async function loadWasmEngine(): Promise<any> {
   return (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')), { installImports })).exports;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** An OpenRocket build on the same work, its batches flown once. */
+function timeOpenRocket(api: Parameters<typeof __setEngineForTests>[0], s: Scenario): Budget {
+  __setEngineForTests(api);
+  try {
+    const or = engine();
+    return { flight: flightMs(or, s, 20), batch100: batchMs(or, s, 100, 1), batch1000: batchMs(or, s, 1000, 1) };
+  } finally {
+    __setEngineForTests(null);
+  }
+}
 
 /** What crosses the kernel's boundary while it is metered. */
 interface Meter {
@@ -243,7 +255,8 @@ interface BenchRow {
   boundary?: { summary: Boundary; full: Boundary };
   /** The requests the boundary's design and flights sent, for the native split (kernel/src/api.rs, boundary_cost). */
   requests?: { kind: 'new' | 'call'; text: string }[];
-  or?: Budget;
+  orWasm?: Budget;
+  orJs?: Budget;
 }
 const rows: BenchRow[] = [];
 
@@ -288,14 +301,8 @@ describe.runIf(process.env.ASTRA_BENCH === '1')('astra performance budgets', () 
     astraBackend.reset();
     __setAstraKernelForTests(await loadKernel(astraKernelBytes()));
     if (process.env.ASTRA_BENCH_OR === '1') {
-      __setEngineForTests((await loadWasmEngine()) as Parameters<typeof __setEngineForTests>[0]);
-      const or = engine();
-      row.or = {
-        flight: flightMs(or, s, 20),
-        batch100: batchMs(or, s, 100, 1),
-        batch1000: batchMs(or, s, 1000, 1),
-      };
-      __setEngineForTests(null);
+      row.orWasm = timeOpenRocket(await loadWasmEngine(), s);
+      row.orJs = timeOpenRocket(await loadEngine(), s);
     }
     expect(mine.flight).toBeLessThanOrEqual(budget.flight);
     expect(mine.batch100).toBeLessThanOrEqual(budget.batch100);

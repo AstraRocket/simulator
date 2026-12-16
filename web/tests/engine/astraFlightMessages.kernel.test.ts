@@ -1,16 +1,16 @@
-// astra's refusals and failures against OpenRocket's own: the flight option errors, the design refusals and the
+// astra's refusals and failures against desktop OpenRocket's own, recorded: the flight option errors, the design refusals and the
 // flight failures, in the facade's text, numbers printed as Java prints a double. The flights here are the differential
 // fuzzer's finds (tests/engine/fuzz-cases).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildAstraDesign } from '../../src/engine/astra/design';
 import { loadKernel, type AstraKernel } from '../../src/engine/astra/kernel';
 import { engine } from '../../src/engine/backend';
-import { EngineCallError, __setEngineForTests } from '../../src/engine/backends/openrocket/openRocketEngine';
+import { EngineCallError } from '../../src/engine/backends/openrocket/openRocketEngine';
 import type { MotorSpec, RocketTree, SimulationOptions } from '../../src/engine/types';
 import type { Scenario } from '../contract/scenario';
-import { loadEngine } from '../testing/kernelGeometry';
+import { onRecordedDesktop } from '../testing/desktopEngine';
 import { KERNEL_TEST_TIMEOUT_MS } from '../testing/kernelTimeout';
 import { astraKernelBytes } from '../testing/astraKernel';
 
@@ -23,8 +23,9 @@ const scenario = JSON.parse(
 const kernelBytes = astraKernelBytes();
 let kernel: AstraKernel;
 
+onRecordedDesktop('astraFlightMessages');
+beforeEach(() => engine().reset());
 beforeAll(async () => {
-  __setEngineForTests((await loadEngine()) as Parameters<typeof __setEngineForTests>[0]);
   kernel = await loadKernel(kernelBytes);
 });
 

@@ -1,5 +1,5 @@
-// The differential fuzz: random valid designs and flight options (fuzz/generate.ts) flown on astra and on or-js, every
-// contract read compared to the bands astra is held to everywhere else (tests/contract/astraBands.ts), and each
+// The differential fuzz: random valid designs and flight options (fuzz/generate.ts) flown on astra and on desktop
+// OpenRocket (engine-java on the JVM, answering live: scripts/lib/desktopEngine.mjs), every contract read compared to the bands astra is held to everywhere else (tests/contract/astraBands.ts), and each
 // difference past them classified the way the compare run classifies it (astraCompareRun.kernel.test.ts).
 //
 // Usage (from web/, in PowerShell; runs only on purpose, never in the unit suite):
@@ -9,13 +9,12 @@
 //   npm run fuzz:astra -- --seed 7 --count 50 --no-shrink
 //
 // What a read can come out as:
-//   within        inside astra's bands against or-js
+//   within        inside astra's bands against desktop OpenRocket
 //   refusedAlike  both engines refused the design with the same message
 //   tiedOrder     a flight inside the bands once events at one instant of one type are put in one order (DIVERGENCE.md,
 //                 "Events that compare equal can leave the event queue in another order")
 //   shifted       a flight whose events land a share of a step apart, inside ASTRA_SHIFTED_BANDS without its samples
-//   orWasm        inside astra's bands against or-wasm, the other OpenRocket build
-//   ownSpread     no further from or-js than astra's own answer moves with one seed 1 to 6 ulp off: the wind, the
+//   ownSpread     no further from desktop's than astra's own answer moves with one seed 1 to 6 ulp off: the wind, the
 //                 latitude, the rod's heading or the site's air (nudged() says which)
 //                 (engine-astra/DIVERGENCE.md, "A flight carries last-bit differences into its attitude")
 //   equallyWorst  worstThetaDeg at another angle whose CP equals OpenRocket's worst (DIVERGENCE.md, first entry)
@@ -43,20 +42,12 @@ import {
 } from '../contract/astraBands';
 import { runScenario, type Scenario, type ScenarioResult, type SectionName } from '../contract/scenario';
 import { DATA_DIR } from '../testing/dataDir';
-import { loadEngine } from '../testing/kernelGeometry';
+import { desktopEngine } from '../testing/desktopEngine';
 import { serveData } from '../testing/serveData';
 import { drawCase, type FuzzCase } from './fuzz/generate';
 import { astraKernelBytes } from '../testing/astraKernel';
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 600_000 });
-
-// Before the imports load the JS engine, which reads these once: its log of every flight costs more time than a
-// small flight.
-vi.hoisted(() => {
-  const g = globalThis as Record<string, unknown>;
-  g['$rt_putStdoutCustom'] = () => undefined;
-  g['$rt_putStderrCustom'] = () => undefined;
-});
 
 const web = dirname(dirname(DATA_DIR));
 const OUT = join(web, 'test-results', 'fuzz');
@@ -91,8 +82,7 @@ const EXPRESSION_BATCH_BAND = 5e-6;
 const CP_REL = 1e-9;
 const CP_ABS = 1e-15;
 
-type Verdict =
-  'within' | 'refusedAlike' | 'tiedOrder' | 'shifted' | 'orWasm' | 'ownSpread' | 'equallyWorst' | 'outside';
+type Verdict = 'within' | 'refusedAlike' | 'tiedOrder' | 'shifted' | 'ownSpread' | 'equallyWorst' | 'outside';
 type Read =
   | 'build'
   | 'checkExpressions'
@@ -115,8 +105,6 @@ interface Outcome {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the TeaVM bundles are untyped */
 type Raw = any;
-let orJs: Raw = null;
-let orWasm: Raw = null;
 let raw: Raw = null;
 let kernel: AstraKernel;
 let ready: Promise<void> | null = null;
@@ -124,9 +112,8 @@ let ready: Promise<void> | null = null;
 function load(): Promise<void> {
   ready ??= (async () => {
     serveData();
-    orJs = await loadEngine();
-    raw = orJs;
-    __setEngineForTests(orJs);
+    raw = desktopEngine();
+    __setEngineForTests(raw);
     kernel = await loadKernel(astraKernelBytes());
     // The backend's own reads (checkExpressions, the motor statistics and similarity) answer only once it is loaded.
     __setAstraKernelForTests(kernel);
@@ -134,27 +121,6 @@ function load(): Promise<void> {
   return ready;
 }
 
-async function loadWasm(): Promise<Raw> {
-  if (orWasm) return orWasm;
-  const g = globalThis as any;
-  g.$rt_putStdoutCustom ??= () => {};
-  g.$rt_putStderrCustom ??= () => {};
-  const dir = join(web, 'public', 'engine');
-  if (!g.TeaVM?.wasmGC) (0, eval)(readFileSync(join(dir, 'openrocket-engine.wasm-runtime.js'), 'utf8'));
-  return (orWasm = (await g.TeaVM.wasmGC.load(readFileSync(join(dir, 'openrocket-engine.wasm')))).exports);
-}
-
-/** Runs `read` on or-wasm, or-js loaded again after. */
-function onWasm<T>(read: () => T): T {
-  raw = orWasm;
-  __setEngineForTests(orWasm);
-  try {
-    return read();
-  } finally {
-    raw = orJs;
-    __setEngineForTests(orJs);
-  }
-}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** The last flight each side flew, with its expression series, which the scenario's flight section leaves out. */
@@ -282,7 +248,7 @@ const NOT_SEEDS = new Set([
  * The options with one last-bit seed moved: the wind's average or the latitude (the compare run's), or the
  * wind's direction (astraFlight.kernel.test.ts's ASTRA_FLIGHT_NUDGE, which DIVERGENCE.md's bounds were measured with),
  * the launch rod's heading, or any other quantity the case sets. Each moves the flight's last bits from the first point on,
- * as the libm seeds DIVERGENCE.md names do; measured on fuzz cases whose astra flight one of them moves past or-js's.
+ * as the libm seeds DIVERGENCE.md names do; measured on fuzz cases whose astra flight one of them moves past OpenRocket's.
  */
 function nudged(options: SimulationOptions): SimulationOptions[] {
   // astra's and OpenRocket's defaults. The rod's heading turns the rocket on the rod through a sine and a cosine, a
@@ -490,12 +456,6 @@ async function escalate(
     if (tied.length < diffs.length) diffs = tied;
   }
   if (name === 'batch' && batchShifted(c, theirs, mine)) return 'shifted';
-  await loadWasm();
-  const wasm = onWasm(() => runScenario(orSide(c), scenarioOf(c), [name]));
-  const strip = name === 'batch' ? batchFigures : (r: Partial<ScenarioResult>) => r;
-  if (compareResults(strip(flightPartsRenamed(withoutKeys(wasm))), strip(mine), BANDS).length === 0) {
-    return 'orWasm';
-  }
   if (name === 'flight' && withinOwnSpread(c, diffs, mine)) return 'ownSpread';
   if (name === 'batch' && batchWithinOwnSpread(c, diffs, figureAt)) return 'ownSpread';
   return 'outside';
@@ -839,7 +799,6 @@ function count(read: Read, v: Verdict): void {
       refusedAlike: 0,
       tiedOrder: 0,
       shifted: 0,
-      orWasm: 0,
       ownSpread: 0,
       equallyWorst: 0,
       outside: 0,
@@ -913,7 +872,6 @@ afterAll(() => {
     'refusedAlike',
     'tiedOrder',
     'shifted',
-    'orWasm',
     'ownSpread',
     'equallyWorst',
     'outside',

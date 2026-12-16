@@ -106,10 +106,13 @@ These are on the **Simulation** tab, and seed each new simulation's run (you can
 
 Under **Simulator options**:
 
-- **Aerodynamic model**: first under the heading, and shown only on the [Astra engine](#engine). **OpenRocket (Extended Barrowman)** by default, which is OpenRocket's own aerodynamics, or **MMRocket (Astra)**, which only Astra flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner and HB-2), taken as a whole:
+- **Aerodynamic model**: first under the heading, and shown only on the [Astra engine](#engine). **OpenRocket (Extended Barrowman)** by default, which is OpenRocket's own aerodynamics, or **MMRocket (Astra)**, which only Astra flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner, HB-2, and NACA and NASA base-drag tests), taken as a whole:
 
   - **Past Mach 1**, the body's CP and normal force grow with Mach instead of staying at their Mach 1 values, fin lift follows 2D supersonic theory, and nose, boattail and fin wave drag, base drag and skin friction fall off with Mach as measured. The CP usually moves aft, so the margin reads higher at speed.
   - **At every speed**, fin friction drag rises 80%, the share RASAero II books as fin-body interference, so apogee comes out lower. Fins induce lift on the body beside them (NACA Report 1307): OpenRocket already counts it for trapezoidal fins on a body tube, and the MMRocket model counts it for the rest too (elliptical and freeform fins, fins not on a body tube), which moves their CP aft.
+  - **Below about Mach 1**, the body's base drag is held to the level measured in wind tunnels, which is lower than OpenRocket's from about Mach 0.35 up.
+  - Pitch and yaw are damped more at small rates, so a disturbed rocket settles sooner.
+  - A body tube ahead of an **in-line pod** takes no base drag where the pod's parts continue the body, and a motor lit after launch follows every point of its thrust curve.
   - A short, blunt nose's pressure drag gets RASAero's floor.
   - A fin set's **[RASAero fin section](./designing-a-rocket.md#rasaero-fin-sections)** sets its fin drag.
 
@@ -226,6 +229,26 @@ Astra also flies what OpenRocket cannot: desktop's Air-start and Stop Simulation
 The choice is kept in this browser. If Astra cannot load, the app says so and offers Retry, as it does for OpenRocket; it never quietly switches engines.
 
 **Menu ▸ About** shows each engine's version under the app's own: OpenRocket's as the release it builds on and the commits past it (for example **24.12-2533**, the 24.12 release plus 2533 commits), with the exact commit linked below, and Astra's as its own version number.
+
+### How fast each engine is {#engine-speed}
+
+Times for three of the example rockets, measured in Node on one desktop computer in December 2026 with Astra 0.5.0. Your device's times will differ; the gap between the engines is what to read.
+
+| Design               | Test          | Astra  | OpenRocket (WebAssembly) | OpenRocket (JavaScript) |
+| -------------------- | ------------- | ------ | ------------------------ | ----------------------- |
+| Simple model rocket  | one flight    | 4.7 ms | 85 ms                    | 237 ms                  |
+|                      | 100 flights   | 0.24 s | 16.0 s                   | 45.4 s                  |
+|                      | 1,000 flights | 2.4 s  | 155 s                    | 452 s                   |
+| Dual deploy          | one flight    | 4.5 ms | 89 ms                    | 226 ms                  |
+|                      | 100 flights   | 0.19 s | 11.2 s                   | 28.7 s                  |
+|                      | 1,000 flights | 1.9 s  | 116 s                    | 292 s                   |
+| Two-stage high power | one flight    | 6.8 ms | 88 ms                    | 229 ms                  |
+|                      | 100 flights   | 0.28 s | 12.6 s                   | 31.2 s                  |
+|                      | 1,000 flights | 2.9 s  | 115 s                    | 347 s                   |
+
+For one flight, Astra is 13 to 20 times faster than OpenRocket's WebAssembly build and 34 to 51 times faster than its JavaScript build. The WebAssembly build is itself 2.5 to 3 times faster than the JavaScript one.
+
+The rows of 100 and 1,000 flights fly one design many times in a single batch, where Astra gains the most. The app does not fly batches yet: the optimizer and the drift sweep fly one simulation at a time, so expect the one-flight gap there.
 
 ## General
 

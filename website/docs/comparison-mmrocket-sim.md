@@ -18,6 +18,8 @@ Both run OpenRocket's own kernel, compiled out of Java with TeaVM. mmrocket-sim 
 
 mmrocket-sim also offers its own aerodynamics models beside OpenRocket's, including a supersonic model (beta) calibrated against published wind-tunnel and free-flight data. AstraRocket flies OpenRocket's Extended Barrowman model unchanged by default. An opt-in aerodynamic model on the Astra engine, the [MMRocket model](./settings.md#flight-model), flies the RASAero-style extensions mmrocket-sim's authors wrote for OpenRocket's kernel, as one choice: their supersonic corrections, their fin interference (from their Rogers Modified Barrowman, Kbf, work), the stubby-nose drag floor and their RASAero fin sections. The newer OpenRocket core already counts the fin-body carryover for trapezoidal fins on a body tube, so on those fins the fin interference adds only its drag.
 
+The MMRocket model here is checked against mmrocket-sim's own engine (v0.249) on a set of test designs. Drag, CP, normal force, and pitch, yaw and roll damping agree. One thing differs on purpose: the roll force from **canted fins**. AstraRocket uses the newer OpenRocket's formula on both of its models, and mmrocket-sim uses the one in 24.12, which gave 1.2 to 1.8 times as much roll force on those designs. A rocket with canted fins therefore spins faster there.
+
 ## The product
 
 Both are browser apps from independent authors, with no install, an installable version and offline use. mmrocket-sim, by Mountain Man Rockets, leans toward building and flying a kit: fabrication aids, a field screen and motor sweeps. AstraRocket leans toward launch-day planning: forecasts, maps, landing estimates and exports.

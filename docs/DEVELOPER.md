@@ -300,14 +300,14 @@ Make sure `npm run check` passes (every test and check in the project), and that
 
 What CI gates on the PR itself (`.github/workflows/gates.yml`):
 
-| Job              | Runs                                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                              |
-| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                   |
-| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                      |
-| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`          |
-| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways  |
-| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                     |
+| Job              | Runs                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `build-and-test` | `npm run build` in three parts: `typecheck`, `lint`, `vite build`                                             |
+| `housekeeping`   | `format:check`, `spell`, `knip` and `dupes`, one runner each                                                  |
+| `unit`           | the unit suite, without coverage, split three ways (`vitest run --shard`)                                     |
+| `repo`           | the checks on the project itself (`tests/repo`, with `REPO_CHECKS=1`), also a step of `npm run check`         |
+| `e2e`            | `npm run gate:e2e:core`, the core Playwright specs (`CORE_SPECS` in `playwright.config.ts`), split three ways |
+| `website`        | `npm run typecheck` in `website/` (Docusaurus builds through Babel, which checks no types)                    |
 
 `.github/workflows/dependency-audit.yml` runs `npm audit --omit=dev` in `web/` and `website/`, the packages that end up in what users load. It reads only the lock files, so it installs nothing and runs no dependency code. It runs on a pull request or a push to `master` that changes a lockfile, on Mondays at 07:00 UTC (after the catalog sync) for advisories against packages already in use, and by hand; not on every pull request, so a new advisory against an untouched package does not turn unrelated work red. Fix a failure with `npm audit fix` in that folder, or an `overrides` entry in its `package.json` when the fix is in a dependency's dependency.
 
@@ -339,12 +339,12 @@ A PR into `dev`, `beta`, `hotfix` or `master` runs the same gates. A merge into 
 
 ## Which kind of test
 
-|                                                         | For                                                                                          | Example                                         |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **`.test.ts`** (Vitest, node)                           | Pure logic: parsers, transforms, conversions, stores. Most tests are these.                  | `prefs/units.test.ts`                           |
-| **`.kernel.test.ts`** (Vitest, node, the real engine)   | App-side copies of kernel math checked against the downloaded engine. Part of `npm run test`.  | `services/design/geometryParity.kernel.test.ts` |
-| **`.test.tsx`** (Vitest + React Testing Library, jsdom) | A rule that lives in a component and has no service to test instead.                         | `components/common/UnitChip.test.tsx`           |
-| **`e2e/*.spec.ts`** (Playwright)                        | Whole journeys, and anything needing the real engine, layout or persistence across a reload. | `e2e/units.spec.ts`                             |
+|                                                         | For                                                                                           | Example                                         |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **`.test.ts`** (Vitest, node)                           | Pure logic: parsers, transforms, conversions, stores. Most tests are these.                   | `prefs/units.test.ts`                           |
+| **`.kernel.test.ts`** (Vitest, node, the real engine)   | App-side copies of kernel math checked against the downloaded engine. Part of `npm run test`. | `services/design/geometryParity.kernel.test.ts` |
+| **`.test.tsx`** (Vitest + React Testing Library, jsdom) | A rule that lives in a component and has no service to test instead.                          | `components/common/UnitChip.test.tsx`           |
+| **`e2e/*.spec.ts`** (Playwright)                        | Whole journeys, and anything needing the real engine, layout or persistence across a reload.  | `e2e/units.spec.ts`                             |
 
 Component tests render through `web/tests/testing/renderWithProviders.tsx`, which wraps the component in the app's providers and initializes real translations, so assertions read the strings a user actually sees, and a renamed i18n key fails a test instead of showing a raw key on screen. Seed preferences with `seedSettings({ … })` before rendering and read back what a component wrote with `readSettings()`.
 
@@ -374,20 +374,21 @@ The scripts the sections above do not cover, by folder.
 
 `web/`:
 
-| script | what it does |
-| --- | --- |
-| `npm run format` | `prettier --write .`, the fix for a `format:check` failure |
-| `npm run lint` / `npm run typecheck` | the two halves of `build` on their own |
-| `npm run e2e:ui` | Playwright's interactive UI mode |
-| `npm run contract` | the engine contract scenarios (`tests/contract/`, `docs/ENGINE.md`) on or-js against their golden files; `-- --wasm` adds or-wasm |
-| `npm run contract:gen` | rewrite `tests/contract/scenarios/` from `public/examples/` |
-| `npm run contract:bless` | rewrite `tests/contract/golden/` from or-js, for a deliberate change only |
-| `npm run bench:astra` | astra's performance budgets (`docs/ENGINE.md`, Performance); `-- --or` times engine-java beside it |
-| `npm run fuzz:astra` | astra's differential fuzz: random designs flown on astra and OpenRocket (`-- --seed 7 --count 200 [--jobs 4] [--budget 150] [--no-shrink]`, or `-- --case tests/engine/fuzz-cases/<file>.json` to replay one); logs go to `test-results/fuzz/` |
-| `npm run gen:icons` | the PWA icons in `public/`, from `public/favicon.svg` on the boot splash's background color |
-| `npm run build:inc` | bump the patch version and date in `package.json` (what `version.sh` and `pushversion.sh` call) |
-| `npm run updates` | `npm-check-updates`, a report of newer versions; read [DEPENDENCIES.md](./DEPENDENCIES.md) before acting on it |
-| `npm run engines` | copy the engine builds from the engine checkouts into `web/`, to run unreleased engine work (see [Engines](#engines)) |
+| script                               | what it does                                                                                                                                                                                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run format`                     | `prettier --write .`, the fix for a `format:check` failure                                                                                                                                                                                     |
+| `npm run lint` / `npm run typecheck` | the two halves of `build` on their own                                                                                                                                                                                                         |
+| `npm run e2e:ui`                     | Playwright's interactive UI mode                                                                                                                                                                                                               |
+| `npm run contract`                   | the engine contract scenarios (`tests/contract/`, `docs/ENGINE.md`) on or-js and astra against desktop OpenRocket's recorded answers; `-- --wasm` adds or-wasm                                                                                 |
+| `npm run contract:gen`               | rewrite `tests/contract/scenarios/` from `public/examples/`                                                                                                                                                                                    |
+| `npm run contract:bless`             | record `tests/contract/golden/` again from desktop OpenRocket (engine-java on the JVM), after a new OpenRocket or a changed scenario                                                                                                           |
+| `npm run record:desktop`             | record every desktop OpenRocket answer the tests use, the contract's included; needs the engine-java and engine-astra checkouts                                                                                                                |
+| `npm run bench:astra`                | astra's performance budgets (`docs/ENGINE.md`, Performance); `-- --or` times or-wasm and or-js too                                                                                                                                             |
+| `npm run fuzz:astra`                 | astra's differential fuzz: random designs flown on astra and OpenRocket (`-- --seed 7 --count 200 [--jobs 4] [--budget 150] [--no-shrink]`, or `-- --case tests/engine/fuzz-cases/<file>.json` to replay one); logs go to `test-results/fuzz/` |
+| `npm run gen:icons`                  | the PWA icons in `public/`, from `public/favicon.svg` on the boot splash's background color                                                                                                                                                    |
+| `npm run build:inc`                  | bump the patch version and date in `package.json` (what `version.sh` and `pushversion.sh` call)                                                                                                                                                |
+| `npm run updates`                    | `npm-check-updates`, a report of newer versions; read [DEPENDENCIES.md](./DEPENDENCIES.md) before acting on it                                                                                                                                 |
+| `npm run engines`                    | copy the engine builds from the engine checkouts into `web/`, to run unreleased engine work (see [Engines](#engines))                                                                                                                          |
 
 The engines' own scripts are listed in their READMEs: [engine-java](https://github.com/AstraRocket/engine-java#build) and [engine-astra](https://github.com/AstraRocket/engine-astra#build).
 

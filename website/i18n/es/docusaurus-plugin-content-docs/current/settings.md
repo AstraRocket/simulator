@@ -106,10 +106,13 @@ Estos valores están en la pestaña **Simulación** e inicializan cada nueva sim
 
 En **Opciones del simulador**:
 
-- **Modelo aerodinámico**: el primero bajo el encabezado, y solo se muestra con el [motor Astra](#engine). **OpenRocket (Barrowman extendido)** por defecto, que es la aerodinámica propia de OpenRocket, o **MMRocket (Astra)**, que solo vuela Astra: con OpenRocket la opción no se muestra y todos los vuelos usan Barrowman extendido. Elegir RASAero pide confirmación, porque los resultados dejan de coincidir con OpenRocket de escritorio. Es el modelo al estilo RASAero de mmrocket-sim, ajustado a datos de túnel de viento (ARCAS, Basic Finner y HB-2), tomado entero:
+- **Modelo aerodinámico**: el primero bajo el encabezado, y solo se muestra con el [motor Astra](#engine). **OpenRocket (Barrowman extendido)** por defecto, que es la aerodinámica propia de OpenRocket, o **MMRocket (Astra)**, que solo vuela Astra: con OpenRocket la opción no se muestra y todos los vuelos usan Barrowman extendido. Elegir el modelo MMRocket pide confirmación, porque los resultados dejan de coincidir con OpenRocket de escritorio. Es el modelo al estilo RASAero de mmrocket-sim, ajustado a datos de túnel de viento (ARCAS, Basic Finner, HB-2 y ensayos de resistencia de base de la NACA y la NASA), tomado entero:
 
   - **Por encima de Mach 1**, el CP y la fuerza normal del cuerpo crecen con el Mach en lugar de quedarse en sus valores de Mach 1, la sustentación de las aletas sigue la teoría supersónica 2D, y la resistencia de onda de la ojiva, el estrechamiento y las aletas, la de base y la de fricción disminuyen con el Mach según lo medido. El CP suele desplazarse hacia atrás, así que el margen se ve mayor a alta velocidad.
   - **A cualquier velocidad**, la resistencia por fricción de las aletas sube un 80 %, la parte que RASAero II asigna a la interferencia aleta-cuerpo, así que el apogeo sale más bajo. Las aletas inducen sustentación en el cuerpo junto a ellas (NACA Report 1307): OpenRocket ya la cuenta para aletas trapezoidales sobre un tubo, y el modelo MMRocket la cuenta también para las demás (aletas elípticas y de forma libre, aletas que no están sobre un tubo), lo que desplaza su CP hacia atrás.
+  - **Por debajo de Mach 1, aproximadamente**, la resistencia de base del cuerpo se limita al nivel medido en túnel de viento, que es menor que el de OpenRocket desde Mach 0,35, aproximadamente.
+  - El cabeceo y la guiñada se amortiguan más a velocidades de giro pequeñas, así que un cohete perturbado se estabiliza antes.
+  - Un tubo situado delante de un **pod en línea** no tiene resistencia de base donde las piezas del pod continúan el cuerpo, y un motor encendido después del lanzamiento sigue todos los puntos de su curva de empuje.
   - La resistencia de presión de una ojiva corta y roma recibe el mínimo de RASAero.
   - El **[perfil de aleta RASAero](./designing-a-rocket.md#rasaero-fin-sections)** de un conjunto de aletas fija su resistencia.
 
@@ -226,6 +229,26 @@ Astra también vuela lo que OpenRocket no puede: las extensiones de arranque en 
 La elección se guarda en este navegador. Si Astra no puede cargarse, la aplicación lo indica y ofrece Reintentar, como con OpenRocket; nunca cambia de motor por su cuenta.
 
 **Menú ▸ Acerca de** muestra la versión de cada motor bajo la de la aplicación: la de OpenRocket como la versión publicada en la que se basa y los commits posteriores (por ejemplo **24.12-2533**, la versión 24.12 más 2533 commits), con el commit exacto enlazado más abajo, y la de Astra como su propio número de versión.
+
+### Qué velocidad tiene cada motor {#engine-speed}
+
+Tiempos de tres de los cohetes de ejemplo, medidos en Node en un ordenador de escritorio en diciembre de 2026 con Astra 0.5.0. En tu dispositivo serán distintos; lo que importa es la diferencia entre los motores.
+
+| Diseño                      | Prueba      | Astra  | OpenRocket (WebAssembly) | OpenRocket (JavaScript) |
+| --------------------------- | ----------- | ------ | ------------------------ | ----------------------- |
+| Cohete sencillo             | un vuelo    | 4,7 ms | 85 ms                    | 237 ms                  |
+|                             | 100 vuelos  | 0,24 s | 16,0 s                   | 45,4 s                  |
+|                             | 1000 vuelos | 2,4 s  | 155 s                    | 452 s                   |
+| Doble despliegue            | un vuelo    | 4,5 ms | 89 ms                    | 226 ms                  |
+|                             | 100 vuelos  | 0,19 s | 11,2 s                   | 28,7 s                  |
+|                             | 1000 vuelos | 1,9 s  | 116 s                    | 292 s                   |
+| Dos etapas de alta potencia | un vuelo    | 6,8 ms | 88 ms                    | 229 ms                  |
+|                             | 100 vuelos  | 0,28 s | 12,6 s                   | 31,2 s                  |
+|                             | 1000 vuelos | 2,9 s  | 115 s                    | 347 s                   |
+
+En un vuelo, Astra es entre 13 y 20 veces más rápido que la versión WebAssembly de OpenRocket y entre 34 y 51 veces más rápido que la versión JavaScript. La versión WebAssembly es a su vez entre 2,5 y 3 veces más rápida que la de JavaScript.
+
+Las filas de 100 y 1000 vuelos vuelan un mismo diseño muchas veces en un solo lote, donde Astra gana más. La aplicación todavía no vuela por lotes: el optimizador y el barrido de deriva vuelan una simulación cada vez, así que ahí cabe esperar la diferencia de un solo vuelo.
 
 ## General {#general}
 
