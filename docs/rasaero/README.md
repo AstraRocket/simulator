@@ -236,6 +236,9 @@ Added from mmrocket-sim after the diffs were made, reviewed to its v0.249. Each 
 
 The last two correct stock OpenRocket behavior. With the flags off it is kept.
 
+**Known difference:** the roll force from canted fins follows the newer OpenRocket on every model, where
+mmrocket-sim has OpenRocket 24.12's `1 + tau` factor, 1.2 to 1.8 times ours on the test designs.
+
 ---
 
 ## Validation
