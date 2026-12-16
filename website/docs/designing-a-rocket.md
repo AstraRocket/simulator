@@ -132,6 +132,12 @@ On the [Astra engine](./settings.md#engine), **＋ Add ▸ Other** on a body par
 - **Fairing** (a camera shroud): a **length**, **width** and **height**, a **front shape** and **back shape** (streamlined, half-round or square), its **mass** and its **clocking** around the body. It flies as mmrocket-sim flies it: its drag comes from its frontal area (the box plus the crescent under it) and Hoerner's coefficient for its two ends, and follows the airframe's own drag across Mach; its lift is that of a slender strake of its outline, which moves the CP only when the shroud is turned off the wind's plane. On OpenRocket a fairing flies as its mass alone, as before.
 - **Protuberance** (a raceway, a launch shoe, a camera bump): a **drag type**, a **width**, **height** and **length**, a **count** of identical bumps, a **plate angle** for a plate, an optional **frontal Cd**, its **mass** and its **clocking**. A streamlined bump has the airframe's own drag per unit of frontal area, without or with its base drag ("blunt base"); a plate has 1.17·sin²(angle); a frontal Cd you enter replaces the type's. It adds drag and mass only, no lift. OpenRocket does not fly a protuberance.
 
+## Custom roughness {#custom-roughness}
+
+A part's **Finish** sets how rough its surface is, which changes its skin-friction drag. On the [Astra engine](./settings.md#engine) the list ends with **Custom roughness**: type the surface's equivalent sand roughness in micrometers, from 0 to 500. Astra flies it on both aerodynamic models. Picking a finish again removes it.
+
+The finish nearest to what you type is kept beside it. The OpenRocket engine flies that finish and does not offer the custom value; a part that has one says so. The `.ork` carries both, so the app reads back the exact roughness and desktop OpenRocket opens the part with the finish. RockSim and RASAero files get the finish, and the export says so.
+
 ## RASAero fin sections {#rasaero-fin-sections}
 
 A fin set's **RASAero fin section** group picks one of RASAero's fin cross-sections: **Hexagonal**, **NACA**, **Double wedge**, **Biconvex**, **Hexagonal, blunt base** or **Single wedge**, with the **leading-edge** and **trailing-edge chamfers** that shape the hexagonal and wedge sections and an optional **leading-edge radius**. A chamfer of 0 uses the default proportions. They come from mmrocket-sim's RASAero extensions and are saved in the `.ork`.

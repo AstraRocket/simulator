@@ -37,6 +37,7 @@ import {
 } from './rocksim/schema';
 import { overridesStages, type StageFigures } from './rocksim/stageStacks';
 import { DESKTOP_PART_NAMES } from './desktopPartNames';
+import { roughnessOf } from '../design/roughness';
 import { ignoredParts, withBaseDragHack, withoutIgnored } from '../design/engineTree';
 
 export type { StageFigures } from './rocksim/stageStacks';
@@ -159,6 +160,7 @@ function writeCommon(
   }
   if (numOpt(n, 'overrideCD') !== undefined) skip(w, { key: 'errors.rktSkip.cdOverride', values: label });
 
+  if (roughnessOf(n) !== undefined) skip(w, { key: 'errors.rktSkip.roughness', values: label });
   el(w, d, 'FinishCode', FINISH_CODES.get(strOf(n, 'finish') ?? 'normal') ?? MATT);
 
   if (withPosition) {

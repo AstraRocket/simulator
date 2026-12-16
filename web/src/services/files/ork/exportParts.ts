@@ -12,6 +12,8 @@ import type { OrkDeployOverride, OrkSepOverride } from '../orkTypes';
 import type { OrkWriter } from './exportWriter';
 import { passthroughOf } from './passthrough';
 import { baysXml, flagXml, mainDeviceXml, opensAtXml } from './orkBays';
+import { ROUGHNESS_ATTRIBUTE } from './appTags';
+import { roughnessOf } from '../../design/roughness';
 import { parseHexColor, rgbChannels } from '../../design/colorHex';
 import { INSIDE_COLOR_TYPES, readAppearance, type PartAppearance } from '../../design/appearance';
 import type { PartDecal } from '../../design/decal';
@@ -233,7 +235,10 @@ export function finAngleXml(w: OrkWriter, depth: number, node: ComponentNode, me
 }
 
 export function finishXml(w: OrkWriter, depth: number, node: ComponentNode): void {
-  w.emit(depth, `<finish>${escapeXml(str(node, 'finish', 'normal'))}</finish>`);
+  const roughness = roughnessOf(node);
+  // Desktop ignores the attribute and opens the part with the finish.
+  const typed = roughness === undefined ? '' : ` ${ROUGHNESS_ATTRIBUTE}="${roughness}"`;
+  w.emit(depth, `<finish${typed}>${escapeXml(str(node, 'finish', 'normal'))}</finish>`);
 }
 
 // Legacy relativeto first, then the modern one: readers apply the last occurrence.
