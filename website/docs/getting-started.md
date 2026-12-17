@@ -84,3 +84,17 @@ Opening one behaves exactly like importing a `.ork`: you get your own unsaved co
 ## Where your data lives
 
 Your rockets are saved **in this browser, on this device**, automatically as you edit, and menu → **Open…** lists them under **My rockets**. There is no Save: **Save As…** stores the design there under the name you give it. Your custom motors, saved parts, materials, saved launch locations and [settings](./settings.md) are kept in the browser too. Export a `.ork` to keep a copy on your disk, move it to another machine or share it. Nothing is uploaded anywhere.
+
+## Online services and your own keys {#online-services}
+
+Designing and simulating need no online service, account or key. A few extras fetch data from outside services, and only when you use them:
+
+| Service | What it is for | Without a key | With your own key |
+| --- | --- | --- | --- |
+| **Esri** | [Satellite and street maps](./running-a-simulation.md#the-map) | Works. A note under the map's layer buttons suggests adding a key. | [A free key](./settings.md#esri-key): the maps are used under your own account. |
+| **AltimeterCloud** | [The landing zone](./views-and-analysis.md#where-it-landed) and the hazards under it, also in the [landing estimator](./tools.md#landing-estimator) | Works, with a limit of about 3 predictions in 5 minutes. For non-commercial use. A note under the button suggests adding a key. | [A free key](./settings.md#altimetercloud-key): about 10 predictions in 5 minutes. |
+| **Open-Meteo** | [Weather](./running-a-simulation.md#weather), place search and the landing estimator's forecast | Works, with daily limits. For non-commercial use. | [A key from a paid plan](./settings.md#open-meteo-key): its paid service. |
+
+Enter keys in menu → **Settings** → **Launch**. The links in the last column say how to get each one. A key is kept only in this browser: it is never saved into a design, a `.ork` or a backup, so enter it again on another device.
+
+These requests carry the place and, for weather and landings, the date. They never carry your design. The 3D path's [terrain](./views-and-analysis.md#terrain) comes from another free service, which has no key.

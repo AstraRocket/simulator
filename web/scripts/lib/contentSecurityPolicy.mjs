@@ -11,6 +11,9 @@ import { createHash } from 'node:crypto';
  */
 export const TILE_SOURCES = ['https://server.arcgisonline.com', 'https://s3.amazonaws.com/elevation-tiles-prod/'];
 
+/** Ensemble winds and landing hazards (services/altimeterCloud/altimeterCloud.ts), its API path only. */
+const ALTIMETER_CLOUD = 'https://www.altimetercloud.com/api/';
+
 const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
 const CHARSET = /<meta charset="[^"]*"\s*\/?>/i;
 
@@ -41,6 +44,7 @@ export function contentSecurityPolicy(html, { extraScripts = [], dataBase = '' }
       'data:',
       'blob:',
       'https://*.open-meteo.com',
+      ALTIMETER_CLOUD,
       ...TILE_SOURCES,
       ...(dataBase ? [dataBase] : []),
     ],

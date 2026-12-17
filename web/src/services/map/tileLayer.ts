@@ -27,6 +27,13 @@ export const rememberGroundTerrain = (on: boolean): void => {
   terrain = on;
 };
 
+/** A landscape is its ground: imagery, unless a layer is already on, and terrain. */
+export const rememberLandscape = (): void => {
+  if (!ground) rememberTileLayer('satellite');
+  rememberGroundImagery(true);
+  rememberGroundTerrain(true);
+};
+
 let terrainScale = 1;
 
 export const groundTerrainScale = (): number => terrainScale;

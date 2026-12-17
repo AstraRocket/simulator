@@ -433,7 +433,8 @@
     "hosting": "Wie de app host kan gewone toegangslogs van de webserver bewaren (zoals IP-adres en tijdstip), zoals elke website doet. De app zelf verzamelt niets.",
     "close": "Sluiten",
     "weather": "De app stuurt alleen verzoeken naar Open-Meteo als je daarom vraagt: Ophalen in het weervenster, een zoekopdracht in Plaats zoeken, een berekening van de Landingsschatting en De uren rond deze voorspelling vliegen. Ze bevatten de coördinaten en hoogte van de lanceerplaats, de gekozen datum, een plaatsnaam die je typt en je Open-Meteo-sleutel als je die hebt toegevoegd; Open-Meteo antwoordt met de voorspelling, de terreinhoogte of de gevonden plaatsen. Anders wordt er niets verzonden. De verzoeken noemen deze app en de site waarop die draait niet.",
-    "maps": "Kaarten staan uit tot je een laag kiest. Satelliet- en stratenbeelden komen van Esri, en het terrein van het 3D-pad, zodra je het aanzet, van de Mapzen-terreintegels op Amazon Web Services. Die verzoeken bevatten de kaartcoördinaten van het getekende gebied, die de lanceerplek aanduiden, en je Esri-sleutel als je er een hebt toegevoegd. Verder wordt niets verzonden."
+    "maps": "Kaarten staan uit tot je een laag kiest. De camera Landschap van het 3D-pad zet satellietbeelden en terrein aan wanneer je hem kiest. De knop 3D van de weergave Landing doet hetzelfde. Satelliet- en stratenbeelden komen van Esri, en het terrein van het 3D-pad, zodra je het aanzet, van de Mapzen-terreintegels op Amazon Web Services. Die verzoeken bevatten de kaartcoördinaten van het getekende gebied, die de lanceerplek aanduiden, en je Esri-sleutel als je er een hebt toegevoegd. Verder wordt niets verzonden.",
+    "altimeterCloud": "Landingsschatting en Landingszone voorspellen sturen ook verzoeken naar AltimeterCloud, voor de ensemblewinden en voor water, wegen, spoorlijnen, hoogspanningslijnen, bomen, windturbines en terrein rond de landingen. Ze bevatten de coördinaten van de lanceerplek, de gekozen datum en het uur, en het midden en de grootte van het gebied waar de raket kan landen. Ze bevatten je ontwerp niet en maken niet bekend welke app dit is of welke site haar host. Ze bevatten je AltimeterCloud-sleutel als je er een hebt toegevoegd."
   },
   "help": {
     "title": "Help",
@@ -827,6 +828,7 @@
     "flight": "Vlucht",
     "path": "3D-baan",
     "ground": "Grondspoor",
+    "landing": "Landing",
     "drag": "Aero",
     "reset": "⟲ Herstellen",
     "side": "Zijkant",
@@ -1333,7 +1335,14 @@
     "follow": "Volgen",
     "tracked": "Deel van de raket om te volgen",
     "view": "Camera",
+    "panels": "Lagen",
+    "moreControls": "Meer bediening",
     "viewOverview": "Overzicht",
+    "viewLandscape": "Landschap",
+    "landscapeWind": "Windpijlen",
+    "landscapeWindNote": "De wind van de lanceercondities: bij de grond in de ene kleur, op hoogtes tot het apogeum in de andere. Op elke hoogte is de wind overal gelijk; heuvels buigen hem niet af.",
+    "landscapeZone": "Landingszone en gevaren",
+    "landscapeZoneHint": "Voorspel de landingszone in de weergave Landing om hem hier te zien.",
     "viewPad": "Lanceerplaats",
     "viewChase": "Achtervolging",
     "viewOnboard": "Aan boord",
@@ -2184,7 +2193,7 @@
     "skipNote": "Een lijst die niet in de back-up zit, blijft hier zoals hij is.",
     "restoreTitle": "Back-up herstellen",
     "title": "Back-up",
-    "intro": "Alles wat deze browser naast je ontwerpen bewaart, in één bestand om te bewaren of mee te nemen naar een andere browser of computer. Ontwerpen sla je op als .ork-bestanden. Je API-sleutels voor kaarten en weer zitten er niet in.",
+    "intro": "Alles wat deze browser naast je ontwerpen bewaart, in één bestand om te bewaren of mee te nemen naar een andere browser of computer. Ontwerpen sla je op als .ork-bestanden. Je API-sleutels zitten er niet in.",
     "save": "Back-upbestand opslaan",
     "saved": "Back-up opgeslagen.",
     "open": "Back-upbestand openen…",
@@ -2722,6 +2731,17 @@
     "keyNag": "Voeg je eigen gratis Esri-sleutel toe in Instellingen › Lancering.",
     "keyHelp": "Zo krijg je er een"
   },
+  "altimeterCloud": {
+    "cardTitle": "Gegevens voor de landingszone",
+    "keyLabel": "AltimeterCloud-API-sleutel",
+    "keyNote": "Optioneel. Een sleutel van je eigen gratis AltimeterCloud-account, gebruikt door Landingsschatting en Landingszone voorspellen. Zonder sleutel werken ze ook, met lagere limieten. De sleutel wordt alleen in deze browser bewaard. Help › Instellingen legt uit hoe je er een krijgt.",
+    "keyNag": "Voeg je eigen gratis AltimeterCloud-sleutel toe in Instellingen › Lancering om de limieten te verhogen.",
+    "keyRefused": "AltimeterCloud accepteerde de sleutel uit Instellingen › Lancering niet, dus gelden de limieten zonder sleutel.",
+    "overLimit": "De limiet van AltimeterCloud is voorlopig op. Probeer het later opnieuw.",
+    "ask": "De winden en de grondgegevens komen van AltimeterCloud, een gratis dienst met beperkt gebruik. Zonder eigen sleutel is de limiet ongeveer {{fiveMinutes}} in 5 minuten en {{hour}} per uur. Doorgaan?",
+    "askWithKey": "De winden en de grondgegevens komen van AltimeterCloud, een gratis dienst met beperkt gebruik. Met je sleutel is de limiet ongeveer {{fiveMinutes}} in 5 minuten en {{hour}} per uur. Doorgaan?",
+    "go": "Voorspellen"
+  },
   "sweep": {
     "button": "Drift",
     "title": "Driftreeks",
@@ -2880,11 +2900,25 @@
       "flyHoursNote": "Vliegt dit ontwerp onder de voorspelling voor elk uur van twee ervoor tot twee erna, zoals de voorspelling nu is.",
       "outdated": "Dit resultaat is verouderd. Voer de simulatie opnieuw uit om de voorspelde uren te vliegen met de huidige raket en locatie.",
       "hour": "Uur",
+      "showZone": "Landingszone",
+      "showHours": "Landingen per uur",
+      "hoursNote": "De gestreepte lijn omvat twee standaardafwijkingen rond de landingen van de uren. Hij laat zien hoe de landing van uur tot uur verschuift, niet hoe waarschijnlijk een plek is.",
       "flownHour": "(deze vlucht)",
       "noForecast": "Vul de lanceeromstandigheden met Weer ophalen… om te zien hoe de landing verschuift over de uren rond de voorspelling.",
       "overWind": "Niet gevlogen: wind boven de veiligheidsgrens",
       "overRodAngle": "Niet gevlogen: lanceerhoek boven de veiligheidsgrens",
-      "failed": "De vluchten konden niet worden voltooid."
+      "failed": "De vluchten konden niet worden voltooid.",
+      "zone": {
+        "predict": "Landingszone voorspellen",
+        "predictNote": "Vliegt dit ontwerp vier keer onder elke wind van de ensembleverwachting van NOAA en bekijkt dan de grond onder de landingen.",
+        "fetching": "Ensemblewinden ophalen…",
+        "checking": "Grond bekijken…",
+        "noEnsemble": "Er kon geen ensembleverwachting worden opgehaald voor deze plek en tijd. Die is er alleen voor Europa, Noord-Amerika, Australië en Nieuw-Zeeland, van enkele maanden terug tot ongeveer tien dagen vooruit.",
+        "stage": "Trap",
+        "result": "{{flights}} vluchten onder {{winds}} ensemblewinden voor {{time}}. De lijnen omvatten 50%, 70% en 90% van de landingen. Alleen de wind verschilt, niet de raket, en de vluchten landen op vlakke grond op de hoogte van het platform.",
+        "refused": "Ensemblewinden boven de veiligheidsgrenzen, niet gevlogen: {{winds}}"
+      },
+      "noSite": "Geef de lancering een breedte- en lengtegraad en voer hem opnieuw uit om te zien waar de raket landt."
     }
   },
   "landing": {
@@ -2920,7 +2954,8 @@
     "surfaceWindOnly": "Het archief van Open-Meteo voor deze datum heeft alleen de wind bij de grond, dus de hele afdaling drijft daarop.",
     "outdated": "De lanceerplaats, datum, het uur, het apogeum of de daalsnelheden zijn gewijzigd sinds deze schatting. Druk op Landing schatten om die bij te werken.",
     "mapLabel": "Landingsschatting van bovenaf, landing op {{distance}} van het platform",
-    "mapLabelSamples": "Landingsschattingen van bovenaf"
+    "mapLabelSamples": "Landingsschattingen van bovenaf",
+    "ensembleNote": "Een schatting uit ingevulde daalsnelheden. De zone omvat {{descents}} afdalingen: {{winds}} ensemblewinden voor {{time}}, elk met vijf daalsnelheden tot 10% hoger en lager. De lijnen omvatten 50%, 70% en 90% van de landingen."
   },
   "tools": {
     "label": "Gereedschap",
@@ -3516,6 +3551,29 @@
     "optimizer": "Raketoptimalisatie",
     "sweep": "Driftreeks",
     "benchtop": "Werkbank",
-    "forecast": "Landingen per voorspellingsuur"
+    "forecast": "Landingen per voorspellingsuur",
+    "landingZone": "Voorspelling van de landingszone"
+  },
+  "outlook": {
+    "title": "Onder de landingen",
+    "kind": {
+      "water": "Water",
+      "roads": "Wegen",
+      "railways": "Spoorlijnen",
+      "power": "Hoogspanningslijnen",
+      "trees": "Bomen (3 m of hoger)",
+      "turbines": "Windturbines",
+      "steep": "Grond steiler dan 20°"
+    },
+    "any": "Een van deze",
+    "noData": "geen gegevens",
+    "covered": "De gevarengegevens dekken {{share}} van de landingen. De rest telt niet mee.",
+    "unavailable": "De gevaren onder de landingen konden niet worden opgehaald.",
+    "note": "Het aandeel landingen op elk ervan, uit kaartgegevens. Het is geen veiligheidscontrole: de kaarten kunnen verouderd of onvolledig zijn, en een kaartcel met iets van water, weg of leiding telt helemaal mee, dus smalle dingen vallen hoog uit.",
+    "show": "Gevaren op de kaart tonen",
+    "radius90": "90% landt binnen",
+    "credit": "Gegevens van AltimeterCloud.com",
+    "outside": "De omcirkelde landing ligt buiten de 90%-lijn. Die volgt de voorspelling van Open-Meteo, de zone het ensemble van NOAA, en die twee komen hier niet overeen. Houd rekening met beide.",
+    "outsidePinned": "De landing met de speld ligt buiten de 90%-lijn. Die volgt de voorspelling van Open-Meteo, de zone het ensemble van NOAA, en die twee komen hier niet overeen. Houd rekening met beide."
   }
 }

@@ -7,7 +7,9 @@ import {
   copyPose,
   followOffset,
   followPose,
+  isFarView,
   isOrbitView,
+  landscapePose,
   newCameraPose,
   onboardPose,
   overviewPose,
@@ -16,6 +18,7 @@ import {
   travelAt,
   type CameraPose,
   type FlightView,
+  type Landscape,
 } from './flightCamera';
 import type { FlightTrack } from './flightTrack';
 
@@ -53,9 +56,17 @@ export interface Shot {
   overviewScale: number;
   rocketLengthM: number;
   bodyRadiusM: number;
+  /** The wide ground, while it is drawn; every view keeps above it. */
+  land?: Landscape | null;
 }
 
-const scaleFor = (s: Shot): number => (s.view === 'overview' ? s.overviewScale : s.unitsPerMeter);
+const scaleFor = (s: Shot): number => (isFarView(s.view) ? s.overviewScale : s.unitsPerMeter);
+
+/** How far out the mouse may zoom, from a framing `distance` away: not past the edge of a landscape. */
+function farthest(shot: Shot, distance: number): number {
+  if (shot.view === 'landscape' && shot.land) return shot.land.halfWidth * 1.2;
+  return shot.view === 'follow' ? Math.max(distance * 200, 200) : distance * 5;
+}
 
 /**
  * Moves the camera between views and keeps it in the one shown. Each frame: `begin`, which sets `scale`, then
@@ -79,6 +90,7 @@ export class FlightCameraRig {
   private framedLength = 1;
   private readonly travel = new THREE.Vector3();
   private eye = new THREE.Vector3();
+  private readonly standing = new THREE.Vector3();
   private padZoom = 1;
   private readonly walk = new THREE.Vector3();
 
@@ -106,7 +118,7 @@ export class FlightCameraRig {
   begin(shot: Shot, dt: number, still: boolean): void {
     const last = this.shot;
     const anew = !last || last.view !== shot.view || last.epoch !== shot.epoch || last.track !== shot.track;
-    if (anew || (last.tracked !== shot.tracked && shot.view !== 'overview')) {
+    if (anew || (last.tracked !== shot.tracked && !isFarView(shot.view))) {
       copyPose(this.pose, this.from);
       this.fromScale = this.scale;
       const cut = last?.directed && shot.directed && last.view !== shot.view;
@@ -154,11 +166,12 @@ export class FlightCameraRig {
       this.framed = true;
       this.framedLength = own;
       followOffset(length, this.offset);
-      if (shot.view === 'overview') overviewPose(shot.bounds, camera.aspect, goal);
+      if (shot.view === 'landscape' && shot.land) landscapePose(shot.bounds, shot.land, goal);
+      else if (isFarView(shot.view)) overviewPose(shot.bounds, camera.aspect, goal);
     }
     if (!this.settled || !free) {
       if (shot.view === 'follow') followPose(place.position, this.offset, goal);
-      else if (shot.view !== 'overview') this.frame(shot, place, track, t, length, fore);
+      else if (!isFarView(shot.view)) this.frame(shot, place, track, t, length, fore);
       blendPose(this.from, goal, u, this.pose);
       camera.position.copy(this.pose.eye);
       camera.up.copy(this.pose.up);
@@ -168,7 +181,7 @@ export class FlightCameraRig {
         orbit.enabled = free && !moving;
         const distance = goal.eye.distanceTo(goal.target);
         orbit.minDistance = shot.view === 'follow' ? length * 0.6 : distance * 0.02;
-        orbit.maxDistance = shot.view === 'follow' ? Math.max(distance * 200, 200) : distance * 5;
+        orbit.maxDistance = farthest(shot, distance);
         // Looking up from the ground is fine; the eye is kept above it below.
         orbit.maxPolarAngle = Math.PI * 0.95;
         if (orbit.enabled) orbit.update();
@@ -186,9 +199,12 @@ export class FlightCameraRig {
     const { goal } = this;
     if (shot.view === 'pad') {
       const pad = shot.track.scenePts[0] ?? this.eye;
-      padPose(this.eye, place.position, this.eye.distanceTo(pad), this.padZoom, goal);
+      // Stood on the ground where it is, not at the pad's height.
+      const eye = this.standing.copy(this.eye);
+      eye.y += shot.land?.floorAt(eye.x, eye.z) ?? 0;
+      padPose(eye, place.position, this.eye.distanceTo(pad), this.padZoom, goal);
     } else if (shot.view === 'chase') {
-      chasePose(place.position, travelAt(track, t, this.travel), length, goal);
+      chasePose(place.position, travelAt(track, t, this.travel), length, goal, shot.land?.floorAt);
     } else {
       onboardPose(place, shot.bodyRadiusM, this.scale, goal, fore);
     }
@@ -210,7 +226,8 @@ export class FlightCameraRig {
       // Back from a canopy as it opens, whatever the zoom.
       if (back !== 1) camera.position.sub(orbit.target).multiplyScalar(back).add(orbit.target);
     }
-    camera.position.y = Math.max(camera.position.y, length * 0.05);
+    const floor = shot.land?.floorAt(camera.position.x, camera.position.z) ?? 0;
+    camera.position.y = Math.max(camera.position.y, floor + length * 0.05);
     camera.lookAt(orbit.target);
     const { pose } = this;
     pose.eye.copy(camera.position);
@@ -221,7 +238,7 @@ export class FlightCameraRig {
   }
 
   private lens(camera: THREE.PerspectiveCamera, fov: number, near: number): void {
-    const far = Math.max(1000, this.shot?.bounds.max.length() ?? 0) * 4;
+    const far = Math.max(1000, this.shot?.bounds.max.length() ?? 0, this.shot?.land?.halfWidth ?? 0) * 4;
     if (camera.fov === fov && camera.near === near && camera.far === far) return;
     camera.fov = fov;
     camera.near = near;

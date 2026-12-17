@@ -65,9 +65,23 @@ export const test = base.extend<{ wip: WipState }>({
     await page.route(/arcgisonline\.com/, (route) =>
       route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL_PNG }),
     );
+    // No ensemble and no hazards, so no test waits on the service; one that needs them routes its own answers.
+    await answerAltimeterCloud(page, () => ({ success: false, error: { code: '416' } }));
     await run(page);
   },
 });
+
+/** `reply` by endpoint name, such as `weather` or `water`. */
+export async function answerAltimeterCloud(page: Page, reply: (endpoint: string) => unknown): Promise<void> {
+  await page.route(/altimetercloud\.com\/api\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(reply(new URL(route.request().url()).pathname.split('/')[2] ?? '')),
+    }),
+  );
+}
 
 const PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',

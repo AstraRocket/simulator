@@ -89,6 +89,15 @@ describe('anonymousGet, page side', () => {
     await expect(p).resolves.toEqual({ status: 200, text: '{"elevation":[5]}' });
   });
 
+  it('hands the frame a key only when there is one', async () => {
+    const m = await load();
+    void m.anonymousGet(URL_OK, undefined, 'test-key').catch(() => {});
+    const f = theFrame();
+    f.ready();
+    await settle();
+    expect(f.port.postMessage).toHaveBeenCalledWith({ id: expect.any(Number), url: URL_OK, apiKey: 'test-key' });
+  });
+
   it('gives each frame its own nonce', async () => {
     const a = await load();
     void a.anonymousGet(URL_OK).catch(() => {});

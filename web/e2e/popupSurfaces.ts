@@ -5,6 +5,7 @@ export const POPUP_SURFACES = {
   ComponentTree: 1,
   Disclosure: 1,
   FileMenu: 2,
+  FoldButton: 1,
   GroundTrack: 1,
   HelpDialog: 1,
   ImageExportMenu: 1,

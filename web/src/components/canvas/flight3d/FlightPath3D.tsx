@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FlightEventType, FlightResult, RocketTree } from '../../../engine/types';
 import { useSettings } from '../../../state/useSettings';
@@ -15,21 +15,25 @@ import { eventPills, flightStageNames, flightVideoNaming } from './flightScene';
 import { useWorkspaceStore, selectDesignName } from '../../../state/store';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
-import { TILE_SOURCES, type TileSourceId } from '../../../services/map/slippyMap';
+import { TILE_SOURCES } from '../../../services/map/slippyMap';
 import { LAYERS } from '../../common/map/mapStyle';
 import { MapCredit, TileLayerButtons } from '../../common/map/MapParts';
-import { useSiteGround } from '../../common/map/useTileVerdict';
-import { ColorInput } from '../../common/ColorInput';
+import { useFold } from './useFold';
+import { FoldButton } from './FoldButton';
+import { PhaseLegend } from './PhaseLegend';
+import type { LaunchConditions } from '../../../services/design/orkTree';
+import { LandscapePanel } from './LandscapePanel';
 import { FlightDial } from './FlightDial';
 import { dialFace } from './flightDialFace';
 import { FlightPathScene } from './FlightPathScene';
 import { FlightLabels, TargetRingMark } from './FlightLabels';
 import { FlightCountdown, FlightPlaybackBar } from './FlightPlaybackBar';
-import { useFlightPlayback } from './useFlightPlayback';
+import { useFlightPlayback, type FlightOpening } from './useFlightPlayback';
 import { useFlightRecorder } from './useFlightRecorder';
 import { canSpeak, useFlightVoice, type Callout } from './useFlightVoice';
 import { canRecordVideo, captionAt } from '../../../services/exports/flightVideo';
-import { landedOnTerrain, useTerrainScene } from './useFlightTerrain';
+import { landedOnTerrain } from './useFlightTerrain';
+import { useFlightLand } from './useFlightLand';
 import { TerrainCredits, TerrainPanel } from './FlightTerrainParts';
 
 // Seconds of video each event's caption stays up.
@@ -69,7 +73,9 @@ export function FlightPath3D({
   rodLengthM,
   latitudeDeg,
   longitudeDeg,
+  launch,
   pad: padIn = { windFromDeg: null, launcher: 'rod' },
+  opening,
 }: {
   result: FlightResult;
   tree: RocketTree;
@@ -78,29 +84,33 @@ export function FlightPath3D({
   rodLengthM?: number | null;
   latitudeDeg?: number | null;
   longitudeDeg?: number | null;
+  /** As flown, for the wind arrows. */
+  launch?: LaunchConditions;
   /** Where the pad wind comes from (true degrees, null in calm air), and what the rocket rides. */
   pad?: { windFromDeg: number | null; launcher: LauncherKind };
+  opening?: FlightOpening;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
   const altitudeUnit = u.at(unitScope('sim', 'apogee'), 'distance');
   const velocityUnit = u.at(unitScope('sim', 'maxSpeed'), 'velocity');
-  const { settings, update, updateSection } = useSettings();
+  const { settings, update } = useSettings();
   const phase = settings.phaseColors;
-  const controls = useFlightPlayback(settings.replaySpeed);
+  const controls = useFlightPlayback(settings.replaySpeed, opening);
   const { progress } = controls;
-  const { site, ground } = useSiteGround(latitudeDeg, longitudeDeg);
-
-  const { scene, trueScene, terrain, land } = useTerrainScene(result, phase, site);
   const bodies = useMemo(() => flightBodies(tree, result), [tree, result]);
+  // Another flight may have fewer.
+  const tracked = controls.tracked < bodies.length ? controls.tracked : 0;
+  const place = { latitudeDeg, longitudeDeg, launch };
+  const { site, ground, mapSource, terrain, scene, trueScene, landed, look, velocityAt, setView, panel } =
+    useFlightLand(result, phase, place, { ...controls, tracked });
   const names = useMemo(() => flightStageNames(result, t), [result, t]);
   const designName = useWorkspaceStore(selectDesignName);
-  // Another flight may have fewer.
-  const playback = { ...controls, tracked: controls.tracked < bodies.length ? controls.tracked : 0 };
+  const playback = { ...controls, setView, tracked };
   const { duration } = scene;
   const events = useMemo(
-    () => landedOnTerrain(markedEvents(result, Infinity), land.terrain && scene).filter((e) => e.time <= duration),
-    [result, duration, land.terrain, scene],
+    () => landedOnTerrain(markedEvents(result, Infinity), landed).filter((e) => e.time <= duration),
+    [result, duration, landed],
   );
   const nowT = progress * duration;
   const track = scene.tracks[playback.tracked] ?? scene;
@@ -164,14 +174,9 @@ export function FlightPath3D({
   const [speaks] = useState(canSpeak);
   const handed = recorder.wrap(playback);
   useFlightVoice(speaks ? settings.flightVoice : null, playback, nowT, callouts);
+  const fold = useFold();
 
   // Every hook sits above the empty-state return so the hook count never changes.
-  const setBoost = useCallback((c: string) => updateSection('phaseColors', { boost: c }), [updateSection]);
-  const setCoast = useCallback((c: string) => updateSection('phaseColors', { coast: c }), [updateSection]);
-  const setDescent = useCallback((c: string) => updateSection('phaseColors', { descent: c }), [updateSection]);
-
-  const mapSource: TileSourceId | null = ground.imagery === 'unavailable' ? null : ground.source;
-
   if (scene.scenePts.length < 2) {
     return <div className="grid h-full place-items-center text-sm text-ink-faint">{t('sim.prompt')}</div>;
   }
@@ -191,7 +196,8 @@ export function FlightPath3D({
         site={site}
         mapSource={mapSource}
         ground={ground}
-        land={land}
+        look={look}
+        velocityAt={velocityAt}
         rodLengthM={rodLengthM ?? DEFAULT_ROD_M}
         pad={pad}
         effects={settings.flightEffects}
@@ -208,19 +214,25 @@ export function FlightPath3D({
         <Hud label={t('flight.time')} value={withFixedUnit(nowT, t('units.second'))} />
       </div>
       <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-end gap-2">
-        <div className="flex flex-col gap-1 rounded-lg bg-surface/80 px-2 py-1.5 text-[10px] ring-1 ring-line/10">
-          <Legend color={phase.boost} label={t('flight.boost')} onChange={setBoost} />
-          <Legend color={phase.coast} label={t('flight.coast')} onChange={setCoast} />
-          <Legend color={phase.descent} label={t('flight.descent')} onChange={setDescent} />
-        </div>
+        {fold.shown && <PhaseLegend />}
         <FlightDial roseRef={roseRef} wind={wind} />
       </div>
-      {site && (
-        <div className="absolute left-3 top-16 flex flex-col items-start gap-1">
-          <TileLayerButtons layers={LAYERS} value={ground.layer} onPick={ground.pick} className="" />
-          <TerrainPanel terrain={terrain} result={result} scene={trueScene} names={names} />
-        </div>
-      )}
+      <div
+        className={`absolute left-3 top-16 flex flex-col items-start gap-1 ${fold.small ? 'max-h-[calc(100%-14rem)] overflow-y-auto' : ''}`}
+      >
+        {fold.small && (
+          <FoldButton open={fold.open} onToggle={fold.setOpen} label={t('flight.panels')}>
+            {t('flight.panels')}
+          </FoldButton>
+        )}
+        {fold.shown && site && (
+          <>
+            <TileLayerButtons layers={LAYERS} value={ground.layer} onPick={ground.pick} className="" />
+            <TerrainPanel terrain={terrain} result={result} scene={trueScene} names={names} />
+          </>
+        )}
+        {fold.shown && <LandscapePanel {...panel} />}
+      </div>
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-end gap-1">
         {mapSource && <MapCredit className="">{TILE_SOURCES[mapSource].attribution}</MapCredit>}
         <TerrainCredits terrain={terrain} />
@@ -259,20 +271,5 @@ function Hud({ label, value }: { label: string; value: string }) {
       <span className="text-[9px] uppercase tracking-wide text-ink-muted">{label}</span>
       <span className="font-semibold tabular-nums text-ink-strong">{value}</span>
     </span>
-  );
-}
-
-// `pointer-events-auto` overrides the legend box's inherited `pointer-events-none`.
-function Legend({ color, label, onChange }: { color: string; label: string; onChange: (c: string) => void }) {
-  return (
-    <label className="pointer-events-auto flex cursor-pointer items-center gap-1.5 text-ink-soft" title={label}>
-      <ColorInput
-        value={color}
-        onCommit={onChange}
-        className="h-3 w-3 cursor-pointer appearance-none rounded-sm border border-line/20 bg-transparent p-0"
-        style={{ background: color }}
-      />
-      {label}
-    </label>
   );
 }

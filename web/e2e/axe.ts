@@ -26,6 +26,7 @@ export const VIEW: Record<ViewMode, string> = {
   flight: 'Flight',
   path: '3D path',
   ground: 'Ground track',
+  landing: 'Landing',
   environment: 'Environment',
   card: 'Flight card',
 };

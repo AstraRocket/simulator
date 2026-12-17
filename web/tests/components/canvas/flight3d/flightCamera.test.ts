@@ -232,6 +232,47 @@ describe('the rig', () => {
     expect(camera.position.y).toBeGreaterThan(0);
   });
 
+  describe('in the landscape view', () => {
+    // A ridge south of the pad, where the camera would stand.
+    const land = { halfWidth: 300, unitsPerMeter: 0.05, floorAt: (_x: number, z: number) => (z > 20 ? 90 : 0) };
+    const wide = () => shot({ view: 'landscape', land });
+
+    it('opens from the south over any hill in its way, the rocket large and the mouse in charge', () => {
+      const { rig, camera, orbit, frame } = setup();
+      frame(wide());
+      expect(camera.position.z).toBeGreaterThan(20);
+      expect(camera.position.y).toBeGreaterThan(90);
+      expect(rig.scale).toBe(4);
+      expect(orbit.enabled).toBe(true);
+      expect(camera.far).toBeGreaterThan(land.halfWidth * 2);
+    });
+
+    it('keeps the eye above the ground under it, not above the pad', () => {
+      const { camera, frame } = setup();
+      frame(wide());
+      camera.position.set(0, 5, 100);
+      frame(wide());
+      expect(camera.position.y).toBeGreaterThan(90);
+    });
+  });
+
+  it('stands the pad and chase cameras on the ground they are over, not at the pad’s height', () => {
+    for (const [view, height] of [
+      ['pad', 3],
+      ['pad', -3],
+      ['chase', 3],
+    ] as const) {
+      const eye = (land: Shot['land']) => {
+        const { camera, place, frame } = setup();
+        place.position.set(0, 0.01, 0);
+        frame(shot({ view, land }), 0.05, true);
+        return camera.position.y;
+      };
+      const land = { halfWidth: 300, unitsPerMeter: 0.05, floorAt: () => height };
+      expect(eye(land) - eye(null)).toBeCloseTo(height, 1);
+    }
+  });
+
   it('moves to the rocket, shrinking it to true size, and hands the mouse back at the end', () => {
     const { rig, orbit, place, frame } = setup();
     place.position.set(1, 10, 0);

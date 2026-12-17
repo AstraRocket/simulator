@@ -433,7 +433,8 @@
     "hosting": "Quem aloja a aplicação pode manter registos de acesso comuns de servidor web (como o endereço IP e a hora), como qualquer sítio faz. A aplicação em si não recolhe nada.",
     "close": "Fechar",
     "weather": "A aplicação só envia pedidos para o Open-Meteo quando o pede: Obter na janela de meteorologia, uma pesquisa em Encontrar um local, uma execução da Estimativa de aterragem e Voar as horas em torno desta previsão. Levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de local que escrever e a sua chave do Open-Meteo, se tiver adicionado uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os locais encontrados. Fora disso, nada é enviado. Os pedidos não identificam esta aplicação nem o site que a disponibiliza.",
-    "maps": "Os mapas ficam desligados até escolher uma camada. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado."
+    "maps": "Os mapas ficam desligados até escolher uma camada. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. O botão 3D da vista Aterragem faz o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
+    "altimeterCloud": "Estimativa de aterragem e Prever a zona de aterragem também enviam pedidos à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as vias férreas, as linhas elétricas, as árvores, as turbinas eólicas e o terreno à volta das aterragens. Levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguetão pode aterrar. Não levam o seu desenho nem identificam esta aplicação ou o site que a aloja. Levam a sua chave da AltimeterCloud, se tiver adicionado uma."
   },
   "help": {
     "title": "Ajuda",
@@ -828,6 +829,7 @@
     "flight": "Voo",
     "path": "Trajetória 3D",
     "ground": "Traçado no solo",
+    "landing": "Aterragem",
     "drag": "Aero",
     "reset": "⟲ Restaurar",
     "side": "Lateral",
@@ -1336,7 +1338,14 @@
     "follow": "Seguir",
     "tracked": "Parte do foguetão a seguir",
     "view": "Câmara",
+    "panels": "Camadas",
+    "moreControls": "Mais controlos",
     "viewOverview": "Vista geral",
+    "viewLandscape": "Paisagem",
+    "landscapeWind": "Setas de vento",
+    "landscapeWindNote": "O vento das condições de lançamento: perto do solo numa cor e a alturas até ao apogeu na outra. A cada altura o vento é o mesmo em todo o lado; as colinas não o desviam.",
+    "landscapeZone": "Zona de aterragem e perigos",
+    "landscapeZoneHint": "Para ver aqui a zona de aterragem, faça a previsão na vista Aterragem.",
     "viewPad": "Plataforma",
     "viewChase": "Perseguição",
     "viewOnboard": "A bordo",
@@ -2191,7 +2200,7 @@
     "skipNote": "Uma lista que a cópia não contém fica como está aqui.",
     "restoreTitle": "Restaurar cópia de segurança",
     "title": "Cópia de segurança",
-    "intro": "Tudo o que este navegador guarda além dos seus projetos, num único ficheiro para guardar ou levar para outro navegador ou computador. Os projetos guardam-se como ficheiros .ork. As suas chaves de API de mapas e meteorologia não são incluídas.",
+    "intro": "Tudo o que este navegador guarda além dos seus projetos, num único ficheiro para guardar ou levar para outro navegador ou computador. Os projetos guardam-se como ficheiros .ork. As suas chaves de API não são incluídas.",
     "save": "Guardar ficheiro de cópia",
     "saved": "Cópia guardada.",
     "open": "Abrir ficheiro de cópia…",
@@ -2733,6 +2742,17 @@
     "keyNag": "Adicione a sua própria chave gratuita da Esri em Definições › Lançamento.",
     "keyHelp": "Como obter uma"
   },
+  "altimeterCloud": {
+    "cardTitle": "Dados da zona de aterragem",
+    "keyLabel": "Chave de API da AltimeterCloud",
+    "keyNote": "Opcional. Uma chave da sua própria conta gratuita da AltimeterCloud, usada por Estimativa de aterragem e Prever a zona de aterragem. Sem ela, ambos funcionam na mesma, com limites mais baixos. A chave é guardada apenas neste navegador. Ajuda › Definições explica como obter uma.",
+    "keyNag": "Adicione a sua própria chave gratuita da AltimeterCloud em Definições › Lançamento para aumentar os limites.",
+    "keyRefused": "A AltimeterCloud não aceitou a chave em Definições › Lançamento, por isso aplicam-se os limites sem chave.",
+    "overLimit": "O limite da AltimeterCloud esgotou-se por agora. Tente mais tarde.",
+    "ask": "Os ventos e os dados do solo vêm da AltimeterCloud, um serviço gratuito de utilização limitada. Sem uma chave própria, o limite é de cerca de {{fiveMinutes}} em 5 minutos e {{hour}} por hora. Continuar?",
+    "askWithKey": "Os ventos e os dados do solo vêm da AltimeterCloud, um serviço gratuito de utilização limitada. Com a sua chave, o limite é de cerca de {{fiveMinutes}} em 5 minutos e {{hour}} por hora. Continuar?",
+    "go": "Prever"
+  },
   "sweep": {
     "button": "Deriva",
     "title": "Varrimento de deriva",
@@ -2892,11 +2912,25 @@
       "flyHoursNote": "Voa este desenho com a previsão de cada hora, de duas antes a duas depois, tal como a previsão está agora.",
       "outdated": "Este resultado está desatualizado. Execute novamente a simulação para voar as horas da previsão com o foguete e o local atuais.",
       "hour": "Hora",
+      "showZone": "Zona de aterragem",
+      "showHours": "Aterragens por hora",
+      "hoursNote": "O contorno tracejado abrange dois desvios-padrão em torno das aterragens de cada hora. Mostra como a aterragem se desloca de uma hora para outra, não a probabilidade de um local.",
       "flownHour": "(este voo)",
       "noForecast": "Preencha as condições de lançamento com Obter meteorologia… para ver como a aterragem se desloca nas horas em torno da previsão.",
       "overWind": "Não voado: vento acima do limite de segurança",
       "overRodAngle": "Não voado: ângulo de lançamento acima do limite de segurança",
-      "failed": "Não foi possível concluir os voos."
+      "failed": "Não foi possível concluir os voos.",
+      "zone": {
+        "predict": "Prever a zona de aterragem",
+        "predictNote": "Voa este desenho quatro vezes com cada vento da previsão por conjuntos da NOAA e depois verifica o solo sob as aterragens.",
+        "fetching": "A obter os ventos do conjunto…",
+        "checking": "A verificar o solo…",
+        "noEnsemble": "Não foi possível obter uma previsão por conjuntos para este local e hora. Só existe para a Europa, a América do Norte, a Austrália e a Nova Zelândia, desde há alguns meses até cerca de dez dias à frente.",
+        "stage": "Andar",
+        "result": "{{flights}} voos com {{winds}} ventos do conjunto para {{time}}. As linhas contêm 50%, 70% e 90% das aterragens. Só o vento varia, não o foguetão, e os voos aterram em solo plano à altura da plataforma.",
+        "refused": "Ventos do conjunto acima dos limites de segurança, não voados: {{winds}}"
+      },
+      "noSite": "Indique a latitude e a longitude do lançamento e volte a executar para ver onde o foguete aterra."
     }
   },
   "landing": {
@@ -2932,7 +2966,8 @@
     "surfaceWindOnly": "O registo do Open-Meteo para esta data tem apenas o vento junto ao solo, por isso toda a descida deriva com ele.",
     "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Carregue em Estimar aterragem para a atualizar.",
     "mapLabel": "Estimativa de aterragem vista de cima, aterragem a {{distance}} da plataforma",
-    "mapLabelSamples": "Estimativas de aterragem vistas de cima"
+    "mapLabelSamples": "Estimativas de aterragem vistas de cima",
+    "ensembleNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% das aterragens."
   },
   "tools": {
     "label": "Ferramentas",
@@ -3536,6 +3571,29 @@
     "optimizer": "Otimização do foguetão",
     "sweep": "Varrimento de deriva",
     "benchtop": "Bancada",
-    "forecast": "Aterragens por hora da previsão"
+    "forecast": "Aterragens por hora da previsão",
+    "landingZone": "Previsão da zona de aterragem"
+  },
+  "outlook": {
+    "title": "Sob as aterragens",
+    "kind": {
+      "water": "Água",
+      "roads": "Estradas",
+      "railways": "Vias férreas",
+      "power": "Linhas elétricas",
+      "trees": "Árvores (3 m ou mais)",
+      "turbines": "Turbinas eólicas",
+      "steep": "Terreno com mais de 20° de inclinação"
+    },
+    "any": "Qualquer um deles",
+    "noData": "sem dados",
+    "covered": "Os dados de perigos cobrem {{share}} das aterragens. As restantes não são contadas.",
+    "unavailable": "Não foi possível obter os perigos sob as aterragens.",
+    "note": "A parte das aterragens sobre cada um, segundo dados de mapas. Não é uma verificação de segurança: os mapas podem estar desatualizados ou incompletos, e uma célula com um pouco de água, estrada ou linha conta inteira, pelo que o que é estreito aparece alto.",
+    "show": "Mostrar os perigos no mapa",
+    "radius90": "90% aterram a menos de",
+    "credit": "Dados de AltimeterCloud.com",
+    "outside": "A aterragem marcada com o anel está fora da linha de 90%. Usa a previsão da Open-Meteo, a zona usa o conjunto da NOAA, e aqui os dois não concordam. Conte com ambos.",
+    "outsidePinned": "A aterragem marcada com o alfinete está fora da linha de 90%. Usa a previsão da Open-Meteo, a zona usa o conjunto da NOAA, e aqui os dois não concordam. Conte com ambos."
   }
 }

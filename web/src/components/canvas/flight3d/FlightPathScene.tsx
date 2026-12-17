@@ -7,13 +7,14 @@ import { RoomReflections } from '../rocket3d/RoomReflections';
 import { useReducedMotion } from '../../common/useMediaQuery';
 import { chargeMouth } from '../../../services/flight/airframe';
 import type { FlightBody } from '../../../services/flight/flightBodies';
-import { BASE_FOV } from './flightCamera';
+import { BASE_FOV, isFarView } from './flightCamera';
+import { FlightLand } from './FlightLandscape';
+import { useLandscape, type LandscapeLook } from './useLandscape';
 import { flightMiddle, type EventPill, type FlightScene } from './flightScene';
 import { FlightStep } from './FlightStep';
 import { FlightTrails } from './FlightTrail';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
-import { FlightGround } from './scenery/FlightGround';
 import { FlightMarks } from './FlightMarks';
 import { FlightLabelProjector, FlightRingProjector } from './FlightLabels';
 import { FlightPad } from './FlightPad';
@@ -21,7 +22,7 @@ import { padStand } from './scenery/launchGuideShape';
 import type { PadSetup } from './scenery/usePadRose';
 import { RecoveryDevice } from './FlightRecovery';
 import type { TileSourceId } from '../../../services/map/slippyMap';
-import type { TerrainField } from '../../../services/map/terrainTiles';
+import type { WindVector } from '../../../services/flight/windLevels';
 import type { useGroundLayer } from '../../common/map/useTileVerdict';
 import { useSceneColors } from '../rocket3d/sceneColors';
 import { FlameGlow } from './body/FlightEffects';
@@ -48,7 +49,8 @@ export function FlightPathScene({
   site,
   mapSource,
   ground,
-  land,
+  look,
+  velocityAt,
   rodLengthM,
   pad,
   effects,
@@ -70,8 +72,10 @@ export function FlightPathScene({
   site: { lat: number; lon: number } | null;
   mapSource: TileSourceId | null;
   ground: ReturnType<typeof useGroundLayer>;
-  /** Half the side of the ground drawn, from the pad, and its terrain once loaded. */
-  land: { radiusM: number; terrain: TerrainField | null };
+  /** The country around the pad, once a map, terrain or a landing zone is drawn. */
+  look: LandscapeLook | null;
+  /** The launch's wind, while its arrows are on. */
+  velocityAt: ((aglM: number) => WindVector) | null;
   rodLengthM: number;
   pad: PadSetup;
   effects: boolean;
@@ -93,10 +97,11 @@ export function FlightPathScene({
   const { pieces, nozzles, overviewScale, devices, burns, owned, extents, spans, pops } = parts;
   const { radius, frames, rigs, hung, drawn, bounds } = parts;
   const { unitsPerMeter, tracks } = scene;
-  const modelScale = view === 'overview' ? overviewScale : unitsPerMeter;
+  const modelScale = isFarView(view) ? overviewScale : unitsPerMeter;
   const standing = spans[0]?.[0];
   const clock = { progressRef, duration: scene.duration };
-  const shotAt = useFlightShot(scene, bodies, playback, parts);
+  const landscape = useLandscape(look, unitsPerMeter);
+  const shotAt = useFlightShot(scene, bodies, playback, parts, landscape);
   const middle = useMemo(() => flightMiddle(scene), [scene]);
   // On the deflector until well clear of the pad, and never again after apogee.
   const padLift = useMemo(
@@ -121,7 +126,7 @@ export function FlightPathScene({
       <hemisphereLight args={[sceneInk['scene-sky'], sceneInk['scene-ground'], 1.5]} />
       <directionalLight position={[14, 26, 16]} intensity={1.7} />
       <FlightSky />
-      <FlightGround scene={scene} bounds={bounds} site={site} mapSource={mapSource} ground={ground} {...land} />
+      <FlightLand {...{ scene, bounds, view, site, mapSource, ground, look, landscape, velocityAt }} />
       {/* First: the trails and smoke read the moment this frame's step reaches. */}
       <FlightStep
         scene={scene}
@@ -225,7 +230,7 @@ export function FlightPathScene({
         />
       ))}
 
-      <OrbitControls makeDefault enableDamping={view === 'overview'} />
+      <OrbitControls makeDefault enableDamping={isFarView(view)} />
     </Canvas>
   );
 }

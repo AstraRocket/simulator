@@ -12,6 +12,7 @@ import { ellipsePolygon, type DriftRegion, sweepRegions } from '../../../service
 import { useWorkspaceStore, selectDriftSweepFor } from '../../../state/store';
 import type { LaunchConditions } from '../../../services/design/orkTree';
 import { DriftSweepPanel } from './DriftSweepPanel';
+import { planSize } from '../../common/map/planSize';
 import { PlanView } from '../../common/map/PlanView';
 import { mapButtonClass } from '../../common/map/mapButton';
 import { useSiteGround } from '../../common/map/useTileVerdict';
@@ -68,8 +69,10 @@ export function GroundTrack({
 
   const regionColor = (branch: number) => lines[branch]?.color ?? lines[0]?.color ?? token('series-1');
 
-  // Fit to the space the legend leaves, not the whole pane, or both ends clip.
-  useElementResize(fitRef, (r) => setSize(Math.max(200, Math.min(r.width, r.height))));
+  // Also within the space the legend leaves: several stages can wrap it onto more lines.
+  useElementResize(fitRef, (r, el) =>
+    setSize(Math.max(200, Math.min(r.height, planSize(r.width, el.parentElement?.clientHeight ?? r.height)))),
+  );
 
   const distNum = (m: number) => groundDistanceNumber(dist, m);
   const fmtDist = (m: number) => fmtGroundDistance(dist, m);

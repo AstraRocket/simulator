@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import {
+  answerAltimeterCloud,
   test,
   expect,
   defined,
@@ -11,6 +12,7 @@ import {
   type Page,
   type WipState,
 } from './base';
+import { ensembleAnswer } from '../tests/testing/altimeterCloudFixture';
 import { AERO_PANE, aeroChartsDrawn, axeViolations, CONFIGS, press, THEMES, TOOL, TWO_D, VIEW } from './axe';
 import { DIALOG_SURFACES, type DialogSurface } from './dialogSurfaces';
 import { POPUP_SURFACES, type PopupSurface } from './popupSurfaces';
@@ -108,6 +110,16 @@ async function dashboardWithTwo(page: Page) {
   await boxes.nth(0).check();
   await boxes.nth(1).check();
   return dialog;
+}
+
+/** An ensemble and one hazard kind, so the zone lines and the hazard list are on screen. */
+async function answerLandingZone(page: Page): Promise<void> {
+  const hour = Math.floor(Date.now() / 3_600_000) * 3600;
+  const bodies: Record<string, unknown> = {
+    weather: ensembleAnswer([hour], [2, 4, 6, 8]),
+    turbines: { success: true, built: true, turbines: [] },
+  };
+  await answerAltimeterCloud(page, (endpoint) => bodies[endpoint] ?? { success: false });
 }
 
 async function answerOpenMeteo(page: Page): Promise<void> {
@@ -302,6 +314,17 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
       open: (page) => neverFlownView(page, view),
     })),
     {
+      name: 'Results / 3D path / landscape',
+      open: async (page) => {
+        await ready(page);
+        await runFlight(page);
+        await openTab(page, 'Results');
+        await page.getByRole('button', { name: '3D path', exact: true }).click();
+        await page.getByRole('combobox', { name: 'Camera' }).selectOption('landscape');
+        await expect(page.getByRole('checkbox', { name: 'Wind arrows' })).toBeVisible();
+      },
+    },
+    {
       name: 'Results / Flight / one panel',
       open: async (page) => {
         await resultView(page, 'flight');
@@ -344,9 +367,11 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
       name: 'Tools / Landing estimator / estimate',
       open: async (page) => {
         await answerOpenMeteo(page);
+        await answerLandingZone(page);
         await openTool(page, TOOL.landing);
         await page.getByRole('button', { name: 'Estimate landing' }).click();
         await expect(page.getByText('Lands at')).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText('90% land within')).toBeVisible();
       },
     },
   ],
@@ -1052,6 +1077,17 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
       open: async (page) => {
         await page.getByRole('button', { name: 'Menu' }).click();
         await toggle(page.getByRole('menuitem', { name: 'Import', exact: true }));
+      },
+    },
+  ],
+  FoldButton: [
+    {
+      name: 'Popup / 3D path panels unfolded on a phone',
+      open: async (page) => {
+        await resultView(page, 'path');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await toggle(page.getByRole('button', { name: 'Layers', exact: true }));
+        await toggle(page.getByRole('button', { name: 'More controls' }));
       },
     },
   ],

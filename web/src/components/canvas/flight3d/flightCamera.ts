@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { extentCenter, extentLength, type Placement } from './body/bodyMotion';
 import { trackPositionAt, type FlightTrack } from './flightTrack';
 
-/** `overview` draws the rocket large enough to see; the others draw it at its true size. */
-const FLIGHT_VIEWS = ['overview', 'follow', 'pad', 'chase', 'onboard'] as const;
+/** `overview` and `landscape` draw the rocket large enough to see; the others draw it at its true size. */
+const FLIGHT_VIEWS = ['overview', 'landscape', 'follow', 'pad', 'chase', 'onboard'] as const;
 export type FlightView = (typeof FLIGHT_VIEWS)[number];
 
 /** `director` picks among the views as the flight goes. */
@@ -11,7 +11,10 @@ export const CAMERA_CHOICES = [...FLIGHT_VIEWS, 'director'] as const;
 export type CameraChoice = (typeof CAMERA_CHOICES)[number];
 
 /** Views the mouse orbits; the rest place the camera themselves. */
-export const isOrbitView = (v: FlightView): boolean => v === 'overview' || v === 'follow';
+export const isOrbitView = (v: FlightView): boolean => isFarView(v) || v === 'follow';
+
+/** Views from so far off that a rocket at its true size would not be seen. */
+export const isFarView = (v: CameraChoice): boolean => v === 'overview' || v === 'landscape';
 
 export interface CameraPose {
   eye: THREE.Vector3;
@@ -108,6 +111,32 @@ export function overviewPose(box: THREE.Box3, aspect: number, out: CameraPose): 
   return out;
 }
 
+/** The wide ground around the pad, in scene units. */
+export interface Landscape {
+  halfWidth: number;
+  unitsPerMeter: number;
+  /** The drawn ground's height at a place. */
+  floorAt: (x: number, z: number) => number;
+}
+
+// Low, so the hills stand against the sky.
+const LANDSCAPE_DIR = new THREE.Vector3(0, 0.3, 0.95).normalize();
+const LANDSCAPE_AWAY_M = 2200;
+const LANDSCAPE_CLEAR_M = 120;
+
+/** From the south like the overview, but over the country around, and above any hill it would be inside. */
+export function landscapePose(box: THREE.Box3, land: Landscape, out: CameraPose): CameraPose {
+  const flight = box.getSize(corner).length();
+  const distance = Math.min(land.halfWidth * 0.6, Math.max(LANDSCAPE_AWAY_M * land.unitsPerMeter, flight * 1.5));
+  out.target.set(0, box.max.y * 0.3, 0);
+  out.eye.copy(LANDSCAPE_DIR).multiplyScalar(distance).add(out.target);
+  out.eye.y = Math.max(out.eye.y, land.floorAt(out.eye.x, out.eye.z) + LANDSCAPE_CLEAR_M * land.unitsPerMeter);
+  out.up.copy(UP);
+  out.fov = BASE_FOV;
+  out.near = distance * 0.005;
+  return out;
+}
+
 // South of the rocket, facing north, as the overview.
 const FOLLOW_OFFSET = new THREE.Vector3(0, 0.32, 1.14).multiplyScalar(3.4);
 
@@ -172,17 +201,25 @@ const CHASE_NEAREST = 2.6; // rocket lengths
 // Off the line of travel, so straight up and straight down still have a level horizon.
 const CHASE_SIDE = new THREE.Vector3(0.48, 0, 0.88).normalize();
 
-export function chasePose(point: THREE.Vector3, travel: THREE.Vector3, length: number, out: CameraPose): CameraPose {
+export function chasePose(
+  point: THREE.Vector3,
+  travel: THREE.Vector3,
+  length: number,
+  out: CameraPose,
+  floorAt: (x: number, z: number) => number = () => 0,
+): CameraPose {
   const distance = length * 3.2;
   out.eye
     .copy(travel)
     .multiplyScalar(-0.9 * distance)
     .addScaledVector(CHASE_SIDE, 0.42 * distance)
     .add(point);
-  out.eye.y = Math.max(out.eye.y, length * 0.1);
+  const clear = () => Math.max(out.eye.y, floorAt(out.eye.x, out.eye.z) + length * 0.1);
+  out.eye.y = clear();
   // Held up by the ground, as at launch: back away along it instead.
   const short = CHASE_NEAREST * length - out.eye.distanceTo(point);
   if (short > 0) out.eye.addScaledVector(CHASE_SIDE, short);
+  out.eye.y = clear();
   out.target.copy(point).addScaledVector(travel, length * 0.25);
   out.up.copy(UP);
   out.fov = BASE_FOV;

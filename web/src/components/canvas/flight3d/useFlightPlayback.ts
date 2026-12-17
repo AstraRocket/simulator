@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CameraChoice } from './flightCamera';
 
+/** The camera a view opens on, and the tracked stage when something outside the view picks it too. */
+export interface FlightOpening {
+  view: CameraChoice;
+  tracked: number;
+  setTracked: (body: number) => void;
+}
+
 /** Play, seek, loop, what the view tracks and the launch countdown; the frame loop advances `progressRef` itself. */
-export function useFlightPlayback(initialSpeed: number) {
+export function useFlightPlayback(initialSpeed: number, opening?: FlightOpening) {
   // The HUD copy; the frame loop owns the live value (progressRef).
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(initialSpeed);
-  const [view, setView] = useState<CameraChoice>('overview');
+  const [view, setView] = useState<CameraChoice>(opening?.view ?? 'overview');
   const [viewEpoch, setViewEpoch] = useState(0);
-  const [tracked, setTracked] = useState(0);
+  const [ownTracked, setOwnTracked] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [loop, setLoop] = useState(false);
   const progressRef = useRef(0);
@@ -65,11 +72,11 @@ export function useFlightPlayback(initialSpeed: number) {
     speed,
     setSpeed,
     view,
-    setView,
+    setView: setView as (v: CameraChoice) => void,
     viewEpoch,
     resetView,
-    tracked,
-    setTracked,
+    tracked: opening?.tracked ?? ownTracked,
+    setTracked: opening?.setTracked ?? setOwnTracked,
     countdown,
     loop,
     setLoop,

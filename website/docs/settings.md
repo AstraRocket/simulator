@@ -162,11 +162,32 @@ To get a key:
 
 When the key expires, create a new one and paste it in, or clear the field to go back to the maps without one.
 
+### AltimeterCloud API key {#altimetercloud-key}
+
+The **Landing zone data** card at the bottom of the Launch tab has a field for an [AltimeterCloud](https://www.altimetercloud.com/) key. **[Predict the landing zone](./views-and-analysis.md#where-it-landed)** and the [landing estimator](./tools.md#landing-estimator) get the ensemble winds and the ground data from there. It is a free service for non-commercial use, with limits:
+
+|                  | Predictions in 5 minutes | Predictions in an hour |
+| ---------------- | ------------------------ | ---------------------- |
+| Without your key | about 3                  | about 20               |
+| With your key    | about 10                 | about 66               |
+
+There is a daily limit too. Without a key the limits are counted for your internet address, so people sharing your connection share them. While the field is empty, a note under the buttons that use the service says a key can be added here. The key is sent only to AltimeterCloud. It is stored only in this browser, outside these settings, so **Reset** leaves it alone and no design or `.ork` you save carries it.
+
+To get a key:
+
+1. Create a free account at [altimetercloud.com](https://www.altimetercloud.com/) and log in.
+2. Open [your profile page](https://www.altimetercloud.com/profile/#api-key) and create an API key.
+3. Copy it and paste it into the field.
+
+If AltimeterCloud does not accept the key, the app says so and carries on without it, under the lower limits.
+
 ## Playback {#playback}
 
 - **Default speed**: the speed the 3D flight path starts playing at, from 0.1× to 16×, where 1× is real time. It is a starting point, not a lock: the speed control in the view changes the current playback without touching this.
 - **Effects**: the 3D flight path's [effects](./views-and-analysis.md#flight-effects), the same switch as **✨** in the view.
 - **Event labels**: the flight events labeled along the 3D flight path, the same switch as **Labels** in the view.
+- **Wind arrows**: the launch's wind drawn around the 3D flight path, the same switch as [**Wind arrows**](./views-and-analysis.md#landscape) in the view. Off to start with.
+- **Landing zone and hazards**: a predicted landing zone and the hazards around it, drawn on the 3D flight path's ground, the same switch as [**Landing zone and hazards**](./views-and-analysis.md#landscape) in the view. On to start with.
 - **Voice callouts**: the 3D flight path's [voice callouts](./views-and-analysis.md#flight-voice), the same switch as **🔊** in the view. Hidden in a browser that cannot speak, along with the three below.
 - **Voice**: which of your device's voices speaks, the same list as beside **🔊** in the view.
 - **Voice speed**: from 0.75× to 2×, where 1× is the voice's own pace.

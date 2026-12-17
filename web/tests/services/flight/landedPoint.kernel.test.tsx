@@ -350,7 +350,7 @@ describe('the forecast hours', () => {
     for (const row of rows) expect(row.textContent).toContain(fmtDistance(p.east, p.north));
     // One dot per hour that landed, and no ring for the flown flight, which did not.
     const circles = [...map.querySelectorAll('circle')];
-    expect(circles.filter((c) => c.getAttribute('r') === '1.6')).toHaveLength(rows.length);
+    expect(circles.filter((c) => c.getAttribute('r') === '2.8')).toHaveLength(rows.length);
     expect(circles.filter((c) => c.getAttribute('r') === '5')).toHaveLength(0);
   });
 

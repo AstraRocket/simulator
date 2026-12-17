@@ -7,10 +7,13 @@ import { smallButton } from '../../common/smallButton';
 import { CAMERA_CHOICES, type CameraChoice } from './flightCamera';
 import type { FlightPlayback } from './useFlightPlayback';
 import type { FlightRecorder } from './useFlightRecorder';
+import { useFold } from './useFold';
+import { FoldButton } from './FoldButton';
 import { VoiceBarControls } from './VoiceControls';
 
 const VIEW_LABEL = {
   overview: 'flight.viewOverview',
+  landscape: 'flight.viewLandscape',
   follow: 'flight.follow',
   pad: 'flight.viewPad',
   chase: 'flight.viewChase',
@@ -52,6 +55,9 @@ export function FlightPlaybackBar({
   const { t } = useTranslation();
   const { progress, playing, setPlaying, speed, setSpeed, countdown, loop, setLoop } = playback;
   const { seek, handlePlay, handleReset, tracked, setTracked, view, setView, resetView } = playback;
+  // A small screen keeps play, reset and the camera, with the rest behind a button.
+  const fold = useFold();
+  const all = fold.shown;
   const eventName = (e: EventRow) => eventLabel(t, e, bodies);
   return (
     <div className="pointer-events-auto flex w-full flex-col gap-1.5 rounded-lg bg-surface/85 px-3 py-2 ring-1 ring-line/10">
@@ -98,28 +104,32 @@ export function FlightPlaybackBar({
         >
           ⟲
         </button>
-        <ToggleButton
-          active={loop}
-          onClick={() => setLoop((l) => !l)}
-          title={t('flight.loop')}
-          label={t('flight.loop')}
-          className={ICON}
-        >
-          ⟳
-        </ToggleButton>
-        <select
-          value={speed}
-          aria-label={t('flight.playbackSpeed')}
-          onChange={(e) => setSpeed(parseFloat(e.target.value))}
-          className={SELECT}
-        >
-          {PLAYBACK_SPEEDS.map((s) => (
-            <option key={s} value={s}>
-              {playbackLabel(s)}
-            </option>
-          ))}
-        </select>
-        {events.length > 0 && duration > 0 && (
+        {all && (
+          <>
+            <ToggleButton
+              active={loop}
+              onClick={() => setLoop((l) => !l)}
+              title={t('flight.loop')}
+              label={t('flight.loop')}
+              className={ICON}
+            >
+              ⟳
+            </ToggleButton>
+            <select
+              value={speed}
+              aria-label={t('flight.playbackSpeed')}
+              onChange={(e) => setSpeed(parseFloat(e.target.value))}
+              className={SELECT}
+            >
+              {PLAYBACK_SPEEDS.map((s) => (
+                <option key={s} value={s}>
+                  {playbackLabel(s)}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+        {all && events.length > 0 && duration > 0 && (
           <select
             value=""
             aria-label={t('flight.jumpTo')}
@@ -139,7 +149,8 @@ export function FlightPlaybackBar({
             ))}
           </select>
         )}
-        {recorder && (
+        {/* A recording under way can always be stopped. */}
+        {recorder && (all || recorder.recording) && (
           <button
             type="button"
             onClick={recorder.toggle}
@@ -153,7 +164,9 @@ export function FlightPlaybackBar({
             {recorder.recording ? '⏹' : '⏺'}
           </button>
         )}
-        <ViewToggles labels={labels} onLabels={onLabels} effects={effects} onEffects={onEffects} voice={voice} />
+        {all && (
+          <ViewToggles labels={labels} onLabels={onLabels} effects={effects} onEffects={onEffects} voice={voice} />
+        )}
         <span className="flex-1" />
         {bodies.length > 1 && (
           <select
@@ -183,14 +196,26 @@ export function FlightPlaybackBar({
             </option>
           ))}
         </select>
-        <button
-          onClick={resetView}
-          title={t('flight.resetView')}
-          aria-label={t('flight.resetView')}
-          className={smallButton('bar', 'ink', 'shrink-0')}
-        >
-          ⊙
-        </button>
+        {all && (
+          <button
+            onClick={resetView}
+            title={t('flight.resetView')}
+            aria-label={t('flight.resetView')}
+            className={smallButton('bar', 'ink', 'shrink-0')}
+          >
+            ⊙
+          </button>
+        )}
+        {fold.small && (
+          <FoldButton
+            open={fold.open}
+            onToggle={fold.setOpen}
+            label={t('flight.moreControls')}
+            className="px-2.5 py-1.5 text-sm"
+          >
+            ⋯
+          </FoldButton>
+        )}
       </div>
     </div>
   );

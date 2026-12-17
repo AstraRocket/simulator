@@ -6,6 +6,8 @@ import { forgetLandingEstimator } from '../../../src/components/tools/landingEst
 import { minutesSeconds } from '../../../src/components/tools/minutesSeconds';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { answer } from '../../testing/openMeteoFixture';
+import { ensembleAnswer } from '../../testing/altimeterCloudFixture';
+import { resetAltimeterCloud } from '../../../src/services/altimeterCloud/altimeterCloud';
 import { resetWeatherState, setWeatherTransport } from '../../../src/services/weather/openMeteo';
 
 const mapSites = vi.hoisted(() => [] as { lat: number; lon: number }[]);
@@ -19,7 +21,15 @@ vi.mock('../../../src/components/common/map/LandingMap', async (importOriginal) 
   };
 });
 
+const altimeterCloud = vi.hoisted(() => ({ reply: (_url: URL): unknown => ({ success: false }) }));
+vi.mock('../../../src/services/weather/anonymousFetch', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../src/services/weather/anonymousFetch')>()),
+  anonymousGet: async (url: string) => ({ status: 200, text: JSON.stringify(altimeterCloud.reply(new URL(url))) }),
+}));
+
 beforeEach(() => {
+  altimeterCloud.reply = () => ({ success: false });
+  resetAltimeterCloud();
   mapSites.length = 0;
   resetWeatherState();
   forgetLandingEstimator();
@@ -74,6 +84,34 @@ describe('LandingEstimator', () => {
       screen.getByText(/^An estimate from typed descent rates\. The zone covers 135 descents: 5 forecast hours/),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toBeTruthy();
+  });
+});
+
+describe('with an ensemble forecast', () => {
+  it('flies its winds in place of the fixed changes, and gives the hazards under the landings', async () => {
+    const hour = Math.floor(Date.now() / 3_600_000) * 3600;
+    altimeterCloud.reply = (url) =>
+      url.pathname === '/api/weather/'
+        ? ensembleAnswer([hour], [2, 4, 6])
+        : url.pathname === '/api/turbines/'
+          ? { success: true, built: true, turbines: [] }
+          : { success: false };
+    renderWithProviders(<LandingEstimator />);
+    fireEvent.click(screen.getByRole('button', { name: 'Estimate landing' }));
+    await screen.findByText('Lands at');
+    expect(screen.getByText(/The zone covers 15 descents: 3 ensemble winds/)).toBeTruthy();
+    expect(screen.getByText('90% land within')).toBeTruthy();
+    expect(screen.queryByText('Landing zone (2σ)')).toBeNull();
+    expect(screen.getByRole('row', { name: 'Wind turbines 0%' })).toBeTruthy();
+    expect(screen.getByRole('row', { name: 'Water no data' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Data from AltimeterCloud.com' })).toBeTruthy();
+  });
+
+  it('says so when the hazards cannot be fetched, and keeps the estimate', async () => {
+    renderWithProviders(<LandingEstimator />);
+    fireEvent.click(screen.getByRole('button', { name: 'Estimate landing' }));
+    await screen.findByText('Landing zone (2σ)');
+    expect(screen.getByText('The hazards under the landings could not be fetched.')).toBeTruthy();
   });
 });
 

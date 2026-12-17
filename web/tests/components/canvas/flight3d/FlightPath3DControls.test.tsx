@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import type { FlightResult, RocketTree } from '../../../../src/engine/types';
 import { readSettings, renderWithProviders } from '../../../testing/renderWithProviders';
 
@@ -26,6 +26,7 @@ vi.mock('../../../../src/components/canvas/flight3d/useFlightRecorder', async (o
 });
 
 const { FlightPath3D } = await import('../../../../src/components/canvas/flight3d/FlightPath3D');
+const { clearLandingZone, setLandingZone } = await import('../../../../src/state/landingZoneStore');
 const { useWorkspaceStore } = await import('../../../../src/state/store');
 
 afterEach(cleanup);
@@ -50,6 +51,108 @@ const pointerReachable = (el: Element): boolean => {
   }
   return true;
 };
+
+describe('the Landscape camera', () => {
+  const launch = { windLevels: [], windAverage: 5, windDirectionDeg: 270 };
+  const camera = () => screen.getByRole('option', { name: 'Landscape' }).closest('select')!;
+  const open = () => {
+    renderWithProviders(
+      <FlightPath3D result={result} tree={tree} latitudeDeg={40} longitudeDeg={-105} launch={launch as never} />,
+    );
+    fireEvent.change(camera(), { target: { value: 'landscape' } });
+  };
+  const predict = () =>
+    act(() =>
+      setLandingZone(result, {
+        kind: 'done',
+        validUnix: 0,
+        flights: { landings: [[{ east: 1, north: 1 }]], winds: 1, refused: 0, flights: 4 },
+        outlooks: {
+          bodies: [{ zones: [], radius90M: 1, hazards: null }],
+          hazardMap: { kinds: ['water'], center: { east: 0, north: 0 }, halfM: 10, at: () => [] },
+        },
+      }),
+    );
+  afterEach(() => {
+    clearLandingZone();
+    localStorage.clear();
+  });
+
+  it('turns on the imagery and the terrain, which can be turned off again', () => {
+    open();
+    const satellite = screen.getByRole('button', { name: 'Satellite' });
+    expect(satellite.getAttribute('aria-pressed')).toBe('true');
+    const terrain = screen.getByRole('button', { name: /terrain/i });
+    expect(terrain.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(terrain);
+    expect(terrain.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps a layer already chosen', () => {
+    localStorage.clear();
+    renderWithProviders(<FlightPath3D result={result} tree={tree} latitudeDeg={40} longitudeDeg={-105} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Street' }));
+    const cameras = screen.getByRole('option', { name: 'Landscape' }).closest('select')!;
+    fireEvent.change(cameras, { target: { value: 'landscape' } });
+    expect(screen.getByRole('button', { name: 'Street' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shares its wind arrows with every camera, off until asked for', () => {
+    open();
+    const arrows = () => screen.getByRole<HTMLInputElement>('checkbox', { name: 'Wind arrows' });
+    expect(arrows().checked).toBe(false);
+    fireEvent.click(arrows());
+    for (const view of ['overview', 'follow', 'pad', 'chase', 'onboard', 'director']) {
+      fireEvent.change(camera(), { target: { value: view } });
+      expect(arrows().checked).toBe(true);
+    }
+    expect(screen.queryByText(/predict it on the Landing view/)).toBeNull();
+  });
+
+  it('remembers the wind arrows the next time a flight is opened', () => {
+    const show = () => renderWithProviders(<FlightPath3D result={result} tree={tree} launch={launch as never} />);
+    const arrows = () => screen.getByRole<HTMLInputElement>('checkbox', { name: 'Wind arrows' });
+    const { unmount } = show();
+    fireEvent.click(arrows());
+    expect(readSettings()['flightWind']).toBe(true);
+    unmount();
+    show();
+    expect(arrows().checked).toBe(true);
+  });
+
+  it('remembers the landing zone and hazards being turned off', () => {
+    const show = () =>
+      renderWithProviders(<FlightPath3D result={result} tree={tree} latitudeDeg={40} longitudeDeg={-105} />);
+    const zone = () => screen.getByRole<HTMLInputElement>('checkbox', { name: 'Landing zone and hazards' });
+    predict();
+    const { unmount } = show();
+    expect(zone().checked).toBe(true);
+    fireEvent.click(zone());
+    expect(readSettings()['flightZone']).toBe(false);
+    unmount();
+    show();
+    expect(zone().checked).toBe(false);
+  });
+
+  it('offers the arrows with no site, but not with no launch to take the wind from', () => {
+    const { unmount } = renderWithProviders(<FlightPath3D result={result} tree={tree} launch={launch as never} />);
+    expect(screen.getByRole('checkbox', { name: 'Wind arrows' })).toBeTruthy();
+    unmount();
+    renderWithProviders(<FlightPath3D result={result} tree={tree} />);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('says where to predict a landing zone, then names the hazards there is no data for', () => {
+    open();
+    expect(screen.getByText(/predict it on the Landing view/)).toBeTruthy();
+    predict();
+    expect(screen.getByRole('checkbox', { name: 'Landing zone and hazards' })).toBeTruthy();
+    expect(screen.getByText('Water').textContent).toBe('Water');
+    expect(screen.getByText(/^Roads/).textContent).toBe('Roads (no data)');
+    expect(screen.getByRole('link', { name: 'Data from AltimeterCloud.com' })).toBeTruthy();
+    for (const box of screen.getAllByRole('checkbox')) expect(pointerReachable(box)).toBe(true);
+  });
+});
 
 describe('3D flight path controls', () => {
   it('lets a pointer reach the phase-color swatches', () => {
@@ -84,6 +187,7 @@ describe('3D flight path controls', () => {
     expect(camera.value).toBe('overview');
     expect([...camera.options].map((o) => o.text)).toEqual([
       'Overview',
+      'Landscape',
       'Follow',
       'Launch pad',
       'Chase',

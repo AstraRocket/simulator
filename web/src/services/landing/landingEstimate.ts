@@ -10,7 +10,10 @@ import {
   type ForecastVariant,
   type WeatherAnswer,
 } from '../weather/openMeteo';
+import type { WindLevel } from '../design/orkTree';
 import { proposalFor } from '../weather/weatherProposal';
+import { fetchEnsembleWinds, type EnsembleWinds } from '../altimeterCloud/ensembleWinds';
+import { landingOutlooks, type LandingOutlooks } from './landingOutlook';
 import { descentDrift, type DescentPlan, type DriftResult, type WindLayer } from './descentDrift';
 import { fetchTerrain, groundAt, type TerrainGrid } from './terrain';
 
@@ -18,13 +21,17 @@ const SPEED_FACTORS = [0.8, 1, 1.2] as const;
 const DIRECTION_OFFSETS_DEG = [-15, 0, 15] as const;
 const RATE_FACTORS = [0.9, 1, 1.1] as const;
 
+/** Finer than RATE_FACTORS: under an ensemble the descent rate is the only other thing that varies. */
+const ENSEMBLE_RATE_FACTORS = [0.9, 0.95, 1, 1.05, 1.1] as const;
+
+const layersOf = (levels: readonly WindLevel[]): WindLayer[] =>
+  levels.map((l) => ({ altitudeM: l.altitudeM, speed: l.speed, fromDeg: l.directionDeg }));
+
 export function windAt(variant: ForecastVariant, unix: number): WindLayer[] | null {
   const sample = sampleAtUnix(variant, unix);
   if (!sample) return null;
   const levels = proposalFor(sample, variant.elevationM).wind?.levels;
-  return levels?.length
-    ? levels.map((l) => ({ altitudeM: l.altitudeM, speed: l.speed, fromDeg: l.directionDeg }))
-    : null;
+  return levels?.length ? layersOf(levels) : null;
 }
 
 export interface LandingEstimate {
@@ -32,6 +39,8 @@ export interface LandingEstimate {
   samples: GroundPoint[];
   ellipse: DriftEllipse | null;
   hours: number;
+  /** The ensemble the samples flew in place of the fixed wind changes, or null when none is held. */
+  ensemble: { winds: number; validUnix: number } | null;
 }
 
 export function estimateLanding(q: {
@@ -41,12 +50,22 @@ export function estimateLanding(q: {
   longitudeDeg: number;
   padElevationM: number;
   plan: DescentPlan;
+  ensemble?: EnsembleWinds | null;
   groundAt?: (latDeg: number, lonDeg: number) => number;
 }): LandingEstimate | null {
   const base = { ...q, plan: q.plan };
   const chosen = windAt(q.variant, q.validUnix);
   if (!chosen) return null;
   const nominal = descentDrift({ ...base, wind: chosen });
+  if (q.ensemble) {
+    const { members, validUnix } = q.ensemble;
+    const flown = members.flatMap((levels) => {
+      const wind = layersOf(levels);
+      return ENSEMBLE_RATE_FACTORS.map((rateFactor) => descentDrift({ ...base, wind, rateFactor }).landing);
+    });
+    const ensemble = { winds: members.length, validUnix };
+    return { nominal, samples: flown, ellipse: driftEllipse(flown), hours: 1, ensemble };
+  }
   const samples: GroundPoint[] = [];
   let hours = 0;
   for (const dh of HOUR_OFFSETS) {
@@ -61,7 +80,7 @@ export function estimateLanding(q: {
       }
     }
   }
-  return { nominal, samples, ellipse: driftEllipse(samples), hours };
+  return { nominal, samples, ellipse: driftEllipse(samples), hours, ensemble: null };
 }
 
 // Re-based to the pad: the terrain model and a surveyed altitude disagree by meters.
@@ -89,6 +108,7 @@ export interface LandingRun {
   padElevationM: number;
   validUnix: number;
   terrain: boolean;
+  outlooks: LandingOutlooks;
 }
 
 const MAX_TERRAIN_HALF_WIDTH_M = 30_000;
@@ -121,6 +141,10 @@ export async function runLandingEstimate(
     longitudeDeg: q.longitudeDeg,
     padElevationM,
     plan: q.plan,
+    ensemble:
+      answer.endpoint === 'forecast'
+        ? await fetchEnsembleWinds({ ...q, padElevationM, unix: sample.unix }, o.signal)
+        : null,
   };
   const flat = estimateLanding(base);
   if (!flat) return 'noHour';
@@ -138,5 +162,6 @@ export async function runLandingEstimate(
     (grid
       ? estimateLanding({ ...base, groundAt: relativeGround(grid, q.latitudeDeg, q.longitudeDeg, padElevationM) })
       : null) ?? flat;
-  return { answer, estimate, padElevationM, validUnix: sample.unix, terrain: grid !== null };
+  const outlooks = await landingOutlooks(q, [estimate.samples], estimate.ensemble?.winds, o.signal);
+  return { answer, estimate, padElevationM, validUnix: sample.unix, terrain: grid !== null, outlooks };
 }

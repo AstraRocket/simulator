@@ -61,7 +61,7 @@ Motor and component catalogs refresh separately from the app itself, in the back
 
 When a refreshed catalog arrives, a banner at the top says so and gives how many entries are new and how many were removed; the **✕** hides it. **About** gives the size of each catalog and the date it last changed, the **Motor Dashboard** gives the motor catalog's in its title bar, and the motor picker shows that date under its list.
 
-While you are offline, the buttons that need a connection are grayed out and say so when you point at them: fetching weather, a place search by name, the landing estimate, flying the forecast hours and checking for updates. Everything else works as usual.
+While you are offline, the buttons that need a connection are grayed out and say so when you point at them: fetching weather, a place search by name, the landing estimate, flying the forecast hours, predicting the landing zone and checking for updates. Everything else works as usual.
 
 ## Clearing it
 

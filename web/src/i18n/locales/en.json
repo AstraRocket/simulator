@@ -433,7 +433,8 @@
     "hosting": "Whoever hosts the app may keep standard web-server access logs (such as IP address and timestamp), as any website does. The app itself collects nothing.",
     "close": "Close",
     "weather": "The app sends requests to Open-Meteo only when you ask: Fetch in the Weather dialog, a search in Find a place, a run of the Landing estimator, and Fly the hours around this forecast. They carry the launch site’s coordinates and elevation, the chosen date, any place name you type, and your Open-Meteo key if you added one; Open-Meteo answers with the forecast, the ground elevation or the matching places. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
-    "maps": "Maps are off until you choose a layer. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent."
+    "maps": "Maps are off until you choose a layer. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The Landing view's 3D button does the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
+    "altimeterCloud": "The Landing estimator and Predict the landing zone also send requests to AltimeterCloud, for the ensemble winds and for the water, roads, railways, power lines, trees, wind turbines and terrain around the landings. They carry the launch site's coordinates, the chosen date and hour, and the middle and size of the area the rocket may land in. They do not carry your design, and they do not identify this app or the site hosting it. They carry your AltimeterCloud key if you added one."
   },
   "help": {
     "title": "Help",
@@ -827,6 +828,7 @@
     "flight": "Flight",
     "path": "3D path",
     "ground": "Ground track",
+    "landing": "Landing",
     "drag": "Aero",
     "reset": "⟲ Reset",
     "side": "Side",
@@ -1333,7 +1335,14 @@
     "follow": "Follow",
     "tracked": "Part of the rocket to track",
     "view": "Camera",
+    "panels": "Layers",
+    "moreControls": "More controls",
     "viewOverview": "Overview",
+    "viewLandscape": "Landscape",
+    "landscapeWind": "Wind arrows",
+    "landscapeWindNote": "The launch conditions' wind: near the ground in one color, and at heights up to apogee in the other. Each height has one wind everywhere; hills do not bend it.",
+    "landscapeZone": "Landing zone and hazards",
+    "landscapeZoneHint": "To see the landing zone here, predict it on the Landing view.",
     "viewPad": "Launch pad",
     "viewChase": "Chase",
     "viewOnboard": "Onboard",
@@ -2184,7 +2193,7 @@
     "skipNote": "A list that is not in the backup is not imported, and yours stays as it is.",
     "restoreTitle": "Restore backup",
     "title": "Backup",
-    "intro": "Everything this browser keeps besides your designs, in one file to keep or to take to another browser or machine. Designs save as .ork files. Your map and weather API keys are not included.",
+    "intro": "Everything this browser keeps besides your designs, in one file to keep or to take to another browser or machine. Designs save as .ork files. Your API keys are not included.",
     "save": "Save backup file",
     "saved": "Backup saved.",
     "open": "Open backup file…",
@@ -2722,6 +2731,17 @@
     "keyNag": "Add your own free Esri key in Settings › Launch.",
     "keyHelp": "How to get one"
   },
+  "altimeterCloud": {
+    "cardTitle": "Landing zone data",
+    "keyLabel": "AltimeterCloud API key",
+    "keyNote": "Optional. A key from your own free AltimeterCloud account, used by the Landing estimator and Predict the landing zone. Without one they still work, with lower limits. The key is kept only in this browser. See Help › Settings for how to get one.",
+    "keyNag": "Add your own free AltimeterCloud key in Settings › Launch to raise its limits.",
+    "keyRefused": "AltimeterCloud did not accept the key in Settings › Launch, so the limits without a key apply.",
+    "overLimit": "AltimeterCloud’s limit is used up for now. Try again later.",
+    "ask": "The winds and the ground data come from AltimeterCloud, a free service with limited use. Without a key of your own, its limit is about {{fiveMinutes}} in 5 minutes and {{hour}} in an hour. Go ahead?",
+    "askWithKey": "The winds and the ground data come from AltimeterCloud, a free service with limited use. With your key, its limit is about {{fiveMinutes}} in 5 minutes and {{hour}} in an hour. Go ahead?",
+    "go": "Predict"
+  },
   "sweep": {
     "button": "Drift",
     "title": "Drift sweep",
@@ -2880,11 +2900,25 @@
       "flyHoursNote": "Flies this design under the forecast for each hour from two before to two after, as the forecast stands now.",
       "outdated": "This result is outdated. Run the simulation again to fly the forecast hours for the rocket and site as they are now.",
       "hour": "Hour",
+      "showZone": "Landing zone",
+      "showHours": "Landings by hour",
+      "hoursNote": "The dashed outline is two standard deviations around the hours' landings. It shows how the landing moves from hour to hour, not how likely a place is.",
       "flownHour": "(this flight)",
       "noForecast": "Fill the launch conditions with Get weather… to see how the landing moves over the hours around the forecast.",
       "overWind": "Not flown: wind over the safety limit",
       "overRodAngle": "Not flown: launch angle over the safety limit",
-      "failed": "The flights could not be completed."
+      "failed": "The flights could not be completed.",
+      "zone": {
+        "predict": "Predict the landing zone",
+        "predictNote": "Flies this design four times under each wind of NOAA's ensemble forecast, then checks the ground under the landings.",
+        "fetching": "Fetching the ensemble winds…",
+        "checking": "Checking the ground…",
+        "noEnsemble": "No ensemble forecast could be fetched for this site and time. One is held only for Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.",
+        "stage": "Stage",
+        "result": "{{flights}} flights under {{winds}} ensemble winds for {{time}}. The lines hold 50%, 70% and 90% of the landings. Only the wind varies, not the rocket, and the flights land on flat ground at the pad's height.",
+        "refused": "Ensemble winds over the safety limits, not flown: {{winds}}"
+      },
+      "noSite": "Give the launch a latitude and longitude, then run it again, to see where it lands."
     }
   },
   "landing": {
@@ -2920,7 +2954,8 @@
     "surfaceWindOnly": "Open-Meteo's record for this date has only the wind near the ground, so the whole descent drifts on it.",
     "outdated": "The site, date, hour, apogee or descent rates have changed since this estimate. Press Estimate landing to update it.",
     "mapLabel": "Landing estimate seen from above, landing {{distance}} from the pad",
-    "mapLabelSamples": "Landing estimates seen from above"
+    "mapLabelSamples": "Landing estimates seen from above",
+    "ensembleNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{winds}} ensemble winds for {{time}}, each at five descent rates up to 10% either way. The lines hold 50%, 70% and 90% of the landings."
   },
   "tools": {
     "label": "Tools",
@@ -3516,6 +3551,29 @@
     "optimizer": "Rocket optimization",
     "sweep": "Drift sweep",
     "benchtop": "Benchtop",
-    "forecast": "Forecast-hour landings"
+    "forecast": "Forecast-hour landings",
+    "landingZone": "Landing zone prediction"
+  },
+  "outlook": {
+    "title": "Under the landings",
+    "kind": {
+      "water": "Water",
+      "roads": "Roads",
+      "railways": "Railways",
+      "power": "Power lines",
+      "trees": "Trees (3 m or taller)",
+      "turbines": "Wind turbines",
+      "steep": "Ground steeper than 20°"
+    },
+    "any": "Any of these",
+    "noData": "no data",
+    "covered": "The hazard data covers {{share}} of the landings. The rest are not counted.",
+    "unavailable": "The hazards under the landings could not be fetched.",
+    "note": "The share of landings on each, from map data. It is not a safety check: the maps can be out of date or miss things, and a map cell with any water, road or line in it counts whole, so narrow ones read high.",
+    "show": "Show hazards on the map",
+    "radius90": "90% land within",
+    "credit": "Data from AltimeterCloud.com",
+    "outside": "The ringed landing is outside the 90% line. It flew on Open-Meteo's forecast, the zone on NOAA's ensemble, and the two do not agree here. Allow for both.",
+    "outsidePinned": "The pinned landing is outside the 90% line. It flew on Open-Meteo's forecast, the zone on NOAA's ensemble, and the two do not agree here. Allow for both."
   }
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 const flyForecastHours = vi.hoisted(() => vi.fn(async () => []));
@@ -9,6 +9,7 @@ vi.mock('../../../../src/services/flight/forecastHours', async (orig) => ({
 }));
 
 import { EnvironmentLanding } from '../../../../src/components/canvas/environment/EnvironmentLanding';
+import { clearLandingHours } from '../../../../src/state/landingZoneStore';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
 import { resultKey, type ResultFlight } from '../../../../src/services/flight/simulations';
 import { configOf, useWorkspaceStore } from '../../../../src/state/store';
@@ -21,6 +22,8 @@ const flight = {
   launch: { latitudeDeg: 39.7392, longitudeDeg: -104.9903 },
 } as unknown as ResultFlight;
 
+afterEach(clearLandingHours);
+
 describe('EnvironmentLanding', () => {
   beforeEach(() => localStorage.clear());
 
@@ -29,6 +32,17 @@ describe('EnvironmentLanding', () => {
     renderWithProviders(<EnvironmentLanding flight={flight} />);
     // 500 m from the pad is 1,640 ft, at 0 decimals past 100.
     expect(screen.getByText(/^1,640 ft, /)).toBeTruthy();
+  });
+});
+
+describe('EnvironmentLanding with nothing to place', () => {
+  it('says the launch needs a site, or that there is no track', () => {
+    const { unmount } = renderWithProviders(<EnvironmentLanding flight={{ ...flight, launch: {} } as never} />);
+    expect(screen.getByText(/^Give the launch a latitude and longitude/)).toBeTruthy();
+    unmount();
+    const still = { ...flight, result: { events: [], series: { time: [0] } } };
+    renderWithProviders(<EnvironmentLanding flight={still as never} />);
+    expect(screen.getByText('This flight has no horizontal track to draw.')).toBeTruthy();
   });
 });
 

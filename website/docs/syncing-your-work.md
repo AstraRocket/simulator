@@ -50,7 +50,7 @@ One backup file (`.json`) holds Custom Materials, Custom Parts, Launch Locations
 
 Restoring merges your lists: an entry that matches one already there is replaced, and the rest are added. Your settings are replaced by the file's. See the [FAQ](./faq.md#how-do-i-move-my-materials-parts-and-locations-to-another-computer) for the details.
 
-Your map and weather API keys are not in the backup, since it is a file you may hand to someone. Enter them again on each device.
+Your API keys are not in the backup, since it is a file you may hand to someone. Enter them again on each device.
 
 Save a new backup whenever you change any of these, so the folder holds the latest.
 

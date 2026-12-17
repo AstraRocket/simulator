@@ -433,7 +433,8 @@
     "hosting": "L'hébergeur de l'application peut conserver les journaux d'accès habituels d'un serveur web (adresse IP et horodatage, par exemple), comme tout site. L'application elle-même ne collecte rien.",
     "close": "Fermer",
     "weather": "L’application n’envoie de requêtes à Open-Meteo que lorsque vous le demandez : Récupérer dans la fenêtre Météo, une recherche dans Trouver un lieu, un calcul de l’Estimation d’atterrissage et Voler les heures autour de cette prévision. Elles contiennent les coordonnées et l’altitude du site de lancement, la date choisie, le nom de lieu saisi et votre clé Open-Meteo si vous en avez ajouté une ; Open-Meteo répond avec la prévision, l’altitude du terrain ou les lieux correspondants. Rien n’est envoyé autrement. Les requêtes n’identifient ni cette application ni le site qui l’héberge.",
-    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé."
+    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Le bouton 3D de la vue Atterrissage fait de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
+    "altimeterCloud": "Estimation d’atterrissage et Prédire la zone d'atterrissage envoient aussi des requêtes à AltimeterCloud, pour les vents de l'ensemble et pour l'eau, les routes, les voies ferrées, les lignes électriques, les arbres, les éoliennes et le relief autour des atterrissages. Elles contiennent les coordonnées du site de lancement, la date et l'heure choisies, ainsi que le centre et la taille de la zone où la fusée peut atterrir. Elles ne contiennent pas votre conception et n'identifient ni cette application ni le site qui l'héberge. Elles contiennent votre clé AltimeterCloud si vous en avez ajouté une."
   },
   "help": {
     "title": "Aide",
@@ -828,6 +829,7 @@
     "flight": "Vol",
     "path": "Trajectoire 3D",
     "ground": "Trace au sol",
+    "landing": "Atterrissage",
     "drag": "Aéro",
     "reset": "⟲ Réinitialiser",
     "side": "Côté",
@@ -1336,7 +1338,14 @@
     "follow": "Suivre",
     "tracked": "Partie de la fusée à suivre",
     "view": "Caméra",
+    "panels": "Couches",
+    "moreControls": "Plus de commandes",
     "viewOverview": "Vue d’ensemble",
+    "viewLandscape": "Paysage",
+    "landscapeWind": "Flèches de vent",
+    "landscapeWindNote": "Le vent des conditions de lancement : près du sol dans une couleur, et aux hauteurs jusqu'à l'apogée dans l'autre. À chaque hauteur, le vent est le même partout ; les collines ne le dévient pas.",
+    "landscapeZone": "Zone d'atterrissage et dangers",
+    "landscapeZoneHint": "Pour voir la zone d'atterrissage ici, prédisez-la dans la vue Atterrissage.",
     "viewPad": "Pas de tir",
     "viewChase": "Poursuite",
     "viewOnboard": "Embarquée",
@@ -2191,7 +2200,7 @@
     "skipNote": "Une liste que la sauvegarde ne contient pas reste telle quelle ici.",
     "restoreTitle": "Restaurer une sauvegarde",
     "title": "Sauvegarde",
-    "intro": "Tout ce que ce navigateur conserve en dehors de vos conceptions, dans un seul fichier à garder ou à emporter vers un autre navigateur ou une autre machine. Les conceptions s’enregistrent en fichiers .ork. Vos clés d’API de carte et de météo ne sont pas incluses.",
+    "intro": "Tout ce que ce navigateur conserve en dehors de vos conceptions, dans un seul fichier à garder ou à emporter vers un autre navigateur ou une autre machine. Les conceptions s’enregistrent en fichiers .ork. Vos clés d’API ne sont pas incluses.",
     "save": "Enregistrer le fichier de sauvegarde",
     "saved": "Sauvegarde enregistrée.",
     "open": "Ouvrir un fichier de sauvegarde…",
@@ -2733,6 +2742,17 @@
     "keyNag": "Ajoutez votre propre clé Esri gratuite dans Réglages › Lancement.",
     "keyHelp": "Comment en obtenir une"
   },
+  "altimeterCloud": {
+    "cardTitle": "Données de la zone d’atterrissage",
+    "keyLabel": "Clé d’API AltimeterCloud",
+    "keyNote": "Facultatif. Une clé de votre propre compte gratuit AltimeterCloud, utilisée par Estimation d’atterrissage et Prédire la zone d'atterrissage. Sans clé, ils fonctionnent aussi, avec des limites plus basses. La clé n’est conservée que dans ce navigateur. Aide › Réglages explique comment en obtenir une.",
+    "keyNag": "Ajoutez votre propre clé AltimeterCloud gratuite dans Réglages › Lancement pour augmenter ses limites.",
+    "keyRefused": "AltimeterCloud n’a pas accepté la clé de Réglages › Lancement ; les limites sans clé s’appliquent donc.",
+    "overLimit": "La limite d’AltimeterCloud est atteinte pour le moment. Réessayez plus tard.",
+    "ask": "Les vents et les données du sol viennent d’AltimeterCloud, un service gratuit à usage limité. Sans clé personnelle, sa limite est d’environ {{fiveMinutes}} en 5 minutes et {{hour}} par heure. Continuer ?",
+    "askWithKey": "Les vents et les données du sol viennent d’AltimeterCloud, un service gratuit à usage limité. Avec votre clé, sa limite est d’environ {{fiveMinutes}} en 5 minutes et {{hour}} par heure. Continuer ?",
+    "go": "Prédire"
+  },
   "sweep": {
     "button": "Dérive",
     "title": "Balayage de dérive",
@@ -2892,11 +2912,25 @@
       "flyHoursNote": "Fait voler cette conception sous la prévision de chaque heure, de deux avant à deux après, telle que la prévision est maintenant.",
       "outdated": "Ce résultat est périmé. Relancez la simulation pour faire voler les heures de prévision avec la fusée et le site actuels.",
       "hour": "Heure",
+      "showZone": "Zone d'atterrissage",
+      "showHours": "Atterrissages par heure",
+      "hoursNote": "Le contour en tirets couvre deux écarts types autour des atterrissages des différentes heures. Il montre comment l'atterrissage se déplace d'une heure à l'autre, pas la probabilité d'un endroit.",
       "flownHour": "(ce vol)",
       "noForecast": "Remplissez les conditions de lancement avec Obtenir la météo… pour voir comment l’atterrissage se déplace au fil des heures autour de la prévision.",
       "overWind": "Non simulé : vent au-delà de la limite de sécurité",
       "overRodAngle": "Non simulé : angle de lancement au-delà de la limite de sécurité",
-      "failed": "Les vols n’ont pas pu être menés à bien."
+      "failed": "Les vols n’ont pas pu être menés à bien.",
+      "zone": {
+        "predict": "Prédire la zone d'atterrissage",
+        "predictNote": "Fait voler cette conception quatre fois sous chaque vent de la prévision d'ensemble de la NOAA, puis examine le sol sous les atterrissages.",
+        "fetching": "Récupération des vents de l'ensemble…",
+        "checking": "Examen du sol…",
+        "noEnsemble": "Aucune prévision d'ensemble n'a pu être récupérée pour ce lieu et cette heure. Elle n'existe que pour l'Europe, l'Amérique du Nord, l'Australie et la Nouvelle-Zélande, de quelques mois en arrière à environ dix jours à l'avance.",
+        "stage": "Étage",
+        "result": "{{flights}} vols sous {{winds}} vents de l'ensemble pour {{time}}. Les lignes contiennent 50%, 70% et 90% des atterrissages. Seul le vent varie, pas la fusée, et les vols atterrissent sur un sol plat à la hauteur du pas de tir.",
+        "refused": "Vents de l'ensemble au-delà des limites de sécurité, non simulés : {{winds}}"
+      },
+      "noSite": "Donnez une latitude et une longitude au lancement, puis relancez la simulation, pour voir où la fusée atterrit."
     }
   },
   "landing": {
@@ -2932,7 +2966,8 @@
     "surfaceWindOnly": "L'historique d'Open-Meteo pour cette date n'a que le vent près du sol, donc toute la descente dérive avec lui.",
     "outdated": "Le site, la date, l’heure, l’apogée ou les vitesses de descente ont changé depuis cette estimation. Appuyez sur Estimer l’atterrissage pour la mettre à jour.",
     "mapLabel": "Estimation d’atterrissage vue d’en haut, atterrissage à {{distance}} du pas de tir",
-    "mapLabelSamples": "Estimations d’atterrissage vues d’en haut"
+    "mapLabelSamples": "Estimations d’atterrissage vues d’en haut",
+    "ensembleNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{winds}} vents de l'ensemble pour {{time}}, chacun à cinq vitesses de descente jusqu'à 10% près. Les lignes contiennent 50%, 70% et 90% des atterrissages."
   },
   "tools": {
     "label": "Outils",
@@ -3536,6 +3571,29 @@
     "optimizer": "Optimisation de la fusée",
     "sweep": "Balayage de dérive",
     "benchtop": "Établi",
-    "forecast": "Atterrissages par heure de prévision"
+    "forecast": "Atterrissages par heure de prévision",
+    "landingZone": "Prédiction de la zone d'atterrissage"
+  },
+  "outlook": {
+    "title": "Sous les atterrissages",
+    "kind": {
+      "water": "Eau",
+      "roads": "Routes",
+      "railways": "Voies ferrées",
+      "power": "Lignes électriques",
+      "trees": "Arbres (3 m ou plus)",
+      "turbines": "Éoliennes",
+      "steep": "Terrain à plus de 20° de pente"
+    },
+    "any": "L'un d'entre eux",
+    "noData": "pas de données",
+    "covered": "Les données de dangers couvrent {{share}} des atterrissages. Les autres ne sont pas comptés.",
+    "unavailable": "Les dangers sous les atterrissages n'ont pas pu être récupérés.",
+    "note": "La part des atterrissages sur chacun, d'après des données cartographiques. Ce n'est pas un contrôle de sécurité : les cartes peuvent être périmées ou incomplètes, et une cellule contenant un peu d'eau, de route ou de ligne compte en entier, donc ce qui est étroit est surestimé.",
+    "show": "Afficher les dangers sur la carte",
+    "radius90": "90% atterrissent à moins de",
+    "credit": "Données d'AltimeterCloud.com",
+    "outside": "L'atterrissage cerclé est hors de la ligne des 90%. Il suit la prévision d'Open-Meteo, la zone suit l'ensemble de la NOAA, et les deux ne concordent pas ici. Tenez compte des deux.",
+    "outsidePinned": "L'atterrissage marqué d'une épingle est hors de la ligne des 90%. Il suit la prévision d'Open-Meteo, la zone suit l'ensemble de la NOAA, et les deux ne concordent pas ici. Tenez compte des deux."
   }
 }

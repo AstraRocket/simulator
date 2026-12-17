@@ -9,6 +9,7 @@ import type { DescentPlan } from '../../services/landing/descentDrift';
 import { SiteFields, type ToolSite } from './SiteFields';
 import { WhenFields } from '../sim/WhenFields';
 import { CardGroup } from '../common/CardGroup';
+import { AltimeterCloudKeyNote } from '../common/AltimeterCloudKeyNote';
 import { useOnline } from '../common/useOnline';
 import { StatusLine } from '../common/StatusLine';
 import { useForecastRequest } from '../common/useForecastRequest';
@@ -144,6 +145,7 @@ export function LandingEstimator() {
         >
           {state.kind === 'loading' ? t('landing.estimating') : t('landing.estimate')}
         </button>
+        <AltimeterCloudKeyNote />
         {!hasSite && <p className="text-xs text-warn-400">{t('weather.needSite')}</p>}
         <StatusLine tone="warn">{state.kind === 'error' ? state.message : ''}</StatusLine>
       </ToolForm>

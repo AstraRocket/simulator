@@ -2,6 +2,7 @@
 import { NO_VALUE } from '../../../../src/i18n/noValue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { LandingView } from '../../../../src/components/canvas/environment/LandingView';
 import { EnvironmentView } from '../../../../src/components/canvas/environment/EnvironmentView';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
 import type { ResultFlight } from '../../../../src/services/flight/simulations';
@@ -139,7 +140,7 @@ describe('EnvironmentView', () => {
       Py: col(() => 0).map((_, i, a) => (400 * i) / (a.length - 1)),
     };
     const site = { launchAltitudeM: 0, latitudeDeg: 40, longitudeDeg: -105 };
-    const { unmount } = renderWithProviders(<EnvironmentView flight={{ ...flight(track), launch: site } as never} />);
+    const { unmount } = renderWithProviders(<LandingView flight={{ ...flight(track), launch: site } as never} />);
     expect(screen.getByRole('heading', { name: 'Landing' })).toBeTruthy();
     expect(screen.getByText('500 m, 37°')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Fly the hours around this forecast' })).toBeNull();
@@ -160,8 +161,15 @@ describe('EnvironmentView', () => {
       groups: ['wind' as const],
       elevationApplied: false,
     };
-    renderWithProviders(<EnvironmentView flight={{ ...flight(track), launch: { ...site, weatherSource } } as never} />);
+    renderWithProviders(<LandingView flight={{ ...flight(track), launch: { ...site, weatherSource } } as never} />);
     expect(screen.getByRole('button', { name: 'Fly the hours around this forecast' })).toBeTruthy();
+  });
+
+  it('leaves the landing to its own view', () => {
+    const track = { ...AIR, time: altitude.map((_, i) => i), Px: col(() => 300), Py: col(() => 400) };
+    const site = { launchAltitudeM: 0, latitudeDeg: 40, longitudeDeg: -105 };
+    renderWithProviders(<EnvironmentView flight={{ ...flight(track), launch: site } as never} />);
+    expect(screen.queryByRole('heading', { name: 'Landing' })).toBeNull();
   });
 
   it('says so when the result has no air series', () => {

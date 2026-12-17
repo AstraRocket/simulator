@@ -162,11 +162,32 @@ Para conseguir una clave:
 
 Cuando la clave caduque, crea una nueva y pégala, o vacía el campo para volver a los mapas sin clave.
 
+### Clave de API de AltimeterCloud {#altimetercloud-key}
+
+La tarjeta **Datos de la zona de aterrizaje**, al final de la pestaña Lanzamiento, tiene un campo para una clave de [AltimeterCloud](https://www.altimetercloud.com/). **[Predecir la zona de aterrizaje](./views-and-analysis.md#where-it-landed)** y el [estimador de aterrizaje](./tools.md#landing-estimator) obtienen de ahí los vientos del conjunto y los datos del terreno. Es un servicio gratuito para uso no comercial, con límites:
+
+|              | Predicciones en 5 minutos | Predicciones por hora |
+| ------------ | ------------------------- | --------------------- |
+| Sin tu clave | unas 3                    | unas 20               |
+| Con tu clave | unas 10                   | unas 66               |
+
+También hay un límite diario. Sin clave, los límites se cuentan por tu dirección de internet, así que quienes comparten tu conexión los comparten. Mientras el campo esté vacío, una nota bajo los botones que usan el servicio indica que aquí se puede añadir una clave. La clave solo se envía a AltimeterCloud. Se guarda solo en este navegador, fuera de estos ajustes, así que **Restablecer** no la toca y ningún diseño ni `.ork` que guardes la lleva.
+
+Para conseguir una clave:
+
+1. Crea una cuenta gratuita en [altimetercloud.com](https://www.altimetercloud.com/) e inicia sesión.
+2. Abre [tu página de perfil](https://www.altimetercloud.com/profile/#api-key) y crea una clave de API.
+3. Cópiala y pégala en el campo.
+
+Si AltimeterCloud no acepta la clave, la aplicación lo dice y sigue sin ella, con los límites más bajos.
+
 ## Reproducción {#playback}
 
 - **Velocidad predeterminada**: la velocidad a la que empieza a reproducirse la trayectoria de vuelo 3D, de 0,1× a 16×, donde 1× es tiempo real. Es un punto de partida, no un bloqueo: el control de velocidad de la vista cambia la reproducción actual sin tocar este ajuste.
 - **Efectos**: los [efectos](./views-and-analysis.md#flight-effects) de la trayectoria de vuelo 3D, el mismo interruptor que **✨** en la vista.
 - **Etiquetas de eventos**: los eventos del vuelo etiquetados a lo largo de la trayectoria de vuelo 3D, el mismo interruptor que **Etiquetas** en la vista.
+- **Flechas de viento**: el viento del lanzamiento dibujado alrededor de la trayectoria de vuelo 3D, el mismo interruptor que [**Flechas de viento**](./views-and-analysis.md#landscape) en la vista. Desactivado al principio.
+- **Zona de aterrizaje y peligros**: una zona de aterrizaje predicha y los peligros a su alrededor, dibujados en el suelo de la trayectoria de vuelo 3D, el mismo interruptor que [**Zona de aterrizaje y peligros**](./views-and-analysis.md#landscape) en la vista. Activado al principio.
 - **Avisos por voz**: los [avisos por voz](./views-and-analysis.md#flight-voice) de la trayectoria de vuelo 3D, el mismo interruptor que **🔊** en la vista. Se oculta en un navegador que no puede hablar, junto con los tres siguientes.
 - **Voz**: cuál de las voces de tu dispositivo habla, la misma lista que junto a **🔊** en la vista.
 - **Velocidad de la voz**: de 0,75× a 2×, donde 1× es el ritmo propio de la voz.

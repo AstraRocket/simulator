@@ -35,7 +35,7 @@ La velocidad sale de la nota técnica 4197 de NACA, la estimación que usan las 
 
 ## Estimador de aterrizaje {#landing-estimator}
 
-Dónde baja un cohete a partir de un sitio de lanzamiento, una hora del pronóstico, un apogeo y unas velocidades de descenso. La simulación de un cohete diseñado vuela el vuelo completo, incluida la subida; consulta [dónde aterrizó](./views-and-analysis.md#where-it-landed) en la vista Entorno.
+Dónde baja un cohete a partir de un sitio de lanzamiento, una hora del pronóstico, un apogeo y unas velocidades de descenso. La simulación de un cohete diseñado vuela el vuelo completo, incluida la subida; consulta [dónde aterrizó](./views-and-analysis.md#where-it-landed) en la vista Aterrizaje.
 
 ### Introduce el vuelo {#enter-the-flight}
 
@@ -55,29 +55,42 @@ La subida no se modela: ni veleteo ni deriva en el ascenso. Las velocidades son 
 
 **Terreno.** El estimador también obtiene las alturas del suelo en una zona alrededor de la deriva, hasta 30 km a cada lado de la plataforma, y termina el descenso donde se encuentra con el suelo. Un aterrizaje en un valle cae más tiempo y deriva más lejos; uno en una ladera se detiene antes. Si no se pueden obtener las alturas del suelo, el aterrizaje es sobre suelo llano a la altura de la plataforma, y el resultado lo indica.
 
-**La zona de aterrizaje.** Además de la estimación principal, el estimador vuela 135 descensos:
+**La zona de aterrizaje.** Además de la estimación principal, el estimador vuela muchos descensos más para ver cuánto puede moverse el aterrizaje. Donde el pronóstico por conjuntos de la NOAA cubre el sitio y la fecha, usa ese: 31 ejecuciones del modelo meteorológico, cada una una versión igual de probable del viento del día. Vuela cada viento a cinco velocidades de descenso, hasta un 10% hacia cada lado, y dibuja líneas que contienen el 50%, el 70% y el 90% de los aterrizajes. El conjunto tiene una hora cada 3, así que usa la más cercana a la tuya, y el resultado dice cuál. Cubre Europa, Norteamérica, Australia y Nueva Zelanda, desde unos meses atrás hasta unos diez días por delante.
+
+En otros sitios, o cuando no se puede obtener el conjunto, el estimador vuela 135 descensos con sus propias variaciones:
 
 - cada hora del pronóstico desde dos antes hasta dos después de la elegida,
 - la velocidad del viento un 20% hacia cada lado,
 - la dirección del viento 15° hacia cada lado,
 - las velocidades de descenso un 10% hacia cada lado.
 
-La zona de aterrizaje es la elipse 2σ alrededor de donde aterrizan. Una hora cerca del principio o del final del pronóstico tiene menos horas alrededor, así que vuela menos descensos.
+La zona de aterrizaje es entonces la elipse 2σ alrededor de donde aterrizan. Es una dispersión, no una probabilidad. Una hora cerca del principio o del final del pronóstico tiene menos horas alrededor, así que vuela menos descensos.
+
+**Bajo los aterrizajes.** Después, el estimador consulta qué hay en el suelo donde puede aterrizar el cohete, y da la parte de los aterrizajes que cae sobre cada cosa: agua, carreteras, vías férreas, líneas eléctricas, árboles de 3 m o más, aerogeneradores (dentro del alcance del rotor) y terreno de más de 20° de pendiente. Los datos vienen de [AltimeterCloud](https://www.altimetercloud.com/), sobre un cuadrado de hasta 10 km alrededor de los aterrizajes. Es un servicio gratuito de uso limitado, y [tu propia clave gratuita](./settings.md#altimetercloud-key) aumenta el límite.
+
+- No es una comprobación de seguridad. Los mapas pueden estar desactualizados o no incluir algo, así que mira el sitio tú mismo.
+- Los mapas están hechos de celdas de unos 9 m, y una celda con algo de agua, carretera o línea cuenta entera, así que lo estrecho sale más alto de lo real.
+- Un tipo del que el servicio no tiene datos completos aquí muestra **sin datos**, no cero.
+- Cuando algunos aterrizajes quedan fuera del cuadrado, el resultado dice cuántos cubre.
+
+El aterrizaje principal, marcado con un anillo, vuela con el pronóstico de Open-Meteo, y la zona con el conjunto de la NOAA. Cuando los dos discrepan tanto que el anillo queda fuera de la línea del 90%, el resultado lo dice: cuenta con ambos.
 
 ### Leer el resultado {#read-the-result}
 
-El mapa se ve desde arriba, con la plataforma en el centro, el norte arriba y anillos de distancia como escala. Muestra la trayectoria del descenso, un anillo donde aterriza, un punto por cada uno de los 135 descensos y la zona de aterrizaje alrededor. Los botones **Ninguno**, **Satélite** y **Callejero** eligen lo que se dibuja debajo, igual que en la [traza en tierra](./views-and-analysis.md#ground-track-after-a-simulation).
+El mapa se ve desde arriba, con la plataforma en el centro, el norte arriba y anillos de distancia como escala. Muestra la trayectoria del descenso, un anillo donde aterriza, un punto por cada descenso y la zona de aterrizaje alrededor. **Mostrar los peligros en el mapa** colorea el suelo según lo que hay, con los colores de la lista de debajo. Tu elección se recuerda, y el mapa de la vista **Aterrizaje** la comparte. Los botones **Ninguno**, **Satélite** y **Callejero** eligen lo que se dibuja debajo, igual que en la [traza en tierra](./views-and-analysis.md#ground-track-after-a-simulation).
 
 Debajo del mapa:
 
 - **Aterriza en**: latitud y longitud.
 - **Distancia** y **Rumbo desde la plataforma**.
 - **Tiempo de descenso**: desde el apogeo hasta el suelo.
-- **Zona de aterrizaje (2σ)**: el tamaño de la elipse. Con una dispersión muy pequeña no se dibuja.
+- **El 90% aterriza a menos de**: con el conjunto, la distancia desde el centro de los aterrizajes que contiene el 90% de ellos.
+- **Zona de aterrizaje (2σ)**: sin él, el tamaño de la elipse. Con una dispersión muy pequeña no se dibuja.
 - **Suelo en el aterrizaje**: la altura del suelo allí.
 - **Fecha / hora**: la hora del pronóstico, en la zona horaria del sitio.
+- **Bajo los aterrizajes**: la parte sobre cada peligro, y sobre cualquiera de ellos.
 
-Debajo se muestra la atribución CC BY 4.0 de Open-Meteo.
+Debajo se muestran los créditos de Open-Meteo, de AltimeterCloud y de sus fuentes.
 
 ## Panel de motores {#motor-dashboard}
 
