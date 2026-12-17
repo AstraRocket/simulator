@@ -9,7 +9,6 @@ import {
   useLandingZoneFor,
   type LandingZoneRun,
 } from '../../../state/landingZoneStore';
-import { confirm } from '../../../state/confirmStore';
 import { useReportFlying } from '../../../state/flightLock';
 import { astraFlightOf, effectivePrefs, type ResultFlight } from '../../../services/flight/simulations';
 import { aeroTablesOf } from '../../../services/flight/aeroTables';
@@ -18,17 +17,14 @@ import { configDryMass } from '../../../services/design/buildRocket';
 import { isComplete } from '../../../services/flight/requiredLaunch';
 import { flyEnsemble } from '../../../services/flight/flyEnsemble';
 import { fetchEnsembleWinds } from '../../../services/altimeterCloud/ensembleWinds';
-import {
-  altimeterCloudTrouble,
-  predictionsAllowed,
-  usableAltimeterCloudKey,
-} from '../../../services/altimeterCloud/altimeterCloudKey';
+import { altimeterCloudTrouble } from '../../../services/altimeterCloud/altimeterCloudKey';
 import { landingOutlooks } from '../../../services/landing/landingOutlook';
 import type { WeatherSource } from '../../../services/design/orkTree';
 import { useFlightHeld } from '../../common/useFlightHeld';
 import { useLatest } from '../../common/useLatest';
 import { useOnline } from '../../common/useOnline';
 import { AltimeterCloudKeyNote } from '../../common/AltimeterCloudKeyNote';
+import { confirmAltimeterCloud } from '../../common/confirmAltimeterCloud';
 import { StatusLine } from '../../common/StatusLine';
 import { smallButton } from '../../common/smallButton';
 import { useFlownDesign } from './useFlownDesign';
@@ -58,13 +54,7 @@ export function EnvironmentLandingZone({
   const predict = async () => {
     if (!sim || outdated || !isComplete(sim.launch)) return;
     const launch = sim.launch;
-    const withKey = usableAltimeterCloudKey() !== undefined;
-    const agreed = await confirm({
-      title: t('env.landing.zone.predict'),
-      message: t(withKey ? 'altimeterCloud.askWithKey' : 'altimeterCloud.ask', predictionsAllowed(withKey)),
-      confirmLabel: t('altimeterCloud.go'),
-    });
-    if (!agreed) return;
+    if (!(await confirmAltimeterCloud(t, t('env.landing.zone.predict'), t('altimeterCloud.go')))) return;
     const site = { latitudeDeg: source.latitudeDeg, longitudeDeg: source.longitudeDeg };
     const signal = request.claimSignal();
     const forResult = flight.result;

@@ -7,7 +7,9 @@ import type { useGroundLayer } from '../../common/map/useTileVerdict';
 import { hourMarks, type HourMark } from '../../common/map/hourMarks';
 import type { CameraChoice, Landscape } from './flightCamera';
 import type { FlightTerrain, WideGround } from './useFlightTerrain';
-import { hazardDecal, zoneDecal, type Decal } from './scenery/landscapeOverlay';
+import type { HazardMap } from '../../../services/altimeterCloud/landingHazards';
+import type { GroundPoint } from '../../../services/flight/groundTrack';
+import { hazardDecal, zoneDecal, type Decal, type ZoneLines } from './scenery/landscapeOverlay';
 
 /** The wide ground and what is laid on it. */
 export interface LandscapeLook {
@@ -27,37 +29,55 @@ function useDecal(make: () => Decal | null): Decal | null {
   return decal;
 }
 
-/** What can be laid on the ground and whether it is on, whichever camera is chosen; `tracked` picks whose landing zone. */
-export function useLandscapeSwitches(result: FlightResult, tracked: number) {
+/** What can be laid on the ground. */
+interface Landings {
+  /** Null with none predicted. */
+  zones: readonly ZoneLines[] | null;
+  landings: readonly GroundPoint[];
+  map: HazardMap | null;
+  hours: readonly HourMark[];
+}
+
+const NO_LANDINGS: readonly GroundPoint[] = [];
+
+/** A flight's, from its last predictions; `tracked` picks whose landings. */
+export function useFlightLandings(result: FlightResult, tracked: number): Landings {
+  const hoursRun = useLandingHoursFor(result);
+  const run = useLandingZoneFor(result);
+  const done = run.kind === 'done' ? run : null;
+  const hours = useMemo(
+    () => (hoursRun.kind === 'done' ? hourMarks(hoursRun.hours, tracked, hoursRun.timezone) : NO_HOURS),
+    [hoursRun, tracked],
+  );
+  return {
+    zones: done?.outlooks.bodies[tracked]?.zones ?? null,
+    landings: done?.flights.landings[tracked] ?? NO_LANDINGS,
+    map: done?.outlooks.hazardMap ?? null,
+    hours,
+  };
+}
+
+/** Whether each is on, whichever camera is chosen. */
+export function useLandscapeSwitches({ zones, landings, map, hours: marks }: Landings) {
   const { settings, update } = useSettings();
   const wind = settings.flightWind;
   const onWind = (on: boolean) => update({ flightWind: on });
   const zone = settings.flightZone;
   const onZone = (on: boolean) => update({ flightZone: on });
-  const hoursRun = useLandingHoursFor(result);
-  const marks = useMemo(
-    () => (hoursRun.kind === 'done' ? hourMarks(hoursRun.hours, tracked, hoursRun.timezone) : NO_HOURS),
-    [hoursRun, tracked],
-  );
   const hoursOn = settings.landingHours;
   const onHours = (on: boolean) => update({ landingHours: on });
-  const run = useLandingZoneFor(result);
-  const done = run.kind === 'done' ? run : null;
-  const outlook = done?.outlooks.bodies[tracked] ?? null;
-  const landings = done?.flights.landings[tracked];
-  const map = done?.outlooks.hazardMap ?? null;
   return {
-    outlook,
+    zones,
     landings,
     map,
     hours: hoursOn ? marks : NO_HOURS,
-    anyShown: (zone && outlook !== null) || (hoursOn && marks.length > 0),
+    anyShown: (zone && zones !== null) || (hoursOn && marks.length > 0),
     panel: {
       wind,
       onWind,
       zone,
       onZone,
-      predicted: outlook !== null,
+      predicted: zones !== null,
       hazards: map?.kinds ?? null,
       hours: hoursOn,
       onHours,
@@ -68,16 +88,13 @@ export function useLandscapeSwitches(result: FlightResult, tracked: number) {
 
 /** The look; null while there is no wide ground to lay it on. */
 export function useLandscapeLook(
-  { outlook, landings, map, hours, panel }: ReturnType<typeof useLandscapeSwitches>,
+  { zones, landings, map, hours, panel }: ReturnType<typeof useLandscapeSwitches>,
   ground: WideGround | null,
 ): LandscapeLook | null {
   const drawn = ground !== null && panel.zone;
   const hazards = useDecal(useMemo(() => () => (drawn && map ? hazardDecal(map) : null), [drawn, map]));
   const zone = useDecal(
-    useMemo(
-      () => () => (drawn && outlook && landings ? zoneDecal(outlook.zones, landings) : null),
-      [drawn, outlook, landings],
-    ),
+    useMemo(() => () => (drawn && zones ? zoneDecal(zones, landings) : null), [drawn, zones, landings]),
   );
   return useMemo(() => (ground ? { ground, hazards, zone, hours } : null), [ground, hazards, zone, hours]);
 }

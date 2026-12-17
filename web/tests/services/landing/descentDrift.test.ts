@@ -83,6 +83,14 @@ describe('descentDrift', () => {
     expect(down.timeS).toBeGreaterThan(flat.timeS);
     expect(down.groundElevationM).toBeLessThan(1500);
   });
+
+  it('gives each point its height above the pad and its time, from apogee to the ground', () => {
+    const plan = { apogeeAglM: 300, firstRateMs: 5 };
+    const { path, timeS } = descentDrift({ ...SITE, plan, wind: westWind(5), groundAt: () => 1480 });
+    expect(path[0]).toEqual({ east: 0, north: 0, aglM: 300, timeS: 0 });
+    expect(path[10]).toMatchObject({ aglM: 200, timeS: 20 });
+    expect(path.at(-1)).toMatchObject({ aglM: -20, timeS });
+  });
 });
 
 describe('terrain grid', () => {

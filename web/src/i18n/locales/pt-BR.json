@@ -433,7 +433,7 @@
     "hosting": "Quem hospeda o aplicativo pode manter registros de acesso comuns de servidor web (como endereço IP e horário), como qualquer site faz. O aplicativo em si não coleta nada.",
     "close": "Fechar",
     "weather": "O app só envia solicitações ao Open-Meteo quando você pede: Buscar na janela de clima, uma pesquisa em Encontrar um lugar, uma execução da Estimativa de pouso e Voar as horas em torno desta previsão. Elas levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de lugar que você digitar e sua chave do Open-Meteo, se você adicionou uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os lugares encontrados. Nada é enviado de outra forma. As solicitações não identificam este app nem o site que o hospeda.",
-    "maps": "Os mapas ficam desligados até você escolher uma camada. A câmera Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando você a escolhe. O botão 3D da vista Pouso faz o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando você o liga, dos blocos de terreno da Mapzen na Amazon Web Services. Essas solicitações levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e sua chave da Esri, se você adicionou uma. Nada mais é enviado.",
+    "maps": "Os mapas ficam desligados até você escolher uma camada. A câmera Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando você a escolhe. Os botões 3D da vista Pouso e da ferramenta Estimativa de pouso fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando você o liga, dos blocos de terreno da Mapzen na Amazon Web Services. Essas solicitações levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e sua chave da Esri, se você adicionou uma. Nada mais é enviado.",
     "altimeterCloud": "Estimativa de pouso e Prever a zona de pouso também enviam solicitações à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as ferrovias, as linhas de energia, as árvores, as turbinas eólicas e o terreno ao redor dos pousos. Elas levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguete pode pousar. Não levam o seu projeto nem identificam este aplicativo ou o site que o hospeda. Levam a sua chave da AltimeterCloud, se você adicionou uma."
   },
   "help": {
@@ -2967,7 +2967,9 @@
     "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Clique em Estimar pouso para atualizá-la.",
     "mapLabel": "Estimativa de pouso vista de cima, pouso a {{distance}} da plataforma",
     "mapLabelSamples": "Estimativas de pouso vistas de cima",
-    "ensembleNote": "Uma estimativa a partir de velocidades de descida digitadas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% dos pousos."
+    "ensembleNote": "Uma estimativa a partir de velocidades de descida digitadas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% dos pousos.",
+    "terrainScaled": "Alturas desenhadas {{n}}× mais altas, então a descida desenhada termina cedo ou tarde demais. Os números abaixo são do terreno real.",
+    "chosenHour": "(a hora escolhida)"
   },
   "tools": {
     "label": "Ferramentas",

@@ -6,7 +6,7 @@ import { useSiteGround } from '../../common/map/useTileVerdict';
 import type { CameraChoice } from './flightCamera';
 import type { PhaseColors } from './flightScene';
 import { useTerrainScene } from './useFlightTerrain';
-import { useLandscapeLook, useLandscapeSwitches, viewPicker } from './useLandscape';
+import { useFlightLandings, useLandscapeLook, useLandscapeSwitches, viewPicker } from './useLandscape';
 
 /**
  * The flight on its ground, and the switches for what is drawn around it, the same for every camera. The wide ground
@@ -22,7 +22,7 @@ export function useFlightLand(
   const { site, ground } = useSiteGround(q.latitudeDeg, q.longitudeDeg);
   const landscape = camera.view === 'landscape' && site !== null;
   const mapSource = ground.imagery === 'unavailable' ? null : ground.source;
-  const switches = useLandscapeSwitches(result, camera.tracked);
+  const switches = useLandscapeSwitches(useFlightLandings(result, camera.tracked));
   const wanted = landscape || mapSource !== null || switches.anyShown;
   const { scene, trueScene, terrain, wide } = useTerrainScene(result, phase, site, wanted);
   const look = useLandscapeLook(switches, wide);

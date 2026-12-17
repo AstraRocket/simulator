@@ -7,6 +7,8 @@ import { bearingFromPad, distanceFromPad, landedPoint, type GroundPoint } from '
 import { mapButtonClass } from '../../common/map/mapButton';
 import { MapCredit } from '../../common/map/MapParts';
 import { TERRAIN_ATTRIBUTION } from '../../../services/map/terrainTiles';
+import { TILE_SOURCES, type TileSourceId } from '../../../services/map/slippyMap';
+import type { useGroundLayer } from '../../common/map/useTileVerdict';
 import type { FlightScene } from './flightScene';
 import { TERRAIN_SCALES, type FlightTerrain, type TerrainFailure } from './useFlightTerrain';
 
@@ -24,12 +26,18 @@ export function TerrainPanel({
 }) {
   return (
     <>
-      <div className="flex items-center gap-1">
-        <TerrainToggle terrain={terrain} />
-        {terrain.on && <TerrainScale terrain={terrain} />}
-      </div>
+      <TerrainSwitches terrain={terrain} />
       {terrain.field && <TerrainLandings result={result} scene={scene} names={names} scale={terrain.scale} />}
     </>
+  );
+}
+
+export function TerrainSwitches({ terrain }: { terrain: FlightTerrain }) {
+  return (
+    <div className="flex items-center gap-1">
+      <TerrainToggle terrain={terrain} />
+      {terrain.on && <TerrainScale terrain={terrain} />}
+    </div>
   );
 }
 
@@ -70,7 +78,7 @@ function TerrainScale({ terrain }: { terrain: FlightTerrain }) {
   );
 }
 
-export function TerrainCredits({ terrain }: { terrain: FlightTerrain }) {
+function TerrainCredits({ terrain }: { terrain: FlightTerrain }) {
   const { t } = useTranslation();
   if (terrain.field) return <MapCredit className="">{TERRAIN_ATTRIBUTION}</MapCredit>;
   if (terrain.failure) {
@@ -81,6 +89,30 @@ export function TerrainCredits({ terrain }: { terrain: FlightTerrain }) {
     );
   }
   return null;
+}
+
+/** Whose map and heights are drawn, and what could not be fetched. */
+export function GroundCredits({
+  ground,
+  mapSource,
+  terrain,
+}: {
+  ground: ReturnType<typeof useGroundLayer>;
+  mapSource: TileSourceId | null;
+  terrain: FlightTerrain;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {mapSource && <MapCredit className="">{TILE_SOURCES[mapSource].attribution}</MapCredit>}
+      <TerrainCredits terrain={terrain} />
+      {ground.source && ground.imagery === 'unavailable' && (
+        <MapCredit warn className="">
+          {t('map.offline')}
+        </MapCredit>
+      )}
+    </>
+  );
 }
 
 // Keys spelled out: the key-coverage test cannot see keys built from a variable.

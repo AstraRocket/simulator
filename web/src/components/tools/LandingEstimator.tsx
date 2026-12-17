@@ -9,6 +9,7 @@ import type { DescentPlan } from '../../services/landing/descentDrift';
 import { SiteFields, type ToolSite } from './SiteFields';
 import { WhenFields } from '../sim/WhenFields';
 import { CardGroup } from '../common/CardGroup';
+import { confirmAltimeterCloud } from '../common/confirmAltimeterCloud';
 import { AltimeterCloudKeyNote } from '../common/AltimeterCloudKeyNote';
 import { useOnline } from '../common/useOnline';
 import { StatusLine } from '../common/StatusLine';
@@ -95,7 +96,7 @@ function useLandingForm() {
 
 export type LandingForm = ReturnType<typeof useLandingForm>;
 
-export function LandingEstimator() {
+export function LandingEstimator({ paneHeight }: { paneHeight?: number | undefined }) {
   const { t } = useTranslation();
   const online = useOnline();
   const form = useLandingForm();
@@ -113,6 +114,7 @@ export function LandingEstimator() {
   const estimate = async () => {
     if (!inputs) return;
     const asked = inputs;
+    if (!(await confirmAltimeterCloud(t, t('landing.title'), t('landing.estimate')))) return;
     const run = await forecast.run(
       setState,
       (signal) => runLandingEstimate({ ...asked, today: localToday(), apiKey: readWeatherKey() }, { signal }),
@@ -158,6 +160,7 @@ export function LandingEstimator() {
             latitudeDeg={ran.inputs.latitudeDeg}
             longitudeDeg={ran.inputs.longitudeDeg}
             outdated={outdated}
+            paneHeight={paneHeight}
           />
         ) : (
           <p className="p-4 text-sm text-ink-faint">{t('landing.empty')}</p>

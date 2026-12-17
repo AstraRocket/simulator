@@ -370,8 +370,22 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
         await answerLandingZone(page);
         await openTool(page, TOOL.landing);
         await page.getByRole('button', { name: 'Estimate landing' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Estimate landing' }).click();
         await expect(page.getByText('Lands at')).toBeVisible({ timeout: 20_000 });
         await expect(page.getByText('90% land within')).toBeVisible();
+      },
+    },
+    {
+      name: 'Tools / Landing estimator / 3D',
+      open: async (page) => {
+        await answerOpenMeteo(page);
+        await answerLandingZone(page);
+        await openTool(page, TOOL.landing);
+        await page.getByRole('button', { name: 'Estimate landing' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Estimate landing' }).click();
+        await page.getByRole('button', { name: '3D', exact: true }).click({ timeout: 20_000 });
+        await expect(page.getByRole('button', { name: '5×', exact: true })).toBeVisible();
+        await page.getByRole('button', { name: '5×', exact: true }).click();
       },
     },
   ],

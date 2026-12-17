@@ -29,6 +29,8 @@ describe('estimateLanding', () => {
     expect(e.nominal.landing.east).toBeGreaterThan(0);
     expect(e.ellipse!.semiMajorM).toBeGreaterThan(0);
     expect(e.samples).toContainEqual(e.nominal.landing);
+    expect(e.byHour.map((h) => h.offset)).toEqual([...HOUR_OFFSETS]);
+    expect(e.byHour.find((h) => h.offset === 0)!.landings).toEqual([e.nominal.landing]);
   });
   it('uses only the hours the answer holds at its edges', () => {
     const e = estimateLanding({ ...site, variant: variant(), validUnix: start })!;

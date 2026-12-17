@@ -45,7 +45,7 @@ Where a rocket comes down, from a launch site, a forecast hour, an apogee and de
   - **Single**: one descent rate from apogee to the ground.
   - **Dual**: the drogue's rate from apogee down to the height the main opens, then the main's rate to the ground. The main has to open below apogee, and **Estimate landing** stays disabled until it does.
 
-Press **Estimate landing**. The inputs and the last result stay while you switch tabs, until the page is reloaded.
+Press **Estimate landing**. It asks first and names the limit, because part of the data comes from a [free service with limited use](./settings.md#altimetercloud-key). The inputs and the last result stay while you switch tabs, until the page is reloaded.
 
 ### How it works {#how-it-works}
 
@@ -66,6 +66,12 @@ Elsewhere, or when the ensemble cannot be fetched, the estimator flies 135 desce
 
 The landing zone is then the 2σ ellipse around where they land. It is a spread, not a probability. An hour near the start or end of the forecast has fewer hours around it, so it flies fewer descents.
 
+**Landings by hour.** The estimator also flies the main descent under the forecast for each hour from two before to two after the one you chose, with nothing else changed, to show what launching earlier or later does.
+
+**2D and 3D.** **2D** and **3D** over the map switch between the plan from above and the descent over the [landscape](./views-and-analysis.md#landscape): the hills around the site, the descent as a line, a dashed line for the climb it assumes straight up from the pad, pins at the pad and the landing, and the same zone, hour flags and hazard colors. Drag to orbit and scroll to zoom. Picking **3D** turns on **Satellite** (unless you already chose a layer) and **Terrain**, and either can be turned off again. There is no rocket, playback or wind arrows here; for those, design the rocket and use the [Landing](./views-and-analysis.md#where-it-landed) view.
+
+The 3D ground comes from finer height data than the estimate uses, so the line can end a little to one side of the chosen hour's flag. With the heights drawn 2×, 5× or 10× taller it can end well away from it. The numbers under the map are the estimate's and do not change.
+
 **Under the landings.** The estimator then looks up what is on the ground where the rocket may land, and gives the share of landings on each: water, roads, railways, power lines, trees of 3 m or taller, wind turbines (inside the rotor's reach) and ground steeper than 20°. The data comes from [AltimeterCloud](https://www.altimetercloud.com/), over a square of up to 10 km around the landings. It is a free service with limited use, which [your own free key](./settings.md#altimetercloud-key) raises.
 
 - This is not a safety check. The maps can be out of date or miss things, so look at the site yourself.
@@ -77,7 +83,7 @@ The ringed main landing flies on Open-Meteo's forecast and the zone on NOAA's en
 
 ### Read the result {#read-the-result}
 
-The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each descent and the landing zone around them. **Show hazards on the map** colors the ground by what is there, in the colors of the list below the map. Your choice is kept, and the **Landing** view's map shares it. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
+The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each descent and the landing zone around them. Each hour's landing is labeled with its time, in white with the hour you chose in blue, inside a dashed outline of two standard deviations. **Landing zone** and **Landings by hour** under the map turn each on or off, and **Show hazards on the map** colors the ground by what is there, in the colors of the list below the map. Your choices are kept, and the **Landing** view's map shares them. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
 
 Under the map:
 
@@ -89,6 +95,7 @@ Under the map:
 - **Ground at landing**: the ground's height there.
 - **Date / time**: the forecast hour, in the site's time zone.
 
+- **Hour**: each hour's landing, as distance and bearing from the pad.
 - **Under the landings**: the share on each hazard, and on any of them.
 
 The credits for Open-Meteo, AltimeterCloud and its sources are shown below them.

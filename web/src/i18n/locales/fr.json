@@ -433,7 +433,7 @@
     "hosting": "L'hébergeur de l'application peut conserver les journaux d'accès habituels d'un serveur web (adresse IP et horodatage, par exemple), comme tout site. L'application elle-même ne collecte rien.",
     "close": "Fermer",
     "weather": "L’application n’envoie de requêtes à Open-Meteo que lorsque vous le demandez : Récupérer dans la fenêtre Météo, une recherche dans Trouver un lieu, un calcul de l’Estimation d’atterrissage et Voler les heures autour de cette prévision. Elles contiennent les coordonnées et l’altitude du site de lancement, la date choisie, le nom de lieu saisi et votre clé Open-Meteo si vous en avez ajouté une ; Open-Meteo répond avec la prévision, l’altitude du terrain ou les lieux correspondants. Rien n’est envoyé autrement. Les requêtes n’identifient ni cette application ni le site qui l’héberge.",
-    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Le bouton 3D de la vue Atterrissage fait de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
+    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Les boutons 3D de la vue Atterrissage et de l'outil Estimation d’atterrissage font de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
     "altimeterCloud": "Estimation d’atterrissage et Prédire la zone d'atterrissage envoient aussi des requêtes à AltimeterCloud, pour les vents de l'ensemble et pour l'eau, les routes, les voies ferrées, les lignes électriques, les arbres, les éoliennes et le relief autour des atterrissages. Elles contiennent les coordonnées du site de lancement, la date et l'heure choisies, ainsi que le centre et la taille de la zone où la fusée peut atterrir. Elles ne contiennent pas votre conception et n'identifient ni cette application ni le site qui l'héberge. Elles contiennent votre clé AltimeterCloud si vous en avez ajouté une."
   },
   "help": {
@@ -2967,7 +2967,9 @@
     "outdated": "Le site, la date, l’heure, l’apogée ou les vitesses de descente ont changé depuis cette estimation. Appuyez sur Estimer l’atterrissage pour la mettre à jour.",
     "mapLabel": "Estimation d’atterrissage vue d’en haut, atterrissage à {{distance}} du pas de tir",
     "mapLabelSamples": "Estimations d’atterrissage vues d’en haut",
-    "ensembleNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{winds}} vents de l'ensemble pour {{time}}, chacun à cinq vitesses de descente jusqu'à 10% près. Les lignes contiennent 50%, 70% et 90% des atterrissages."
+    "ensembleNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{winds}} vents de l'ensemble pour {{time}}, chacun à cinq vitesses de descente jusqu'à 10% près. Les lignes contiennent 50%, 70% et 90% des atterrissages.",
+    "terrainScaled": "Hauteurs dessinées {{n}} fois plus grandes : la descente dessinée finit donc trop tôt ou trop tard. Les chiffres ci-dessous valent pour le terrain réel.",
+    "chosenHour": "(l’heure choisie)"
   },
   "tools": {
     "label": "Outils",
