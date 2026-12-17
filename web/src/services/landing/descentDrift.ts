@@ -32,8 +32,14 @@ export interface DriftInput {
   rateFactor?: number;
 }
 
+/** Where the descent is at a moment, with its height above the pad. */
+export interface DescentPoint extends GroundPoint {
+  aglM: number;
+  timeS: number;
+}
+
 export interface DriftResult {
-  path: GroundPoint[];
+  path: DescentPoint[];
   landing: GroundPoint;
   landingLatDeg: number;
   landingLonDeg: number;
@@ -68,7 +74,7 @@ export function descentDrift(input: DriftInput): DriftResult {
   let pos: GroundPoint = { east: 0, north: 0 };
   let msl = pad + plan.apogeeAglM;
   let t = 0;
-  const path: GroundPoint[] = [pos];
+  const path: DescentPoint[] = [{ ...pos, aglM: plan.apogeeAglM, timeS: 0 }];
   let floor = ground(pos);
   // Capped so ground that keeps rising under the drift cannot hold the loop open.
   for (let n = 0; msl > floor && n < 100_000; n++) {
@@ -81,7 +87,7 @@ export function descentDrift(input: DriftInput): DriftResult {
     pos = { east: pos.east + air.east * dt, north: pos.north + air.north * dt };
     msl -= step;
     t += dt;
-    path.push(pos);
+    path.push({ ...pos, aglM: msl - pad, timeS: t });
     floor = ground(pos);
   }
 

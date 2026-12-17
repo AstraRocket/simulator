@@ -45,7 +45,7 @@ Dónde baja un cohete a partir de un sitio de lanzamiento, una hora del pronóst
   - **Simple**: una sola velocidad de descenso desde el apogeo hasta el suelo.
   - **Doble**: la velocidad del piloto desde el apogeo hasta la altura a la que se abre el principal, y luego la velocidad del principal hasta el suelo. El principal tiene que abrirse por debajo del apogeo, y **Estimar aterrizaje** sigue desactivado hasta que así sea.
 
-Pulsa **Estimar aterrizaje**. Los datos y el último resultado se mantienen al cambiar de pestaña, hasta que se recarga la página.
+Pulsa **Estimar aterrizaje**. Antes pregunta e indica el límite, porque parte de los datos viene de un [servicio gratuito de uso limitado](./settings.md#altimetercloud-key). Los datos y el último resultado se mantienen al cambiar de pestaña, hasta que se recarga la página.
 
 ### Cómo funciona {#how-it-works}
 
@@ -66,6 +66,12 @@ En otros sitios, o cuando no se puede obtener el conjunto, el estimador vuela 13
 
 La zona de aterrizaje es entonces la elipse 2σ alrededor de donde aterrizan. Es una dispersión, no una probabilidad. Una hora cerca del principio o del final del pronóstico tiene menos horas alrededor, así que vuela menos descensos.
 
+**Aterrizajes por hora.** El estimador también vuela el descenso principal con el pronóstico de cada hora desde dos antes hasta dos después de la elegida, sin cambiar nada más, para mostrar qué cambia al lanzar antes o después.
+
+**2D y 3D.** **2D** y **3D**, sobre el mapa, cambian entre el plano visto desde arriba y el descenso sobre el [paisaje](./views-and-analysis.md#landscape): las colinas alrededor del sitio, el descenso como una línea, una línea discontinua para el ascenso que supone recto desde la plataforma, marcadores en la plataforma y en el aterrizaje, y la misma zona, banderas de las horas y colores de los peligros. Arrastra para orbitar y usa la rueda para acercar. Al elegir **3D** se activan **Satélite** (salvo que ya hayas elegido una capa) y **Terreno**, y puedes volver a desactivar cualquiera de los dos. Aquí no hay cohete, reproducción ni flechas de viento; para eso, diseña el cohete y usa la vista [Aterrizaje](./views-and-analysis.md#where-it-landed).
+
+El suelo 3D viene de datos de altura más finos que los de la estimación, así que la línea puede terminar un poco a un lado de la bandera de la hora elegida. Con las alturas dibujadas 2, 5 o 10 veces más altas puede terminar bastante lejos de ella. Los números bajo el mapa son los de la estimación y no cambian.
+
 **Bajo los aterrizajes.** Después, el estimador consulta qué hay en el suelo donde puede aterrizar el cohete, y da la parte de los aterrizajes que cae sobre cada cosa: agua, carreteras, vías férreas, líneas eléctricas, árboles de 3 m o más, aerogeneradores (dentro del alcance del rotor) y terreno de más de 20° de pendiente. Los datos vienen de [AltimeterCloud](https://www.altimetercloud.com/), sobre un cuadrado de hasta 10 km alrededor de los aterrizajes. Es un servicio gratuito de uso limitado, y [tu propia clave gratuita](./settings.md#altimetercloud-key) aumenta el límite.
 
 - No es una comprobación de seguridad. Los mapas pueden estar desactualizados o no incluir algo, así que mira el sitio tú mismo.
@@ -77,7 +83,7 @@ El aterrizaje principal, marcado con un anillo, vuela con el pronóstico de Open
 
 ### Leer el resultado {#read-the-result}
 
-El mapa se ve desde arriba, con la plataforma en el centro, el norte arriba y anillos de distancia como escala. Muestra la trayectoria del descenso, un anillo donde aterriza, un punto por cada descenso y la zona de aterrizaje alrededor. **Mostrar los peligros en el mapa** colorea el suelo según lo que hay, con los colores de la lista de debajo. Tu elección se recuerda, y el mapa de la vista **Aterrizaje** la comparte. Los botones **Ninguno**, **Satélite** y **Callejero** eligen lo que se dibuja debajo, igual que en la [traza en tierra](./views-and-analysis.md#ground-track-after-a-simulation).
+El mapa se ve desde arriba, con la plataforma en el centro, el norte arriba y anillos de distancia como escala. Muestra la trayectoria del descenso, un anillo donde aterriza, un punto por cada descenso y la zona de aterrizaje alrededor. El aterrizaje de cada hora lleva su hora al lado, en blanco y con la hora elegida en azul, dentro de un contorno discontinuo de dos desviaciones estándar. **Zona de aterrizaje** y **Aterrizajes por hora**, debajo del mapa, muestran u ocultan cada cosa, y **Mostrar los peligros en el mapa** colorea el suelo según lo que hay, con los colores de la lista de debajo. Tus elecciones se recuerdan, y el mapa de la vista **Aterrizaje** las comparte. Los botones **Ninguno**, **Satélite** y **Callejero** eligen lo que se dibuja debajo, igual que en la [traza en tierra](./views-and-analysis.md#ground-track-after-a-simulation).
 
 Debajo del mapa:
 
@@ -88,6 +94,7 @@ Debajo del mapa:
 - **Zona de aterrizaje (2σ)**: sin él, el tamaño de la elipse. Con una dispersión muy pequeña no se dibuja.
 - **Suelo en el aterrizaje**: la altura del suelo allí.
 - **Fecha / hora**: la hora del pronóstico, en la zona horaria del sitio.
+- **Hora**: el aterrizaje de cada hora, como distancia y rumbo desde la plataforma.
 - **Bajo los aterrizajes**: la parte sobre cada peligro, y sobre cualquiera de ellos.
 
 Debajo se muestran los créditos de Open-Meteo, de AltimeterCloud y de sus fuentes.

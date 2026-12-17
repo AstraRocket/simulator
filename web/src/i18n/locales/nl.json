@@ -433,7 +433,7 @@
     "hosting": "Wie de app host kan gewone toegangslogs van de webserver bewaren (zoals IP-adres en tijdstip), zoals elke website doet. De app zelf verzamelt niets.",
     "close": "Sluiten",
     "weather": "De app stuurt alleen verzoeken naar Open-Meteo als je daarom vraagt: Ophalen in het weervenster, een zoekopdracht in Plaats zoeken, een berekening van de Landingsschatting en De uren rond deze voorspelling vliegen. Ze bevatten de coördinaten en hoogte van de lanceerplaats, de gekozen datum, een plaatsnaam die je typt en je Open-Meteo-sleutel als je die hebt toegevoegd; Open-Meteo antwoordt met de voorspelling, de terreinhoogte of de gevonden plaatsen. Anders wordt er niets verzonden. De verzoeken noemen deze app en de site waarop die draait niet.",
-    "maps": "Kaarten staan uit tot je een laag kiest. De camera Landschap van het 3D-pad zet satellietbeelden en terrein aan wanneer je hem kiest. De knop 3D van de weergave Landing doet hetzelfde. Satelliet- en stratenbeelden komen van Esri, en het terrein van het 3D-pad, zodra je het aanzet, van de Mapzen-terreintegels op Amazon Web Services. Die verzoeken bevatten de kaartcoördinaten van het getekende gebied, die de lanceerplek aanduiden, en je Esri-sleutel als je er een hebt toegevoegd. Verder wordt niets verzonden.",
+    "maps": "Kaarten staan uit tot je een laag kiest. De camera Landschap van het 3D-pad zet satellietbeelden en terrein aan wanneer je hem kiest. De knoppen 3D van de weergave Landing en het hulpmiddel Landingsschatting doen hetzelfde. Satelliet- en stratenbeelden komen van Esri, en het terrein van het 3D-pad, zodra je het aanzet, van de Mapzen-terreintegels op Amazon Web Services. Die verzoeken bevatten de kaartcoördinaten van het getekende gebied, die de lanceerplek aanduiden, en je Esri-sleutel als je er een hebt toegevoegd. Verder wordt niets verzonden.",
     "altimeterCloud": "Landingsschatting en Landingszone voorspellen sturen ook verzoeken naar AltimeterCloud, voor de ensemblewinden en voor water, wegen, spoorlijnen, hoogspanningslijnen, bomen, windturbines en terrein rond de landingen. Ze bevatten de coördinaten van de lanceerplek, de gekozen datum en het uur, en het midden en de grootte van het gebied waar de raket kan landen. Ze bevatten je ontwerp niet en maken niet bekend welke app dit is of welke site haar host. Ze bevatten je AltimeterCloud-sleutel als je er een hebt toegevoegd."
   },
   "help": {
@@ -2955,7 +2955,9 @@
     "outdated": "De lanceerplaats, datum, het uur, het apogeum of de daalsnelheden zijn gewijzigd sinds deze schatting. Druk op Landing schatten om die bij te werken.",
     "mapLabel": "Landingsschatting van bovenaf, landing op {{distance}} van het platform",
     "mapLabelSamples": "Landingsschattingen van bovenaf",
-    "ensembleNote": "Een schatting uit ingevulde daalsnelheden. De zone omvat {{descents}} afdalingen: {{winds}} ensemblewinden voor {{time}}, elk met vijf daalsnelheden tot 10% hoger en lager. De lijnen omvatten 50%, 70% en 90% van de landingen."
+    "ensembleNote": "Een schatting uit ingevulde daalsnelheden. De zone omvat {{descents}} afdalingen: {{winds}} ensemblewinden voor {{time}}, elk met vijf daalsnelheden tot 10% hoger en lager. De lijnen omvatten 50%, 70% en 90% van de landingen.",
+    "terrainScaled": "Hoogten {{n}}× hoger getekend, dus de getekende daling eindigt te vroeg of te laat. De getallen hieronder gelden voor het echte terrein.",
+    "chosenHour": "(het gekozen uur)"
   },
   "tools": {
     "label": "Gereedschap",

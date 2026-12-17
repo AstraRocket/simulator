@@ -55,7 +55,7 @@ export function LandingMap({
   const { settings, update } = useSettings();
   const showHazards = settings.landingHazards;
   // Either can be turned off while the other is there to see; one alone is always drawn.
-  const both = zones.length > 0 && hours.length > 0;
+  const both = (zones.length > 0 || ellipse !== null) && hours.length > 0;
   const showZone = !both || settings.flightZone;
   const showHours = !both || settings.landingHours;
 
@@ -100,7 +100,7 @@ export function LandingMap({
           return (
             <>
               {hazards && showHazards && <HazardLayer map={hazards} extent={extent} g={g} />}
-              {zone.length > 2 && <ZoneEllipse points={poly(zone)} color={token('warn-500')} />}
+              {showZone && zone.length > 2 && <ZoneEllipse points={poly(zone)} color={token('warn-500')} />}
               {showZone && (
                 <>
                   <SampleDots samples={samples} color={token('warn-300')} mapOn={mapOn} X={X} Y={Y} />

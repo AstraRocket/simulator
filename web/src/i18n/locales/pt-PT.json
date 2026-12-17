@@ -433,7 +433,7 @@
     "hosting": "Quem aloja a aplicação pode manter registos de acesso comuns de servidor web (como o endereço IP e a hora), como qualquer sítio faz. A aplicação em si não recolhe nada.",
     "close": "Fechar",
     "weather": "A aplicação só envia pedidos para o Open-Meteo quando o pede: Obter na janela de meteorologia, uma pesquisa em Encontrar um local, uma execução da Estimativa de aterragem e Voar as horas em torno desta previsão. Levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de local que escrever e a sua chave do Open-Meteo, se tiver adicionado uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os locais encontrados. Fora disso, nada é enviado. Os pedidos não identificam esta aplicação nem o site que a disponibiliza.",
-    "maps": "Os mapas ficam desligados até escolher uma camada. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. O botão 3D da vista Aterragem faz o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
+    "maps": "Os mapas ficam desligados até escolher uma camada. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. Os botões 3D da vista Aterragem e da ferramenta Estimativa de aterragem fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
     "altimeterCloud": "Estimativa de aterragem e Prever a zona de aterragem também enviam pedidos à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as vias férreas, as linhas elétricas, as árvores, as turbinas eólicas e o terreno à volta das aterragens. Levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguetão pode aterrar. Não levam o seu desenho nem identificam esta aplicação ou o site que a aloja. Levam a sua chave da AltimeterCloud, se tiver adicionado uma."
   },
   "help": {
@@ -2967,7 +2967,9 @@
     "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Carregue em Estimar aterragem para a atualizar.",
     "mapLabel": "Estimativa de aterragem vista de cima, aterragem a {{distance}} da plataforma",
     "mapLabelSamples": "Estimativas de aterragem vistas de cima",
-    "ensembleNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% das aterragens."
+    "ensembleNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% das aterragens.",
+    "terrainScaled": "Alturas desenhadas {{n}}× mais altas, por isso a descida desenhada termina cedo ou tarde demais. Os números abaixo são do terreno real.",
+    "chosenHour": "(a hora escolhida)"
   },
   "tools": {
     "label": "Ferramentas",

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { CanvasProps } from '@react-three/fiber';
 import { extentCenter, extentLength, type Placement } from './body/bodyMotion';
 import { trackPositionAt, type FlightTrack } from './flightTrack';
 
@@ -26,6 +27,14 @@ export interface CameraPose {
 }
 
 export const BASE_FOV = 42;
+
+/** The canvas every flight scene is drawn on. */
+export const SCENE_CANVAS = {
+  camera: { position: [0, 22, 48], fov: BASE_FOV },
+  // Neutral tone mapping, as the 3D model: ACES turns a lit saturated blue purple. The true-size views see
+  // millimeters and kilometers in one frame.
+  gl: { preserveDrawingBuffer: true, toneMapping: THREE.NeutralToneMapping, logarithmicDepthBuffer: true },
+} satisfies CanvasProps;
 const ONBOARD_FOV = 75;
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -89,21 +98,26 @@ const across = new THREE.Vector3();
 const above = new THREE.Vector3();
 const toward = new THREE.Vector3();
 
-/** Frames the whole box, whatever the window's shape. */
-export function overviewPose(box: THREE.Box3, aspect: number, out: CameraPose): CameraPose {
-  box.getCenter(out.target);
-  basis.lookAt(OVERVIEW_DIR, across.set(0, 0, 0), UP).extractBasis(across, above, toward);
+/** How far from `target`, the way `dir` points, the whole box is in view, whatever the window's shape. */
+export function framingDistance(box: THREE.Box3, target: THREE.Vector3, dir: THREE.Vector3, aspect: number): number {
+  basis.lookAt(dir, across.set(0, 0, 0), UP).extractBasis(across, above, toward);
   const tanV = halfTan(BASE_FOV);
   const tanH = tanV * Math.max(aspect, 0.1);
   let distance = 0;
   for (let i = 0; i < 8; i++) {
     corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
-    corner.sub(out.target);
+    corner.sub(target);
     const wide = Math.abs(corner.dot(across)) / tanH;
     const tall = Math.abs(corner.dot(above)) / tanV;
     distance = Math.max(distance, corner.dot(toward) + Math.max(wide, tall));
   }
-  distance *= OVERVIEW_MARGIN;
+  return distance * OVERVIEW_MARGIN;
+}
+
+/** Frames the whole box. */
+export function overviewPose(box: THREE.Box3, aspect: number, out: CameraPose): CameraPose {
+  box.getCenter(out.target);
+  const distance = framingDistance(box, out.target, OVERVIEW_DIR, aspect);
   out.eye.copy(OVERVIEW_DIR).multiplyScalar(distance).add(out.target);
   out.up.copy(UP);
   out.fov = BASE_FOV;

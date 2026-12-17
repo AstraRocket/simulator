@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useElementResize } from '../common/useElementResize';
 import { useTabs } from '../common/useTabs';
 import { LandingEstimator } from './LandingEstimator';
 import { ParachuteTool } from './ParachuteTool';
@@ -23,6 +24,10 @@ export function ToolsPane() {
   const tools = [...TOOLS].sort((x, y) => t(`tools.tool_${x}`).localeCompare(t(`tools.tool_${y}`), i18n.language));
   const tabs = useTabs(tools, tool, setTool);
   const gl = graphics3d();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  // On a narrow screen the page scrolls, not the pane, and the pane is as tall as what is in it.
+  useElementResize(panelRef, (r) => setHeight(Math.min(r.height, window.innerHeight)));
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div
@@ -45,12 +50,13 @@ export function ToolsPane() {
       </div>
       <div
         {...tabs.panel}
+        ref={panelRef}
         // The dashboard and Photo Studio fill the pane and scroll their own parts.
         className={
           tool === 'motors' || tool === 'photo' ? 'flex min-h-0 flex-1 flex-col' : 'min-h-0 flex-1 overflow-auto p-3'
         }
       >
-        {tool === 'landing' && <LandingEstimator />}
+        {tool === 'landing' && <LandingEstimator paneHeight={height} />}
         {tool === 'chute' && <ParachuteTool />}
         {tool === 'flutter' && <FlutterTool />}
         {tool === 'ejection' && <EjectionTool />}

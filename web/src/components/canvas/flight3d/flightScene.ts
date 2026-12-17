@@ -180,6 +180,23 @@ export function flightVideoNaming(designName: string): { base: string; title: st
   return { base: exportFilename([designName, 'flight'], '').slice(0, -1), title: designName };
 }
 
+/** What the ground is laid out for. */
+export interface FlightReach {
+  unitsPerMeter: number;
+  apogeeM: number;
+  /** Where each body comes down, in scene units. */
+  ends: readonly THREE.Vector3[];
+}
+
+export const flightReach = (scene: FlightScene): FlightReach => ({
+  unitsPerMeter: scene.unitsPerMeter,
+  apogeeM: scene.alts[scene.apogeeIdx] ?? 0,
+  ends: scene.tracks.flatMap(({ scenePts, landY }) => {
+    const end = last(scenePts);
+    return end ? [end.clone().setY(landY ?? 0)] : [];
+  }),
+});
+
 export function flightMiddle(scene: FlightScene): THREE.Vector3 {
   const box = new THREE.Box3();
   for (const t of scene.tracks) for (const p of t.scenePts) box.expandByPoint(p);

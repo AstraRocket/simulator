@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fmtDegrees, fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
+import { fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
 import { unitScope } from '../../../prefs/units';
 import {
-  setLandingIn3d,
   useLandingHoursFor,
   useLandingIn3d,
   useLandingZoneFor,
@@ -11,17 +10,16 @@ import {
 } from '../../../state/landingZoneStore';
 import type { ResultFlight } from '../../../services/flight/simulations';
 import { flightBranches } from '../../../services/flight/flightColumns';
-import { refusalKeys, type HourLanding } from '../../../services/flight/forecastHours';
-import { bearingFromPad, distanceFromPad, landedPoint, trackPoints } from '../../../services/flight/groundTrack';
+import { landedPoint, trackPoints } from '../../../services/flight/groundTrack';
 import { insideZones } from '../../../services/landing/landingZones';
-import { rememberLandscape } from '../../../services/map/tileLayer';
 import { fmtSiteTime, stageLabel } from '../../../i18n/format';
 import { RadioGroup } from '../../common/RadioGroup';
 import { TermRow } from '../../common/TermRow';
 import { AltimeterCloudCredit, LandingHazards } from '../../common/LandingHazards';
+import { HourTable } from '../../common/HourTable';
 import { LandingMap } from '../../common/map/LandingMap';
-import { hourLabel, hourMarks } from '../../common/map/hourMarks';
-import { mapButtonClass } from '../../common/map/mapButton';
+import { hourMarks } from '../../common/map/hourMarks';
+import { MapOr3d } from '../../common/map/MapOr3d';
 import { Landing3D } from './Landing3D';
 
 const card = 'space-y-2 rounded-xl bg-surface p-3 ring-1 ring-line/10';
@@ -71,7 +69,7 @@ export function LandingResults({
       )}
       {landing || marks.length > 0 || outlook ? (
         <>
-          <MapOr3d in3d={in3d} />
+          <MapOr3d />
           {in3d ? (
             <Landing3D flight={flight} stage={picked} onStage={setStage} paneHeight={paneHeight} />
           ) : (
@@ -95,7 +93,7 @@ export function LandingResults({
       )}
       {hours && (
         <div className={card}>
-          <HourTable hours={hours} stage={picked} timezone={timezone} />
+          <HourTable hours={hours} stage={picked} timezone={timezone} chosen={t('env.landing.flownHour')} />
         </div>
       )}
       {zone && (
@@ -118,26 +116,6 @@ export function LandingResults({
   );
 }
 
-function MapOr3d({ in3d }: { in3d: boolean }) {
-  const { t } = useTranslation();
-  const show = (next: boolean) => {
-    if (next && !in3d) rememberLandscape();
-    setLandingIn3d(next);
-  };
-  return (
-    <div className="flex justify-center">
-      <div className="flex overflow-hidden rounded-md ring-1 ring-shade/40">
-        <button onClick={() => show(false)} aria-pressed={!in3d} className={mapButtonClass(!in3d)}>
-          {t('view.2d')}
-        </button>
-        <button onClick={() => show(true)} aria-pressed={in3d} className={mapButtonClass(in3d)}>
-          {t('view.3d')}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ZoneSource({ zone, timezone }: { zone: Zone; timezone: string | undefined }) {
   const { t } = useTranslation();
   const { flights, winds, refused } = zone.flights;
@@ -148,67 +126,6 @@ function ZoneSource({ zone, timezone }: { zone: Zone; timezone: string | undefin
       </p>
       {refused > 0 && <p className="text-xs text-warn-400">{t('env.landing.zone.refused', { winds: refused })}</p>}
       <AltimeterCloudCredit />
-    </>
-  );
-}
-
-function HourTable({
-  hours,
-  stage,
-  timezone,
-}: {
-  hours: readonly HourLanding[];
-  stage: number;
-  timezone: string | undefined;
-}) {
-  const { t } = useTranslation();
-  const u = useUnits();
-  const dist = u.at(unitScope('sim', 'downrange'), 'distance');
-  return (
-    <>
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="text-left text-ink-muted">
-            <th className="font-normal">{t('env.landing.hour')}</th>
-            <th className="font-normal">{t('landing.distance')}</th>
-            <th className="font-normal">{t('landing.bearing')}</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums text-ink-strong">
-          {hours.map((h) => {
-            const p = h.landings[stage];
-            const refused = refusalKeys(h).map((k) => t(k));
-            return (
-              <tr key={h.offset} className={h.offset === 0 ? 'text-accent-300' : ''}>
-                <td>
-                  {hourLabel(h.validMs, timezone)}
-                  {h.offset === 0 && <span className="ml-1 text-ink-muted">{t('env.landing.flownHour')}</span>}
-                </td>
-                {refused.length ? (
-                  // One line per reason, so no locale's list separator is spliced in.
-                  <td colSpan={2} className="text-ink-muted">
-                    {refused.map((r) => (
-                      <span key={r} className="block">
-                        {r}
-                      </span>
-                    ))}
-                  </td>
-                ) : p ? (
-                  <>
-                    <td>{fmtGroundDistance(dist, distanceFromPad(p))}</td>
-                    <td>{fmtDegrees(u, bearingFromPad(p))}</td>
-                  </>
-                ) : (
-                  <td colSpan={2} className="text-ink-muted">
-                    {t('flight.notLanded')}
-                  </td>
-                )}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="text-xs text-ink-muted">{t('env.landing.hoursNote')}</p>
     </>
   );
 }

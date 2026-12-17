@@ -31,13 +31,16 @@ function decal(canvas: HTMLCanvasElement, center: GroundPoint, halfM: number): D
   return { texture, center, halfM };
 }
 
+/** A zone's outline, whatever made it. */
+export type ZoneLines = Pick<LandingZone, 'lines'>;
+
 export function hazardDecal(map: HazardMap): Decal | null {
   const canvas = paintHazards(map, map.center, map.halfM, HAZARD_PX);
   return canvas && decal(canvas, map.center, map.halfM);
 }
 
 /** Where a line due east at `north` is inside the zone, as pairs of easts; the zone may be in several pieces. */
-export function zoneSpans(zone: LandingZone, north: number): [from: number, to: number][] {
+export function zoneSpans(zone: ZoneLines, north: number): [from: number, to: number][] {
   const cuts = zone.lines
     .filter(([a, b]) => a.north > north !== b.north > north)
     .map(([a, b]) => a.east + ((north - a.north) / (b.north - a.north)) * (b.east - a.east))
@@ -45,7 +48,7 @@ export function zoneSpans(zone: LandingZone, north: number): [from: number, to: 
   return Array.from({ length: Math.floor(cuts.length / 2) }, (_, i) => [cuts[2 * i]!, cuts[2 * i + 1]!]);
 }
 
-export function zoneDecal(zones: readonly LandingZone[], landings: readonly GroundPoint[]): Decal | null {
+export function zoneDecal(zones: readonly ZoneLines[], landings: readonly GroundPoint[]): Decal | null {
   const all = [...zones.flatMap((z) => z.lines.flat()), ...landings];
   if (!all.length) return null;
   const box = new THREE.Box2().setFromPoints(all.map((p) => new THREE.Vector2(p.east, p.north)));

@@ -3,7 +3,9 @@ import { fmtDegrees, fmtGroundDistance, useUnits } from '../../prefs/useUnits';
 import { insideZones } from '../../services/landing/landingZones';
 import type { LandingRun } from '../../services/landing/landingEstimate';
 import { QNum } from '../sim/QNum';
-import { LandingMap } from '../common/map/LandingMap';
+import { useLandingIn3d } from '../../state/landingZoneStore';
+import { EstimateMap } from './EstimateMap';
+import { HourTable } from '../common/HourTable';
 import { CardGroup } from '../common/CardGroup';
 import { TermRow } from '../common/TermRow';
 import { AltimeterCloudCredit, LandingHazards } from '../common/LandingHazards';
@@ -96,33 +98,26 @@ export function LandingResult({
   latitudeDeg,
   longitudeDeg,
   outdated,
+  paneHeight,
 }: {
   run: LandingRun;
   estimate: NonNullable<LandingRun['estimate']>;
   latitudeDeg: number;
   longitudeDeg: number;
   outdated: boolean;
+  paneHeight?: number | undefined;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
   const dist = u.plain('distance');
   const fmtM = (m: number) => fmtGroundDistance(dist, m);
   const outlook = run.outlooks.bodies[0];
+  const in3d = useLandingIn3d();
   const validTime = fmtSiteTime(run.validUnix * 1000, run.answer.timezone);
   return (
     <>
       {outdated && <p className="text-xs text-warn-400">{t('landing.outdated')}</p>}
-      <LandingMap
-        latitudeDeg={latitudeDeg}
-        longitudeDeg={longitudeDeg}
-        path={e.nominal.path}
-        landing={e.nominal.landing}
-        samples={e.samples}
-        ellipse={e.ensemble ? null : e.ellipse}
-        zones={e.ensemble ? outlook?.zones : undefined}
-        hazards={run.outlooks.hazardMap}
-        distanceUnit={dist}
-      />
+      <EstimateMap run={run} latitudeDeg={latitudeDeg} longitudeDeg={longitudeDeg} paneHeight={paneHeight} />
       <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-2 rounded-xl bg-surface p-3 text-xs ring-1 ring-line/10">
         <TermRow label={t('landing.lands')}>{formatCoord(e.nominal.landingLatDeg, e.nominal.landingLonDeg, 5)}</TermRow>
         <TermRow label={t('landing.distance')}>{fmtM(e.nominal.distanceM)}</TermRow>
@@ -151,10 +146,13 @@ export function LandingResult({
           : t('landing.estimateNote', { descents: e.samples.length, hours: e.hours })}
       </p>
       {e.ensemble && outlook && !insideZones(e.nominal.landing, outlook.zones) && (
-        <p className="text-xs text-warn-400">{t('outlook.outside')}</p>
+        <p className="text-xs text-warn-400">{t(in3d ? 'outlook.outsidePinned' : 'outlook.outside')}</p>
       )}
       {!run.terrain && <p className="text-xs text-warn-400">{t('landing.flatGround')}</p>}
       {run.answer.endpoint === 'archive' && <p className="text-xs text-warn-400">{t('landing.surfaceWindOnly')}</p>}
+      <div className="space-y-2 rounded-xl bg-surface p-3 ring-1 ring-line/10">
+        <HourTable hours={e.byHour} stage={0} timezone={run.answer.timezone} chosen={t('landing.chosenHour')} />
+      </div>
       <div className="rounded-xl bg-surface p-3 ring-1 ring-line/10">
         <LandingHazards hazards={outlook?.hazards ?? null} />
       </div>

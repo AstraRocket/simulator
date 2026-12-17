@@ -433,7 +433,7 @@
     "hosting": "Whoever hosts the app may keep standard web-server access logs (such as IP address and timestamp), as any website does. The app itself collects nothing.",
     "close": "Close",
     "weather": "The app sends requests to Open-Meteo only when you ask: Fetch in the Weather dialog, a search in Find a place, a run of the Landing estimator, and Fly the hours around this forecast. They carry the launch site’s coordinates and elevation, the chosen date, any place name you type, and your Open-Meteo key if you added one; Open-Meteo answers with the forecast, the ground elevation or the matching places. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
-    "maps": "Maps are off until you choose a layer. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The Landing view's 3D button does the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
+    "maps": "Maps are off until you choose a layer. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The 3D buttons of the Landing view and the Landing estimator do the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
     "altimeterCloud": "The Landing estimator and Predict the landing zone also send requests to AltimeterCloud, for the ensemble winds and for the water, roads, railways, power lines, trees, wind turbines and terrain around the landings. They carry the launch site's coordinates, the chosen date and hour, and the middle and size of the area the rocket may land in. They do not carry your design, and they do not identify this app or the site hosting it. They carry your AltimeterCloud key if you added one."
   },
   "help": {
@@ -2955,7 +2955,9 @@
     "outdated": "The site, date, hour, apogee or descent rates have changed since this estimate. Press Estimate landing to update it.",
     "mapLabel": "Landing estimate seen from above, landing {{distance}} from the pad",
     "mapLabelSamples": "Landing estimates seen from above",
-    "ensembleNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{winds}} ensemble winds for {{time}}, each at five descent rates up to 10% either way. The lines hold 50%, 70% and 90% of the landings."
+    "ensembleNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{winds}} ensemble winds for {{time}}, each at five descent rates up to 10% either way. The lines hold 50%, 70% and 90% of the landings.",
+    "terrainScaled": "Heights drawn {{n}}× taller, so the descent drawn ends early or late. The numbers below are for the real ground.",
+    "chosenHour": "(the hour you chose)"
   },
   "tools": {
     "label": "Tools",

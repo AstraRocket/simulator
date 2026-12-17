@@ -279,49 +279,55 @@ function TreeToolbar({
     (g) => g.items.length > 0,
   );
   if (!onAdd && !onAddStage && !onScale) return null;
-  // These three are about 253px wide, which sets TREE_PANE_MIN.
+  // Equal columns, as wide as the longest label. A pane too narrow for that gives up equal widths before it cuts a label.
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-2">
+    <div className="mb-2 grid w-fit max-w-full auto-cols-[1fr] grid-flow-col gap-1.5">
       {onAddStage && (
         <button
           onClick={onAddStage}
           title={t('tree.addStageTitle')}
-          className="whitespace-nowrap rounded-md bg-raised px-2.5 py-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 hover:bg-elevated"
+          className="h-7 whitespace-nowrap rounded-md bg-raised px-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 hover:bg-elevated"
         >
           {t('tree.addStage')}
         </button>
       )}
       {onAdd && (
-        <select
-          value=""
-          disabled={groups.length === 0}
-          onChange={(e) => {
-            const v = e.target.value as ComponentType;
-            if (v) onAdd(v);
-            e.currentTarget.value = '';
-          }}
-          className="rounded-md bg-raised px-2.5 py-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 focus:outline-none focus:ring-accent-500 disabled:text-ink-dim"
-          title={
-            groups.length ? t('tree.canHost', { parent: parentLabel }) : t('tree.cantHost', { parent: parentLabel })
-          }
-        >
-          <option value="">{t('tree.add')}</option>
-          {groups.map((g) => (
-            <optgroup key={g.group} label={t(`tree.${g.group}`)}>
-              {g.items.map((ty) => (
-                <option key={ty} value={ty}>
-                  {typeLabel(ty, t)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <div className="relative h-7">
+          {/* Sizes the column: a select is as wide as its longest option, not its label. */}
+          <span aria-hidden className="invisible block whitespace-nowrap pl-2.5 pr-6.5 text-xs font-medium">
+            {t('tree.add')}
+          </span>
+          <select
+            value=""
+            disabled={groups.length === 0}
+            onChange={(e) => {
+              const v = e.target.value as ComponentType;
+              if (v) onAdd(v);
+              e.currentTarget.value = '';
+            }}
+            className="absolute inset-0 h-7 w-full rounded-md bg-raised px-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 focus:outline-none focus:ring-accent-500 disabled:text-ink-dim"
+            title={
+              groups.length ? t('tree.canHost', { parent: parentLabel }) : t('tree.cantHost', { parent: parentLabel })
+            }
+          >
+            <option value="">{t('tree.add')}</option>
+            {groups.map((g) => (
+              <optgroup key={g.group} label={t(`tree.${g.group}`)}>
+                {g.items.map((ty) => (
+                  <option key={ty} value={ty}>
+                    {typeLabel(ty, t)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
       )}
       {onScale && (
         <button
           onClick={onScale}
           title={t('scale.title')}
-          className="whitespace-nowrap rounded-md bg-raised px-2.5 py-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 hover:bg-elevated"
+          className="h-7 whitespace-nowrap rounded-md bg-raised px-1.5 text-xs font-medium text-accent-300 ring-1 ring-line/10 hover:bg-elevated"
         >
           {t('tree.scale')}
         </button>

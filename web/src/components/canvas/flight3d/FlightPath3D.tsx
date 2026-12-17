@@ -15,11 +15,9 @@ import { eventPills, flightStageNames, flightVideoNaming } from './flightScene';
 import { useWorkspaceStore, selectDesignName } from '../../../state/store';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
-import { TILE_SOURCES } from '../../../services/map/slippyMap';
-import { LAYERS } from '../../common/map/mapStyle';
-import { MapCredit, TileLayerButtons } from '../../common/map/MapParts';
+import { MapCredit } from '../../common/map/MapParts';
 import { useFold } from './useFold';
-import { FoldButton } from './FoldButton';
+import { LayersPanel } from './LayersPanel';
 import { PhaseLegend } from './PhaseLegend';
 import type { LaunchConditions } from '../../../services/design/orkTree';
 import { LandscapePanel } from './LandscapePanel';
@@ -34,7 +32,7 @@ import { canSpeak, useFlightVoice, type Callout } from './useFlightVoice';
 import { canRecordVideo, captionAt } from '../../../services/exports/flightVideo';
 import { landedOnTerrain } from './useFlightTerrain';
 import { useFlightLand } from './useFlightLand';
-import { TerrainCredits, TerrainPanel } from './FlightTerrainParts';
+import { GroundCredits, TerrainPanel } from './FlightTerrainParts';
 
 // Seconds of video each event's caption stays up.
 const CALLOUT_HOLD_S = 2.5;
@@ -217,33 +215,19 @@ export function FlightPath3D({
         {fold.shown && <PhaseLegend />}
         <FlightDial roseRef={roseRef} wind={wind} />
       </div>
-      <div
-        className={`absolute left-3 top-16 flex flex-col items-start gap-1 ${fold.small ? 'max-h-[calc(100%-14rem)] overflow-y-auto' : ''}`}
+      <LayersPanel
+        fold={fold}
+        ground={site && ground}
+        terrain={<TerrainPanel terrain={terrain} result={result} scene={trueScene} names={names} />}
+        className={`top-16 ${fold.small ? 'max-h-[calc(100%-14rem)] overflow-y-auto' : ''}`}
       >
-        {fold.small && (
-          <FoldButton open={fold.open} onToggle={fold.setOpen} label={t('flight.panels')}>
-            {t('flight.panels')}
-          </FoldButton>
-        )}
-        {fold.shown && site && (
-          <>
-            <TileLayerButtons layers={LAYERS} value={ground.layer} onPick={ground.pick} className="" />
-            <TerrainPanel terrain={terrain} result={result} scene={trueScene} names={names} />
-          </>
-        )}
-        {fold.shown && <LandscapePanel {...panel} />}
-      </div>
+        <LandscapePanel {...panel} />
+      </LayersPanel>
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-end gap-1">
-        {mapSource && <MapCredit className="">{TILE_SOURCES[mapSource].attribution}</MapCredit>}
-        <TerrainCredits terrain={terrain} />
+        <GroundCredits ground={ground} mapSource={mapSource} terrain={terrain} />
         {recorder.error && (
           <MapCredit warn className="">
             {t('flight.recordFailed', { message: recorder.error })}
-          </MapCredit>
-        )}
-        {ground.source && ground.imagery === 'unavailable' && (
-          <MapCredit warn className="">
-            {t('map.offline')}
           </MapCredit>
         )}
         <FlightPlaybackBar

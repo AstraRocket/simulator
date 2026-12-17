@@ -1,4 +1,5 @@
 import { driftEllipse, type DriftEllipse } from '../flight/driftEllipse';
+import type { HourLanding } from '../flight/forecastHours';
 import { distanceFromPad, type GroundPoint } from '../flight/groundTrack';
 import {
   fetchElevation,
@@ -39,6 +40,8 @@ export interface LandingEstimate {
   samples: GroundPoint[];
   ellipse: DriftEllipse | null;
   hours: number;
+  /** The chosen hour and those around it, each with its own wind and nothing else changed. */
+  byHour: HourLanding[];
   /** The ensemble the samples flew in place of the fixed wind changes, or null when none is held. */
   ensemble: { winds: number; validUnix: number } | null;
 }
@@ -57,6 +60,15 @@ export function estimateLanding(q: {
   const chosen = windAt(q.variant, q.validUnix);
   if (!chosen) return null;
   const nominal = descentDrift({ ...base, wind: chosen });
+  const winds = HOUR_OFFSETS.flatMap((offset) => {
+    const wind = offset === 0 ? chosen : windAt(q.variant, q.validUnix + offset * 3600);
+    return wind ? [{ offset, wind }] : [];
+  });
+  const byHour = winds.map(({ offset, wind }) => ({
+    offset,
+    validMs: (q.validUnix + offset * 3600) * 1000,
+    landings: [offset === 0 ? nominal.landing : descentDrift({ ...base, wind }).landing],
+  }));
   if (q.ensemble) {
     const { members, validUnix } = q.ensemble;
     const flown = members.flatMap((levels) => {
@@ -64,14 +76,10 @@ export function estimateLanding(q: {
       return ENSEMBLE_RATE_FACTORS.map((rateFactor) => descentDrift({ ...base, wind, rateFactor }).landing);
     });
     const ensemble = { winds: members.length, validUnix };
-    return { nominal, samples: flown, ellipse: driftEllipse(flown), hours: 1, ensemble };
+    return { nominal, samples: flown, ellipse: driftEllipse(flown), hours: 1, byHour, ensemble };
   }
   const samples: GroundPoint[] = [];
-  let hours = 0;
-  for (const dh of HOUR_OFFSETS) {
-    const wind = dh === 0 ? chosen : windAt(q.variant, q.validUnix + dh * 3600);
-    if (!wind) continue;
-    hours++;
+  for (const { wind } of winds) {
     for (const speedFactor of SPEED_FACTORS) {
       for (const directionOffsetDeg of DIRECTION_OFFSETS_DEG) {
         for (const rateFactor of RATE_FACTORS) {
@@ -80,7 +88,7 @@ export function estimateLanding(q: {
       }
     }
   }
-  return { nominal, samples, ellipse: driftEllipse(samples), hours, ensemble: null };
+  return { nominal, samples, ellipse: driftEllipse(samples), hours: winds.length, byHour, ensemble: null };
 }
 
 // Re-based to the pad: the terrain model and a surveyed altitude disagree by meters.

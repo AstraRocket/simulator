@@ -135,11 +135,10 @@ function useTerrainField(site: Site, radiusM: number, on: boolean, samples?: num
   return { status, failure, field };
 }
 
-/** The ground under the flight, whether it is on, and how tall to draw it. */
-function useFlightTerrain(site: Site, radiusM: number) {
+/** Whether the ground is on and how tall to draw it, kept for the session. */
+function useTerrainChoice() {
   const [on, setOn] = useState(groundTerrain);
   const [scale, setScaleState] = useState(groundTerrainScale);
-  const ground = useTerrainField(site, radiusM, on);
   const toggle = (next: boolean) => {
     rememberGroundTerrain(next);
     setOn(next);
@@ -148,7 +147,13 @@ function useFlightTerrain(site: Site, radiusM: number) {
     rememberGroundTerrainScale(next);
     setScaleState(next);
   };
-  return { on, toggle, scale, setScale, ...ground };
+  return { on, toggle, scale, setScale };
+}
+
+/** The ground under the flight, whether it is on, and how tall to draw it. */
+function useFlightTerrain(site: Site, radiusM: number) {
+  const choice = useTerrainChoice();
+  return { ...choice, ...useTerrainField(site, radiusM, choice.on) };
 }
 
 // Meters either side of the pad, unless the flight goes farther.
@@ -162,6 +167,33 @@ export interface WideGround {
   field: TerrainField | null;
 }
 
+/** The wide ground, as drawn; `near` stands in for its heights until they load. */
+function useWideGround(
+  site: Site,
+  reachM: number,
+  { on, scale }: { on: boolean; scale: number },
+  wanted: boolean,
+  near: TerrainField | null,
+) {
+  const spread = site !== null && (wanted || on);
+  const halfWidthM = Math.max(LANDSCAPE_HALF_M, reachM * 2);
+  const far = useTerrainField(site, halfWidthM, on, LANDSCAPE_SAMPLES);
+  const shown = far.field ?? near;
+  const drawn = useMemo(() => (shown ? scaleTerrain(shown, scale) : null), [shown, scale]);
+  const wide = useMemo(
+    (): WideGround | null => (spread ? { halfWidthM, field: drawn } : null),
+    [spread, halfWidthM, drawn],
+  );
+  return { far, drawn, wide };
+}
+
+/** The wide ground for a landing with no flight behind it, reaching twice as far as `reachM`. */
+export function useWideTerrain(site: Site, reachM: number) {
+  const choice = useTerrainChoice();
+  const { far, drawn, wide } = useWideGround(site, reachM, choice, true, null);
+  return { terrain: { ...choice, ...far }, drawn, wide };
+}
+
 /**
  * The flight, landed on the terrain while it is on and loaded; else on level ground, as the engine flew it. With the
  * ground drawn taller, `scene` lands on the ground as drawn, and `trueScene` on the real one, for the numbers.
@@ -172,25 +204,17 @@ export function useTerrainScene(result: FlightResult, phase: PhaseColors, site: 
   const level = useMemo(() => buildFlightScene(result, phase), [result, phase]);
   const radiusM = useMemo(() => groundRadiusM(level), [level]);
   const terrain = useFlightTerrain(site, radiusM);
-  const { field, scale } = terrain;
+  const { field } = terrain;
   const trueScene = useMemo(
     () => (field ? buildFlightScene(result, phase, (e, n) => terrainHeightAt(field, e, n)) : level),
     [field, result, phase, level],
   );
-  const spread = site !== null && (wanted || terrain.on);
-  const halfWidthM = Math.max(LANDSCAPE_HALF_M, radiusM * 2);
-  const far = useTerrainField(site, halfWidthM, terrain.on, LANDSCAPE_SAMPLES);
   // The drawn flight lands on the coarser ground drawn there; the numbers keep the finer one's.
-  const shown = far.field ?? field;
-  const drawn = useMemo(() => (shown ? scaleTerrain(shown, scale) : null), [shown, scale]);
+  const { far, drawn, wide } = useWideGround(site, radiusM, terrain, wanted, field);
   const scene = useMemo(
     () =>
       drawn && drawn !== field ? buildFlightScene(result, phase, (e, n) => terrainHeightAt(drawn, e, n)) : trueScene,
     [drawn, field, result, phase, trueScene],
-  );
-  const wide = useMemo(
-    (): WideGround | null => (spread ? { halfWidthM, field: drawn } : null),
-    [spread, halfWidthM, drawn],
   );
   const told = terrain.status === 'ready' ? { ...terrain, status: far.status, failure: far.failure } : terrain;
   return { scene, trueScene, terrain: told, wide };
