@@ -1,3 +1,4 @@
+import { HAZARD_KINDS } from '../../src/services/altimeterCloud/landingHazards';
 import { NORTH_REFERENCES } from '../../src/services/flight/bearing';
 import { RULE_ACTIONS, RULE_EVENTS } from '../../src/services/flight/flightRules';
 import { LAUNCHERS } from '../../src/services/design/orkTree';
@@ -212,6 +213,7 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
     prefix: 'env.q.',
     values: ['windSpeed', 'windDirection', 'temperature', 'pressure', 'density', 'speedOfSound'],
   },
+  { prefix: 'outlook.kind.', values: HAZARD_KINDS },
   { prefix: 'landing.recovery_', values: ['single', 'dual'] },
   { prefix: 'tools.tool_', values: TOOLS },
   { prefix: 'flutterTool.material_', values: FIN_MATERIALS.map((m) => m.key) },

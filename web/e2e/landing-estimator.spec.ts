@@ -37,7 +37,7 @@ test('estimates a landing from the Tools tab', async ({ page }) => {
   await expect(page.getByRole('img', { name: /^Landing estimate seen from above/ })).toBeVisible();
   await expect(page.getByText('Lands at')).toBeVisible();
   await expect(page.getByText(/^An estimate from typed descent rates\. The zone covers \d+ descents/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'CC BY 4.0', exact: true })).toBeVisible();
   expect(asked.some((u) => u.includes('/v1/forecast'))).toBe(true);
   expect(asked.some((u) => u.includes('/v1/elevation') && u.split(',').length > 50)).toBe(true);
 });

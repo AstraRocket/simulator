@@ -7,10 +7,11 @@ import type { WorkspaceState } from './store';
 // second job's flights would queue behind the first's (a drift sweep is up to 200), or slow it down.
 // Monte Carlo joins as one more job here.
 
-export type FlightJob = 'sims' | 'guide' | 'optimizer' | 'sweep' | 'benchtop' | 'benchtopGuide' | 'forecast';
+export type FlightJob =
+  'sims' | 'guide' | 'optimizer' | 'sweep' | 'benchtop' | 'benchtopGuide' | 'forecast' | 'landingZone';
 
 /** Jobs the page runs outside the workspace store, each reported by the component that flies it. */
-type LocalFlightJob = Extract<FlightJob, 'benchtop' | 'benchtopGuide' | 'forecast'>;
+type LocalFlightJob = Extract<FlightJob, 'benchtop' | 'benchtopGuide' | 'forecast' | 'landingZone'>;
 
 const useLocalFlight = create<{ job: LocalFlightJob | null }>(() => ({ job: null }));
 
@@ -44,6 +45,7 @@ const JOB_NAME: Record<FlightJob, string> = {
   benchtop: 'flying.benchtop',
   benchtopGuide: 'flying.benchtop',
   forecast: 'flying.forecast',
+  landingZone: 'flying.landingZone',
 };
 
 export function flightHeldText(job: FlightJob, t: (key: string, values?: Record<string, unknown>) => string): string {

@@ -1,4 +1,5 @@
 // cspell:ignore glsl -- shader source
+import { seededRandom } from '../../../services/app/seededRandom';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PhotoSettings, Rgba } from '../../../services/design/photoSettings';
@@ -77,17 +78,6 @@ function nozzles(pieces: readonly Piece[]): Nozzle[] {
     .filter((n) => n.r > 0);
 }
 
-// Seeded, so the smoke and sparks hold still between redraws.
-function random(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const flameLength = (n: Nozzle, s: PhotoSettings) => n.r * 10 * s.exhaustScale * s.flameAspectRatio;
 
 /** Wide at the nozzle, tapering aft, hot white at its root into the flame color. */
@@ -152,7 +142,7 @@ function smoke(
   span: number,
   made: Disposable[],
 ): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> {
-  const rand = random(7);
+  const rand = seededRandom(7);
   const count = 90;
   const reach = (span * 2 + flameLength(n, s)) * s.exhaustScale;
   const pos = new Float32Array(count * 3);
@@ -192,7 +182,7 @@ function smoke(
 
 /** Sparks thrown aft, as many as the concentration asks, falling toward the ground by their weight. */
 function sparks(n: Nozzle, s: PhotoSettings, down: THREE.Vector3, made: Disposable[]): THREE.Points {
-  const rand = random(11);
+  const rand = seededRandom(11);
   const count = Math.round(600 * s.sparkConcentration);
   const reach = flameLength(n, s) * 3;
   const pos = new Float32Array(count * 3);

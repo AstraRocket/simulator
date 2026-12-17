@@ -194,6 +194,7 @@
       "ignored": "ignorowana część ({{name}})",
       "instanceCount": "liczba egzemplarzy ({{name}})",
       "massOverride": "nadpisanie masy ({{name}})",
+      "roughness": "Własna chropowatość ({{name}})",
       "stageOverride": "nadpisanie masy i SC stopnia ({{name}})",
       "subtreeOverride": "nadpisanie podrzędnych części ({{name}})"
     },
@@ -209,6 +210,7 @@
     "exportRasaeroSurface": "Plik RASAero został zapisany, ale RASAero nie ma powierzchni odpowiadającej wykończeniu tego projektu, więc zapisano ją jako gładką (zerowa chropowatość).",
     "exportRasaeroStageMass": "Plik RASAero został zapisany, ale masa startowa i środek ciężkości jednego ze stopni nie były dostępne, więc pola masy i środka ciężkości w symulacji zapisano jako 0. Wprowadź je w RASAero przed lotem.",
     "exportRasaeroSurfaceMixed": "Plik RASAero został zapisany, ale RASAero ma jedno wykończenie dla całej rakiety, więc zapisano wykończenie większości jej powierzchni: {{finish}}.",
+    "exportRasaeroRoughness": "Plik RASAero został zapisany, ale RASAero nie ma własnej chropowatości, więc każdą część, która ją ma, policzono z najbliższym wykończeniem.",
     "exportRasaeroChuteEjection": "Plik RASAero został zapisany, ale RASAero nie ma ładunku wyrzucającego, więc spadochron „{{name}}” zapisano z otwarciem w apogeum.",
     "exportRasaeroChuteExtra": "Plik RASAero został zapisany, ale RASAero ma jeden spadochron na apogeum i jeden na wysokość, więc pominięto spadochron „{{name}}”.",
     "exportRasaeroStreamer": "Plik RASAero został zapisany, ale RASAero nie ma wstążek, więc pominięto wstążkę „{{name}}”.",
@@ -431,7 +433,8 @@
     "hosting": "Ten, kto hostuje aplikację, może prowadzić zwykłe dzienniki dostępu serwera (adres IP, czas i podobne), tak jak każda witryna. Sama aplikacja nie zbiera niczego.",
     "close": "Zamknij",
     "weather": "Aplikacja wysyła żądania do Open-Meteo tylko na Twoje polecenie: Pobierz w oknie pogody, wyszukiwanie w Znajdź miejsce, uruchomienie Szacowania lądowania oraz Przeleć godziny wokół tej prognozy. Zawierają one współrzędne i wysokość miejsca startu, wybraną datę, wpisaną nazwę miejsca oraz klucz Open-Meteo, jeśli został dodany; Open-Meteo odpowiada prognozą, wysokością terenu lub pasującymi miejscami. Poza tym nic nie jest wysyłane. Żądania nie identyfikują tej aplikacji ani witryny, która ją udostępnia.",
-    "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane."
+    "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Kamera Krajobraz na trasie 3D po wybraniu włącza zdjęcia satelitarne i teren. Przycisk 3D w widoku Lądowanie robi to samo. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane.",
+    "altimeterCloud": "Szacowanie lądowania oraz Przewidź strefę lądowania wysyłają też żądania do AltimeterCloud, po wiatry prognozy zespołowej oraz wodę, drogi, tory kolejowe, linie energetyczne, drzewa, turbiny wiatrowe i teren wokół miejsc lądowań. Zawierają współrzędne miejsca startu, wybraną datę i godzinę oraz środek i rozmiar obszaru, w którym rakieta może wylądować. Nie zawierają twojego projektu i nie identyfikują tej aplikacji ani witryny, która ją udostępnia. Zawierają twój klucz AltimeterCloud, jeśli go dodano."
   },
   "help": {
     "title": "Pomoc",
@@ -546,6 +549,7 @@
     "ariaFor": "Jednostka dla „{{quantity}}”",
     "ariaForOverridden": "Jednostka dla „{{quantity}}”, ustawiona dla tego pola",
     "second": "s",
+    "micrometer": "µm",
     "q": {
       "length": "Wymiary części",
       "motorDimensions": "Wymiary silnika",
@@ -826,6 +830,7 @@
     "flight": "Lot",
     "path": "Tor 3D",
     "ground": "Ślad na ziemi",
+    "landing": "Lądowanie",
     "drag": "Aero",
     "reset": "⟲ Przywróć",
     "side": "Z boku",
@@ -1336,7 +1341,14 @@
     "follow": "Podążaj",
     "tracked": "Śledzona część rakiety",
     "view": "Kamera",
+    "panels": "Warstwy",
+    "moreControls": "Więcej opcji",
     "viewOverview": "Przegląd",
+    "viewLandscape": "Krajobraz",
+    "landscapeWind": "Strzałki wiatru",
+    "landscapeWindNote": "Wiatr z warunków startu: przy ziemi w jednym kolorze, na wysokościach do apogeum w drugim. Na każdej wysokości wiatr jest wszędzie taki sam; wzgórza go nie odchylają.",
+    "landscapeZone": "Strefa lądowania i zagrożenia",
+    "landscapeZoneHint": "Aby zobaczyć tu strefę lądowania, przewidź ją w widoku Lądowanie.",
     "viewPad": "Wyrzutnia",
     "viewChase": "Pościg",
     "viewOnboard": "Pokładowa",
@@ -1638,6 +1650,7 @@
     "motorTooWide": "Silnik „{{motor}}” ma {{diameter}} mm, a gniazdo „{{mount}}” przyjmuje {{bore}} mm, więc się nie mieści. Sprawdź go przed lotem.",
     "mountsWithoutMotor": "Gniazda silnika bez silnika w tym pliku: {{mounts}}. Wybierz silnik przed lotem. Żaden silnik nie jest podstawiany.",
     "finishUnknown": "{{part}}: plik podaje wykończenie powierzchni „{{value}}”, którego ta aplikacja nie ma, więc użyto zwykłego lakieru.",
+    "roughnessInvalid": "{{part}}: plik podaje chropowatość powierzchni \"{{value}}\" m, która nie jest liczbą od 0 do 0.0005, więc użyto wykończenia części.",
     "shapeUnknown": "{{part}}: plik podaje kształt „{{value}}”, którego ta aplikacja nie zna, więc użyto kształtu domyślnego.",
     "crossSectionUnknown": "{{part}}: plik podaje przekrój statecznika „{{value}}”, którego ta aplikacja nie ma, więc użyto przekroju prostokątnego.",
     "massTypeUnknown": "{{part}}: plik podaje typ elementu masowego „{{value}}”, którego ta aplikacja nie zna, więc użyto zwykłego elementu masowego.",
@@ -1815,6 +1828,10 @@
     "shape": "Kształt",
     "color": "Kolor",
     "finish": "Wykończenie",
+    "finishCustom": "Własna chropowatość",
+    "roughness": "Chropowatość",
+    "roughnessHint": "Równoważna chropowatość piaskowa, od 0 do 500 µm. Używa jej tylko silnik Astra; OpenRocket używa najbliższego wykończenia: {{finish}}.",
+    "roughnessAstraOnly": "Ta część ma własną chropowatość {{roughness}}, której używa tylko silnik Astra. Ten silnik używa wykończenia powyżej.",
     "appearance": "Wygląd",
     "figureStyle": "Styl rysunku",
     "figureStyleHint": "Kolor i linia, którymi widoki 2D rysują część. Widok 3D Rysunek też używa koloru.",
@@ -2190,7 +2207,7 @@
     "skipNote": "Lista, której nie ma w kopii, pozostaje tutaj bez zmian.",
     "restoreTitle": "Przywróć kopię zapasową",
     "title": "Kopia zapasowa",
-    "intro": "Wszystko, co ta przeglądarka przechowuje poza projektami, w jednym pliku do zachowania lub przeniesienia do innej przeglądarki lub komputera. Projekty zapisuje się jako pliki .ork. Klucze API map i pogody nie są dołączane.",
+    "intro": "Wszystko, co ta przeglądarka przechowuje poza projektami, w jednym pliku do zachowania lub przeniesienia do innej przeglądarki lub komputera. Projekty zapisuje się jako pliki .ork. Klucze API nie są dołączane.",
     "save": "Zapisz plik kopii",
     "saved": "Kopia zapisana.",
     "open": "Otwórz plik kopii…",
@@ -2736,6 +2753,17 @@
     "keyNag": "Dodaj własny darmowy klucz Esri w sekcji Ustawienia › Start.",
     "keyHelp": "Jak go uzyskać"
   },
+  "altimeterCloud": {
+    "cardTitle": "Dane strefy lądowania",
+    "keyLabel": "Klucz API AltimeterCloud",
+    "keyNote": "Opcjonalnie. Klucz z Twojego własnego darmowego konta AltimeterCloud, używany przez Szacowanie lądowania oraz Przewidź strefę lądowania. Bez klucza też działają, z niższymi limitami. Klucz jest przechowywany tylko w tej przeglądarce. Jak go uzyskać, wyjaśnia Pomoc › Ustawienia.",
+    "keyNag": "Dodaj własny darmowy klucz AltimeterCloud w sekcji Ustawienia › Start, aby zwiększyć limity.",
+    "keyRefused": "AltimeterCloud nie przyjęło klucza z sekcji Ustawienia › Start, więc obowiązują limity bez klucza.",
+    "overLimit": "Limit AltimeterCloud jest na razie wyczerpany. Spróbuj później.",
+    "ask": "Wiatry i dane o terenie pochodzą z AltimeterCloud, darmowej usługi o ograniczonym użyciu. Bez własnego klucza limit wynosi około {{fiveMinutes}} na 5 minut i {{hour}} na godzinę. Kontynuować?",
+    "askWithKey": "Wiatry i dane o terenie pochodzą z AltimeterCloud, darmowej usługi o ograniczonym użyciu. Z Twoim kluczem limit wynosi około {{fiveMinutes}} na 5 minut i {{hour}} na godzinę. Kontynuować?",
+    "go": "Przewidź"
+  },
   "sweep": {
     "button": "Dryf",
     "title": "Analiza dryfu",
@@ -2896,11 +2924,25 @@
       "flyHoursNote": "Przelatuje ten projekt w prognozie dla każdej godziny, od dwóch przed do dwóch po, według obecnej prognozy.",
       "outdated": "Ten wynik jest nieaktualny. Uruchom symulację ponownie, aby przelecieć godziny prognozy dla obecnej rakiety i miejsca.",
       "hour": "Godzina",
+      "showZone": "Strefa lądowania",
+      "showHours": "Lądowania według godzin",
+      "hoursNote": "Przerywany obrys obejmuje dwa odchylenia standardowe wokół lądowań z poszczególnych godzin. Pokazuje, jak lądowanie przesuwa się z godziny na godzinę, a nie jak prawdopodobne jest dane miejsce.",
       "flownHour": "(ten lot)",
       "noForecast": "Wypełnij warunki startu przyciskiem Pobierz pogodę…, aby zobaczyć, jak lądowanie przesuwa się w godzinach wokół prognozy.",
       "overWind": "Nie wykonano lotu: wiatr powyżej limitu bezpieczeństwa",
       "overRodAngle": "Nie wykonano lotu: kąt startu powyżej limitu bezpieczeństwa",
-      "failed": "Nie udało się ukończyć lotów."
+      "failed": "Nie udało się ukończyć lotów.",
+      "zone": {
+        "predict": "Przewidź strefę lądowania",
+        "predictNote": "Przelatuje ten projekt cztery razy w każdym wietrze prognozy zespołowej NOAA, a potem sprawdza grunt pod miejscami lądowań.",
+        "fetching": "Pobieranie wiatrów prognozy zespołowej…",
+        "checking": "Sprawdzanie gruntu…",
+        "noEnsemble": "Nie udało się pobrać prognozy zespołowej dla tego miejsca i czasu. Jest dostępna tylko dla Europy, Ameryki Północnej, Australii i Nowej Zelandii, od kilku miesięcy wstecz do około dziesięciu dni naprzód.",
+        "stage": "Stopień",
+        "result": "Loty: {{flights}}, wiatry prognozy zespołowej: {{winds}}, na {{time}}. Linie obejmują 50%, 70% i 90% lądowań. Zmienia się tylko wiatr, nie rakieta, a loty kończą się na płaskim gruncie na wysokości wyrzutni.",
+        "refused": "Wiatry prognozy zespołowej powyżej limitów bezpieczeństwa, bez lotu: {{winds}}"
+      },
+      "noSite": "Podaj szerokość i długość geograficzną startu i uruchom symulację ponownie, aby zobaczyć, gdzie rakieta ląduje."
     }
   },
   "landing": {
@@ -2936,7 +2978,8 @@
     "surfaceWindOnly": "Archiwum Open-Meteo dla tej daty ma tylko wiatr przy ziemi, więc całe opadanie dryfuje z nim.",
     "outdated": "Miejsce, data, godzina, apogeum lub prędkości opadania zmieniły się od tego oszacowania. Naciśnij Oszacuj lądowanie, aby je odświeżyć.",
     "mapLabel": "Szacowane lądowanie z góry, lądowanie {{distance}} od stanowiska",
-    "mapLabelSamples": "Szacowane lądowania z góry"
+    "mapLabelSamples": "Szacowane lądowania z góry",
+    "ensembleNote": "Szacunek na podstawie wpisanych prędkości opadania. Opadania w strefie: {{descents}}, wiatry prognozy zespołowej: {{winds}}, na {{time}}, każdy z pięcioma prędkościami opadania do 10% w górę i w dół. Linie obejmują 50%, 70% i 90% lądowań."
   },
   "tools": {
     "label": "Narzędzia",
@@ -3548,6 +3591,29 @@
     "optimizer": "Optymalizacja rakiety",
     "sweep": "Analiza dryfu",
     "benchtop": "Warsztat",
-    "forecast": "Lądowania dla godzin prognozy"
+    "forecast": "Lądowania dla godzin prognozy",
+    "landingZone": "Przewidywanie strefy lądowania"
+  },
+  "outlook": {
+    "title": "Pod miejscami lądowań",
+    "kind": {
+      "water": "Woda",
+      "roads": "Drogi",
+      "railways": "Tory kolejowe",
+      "power": "Linie energetyczne",
+      "trees": "Drzewa (od 3 m)",
+      "turbines": "Turbiny wiatrowe",
+      "steep": "Teren o nachyleniu ponad 20°"
+    },
+    "any": "Dowolne z nich",
+    "noData": "brak danych",
+    "covered": "Dane o zagrożeniach obejmują {{share}} lądowań. Pozostałe nie są liczone.",
+    "unavailable": "Nie udało się pobrać zagrożeń pod miejscami lądowań.",
+    "note": "Udział lądowań na każdym z nich, według danych z map. To nie jest kontrola bezpieczeństwa: mapy mogą być nieaktualne lub niepełne, a komórka mapy z odrobiną wody, drogi lub linii liczy się w całości, więc wąskie obiekty są zawyżone.",
+    "show": "Pokaż zagrożenia na mapie",
+    "radius90": "90% ląduje w promieniu",
+    "credit": "Dane z AltimeterCloud.com",
+    "outside": "Lądowanie oznaczone okręgiem leży poza linią 90%. Opiera się na prognozie Open-Meteo, a strefa na prognozie zespołowej NOAA, i tutaj się nie zgadzają. Uwzględnij obie.",
+    "outsidePinned": "Lądowanie oznaczone pinezką leży poza linią 90%. Opiera się na prognozie Open-Meteo, a strefa na prognozie zespołowej NOAA, i tutaj się nie zgadzają. Uwzględnij obie."
   }
 }

@@ -16,6 +16,8 @@ import { KERNEL_FINISHES, KERNEL_SEPARATION } from '../../../tree/kernelDefaults
 import { DEPLOY_EVENTS, MASS_COMPONENT_TYPES, SEPARATION_EVENTS } from '../../design/componentFields';
 import { CLUSTER_POINTS } from '../../../tree/cluster';
 import { keyedNote, notePartName, type ImportNote } from '../importNote';
+import { ROUGHNESS_ATTRIBUTE } from './appTags';
+import { ROUGHNESS_KEY, roughnessOf } from '../../design/roughness';
 import { PROFILE_SHAPES } from '../../../tree/shapeProfile';
 import { rebaseTabOffset } from '../../../tree/finPlanform';
 import { shearModulusOf } from '../../materials/materialTypes';
@@ -348,6 +350,17 @@ export function readSeparation(
     node['separationAltitude'] = o.separationAltitude;
 }
 
+function readRoughness(el: Element, node: ComponentNode, notes: ImportNote[] | undefined): void {
+  const raw = el.querySelector(':scope > finish')?.getAttribute(ROUGHNESS_ATTRIBUTE);
+  if (raw == null) return;
+  const roughness = roughnessOf({ ...node, [ROUGHNESS_KEY]: finiteNum(raw) });
+  if (roughness !== undefined) node[ROUGHNESS_KEY] = roughness;
+  else {
+    const values = { part: notePartName(node), value: raw.trim().slice(0, NOTE_VALUE_CHARS) };
+    notes?.push(keyedNote('importNote.roughnessInvalid', values));
+  }
+}
+
 export function readCommon(el: Element, node: ComponentNode, withPosition: boolean, notes?: ImportNote[]): void {
   // First, so a node carrying only unknown elements still carries them.
   const extra = readPassthrough(el);
@@ -380,6 +393,7 @@ export function readCommon(el: Element, node: ComponentNode, withPosition: boole
   readBulkMaterial(el, node);
   const fin = enumTag(el, 'finish', FINISHES, 'importNote.finishUnknown', node, notes);
   if (fin && fin !== 'normal') node['finish'] = fin;
+  readRoughness(el, node, notes);
   const col = orColor(el.querySelector(':scope > color'));
   if (col) node['color'] = col.paint;
   readAppearances(el, node);

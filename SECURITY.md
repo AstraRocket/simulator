@@ -140,7 +140,7 @@ Versions are `web/package.json`. "After 0.5.46" means the fix is in the working 
 - **The user's Open-Meteo and Esri keys are kept in localStorage.** The user enters them, and there is no server to hold them. They are kept out of settings files and saved designs.
 - **Esri's legacy tile URLs with no key, and offline tile caching.** By decision. Tiles send a Referer on purpose (`docs/ARCHITECTURE.md`, Maps).
 - **Runtime catalogs are trusted as served.** The app downloads its motor and part catalogs from the `data` branch through jsDelivr, and the manifest hash it checks is a cache-buster from the same place, not an integrity check. Accepted because the catalogs are data the app renders as text, never code; only the publish job of `sync-catalogs.yml` can push to `data` (SEC-3); and jsDelivr is trusted to serve the branch as it is. A compromised CDN or a push to `data` from outside that job could change flight-relevant numbers.
-- **The launch site's location goes to the map tile hosts and Open-Meteo.** Required to draw the map and fetch weather and elevation. The Privacy page says so.
+- **The launch site's location goes to the map tile hosts, Open-Meteo and AltimeterCloud.** Required to draw the map, fetch weather and elevation, and look up the hazards under a landing zone. The Privacy page says so.
 
 ## Open items
 

@@ -130,7 +130,7 @@ Changing anything on the card marks the simulation's Astra results outdated. Res
 
 ## Run it
 
-Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **3D path**, **Ground track** and **Environment** views (see [Views & Analysis](./views-and-analysis.md)).
+Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card** views (see [Views & Analysis](./views-and-analysis.md)).
 
 ### When a run is refused
 

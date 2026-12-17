@@ -1,76 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import type { TileSourceId } from '../../../../services/map/slippyMap';
-import type { TerrainField } from '../../../../services/map/terrainTiles';
-import { terrainPlane } from './terrainMesh';
-import type { useGroundLayer } from '../../../common/map/useTileVerdict';
-import { FlightGroundMap } from './FlightGroundMap';
-import type { FlightScene } from '../flightScene';
 import { GROUND_LAYER, GROUND_ROTATION } from './groundMapLayout';
 import { useSceneColors } from '../../rocket3d/sceneColors';
 
-const MIN_HAZE = 220;
 // The floor's edge, in haze lengths: past this it is all haze.
 const FLOOR_REACH = 3;
-
-export function FlightGround({
-  scene,
-  bounds,
-  site,
-  mapSource,
-  ground,
-  radiusM,
-  terrain,
-}: {
-  scene: FlightScene;
-  bounds: THREE.Box3;
-  site: { lat: number; lon: number } | null;
-  mapSource: TileSourceId | null;
-  ground: ReturnType<typeof useGroundLayer>;
-  radiusM: number;
-  terrain: TerrainField | null;
-}) {
-  const { unitsPerMeter } = scene;
-  const haze = useMemo(() => {
-    let far = 0;
-    for (const v of [bounds.min.x, bounds.max.x, bounds.min.z, bounds.max.z]) far = Math.max(far, Math.abs(v));
-    return Math.max(MIN_HAZE, far * 6);
-  }, [bounds]);
-  return (
-    <>
-      <GroundFloor haze={haze} unitsPerMeter={unitsPerMeter} under={terrain != null} />
-      {mapSource && site ? (
-        <FlightGroundMap
-          latitudeDeg={site.lat}
-          longitudeDeg={site.lon}
-          radiusM={radiusM}
-          unitsPerMeter={unitsPerMeter}
-          source={mapSource}
-          terrain={terrain}
-          onTileLoad={ground.onTileLoad}
-          onTileError={ground.onTileError}
-        />
-      ) : (
-        terrain && <TerrainSurface field={terrain} unitsPerMeter={unitsPerMeter} />
-      )}
-    </>
-  );
-}
-
-// The bare ground, with no map over it: a cell between each pair of height samples.
-function TerrainSurface({ field, unitsPerMeter }: { field: TerrainField; unitsPerMeter: number }) {
-  const ink = useSceneColors();
-  const geometry = useMemo(
-    () => terrainPlane(field, field.halfWidthM * 2 * unitsPerMeter, field.n - 1, 0, 0, unitsPerMeter),
-    [field, unitsPerMeter],
-  );
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return (
-    <mesh geometry={geometry} rotation={GROUND_ROTATION}>
-      <meshBasicMaterial color={ink['scene-floor']} vertexColors toneMapped={false} />
-    </mesh>
-  );
-}
 
 /**
  * The floor and its grid under haze; a map, when there is one, draws between the two by render order. `under`

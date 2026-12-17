@@ -194,6 +194,7 @@
       "ignored": "Ignoriertes Bauteil ({{name}})",
       "instanceCount": "Anzahl der Instanzen ({{name}})",
       "massOverride": "Massen-Überschreibung ({{name}})",
+      "roughness": "Eigene Rauheit ({{name}})",
       "stageOverride": "Masse- und CG-Überschreibung der Stufe ({{name}})",
       "subtreeOverride": "Überschreibung der Unterbauteile ({{name}})"
     },
@@ -209,6 +210,7 @@
     "exportRasaeroSurface": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine Oberfläche, die zur Oberflächengüte dieses Entwurfs passt, daher wurde sie als glatt (keine Rauheit) geschrieben.",
     "exportRasaeroStageMass": "Die RASAero-Datei wurde gespeichert, aber Startgewicht und Schwerpunkt einer Stufe waren nicht verfügbar; die Gewichts- und Schwerpunktfelder der Simulation wurden mit 0 geschrieben. Tragen Sie sie vor dem Flug in RASAero ein.",
     "exportRasaeroSurfaceMixed": "Die RASAero-Datei wurde gespeichert, aber RASAero hat eine Oberflächengüte für die ganze Rakete, daher wurde die Oberflächengüte des größten Teils ihrer Oberfläche geschrieben: {{finish}}.",
+    "exportRasaeroRoughness": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine eigene Rauheit. Jedes Teil mit einer solchen wurde mit seiner nächstliegenden Oberfläche gezählt.",
     "exportRasaeroChuteEjection": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine Ausstoßladung, daher wurde der Fallschirm „{{name}}“ mit Entfaltung im Gipfelpunkt geschrieben.",
     "exportRasaeroChuteExtra": "Die RASAero-Datei wurde gespeichert, aber RASAero hat einen Fallschirm für den Gipfelpunkt und einen für eine Höhe, daher wurde der Fallschirm „{{name}}“ weggelassen.",
     "exportRasaeroStreamer": "Die RASAero-Datei wurde gespeichert, aber RASAero kennt keine Flatterbänder, daher wurde das Flatterband „{{name}}“ weggelassen.",
@@ -431,7 +433,8 @@
     "hosting": "Wer die App hostet, kann wie jede Website übliche Webserver-Zugriffsprotokolle führen (etwa IP-Adresse und Zeitstempel). Die App selbst erhebt nichts.",
     "close": "Schließen",
     "weather": "Die App sendet nur dann Anfragen an Open-Meteo, wenn Sie es veranlassen: Abrufen im Wetter-Dialog, eine Suche in „Ort suchen“, ein Lauf der Landeschätzung und „Die Stunden um diese Vorhersage fliegen“. Sie enthalten die Koordinaten und die Höhe des Startplatzes, das gewählte Datum, einen eingegebenen Ortsnamen und Ihren Open-Meteo-Schlüssel, falls Sie einen hinzugefügt haben; Open-Meteo antwortet mit der Vorhersage, der Geländehöhe oder den passenden Orten. Sonst wird nichts gesendet. Die Anfragen nennen weder diese App noch die Website, die sie bereitstellt.",
-    "maps": "Karten sind aus, bis du eine Ebene wählst. Satelliten- und Straßenbilder kommen von Esri, und das Gelände der 3D-Bahn, sobald du es einschaltest, aus den Mapzen-Geländekacheln bei Amazon Web Services. Diese Anfragen enthalten die Kartenkoordinaten des gezeichneten Gebiets, die den Startplatz benennen, und deinen Esri-Schlüssel, falls du einen eingetragen hast. Sonst wird nichts gesendet."
+    "maps": "Karten sind aus, bis du eine Ebene wählst. Die Landschaftskamera der 3D-Bahn schaltet Satellitenbilder und Gelände ein, wenn du sie wählst. Die 3D-Schaltfläche der Ansicht Landung tut dasselbe. Satelliten- und Straßenbilder kommen von Esri, und das Gelände der 3D-Bahn, sobald du es einschaltest, aus den Mapzen-Geländekacheln bei Amazon Web Services. Diese Anfragen enthalten die Kartenkoordinaten des gezeichneten Gebiets, die den Startplatz benennen, und deinen Esri-Schlüssel, falls du einen eingetragen hast. Sonst wird nichts gesendet.",
+    "altimeterCloud": "Landeschätzung und Landezone vorhersagen senden außerdem Anfragen an AltimeterCloud, für die Ensemblewinde und für Wasser, Straßen, Bahnstrecken, Stromleitungen, Bäume, Windkraftanlagen und Gelände rund um die Landungen. Sie enthalten die Koordinaten des Startplatzes, das gewählte Datum und die Stunde sowie Mitte und Größe des Gebiets, in dem die Rakete landen kann. Sie enthalten nicht deinen Entwurf und verraten weder diese App noch die Website, auf der sie läuft. Sie enthalten deinen AltimeterCloud-Schlüssel, falls du einen hinzugefügt hast."
   },
   "help": {
     "title": "Hilfe",
@@ -546,6 +549,7 @@
     "ariaFor": "Einheit für {{quantity}}",
     "ariaForOverridden": "Einheit für {{quantity}}, für dieses Feld gesetzt",
     "second": "s",
+    "micrometer": "µm",
     "q": {
       "length": "Bauteilabmessungen",
       "motorDimensions": "Motorabmessungen",
@@ -824,6 +828,7 @@
     "flight": "Flug",
     "path": "3D-Bahn",
     "ground": "Bodenspur",
+    "landing": "Landung",
     "drag": "Aero",
     "reset": "⟲ Zurücksetzen",
     "side": "Seite",
@@ -1330,7 +1335,14 @@
     "follow": "Folgen",
     "tracked": "Verfolgter Teil",
     "view": "Kamera",
+    "panels": "Ebenen",
+    "moreControls": "Weitere Bedienelemente",
     "viewOverview": "Übersicht",
+    "viewLandscape": "Landschaft",
+    "landscapeWind": "Windpfeile",
+    "landscapeWindNote": "Der Wind der Startbedingungen: in Bodennähe in einer Farbe, in Höhen bis zum Apogäum in der anderen. In jeder Höhe weht überall derselbe Wind; Hügel lenken ihn nicht ab.",
+    "landscapeZone": "Landezone und Gefahren",
+    "landscapeZoneHint": "Um die Landezone hier zu sehen, sagen Sie sie in der Ansicht Landung vorher.",
     "viewPad": "Startplatz",
     "viewChase": "Verfolger",
     "viewOnboard": "An Bord",
@@ -1628,6 +1640,7 @@
     "motorTooWide": "Motor „{{motor}}“ hat {{diameter}} mm und Halterung „{{mount}}“ nimmt {{bore}} mm auf, er passt also nicht. Prüfen Sie ihn vor dem Flug.",
     "mountsWithoutMotor": "Motorhalterungen ohne Motor in dieser Datei: {{mounts}}. Wählen Sie vor dem Flug einen Motor. Es wird kein Ersatzmotor eingesetzt.",
     "finishUnknown": "{{part}}: Die Datei nennt eine Oberfläche „{{value}}“, die diese App nicht hat, daher wird normaler Lack verwendet.",
+    "roughnessInvalid": "{{part}}: Die Datei gibt eine Oberflächenrauheit von \"{{value}}\" m an, was keine Zahl von 0 bis 0.0005 ist. Daher wird die Oberfläche des Teils verwendet.",
     "shapeUnknown": "{{part}}: Die Datei nennt eine Form „{{value}}“, die diese App nicht kennt; die Standardform wird verwendet.",
     "crossSectionUnknown": "{{part}}: Die Datei nennt einen Finnenquerschnitt „{{value}}“, den diese App nicht hat, daher wird ein rechteckiger Querschnitt verwendet.",
     "massTypeUnknown": "{{part}}: Die Datei nennt einen Massenkomponententyp „{{value}}“, den diese App nicht kennt; eine einfache Massenkomponente wird verwendet.",
@@ -1805,6 +1818,10 @@
     "shape": "Form",
     "color": "Farbe",
     "finish": "Oberfläche",
+    "finishCustom": "Eigene Rauheit",
+    "roughness": "Rauheit",
+    "roughnessHint": "Äquivalente Sandrauheit, von 0 bis 500 µm. Nur die Astra-Engine fliegt sie; OpenRocket fliegt die nächstliegende Oberfläche, {{finish}}.",
+    "roughnessAstraOnly": "Dieses Teil hat eine eigene Rauheit von {{roughness}}, die nur die Astra-Engine fliegt. Diese Engine fliegt die Oberfläche oben.",
     "appearance": "Erscheinungsbild",
     "figureStyle": "Zeichenstil",
     "figureStyleHint": "Farbe und Linie, mit denen die 2D-Ansichten das Bauteil zeichnen. Die 3D-Ansicht „Figur“ nutzt die Farbe ebenfalls.",
@@ -2176,7 +2193,7 @@
     "skipNote": "Eine Liste, die die Sicherung nicht enthält, bleibt hier unverändert.",
     "restoreTitle": "Sicherung wiederherstellen",
     "title": "Sicherung",
-    "intro": "Alles, was dieser Browser außer deinen Entwürfen speichert, in einer Datei zum Aufbewahren oder für einen anderen Browser oder Rechner. Entwürfe werden als .ork-Dateien gespeichert. Deine API-Schlüssel für Karten und Wetter sind nicht enthalten.",
+    "intro": "Alles, was dieser Browser außer deinen Entwürfen speichert, in einer Datei zum Aufbewahren oder für einen anderen Browser oder Rechner. Entwürfe werden als .ork-Dateien gespeichert. Deine API-Schlüssel sind nicht enthalten.",
     "save": "Sicherungsdatei speichern",
     "saved": "Sicherung gespeichert.",
     "open": "Sicherungsdatei öffnen…",
@@ -2714,6 +2731,17 @@
     "keyNag": "Fügen Sie unter Einstellungen › Start Ihren eigenen kostenlosen Esri-Schlüssel hinzu.",
     "keyHelp": "So erhalten Sie einen"
   },
+  "altimeterCloud": {
+    "cardTitle": "Daten zur Landezone",
+    "keyLabel": "AltimeterCloud-API-Schlüssel",
+    "keyNote": "Optional. Ein Schlüssel aus Ihrem eigenen kostenlosen AltimeterCloud-Konto, den Landeschätzung und Landezone vorhersagen verwenden. Ohne Schlüssel funktionieren beide auch, mit niedrigeren Limits. Der Schlüssel wird nur in diesem Browser gespeichert. Wie Sie einen erhalten, steht unter Hilfe › Einstellungen.",
+    "keyNag": "Fügen Sie unter Einstellungen › Start Ihren eigenen kostenlosen AltimeterCloud-Schlüssel hinzu, um die Limits zu erhöhen.",
+    "keyRefused": "AltimeterCloud hat den Schlüssel aus Einstellungen › Start nicht akzeptiert, daher gelten die Limits ohne Schlüssel.",
+    "overLimit": "Das Limit von AltimeterCloud ist vorerst aufgebraucht. Versuchen Sie es später erneut.",
+    "ask": "Die Winde und die Bodendaten kommen von AltimeterCloud, einem kostenlosen Dienst mit begrenzter Nutzung. Ohne eigenen Schlüssel liegt das Limit bei etwa {{fiveMinutes}} in 5 Minuten und {{hour}} pro Stunde. Fortfahren?",
+    "askWithKey": "Die Winde und die Bodendaten kommen von AltimeterCloud, einem kostenlosen Dienst mit begrenzter Nutzung. Mit Ihrem Schlüssel liegt das Limit bei etwa {{fiveMinutes}} in 5 Minuten und {{hour}} pro Stunde. Fortfahren?",
+    "go": "Vorhersagen"
+  },
   "sweep": {
     "button": "Abdrift",
     "title": "Abdriftanalyse",
@@ -2872,11 +2900,25 @@
       "flyHoursNote": "Fliegt diesen Entwurf unter der Vorhersage für jede Stunde von zwei davor bis zwei danach, nach dem aktuellen Stand der Vorhersage.",
       "outdated": "Dieses Ergebnis ist veraltet. Führen Sie die Simulation erneut aus, um die Vorhersagestunden für die aktuelle Rakete und den aktuellen Startplatz zu fliegen.",
       "hour": "Stunde",
+      "showZone": "Landezone",
+      "showHours": "Landungen nach Stunde",
+      "hoursNote": "Die gestrichelte Linie umfasst zwei Standardabweichungen um die Landungen der Stunden. Sie zeigt, wie sich die Landung von Stunde zu Stunde verschiebt, nicht wie wahrscheinlich ein Ort ist.",
       "flownHour": "(dieser Flug)",
       "noForecast": "Füllen Sie die Startbedingungen mit Wetter abrufen…, um zu sehen, wie sich die Landung über die Stunden um die Vorhersage verschiebt.",
       "overWind": "Nicht geflogen: Wind über dem Sicherheitslimit",
       "overRodAngle": "Nicht geflogen: Startwinkel über dem Sicherheitslimit",
-      "failed": "Die Flüge konnten nicht abgeschlossen werden."
+      "failed": "Die Flüge konnten nicht abgeschlossen werden.",
+      "zone": {
+        "predict": "Landezone vorhersagen",
+        "predictNote": "Fliegt diesen Entwurf viermal unter jedem Wind der Ensemblevorhersage der NOAA und prüft dann den Boden unter den Landungen.",
+        "fetching": "Ensemblewinde werden abgerufen…",
+        "checking": "Boden wird geprüft…",
+        "noEnsemble": "Für diesen Ort und diese Zeit konnte keine Ensemblevorhersage abgerufen werden. Es gibt sie nur für Europa, Nordamerika, Australien und Neuseeland, von einigen Monaten zurück bis etwa zehn Tage voraus.",
+        "stage": "Stufe",
+        "result": "{{flights}} Flüge unter {{winds}} Ensemblewinden für {{time}}. Die Linien umfassen 50%, 70% und 90% der Landungen. Nur der Wind ändert sich, nicht die Rakete, und die Flüge landen auf ebenem Boden in Höhe der Rampe.",
+        "refused": "Ensemblewinde über den Sicherheitslimits, nicht geflogen: {{winds}}"
+      },
+      "noSite": "Geben Sie für den Start Breiten- und Längengrad an und führen Sie ihn erneut aus, um zu sehen, wo die Rakete landet."
     }
   },
   "landing": {
@@ -2912,7 +2954,8 @@
     "surfaceWindOnly": "Die Open-Meteo-Aufzeichnung für dieses Datum enthält nur den Wind in Bodennähe, daher treibt der ganze Abstieg mit ihm.",
     "outdated": "Startplatz, Datum, Stunde, Apogäum oder Sinkraten haben sich seit dieser Schätzung geändert. Auf Landung schätzen klicken, um sie zu aktualisieren.",
     "mapLabel": "Landeschätzung von oben, Landung {{distance}} vom Startplatz",
-    "mapLabelSamples": "Landeschätzungen von oben"
+    "mapLabelSamples": "Landeschätzungen von oben",
+    "ensembleNote": "Eine Schätzung aus eingegebenen Sinkgeschwindigkeiten. Die Zone umfasst {{descents}} Abstiege: {{winds}} Ensemblewinde für {{time}}, jeweils mit fünf Sinkgeschwindigkeiten bis 10% nach oben und unten. Die Linien umfassen 50%, 70% und 90% der Landungen."
   },
   "tools": {
     "label": "Werkzeuge",
@@ -3508,6 +3551,29 @@
     "optimizer": "Raketenoptimierung",
     "sweep": "Abdriftanalyse",
     "benchtop": "Werkbank",
-    "forecast": "Landungen je Vorhersagestunde"
+    "forecast": "Landungen je Vorhersagestunde",
+    "landingZone": "Vorhersage der Landezone"
+  },
+  "outlook": {
+    "title": "Unter den Landungen",
+    "kind": {
+      "water": "Wasser",
+      "roads": "Straßen",
+      "railways": "Bahnstrecken",
+      "power": "Stromleitungen",
+      "trees": "Bäume (ab 3 m Höhe)",
+      "turbines": "Windkraftanlagen",
+      "steep": "Gelände steiler als 20°"
+    },
+    "any": "Eines davon",
+    "noData": "keine Daten",
+    "covered": "Die Gefahrendaten decken {{share}} der Landungen ab. Die übrigen zählen nicht mit.",
+    "unavailable": "Die Gefahren unter den Landungen konnten nicht abgerufen werden.",
+    "note": "Der Anteil der Landungen auf jedem davon, aus Kartendaten. Das ist keine Sicherheitsprüfung: Die Karten können veraltet oder lückenhaft sein, und eine Kartenzelle mit etwas Wasser, Straße oder Leitung zählt ganz, sodass schmale Objekte zu hoch erscheinen.",
+    "show": "Gefahren auf der Karte zeigen",
+    "radius90": "90% landen innerhalb von",
+    "credit": "Daten von AltimeterCloud.com",
+    "outside": "Die eingekreiste Landung liegt außerhalb der 90%-Linie. Sie beruht auf der Vorhersage von Open-Meteo, die Zone auf dem Ensemble der NOAA, und beide stimmen hier nicht überein. Rechne mit beiden.",
+    "outsidePinned": "Die mit einer Nadel markierte Landung liegt außerhalb der 90%-Linie. Sie beruht auf der Vorhersage von Open-Meteo, die Zone auf dem Ensemble der NOAA, und beide stimmen hier nicht überein. Rechne mit beiden."
   }
 }

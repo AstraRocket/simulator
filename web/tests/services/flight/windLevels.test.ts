@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  airVelocityAt,
   duplicateAltitudeRows,
   isUsableLevel,
   padLevelWind,
@@ -10,6 +11,29 @@ import {
 import type { LaunchConditions, WindLevel } from '../../../src/services/design/orkTree';
 
 const lvl = (altitudeM: number, speed = 4): WindLevel => ({ altitudeM, speed, directionDeg: 90, stddev: 0 });
+
+describe('airVelocityAt', () => {
+  const launch = (over: object) => over as LaunchConditions;
+
+  it('blows away from where the wind comes from, by height above the pad', () => {
+    const at = airVelocityAt(launch({ windLevels: [lvl(1200, 8), lvl(200, 4)], launchAltitudeM: 200 }));
+    expect(at(0).east).toBeCloseTo(-4);
+    expect(at(500).east).toBeCloseTo(-6);
+    expect(at(9000).east).toBeCloseTo(-8);
+    expect(at(0).north).toBeCloseTo(0);
+  });
+
+  it('reads a profile given above the ground from the pad, wherever the pad is', () => {
+    const levels = { windLevels: [lvl(0, 4), lvl(1000, 8)], windAltitudeReference: 'agl', launchAltitudeM: 1000 };
+    expect(airVelocityAt(launch(levels))(0).east).toBeCloseTo(-4);
+  });
+
+  it('is the one wind at every height without a profile', () => {
+    const at = airVelocityAt(launch({ windAverage: 3, windDirectionDeg: 0 }));
+    expect(at(0).north).toBeCloseTo(-3);
+    expect(at(5000)).toEqual(at(0));
+  });
+});
 
 describe('duplicateAltitudeRows', () => {
   it('finds nothing in a profile with one level per altitude', () => {

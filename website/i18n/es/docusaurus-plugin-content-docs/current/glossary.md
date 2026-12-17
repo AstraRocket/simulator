@@ -9,7 +9,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 ## A {#a}
 
-**Acabado de superficie**: Lo rugosa que es la superficie de una pieza, lo que cambia el arrastre por fricción. *En la aplicación:* no tiene campo; un acabado leído de un archivo `.ork` se usa en el vuelo y se vuelve a escribir al guardar el diseño.
+**Acabado de superficie**: Lo rugosa que es la superficie de una pieza, lo que cambia el arrastre por fricción. *En la aplicación:* **Acabado**, junto al material de la pieza, o con el motor Astra una [rugosidad propia](./designing-a-rocket.md#custom-roughness).
 
 **Aceleración**: La rapidez con la que cambia la velocidad. *En la aplicación:* el recuadro **Acel. máx**, la gráfica de aceleración y las columnas `Az`, `Al`, `Ax`, `Ay`, `Abx`, `Aby`, `Abz` de una exportación de datos de vuelo. Un acelerómetro a bordo marca unos 1 G en la rampa donde esto marca cero, porque esto es la aceleración respecto al suelo con la gravedad ya tenida en cuenta.
 

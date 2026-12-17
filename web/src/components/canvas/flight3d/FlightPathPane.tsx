@@ -9,6 +9,7 @@ import { padWindFromDeg } from '../../../services/flight/bearing';
 import { launcherKind } from '../../../services/design/launcher';
 import { LazyBoundary } from '../../common/ErrorBoundary';
 import { lazyNamed } from '../../common/lazyNamed';
+import type { FlightOpening } from './useFlightPlayback';
 import { FlightPathExport } from './export/FlightPathExport';
 
 const FlightPath3D = lazyNamed(() => import('./FlightPath3D'), 'FlightPath3D');
@@ -22,6 +23,7 @@ export function FlightPathPane({
   motors,
   exhausts,
   loading,
+  opening,
 }: {
   flight: ResultFlight | null;
   pathResult: FlightResult | null;
@@ -29,6 +31,7 @@ export function FlightPathPane({
   motors?: MotorDims;
   exhausts?: Readonly<Record<string, Exhaust>>;
   loading: ReactNode;
+  opening?: FlightOpening;
 }) {
   const { t } = useTranslation();
   // The one being edited: the preview follows the launch panel.
@@ -60,13 +63,15 @@ export function FlightPathPane({
           rodLengthM={flight?.launch.launchRodLengthM}
           latitudeDeg={flight?.launch.latitudeDeg}
           longitudeDeg={flight?.launch.longitudeDeg}
+          launch={flight?.launch}
+          opening={opening}
           pad={{
             windFromDeg: flight ? padWindFromDeg(flight.launch) : null,
             launcher: flight?.launch.launcher ?? designLauncher,
           }}
         />
       </LazyBoundary>
-      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex max-sm:top-18 justify-center">
         <div className="pointer-events-auto">
           <FlightPathExport variant="overlay" flight={flight} />
         </div>

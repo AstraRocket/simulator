@@ -41,7 +41,8 @@ port.onmessage = async (e) => {
   const ctl = new AbortController();
   running.set(m.id, ctl);
   try {
-    const res = await fetch(m.url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctl.signal });
+    const headers = typeof m.apiKey === 'string' ? { 'X-API-Key': m.apiKey } : {};
+    const res = await fetch(m.url, { headers, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctl.signal });
     const text = await readCapped(res, ctl);
     if (text === null) port.postMessage({ id: m.id, error: 'tooLarge' });
     else port.postMessage({ id: m.id, status: res.status, text });

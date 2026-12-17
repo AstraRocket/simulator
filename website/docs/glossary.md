@@ -348,7 +348,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Streamer**: A ribbon used instead of a chute for a fast, drifting descent on small rockets. *In the app:* **Streamer**, sized by strip length and width.
 
-**Surface finish**: How rough a part's surface is, which changes skin-friction drag. *In the app:* there is no field for it; a finish read from a `.ork` file is flown and written back when the design is saved.
+**Surface finish**: How rough a part's surface is, which changes skin-friction drag. *In the app:* **Finish** in a part's material fields, or on the Astra engine a [custom roughness](./designing-a-rocket.md#custom-roughness).
 
 **Sweep**: How far a fin's tip sits back from its root. The **sweep angle** is the same thing as an angle. *In the app:* **Sweep** and **Sweep angle** on a fin set, which follow each other.
 

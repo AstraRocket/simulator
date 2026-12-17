@@ -12,3 +12,5 @@ export const NOTES_TAG = 'designnotes';
 export const LAUNCHER_TAG = 'launchguide';
 /** In any part but a stage: `true` when the app leaves the part out of every engine build. Desktop flies it. */
 export const IGNORED_TAG = 'isignored';
+/** On a part's `<finish>`: its typed surface roughness, m. Desktop flies the finish. */
+export const ROUGHNESS_ATTRIBUTE = 'roughness';

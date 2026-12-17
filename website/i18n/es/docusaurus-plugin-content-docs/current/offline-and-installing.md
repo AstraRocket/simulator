@@ -61,7 +61,7 @@ Los catálogos de motores y componentes se actualizan aparte de la propia aplica
 
 Cuando llega un catálogo actualizado, un aviso en la parte superior lo indica y dice cuántas entradas son nuevas y cuántas se han eliminado; la **✕** lo oculta. **Acerca de** muestra el tamaño de cada catálogo y la fecha de su último cambio, el **Panel de motores** muestra los del catálogo de motores en su barra de título, y el selector de motores muestra esa fecha bajo su lista.
 
-Sin conexión, los botones que la necesitan aparecen atenuados y lo indican al señalarlos: consultar el tiempo, buscar un lugar por nombre, la estimación del aterrizaje, volar las horas del pronóstico y buscar actualizaciones. Todo lo demás funciona como siempre.
+Sin conexión, los botones que la necesitan aparecen atenuados y lo indican al señalarlos: consultar el tiempo, buscar un lugar por nombre, la estimación del aterrizaje, volar las horas del pronóstico, predecir la zona de aterrizaje y buscar actualizaciones. Todo lo demás funciona como siempre.
 
 ## Cómo borrarla {#clearing-it}
 

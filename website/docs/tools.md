@@ -35,7 +35,7 @@ The speed comes from NACA Technical Note 4197, the estimate hobby flutter calcul
 
 ## Landing estimator {#landing-estimator}
 
-Where a rocket comes down, from a launch site, a forecast hour, an apogee and descent rates. A designed rocket's simulation flies the whole flight, the way up included; see [where it landed](./views-and-analysis.md#where-it-landed) on the Environment view.
+Where a rocket comes down, from a launch site, a forecast hour, an apogee and descent rates. A designed rocket's simulation flies the whole flight, the way up included; see [where it landed](./views-and-analysis.md#where-it-landed) on the Landing view.
 
 ### Enter the flight {#enter-the-flight}
 
@@ -55,29 +55,43 @@ The flight up is not modeled: no weathercocking and no drift on the way up. The 
 
 **Terrain.** The estimator also fetches ground heights over an area around the drift, up to 30 km either side of the pad, and ends the descent where it meets the ground. A landing in a valley falls longer and drifts farther; one on a hillside stops sooner. If the ground heights cannot be fetched, the landing is on flat ground at the pad's height, and the result says so.
 
-**The landing zone.** Besides the main estimate, the estimator flies 135 descents:
+**The landing zone.** Besides the main estimate, the estimator flies many more descents to see how far the landing can move. Where NOAA's ensemble forecast covers the site and date, it uses that: 31 runs of the weather model, each an equally likely version of the day's wind. It flies each wind at five descent rates, up to 10% either way, and draws lines that hold 50%, 70% and 90% of the landings. The ensemble has a time every 3 hours, so the nearest to your hour is used, and the result says which. It covers Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.
+
+Elsewhere, or when the ensemble cannot be fetched, the estimator flies 135 descents on changes of its own:
 
 - each forecast hour from two before to two after the one you chose,
 - the wind speed 20% either way,
 - the wind direction 15° either way,
 - the descent rates 10% either way.
 
-The landing zone is the 2σ ellipse around where they land. An hour near the start or end of the forecast has fewer hours around it, so it flies fewer descents.
+The landing zone is then the 2σ ellipse around where they land. It is a spread, not a probability. An hour near the start or end of the forecast has fewer hours around it, so it flies fewer descents.
+
+**Under the landings.** The estimator then looks up what is on the ground where the rocket may land, and gives the share of landings on each: water, roads, railways, power lines, trees of 3 m or taller, wind turbines (inside the rotor's reach) and ground steeper than 20°. The data comes from [AltimeterCloud](https://www.altimetercloud.com/), over a square of up to 10 km around the landings. It is a free service with limited use, which [your own free key](./settings.md#altimetercloud-key) raises.
+
+- This is not a safety check. The maps can be out of date or miss things, so look at the site yourself.
+- The maps are made of cells about 9 m across, and a cell with any water, road or line in it counts whole, so narrow ones read high.
+- A kind the service has no complete data for here reads **no data**, not zero.
+- When some landings fall outside the square, the result says how many it covers.
+
+The ringed main landing flies on Open-Meteo's forecast and the zone on NOAA's ensemble. When the two disagree enough to put the ring outside the 90% line, the result says so: allow for both.
 
 ### Read the result {#read-the-result}
 
-The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each of the 135 descents and the landing zone around them. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
+The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each descent and the landing zone around them. **Show hazards on the map** colors the ground by what is there, in the colors of the list below the map. Your choice is kept, and the **Landing** view's map shares it. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
 
 Under the map:
 
 - **Lands at**: latitude and longitude.
 - **Distance** and **Bearing from the pad**.
 - **Descent time**: from apogee to the ground.
-- **Landing zone (2σ)**: the ellipse's size. A very tight spread has none drawn.
+- **90% land within**: with the ensemble, the distance from the middle of the landings that holds 90% of them.
+- **Landing zone (2σ)**: without it, the ellipse's size. A very tight spread has none drawn.
 - **Ground at landing**: the ground's height there.
 - **Date / time**: the forecast hour, in the site's time zone.
 
-Open-Meteo's CC BY 4.0 attribution is shown below them.
+- **Under the landings**: the share on each hazard, and on any of them.
+
+The credits for Open-Meteo, AltimeterCloud and its sources are shown below them.
 
 ## Motor Dashboard {#motor-dashboard}
 

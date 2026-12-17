@@ -25,6 +25,7 @@ airfoiltediamond
 airstart
 allprojects
 Alphanum
+altimetercloud
 altitudeagl
 altitudeaglm
 altitudeascending
@@ -264,6 +265,7 @@ fshape
 fullwidth
 gainmap
 generationtime
+gefs
 geodeticmethod
 Geographics
 Geolocator

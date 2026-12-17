@@ -105,7 +105,8 @@ function untilReady(ready: Promise<MessagePort>, signal: AbortSignal | undefined
   });
 }
 
-export async function anonymousGet(url: string, signal?: AbortSignal): Promise<AnonymousResponse> {
+/** `apiKey` goes in an `X-API-Key` header, which the service must allow. */
+export async function anonymousGet(url: string, signal?: AbortSignal, apiKey?: string): Promise<AnonymousResponse> {
   if (signal?.aborted) throw new AnonymousFetchError('aborted');
   if (!url.startsWith('https://')) throw new AnonymousFetchError('network');
   const port = await untilReady(framePort(), signal);
@@ -128,6 +129,6 @@ export async function anonymousGet(url: string, signal?: AbortSignal): Promise<A
         reject(e);
       },
     });
-    port.postMessage({ id, url });
+    port.postMessage(apiKey ? { id, url, apiKey } : { id, url });
   });
 }

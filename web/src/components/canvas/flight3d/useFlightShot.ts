@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { FlightBody } from '../../../services/flight/flightBodies';
-import type { CameraChoice, FlightView } from './flightCamera';
+import type { CameraChoice, FlightView, Landscape } from './flightCamera';
 import type { Shot } from './flightCameraRig';
 import { directedView, directorCuts } from './flightDirector';
 import type { FlightScene } from './flightScene';
@@ -17,6 +17,7 @@ export function useFlightShot(
     totalLen,
     maxR,
   }: { bounds: THREE.Box3; overviewScale: number; totalLen: number; maxR: number },
+  land: Landscape | null,
 ): (t: number) => Shot {
   return useMemo(() => {
     const { unitsPerMeter, tracks } = scene;
@@ -31,6 +32,7 @@ export function useFlightShot(
       overviewScale,
       rocketLengthM: totalLen,
       bodyRadiusM: maxR,
+      land,
     });
     if (view !== 'director') {
       const shot = showing(view);
@@ -42,5 +44,5 @@ export function useFlightShot(
     const shots = new Map(cuts.map((c) => [c.view, showing(c.view)]));
     const opening = showing('pad');
     return (t: number) => shots.get(directedView(cuts, t)) ?? opening;
-  }, [scene, bodies, view, tracked, viewEpoch, bounds, overviewScale, totalLen, maxR]);
+  }, [scene, bodies, view, tracked, viewEpoch, bounds, overviewScale, totalLen, maxR, land]);
 }

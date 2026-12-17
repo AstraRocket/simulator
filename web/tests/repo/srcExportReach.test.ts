@@ -340,6 +340,8 @@ const BASELINE = [
   'src/components/tools/toolsPaneMemory.ts#forgetToolsPane',
   // Drops the cached help index per language, so a test with other stubbed pages builds a fresh one.
   'src/services/app/helpSearch.ts#resetHelpIndex',
+  // Clears the answer cache, so each test's own stubbed answers are the ones read.
+  'src/services/altimeterCloud/altimeterCloud.ts#resetAltimeterCloud',
   // Clears the answer cache and the request slot counter, so each test starts with no cached forecast and no wait.
   'src/services/weather/openMeteo.ts#resetWeatherState',
   // Swaps in a fetch: jsdom does not run the sandboxed frame the app fetches weather through.

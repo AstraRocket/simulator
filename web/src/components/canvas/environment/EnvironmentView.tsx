@@ -4,7 +4,6 @@ import { fmtDegrees, useUnits, type FieldUnit } from '../../../prefs/useUnits';
 import type { Quantity } from '../../../prefs/units';
 import type { ResultFlight } from '../../../services/flight/simulations';
 import { WeatherSourceLine } from '../../sim/WeatherSourceLine';
-import { EnvironmentLanding } from './EnvironmentLanding';
 import { TermRow } from '../../common/TermRow';
 import {
   environmentProfile,
@@ -83,7 +82,6 @@ export function EnvironmentView({ flight }: { flight: ResultFlight }) {
           </div>
         )}
       </section>
-      <EnvironmentLanding flight={flight} />
       <p className="text-xs text-ink-muted">{t('env.note', { apogee: sig4(dist, env.apogee) })}</p>
       <div className="grid gap-3 md:grid-cols-2">
         {CHARTS.map((q) => (

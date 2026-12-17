@@ -124,6 +124,14 @@ export interface Settings {
   flightEffects: boolean;
   /** The 3D flight path's event labels along the path. */
   flightLabels: boolean;
+  /** The 3D flight path's wind arrows. */
+  flightWind: boolean;
+  /** The 3D flight path's landing zone and hazards, once predicted. */
+  flightZone: boolean;
+  /** The hazard colors on the landing maps, in Results and in the Tools estimator. */
+  landingHazards: boolean;
+  /** Where each forecast hour lands, on the Landing view's map and in the 3D flight path. */
+  landingHours: boolean;
   /** The 3D flight path speaks the countdown and each event aloud. */
   flightVoice: VoiceSettings;
   simulation: SimulationSettings;
@@ -270,6 +278,10 @@ export const DEFAULT_SETTINGS: Settings = {
   replaySpeed: 1,
   flightEffects: true,
   flightLabels: true,
+  flightWind: false,
+  flightZone: true,
+  landingHazards: true,
+  landingHours: true,
   // Off until asked for: sound nobody chose would surprise.
   flightVoice: { on: false, name: '', rate: 1 },
   simulation: {
@@ -363,6 +375,15 @@ function loadPathExport(raw: unknown): PathExportSettings {
 const isHexColor = (v: unknown): v is string =>
   typeof v === 'string' && v.startsWith('#') && v.trim() === v && parseHexColor(v) !== null;
 
+function phaseColorsOf(saved: unknown): Settings['phaseColors'] {
+  const c = { ...DEFAULT_SETTINGS.phaseColors };
+  for (const k of ['boost', 'coast', 'descent'] as const) {
+    const v = (saved as Record<string, unknown> | undefined)?.[k];
+    if (isHexColor(v)) c[k] = v;
+  }
+  return c;
+}
+
 /** A fresh copy, never the constant: a caller patching a nested block would rewrite the defaults. */
 export const defaultSettings = (): Settings => structuredClone(DEFAULT_SETTINGS);
 
@@ -416,14 +437,7 @@ export function settingsFrom(value: unknown): Settings {
       }),
     ),
     // Same filter as partColors: these reach a style attribute too.
-    phaseColors: (() => {
-      const c = { ...DEFAULT_SETTINGS.phaseColors };
-      for (const k of ['boost', 'coast', 'descent'] as const) {
-        const v = (s.phaseColors as Record<string, unknown> | undefined)?.[k];
-        if (isHexColor(v)) c[k] = v;
-      }
-      return c;
-    })(),
+    phaseColors: phaseColorsOf(s.phaseColors),
     aeroHeat: s.aeroHeat === 'openrocket' ? 'openrocket' : DEFAULT_SETTINGS.aeroHeat,
     headerSummary: HEADER_SUMMARY_PREFS.includes(s.headerSummary as HeaderSummaryPref)
       ? (s.headerSummary as HeaderSummaryPref)
@@ -434,6 +448,10 @@ export function settingsFrom(value: unknown): Settings {
     replaySpeed: clampPlayback(s.replaySpeed),
     flightEffects: s.flightEffects !== false,
     flightLabels: s.flightLabels !== false,
+    flightWind: s.flightWind === true,
+    flightZone: s.flightZone !== false,
+    landingHazards: s.landingHazards !== false,
+    landingHours: s.landingHours !== false,
     flightVoice: parseVoice(s.flightVoice),
     simulation: (() => {
       const sim = { ...DEFAULT_SETTINGS.simulation, ...withAeroModel(s.simulation) };

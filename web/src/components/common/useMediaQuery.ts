@@ -24,6 +24,9 @@ export const useIsXl = (): boolean => useMediaQuery('(min-width: 1280px)');
 /** Keep in step with Tailwind's `2xl:`. */
 export const useIsWide = (): boolean => useMediaQuery('(min-width: 1536px)');
 
+/** A phone, held either way: too small for a view's panels to stand open over it. */
+export const useIsSmallScreen = (): boolean => useMediaQuery('(max-width: 639px), (max-height: 499px)');
+
 export const useReducedMotion = (): boolean => useMediaQuery('(prefers-reduced-motion: reduce)');
 
 // The width test alone would class a landscape iPad as a desktop.

@@ -33,6 +33,7 @@ import { ColorField } from '../common/ColorInput';
 import { canAskWhereToSave } from '../../services/files/saveFile';
 import { MIN_SPEED_LIMIT, SPEED_WARNINGS } from '../sim/speedWarnings';
 import { EsriKeyField } from '../sim/EsriKeyField';
+import { AltimeterCloudKeyField } from '../sim/AltimeterCloudKeyField';
 import { CardGroup } from '../common/CardGroup';
 import { THEME_PREFS, type ThemePref } from '../../services/app/theme';
 import { seedFromInput, stepperOf } from '../../services/flight/simulations';
@@ -297,6 +298,17 @@ export function PlaybackTab() {
       <p className="text-[11px] leading-snug text-ink-faint">{t('flight.effectsTitle')}</p>
       <Check label={t('flight.labels')} checked={settings.flightLabels} onChange={(v) => update({ flightLabels: v })} />
       <p className="text-[11px] leading-snug text-ink-faint">{t('flight.labelsTitle')}</p>
+      <Check
+        label={t('flight.landscapeWind')}
+        checked={settings.flightWind}
+        onChange={(v) => update({ flightWind: v })}
+      />
+      <p className="text-[11px] leading-snug text-ink-faint">{t('flight.landscapeWindNote')}</p>
+      <Check
+        label={t('flight.landscapeZone')}
+        checked={settings.flightZone}
+        onChange={(v) => update({ flightZone: v })}
+      />
       {canSpeak() && <VoiceSettingsRows />}
     </>
   );
@@ -512,6 +524,9 @@ export function LaunchTab() {
         <LaunchDefaults launch={settings.launchDefaults} onSave={(launchDefaults) => update({ launchDefaults })} />
         <CardGroup title={t('map.cardTitle')}>
           <EsriKeyField />
+        </CardGroup>
+        <CardGroup title={t('altimeterCloud.cardTitle')}>
+          <AltimeterCloudKeyField />
         </CardGroup>
       </div>
     </>

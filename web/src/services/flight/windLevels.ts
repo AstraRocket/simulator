@@ -104,6 +104,22 @@ export function rodHeadingDeg(launch: LaunchConditions): number {
   );
 }
 
+/** The air's velocity, the way it moves, by height above the pad: the launch's wind without its turbulence. */
+export function airVelocityAt(launch: LaunchConditions): (aglM: number) => WindVector {
+  const toward = (l: { speed: number; directionDeg: number }): WindVector => {
+    const rad = degToRad(l.directionDeg + 180);
+    return { east: l.speed * Math.sin(rad), north: l.speed * Math.cos(rad) };
+  };
+  const levels = usableWindLevels(launch.windLevels ?? []).sort((a, b) => a.altitudeM - b.altitudeM);
+  if (!levels.length) {
+    const { speedMs, headingDeg } = surfaceWind({ ...launch, windLevels: [] });
+    const steady = toward({ speed: speedMs, directionDeg: headingDeg });
+    return () => steady;
+  }
+  const pad = launch.windAltitudeReference === 'agl' ? 0 : (launch.launchAltitudeM ?? 0);
+  return (aglM) => vectorAt(levels, pad + aglM, toward);
+}
+
 // As the kernel's `resetLevels`.
 export function levelFromAverage(c: {
   windAverage?: number | null;

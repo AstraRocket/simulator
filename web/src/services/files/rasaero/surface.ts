@@ -7,6 +7,7 @@ import { nodeOuterProfile, profileEnds } from '../../../tree/shapeProfile';
 import { finPlanformArea, finPlanformPoints } from '../../../tree/finPlanform';
 import { isPlanarFinSet } from '../../../tree/tubefins';
 import { walkNodes } from '../../../tree/treeWalk';
+import { roughnessOf } from '../../design/roughness';
 
 // Maps, not plain objects: free-text keys like `constructor` would hit Object.prototype.
 export const SECTION_TO_AIRFOIL: ReadonlyMap<string, string> = new Map(
@@ -69,13 +70,16 @@ function wetArea(node: ComponentNode): number | null {
 /** As RocketDesignDTO.getPredominantFinish; ties go to the first in Finish order, as desktop's EnumMap iterates. */
 export function designSurface(w: Cdx1Writer, stagesIn: ComponentNode[]): string {
   const areas = new Map<string, number>();
+  let typed = false;
   for (const n of walkNodes(stagesIn)) {
     const area = wetArea(n);
     if (area === null) continue;
     const finish = str(n, 'finish', 'normal');
     areas.set(finish, (areas.get(finish) ?? 0) + area);
+    typed ||= roughnessOf(n) !== undefined;
   }
   if (areas.size === 0) return RASAERO_SURFACE_DEFAULT;
+  if (typed) w.warn({ key: 'errors.exportRasaeroRoughness' });
   const order = [...FINISH_TO_SURFACE.keys()];
   const rank = (f: string) => (order.includes(f) ? order.indexOf(f) : order.length);
   const [finish] = [...areas].reduce((best, next) =>

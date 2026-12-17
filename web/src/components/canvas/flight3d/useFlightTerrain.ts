@@ -79,7 +79,11 @@ async function loadTileRetried(url: string): Promise<Float32Array> {
   }
 }
 
-async function loadField(layout: TerrainLayout, radiusM: number): Promise<TerrainField | TerrainFailure> {
+async function loadField(
+  layout: TerrainLayout,
+  radiusM: number,
+  samples: number | undefined,
+): Promise<TerrainField | TerrainFailure> {
   const settled = await Promise.allSettled(layout.refs.map((r) => loadTileRetried(r.url)));
   const tiles = new Map<string, Float32Array>();
   let failed = 0;
@@ -94,16 +98,16 @@ async function loadField(layout: TerrainLayout, radiusM: number): Promise<Terrai
   });
   if (blocked) return { kind: 'blocked' };
   if (failed) return { kind: 'download', failed, total: layout.refs.length };
-  return sampleTerrain(layout, tiles, radiusM) ?? { kind: 'coverage' };
+  return sampleTerrain(layout, tiles, radiusM, samples) ?? { kind: 'coverage' };
 }
 
 /** The terrain switch, how tall to draw it, and the ground it fetched or why it failed. */
 export type FlightTerrain = ReturnType<typeof useFlightTerrain>;
 
-/** The ground's heights around the pad, fetched only while terrain is on. */
-function useFlightTerrain(site: { lat: number; lon: number } | null, radiusM: number) {
-  const [on, setOn] = useState(groundTerrain);
-  const [scale, setScaleState] = useState(groundTerrainScale);
+type Site = { lat: number; lon: number } | null;
+
+/** The ground's heights out to `radiusM` from the pad, fetched only while `on`. */
+function useTerrainField(site: Site, radiusM: number, on: boolean, samples?: number) {
   const lat = site?.lat;
   const lon = site?.lon;
   const layout = useMemo(
@@ -116,18 +120,26 @@ function useFlightTerrain(site: { lat: number; lon: number } | null, radiusM: nu
   useEffect(() => {
     if (!layout) return;
     let live = true;
-    void loadField(layout, radiusM).then((answer) => {
+    void loadField(layout, radiusM, samples).then((answer) => {
       if (live) setGot({ of: layout, answer });
     });
     return () => {
       live = false;
     };
-  }, [layout, radiusM]);
+  }, [layout, radiusM, samples]);
 
   const mine = got && got.of === layout ? got.answer : null;
   const failure = mine && 'kind' in mine ? mine : null;
   const field = mine && !('kind' in mine) ? mine : null;
   const status: TerrainStatus = !layout ? 'off' : !mine ? 'loading' : failure ? 'failed' : 'ready';
+  return { status, failure, field };
+}
+
+/** The ground under the flight, whether it is on, and how tall to draw it. */
+function useFlightTerrain(site: Site, radiusM: number) {
+  const [on, setOn] = useState(groundTerrain);
+  const [scale, setScaleState] = useState(groundTerrainScale);
+  const ground = useTerrainField(site, radiusM, on);
   const toggle = (next: boolean) => {
     rememberGroundTerrain(next);
     setOn(next);
@@ -136,14 +148,26 @@ function useFlightTerrain(site: { lat: number; lon: number } | null, radiusM: nu
     rememberGroundTerrainScale(next);
     setScaleState(next);
   };
-  return { on, toggle, scale, setScale, status, failure, field };
+  return { on, toggle, scale, setScale, ...ground };
+}
+
+// Meters either side of the pad, unless the flight goes farther.
+const LANDSCAPE_HALF_M = 6000;
+// A sample every 30 m.
+const LANDSCAPE_SAMPLES = 401;
+
+/** The country around the pad; level until its heights load, and where terrain is off. */
+export interface WideGround {
+  halfWidthM: number;
+  field: TerrainField | null;
 }
 
 /**
  * The flight, landed on the terrain while it is on and loaded; else on level ground, as the engine flew it. With the
  * ground drawn taller, `scene` lands on the ground as drawn, and `trueScene` on the real one, for the numbers.
+ * The wide ground is drawn while terrain is on or `wanted` for something else to lie on it.
  */
-export function useTerrainScene(result: FlightResult, phase: PhaseColors, site: { lat: number; lon: number } | null) {
+export function useTerrainScene(result: FlightResult, phase: PhaseColors, site: Site, wanted: boolean) {
   // The engine's flight sizes the ground, so the terrain fetched never depends on the terrain.
   const level = useMemo(() => buildFlightScene(result, phase), [result, phase]);
   const radiusM = useMemo(() => groundRadiusM(level), [level]);
@@ -153,14 +177,23 @@ export function useTerrainScene(result: FlightResult, phase: PhaseColors, site: 
     () => (field ? buildFlightScene(result, phase, (e, n) => terrainHeightAt(field, e, n)) : level),
     [field, result, phase, level],
   );
-  const drawn = useMemo(() => (field ? scaleTerrain(field, scale) : null), [field, scale]);
+  const spread = site !== null && (wanted || terrain.on);
+  const halfWidthM = Math.max(LANDSCAPE_HALF_M, radiusM * 2);
+  const far = useTerrainField(site, halfWidthM, terrain.on, LANDSCAPE_SAMPLES);
+  // The drawn flight lands on the coarser ground drawn there; the numbers keep the finer one's.
+  const shown = far.field ?? field;
+  const drawn = useMemo(() => (shown ? scaleTerrain(shown, scale) : null), [shown, scale]);
   const scene = useMemo(
     () =>
       drawn && drawn !== field ? buildFlightScene(result, phase, (e, n) => terrainHeightAt(drawn, e, n)) : trueScene,
     [drawn, field, result, phase, trueScene],
   );
-  const land = useMemo(() => ({ radiusM, terrain: drawn }), [radiusM, drawn]);
-  return { scene, trueScene, terrain, land };
+  const wide = useMemo(
+    (): WideGround | null => (spread ? { halfWidthM, field: drawn } : null),
+    [spread, halfWidthM, drawn],
+  );
+  const told = terrain.status === 'ready' ? { ...terrain, status: far.status, failure: far.failure } : terrain;
+  return { scene, trueScene, terrain: told, wide };
 }
 
 /** On terrain a branch lands where its drawn path ends, not when the engine met its level ground. */

@@ -3,7 +3,7 @@ title: "Vistas y análisis"
 sidebar_position: 11
 ---
 
-La barra de herramientas del panel central cambia entre vistas, y cada pestaña tiene las suyas. La pestaña **Diseño** tiene **2D**, **3D** y **Aero**. La pestaña **Resultados**, que aparece en cuanto una simulación ha producido un resultado, tiene **Vuelo**, **Ruta 3D**, **Traza en tierra** y **Entorno**.
+La barra de herramientas del panel central cambia entre vistas, y cada pestaña tiene las suyas. La pestaña **Diseño** tiene **2D**, **3D** y **Aero**. La pestaña **Resultados**, que aparece en cuanto una simulación ha producido un resultado, tiene **Vuelo**, **Ruta 3D**, **Traza en tierra**, **Aterrizaje**, **Entorno** y **Tarjeta de vuelo**.
 
 En un teléfono las vistas de diseño viven en la pestaña **Croquis** y las de vuelo en **Resultados**, que aparece en cuanto una ejecución ha producido uno. La barra de herramientas de cada pestaña ofrece solo sus propias vistas. La barra gira junto con el dibujo, de modo que siempre queda en el lado largo de la pantalla. Consulta [Primeros pasos](./getting-started.md#the-layout).
 
@@ -88,6 +88,8 @@ El vuelo visto **desde arriba**: por dónde pasó el cohete sobre el terreno, si
 
 El norte va arriba, la rampa está en el centro y ambos ejes comparten escala, así que el dibujo se lee como un mapa del campo en el que estás. Los **anillos de distancia** aportan la medida, etiquetados en tu unidad de distancia, y cada traza termina en un anillo sobre su punto de aterrizaje. Debajo, cada traza indica **a qué distancia** y **en qué rumbo** aterrizó respecto a la rampa.
 
+La vista [Aterrizaje](#where-it-landed) también dibuja un mapa como este. [¿Traza en tierra o Aterrizaje?](#ground-track-or-landing) explica cuál usar.
+
 Dibuja las mismas trazas que las gráficas de vuelo, así que un vuelo por etapas muestra el descenso propio de cada una: un propulsor agotado suele caer lejos del sostenedor.
 
 ### El terreno bajo la traza {#the-ground-under-the-track}
@@ -99,6 +101,8 @@ La traza puede dibujarse sobre **imágenes aéreas del campo desde el que volast
 El zoom sigue al vuelo: una deriva de 200 m se dibuja más cerca que una de 5 km. La vista nunca se acerca más de unos **100 m de lado**, por corto que sea el vuelo: con aire en calma el cohete aterriza a unos centímetros de la rampa, así que un aterrizaje sobre la rampa se lee como un punto sobre la rampa.
 
 Las teselas son las mismas que usa el mapa del campo de lanzamiento y se guardan igual, así que un campo que consultaste en casa se sigue dibujando sin cobertura. Un lugar que nunca has visto se dibuja sin ellas, como el gráfico limpio, que sigue siendo una medida correcta: los anillos de distancia no dependen de la imagen. El crédito del proveedor aparece en la esquina siempre que se muestran imágenes, como exigen sus condiciones.
+
+Las imágenes vienen de **Esri**. Funcionan sin clave, y una nota bajo los botones de capa sugiere añadir [tu propia clave gratuita de Esri](./settings.md#esri-key) hasta que lo hagas.
 
 Para llevarte lo mismo fuera de la aplicación, la [exportación de trayectoria](./files-and-exports.md) lo escribe como KML o GPX para Google Earth, y el CSV del vuelo incluye columnas **Este** y **Norte** junto a la altitud.
 
@@ -138,7 +142,7 @@ Cada **motor** tiene su propia llama, en su propia tobera y con el [estilo de es
 
 El **humo** sale de cada tobera y deriva con el viento que registró el vuelo, con una bocanada en cada carga de eyección y en cada separación de etapas en línea. La **rampa** tiene una varilla de la longitud del lanzamiento, inclinada como lo estaba el cohete al despegar. La **brújula** de arriba a la derecha gira con la cámara; su flecha apunta hacia donde sopla el viento en el lugar de la parte seguida, sobre la velocidad del viento. La **rejilla** tiene líneas cada metro, 10 m, 100 m y así sucesivamente, y las más finas aparecen al acercarte.
 
-El **plano del suelo puede llevar las mismas imágenes aéreas**, colocadas en las coordenadas del campo de lanzamiento, de modo que la trayectoria se arquea sobre el campo real y no sobre una rejilla vacía. Los mismos botones **Ninguno · Satélite · Callejero** están arriba a la izquierda, empiezan en **Ninguno** y comparten su elección con la traza en tierra y con el mapa del campo de lanzamiento. La imagen cubre algo más allá de lo más lejos que llegó el cohete desde la rampa, no el plano entero, para que un vuelo de trescientos metros no descargue un kilómetro de paisaje a cada lado; la rejilla de referencia continúa más allá de su borde.
+El **plano del suelo puede llevar las mismas imágenes aéreas**, colocadas en las coordenadas del campo de lanzamiento, de modo que la trayectoria se arquea sobre el campo real y no sobre una rejilla vacía. Los mismos botones **Ninguno · Satélite · Callejero** están arriba a la izquierda, empiezan en **Ninguno** y comparten su elección con la traza en tierra y con el mapa del campo de lanzamiento. La imagen cubre algo más allá de lo más lejos que llegó el cohete desde la rampa, no el plano entero, para que un vuelo de trescientos metros no descargue un kilómetro de paisaje a cada lado; la rejilla de referencia continúa más allá de su borde. Como allí, las imágenes vienen de **Esri**, y la nota bajo los botones desaparece cuando añades [tu propia clave gratuita de Esri](./settings.md#esri-key).
 
 ### Terreno {#terrain}
 
@@ -210,15 +214,68 @@ Con los efectos desactivados, un dispositivo de recuperación cuelga de la punta
 ### Cámaras {#cameras}
 
 - **Vista general** encuadra el vuelo entero, con el cohete dibujado lo bastante grande para verlo. Arrastra para orbitar y usa la rueda para acercar.
+- **Paisaje** mira el entorno de la rampa, a kilómetros a la redonda, y activa el mapa y el terreno para mostrarlo. Consulta [más abajo](#landscape).
 - **Seguir** mantiene la cámara sobre el cohete. Arrastra y usa la rueda como en la vista general.
 - **Rampa** observa a la altura de la cabeza junto a la rampa, con un objetivo que se cierra a medida que sube el cohete para mantenerlo del tamaño que tenía al despegar. Usa la rueda para acercar el objetivo.
 - **Persecución** va detrás del cohete en su dirección de avance.
 - **A bordo** mira hacia atrás por el costado del cohete, girando con él.
 - **Director** elige la cámara por ti y corta entre ellas: Rampa para el despegue, Persecución durante la combustión y luego Seguir durante el apogeo y la bajada. Cuando la parte que sigue aterriza a menos de 150 m de la rampa, los últimos 4 segundos del descenso se ven desde la rampa, y el aterrizaje en sí de cerca. Los cortes salen de los eventos registrados del vuelo, así que caen en los mismos momentos cada vez.
 
-Todas las cámaras salvo la vista general dibujan el cohete a su **tamaño real** frente a su trayectoria. Cuando eso lo deja demasiado pequeño para verlo, un anillo marca dónde está. Seguir y Persecución se alejan cuando se abre un dispositivo de recuperación, para mantenerlo a la vista. **⊙** (**Restablecer la cámara**) devuelve la cámara actual a su encuadre inicial. Si tu sistema pide movimiento reducido, la cámara corta entre vistas en lugar de moverse.
+Todas las cámaras salvo la vista general y el paisaje dibujan el cohete a su **tamaño real** frente a su trayectoria. Cuando eso lo deja demasiado pequeño para verlo, un anillo marca dónde está. Seguir y Persecución se alejan cuando se abre un dispositivo de recuperación, para mantenerlo a la vista. **⊙** (**Restablecer la cámara**) devuelve la cámara actual a su encuadre inicial. Si tu sistema pide movimiento reducido, la cámara corta entre vistas en lugar de moverse.
+
+### El paisaje alrededor del vuelo {#landscape}
+
+Todas las cámaras pueden mostrar el vuelo en su entorno. Con **Satélite**, **Callejero** o **Terreno** activado, el suelo llega al menos a 6 km a cada lado de la rampa, con más detalle cerca de ella. Con **Ninguno** y sin terreno es una rejilla sin más y no se descarga nada. El lanzamiento necesita una latitud y una longitud. Las cámaras se mantienen por encima de las colinas, pero una colina puede interponerse entre la cámara y el cohete, como pasaría en el campo.
+
+La cámara **Paisaje** lo mira todo desde el sur. Al elegirla se activan **Satélite** (salvo que ya hayas elegido una capa) y **Terreno**, y puedes volver a desactivar cualquiera de los dos. Arrastra para orbitar y usa la rueda para acercar. Unos marcadores señalan la rampa y cada aterrizaje, del mismo tamaño a cualquier distancia.
+
+Estos interruptores funcionan con todas las cámaras:
+
+- **Flechas de viento**, desactivadas hasta que las actives, muestran el viento de las condiciones de lanzamiento: cerca del suelo en un color, y a tres alturas hasta el apogeo en el otro, más largas donde sopla más fuerte. Cada altura tiene un solo viento en todas partes. Las colinas no lo desvían, así que las flechas no son un mapa del viento del valle. Tu elección se recuerda, y también está en **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+- **Aterrizajes por hora**, después de pulsar **Volar las horas alrededor de este pronóstico** en la vista **[Aterrizaje](#where-it-landed)**, pone una bandera con la hora donde aterriza cada una, con el contorno discontinuo alrededor.
+- **Zona de aterrizaje y peligros** pinta en rosa las zonas del 50%, el 70% y el 90%, más intensas en el centro, con los aterrizajes volados como puntos blancos y los colores de los peligros en el suelo alrededor. Pulsa antes **Predecir la zona de aterrizaje** en la vista **[Aterrizaje](#where-it-landed)**. La lista da nombre a cada color e indica **sin datos** donde no se pudo obtener un peligro, para que un suelo sin color no se tome por un suelo despejado. Los peligros se obtienen para un cuadrado de hasta 10 km alrededor de los aterrizajes, y el suelo de fuera no se ha comprobado. Empieza activado, tu elección se recuerda, y también está en **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+
+El mapa suele necesitar entre 100 y 200 teselas de imágenes de Esri, y el terreno una o dos docenas más. Cambiar de cámara no vuelve a descargar nada.
+
+En un teléfono, los paneles empiezan plegados para que se vea el vuelo. **Capas** abre las capas del mapa, el terreno, las flechas de viento, la zona de aterrizaje y los colores de la trayectoria, y **⋯**, en la barra de reproducción, abre el resto de sus controles. Toca cualquiera de los dos otra vez para plegarlo.
 
 La velocidad con la que arranca una reproducción viene de **[Ajustes ▸ Reproducción](./settings.md#playback)**.
+
+## Aterrizaje (tras una simulación) {#where-it-landed}
+
+Dónde bajó cada etapa: su latitud y longitud, y su distancia y rumbo desde la plataforma. El lanzamiento necesita una latitud y una longitud.
+
+Cuando las condiciones de lanzamiento vienen de un [pronóstico de Open-Meteo](./running-a-simulation.md#weather), **Volar las horas alrededor de este pronóstico** vuela este diseño de nuevo bajo el pronóstico de cada hora, desde dos antes hasta dos después. Todos estos vuelos usan la misma semilla aleatoria, así que solo cambia el tiempo entre ellos. Usan el pronóstico tal como está ahora, que puede haber cambiado desde que se aplicó. Después, el mapa muestra la trayectoria del vuelo desde arriba y dónde aterrizó el vuelo de cada hora, con su hora al lado, en blanco y con la hora volada en azul. El contorno discontinuo alrededor de ellos es de dos desviaciones estándar: muestra cómo se mueve el aterrizaje de una hora a otra, no lo probable que es un lugar. Una tabla da el aterrizaje de cada hora.
+
+Una hora cuyo viento o ángulo de lanzamiento supera el límite de seguridad no se vuela, igual que una ejecución, y su fila indica cuál. Cuando el resultado de la simulación está desactualizado, el botón se desactiva hasta que vuelvas a ejecutar la simulación, para que las horas se vuelen con el cohete y el sitio actuales. También se desactiva sin conexión a la red.
+
+**Predecir la zona de aterrizaje** pregunta antes, porque sus datos vienen de [AltimeterCloud](https://www.altimetercloud.com/), un servicio gratuito de uso limitado: unas 3 predicciones en 5 minutos, o 10 con [tu propia clave gratuita](./settings.md#altimetercloud-key). Vuela este diseño, subida incluida, bajo cada viento del pronóstico por conjuntos de la NOAA: 31 ejecuciones del modelo meteorológico, cada una una versión igual de probable del día. Cada viento se vuela cuatro veces con distinta turbulencia, 124 vuelos en total, y **Cancelar** los detiene. El mismo mapa dibuja entonces líneas que contienen el 50%, el 70% y el 90% de los aterrizajes, con un punto por vuelo. Con más de una etapa, elige de cuál mostrar los aterrizajes.
+
+Las dos cosas responden a preguntas distintas. Las horas muestran qué cambia al volar antes o después con un mismo pronóstico; la zona muestra lo seguro que es el pronóstico a la hora que elegiste. Con ambas en el mapa, **Zona de aterrizaje** y **Aterrizajes por hora**, debajo de él, muestran u ocultan cada una, y tu elección se recuerda.
+
+**2D** y **3D**, sobre el mapa, eligen cómo verlo. **3D** abre aquí la [ruta 3D](#landscape) con su cámara **Paisaje**, con las zonas, una bandera en el aterrizaje de cada hora y los colores de los peligros sobre el terreno, y todo lo demás que ofrece la ruta 3D: las otras cámaras, la reproducción, las **Flechas de viento**. Activa las imágenes de **Satélite** (salvo que ya hayas elegido una capa) y el **Terreno**.
+
+Debajo del mapa, **Bajo los aterrizajes** da la parte de los aterrizajes que cae sobre agua, carreteras, vías férreas, líneas eléctricas, árboles, aerogeneradores y terreno empinado. No es una comprobación de seguridad.
+
+- Solo cambian el viento y su turbulencia. El cohete, su motor y su recuperación son los mismos en todos los vuelos, así que la dispersión real es mayor.
+- Los vuelos aterrizan en terreno llano a la altura de la rampa.
+- Los vientos por encima de los límites de seguridad no se vuelan, y el resultado dice cuántos son.
+- El conjunto cubre Europa, Norteamérica, Australia y Nueva Zelanda, desde unos meses atrás hasta unos diez días por delante.
+
+Sin un pronóstico, la vista explica cómo obtenerlo. Para un cohete no diseñado aquí, el [estimador de aterrizaje](./tools.md#landing-estimator) de la pestaña Herramientas da una estimación a partir de velocidades de descenso escritas.
+
+### ¿Traza en tierra o Aterrizaje? {#ground-track-or-landing}
+
+Las dos muestran el vuelo desde arriba, al mismo tamaño, con la rampa, la trayectoria y dónde cayó. Se diferencian en de dónde viene el viento.
+
+|                | [Traza en tierra](#ground-track-after-a-simulation)                                | Aterrizaje                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Úsala para** | ver la trayectoria y qué tamaño de campo necesita el cohete con vientos que eliges | ver dónde puede aterrizar el día del lanzamiento                                                  |
+| **Viento**     | un rango de velocidades y rumbos que fijas (**Deriva**)                            | el pronóstico: las horas alrededor de la tuya, y el conjunto de la NOAA para la zona              |
+| **Necesita**   | un vuelo; latitud y longitud solo para las imágenes                                | latitud y longitud, y el tiempo de un pronóstico para el mapa                                     |
+| **Conexión**   | ninguna, salvo para imágenes nuevas                                                | necesaria para volar las horas o predecir la zona                                                 |
+| **Etapas**     | todas a la vez                                                                     | una cada vez                                                                                      |
+| **Solo aquí**  | la región de deriva                                                                | coordenadas, aterrizajes por hora, zona de aterrizaje, peligros, **3D**                           |
 
 ## Entorno (tras una simulación) {#environment-after-a-simulation}
 
@@ -229,16 +286,6 @@ La fila superior da la latitud, la longitud y la altitud del sitio, la fecha y l
 Cuatro gráficas representan la **velocidad del viento**, la **dirección del viento**, la **temperatura del aire** y la **presión del aire** frente a la altura sobre la plataforma, desde el suelo hasta el apogeo. La subida es la línea brillante. La bajada es la tenue que queda debajo: un cohete bajo un paracaídas pasa por las mismas alturas durante un minuto o más mientras las ráfagas siguen cambiando, así que su viento es una nube densa y no una curva. La temperatura y la presión son las mismas en las dos pasadas, así que ahí las dos líneas se superponen. La línea de la dirección del viento se corta donde cruza el norte en lugar de atravesar la gráfica.
 
 Las gráficas cubren solo las alturas que alcanzó el vuelo. Los valores usan tus unidades, y la densidad se muestra con cuatro cifras significativas para que se lea bien tanto en g/cm³ como en kg/m³.
-
-### Dónde aterrizó {#where-it-landed}
-
-Bajo la fila superior y encima de las gráficas, **Aterrizaje** da dónde bajó cada etapa: su latitud y longitud, y su distancia y rumbo desde la plataforma.
-
-Cuando las condiciones de lanzamiento vienen de un [pronóstico de Open-Meteo](./running-a-simulation.md#weather), **Volar las horas alrededor de este pronóstico** vuela este diseño de nuevo bajo el pronóstico de cada hora, desde dos antes hasta dos después. Todos estos vuelos usan la misma semilla aleatoria, así que solo cambia el tiempo entre ellos. Usan el pronóstico tal como está ahora, que puede haber cambiado desde que se aplicó. Después, un mapa muestra la trayectoria del vuelo desde arriba, un punto donde aterrizó el vuelo de cada hora y la elipse 2σ alrededor de ellos, y una tabla da el aterrizaje de cada hora.
-
-Una hora cuyo viento o ángulo de lanzamiento supera el límite de seguridad no se vuela, igual que una ejecución, y su fila indica cuál. Cuando el resultado de la simulación está desactualizado, el botón se desactiva hasta que vuelvas a ejecutar la simulación, para que las horas se vuelen con el cohete y el sitio actuales. También se desactiva sin conexión a la red.
-
-Sin un pronóstico, la sección explica cómo obtenerlo. Para un cohete no diseñado aquí, el [estimador de aterrizaje](./tools.md#landing-estimator) de la pestaña Herramientas da una estimación a partir de velocidades de descenso escritas.
 
 ## Tarjeta de vuelo (tras una simulación) {#flight-card}
 

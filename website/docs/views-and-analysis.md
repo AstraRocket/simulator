@@ -3,7 +3,7 @@ title: "Views & Analysis"
 sidebar_position: 11
 ---
 
-The center pane's toolbar switches between views, and each tab has its own set. The **Design** tab has **2D**, **3D** and **Aero**. The **Results** tab, which appears once a simulation has produced a result, has **Flight**, **3D path**, **Ground track** and **Environment**.
+The center pane's toolbar switches between views, and each tab has its own set. The **Design** tab has **2D**, **3D** and **Aero**. The **Results** tab, which appears once a simulation has produced a result, has **Flight**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card**.
 
 On a phone the design views live on the **Sketch** tab and the flight views on **Results**, which appears once a run has produced one. Each tab's toolbar offers only its own views. The toolbar turns with the drawing so it always sits along the long edge of the screen. See [Getting Started](./getting-started.md#the-layout).
 
@@ -88,6 +88,8 @@ The flight seen from **directly above**: where the rocket went over the ground, 
 
 North is up, the pad is at the center, and both axes share one scale, so the picture reads like a map of the field you are standing on. **Range rings** carry the measurement, labeled in your distance unit, and each track ends in a ring at its landing point. Underneath, every track reports **how far** and **which bearing** it landed from the pad.
 
+The [Landing](#where-it-landed) view draws a map like this one too. [Ground track or Landing?](#ground-track-or-landing) says which to use.
+
 It draws the same traces the flight charts do, so a staged flight shows each stage's own descent: a spent booster usually lands well away from the sustainer.
 
 ### The ground under the track
@@ -99,6 +101,8 @@ The track can be drawn over **aerial imagery of the field you flew from**, at th
 The zoom follows the flight: a 200 m drift draws closer in than a 5 km one. The view never zooms closer than about **100 m across**, however short the flight: still air lands a rocket a few centimeters from the pad, so a landing on the pad reads as a dot on the pad.
 
 Tiles are the same ones the launch-site map uses and are cached the same way, so a field you checked at home still draws with no signal. A place you have never viewed draws without them, as the plain plot, which is still a correct measurement: the range rings do not depend on the picture. The provider's credit sits in the corner whenever imagery is showing, as its terms require.
+
+The imagery comes from **Esri**. It works without a key, and a note under the layer buttons suggests adding [your own free Esri key](./settings.md#esri-key) until you do.
 
 To take the same thing outside the app, the [flight-path export](./files-and-exports.md) writes it as KML or GPX for Google Earth, and the flight CSV has **East** and **North** columns beside altitude.
 
@@ -138,7 +142,7 @@ Every **motor** has its own flame, at its own nozzle and in its propellant's [ex
 
 **Smoke** leaves each nozzle and drifts with the wind the flight recorded, with a puff at each ejection charge and each in-line stage separation. The **pad** has a rod of the launch's length, leaning the way the rocket did at launch. The **compass** at the top right turns with the camera; its arrow points the way the wind is blowing where the tracked part is, over the wind's speed. The **grid** has lines every meter, 10 m, 100 m and so on, the finer ones showing as you move closer.
 
-The **ground plane can carry the same aerial imagery**, laid at the launch site's coordinates so the trajectory arcs over the real field rather than over an empty grid. The same **None · Satellite · Street** buttons sit at the top left, starting on **None** and sharing their choice with the ground track and the launch-site map. The imagery covers a little past the farthest the rocket got from the pad rather than the whole plane, so a three-hundred-meter flight does not fetch a kilometer of scenery on either side; the reference grid continues beyond its edge.
+The **ground plane can carry the same aerial imagery**, laid at the launch site's coordinates so the trajectory arcs over the real field rather than over an empty grid. The same **None · Satellite · Street** buttons sit at the top left, starting on **None** and sharing their choice with the ground track and the launch-site map. The imagery covers a little past the farthest the rocket got from the pad rather than the whole plane, so a three-hundred-meter flight does not fetch a kilometer of scenery on either side; the reference grid continues beyond its edge. As there, the imagery comes from **Esri**, and the note under the buttons goes away once you add [your own free Esri key](./settings.md#esri-key).
 
 ### Terrain {#terrain}
 
@@ -210,15 +214,69 @@ With effects off, a recovery device hangs from the nose tip and goes away at lan
 ### Cameras
 
 - **Overview** frames the whole flight, with the rocket drawn large enough to see. Drag to orbit, scroll to zoom.
+- **Landscape** looks over the country for kilometers around the pad, and turns on the map and terrain to show it. See [below](#landscape).
 - **Follow** keeps the camera on the rocket. Drag and scroll as in the overview.
 - **Launch pad** watches from head height beside the pad, through a lens that narrows as the rocket climbs to keep it the size it was at launch. Scroll to zoom the lens.
 - **Chase** rides behind the rocket along its direction of travel.
 - **Onboard** looks back down the rocket's side, rolling with it.
 - **Director** picks the camera for you and cuts between them: Launch pad for liftoff, Chase through the burn, then Follow through apogee and down. When the part it tracks lands within 150 m of the pad, the last 4 seconds of the descent are seen from the pad, and the landing itself up close. The cuts come from the flight's recorded events, so they fall at the same moments every time.
 
-Every camera but the overview draws the rocket at its **true size** against its path. When that leaves it too small to see, a ring marks where it is. Follow and Chase back off as a recovery device opens, to keep it in view. **⊙** (**Reset the camera**) returns the current camera to its opening framing. If your system asks for reduced motion, the camera cuts between views instead of moving.
+Every camera but the overview and the landscape draws the rocket at its **true size** against its path. When that leaves it too small to see, a ring marks where it is. Follow and Chase back off as a recovery device opens, to keep it in view. **⊙** (**Reset the camera**) returns the current camera to its opening framing. If your system asks for reduced motion, the camera cuts between views instead of moving.
+
+### The landscape around the flight {#landscape}
+
+Every camera can show the flight in its surroundings. With **Satellite**, **Street** or **Terrain** on, the ground reaches at least 6 km each way from the pad, sharpest near it. With **None** and no terrain it is a plain grid and nothing is fetched. The launch needs a latitude and longitude. Cameras stay above the hills, but a hill can still stand between the camera and the rocket, as it would at the field.
+
+The **Landscape** camera looks over all of it from the south. Picking it turns on **Satellite** (unless you already chose a layer) and **Terrain**, and either can be turned off again. Drag to orbit, scroll to zoom. Pins mark the pad and each landing, the same size from any distance.
+
+These switches work in every camera:
+
+- **Wind arrows**, off until you turn them on, show the wind in the launch conditions: near the ground in one color, and at three heights up to apogee in the other, longer where it blows harder. Each height has one wind everywhere. Hills do not bend it, so the arrows are not a wind map of the valley. Your choice is kept, and it is also under **[Settings ▸ Playback](./settings.md#playback)**.
+- **Landings by hour**, once you have pressed **Fly the hours around this forecast** on the **[Landing](#where-it-landed)** view, stands a flag with the time where each hour lands, with the dashed outline around them.
+- **Landing zone and hazards** lays the 50%, 70% and 90% zones in pink, strongest in the middle, with the flown landings as white dots and the hazard colors on the ground around them. Press **Predict the landing zone** on the **[Landing](#where-it-landed)** view first. The list gives each color its name and says **no data** where a hazard could not be fetched, so ground with no color on it is not mistaken for clear ground. Hazards are fetched for a square of at most 10 km around the landings, and ground outside it was not checked. It starts on, your choice is kept, and it is under **[Settings ▸ Playback](./settings.md#playback)** too.
+
+The map is often 100 to 200 Esri imagery tiles, and terrain a dozen or two more. Changing cameras fetches nothing again.
+
+On a phone the panels start folded so the flight shows. **Layers** opens the map layers, terrain, wind arrows, landing zone and path colors, and **⋯** in the playback bar opens the rest of its controls. Tap either again to fold it.
 
 The speed a run starts at comes from **[Settings ▸ Playback](./settings.md#playback)**.
+
+## Landing (after a simulation) {#where-it-landed}
+
+Where each stage came down: its latitude and longitude, and its distance and bearing from the pad. The launch needs a latitude and longitude.
+
+When the launch conditions came from an [Open-Meteo forecast](./running-a-simulation.md#weather), **Fly the hours around this forecast** flies this design again under the forecast for each hour from two before to two after. Every one of these flights uses the same random seed, so only the weather differs between them. They use the forecast as it stands now, which may have changed since it was applied. The map then shows the flight's path from above and where each hour's flight landed, labeled with its time, in white with the flown hour in blue. The dashed outline around them is two standard deviations: it shows how the landing moves from hour to hour, not how likely a place is. A table lists each hour's landing.
+
+An hour whose wind or launch angle is over the safety limit is not flown, the same as a run, and its row says which. When the simulation's result is outdated, the button is disabled until you run the simulation again, so the hours are flown for the rocket and site as they are now. It is also disabled with no network connection.
+
+**Predict the landing zone** asks first, because its data comes from [AltimeterCloud](https://www.altimetercloud.com/), a free service with limited use: about 3 predictions in 5 minutes, or 10 with [your own free key](./settings.md#altimetercloud-key). It flies this design, the way up included, under each wind of NOAA's ensemble forecast: 31 runs of the weather model, each an equally likely version of the day. Each wind is flown four times with different turbulence, 124 flights in all, and **Cancel** stops them. The same map then draws lines that hold 50%, 70% and 90% of the landings, with a dot for each flight, and **90% land within** gives the distance from the middle of the landings. With more than one stage, choose whose landings to show.
+
+The two answer different questions. The hours show what flying earlier or later does under one forecast; the zone shows how sure the forecast is at the hour you chose. With both on the map, **Landing zone** and **Landings by hour** under it turn each on or off, so you can see both or either one, and your choice is kept.
+
+**2D** and **3D** over the map choose how to see it. **3D** opens the [3D path](#landscape) here on its **Landscape** camera, with the zones, a flag for each hour's landing and the hazard colors on the terrain, and everything else the 3D path offers: the other cameras, the replay, **Wind arrows**. It turns on **Satellite** (unless you already chose a layer) and **Terrain**, as picking that camera does. Your choice lasts until you reload the page.
+
+Under the map, **Under the landings** gives the share of landings on water, roads, railways, power lines, trees, wind turbines and steep ground, as the [landing estimator](./tools.md#landing-estimator) does, and with the same limits: it is not a safety check.
+
+- Only the wind and its turbulence vary. The rocket, its motor and its recovery are the same in every flight, so a real spread is wider.
+- The flights land on flat ground at the pad's height.
+- The wind is the ensemble's at the nearest of its 3-hour times, which the result names. The temperature and pressure are the simulation's own.
+- Winds over the safety limits are not flown, and the result says how many.
+- The ensemble covers Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.
+
+Without a forecast, the view says how to get one. For a rocket not designed here, the [landing estimator](./tools.md#landing-estimator) on the Tools tab gives an estimate from typed descent rates.
+
+### Ground track or Landing? {#ground-track-or-landing}
+
+Both show the flight from above, at the same size, with the pad, the path and where it came down. They differ in where the wind comes from.
+
+|                 | [Ground track](#ground-track-after-a-simulation)                       | Landing                                                                        |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Use it to**   | see the path, and how big a field the rocket needs in winds you choose | see where it may land on launch day                                            |
+| **Wind**        | a range of speeds and headings you set (**Drift**)                     | the forecast: the hours around yours, and NOAA's ensemble for the landing zone |
+| **Needs**       | a flight; a latitude and longitude only for the imagery                | a latitude and longitude, and weather from a forecast for the map              |
+| **Connection**  | none, except for new imagery                                           | needed to fly the hours or predict the zone                                    |
+| **Stages**      | all at once                                                            | one at a time                                                                  |
+| **Only here**   | the drift region                                                       | landing coordinates, landings by hour, the landing zone, hazards, **3D**       |
 
 ## Environment (after a simulation) {#environment-after-a-simulation}
 
@@ -229,16 +287,6 @@ The row along the top gives the site's latitude, longitude and elevation, the da
 Four charts plot **wind speed**, **wind direction**, **air temperature** and **air pressure** against altitude above the pad, from the ground to apogee. The way up is the bright line. The way down is the faint one under it: a rocket under a parachute passes the same heights for a minute or more while the gusts keep changing, so its wind is a dense scatter rather than a curve. Temperature and pressure are the same on both passes, so there the two lines lie on top of each other. A wind direction line breaks where it crosses north instead of sweeping across the chart.
 
 The charts cover only the altitudes the flight reached. Values use your units, and density is shown to four significant figures so that it reads sensibly in g/cm³ as well as kg/m³.
-
-### Where it landed {#where-it-landed}
-
-Below the row along the top and above the charts, **Landing** gives where each stage came down: its latitude and longitude, and its distance and bearing from the pad.
-
-When the launch conditions came from an [Open-Meteo forecast](./running-a-simulation.md#weather), **Fly the hours around this forecast** flies this design again under the forecast for each hour from two before to two after. Every one of these flights uses the same random seed, so only the weather differs between them. They use the forecast as it stands now, which may have changed since it was applied. A map then shows the flight's path from above, a dot where each hour's flight landed and the 2σ ellipse around them, and a table lists each hour's landing.
-
-An hour whose wind or launch angle is over the safety limit is not flown, the same as a run, and its row says which. When the simulation's result is outdated, the button is disabled until you run the simulation again, so the hours are flown for the rocket and site as they are now. It is also disabled with no network connection.
-
-Without a forecast, the section says how to get one. For a rocket not designed here, the [landing estimator](./tools.md#landing-estimator) on the Tools tab gives an estimate from typed descent rates.
 
 ## Flight card (after a simulation) {#flight-card}
 

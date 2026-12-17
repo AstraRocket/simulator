@@ -64,12 +64,13 @@ describe('the page policy', () => {
     expect(policy.get('default-src')).toEqual(["'self'"]);
   });
 
-  it('connects only to self, Open-Meteo, the tile sources and the catalog folder', () => {
+  it('connects only to self, Open-Meteo, AltimeterCloud, the tile sources and the catalog folder', () => {
     expect(policy.get('connect-src')).toEqual([
       "'self'",
       'data:',
       'blob:',
       'https://*.open-meteo.com',
+      'https://www.altimetercloud.com/api/',
       ...TILE_SOURCES,
       CATALOG,
     ]);
@@ -121,6 +122,12 @@ describe('the hosts the app calls', () => {
     const named = origins('src/services/weather/openMeteo.ts').filter((o) => o.includes('open-meteo'));
     expect(named.length).toBeGreaterThan(0);
     for (const o of named) expect(allows(policy.get('connect-src')!, o), o).toBe(true);
+  });
+
+  it('lets the frame reach AltimeterCloud, its API path only', () => {
+    const connect = policy.get('connect-src')!;
+    for (const o of origins('src/services/altimeterCloud/altimeterCloud.ts')) expect(allows(connect, o), o).toBe(true);
+    expect(allows(connect, 'https://www.altimetercloud.com/other')).toBe(false);
   });
 
   it.each(['src/services/map/slippyMap.ts', 'src/services/map/terrainTiles.ts'])(

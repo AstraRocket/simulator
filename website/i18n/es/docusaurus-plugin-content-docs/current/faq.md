@@ -55,7 +55,7 @@ Lo que no viaja es el lugar del material en **tu** lista personalizada de este n
 
 Las listas se combinan: una entrada que coincide con una que ya está la reemplaza (un material por su tipo y nombre, una pieza guardada por su tipo, fabricante y número de pieza) y el resto se añade. Tus ajustes se reemplazan por los del archivo. Cada lista indica cuántas entradas se añadieron, reemplazaron y rechazaron; una entrada se rechaza cuando no se aceptaría si la introdujeras aquí, como un material sin densidad.
 
-Los diseños no van en la copia, porque cada uno se guarda como su propio `.ork`. Tampoco tus claves de API de mapas y meteorología: una copia es un archivo que puedes pasar a otra persona, y las claves son tuyas.
+Los diseños no van en la copia, porque cada uno se guarda como su propio `.ork`. Tampoco tus claves de API: una copia es un archivo que puedes pasar a otra persona, y las claves son tuyas.
 
 
 ### La simulación no bloqueó la aplicación mientras se ejecutaba, ¿es normal? {#the-simulation-didnt-freeze-the-app-while-running-is-that-normal}

@@ -84,3 +84,17 @@ Abrir uno se comporta igual que importar un `.ork`: obtienes tu propia copia sin
 ## Dónde viven tus datos {#where-your-data-lives}
 
 Tus cohetes se guardan **en este navegador, en este dispositivo**, automáticamente mientras los editas, y menú → **Abrir…** los lista en **Mis cohetes**. No hay Guardar: **Guardar como…** guarda el diseño allí con el nombre que le des. Tus motores personalizados, tus piezas guardadas, tus materiales, tus lugares de lanzamiento guardados y tus [ajustes](./settings.md) también se guardan en el navegador. Exporta un `.ork` para conservar una copia en tu disco, llevarla a otro equipo o compartirla. No se sube nada a ningún sitio.
+
+## Servicios en línea y tus propias claves {#online-services}
+
+Diseñar y simular no necesitan ningún servicio en línea, cuenta ni clave. Algunos extras obtienen datos de servicios externos, y solo cuando los usas:
+
+| Servicio | Para qué sirve | Sin clave | Con tu propia clave |
+| --- | --- | --- | --- |
+| **Esri** | [Mapas de satélite y de calles](./running-a-simulation.md#the-map) | Funciona. Una nota bajo los botones de capa del mapa sugiere añadir una clave. | [Una clave gratuita](./settings.md#esri-key): los mapas se usan con tu propia cuenta. |
+| **AltimeterCloud** | [La zona de aterrizaje](./views-and-analysis.md#where-it-landed) y los peligros que hay debajo, también en el [estimador de aterrizaje](./tools.md#landing-estimator) | Funciona, con un límite de unas 3 predicciones en 5 minutos. Para uso no comercial. Una nota bajo el botón sugiere añadir una clave. | [Una clave gratuita](./settings.md#altimetercloud-key): unas 10 predicciones en 5 minutos. |
+| **Open-Meteo** | [El tiempo](./running-a-simulation.md#weather), la búsqueda de lugares y el pronóstico del estimador de aterrizaje | Funciona, con límites diarios. Para uso no comercial. | [Una clave de un plan de pago](./settings.md#open-meteo-key): su servicio de pago. |
+
+Introduce las claves en menú → **Ajustes** → **Lanzamiento**. Los enlaces de la última columna explican cómo conseguir cada una. Una clave solo se guarda en este navegador: nunca va en un diseño, un `.ork` ni una copia de seguridad, así que vuelve a introducirla en otro dispositivo.
+
+Estas solicitudes llevan el lugar y, para el tiempo y los aterrizajes, la fecha. Nunca llevan tu diseño. El [terreno](./views-and-analysis.md#terrain) de la ruta 3D viene de otro servicio gratuito, que no usa clave.

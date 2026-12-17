@@ -50,7 +50,7 @@ Un archivo de copia de seguridad (`.json`) contiene Materiales personalizados, P
 
 Restaurar combina tus listas: una entrada que coincide con otra ya existente la reemplaza, y el resto se añade. Tus ajustes se reemplazan por los del archivo. Consulta las [preguntas frecuentes](./faq.md#how-do-i-move-my-materials-parts-and-locations-to-another-computer) para los detalles.
 
-Tus claves de API de mapas y meteorología no van en la copia de seguridad, porque es un archivo que podrías pasar a otra persona. Vuelve a introducirlas en cada dispositivo.
+Tus claves de API no van en la copia de seguridad, porque es un archivo que podrías pasar a otra persona. Vuelve a introducirlas en cada dispositivo.
 
 Guarda una nueva copia de seguridad cada vez que cambies algo de esto, para que la carpeta tenga lo último.
 

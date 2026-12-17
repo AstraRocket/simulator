@@ -55,7 +55,7 @@ What does not travel is the material's place in **your** custom list in this bro
 
 Lists are merged: an entry that matches one already there replaces it (a material by its type and name, a saved part by its type, maker and part number), and the rest are added. Your settings are replaced by the file's. Each list reports how many entries were added, replaced and refused; an entry is refused when it would not be accepted if you entered it here, such as a material with no density.
 
-Designs are not in the backup, since each one saves as its own `.ork`. Neither are your map and weather API keys: a backup is a file you may hand to someone, and the keys are yours.
+Designs are not in the backup, since each one saves as its own `.ork`. Neither are your API keys: a backup is a file you may hand to someone, and the keys are yours.
 
 ### The simulation didn't freeze the app while running: is that normal?
 Yes. Flight simulations run in a background Web Worker, so the UI stays responsive while a flight computes.

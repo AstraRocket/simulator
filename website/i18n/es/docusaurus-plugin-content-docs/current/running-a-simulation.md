@@ -130,7 +130,7 @@ Cambiar cualquier cosa de la tarjeta marca como desactualizados los resultados d
 
 ## Ejecútala {#run-it}
 
-Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Ruta 3D**, **Traza en tierra** y **Entorno** (consulta [Vistas y análisis](./views-and-analysis.md)).
+Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Ruta 3D**, **Traza en tierra**, **Aterrizaje**, **Entorno** y **Tarjeta de vuelo** (consulta [Vistas y análisis](./views-and-analysis.md)).
 
 ### Cuándo se rechaza una ejecución {#when-a-run-is-refused}
 

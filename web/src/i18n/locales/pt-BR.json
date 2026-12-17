@@ -194,6 +194,7 @@
       "ignored": "peça ignorada ({{name}})",
       "instanceCount": "número de instâncias ({{name}})",
       "massOverride": "substituição da massa ({{name}})",
+      "roughness": "Rugosidade personalizada ({{name}})",
       "stageOverride": "substituição da massa e do CG do estágio ({{name}})",
       "subtreeOverride": "substituição dos subcomponentes ({{name}})"
     },
@@ -209,6 +210,7 @@
     "exportRasaeroSurface": "O arquivo do RASAero foi salvo, mas o RASAero não tem uma superfície correspondente ao acabamento deste projeto, então ela foi gravada como lisa (rugosidade zero).",
     "exportRasaeroStageMass": "O arquivo do RASAero foi salvo, mas o peso de lançamento e o CG de um estágio não estavam disponíveis, então as células de peso e CG da simulação foram gravadas como 0. Informe-as no RASAero antes de voar.",
     "exportRasaeroSurfaceMixed": "O arquivo do RASAero foi salvo, mas o RASAero tem um único acabamento para o foguete inteiro, então foi gravado o acabamento da maior parte da sua superfície: {{finish}}.",
+    "exportRasaeroRoughness": "O arquivo do RASAero foi salvo, mas o RASAero não tem rugosidade personalizada, então cada peça com uma foi contada com o acabamento mais próximo.",
     "exportRasaeroChuteEjection": "O arquivo do RASAero foi salvo, mas o RASAero não tem carga de ejeção, então o paraquedas \"{{name}}\" foi gravado para abrir no apogeu.",
     "exportRasaeroChuteExtra": "O arquivo do RASAero foi salvo, mas o RASAero tem um paraquedas de apogeu e um de altitude, então o paraquedas \"{{name}}\" foi deixado de fora.",
     "exportRasaeroStreamer": "O arquivo do RASAero foi salvo, mas o RASAero não tem fitas, então a fita \"{{name}}\" foi deixada de fora.",
@@ -431,7 +433,8 @@
     "hosting": "Quem hospeda o aplicativo pode manter registros de acesso comuns de servidor web (como endereço IP e horário), como qualquer site faz. O aplicativo em si não coleta nada.",
     "close": "Fechar",
     "weather": "O app só envia solicitações ao Open-Meteo quando você pede: Buscar na janela de clima, uma pesquisa em Encontrar um lugar, uma execução da Estimativa de pouso e Voar as horas em torno desta previsão. Elas levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de lugar que você digitar e sua chave do Open-Meteo, se você adicionou uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os lugares encontrados. Nada é enviado de outra forma. As solicitações não identificam este app nem o site que o hospeda.",
-    "maps": "Os mapas ficam desligados até você escolher uma camada. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando você o liga, dos blocos de terreno da Mapzen na Amazon Web Services. Essas solicitações levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e sua chave da Esri, se você adicionou uma. Nada mais é enviado."
+    "maps": "Os mapas ficam desligados até você escolher uma camada. A câmera Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando você a escolhe. O botão 3D da vista Pouso faz o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando você o liga, dos blocos de terreno da Mapzen na Amazon Web Services. Essas solicitações levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e sua chave da Esri, se você adicionou uma. Nada mais é enviado.",
+    "altimeterCloud": "Estimativa de pouso e Prever a zona de pouso também enviam solicitações à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as ferrovias, as linhas de energia, as árvores, as turbinas eólicas e o terreno ao redor dos pousos. Elas levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguete pode pousar. Não levam o seu projeto nem identificam este aplicativo ou o site que o hospeda. Levam a sua chave da AltimeterCloud, se você adicionou uma."
   },
   "help": {
     "title": "Ajuda",
@@ -546,6 +549,7 @@
     "ariaFor": "Unidade de {{quantity}}",
     "ariaForOverridden": "Unidade de {{quantity}}, definida para este campo",
     "second": "s",
+    "micrometer": "µm",
     "q": {
       "length": "Dimensões dos componentes",
       "motorDimensions": "Dimensões do motor",
@@ -825,6 +829,7 @@
     "flight": "Voo",
     "path": "Trajetória 3D",
     "ground": "Traço no solo",
+    "landing": "Pouso",
     "drag": "Aero",
     "reset": "⟲ Redefinir",
     "side": "Lateral",
@@ -1333,7 +1338,14 @@
     "follow": "Seguir",
     "tracked": "Parte do foguete a acompanhar",
     "view": "Câmera",
+    "panels": "Camadas",
+    "moreControls": "Mais controles",
     "viewOverview": "Visão geral",
+    "viewLandscape": "Paisagem",
+    "landscapeWind": "Setas de vento",
+    "landscapeWindNote": "O vento das condições de lançamento: perto do solo em uma cor e em alturas até o apogeu na outra. Em cada altura o vento é o mesmo em todo lugar; os morros não o desviam.",
+    "landscapeZone": "Zona de pouso e perigos",
+    "landscapeZoneHint": "Para ver a zona de pouso aqui, faça a previsão na visualização Pouso.",
     "viewPad": "Plataforma",
     "viewChase": "Perseguição",
     "viewOnboard": "A bordo",
@@ -1633,6 +1645,7 @@
     "motorTooWide": "O motor \"{{motor}}\" tem {{diameter}} mm e o berço \"{{mount}}\" aceita {{bore}} mm, então não cabe. Confira antes de voar.",
     "mountsWithoutMotor": "Berços de motor sem motor neste arquivo: {{mounts}}. Escolha um motor antes de voar. Nenhum motor é colocado no lugar.",
     "finishUnknown": "{{part}}: o arquivo indica um acabamento de superfície \"{{value}}\" que este app não tem, então é usada pintura normal.",
+    "roughnessInvalid": "{{part}}: o arquivo traz uma rugosidade de superfície de \"{{value}}\" m, que não é um número de 0 a 0.0005, então o acabamento da peça é usado.",
     "shapeUnknown": "{{part}}: o arquivo indica uma forma \"{{value}}\" que este app não tem, então a forma padrão é usada.",
     "crossSectionUnknown": "{{part}}: o arquivo indica uma seção de aleta \"{{value}}\" que este app não tem, então é usada uma seção quadrada.",
     "massTypeUnknown": "{{part}}: o arquivo indica um tipo de componente de massa \"{{value}}\" que este app não tem, então é usado um componente de massa simples.",
@@ -1810,6 +1823,10 @@
     "shape": "Forma",
     "color": "Cor",
     "finish": "Acabamento",
+    "finishCustom": "Rugosidade personalizada",
+    "roughness": "Rugosidade",
+    "roughnessHint": "Rugosidade de areia equivalente, de 0 a 500 µm. Só o motor Astra a usa no voo; o OpenRocket usa o acabamento mais próximo, {{finish}}.",
+    "roughnessAstraOnly": "Esta peça tem uma rugosidade personalizada de {{roughness}}, que só o motor Astra usa no voo. Este motor usa o acabamento acima.",
     "appearance": "Aparência",
     "figureStyle": "Estilo da figura",
     "figureStyleHint": "A cor e a linha com que as vistas 2D desenham a peça. A vista 3D Figura também usa a cor.",
@@ -2183,7 +2200,7 @@
     "skipNote": "Uma lista que o backup não contém fica como está aqui.",
     "restoreTitle": "Restaurar backup",
     "title": "Backup",
-    "intro": "Tudo o que este navegador guarda além dos seus projetos, em um único arquivo para guardar ou levar para outro navegador ou computador. Projetos são salvos como arquivos .ork. Suas chaves de API de mapa e clima não são incluídas.",
+    "intro": "Tudo o que este navegador guarda além dos seus projetos, em um único arquivo para guardar ou levar para outro navegador ou computador. Projetos são salvos como arquivos .ork. Suas chaves de API não são incluídas.",
     "save": "Salvar arquivo de backup",
     "saved": "Backup salvo.",
     "open": "Abrir arquivo de backup…",
@@ -2725,6 +2742,17 @@
     "keyNag": "Adicione sua própria chave gratuita da Esri em Configurações › Lançamento.",
     "keyHelp": "Como obter uma"
   },
+  "altimeterCloud": {
+    "cardTitle": "Dados da zona de pouso",
+    "keyLabel": "Chave de API da AltimeterCloud",
+    "keyNote": "Opcional. Uma chave da sua própria conta gratuita da AltimeterCloud, usada por Estimativa de pouso e Prever a zona de pouso. Sem ela, os dois funcionam do mesmo jeito, com limites menores. A chave fica guardada apenas neste navegador. Ajuda › Configurações explica como obter uma.",
+    "keyNag": "Adicione sua própria chave gratuita da AltimeterCloud em Configurações › Lançamento para aumentar os limites.",
+    "keyRefused": "A AltimeterCloud não aceitou a chave em Configurações › Lançamento, então valem os limites sem chave.",
+    "overLimit": "O limite da AltimeterCloud acabou por enquanto. Tente mais tarde.",
+    "ask": "Os ventos e os dados do solo vêm da AltimeterCloud, um serviço gratuito de uso limitado. Sem uma chave própria, o limite é de cerca de {{fiveMinutes}} em 5 minutos e {{hour}} por hora. Continuar?",
+    "askWithKey": "Os ventos e os dados do solo vêm da AltimeterCloud, um serviço gratuito de uso limitado. Com a sua chave, o limite é de cerca de {{fiveMinutes}} em 5 minutos e {{hour}} por hora. Continuar?",
+    "go": "Prever"
+  },
   "sweep": {
     "button": "Deriva",
     "title": "Varredura de deriva",
@@ -2884,11 +2912,25 @@
       "flyHoursNote": "Voa este projeto com a previsão de cada hora, de duas antes a duas depois, como a previsão está agora.",
       "outdated": "Este resultado está desatualizado. Execute a simulação de novo para voar as horas da previsão com o foguete e o local atuais.",
       "hour": "Hora",
+      "showZone": "Zona de pouso",
+      "showHours": "Pousos por hora",
+      "hoursNote": "O contorno tracejado abrange dois desvios-padrão em torno dos pousos de cada hora. Ele mostra como o pouso se desloca de uma hora para outra, não a probabilidade de um lugar.",
       "flownHour": "(este voo)",
       "noForecast": "Preencha as condições de lançamento com Obter clima… para ver como o pouso se move nas horas em torno da previsão.",
       "overWind": "Não voado: vento acima do limite de segurança",
       "overRodAngle": "Não voado: ângulo de lançamento acima do limite de segurança",
-      "failed": "Não foi possível concluir os voos."
+      "failed": "Não foi possível concluir os voos.",
+      "zone": {
+        "predict": "Prever a zona de pouso",
+        "predictNote": "Voa este projeto quatro vezes com cada vento da previsão por conjunto da NOAA e depois verifica o solo sob os pousos.",
+        "fetching": "Obtendo os ventos do conjunto…",
+        "checking": "Verificando o solo…",
+        "noEnsemble": "Não foi possível obter uma previsão por conjunto para este local e horário. Ela existe só para Europa, América do Norte, Austrália e Nova Zelândia, de alguns meses atrás até cerca de dez dias à frente.",
+        "stage": "Estágio",
+        "result": "{{flights}} voos com {{winds}} ventos do conjunto para {{time}}. As linhas contêm 50%, 70% e 90% dos pousos. Só o vento varia, não o foguete, e os voos pousam em solo plano na altura da plataforma.",
+        "refused": "Ventos do conjunto acima dos limites de segurança, não voados: {{winds}}"
+      },
+      "noSite": "Informe a latitude e a longitude do lançamento e execute de novo para ver onde o foguete pousa."
     }
   },
   "landing": {
@@ -2924,7 +2966,8 @@
     "surfaceWindOnly": "O registro do Open-Meteo para esta data tem só o vento perto do solo, então toda a descida deriva com ele.",
     "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Clique em Estimar pouso para atualizá-la.",
     "mapLabel": "Estimativa de pouso vista de cima, pouso a {{distance}} da plataforma",
-    "mapLabelSamples": "Estimativas de pouso vistas de cima"
+    "mapLabelSamples": "Estimativas de pouso vistas de cima",
+    "ensembleNote": "Uma estimativa a partir de velocidades de descida digitadas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% dos pousos."
   },
   "tools": {
     "label": "Ferramentas",
@@ -3528,6 +3571,29 @@
     "optimizer": "Otimização do foguete",
     "sweep": "Varredura de deriva",
     "benchtop": "Bancada",
-    "forecast": "Pousos por hora da previsão"
+    "forecast": "Pousos por hora da previsão",
+    "landingZone": "Previsão da zona de pouso"
+  },
+  "outlook": {
+    "title": "Sob os pousos",
+    "kind": {
+      "water": "Água",
+      "roads": "Estradas",
+      "railways": "Ferrovias",
+      "power": "Linhas de energia",
+      "trees": "Árvores (3 m ou mais)",
+      "turbines": "Turbinas eólicas",
+      "steep": "Terreno com mais de 20° de inclinação"
+    },
+    "any": "Qualquer um deles",
+    "noData": "sem dados",
+    "covered": "Os dados de perigos cobrem {{share}} dos pousos. O restante não é contado.",
+    "unavailable": "Não foi possível obter os perigos sob os pousos.",
+    "note": "A parcela dos pousos sobre cada um, segundo dados de mapas. Não é uma verificação de segurança: os mapas podem estar desatualizados ou incompletos, e uma célula com um pouco de água, estrada ou linha conta inteira, então o que é estreito aparece alto.",
+    "show": "Mostrar os perigos no mapa",
+    "radius90": "90% pousam a até",
+    "credit": "Dados de AltimeterCloud.com",
+    "outside": "O pouso marcado com o anel está fora da linha de 90%. Ele usa a previsão da Open-Meteo, e a zona usa o conjunto da NOAA, e aqui os dois não concordam. Considere ambos.",
+    "outsidePinned": "O pouso marcado com o alfinete está fora da linha de 90%. Ele usa a previsão da Open-Meteo, e a zona usa o conjunto da NOAA, e aqui os dois não concordam. Considere ambos."
   }
 }

@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaterialPicker } from './MaterialPicker';
-import { FieldRow, type CommitEditProps } from './DimensionFields';
+import type { CommitEditProps } from './DimensionFields';
+import { FinishFields } from './FinishFields';
 import { sectionFields } from './fieldHelpers';
 import type { ComponentNode } from '../../engine/types';
 import { MATERIAL_KEYS, type MaterialKeys } from '../../services/design/materialSlots';
@@ -50,9 +51,7 @@ export function MaterialSection({ node, onCommitChange }: CommitEditProps) {
   return (
     <div className="space-y-2 border-t border-line/5 pt-3">
       <MaterialSlotPicker node={node} keys={MATERIAL_KEYS.bulk} onCommitChange={onCommitChange} />
-      {sectionFields(node, 'material').map((f) => (
-        <FieldRow key={f.key} node={node} field={f} onChange={onCommitChange} />
-      ))}
+      {sectionFields(node, 'material').length > 0 && <FinishFields node={node} onCommitChange={onCommitChange} />}
     </div>
   );
 }

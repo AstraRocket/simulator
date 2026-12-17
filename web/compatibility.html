@@ -172,6 +172,38 @@
       .ring .bar.fail {
         stroke: var(--danger);
       }
+      /* Only the transform changes, so the arc keeps turning while a speed test holds the page up. */
+      .ring .spin {
+        display: none;
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        box-sizing: border-box;
+        width: 106px;
+        height: 106px;
+        border: 9px solid transparent;
+        border-top-color: var(--ink-strong);
+        border-radius: 50%;
+        will-change: transform;
+        animation: ring-spin 1.2s linear infinite;
+      }
+      .ring.busy .spin {
+        display: block;
+      }
+      .ring.busy .bar {
+        stroke: var(--accent);
+        transition: none;
+      }
+      @keyframes ring-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ring.busy .spin {
+          display: none;
+        }
+      }
       .ring .num {
         position: absolute;
         top: 0;
@@ -304,7 +336,7 @@
     <main>
       <section class="card">
         <div class="hero">
-          <div class="ring" aria-hidden="true">
+          <div id="ring" class="ring" aria-hidden="true">
             <svg viewBox="0 0 112 112">
               <circle class="track" cx="56" cy="56" r="48" fill="none" stroke-width="9" />
               <circle
@@ -320,7 +352,8 @@
                 stroke-dashoffset="301.6"
               />
             </svg>
-            <div class="num"><b id="score">…</b><small>of 100</small></div>
+            <i class="spin"></i>
+            <div class="num"><b id="score">…</b><small id="out-of">of 100</small></div>
           </div>
           <div role="status" aria-live="polite">
             <p id="rating" class="rating">Checking…</p>
@@ -424,6 +457,9 @@
         var perf = [];
         var meters = [];
         var perfDone = false;
+        /* What a fresh run does, in order, and where it is. */
+        var STEPS = ['Testing your browser', 'Measuring 3D drawing speed', 'Measuring flight computation speed'];
+        var step = 0;
 
         /* status: 'ok' | 'warn' | 'fail' | 'info' | null (plain value). */
         function row(list, label, status, value, note, extra) {
@@ -502,8 +538,25 @@
           setTimeout(finish, 5000);
         }
 
+        /* Shows step n, then does its work once the browser has drawn it: the speed tests hold the
+           page up. A page in the background does not draw, so the timer goes on without it. */
+        function enter(n, work) {
+          step = n;
+          render();
+          var begun = false;
+          var begin = function () {
+            if (begun) return;
+            begun = true;
+            work();
+          };
+          setTimeout(begin, 100);
+          if (window.requestAnimationFrame)
+            requestAnimationFrame(function () {
+              setTimeout(begin, 0);
+            });
+        }
+
         function runChecks() {
-          fresh = true;
           /* ---------- AstraRocket features ---------- */
           var b = detect();
           var js = cap.modernJs();
@@ -776,24 +829,26 @@
           var gpuRow = row(perf, '3D drawing speed', 'info', 'Measuring…', '', { weight: 10 });
           var frameRow = row(perf, 'Time per frame', null, '…');
           var cpuRow = row(perf, 'Flight computation speed', 'info', 'Measuring…', '', { weight: 10 });
-          later(function (done) {
-            setTimeout(function () {
+          enter(1, function () {
+            try {
               fps = webglCtx ? cap.gpuBench(600) : null;
-              if (fps == null) {
-                gpuRow.status = 'warn';
-                gpuRow.value = 'No WebGL';
-                gpuRow.earned = 0;
-                frameRow.value = '';
-              } else {
-                gpuRow.status = fps >= 60 ? 'ok' : fps >= cap.GPU_MIN_FPS ? 'warn' : 'fail';
-                gpuRow.value =
-                  Math.round(fps).toLocaleString() +
-                  ' frames per second: ' +
-                  (fps >= 60 ? 'smooth' : fps >= cap.GPU_MIN_FPS ? 'usable' : 'slow');
-                gpuRow.earned = fps >= 60 ? 10 : fps >= cap.GPU_MIN_FPS ? 6 : 2;
-                frameRow.value = (1000 / fps).toFixed(1) + ' ms';
-                meters.push({ label: '3D drawing', pos: logPos(fps, 10, 1000) });
-              }
+            } catch (e) {}
+            if (fps == null) {
+              gpuRow.status = 'warn';
+              gpuRow.value = 'No WebGL';
+              gpuRow.earned = 0;
+              frameRow.value = '';
+            } else {
+              gpuRow.status = fps >= 60 ? 'ok' : fps >= cap.GPU_MIN_FPS ? 'warn' : 'fail';
+              gpuRow.value =
+                Math.round(fps).toLocaleString() +
+                ' frames per second: ' +
+                (fps >= 60 ? 'smooth' : fps >= cap.GPU_MIN_FPS ? 'usable' : 'slow');
+              gpuRow.earned = fps >= 60 ? 10 : fps >= cap.GPU_MIN_FPS ? 6 : 2;
+              frameRow.value = (1000 / fps).toFixed(1) + ' ms';
+              meters.push({ label: '3D drawing', pos: logPos(fps, 10, 1000) });
+            }
+            enter(2, function () {
               var sps = cap.cpuBench(400);
               cpuRow.status = sps >= 5e6 ? 'ok' : sps >= 1.5e6 ? 'warn' : 'fail';
               cpuRow.value =
@@ -805,8 +860,9 @@
               perfDone = true;
               decision = cap.decide(PREFIX, { webgl: hasWebgl, fps: fps });
               describe3d();
-              done();
-            }, 60);
+              pending--;
+              render();
+            });
           });
         }
 
@@ -851,7 +907,11 @@
           perfDone = true;
           decision = cap.decide(PREFIX, stored);
           describe3d();
-        } else runChecks();
+        } else {
+          /* Held until the last step is done, so the checks that answer sooner do not end the run. */
+          pending++;
+          fresh = true;
+        }
 
         var modeSelect = document.getElementById('gfx-mode');
         modeSelect.value = cap.graphicsMode(PREFIX);
@@ -960,6 +1020,7 @@
 
         function setMark(id, list) {
           var el = document.getElementById(id);
+          if (!list.length) return;
           var s = sectionMark(list);
           el.className = 'mark ' + s;
           el.textContent = MARK[s];
@@ -993,13 +1054,17 @@
 
           var sc = score();
           var ring = document.getElementById('ring-bar');
+          var busy = pending > 0;
+          document.getElementById('ring').className = busy ? 'ring busy' : 'ring';
+          document.getElementById('out-of').hidden = busy;
           var rating = document.getElementById('rating');
           var summary = document.getElementById('summary');
-          if (pending > 0) {
-            document.getElementById('score').textContent = '…';
+          if (busy) {
+            document.getElementById('score').textContent = step + 1 + '/' + STEPS.length;
+            ring.setAttribute('stroke-dashoffset', String(301.6 * (1 - (step + 0.5) / STEPS.length)));
             rating.textContent = 'Checking…';
             rating.className = 'rating info';
-            summary.textContent = 'Measuring this browser and device.';
+            summary.textContent = STEPS[step] + '. This takes a moment.';
             return;
           }
           if (fresh) store();
@@ -1079,7 +1144,8 @@
           } else fallback();
         };
 
-        render();
+        if (fresh) enter(0, runChecks);
+        else render();
       })();
     </script>
   </body>

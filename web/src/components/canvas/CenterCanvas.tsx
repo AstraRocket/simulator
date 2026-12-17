@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { configOf, selectMotorDims, selectShownSim, useWorkspaceStore } from '../../state/store';
+import { useWorkspaceStore } from '../../state/store';
 import type { ResultFlight } from '../../services/flight/simulations';
 import type { FlightResult } from '../../engine/types';
 import { TreeSchematic } from './schematic/TreeSchematic';
 import { AftView } from './schematic/AftView';
 import { FlightChart } from './charts/FlightChart';
 import { GroundTrack } from './charts/GroundTrack';
+import { LandingView } from './environment/LandingView';
 import { EnvironmentView } from './environment/EnvironmentView';
 import { FlightCard } from '../sim/FlightCard';
 import { FlightPathPane } from './flight3d/FlightPathPane';
@@ -16,7 +17,7 @@ import { LazyBoundary } from '../common/ErrorBoundary';
 import { lazyNamed } from '../common/lazyNamed';
 import { useExportData } from './useExportData';
 import { useViewPrefs } from './useViewPrefs';
-import { useMountExhausts } from './useMountExhausts';
+import { useFlownMotors } from './useFlownMotors';
 import { degToRad, radToDeg } from '../../prefs/units';
 import { useUnits } from '../../prefs/useUnits';
 import { useDesignFigure } from './useDesignFigure';
@@ -57,10 +58,7 @@ export function CenterCanvas({
   const selectedId = useWorkspaceStore((s) => s.selectedId);
   const onSelect = useWorkspaceStore((s) => s.setSelectedId);
   const setErr = useWorkspaceStore((s) => s.setErr);
-  // The shown flight's own: the picker may show one flown on another configuration than the one being edited.
-  const flownConfig = useWorkspaceStore((s) => configOf(s.configs, selectShownSim(s)));
-  const flownMotors = useMemo(() => selectMotorDims(design, flownConfig), [design, flownConfig]);
-  const exhausts = useMountExhausts(design, flownConfig, view === 'path');
+  const flown = useFlownMotors(design, view === 'path');
   const exportData = useExportData(motors);
   const { showMarkers, showInfoCard, showGrid, rulers } = useViewPrefs();
   const loading = <div className="grid h-full place-items-center text-sm text-ink-faint">{t('view.loading3d')}</div>;
@@ -144,14 +142,7 @@ export function CenterCanvas({
           {gl.reason ? (
             <Graphics3dOffNotice reason={gl.reason} />
           ) : (
-            <FlightPathPane
-              flight={flight}
-              pathResult={pathResult}
-              design={design}
-              motors={flownMotors}
-              exhausts={exhausts}
-              loading={loading}
-            />
+            <FlightPathPane flight={flight} pathResult={pathResult} design={design} {...flown} loading={loading} />
           )}
         </div>
       ) : view === 'ground' ? (
@@ -168,6 +159,8 @@ export function CenterCanvas({
             prompt
           )}
         </div>
+      ) : view === 'landing' ? (
+        <div className="h-full">{flight ? <LandingView flight={flight} /> : prompt}</div>
       ) : view === 'environment' ? (
         <div className="h-full">{flight ? <EnvironmentView flight={flight} /> : prompt}</div>
       ) : view === 'card' ? (

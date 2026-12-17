@@ -173,3 +173,27 @@ test('starting a new design does not strand you on an empty Results tab', async 
   // Every open lands on the design and its stats (`LAND_ON_DESIGN`), the Rocket tab on a phone.
   await expect(page.getByText('L/D', { exact: true })).toBeVisible();
 });
+
+test('the 3D path opens with its panels folded on a phone, and unfolds them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await page.getByRole('navigation', { name: 'Workbench' }).getByRole('button', { name: 'Simulate' }).click();
+  await page.getByRole('button', { name: /Run flight simulation/ }).click();
+  await page.getByRole('button', { name: 'Results', exact: true }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: '3D path', exact: true }).click();
+
+  const layers = page.getByRole('button', { name: 'Layers', exact: true });
+  const arrows = page.getByRole('checkbox', { name: 'Wind arrows' });
+  await expect(layers).toHaveAttribute('aria-expanded', 'false');
+  await expect(arrows).toHaveCount(0);
+  await layers.click();
+  await expect(arrows).toBeVisible();
+  await layers.click();
+  await expect(arrows).toHaveCount(0);
+
+  const speed = page.getByRole('combobox', { name: 'Playback speed' });
+  await expect(page.getByRole('combobox', { name: 'Camera' })).toBeVisible();
+  await expect(speed).toHaveCount(0);
+  await page.getByRole('button', { name: 'More controls' }).click();
+  await expect(speed).toBeVisible();
+});
