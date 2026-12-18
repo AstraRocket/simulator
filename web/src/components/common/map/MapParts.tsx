@@ -10,17 +10,21 @@ export function TileLayerButtons<Id extends string>({
   value,
   onPick,
   className = 'absolute left-1 top-1',
+  lead,
 }: {
   layers: readonly { id: Id; labelKey: string }[];
   value: Id;
   onPick: (id: Id) => void;
   className?: string;
+  /** Above the buttons. */
+  lead?: ReactNode;
 }) {
   const { t } = useTranslation();
   const key = useEsriKey();
   const openHelp = useHelpStore((s) => s.openHelp);
   return (
     <div className={`${className} flex flex-col items-start gap-1`}>
+      {lead}
       <div className="flex overflow-hidden rounded-md ring-1 ring-shade/40">
         {layers.map((l) => (
           <button

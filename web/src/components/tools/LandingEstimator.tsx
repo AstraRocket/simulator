@@ -14,7 +14,12 @@ import { AltimeterCloudKeyNote } from '../common/AltimeterCloudKeyNote';
 import { useOnline } from '../common/useOnline';
 import { StatusLine } from '../common/StatusLine';
 import { useForecastRequest } from '../common/useForecastRequest';
-import { ToolLayout, ToolForm } from './ToolLayout';
+import { LandingColumns } from '../common/map/LandingColumns';
+import { ToolForm } from './ToolLayout';
+import { LandingFlightsField } from '../common/LandingFlightsField';
+import { LANDING_FLIGHTS } from '../../services/landing/landingFlights';
+import { useLandingFlights } from '../../state/landingZoneStore';
+import { EstimateMap } from './EstimateMap';
 import { LandingFlightCard, LandingResult } from './LandingParts';
 import { EstimateInputs, State, remembered } from './landingEstimatorMemory';
 
@@ -28,7 +33,8 @@ const sameInputs = (a: EstimateInputs, b: EstimateInputs | null): boolean =>
   a.plan.apogeeAglM === b.plan.apogeeAglM &&
   a.plan.firstRateMs === b.plan.firstRateMs &&
   a.plan.main?.rateMs === b.plan.main?.rateMs &&
-  a.plan.main?.aglM === b.plan.main?.aglM;
+  a.plan.main?.aglM === b.plan.main?.aglM &&
+  a.flights === b.flights;
 
 function descentPlan(
   apogee: number | null,
@@ -46,7 +52,13 @@ function descentPlan(
     : null;
 }
 
-function estimateInputs(site: ToolSite, date: string, hour: number, plan: DescentPlan | null): EstimateInputs | null {
+function estimateInputs(
+  site: ToolSite,
+  date: string,
+  hour: number,
+  plan: DescentPlan | null,
+  flights: number,
+): EstimateInputs | null {
   return site.latitudeDeg != null && site.longitudeDeg != null && plan !== null && /^\d{4}-\d{2}-\d{2}$/.test(date)
     ? {
         latitudeDeg: site.latitudeDeg,
@@ -55,6 +67,7 @@ function estimateInputs(site: ToolSite, date: string, hour: number, plan: Descen
         date,
         hour,
         plan,
+        flights,
       }
     : null;
 }
@@ -105,10 +118,11 @@ export function LandingEstimator({ paneHeight }: { paneHeight?: number | undefin
     s.kind === 'loading' ? { kind: 'idle' } : s,
   );
   const forecast = useForecastRequest();
-  const resultRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const plan = descentPlan(apogee, dual, firstRate, mainRate, mainAgl);
   const hasSite = site.latitudeDeg != null && site.longitudeDeg != null;
-  const inputs = estimateInputs(site, date, hour, plan);
+  const flights = useLandingFlights();
+  const inputs = estimateInputs(site, date, hour, plan, flights);
   const ready = inputs !== null;
 
   const estimate = async () => {
@@ -120,52 +134,61 @@ export function LandingEstimator({ paneHeight }: { paneHeight?: number | undefin
       (signal) => runLandingEstimate({ ...asked, today: localToday(), apiKey: readWeatherKey() }, { signal }),
       (r) => ({ run: r, inputs: asked }),
     );
-    if (run) requestAnimationFrame(() => resultRef.current?.scrollIntoView?.({ block: 'nearest' }));
+    if (run) requestAnimationFrame(() => mapRef.current?.scrollIntoView?.({ block: 'nearest' }));
   };
 
   const ran = state.kind === 'ready' ? state : null;
-  const e = ran?.run.estimate;
   const outdated = ran !== null && !sameInputs(ran.inputs, inputs);
   return (
-    <ToolLayout wide>
-      <ToolForm title={t('landing.title')} intro={t('landing.intro')}>
-        <CardGroup title={t('landing.site')}>
-          <SiteFields site={site} onChange={setSite} elevation />
-        </CardGroup>
+    <LandingColumns
+      controlsWidth="22rem"
+      mapRef={mapRef}
+      controls={
+        <>
+          <ToolForm title={t('landing.title')} intro={t('landing.intro')}>
+            <CardGroup title={t('landing.site')}>
+              <SiteFields site={site} onChange={setSite} elevation />
+            </CardGroup>
 
-        <CardGroup title={t('landing.when')}>
-          <WhenFields date={date} hour={hour} onDate={setDate} onHour={setHour} />
-        </CardGroup>
+            <CardGroup title={t('landing.when')}>
+              <WhenFields date={date} hour={hour} onDate={setDate} onHour={setHour} />
+            </CardGroup>
 
-        <LandingFlightCard form={form} />
+            <LandingFlightCard form={form}>
+              <LandingFlightsField
+                note={t('landing.flightsNote', { max: LANDING_FLIGHTS.max })}
+                disabled={state.kind === 'loading'}
+              />
+            </LandingFlightCard>
 
-        <button
-          className="w-full rounded-md bg-accent-600 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-accent-700 disabled:opacity-50"
-          disabled={!ready || state.kind === 'loading' || !online}
-          title={online ? undefined : t('common.needsConnection')}
-          onClick={() => void estimate()}
-        >
-          {state.kind === 'loading' ? t('landing.estimating') : t('landing.estimate')}
-        </button>
-        <AltimeterCloudKeyNote />
-        {!hasSite && <p className="text-xs text-warn-400">{t('weather.needSite')}</p>}
-        <StatusLine tone="warn">{state.kind === 'error' ? state.message : ''}</StatusLine>
-      </ToolForm>
-
-      <div ref={resultRef} className="min-w-0 space-y-3">
-        {ran && e ? (
-          <LandingResult
+            <button
+              className="w-full rounded-md bg-accent-600 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-accent-700 disabled:opacity-50"
+              disabled={!ready || state.kind === 'loading' || !online}
+              title={online ? undefined : t('common.needsConnection')}
+              onClick={() => void estimate()}
+            >
+              {state.kind === 'loading' ? t('landing.estimating') : t('landing.estimate')}
+            </button>
+            <AltimeterCloudKeyNote />
+            {!hasSite && <p className="text-xs text-warn-400">{t('weather.needSite')}</p>}
+            <StatusLine tone="warn">{state.kind === 'error' ? state.message : ''}</StatusLine>
+          </ToolForm>
+          {outdated && <p className="text-xs text-warn-400">{t('landing.outdated')}</p>}
+        </>
+      }
+      map={
+        ran ? (
+          <EstimateMap
             run={ran.run}
-            estimate={e}
             latitudeDeg={ran.inputs.latitudeDeg}
             longitudeDeg={ran.inputs.longitudeDeg}
-            outdated={outdated}
             paneHeight={paneHeight}
           />
         ) : (
           <p className="p-4 text-sm text-ink-faint">{t('landing.empty')}</p>
-        )}
-      </div>
-    </ToolLayout>
+        )
+      }
+      results={ran && <LandingResult run={ran.run} />}
+    />
   );
 }

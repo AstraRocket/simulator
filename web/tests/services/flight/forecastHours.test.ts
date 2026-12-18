@@ -62,6 +62,7 @@ describe('flyForecastHours', () => {
         source,
         prefs: { randomSeed: 42 } as never,
         powerClass: 'model',
+        flights: 5,
       },
       { now: () => start * 1000 },
     );
@@ -77,6 +78,30 @@ describe('flyForecastHours', () => {
     expect(hours[0]!.landings[0]).toEqual({ east: 40, north: 5 });
   });
 
+  it('shares the flights out over the hours, rounding up, with the same seeds every hour, and marks the middle', async () => {
+    const seen: number[] = [];
+    const hours = await flyForecastHours(
+      {
+        tree: { components: [] } as never,
+        config: { id: 'c', name: null, motors: {} } as never,
+        launch: launch as never,
+        source,
+        prefs: { randomSeed: 42 } as never,
+        powerClass: 'model',
+        flights: 13,
+        onProgress: (_done, total) => seen.push(total),
+      },
+      { now: () => start * 1000 },
+    );
+    expect(flown).toHaveLength(15);
+    expect(new Set(seen)).toEqual(new Set([15]));
+    // Each hour's flights go out together, before the next hour's.
+    for (let h = 0; h < 5; h++) {
+      expect(flown.slice(h * 3, h * 3 + 3).map((p) => p.options.randomSeed)).toEqual([42, 43, 44]);
+    }
+    expect(hours[0]!.landings[0]).toEqual({ east: 40, north: 5 });
+  });
+
   it('leaves out hours the forecast does not hold', async () => {
     const early = { ...source, validAt: new Date((start + 1 * 3600) * 1000).toISOString(), hour: 1 };
     const hours = await flyForecastHours(
@@ -87,6 +112,7 @@ describe('flyForecastHours', () => {
         source: early,
         prefs: {} as never,
         powerClass: 'model',
+        flights: 5,
       },
       { now: () => start * 1000 },
     );
@@ -102,6 +128,7 @@ describe('flyForecastHours', () => {
         source,
         prefs: { lengthUnit: 'in' } as never,
         powerClass: 'model',
+        flights: 5,
       },
       { now: () => start * 1000 },
     );
@@ -118,6 +145,7 @@ describe('flyForecastHours', () => {
         source,
         prefs: {} as never,
         powerClass: 'highPower',
+        flights: 5,
       },
       { now: () => start * 1000 },
     );
@@ -140,6 +168,7 @@ describe('flyForecastHours and the class of rocket', () => {
         source,
         prefs: {} as never,
         powerClass: 'model',
+        flights: 5,
       },
       { now: () => start * 1000 },
     );
@@ -170,6 +199,7 @@ describe('flyForecastHours when one hour fails', () => {
           source,
           prefs: {} as never,
           powerClass: 'model',
+          flights: 5,
         },
         { now: () => start * 1000 },
       ),

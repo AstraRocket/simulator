@@ -310,6 +310,7 @@ describe('the forecast hours', () => {
         source,
         prefs: { randomSeed: 42 } as never,
         powerClass: 'model',
+        flights: 1,
       },
       { now: () => start * 1000 },
     );

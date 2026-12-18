@@ -433,7 +433,7 @@
     "hosting": "Ten, kto hostuje aplikację, może prowadzić zwykłe dzienniki dostępu serwera (adres IP, czas i podobne), tak jak każda witryna. Sama aplikacja nie zbiera niczego.",
     "close": "Zamknij",
     "weather": "Aplikacja wysyła żądania do Open-Meteo tylko na Twoje polecenie: Pobierz w oknie pogody, wyszukiwanie w Znajdź miejsce, uruchomienie Szacowania lądowania oraz Przeleć godziny wokół tej prognozy. Zawierają one współrzędne i wysokość miejsca startu, wybraną datę, wpisaną nazwę miejsca oraz klucz Open-Meteo, jeśli został dodany; Open-Meteo odpowiada prognozą, wysokością terenu lub pasującymi miejscami. Poza tym nic nie jest wysyłane. Żądania nie identyfikują tej aplikacji ani witryny, która ją udostępnia.",
-    "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Kamera Krajobraz na trasie 3D po wybraniu włącza zdjęcia satelitarne i teren. Przyciski 3D w widoku Lądowanie i w narzędziu Szacowanie lądowania robią to samo. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane.",
+    "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Twój wybór jest zapisywany w tej przeglądarce, więc pozostawiona włączona mapa lub teren zostaną ponownie pobrane, gdy następnym razem otworzysz widok, który je rysuje. Kamera Krajobraz na trasie 3D po wybraniu włącza zdjęcia satelitarne i teren. Przyciski 3D w widoku Lądowanie i w narzędziu Szacowanie lądowania robią to samo. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane.",
     "altimeterCloud": "Szacowanie lądowania oraz Przewidź strefę lądowania wysyłają też żądania do AltimeterCloud, po wiatry prognozy zespołowej oraz wodę, drogi, tory kolejowe, linie energetyczne, drzewa, turbiny wiatrowe i teren wokół miejsc lądowań. Zawierają współrzędne miejsca startu, wybraną datę i godzinę oraz środek i rozmiar obszaru, w którym rakieta może wylądować. Nie zawierają twojego projektu i nie identyfikują tej aplikacji ani witryny, która ją udostępnia. Zawierają twój klucz AltimeterCloud, jeśli go dodano."
   },
   "help": {
@@ -2921,7 +2921,9 @@
       "stageLands": "{{stage}} ląduje w",
       "flyHours": "Przeleć godziny wokół tej prognozy",
       "flying": "Trwa lot… {{done}} z {{total}}",
-      "flyHoursNote": "Przelatuje ten projekt w prognozie dla każdej godziny, od dwóch przed do dwóch po, według obecnej prognozy.",
+      "flights": "Loty",
+      "flightsNote": "Ile lotów wykonuje każdy przycisk, rozdzielonych na godziny lub wiatry zespołu. Gdy nie dzielą się równo, każda część dostaje następną liczbę całkowitą, więc przebieg może wykonać kilka lotów więcej. Więcej lotów trwa dłużej. Najwyżej {{max}}.",
+      "flyHoursNote": "Przelatuje ten projekt w prognozie dla każdej godziny, od dwóch przed do dwóch po, według obecnej prognozy, i zaznacza środek lądowań każdej godziny.",
       "outdated": "Ten wynik jest nieaktualny. Uruchom symulację ponownie, aby przelecieć godziny prognozy dla obecnej rakiety i miejsca.",
       "hour": "Godzina",
       "showZone": "Strefa lądowania",
@@ -2934,7 +2936,7 @@
       "failed": "Nie udało się ukończyć lotów.",
       "zone": {
         "predict": "Przewidź strefę lądowania",
-        "predictNote": "Przelatuje ten projekt cztery razy w każdym wietrze prognozy zespołowej NOAA, a potem sprawdza grunt pod miejscami lądowań.",
+        "predictNote": "Przelatuje ten projekt w każdym wietrze prognozy zespołowej NOAA, a potem sprawdza grunt pod miejscami lądowań.",
         "fetching": "Pobieranie wiatrów prognozy zespołowej…",
         "checking": "Sprawdzanie gruntu…",
         "noEnsemble": "Nie udało się pobrać prognozy zespołowej dla tego miejsca i czasu. Jest dostępna tylko dla Europy, Ameryki Północnej, Australii i Nowej Zelandii, od kilku miesięcy wstecz do około dziesięciu dni naprzód.",
@@ -2976,11 +2978,12 @@
     "estimateNote": "Szacunek na podstawie wpisanych prędkości opadania. Strefa obejmuje {{descents}} opadań: {{hours}} godzin prognozy, prędkość wiatru 20% w górę i w dół, kierunek 15° w każdą stronę i prędkość opadania 10% w górę i w dół.",
     "flatGround": "Nie udało się pobrać kształtu terenu, więc lądowanie jest na płaskim terenie na wysokości stanowiska.",
     "surfaceWindOnly": "Archiwum Open-Meteo dla tej daty ma tylko wiatr przy ziemi, więc całe opadanie dryfuje z nim.",
-    "outdated": "Miejsce, data, godzina, apogeum lub prędkości opadania zmieniły się od tego oszacowania. Naciśnij Oszacuj lądowanie, aby je odświeżyć.",
+    "outdated": "Miejsce, data, godzina, apogeum, prędkości opadania lub loty zmieniły się od tego oszacowania. Naciśnij Oszacuj lądowanie, aby je odświeżyć.",
     "mapLabel": "Szacowane lądowanie z góry, lądowanie {{distance}} od stanowiska",
     "mapLabelSamples": "Szacowane lądowania z góry",
-    "ensembleNote": "Szacunek na podstawie wpisanych prędkości opadania. Opadania w strefie: {{descents}}, wiatry prognozy zespołowej: {{winds}}, na {{time}}, każdy z pięcioma prędkościami opadania do 10% w górę i w dół. Linie obejmują 50%, 70% i 90% lądowań.",
-    "terrainScaled": "Wysokości narysowane {{n}}× wyżej, więc narysowane opadanie kończy się za wcześnie lub za późno. Liczby poniżej dotyczą prawdziwego terenu.",
+    "ensembleNote": "Szacunek na podstawie wpisanych prędkości opadania. Opadania w strefie: {{descents}}, wiatry prognozy zespołowej: {{winds}}, na {{time}}, rozdzielone na prędkości opadania do 10% w górę i w dół. Linie obejmują 50%, 70% i 90% lądowań.",
+    "flightsNote": "Ile opadań oblicza strefa tam, gdzie zespół NOAA obejmuje miejsce, rozdzielonych na jego wiatry z prędkościami opadania do 10% powyżej i poniżej Twojej. Ta sama liczba co w widoku lądowania. Najwyżej {{max}}.",
+    "terrainScaled": "Wysokości narysowane {{n}}× wyżej, więc narysowane opadanie kończy się za wcześnie lub za późno. Liczby szacunku dotyczą prawdziwego terenu.",
     "chosenHour": "(wybrana godzina)"
   },
   "tools": {

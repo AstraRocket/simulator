@@ -54,7 +54,7 @@ export function FlightPathPane({
   }
   return (
     <>
-      <LazyBoundary fallback={loading}>
+      <LazyBoundary fallback={loading} wayOut={opening?.lead}>
         <FlightPath3D
           result={pathResult}
           tree={design}

@@ -8,7 +8,7 @@ beforeEach(() => resetWeatherState());
 const start = Date.UTC(2026, 9, 5, 0) / 1000;
 const variant = () => parseForecast(answer(1500, { start, hours: 24 }), [1500])[0]!;
 const plan = { apogeeAglM: 600, firstRateMs: 20, main: { rateMs: 6, aglM: 150 } };
-const site = { latitudeDeg: 40, longitudeDeg: -105, padElevationM: 1500, plan };
+const site = { latitudeDeg: 40, longitudeDeg: -105, padElevationM: 1500, plan, flights: 124 };
 
 describe('windAt', () => {
   it("gives the hour's profile as MSL levels blowing from their compass direction", () => {
@@ -67,6 +67,7 @@ describe('runLandingEstimate', () => {
     hour: 6,
     today,
     plan,
+    flights: 124,
   };
 
   it('lands on the terrain when it can be had', async () => {
@@ -98,5 +99,28 @@ describe('runLandingEstimate', () => {
     const run = await runLandingEstimate({ ...q, padElevationM: null }, { fetchImpl, sleep: async () => {} });
     expect(run).toBe('noElevation');
     expect(urls.every((u) => new URL(u).pathname === '/v1/elevation')).toBe(true);
+  });
+});
+
+describe('estimateLanding under an ensemble', () => {
+  const wind = (speed: number) => [
+    { altitudeM: 1510, speed, directionDeg: 270, stddev: 0 },
+    { altitudeM: 3000, speed, directionDeg: 270, stddev: 0 },
+  ];
+  const ensemble = { validUnix: start, members: [wind(2), wind(4), wind(6)] };
+  const at = (flights: number) =>
+    estimateLanding({ ...site, flights, variant: variant(), validUnix: start, ensemble })!.samples;
+
+  it('shares the flights out over its winds, rounding up', () => {
+    expect(at(10)).toHaveLength(12);
+    expect(at(15)).toHaveLength(15);
+  });
+
+  it('spreads each wind over descent rates from 10% under to 10% over, or the rate given for one', () => {
+    const one = at(3).map((p) => Math.hypot(p.east, p.north));
+    const many = at(30).map((p) => Math.hypot(p.east, p.north));
+    // A slower descent drifts farther, so the farthest landing under a wind comes from 10% under.
+    expect(Math.max(...many)).toBeGreaterThan(Math.max(...one));
+    expect(Math.min(...many)).toBeLessThan(Math.min(...one));
   });
 });

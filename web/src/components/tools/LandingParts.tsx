@@ -1,10 +1,10 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDegrees, fmtGroundDistance, useUnits } from '../../prefs/useUnits';
 import { insideZones } from '../../services/landing/landingZones';
 import type { LandingRun } from '../../services/landing/landingEstimate';
 import { QNum } from '../sim/QNum';
 import { useLandingIn3d } from '../../state/landingZoneStore';
-import { EstimateMap } from './EstimateMap';
 import { HourTable } from '../common/HourTable';
 import { CardGroup } from '../common/CardGroup';
 import { TermRow } from '../common/TermRow';
@@ -17,7 +17,7 @@ import type { LandingForm } from './LandingEstimator';
 import { minutesSeconds } from './minutesSeconds';
 import { siteAltitudeUnit } from '../sim/launchSection';
 
-export function LandingFlightCard({ form }: { form: LandingForm }) {
+export function LandingFlightCard({ form, children }: { form: LandingForm; children?: ReactNode }) {
   const { t } = useTranslation();
   const u = useUnits();
   const { apogee, setApogee, recovery, setRecovery, dual, firstRate, setFirstRate } = form;
@@ -88,37 +88,23 @@ export function LandingFlightCard({ form }: { form: LandingForm }) {
           />
         </>
       )}
+      {children}
     </CardGroup>
   );
 }
 
-export function LandingResult({
-  run,
-  estimate: e,
-  latitudeDeg,
-  longitudeDeg,
-  outdated,
-  paneHeight,
-}: {
-  run: LandingRun;
-  estimate: NonNullable<LandingRun['estimate']>;
-  latitudeDeg: number;
-  longitudeDeg: number;
-  outdated: boolean;
-  paneHeight?: number | undefined;
-}) {
+export function LandingResult({ run }: { run: LandingRun }) {
   const { t } = useTranslation();
   const u = useUnits();
   const dist = u.plain('distance');
   const fmtM = (m: number) => fmtGroundDistance(dist, m);
+  const { estimate: e } = run;
   const outlook = run.outlooks.bodies[0];
   const in3d = useLandingIn3d();
   const validTime = fmtSiteTime(run.validUnix * 1000, run.answer.timezone);
   return (
     <>
-      {outdated && <p className="text-xs text-warn-400">{t('landing.outdated')}</p>}
-      <EstimateMap run={run} latitudeDeg={latitudeDeg} longitudeDeg={longitudeDeg} paneHeight={paneHeight} />
-      <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-2 rounded-xl bg-surface p-3 text-xs ring-1 ring-line/10">
+      <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-2 gap-y-2 rounded-xl bg-surface p-3 text-xs ring-1 ring-line/10">
         <TermRow label={t('landing.lands')}>{formatCoord(e.nominal.landingLatDeg, e.nominal.landingLonDeg, 5)}</TermRow>
         <TermRow label={t('landing.distance')}>{fmtM(e.nominal.distanceM)}</TermRow>
         <TermRow label={t('landing.bearing')}>{fmtDegrees(u, e.nominal.bearingDeg)}</TermRow>

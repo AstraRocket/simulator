@@ -10,7 +10,8 @@ import { TERRAIN_ATTRIBUTION } from '../../../services/map/terrainTiles';
 import { TILE_SOURCES, type TileSourceId } from '../../../services/map/slippyMap';
 import type { useGroundLayer } from '../../common/map/useTileVerdict';
 import type { FlightScene } from './flightScene';
-import { TERRAIN_SCALES, type FlightTerrain, type TerrainFailure } from './useFlightTerrain';
+import { TERRAIN_SCALES } from '../../../services/map/tileLayer';
+import type { FlightTerrain, TerrainFailure } from './useFlightTerrain';
 
 /** The terrain switch and how tall to draw it, and once it is loaded, where the flight lands on it. */
 export function TerrainPanel({

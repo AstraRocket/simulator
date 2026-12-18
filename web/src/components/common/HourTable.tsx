@@ -26,9 +26,9 @@ export function HourTable({
       <table className="w-full text-xs">
         <thead>
           <tr className="text-left text-ink-muted">
-            <th className="font-normal">{t('env.landing.hour')}</th>
-            <th className="font-normal">{t('landing.distance')}</th>
-            <th className="font-normal">{t('landing.bearing')}</th>
+            <th className="pr-2 font-normal">{t('env.landing.hour')}</th>
+            <th className="pr-2 font-normal">{t('landing.distance')}</th>
+            <th className="pr-2 font-normal">{t('landing.bearing')}</th>
           </tr>
         </thead>
         <tbody className="tabular-nums text-ink-strong">

@@ -19,6 +19,9 @@ import { TermRow } from '../../common/TermRow';
 import { flightBranches } from '../../../services/flight/flightColumns';
 import { CardGroup } from '../../common/CardGroup';
 import { EnvironmentLandingHours } from './EnvironmentLandingHours';
+import { LandingFlightsField } from '../../common/LandingFlightsField';
+import { LANDING_FLIGHTS } from '../../../services/landing/landingFlights';
+import { useLandingHoursBusy, useLandingZoneBusy } from '../../../state/landingZoneStore';
 import { EnvironmentLandingZone } from './EnvironmentLandingZone';
 import { LandingResults } from './LandingResults';
 
@@ -36,6 +39,9 @@ export function EnvironmentLanding({ flight, paneHeight }: { flight: ResultFligh
   const { latitudeDeg: lat, longitudeDeg: lon } = flight.launch;
   const source = flight.launch.weatherSource;
   const forecast = source?.endpoint === 'forecast' ? source : null;
+  // Changing it mid-run would make the count shown disagree with the flights flown.
+  const hoursBusy = useLandingHoursBusy();
+  const zoneBusy = useLandingZoneBusy();
   if (!path.length || lat == null || lon == null) {
     const why = path.length ? t('env.landing.noSite') : t('flight.groundTrackEmpty');
     return <p className="p-2 text-sm text-ink-muted">{why}</p>;
@@ -49,48 +55,51 @@ export function EnvironmentLanding({ flight, paneHeight }: { flight: ResultFligh
     return ll ? formatCoord(ll.lat, ll.lon, 5) : NO_VALUE;
   };
 
-  return (
-    <div className="space-y-2">
-      <CardGroup title={t('env.landing.title')}>
-        <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1 text-xs">
-          {branches.map((b, i) => {
-            if (!trackPoints(b.series).length) return null;
-            const p = landedPoint(b);
-            return (
-              <TermRow
-                key={i}
-                label={
-                  branches.length > 1
-                    ? t('env.landing.stageLands', { stage: stageLabel(t, i, b.name) })
-                    : t('landing.lands')
-                }
-                detail={p ? `${fmtM(distanceFromPad(p))}, ${bearing(p)}` : undefined}
-              >
-                {p ? where(b.series) : t('flight.notLanded')}
-              </TermRow>
-            );
-          })}
-        </dl>
+  const card = (
+    <CardGroup title={t('env.landing.title')}>
+      <dl className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-4 gap-y-1 text-xs">
+        {branches.map((b, i) => {
+          if (!trackPoints(b.series).length) return null;
+          const p = landedPoint(b);
+          return (
+            <TermRow
+              key={i}
+              label={
+                branches.length > 1
+                  ? t('env.landing.stageLands', { stage: stageLabel(t, i, b.name) })
+                  : t('landing.lands')
+              }
+              detail={p ? `${fmtM(distanceFromPad(p))}, ${bearing(p)}` : undefined}
+            >
+              {p ? where(b.series) : t('flight.notLanded')}
+            </TermRow>
+          );
+        })}
+      </dl>
 
-        {forecast ? (
-          <>
-            <EnvironmentLandingHours flight={flight} source={forecast} outdated={outdated} />
-            <EnvironmentLandingZone flight={flight} source={forecast} outdated={outdated} />
-          </>
-        ) : (
-          <p className="text-xs text-ink-muted">{t('env.landing.noForecast')}</p>
-        )}
-      </CardGroup>
-      {/* Outside the card, so the map has the pane's whole width. */}
-      {forecast && (
-        <LandingResults
-          flight={flight}
-          latitudeDeg={lat}
-          longitudeDeg={lon}
-          timezone={forecast.timezone}
-          paneHeight={paneHeight}
-        />
+      {forecast ? (
+        <>
+          <LandingFlightsField
+            note={t('env.landing.flightsNote', { max: LANDING_FLIGHTS.max })}
+            disabled={hoursBusy || zoneBusy}
+          />
+          <EnvironmentLandingHours flight={flight} source={forecast} outdated={outdated} />
+          <EnvironmentLandingZone flight={flight} source={forecast} outdated={outdated} />
+        </>
+      ) : (
+        <p className="text-xs text-ink-muted">{t('env.landing.noForecast')}</p>
       )}
-    </div>
+    </CardGroup>
+  );
+  if (!forecast) return card;
+  return (
+    <LandingResults
+      flight={flight}
+      latitudeDeg={lat}
+      longitudeDeg={lon}
+      timezone={forecast.timezone}
+      paneHeight={paneHeight}
+      controls={card}
+    />
   );
 }

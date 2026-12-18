@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { ConfirmDialog } from '../../../src/components/common/ConfirmDialog';
 import { LandingEstimator } from '../../../src/components/tools/LandingEstimator';
 import { forgetLandingEstimator } from '../../../src/components/tools/landingEstimatorMemory';
 import type { DescentPath3D } from '../../../src/components/canvas/flight3d/DescentPath3D';
-import { setLandingIn3d } from '../../../src/state/landingZoneStore';
+import { setLandingFlights, setLandingIn3d } from '../../../src/state/landingZoneStore';
+import { LANDING_FLIGHTS } from '../../../src/services/landing/landingFlights';
 import { minutesSeconds } from '../../../src/components/tools/minutesSeconds';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { answer } from '../../testing/openMeteoFixture';
@@ -25,12 +26,16 @@ vi.mock('../../../src/components/common/map/LandingMap', async (importOriginal) 
 });
 
 // WebGL does not run under jsdom: the view stands in as what it was handed.
+const broken = vi.hoisted(() => ({ view: false }));
 vi.mock('../../../src/components/canvas/flight3d/DescentPath3D', () => ({
-  DescentPath3D: (p: Parameters<typeof DescentPath3D>[0]) => (
-    <div data-testid="descent">
-      {[p.path[0]!.aglM, p.samples.length, p.zones?.length, p.zones?.[0]?.lines.length, p.hours.length].join(' ')}
-    </div>
-  ),
+  DescentPath3D: (p: Parameters<typeof DescentPath3D>[0]) => {
+    if (broken.view) throw new Error('no such view');
+    return (
+      <div data-testid="descent">
+        {[p.path[0]!.aglM, p.samples.length, p.zones?.length, p.zones?.[0]?.lines.length, p.hours.length].join(' ')}
+      </div>
+    );
+  },
 }));
 
 const altimeterCloud = vi.hoisted(() => ({ reply: (_url: URL): unknown => ({ success: false }) }));
@@ -76,6 +81,8 @@ beforeEach(() => {
 });
 afterEach(() => {
   setWeatherTransport(null);
+  broken.view = false;
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -145,12 +152,28 @@ it('shows the same estimate in 3D and back, with the ellipse for a zone', async 
   fireEvent.click(screen.getByRole('button', { name: '3D' }));
   expect((await screen.findByTestId('descent')).textContent).toBe('300 135 1 72 5');
   expect(screen.queryByRole('img', { name: /seen from above/ })).toBeNull();
+  act(() => setLandingIn3d(false));
+  expect(screen.getByRole('img', { name: /seen from above/ })).toBeTruthy();
+});
+
+it('offers the 2D map where the 3D view fails, which a reload would open again', async () => {
+  broken.view = true;
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  renderWithProviders(estimator);
+  pressEstimate();
+  await screen.findByText('Lands at');
+  fireEvent.click(screen.getByRole('button', { name: '3D' }));
+  await screen.findByText('no such view');
   fireEvent.click(screen.getByRole('button', { name: '2D' }));
   expect(screen.getByRole('img', { name: /seen from above/ })).toBeTruthy();
 });
 
 describe('with an ensemble forecast', () => {
+  afterEach(() => setLandingFlights(LANDING_FLIGHTS.start));
+
   it('flies its winds in place of the fixed changes, and gives the hazards under the landings', async () => {
+    // Five descent rates under each of the three winds the fixture holds.
+    setLandingFlights(15);
     const hour = Math.floor(Date.now() / 3_600_000) * 3600;
     altimeterCloud.reply = (url) =>
       url.pathname === '/api/weather/'
@@ -169,6 +192,18 @@ describe('with an ensemble forecast', () => {
     expect(screen.getByRole('link', { name: 'Data from AltimeterCloud.com' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '3D' }));
     expect((await screen.findByTestId('descent')).textContent).toMatch(/^300 15 3 \d+ 5$/);
+  });
+
+  it('says the estimate is outdated once Flights changes', async () => {
+    const hour = Math.floor(Date.now() / 3_600_000) * 3600;
+    altimeterCloud.reply = (url) =>
+      url.pathname === '/api/weather/' ? ensembleAnswer([hour], [2, 4, 6]) : { success: false };
+    renderWithProviders(estimator);
+    pressEstimate();
+    await screen.findByText('Lands at');
+    expect(screen.queryByText(/have changed since this estimate/)).toBeNull();
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Flights' }), { target: { value: '60' } });
+    expect(screen.getByText(/descent rates or flights have changed since this estimate/)).toBeTruthy();
   });
 
   it('says so when the hazards cannot be fetched, and keeps the estimate', async () => {

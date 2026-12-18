@@ -9,6 +9,7 @@ import { HourLandings } from './HourLandings';
 import { hourSpread, type HourMark } from './hourMarks';
 import { HazardLayer, ZoneOutlines } from './ZoneMarks';
 import { LandingRing, LinedTrack, SampleDots, ZoneEllipse } from './PlanMarks';
+import { MapOr3d } from './MapOr3d';
 import { MapSwitch } from './MapSwitch';
 import { PlanView } from './PlanView';
 import { planSize } from './planSize';
@@ -89,6 +90,7 @@ export function LandingMap({
         extent={extent}
         site={{ lat: latitudeDeg, lon: longitudeDeg }}
         ground={ground}
+        corner={<MapOr3d />}
         fmtDist={fmtDist}
         ariaLabel={
           landing

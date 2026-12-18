@@ -9,7 +9,8 @@ vi.mock('../../../../src/services/flight/forecastHours', async (orig) => ({
 }));
 
 import { EnvironmentLanding } from '../../../../src/components/canvas/environment/EnvironmentLanding';
-import { clearLandingHours } from '../../../../src/state/landingZoneStore';
+import { clearLandingHours, setLandingFlights } from '../../../../src/state/landingZoneStore';
+import { LANDING_FLIGHTS } from '../../../../src/services/landing/landingFlights';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
 import { resultKey, type ResultFlight } from '../../../../src/services/flight/simulations';
 import { configOf, useWorkspaceStore } from '../../../../src/state/store';
@@ -183,5 +184,33 @@ describe('EnvironmentLanding flown hour', () => {
     const angle = screen.getByText('Not flown: launch angle over the safety limit');
     expect(wind).not.toBe(angle);
     expect(wind.closest('td')!.textContent).not.toContain(';');
+  });
+});
+
+describe('EnvironmentLanding flights', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => setLandingFlights(LANDING_FLIGHTS.start));
+
+  it('flies the hours with the one count both buttons share, and shows no other', async () => {
+    flyForecastHours.mockClear();
+    const st = useWorkspaceStore.getState();
+    const weatherSource = { endpoint: 'forecast', timezone: 'UTC' };
+    const sim = { ...st.sims[0]!, id: 's1', launch: { ...st.sims[0]!.launch, weatherSource } } as never;
+    const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
+    useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
+    const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
+    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    const box = screen.getByRole('spinbutton', { name: 'Flights' }) as HTMLInputElement;
+    expect(box.value).toBe('124');
+    expect(screen.queryByText(/\d flights$/)).toBeNull();
+    const slider = box.parentElement!.querySelector('input[type="range"]') as HTMLInputElement;
+    fireEvent.change(slider, { target: { value: '200' } });
+    expect(box.value).toBe('200');
+    fireEvent.change(box, { target: { value: '50' } });
+    expect(slider.value).toBe('50');
+    fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
+    await waitFor(() => expect(flyForecastHours).toHaveBeenCalledTimes(1));
+    const [q] = flyForecastHours.mock.calls[0] as unknown as [{ flights: number }];
+    expect(q.flights).toBe(50);
   });
 });

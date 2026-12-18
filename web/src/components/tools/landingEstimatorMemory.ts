@@ -13,6 +13,8 @@ export interface EstimateInputs {
   date: string;
   hour: number;
   plan: DescentPlan;
+  /** Descents in all under an ensemble; the same count as the Results tab's landing flights. */
+  flights: number;
 }
 
 export type State = ForecastState<{ run: LandingRun; inputs: EstimateInputs }>;

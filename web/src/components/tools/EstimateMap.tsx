@@ -45,11 +45,10 @@ export function EstimateMap({
   };
   return (
     <>
-      <MapOr3d />
       {in3d ? (
         <Map3dFrame paneHeight={paneHeight}>
           {(loading) => (
-            <LazyBoundary fallback={loading}>
+            <LazyBoundary fallback={loading} wayOut={<MapOr3d />}>
               <DescentPath3D {...drawn} zones={outlines} />
             </LazyBoundary>
           )}

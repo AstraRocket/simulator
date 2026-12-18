@@ -55,7 +55,7 @@ The flight up is not modeled: no weathercocking and no drift on the way up. The 
 
 **Terrain.** The estimator also fetches ground heights over an area around the drift, up to 30 km either side of the pad, and ends the descent where it meets the ground. A landing in a valley falls longer and drifts farther; one on a hillside stops sooner. If the ground heights cannot be fetched, the landing is on flat ground at the pad's height, and the result says so.
 
-**The landing zone.** Besides the main estimate, the estimator flies many more descents to see how far the landing can move. Where NOAA's ensemble forecast covers the site and date, it uses that: 31 runs of the weather model, each an equally likely version of the day's wind. It flies each wind at five descent rates, up to 10% either way, and draws lines that hold 50%, 70% and 90% of the landings. The ensemble has a time every 3 hours, so the nearest to your hour is used, and the result says which. It covers Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.
+**The landing zone.** Besides the main estimate, the estimator flies many more descents to see how far the landing can move. Where NOAA's ensemble forecast covers the site and date, it uses that: 31 runs of the weather model, each an equally likely version of the day's wind. It shares **Flights** out over the winds, each at descent rates up to 10% either way of yours, rounded up where they do not divide evenly. **Flights** is the same remembered number as the Landing view's, and starts at 124, 4 under each wind. It then draws lines that hold 50%, 70% and 90% of the landings. The ensemble has a time every 3 hours, so the nearest to your hour is used, and the result says which. It covers Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.
 
 Elsewhere, or when the ensemble cannot be fetched, the estimator flies 135 descents on changes of its own:
 
@@ -68,9 +68,9 @@ The landing zone is then the 2σ ellipse around where they land. It is a spread,
 
 **Landings by hour.** The estimator also flies the main descent under the forecast for each hour from two before to two after the one you chose, with nothing else changed, to show what launching earlier or later does.
 
-**2D and 3D.** **2D** and **3D** over the map switch between the plan from above and the descent over the [landscape](./views-and-analysis.md#landscape): the hills around the site, the descent as a line, a dashed line for the climb it assumes straight up from the pad, pins at the pad and the landing, and the same zone, hour flags and hazard colors. Drag to orbit and scroll to zoom. Picking **3D** turns on **Satellite** (unless you already chose a layer) and **Terrain**, and either can be turned off again. There is no rocket, playback or wind arrows here; for those, design the rocket and use the [Landing](./views-and-analysis.md#where-it-landed) view.
+**2D and 3D.** **2D** and **3D**, in the corner of the map, switch between the plan from above and the descent over the [landscape](./views-and-analysis.md#landscape): the hills around the site, the descent as a line, a dashed line for the climb it assumes straight up from the pad, pins at the pad and the landing, and the same zone, hour flags and hazard colors. Drag to orbit and scroll to zoom. Picking **3D** turns on **Satellite** (unless you already chose a layer) and **Terrain**, and either can be turned off again. There is no rocket, playback or wind arrows here; for those, design the rocket and use the [Landing](./views-and-analysis.md#where-it-landed) view.
 
-The 3D ground comes from finer height data than the estimate uses, so the line can end a little to one side of the chosen hour's flag. With the heights drawn 2×, 5× or 10× taller it can end well away from it. The numbers under the map are the estimate's and do not change.
+The 3D ground comes from finer height data than the estimate uses, so the line can end a little to one side of the chosen hour's flag. With the heights drawn 2×, 5× or 10× taller it can end well away from it. The estimate's own numbers do not change.
 
 **Under the landings.** The estimator then looks up what is on the ground where the rocket may land, and gives the share of landings on each: water, roads, railways, power lines, trees of 3 m or taller, wind turbines (inside the rotor's reach) and ground steeper than 20°. The data comes from [AltimeterCloud](https://www.altimetercloud.com/), over a square of up to 10 km around the landings. It is a free service with limited use, which [your own free key](./settings.md#altimetercloud-key) raises.
 
@@ -83,9 +83,9 @@ The ringed main landing flies on Open-Meteo's forecast and the zone on NOAA's en
 
 ### Read the result {#read-the-result}
 
-The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each descent and the landing zone around them. Each hour's landing is labeled with its time, in white with the hour you chose in blue, inside a dashed outline of two standard deviations. **Landing zone** and **Landings by hour** under the map turn each on or off, and **Show hazards on the map** colors the ground by what is there, in the colors of the list below the map. Your choices are kept, and the **Landing** view's map shares them. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
+The map is seen from above, with the pad at the center, north up and range rings for scale. It shows the descent's path, a ring where it lands, a dot for each descent and the landing zone around them. Each hour's landing is labeled with its time, in white with the hour you chose in blue, inside a dashed outline of two standard deviations. **Landing zone** and **Landings by hour** under the map turn each on or off, and **Show hazards on the map** colors the ground by what is there, in the colors of the hazard list. Your choices are kept, and the **Landing** view's map shares them. The **None**, **Satellite** and **Street** buttons choose what is drawn underneath, the same as on the [ground track](./views-and-analysis.md#ground-track-after-a-simulation).
 
-Under the map:
+Beside the map, or below it on a smaller screen:
 
 - **Lands at**: latitude and longitude.
 - **Distance** and **Bearing from the pad**.

@@ -30,9 +30,6 @@ class TileBlocked extends Error {}
 // One more try for a tile that failed: a single dropped request should not cost the whole ground.
 const RETRY_MS = 1500;
 
-/** How many times taller than it is the ground may be drawn. */
-export const TERRAIN_SCALES = [1, 2, 5, 10] as const;
-
 // Decoded tiles by URL, so turning terrain back on or reopening a flight fetches nothing again.
 const decoded = new Map<string, Promise<Float32Array>>();
 const KEPT_TILES = 64;
@@ -135,7 +132,7 @@ function useTerrainField(site: Site, radiusM: number, on: boolean, samples?: num
   return { status, failure, field };
 }
 
-/** Whether the ground is on and how tall to draw it, kept for the session. */
+/** Whether the ground is on and how tall to draw it; both are kept. */
 function useTerrainChoice() {
   const [on, setOn] = useState(groundTerrain);
   const [scale, setScaleState] = useState(groundTerrainScale);

@@ -4,7 +4,7 @@ import { DialogButton } from './DialogButton';
 import { isChunkLoadError } from './lazyNamed';
 
 /** Reload only, no retry: React's `lazy` caches a rejected import forever. */
-function ErrorFallback({ error }: { error: Error }) {
+function ErrorFallback({ error, wayOut }: { error: Error; wayOut: ReactNode }) {
   const { t } = useTranslation();
   const stale = isChunkLoadError(error);
   return (
@@ -14,11 +14,16 @@ function ErrorFallback({ error }: { error: Error }) {
       <DialogButton variant="primary" size="sm" onClick={() => window.location.reload()}>
         {t('update.reload')}
       </DialogButton>
+      {wayOut}
     </div>
   );
 }
 
-type Props = { children: ReactNode };
+type Props = {
+  children: ReactNode;
+  /** Shown with a failure, for a view that is remembered: a reload alone would open it again. */
+  wayOut?: ReactNode;
+};
 type State = { error: Error | null };
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -34,14 +39,18 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    return this.state.error ? <ErrorFallback error={this.state.error} /> : this.props.children;
+    return this.state.error ? (
+      <ErrorFallback error={this.state.error} wayOut={this.props.wayOut} />
+    ) : (
+      this.props.children
+    );
   }
 }
 
 /** The boundary must sit outside the Suspense, which re-throws a failed chunk fetch during render. */
-export function LazyBoundary({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
+export function LazyBoundary({ fallback, wayOut, children }: Props & { fallback: ReactNode }) {
   return (
-    <ErrorBoundary>
+    <ErrorBoundary wayOut={wayOut}>
       <Suspense fallback={fallback}>{children}</Suspense>
     </ErrorBoundary>
   );

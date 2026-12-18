@@ -433,7 +433,7 @@
     "hosting": "L'hébergeur de l'application peut conserver les journaux d'accès habituels d'un serveur web (adresse IP et horodatage, par exemple), comme tout site. L'application elle-même ne collecte rien.",
     "close": "Fermer",
     "weather": "L’application n’envoie de requêtes à Open-Meteo que lorsque vous le demandez : Récupérer dans la fenêtre Météo, une recherche dans Trouver un lieu, un calcul de l’Estimation d’atterrissage et Voler les heures autour de cette prévision. Elles contiennent les coordonnées et l’altitude du site de lancement, la date choisie, le nom de lieu saisi et votre clé Open-Meteo si vous en avez ajouté une ; Open-Meteo répond avec la prévision, l’altitude du terrain ou les lieux correspondants. Rien n’est envoyé autrement. Les requêtes n’identifient ni cette application ni le site qui l’héberge.",
-    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Les boutons 3D de la vue Atterrissage et de l'outil Estimation d’atterrissage font de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
+    "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. Votre choix est conservé dans ce navigateur : une carte ou un relief laissé activé est donc de nouveau téléchargé la prochaine fois que vous ouvrez une vue qui le dessine. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Les boutons 3D de la vue Atterrissage et de l'outil Estimation d’atterrissage font de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
     "altimeterCloud": "Estimation d’atterrissage et Prédire la zone d'atterrissage envoient aussi des requêtes à AltimeterCloud, pour les vents de l'ensemble et pour l'eau, les routes, les voies ferrées, les lignes électriques, les arbres, les éoliennes et le relief autour des atterrissages. Elles contiennent les coordonnées du site de lancement, la date et l'heure choisies, ainsi que le centre et la taille de la zone où la fusée peut atterrir. Elles ne contiennent pas votre conception et n'identifient ni cette application ni le site qui l'héberge. Elles contiennent votre clé AltimeterCloud si vous en avez ajouté une."
   },
   "help": {
@@ -2909,7 +2909,9 @@
       "stageLands": "{{stage}} atterrit à",
       "flyHours": "Voler les heures autour de cette prévision",
       "flying": "Vol en cours… {{done}} sur {{total}}",
-      "flyHoursNote": "Fait voler cette conception sous la prévision de chaque heure, de deux avant à deux après, telle que la prévision est maintenant.",
+      "flights": "Vols",
+      "flightsNote": "Combien de vols chaque bouton effectue, répartis entre les heures ou les vents de l'ensemble. S'ils ne se répartissent pas également, chacun reçoit le nombre entier suivant, donc un calcul peut en faire quelques-uns de plus. Plus de vols prennent plus de temps. Jusqu'à {{max}}.",
+      "flyHoursNote": "Fait voler cette conception sous la prévision de chaque heure, de deux avant à deux après, telle que la prévision est maintenant, et marque le centre des atterrissages de chaque heure.",
       "outdated": "Ce résultat est périmé. Relancez la simulation pour faire voler les heures de prévision avec la fusée et le site actuels.",
       "hour": "Heure",
       "showZone": "Zone d'atterrissage",
@@ -2922,7 +2924,7 @@
       "failed": "Les vols n’ont pas pu être menés à bien.",
       "zone": {
         "predict": "Prédire la zone d'atterrissage",
-        "predictNote": "Fait voler cette conception quatre fois sous chaque vent de la prévision d'ensemble de la NOAA, puis examine le sol sous les atterrissages.",
+        "predictNote": "Fait voler cette conception sous chaque vent de la prévision d'ensemble de la NOAA, puis examine le sol sous les atterrissages.",
         "fetching": "Récupération des vents de l'ensemble…",
         "checking": "Examen du sol…",
         "noEnsemble": "Aucune prévision d'ensemble n'a pu être récupérée pour ce lieu et cette heure. Elle n'existe que pour l'Europe, l'Amérique du Nord, l'Australie et la Nouvelle-Zélande, de quelques mois en arrière à environ dix jours à l'avance.",
@@ -2964,11 +2966,12 @@
     "estimateNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{hours}} heures de prévision, la vitesse du vent à 20% près, la direction à 15° près et la vitesse de descente à 10% près.",
     "flatGround": "La forme du terrain n’a pas pu être récupérée, l’atterrissage se fait donc sur un sol plat à la hauteur du pas de tir.",
     "surfaceWindOnly": "L'historique d'Open-Meteo pour cette date n'a que le vent près du sol, donc toute la descente dérive avec lui.",
-    "outdated": "Le site, la date, l’heure, l’apogée ou les vitesses de descente ont changé depuis cette estimation. Appuyez sur Estimer l’atterrissage pour la mettre à jour.",
+    "outdated": "Le site, la date, l’heure, l’apogée, les vitesses de descente ou les vols ont changé depuis cette estimation. Appuyez sur Estimer l’atterrissage pour la mettre à jour.",
     "mapLabel": "Estimation d’atterrissage vue d’en haut, atterrissage à {{distance}} du pas de tir",
     "mapLabelSamples": "Estimations d’atterrissage vues d’en haut",
-    "ensembleNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{winds}} vents de l'ensemble pour {{time}}, chacun à cinq vitesses de descente jusqu'à 10% près. Les lignes contiennent 50%, 70% et 90% des atterrissages.",
-    "terrainScaled": "Hauteurs dessinées {{n}} fois plus grandes : la descente dessinée finit donc trop tôt ou trop tard. Les chiffres ci-dessous valent pour le terrain réel.",
+    "ensembleNote": "Une estimation à partir de vitesses de descente saisies. La zone couvre {{descents}} descentes : {{winds}} vents de l'ensemble pour {{time}}, répartis entre des vitesses de descente jusqu'à 10% près. Les lignes contiennent 50%, 70% et 90% des atterrissages.",
+    "flightsNote": "Combien de descentes la zone calcule là où l'ensemble de la NOAA couvre le site, réparties entre ses vents à des vitesses de descente jusqu'à 10% au-dessus et au-dessous de la vôtre. Le même nombre que dans la vue d'atterrissage. Jusqu'à {{max}}.",
+    "terrainScaled": "Hauteurs dessinées {{n}} fois plus grandes : la descente dessinée finit donc trop tôt ou trop tard. Les chiffres de l'estimation valent pour le terrain réel.",
     "chosenHour": "(l’heure choisie)"
   },
   "tools": {
