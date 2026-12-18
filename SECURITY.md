@@ -2,11 +2,11 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately, not in a public issue. Use **Report a vulnerability** on this repository's [Security tab](https://github.com/AstraRocket/simulator/security). Include what an attacker does, what the victim loses, and the steps or file that show it.
+Please report security issues privately, not in a public issue or in the Discord bug report channel. Use **Report a vulnerability** on this repository's [Security tab](https://github.com/AstraRocket/simulator/security), or on our [Discord server](https://discord.gg/yKDnzj6XZV) send a direct message to anyone with the **Maintainer** role. Include what an attacker does, what the victim loses, and the steps or file that show it.
 
 Only the current production site, <https://astrarocket.github.io/simulator/> (built from `master`), is supported. The dev, beta and hotfix channel sites get fixes when they next build from a branch that has them.
 
-AstraRocket runs entirely in the browser. There is no server, no account and no database, so the issues that matter are what a crafted file, a hostile page, a compromised third party or a pull request can make happen in a user's browser or in a build that ships to every user. `docs/AUDIT_PROMPT_SECURITY.md` sets out the full threat model and how the audit is run.
+AstraRocket runs entirely in the browser. There is no server, no account and no database, so the issues that matter are what a crafted file, a hostile page, a compromised third party or a pull request can make happen in a user's browser or in a build that ships to every user. That includes a bug report file from **Report a Bug** that carries something private, such as a design, a launch site or a key. `docs/AUDIT_PROMPT_SECURITY.md` sets out the full threat model and how the audit is run.
 
 ## How this file works
 

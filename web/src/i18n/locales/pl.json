@@ -434,7 +434,28 @@
     "close": "Zamknij",
     "weather": "Aplikacja wysyła żądania do Open-Meteo tylko na Twoje polecenie: Pobierz w oknie pogody, wyszukiwanie w Znajdź miejsce, uruchomienie Szacowania lądowania oraz Przeleć godziny wokół tej prognozy. Zawierają one współrzędne i wysokość miejsca startu, wybraną datę, wpisaną nazwę miejsca oraz klucz Open-Meteo, jeśli został dodany; Open-Meteo odpowiada prognozą, wysokością terenu lub pasującymi miejscami. Poza tym nic nie jest wysyłane. Żądania nie identyfikują tej aplikacji ani witryny, która ją udostępnia.",
     "maps": "Mapy są wyłączone, dopóki nie wybierzesz warstwy. Twój wybór jest zapisywany w tej przeglądarce, więc pozostawiona włączona mapa lub teren zostaną ponownie pobrane, gdy następnym razem otworzysz widok, który je rysuje. Kamera Krajobraz na trasie 3D po wybraniu włącza zdjęcia satelitarne i teren. Przyciski 3D w widoku Lądowanie i w narzędziu Szacowanie lądowania robią to samo. Zdjęcia satelitarne i mapa ulic pochodzą z Esri, a teren ścieżki 3D, po włączeniu, z kafelków terenu Mapzen w Amazon Web Services. Te żądania zawierają współrzędne mapy rysowanego obszaru, które wskazują miejsce startu, oraz Twój klucz Esri, jeśli go dodano. Nic więcej nie jest wysyłane.",
-    "altimeterCloud": "Szacowanie lądowania oraz Przewidź strefę lądowania wysyłają też żądania do AltimeterCloud, po wiatry prognozy zespołowej oraz wodę, drogi, tory kolejowe, linie energetyczne, drzewa, turbiny wiatrowe i teren wokół miejsc lądowań. Zawierają współrzędne miejsca startu, wybraną datę i godzinę oraz środek i rozmiar obszaru, w którym rakieta może wylądować. Nie zawierają twojego projektu i nie identyfikują tej aplikacji ani witryny, która ją udostępnia. Zawierają twój klucz AltimeterCloud, jeśli go dodano."
+    "altimeterCloud": "Szacowanie lądowania oraz Przewidź strefę lądowania wysyłają też żądania do AltimeterCloud, po wiatry prognozy zespołowej oraz wodę, drogi, tory kolejowe, linie energetyczne, drzewa, turbiny wiatrowe i teren wokół miejsc lądowań. Zawierają współrzędne miejsca startu, wybraną datę i godzinę oraz środek i rozmiar obszaru, w którym rakieta może wylądować. Nie zawierają twojego projektu i nie identyfikują tej aplikacji ani witryny, która ją udostępnia. Zawierają twój klucz AltimeterCloud, jeśli go dodano.",
+    "bugReport": "Plik raportu błędu powstaje tylko wtedy, gdy zapiszesz go w oknie Zgłoś błąd, które najpierw pokazuje całą jego zawartość. Zawiera wersję aplikacji, przeglądarkę i ustawienia oraz błędy, na które natrafiła aplikacja, nigdy twoje projekty. Nigdzie nie trafia, dopóki go nie udostępnisz."
+  },
+  "bugReport": {
+    "title": "Zgłoś błąd",
+    "join": "Błędy zgłaszamy na naszym serwerze Discord. Jeśli jeszcze nie jesteś członkiem, najpierw dołącz: tylko członkowie mogą otworzyć kanał zgłoszeń błędów.",
+    "report": "Następnie naciśnij Zgłoś na Discordzie. Najpierw zobaczysz plik raportu; gdy potwierdzisz, otworzy się kanał, a plik zostanie zapisany na urządzeniu, gotowy do przeciągnięcia do kanału. Napisz, co robiłeś, co się stało, czego się spodziewałeś i jak to powtórzyć. Zrzut ekranu pomaga.",
+    "file": "Plik zawiera wersje aplikacji i silników obliczeniowych, używany silnik, przeglądarkę i kartę graficzną, jednostki i ustawienia symulacji oraz błędy, na które natrafiła aplikacja, z adresami internetowymi skróconymi tak, by nie było w nich miejsca startu ani klucza. Każdy na kanale może go otworzyć.",
+    "withOrk": "Zapisz też otwarty projekt (.ork)",
+    "withOrkHint": "Zapisuje projekt jako osobny plik OpenRocket obok raportu błędu, jak Eksportuj ▸ OpenRocket, aby dołączyć go razem z nim. Zawiera symulacje projektu i używane przez nie miejsca startu, a każdy na kanale może go otworzyć. Przeglądarka może zapytać o zgodę na dwa pobrania.",
+    "github": "Możesz też utworzyć zgłoszenie na GitHubie i tam dołączyć plik.",
+    "githubLink": "Utwórz zgłoszenie na GitHubie",
+    "failed": "Nie udało się utworzyć pliku. Nadal możesz zgłosić błąd bez niego:",
+    "openChannel": "Otwórz kanał zgłoszeń błędów",
+    "saveButton": "Zapisz raport błędu",
+    "joinButton": "Dołącz do naszego Discorda",
+    "reportButton": "Zgłoś na Discordzie",
+    "reviewTitle": "Sprawdź raport błędu",
+    "reviewReport": "To cała zawartość pliku. Potwierdź, aby otworzyć kanał zgłoszeń błędów i zapisać plik na urządzeniu. Nic nie zostanie opublikowane, dopóki sam go tam nie dołączysz; wtedy każdy na kanale może go otworzyć.",
+    "reviewSave": "To cała zawartość pliku. Potwierdź, aby zapisać go na urządzeniu. Nie jest nigdzie wysyłany.",
+    "confirmReport": "Otwórz Discorda i zapisz",
+    "confirmSave": "Zapisz plik"
   },
   "help": {
     "title": "Pomoc",

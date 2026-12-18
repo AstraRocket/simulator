@@ -434,7 +434,28 @@
     "close": "Schließen",
     "weather": "Die App sendet nur dann Anfragen an Open-Meteo, wenn Sie es veranlassen: Abrufen im Wetter-Dialog, eine Suche in „Ort suchen“, ein Lauf der Landeschätzung und „Die Stunden um diese Vorhersage fliegen“. Sie enthalten die Koordinaten und die Höhe des Startplatzes, das gewählte Datum, einen eingegebenen Ortsnamen und Ihren Open-Meteo-Schlüssel, falls Sie einen hinzugefügt haben; Open-Meteo antwortet mit der Vorhersage, der Geländehöhe oder den passenden Orten. Sonst wird nichts gesendet. Die Anfragen nennen weder diese App noch die Website, die sie bereitstellt.",
     "maps": "Karten sind aus, bis du eine Ebene wählst. Deine Wahl bleibt in diesem Browser gespeichert. Eine Karte oder ein Gelände, das du eingeschaltet gelassen hast, wird also wieder geladen, wenn du das nächste Mal eine Ansicht damit öffnest. Die Landschaftskamera der 3D-Bahn schaltet Satellitenbilder und Gelände ein, wenn du sie wählst. Die 3D-Schaltflächen der Ansicht Landung und des Werkzeugs Landeschätzung tun dasselbe. Satelliten- und Straßenbilder kommen von Esri, und das Gelände der 3D-Bahn, sobald du es einschaltest, aus den Mapzen-Geländekacheln bei Amazon Web Services. Diese Anfragen enthalten die Kartenkoordinaten des gezeichneten Gebiets, die den Startplatz benennen, und deinen Esri-Schlüssel, falls du einen eingetragen hast. Sonst wird nichts gesendet.",
-    "altimeterCloud": "Landeschätzung und Landezone vorhersagen senden außerdem Anfragen an AltimeterCloud, für die Ensemblewinde und für Wasser, Straßen, Bahnstrecken, Stromleitungen, Bäume, Windkraftanlagen und Gelände rund um die Landungen. Sie enthalten die Koordinaten des Startplatzes, das gewählte Datum und die Stunde sowie Mitte und Größe des Gebiets, in dem die Rakete landen kann. Sie enthalten nicht deinen Entwurf und verraten weder diese App noch die Website, auf der sie läuft. Sie enthalten deinen AltimeterCloud-Schlüssel, falls du einen hinzugefügt hast."
+    "altimeterCloud": "Landeschätzung und Landezone vorhersagen senden außerdem Anfragen an AltimeterCloud, für die Ensemblewinde und für Wasser, Straßen, Bahnstrecken, Stromleitungen, Bäume, Windkraftanlagen und Gelände rund um die Landungen. Sie enthalten die Koordinaten des Startplatzes, das gewählte Datum und die Stunde sowie Mitte und Größe des Gebiets, in dem die Rakete landen kann. Sie enthalten nicht deinen Entwurf und verraten weder diese App noch die Website, auf der sie läuft. Sie enthalten deinen AltimeterCloud-Schlüssel, falls du einen hinzugefügt hast.",
+    "bugReport": "Eine Fehlerberichtsdatei entsteht nur, wenn du sie unter „Fehler melden“ speicherst; dort wird zuerst ihr gesamter Inhalt angezeigt. Sie enthält die Version der App, deinen Browser und deine Einstellungen sowie die Fehler, auf die die App gestoßen ist, nie deine Entwürfe. Sie geht nirgendwohin, solange du sie nicht teilst."
+  },
+  "bugReport": {
+    "title": "Fehler melden",
+    "join": "Fehler werden auf unserem Discord-Server gemeldet. Wenn du noch kein Mitglied bist, tritt zuerst bei: Nur Mitglieder können den Kanal für Fehlermeldungen öffnen.",
+    "report": "Drücke dann „Auf Discord melden“. Du siehst zuerst die Fehlerberichtsdatei; wenn du bestätigst, öffnet sich der Kanal und die Datei wird auf deinem Gerät gespeichert, bereit zum Hineinziehen in den Kanal. Schreib, was du gerade gemacht hast, was passiert ist, was du erwartet hast und wie man es wieder auslöst. Ein Screenshot hilft.",
+    "file": "Die Datei enthält die Versionen der App und der Engines, die verwendete Engine, deinen Browser und deine Grafikkarte, deine Einheiten und Simulationseinstellungen sowie alle Fehler, auf die die App gestoßen ist. Webadressen sind gekürzt, sodass kein Startplatz und kein Schlüssel darin steht. Jeder im Kanal kann sie öffnen.",
+    "withOrk": "Geöffneten Entwurf ebenfalls speichern (.ork)",
+    "withOrkHint": "Speichert den Entwurf als eigene OpenRocket-Datei neben der Fehlerberichtsdatei, wie Exportieren ▸ OpenRocket, zum gemeinsamen Anhängen. Sie enthält die Simulationen des Entwurfs und deren Startplätze, und jeder im Kanal kann sie öffnen. Dein Browser fragt eventuell, ob er zwei Downloads zulassen soll.",
+    "github": "Du kannst auch ein GitHub-Issue eröffnen und die Datei dort anhängen.",
+    "githubLink": "GitHub-Issue eröffnen",
+    "failed": "Die Datei konnte nicht erstellt werden. Du kannst den Fehler trotzdem ohne sie melden:",
+    "openChannel": "Kanal für Fehlermeldungen öffnen",
+    "saveButton": "Fehlerbericht speichern",
+    "joinButton": "Discord beitreten",
+    "reportButton": "Auf Discord melden",
+    "reviewTitle": "Fehlerbericht prüfen",
+    "reviewReport": "Das ist alles, was in der Datei steht. Bestätige, um den Kanal für Fehlermeldungen zu öffnen und die Datei auf deinem Gerät zu speichern. Nichts wird gepostet, bis du sie dort selbst anhängst; dann kann jeder im Kanal sie öffnen.",
+    "reviewSave": "Das ist alles, was in der Datei steht. Bestätige, um sie auf deinem Gerät zu speichern. Sie wird nirgendwohin gesendet.",
+    "confirmReport": "Discord öffnen und speichern",
+    "confirmSave": "Datei speichern"
   },
   "help": {
     "title": "Hilfe",

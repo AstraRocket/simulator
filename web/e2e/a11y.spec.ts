@@ -455,6 +455,7 @@ const HEADER_DIALOGS: Record<Exclude<HeaderDialog, 'settings' | 'library' | 'mot
   report: fromMenu('Rocket Design Report'),
   about: fromMenu('About'),
   privacy: fromMenu('Privacy'),
+  reportBug: fromMenu('Report a Bug'),
   updates: fromMenu('Check for updates'),
   examples: fromMenu('Import one of the examples', 'Import'),
   print: fromMenu('Export printable parts as 3MF', 'Export'),
@@ -611,6 +612,17 @@ const DIALOG_SCANS: Record<DialogSurface, Scan[]> = {
   ],
   AboutDialog: [header('about')],
   PrivacyDialog: [header('privacy')],
+  ReportBugDialog: [
+    header('reportBug'),
+    {
+      name: 'Report a Bug / review',
+      open: async (page) => {
+        await HEADER_DIALOGS.reportBug(page);
+        await page.getByRole('button', { name: 'Save Bug Report File' }).click();
+        await dialogOpen(page, 'Check Your Bug Report');
+      },
+    },
+  ],
   UpdateCheckDialog: [header('updates')],
   ExamplesDialog: [header('examples')],
   PrintExportDialog: [header('print')],

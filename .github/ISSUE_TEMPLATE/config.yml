@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: 💬 Ask a question
+    url: https://discord.gg/yKDnzj6XZV
+    about: Questions and help are on our Discord server.
   - name: 📖 Documentation
     url: https://astrarocket.github.io/simulator/docs/
     about: How to use the app: designing, motors, simulations, files & exports.

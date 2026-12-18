@@ -1,50 +1,62 @@
-name: Bug report
-description: Report something that's broken or behaving unexpectedly
+name: "Report a bug"
+description: "Something in AstraRocket is broken or behaving unexpectedly."
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to report a bug! Please fill in the details below.
+      value: "The quickest way to report a bug is **Report a Bug** in the app menu. It saves a bug report file with the app's and engines' versions, your browser, your graphics card and the errors the app ran into.\n\nTo report it here instead, press **Save Bug Report File** there and attach the file below.\n\n**A security problem?** Don't post it here. See the [security policy](https://github.com/AstraRocket/simulator/blob/HEAD/SECURITY.md)."
   - type: textarea
-    id: what-happened
+    id: what
     attributes:
-      label: What happened?
-      description: What did you **expect** to happen, and what happened **instead**?
-      placeholder: I expected … but instead …
+      label: "What went wrong"
+      description: "What you saw. Screenshots help."
+      placeholder: "Describe the problem here..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What you expected instead"
+      description: "One line is enough."
+      placeholder: "I expected..."
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. …
-        2. …
-        3. …
-    validations:
-      required: true
-  - type: input
-    id: browser-os
-    attributes:
-      label: Browser and OS
-      placeholder: e.g. Chrome 120 on Windows 11
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: AstraRocket version
-      description: Shown next to the title in the header, or under Menu → About.
-      placeholder: e.g. 0.1.0
+      label: "Steps to reproduce"
+      description: "A numbered list, if you can make it happen again. If it happened once and never came back, say so. That's still worth reporting."
+      placeholder: "1. ...\n2. ...\n3. ..."
     validations:
       required: false
   - type: textarea
-    id: extra
+    id: openrocket
     attributes:
-      label: Design file and screenshots
-      description: >
-        If it's tied to a specific design, **attach the `.ork` file**. That is usually
-        the fastest path to a fix. A screenshot or screen recording helps a lot too.
+      label: "What OpenRocket desktop gives"
+      description: "For a wrong number: the same figure from desktop OpenRocket for the same design and flight, and its version."
+      placeholder: "Desktop OpenRocket 24.12 gives an apogee of ..."
     validations:
       required: false
+  - type: textarea
+    id: files
+    attributes:
+      label: "Bug report file, design and screenshots"
+      description: "Drag the bug report file in here, with any screenshots or recordings. If the bug is tied to a design, attach its `.ork` file too. Report a Bug saves it next to the bug report file unless you untick **Also save the open design (.ork)**, or use **Export ▸ OpenRocket**. That is usually the fastest path to a fix."
+    validations:
+      required: false
+  - type: input
+    id: browser
+    attributes:
+      label: "Browser, operating system and AstraRocket version"
+      description: "Only needed without the bug report file. The version is next to the title in the header, or under Menu > About."
+      placeholder: "Chrome 131 on Windows 11, AstraRocket 0.5.69"
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Before you submit"
+      options:
+        - label: "This is one bug, and I checked that nobody has opened an issue for it already"
+          required: true

@@ -1,25 +1,47 @@
-name: Feature request
-description: Suggest a new capability or improvement
+name: "Request a feature"
+description: "Suggest something new for AstraRocket, or an improvement."
 title: "[Feature Request]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: >
-        Thanks for the idea! Keep in mind AstraRocket is intentionally a *focused*
-        interface over OpenRocket's engine, not a full re-creation of the desktop app.
-        Features that fit that scope are the easiest to land.
-  - type: textarea
-    id: behavior
+      value: "AstraRocket is intentionally a *focused* interface over OpenRocket's engine, not a full re-creation of the desktop app. Features that fit that scope are the easiest to land."
+  - type: dropdown
+    id: kind
     attributes:
-      label: What would you like it to do?
-      description: Describe the behavior you'd like AstraRocket to have.
+      label: "What kind of request is this?"
+      options:
+        - "New feature"
+        - "Improvement to an existing feature"
+        - "Something OpenRocket desktop does that AstraRocket doesn't"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What you'd like"
+      description: "What AstraRocket should do."
+      placeholder: "Describe it here..."
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: Why does it matter?
-      description: What does it unblock or improve?
+      label: "Why it matters"
+      description: "What problem it solves, or what it makes better."
     validations:
       required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: "Sketches, screenshots or a design"
+      description: "Anything that helps explain it. For something desktop OpenRocket does, where it is in desktop and a `.ork` file that uses it."
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Before you submit"
+      options:
+        - label: "This is one request, and I checked that nobody has opened an issue for it already"
+          required: true

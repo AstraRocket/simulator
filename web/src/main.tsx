@@ -1,4 +1,5 @@
 import { must } from './services/app/must';
+import { watchProblems } from './services/bugReport/problems';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -13,6 +14,9 @@ import { loadSettings } from './services/storage/settings';
 import { warmCatalogs } from './services/app/warmCatalogs';
 import { sweepDecalsWhenIdle } from './services/storage/decalCleanup';
 import { liveDecalTexts } from './state/decalSweep';
+
+// First, so a bug report file has every problem from the start.
+watchProblems();
 
 // Not awaited: a stalled engine fetch must not keep the UI from appearing.
 useEngineStore.getState().start();

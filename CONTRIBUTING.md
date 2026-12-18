@@ -2,7 +2,9 @@
 
 Code, bug reports, feature ideas, translations and docs are all welcome.
 
-- **Report a bug or request a feature** - open a [GitHub issue](https://github.com/AstraRocket/simulator/issues/new/choose); the templates will guide you.
+- **Report a bug** - use **Report a Bug** in the app menu, or open a GitHub issue. See [Reporting bugs](#reporting-bugs).
+- **Request a feature** - open a [GitHub issue](https://github.com/AstraRocket/simulator/issues/new/choose). See [Suggesting new features](#suggesting-new-features).
+- **Ask a question** - join our [Discord server](https://discord.gg/yKDnzj6XZV).
 - **Build and run the project** - [Developer Guide](docs/DEVELOPER.md).
 - **How it all fits together** - [Architecture & internals](docs/ARCHITECTURE.md).
 
@@ -18,18 +20,49 @@ Building and running the project - project layout, install, the engine, the cata
 
 ### Reporting bugs
 
-Open a GitHub issue with a short, specific title (prefix it with **[Bug]**). Please include:
+The quickest way is from the app:
+
+1. Open the menu and choose **Report a Bug**.
+2. **Also save the open design (.ork)** is on, so the design is saved as its own file too. Untick it if the bug has nothing to do with the design.
+3. Press **Report on Discord**. You'll see everything in the bug report file before it's saved.
+4. Press **Open Discord and Save**. The bug report channel opens, and the file is saved to your device, with the `.ork` beside it unless you turned the box off. Only members can open the channel, so press **Join Our Discord** first if you aren't one.
+5. Drag the files into the channel and describe the bug.
+
+You can also [open a GitHub issue](https://github.com/AstraRocket/simulator/issues/new/choose). Give it a short, specific title starting with **[Bug]**, and attach the file from **Save Bug Report File**.
+
+Either way, please include:
 
 - What you **expected** to happen, and what happened **instead**.
-- The **steps** to reproduce it.
-- Your **browser + OS** (e.g. "Chrome 120 on Windows 11") and the **AstraRocket version** (next to the title in the header, or under **Menu → About**).
-- If it's tied to a specific design, attach the **`.ork` file** - usually the fastest path to a fix.
+- The **steps** to reproduce it. If it happened once and never came back, say so. It's still worth reporting.
+- For a wrong number, what **desktop OpenRocket** gives for the same design and flight, and its version.
+- If it's tied to a specific design, the **`.ork` file**. That is usually the fastest path to a fix.
+- A screenshot or screen recording, if it helps.
 
-A screenshot or screen recording helps a lot.
+The bug report file already has the app's and engines' versions, your browser and your graphics card, and the errors the app ran into. If you can't attach it, give us your **browser + OS** (e.g. "Chrome 120 on Windows 11") and the **AstraRocket version** (next to the title in the header, or under **Menu → About**).
+
+Please keep each report to one bug, and check that nobody has reported it already.
+
+### Security problems
+
+If you find a way to run code in someone's browser through a file, a link or a page, or to get data out of the app that it shouldn't give, please don't post it publicly. See the [security policy](SECURITY.md) for how to report it.
 
 ### Suggesting new features
 
-Open an issue prefixed with **[Feature Request]**. Explain the behavior you'd like and why it matters. Keep in mind AstraRocket is intentionally a _focused_ interface, not a full re-creation of OpenRocket's desktop app - features that fit that scope are the easiest sell.
+Open an issue prefixed with **[Feature Request]**. Explain the behavior you'd like and why it matters. For something desktop OpenRocket does, say where it is in desktop and attach a `.ork` file that uses it. Keep in mind AstraRocket is intentionally a _focused_ interface, not a full re-creation of OpenRocket's desktop app - features that fit that scope are the easiest sell.
+
+Please keep each request to one feature, and check that nobody has asked for it already.
+
+## Changing the code
+
+AstraRocket is spread over several repositories, kept side by side in one folder under these names:
+
+| Folder | Repository | What is in it |
+|---|---|---|
+| `simulator` | [simulator](https://github.com/AstraRocket/simulator) | The web app, the Help site and the catalog tools |
+| `engine-java` | [engine-java](https://github.com/AstraRocket/engine-java) | OpenRocket's simulation core, compiled to WebAssembly and JavaScript |
+| `engine-astra` | [engine-astra](https://github.com/AstraRocket/engine-astra) | astra, AstraRocket's own engine: a Rust kernel compiled to WebAssembly |
+
+Make an engine change in that engine's repository, not here. The [Developer Guide](docs/DEVELOPER.md#engines) says how to run the app on an engine that isn't released yet. Pull requests are covered in the [Developer Guide](docs/DEVELOPER.md#pull-requests), and the pull request template lists what to check before you open one.
 
 ## Translation
 
