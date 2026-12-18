@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtGroundDistance, useUnits } from '../../../prefs/useUnits';
 import { unitScope } from '../../../prefs/units';
@@ -17,28 +17,32 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { TermRow } from '../../common/TermRow';
 import { AltimeterCloudCredit, LandingHazards } from '../../common/LandingHazards';
 import { HourTable } from '../../common/HourTable';
+import { LandingColumns } from '../../common/map/LandingColumns';
 import { LandingMap } from '../../common/map/LandingMap';
 import { hourMarks } from '../../common/map/hourMarks';
-import { MapOr3d } from '../../common/map/MapOr3d';
 import { Landing3D } from './Landing3D';
 
 const card = 'space-y-2 rounded-xl bg-surface p-3 ring-1 ring-line/10';
 
+const CONTROLS_WIDTH = '19rem';
+
 type Zone = Extract<LandingZoneRun, { kind: 'done' }>;
 
-/** The hours and the landing zone on one map, then what each says. */
+/** The controls, the hours and the landing zone on one map, and what each says. */
 export function LandingResults({
   flight,
   latitudeDeg,
   longitudeDeg,
   timezone,
   paneHeight,
+  controls,
 }: {
   flight: ResultFlight;
   latitudeDeg: number;
   longitudeDeg: number;
   timezone: string | undefined;
   paneHeight?: number | undefined;
+  controls: ReactNode;
 }) {
   const { t } = useTranslation();
   const dist = useUnits().at(unitScope('sim', 'downrange'), 'distance');
@@ -52,25 +56,32 @@ export function LandingResults({
   const hours = hoursRun.kind === 'done' ? hoursRun.hours : null;
   const zone = zoneRun.kind === 'done' ? zoneRun : null;
   const marks = useMemo(() => hourMarks(hours ?? [], picked, timezone), [hours, picked, timezone]);
-  if (!hours && !zone) return null;
+  // In its column from the start, so the first result does not move it.
+  if (!hours && !zone) return <LandingColumns controlsWidth={CONTROLS_WIDTH} controls={controls} />;
 
   const outlook = zone?.outlooks.bodies[picked];
   const landing = landedPoint(branches[picked]);
+  const drawable = landing !== null || marks.length > 0 || outlook !== undefined;
   return (
-    <div className="space-y-2">
-      {branches.length > 1 && (
-        <RadioGroup
-          legend={t('env.landing.zone.stage')}
-          options={branches.map((_, i) => String(i))}
-          value={String(picked)}
-          onChange={(i) => setStage(Number(i))}
-          fmt={(i) => stageLabel(t, Number(i), branches[Number(i)]?.name)}
-        />
-      )}
-      {landing || marks.length > 0 || outlook ? (
+    <LandingColumns
+      controlsWidth={CONTROLS_WIDTH}
+      controls={
         <>
-          <MapOr3d />
-          {in3d ? (
+          {controls}
+          {branches.length > 1 && (
+            <RadioGroup
+              legend={t('env.landing.zone.stage')}
+              options={branches.map((_, i) => String(i))}
+              value={String(picked)}
+              onChange={(i) => setStage(Number(i))}
+              fmt={(i) => stageLabel(t, Number(i), branches[Number(i)]?.name)}
+            />
+          )}
+        </>
+      }
+      map={
+        drawable ? (
+          in3d ? (
             <Landing3D flight={flight} stage={picked} onStage={setStage} paneHeight={paneHeight} />
           ) : (
             <LandingMap
@@ -86,33 +97,37 @@ export function LandingResults({
               distanceUnit={dist}
               paneHeight={paneHeight}
             />
+          )
+        ) : (
+          <p className="text-xs text-ink-muted">{t('flight.notLanded')}</p>
+        )
+      }
+      results={
+        <>
+          {hours && (
+            <div className={card}>
+              <HourTable hours={hours} stage={picked} timezone={timezone} chosen={t('env.landing.flownHour')} />
+            </div>
+          )}
+          {zone && (
+            <div className={card}>
+              {outlook && (
+                <>
+                  {landing && !insideZones(landing, outlook.zones) && (
+                    <p className="text-xs text-warn-400">{t(in3d ? 'outlook.outsidePinned' : 'outlook.outside')}</p>
+                  )}
+                  <dl className="text-xs">
+                    <TermRow label={t('outlook.radius90')}>{fmtGroundDistance(dist, outlook.radius90M)}</TermRow>
+                  </dl>
+                  <LandingHazards hazards={outlook.hazards} />
+                </>
+              )}
+              <ZoneSource zone={zone} timezone={timezone} />
+            </div>
           )}
         </>
-      ) : (
-        <p className="text-xs text-ink-muted">{t('flight.notLanded')}</p>
-      )}
-      {hours && (
-        <div className={card}>
-          <HourTable hours={hours} stage={picked} timezone={timezone} chosen={t('env.landing.flownHour')} />
-        </div>
-      )}
-      {zone && (
-        <div className={card}>
-          {outlook && (
-            <>
-              {landing && !insideZones(landing, outlook.zones) && (
-                <p className="text-xs text-warn-400">{t(in3d ? 'outlook.outsidePinned' : 'outlook.outside')}</p>
-              )}
-              <dl className="text-xs">
-                <TermRow label={t('outlook.radius90')}>{fmtGroundDistance(dist, outlook.radius90M)}</TermRow>
-              </dl>
-              <LandingHazards hazards={outlook.hazards} />
-            </>
-          )}
-          <ZoneSource zone={zone} timezone={timezone} />
-        </div>
-      )}
-    </div>
+      }
+    />
   );
 }
 

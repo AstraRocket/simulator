@@ -172,7 +172,7 @@ export function FlightPath3D({
   const [speaks] = useState(canSpeak);
   const handed = recorder.wrap(playback);
   useFlightVoice(speaks ? settings.flightVoice : null, playback, nowT, callouts);
-  const fold = useFold();
+  const fold = useFold(boxRef);
 
   // Every hook sits above the empty-state return so the hook count never changes.
   if (scene.scenePts.length < 2) {
@@ -217,6 +217,7 @@ export function FlightPath3D({
       </div>
       <LayersPanel
         fold={fold}
+        lead={opening?.lead}
         ground={site && ground}
         terrain={<TerrainPanel terrain={terrain} result={result} scene={trueScene} names={names} />}
         className={`top-16 ${fold.small ? 'max-h-[calc(100%-14rem)] overflow-y-auto' : ''}`}

@@ -32,7 +32,7 @@ const launch = {
   temperatureC: 20,
   pressureHPa: 1000,
 };
-const fly = (speeds: number[], onProgress?: (done: number, total: number) => void) =>
+const fly = (speeds: number[], onProgress?: (done: number, total: number) => void, flights = 12) =>
   flyEnsemble(
     {
       tree: { components: [] } as never,
@@ -41,6 +41,7 @@ const fly = (speeds: number[], onProgress?: (done: number, total: number) => voi
       prefs: { randomSeed: 42 } as never,
       powerClass: 'model',
       ensemble: { validUnix: 0, members: speeds.map(wind) },
+      flights,
       onProgress,
     },
     new AbortController().signal,
@@ -51,7 +52,7 @@ beforeEach(() => {
 });
 
 describe('flyEnsemble', () => {
-  it('flies every wind four times, with the same four turbulence seeds', async () => {
+  it('shares the flights out over the winds, with the same turbulence seeds under each', async () => {
     const seen: number[] = [];
     const r = await fly([1, 2, 3], (done) => seen.push(done));
     expect(r).toMatchObject({ winds: 3, refused: 0, flights: 12 });
@@ -67,6 +68,11 @@ describe('flyEnsemble', () => {
 
   it('does not fly a wind over the safety limit, and counts it', async () => {
     const r = await fly([1, MAX_WIND_SPEED_MS + 5]);
-    expect(r).toMatchObject({ winds: 1, refused: 1, flights: 4 });
+    expect(r).toMatchObject({ winds: 1, refused: 1, flights: 12 });
+  });
+
+  it('rounds up where the flights do not share out evenly', async () => {
+    const r = await fly([1, 2, 3], undefined, 10);
+    expect(r).toMatchObject({ winds: 3, flights: 12 });
   });
 });

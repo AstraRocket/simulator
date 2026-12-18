@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HazardMap } from '../../../services/altimeterCloud/landingHazards';
 import { distanceFromPad, type GroundPoint } from '../../../services/flight/groundTrack';
 import type { DescentPoint } from '../../../services/landing/descentDrift';
 import { terrainHeightAt } from '../../../services/map/terrainTiles';
 import type { HourMark } from '../../common/map/hourMarks';
+import { MapOr3d } from '../../common/map/MapOr3d';
 import { useSiteGround } from '../../common/map/useTileVerdict';
 import { DescentScene } from './DescentScene';
 import { GroundCredits, TerrainSwitches } from './FlightTerrainParts';
@@ -36,7 +37,8 @@ export function DescentPath3D({
   hazards: HazardMap | null;
 }) {
   const { t } = useTranslation();
-  const fold = useFold();
+  const viewRef = useRef<HTMLDivElement>(null);
+  const fold = useFold(viewRef);
   const { site, ground } = useSiteGround(latitudeDeg, longitudeDeg);
   const mapSource = ground.imagery === 'unavailable' ? null : ground.source;
   const reachM = useMemo(
@@ -52,7 +54,7 @@ export function DescentPath3D({
     return rowsOnTerrain(rows, (e, n) => (drawn ? terrainHeightAt(drawn, e, n) : 0), true).rows;
   }, [path, drawn]);
   return (
-    <div className="relative h-full overflow-hidden rounded-xl bg-canvas ring-1 ring-line/10">
+    <div ref={viewRef} className="relative h-full overflow-hidden rounded-xl bg-canvas ring-1 ring-line/10">
       <DescentScene
         path={path}
         descent={descent}
@@ -64,6 +66,7 @@ export function DescentPath3D({
       />
       <LayersPanel
         fold={fold}
+        lead={<MapOr3d />}
         ground={ground}
         terrain={
           <>

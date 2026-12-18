@@ -96,7 +96,7 @@ It draws the same traces the flight charts do, so a staged flight shows each sta
 
 The track can be drawn over **aerial imagery of the field you flew from**, at the coordinates that simulation was flown at.
 
-**None · Satellite · Street** in the corner chooses the layer. It starts on **None**, and nothing is fetched until you ask for the ground: the rings and the numbers are the measurement and do not depend on the imagery. Which layer you pick is shared with the [launch-site map](./running-a-simulation.md#the-map), and turning the ground on or off carries between this view and the 3D path for the session.
+**None · Satellite · Street** in the corner chooses the layer. It starts on **None** the first time, and nothing is fetched until you ask for the ground: the rings and the numbers are the measurement and do not depend on the imagery. Which layer you pick is shared with the [launch-site map](./running-a-simulation.md#the-map), and turning the ground on or off carries between this view, the landing views and the 3D path. Your choice is kept in this browser, so a ground you left on is drawn, and fetched, the next time too.
 
 The zoom follows the flight: a 200 m drift draws closer in than a 5 km one. The view never zooms closer than about **100 m across**, however short the flight: still air lands a rocket a few centimeters from the pad, so a landing on the pad reads as a dot on the pad.
 
@@ -237,7 +237,7 @@ These switches work in every camera:
 
 The map is often 100 to 200 Esri imagery tiles, and terrain a dozen or two more. Changing cameras fetches nothing again.
 
-On a phone the panels start folded so the flight shows. **Layers** opens the map layers, terrain, wind arrows, landing zone and path colors, and **⋯** in the playback bar opens the rest of its controls. Tap either again to fold it.
+On a phone, or where the view is narrow, the panels start folded so the flight shows. **Layers** opens the map layers, terrain, wind arrows, landing zone and path colors, and **⋯** in the playback bar opens the rest of its controls. Tap either again to fold it.
 
 The speed a run starts at comes from **[Settings ▸ Playback](./settings.md#playback)**.
 
@@ -245,17 +245,21 @@ The speed a run starts at comes from **[Settings ▸ Playback](./settings.md#pla
 
 Where each stage came down: its latitude and longitude, and its distance and bearing from the pad. The launch needs a latitude and longitude.
 
-When the launch conditions came from an [Open-Meteo forecast](./running-a-simulation.md#weather), **Fly the hours around this forecast** flies this design again under the forecast for each hour from two before to two after. Every one of these flights uses the same random seed, so only the weather differs between them. They use the forecast as it stands now, which may have changed since it was applied. The map then shows the flight's path from above and where each hour's flight landed, labeled with its time, in white with the flown hour in blue. The dashed outline around them is two standard deviations: it shows how the landing moves from hour to hour, not how likely a place is. A table lists each hour's landing.
+**Flights**, above both buttons, is how many flights each one runs, from 1 to 300. It starts at 124 and your choice is kept in this browser. The hours share them out over the five hours, and the zone over the ensemble winds it flies. Where they do not divide evenly, each hour or wind gets the next whole number, so 124 flights over five hours is 25 an hour, 125 in all. More flights take longer, and they are all flown on this device.
+
+When the launch conditions came from an [Open-Meteo forecast](./running-a-simulation.md#weather), **Fly the hours around this forecast** flies this design again under the forecast for each hour from two before to two after. Each hour gets its share of **Flights**, each flight with different turbulence, and its landing is the middle of those flights. Every hour uses the same random seeds, so only the weather differs between the hours. They use the forecast as it stands now, which may have changed since it was applied. The map then shows the flight's path from above and where each hour's flight landed, labeled with its time, in white with the flown hour in blue. The dashed outline around them is two standard deviations: it shows how the landing moves from hour to hour, not how likely a place is. A table lists each hour's landing.
 
 An hour whose wind or launch angle is over the safety limit is not flown, the same as a run, and its row says which. When the simulation's result is outdated, the button is disabled until you run the simulation again, so the hours are flown for the rocket and site as they are now. It is also disabled with no network connection.
 
-**Predict the landing zone** asks first, because its data comes from [AltimeterCloud](https://www.altimetercloud.com/), a free service with limited use: about 3 predictions in 5 minutes, or 10 with [your own free key](./settings.md#altimetercloud-key). It flies this design, the way up included, under each wind of NOAA's ensemble forecast: 31 runs of the weather model, each an equally likely version of the day. Each wind is flown four times with different turbulence, 124 flights in all, and **Cancel** stops them. The same map then draws lines that hold 50%, 70% and 90% of the landings, with a dot for each flight, and **90% land within** gives the distance from the middle of the landings. With more than one stage, choose whose landings to show.
+**Predict the landing zone** asks first, because its data comes from [AltimeterCloud](https://www.altimetercloud.com/), a free service with limited use: about 3 predictions in 5 minutes, or 10 with [your own free key](./settings.md#altimetercloud-key). It flies this design, the way up included, under each wind of NOAA's ensemble forecast: 31 runs of the weather model, each an equally likely version of the day. Each wind gets its share of **Flights**, each flight with different turbulence: at the starting 124, that is 4 under each wind. **Cancel** stops them. The same map then draws lines that hold 50%, 70% and 90% of the landings, with a dot for each flight, and **90% land within** gives the distance from the middle of the landings. With more than one stage, choose whose landings to show.
 
 The two answer different questions. The hours show what flying earlier or later does under one forecast; the zone shows how sure the forecast is at the hour you chose. With both on the map, **Landing zone** and **Landings by hour** under it turn each on or off, so you can see both or either one, and your choice is kept.
 
-**2D** and **3D** over the map choose how to see it. **3D** opens the [3D path](#landscape) here on its **Landscape** camera, with the zones, a flag for each hour's landing and the hazard colors on the terrain, and everything else the 3D path offers: the other cameras, the replay, **Wind arrows**. It turns on **Satellite** (unless you already chose a layer) and **Terrain**, as picking that camera does. Your choice lasts until you reload the page.
+On a wide screen the controls are on the left, the map in the middle and the hours and hazards on the right. With less room the hours and hazards go under the controls, and on a small screen everything is in one column that scrolls.
 
-Under the map, **Under the landings** gives the share of landings on water, roads, railways, power lines, trees, wind turbines and steep ground, as the [landing estimator](./tools.md#landing-estimator) does, and with the same limits: it is not a safety check.
+**2D** and **3D**, in the corner of the map, choose how to see it. **3D** opens the [3D path](#landscape) here on its **Landscape** camera, with the zones, a flag for each hour's landing and the hazard colors on the terrain, and everything else the 3D path offers: the other cameras, the replay, **Wind arrows**. It turns on **Satellite** (unless you already chose a layer) and **Terrain**, as picking that camera does. Your choice is kept, along with the map layer and terrain.
+
+**Under the landings** gives the share of landings on water, roads, railways, power lines, trees, wind turbines and steep ground, as the [landing estimator](./tools.md#landing-estimator) does, and with the same limits: it is not a safety check.
 
 - Only the wind and its turbulence vary. The rocket, its motor and its recovery are the same in every flight, so a real spread is wider.
 - The flights land on flat ground at the pad's height.

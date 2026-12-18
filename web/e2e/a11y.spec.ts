@@ -384,7 +384,6 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
         await page.getByRole('button', { name: 'Estimate landing' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Estimate landing' }).click();
         await page.getByRole('button', { name: '3D', exact: true }).click({ timeout: 20_000 });
-        await expect(page.getByRole('button', { name: '5×', exact: true })).toBeVisible();
         await page.getByRole('button', { name: '5×', exact: true }).click();
       },
     },

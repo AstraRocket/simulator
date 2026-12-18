@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import type { HourLanding } from '../services/flight/forecastHours';
 import type { EnsembleFlights } from '../services/flight/flyEnsemble';
+import { landingIn3d, rememberLandingIn3d } from '../services/map/tileLayer';
 import type { LandingOutlooks } from '../services/landing/landingOutlook';
+import { landingFlights, rememberLandingFlights } from '../services/landing/landingFlights';
 
 type Unfinished = { kind: 'idle' } | { kind: 'busy'; text: string } | { kind: 'error'; message: string };
 
@@ -38,9 +40,20 @@ export const useLandingHoursFor = (result: unknown): LandingHoursRun =>
 export const useLandingZoneBusy = (): boolean => useLandingZone((s) => s.run.kind === 'busy');
 export const useLandingHoursBusy = (): boolean => useLandingHours((s) => s.run.kind === 'busy');
 
-// For the session only, like the map layer it turns on: opening a saved design fetches no map nobody asked for.
-const useLandingView = create<{ in3d: boolean }>(() => ({ in3d: false }));
+const useLandingView = create<{ in3d: boolean }>(() => ({ in3d: landingIn3d() }));
 
-export const setLandingIn3d = (in3d: boolean): void => useLandingView.setState({ in3d });
+export const setLandingIn3d = (in3d: boolean): void => {
+  rememberLandingIn3d(in3d);
+  useLandingView.setState({ in3d });
+};
 
 export const useLandingIn3d = (): boolean => useLandingView((s) => s.in3d);
+
+const useLandingFlightsState = create<{ n: number }>(() => ({ n: landingFlights() }));
+
+/** One count for both landing buttons. */
+export const useLandingFlights = (): number => useLandingFlightsState((s) => s.n);
+
+export const setLandingFlights = (n: number): void => {
+  useLandingFlightsState.setState({ n: rememberLandingFlights(n) });
+};

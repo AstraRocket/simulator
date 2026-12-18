@@ -433,7 +433,7 @@
     "hosting": "Quem aloja a aplicação pode manter registos de acesso comuns de servidor web (como o endereço IP e a hora), como qualquer sítio faz. A aplicação em si não recolhe nada.",
     "close": "Fechar",
     "weather": "A aplicação só envia pedidos para o Open-Meteo quando o pede: Obter na janela de meteorologia, uma pesquisa em Encontrar um local, uma execução da Estimativa de aterragem e Voar as horas em torno desta previsão. Levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de local que escrever e a sua chave do Open-Meteo, se tiver adicionado uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os locais encontrados. Fora disso, nada é enviado. Os pedidos não identificam esta aplicação nem o site que a disponibiliza.",
-    "maps": "Os mapas ficam desligados até escolher uma camada. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. Os botões 3D da vista Aterragem e da ferramenta Estimativa de aterragem fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
+    "maps": "Os mapas ficam desligados até escolher uma camada. A sua escolha fica guardada neste navegador, por isso um mapa ou terreno que deixou ligado é transferido de novo da próxima vez que abre uma vista que o desenha. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. Os botões 3D da vista Aterragem e da ferramenta Estimativa de aterragem fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
     "altimeterCloud": "Estimativa de aterragem e Prever a zona de aterragem também enviam pedidos à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as vias férreas, as linhas elétricas, as árvores, as turbinas eólicas e o terreno à volta das aterragens. Levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguetão pode aterrar. Não levam o seu desenho nem identificam esta aplicação ou o site que a aloja. Levam a sua chave da AltimeterCloud, se tiver adicionado uma."
   },
   "help": {
@@ -2909,7 +2909,9 @@
       "stageLands": "{{stage}} aterra em",
       "flyHours": "Voar as horas em torno desta previsão",
       "flying": "A voar… {{done}} de {{total}}",
-      "flyHoursNote": "Voa este desenho com a previsão de cada hora, de duas antes a duas depois, tal como a previsão está agora.",
+      "flights": "Voos",
+      "flightsNote": "Quantos voos cada botão faz, divididos pelas horas ou pelos ventos do conjunto. Quando não dividem por igual, cada um recebe o número inteiro seguinte, pelo que uma execução pode fazer alguns a mais. Mais voos demoram mais. Até {{max}}.",
+      "flyHoursNote": "Voa este desenho com a previsão de cada hora, de duas antes a duas depois, tal como a previsão está agora, e marca o centro das aterragens de cada hora.",
       "outdated": "Este resultado está desatualizado. Execute novamente a simulação para voar as horas da previsão com o foguete e o local atuais.",
       "hour": "Hora",
       "showZone": "Zona de aterragem",
@@ -2922,7 +2924,7 @@
       "failed": "Não foi possível concluir os voos.",
       "zone": {
         "predict": "Prever a zona de aterragem",
-        "predictNote": "Voa este desenho quatro vezes com cada vento da previsão por conjuntos da NOAA e depois verifica o solo sob as aterragens.",
+        "predictNote": "Voa este desenho com cada vento da previsão por conjuntos da NOAA e depois verifica o solo sob as aterragens.",
         "fetching": "A obter os ventos do conjunto…",
         "checking": "A verificar o solo…",
         "noEnsemble": "Não foi possível obter uma previsão por conjuntos para este local e hora. Só existe para a Europa, a América do Norte, a Austrália e a Nova Zelândia, desde há alguns meses até cerca de dez dias à frente.",
@@ -2964,11 +2966,12 @@
     "estimateNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{hours}} horas da previsão, velocidade do vento 20% para mais e para menos, direção 15° para cada lado e velocidade de descida 10% para mais e para menos.",
     "flatGround": "Não foi possível obter a forma do terreno, por isso a aterragem é em solo plano à altura da plataforma.",
     "surfaceWindOnly": "O registo do Open-Meteo para esta data tem apenas o vento junto ao solo, por isso toda a descida deriva com ele.",
-    "outdated": "O local, a data, a hora, o apogeu ou as velocidades de descida mudaram desde esta estimativa. Carregue em Estimar aterragem para a atualizar.",
+    "outdated": "O local, a data, a hora, o apogeu, as velocidades de descida ou os voos mudaram desde esta estimativa. Carregue em Estimar aterragem para a atualizar.",
     "mapLabel": "Estimativa de aterragem vista de cima, aterragem a {{distance}} da plataforma",
     "mapLabelSamples": "Estimativas de aterragem vistas de cima",
-    "ensembleNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, cada um com cinco velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% das aterragens.",
-    "terrainScaled": "Alturas desenhadas {{n}}× mais altas, por isso a descida desenhada termina cedo ou tarde demais. Os números abaixo são do terreno real.",
+    "ensembleNote": "Uma estimativa a partir de velocidades de descida escritas. A zona cobre {{descents}} descidas: {{winds}} ventos do conjunto para {{time}}, divididas entre velocidades de descida até 10% para mais e para menos. As linhas contêm 50%, 70% e 90% das aterragens.",
+    "flightsNote": "Quantas descidas a zona calcula onde o conjunto da NOAA cobre o local, divididas pelos seus ventos com velocidades de descida até 10% acima e abaixo da sua. O mesmo número da vista de aterragem. Até {{max}}.",
+    "terrainScaled": "Alturas desenhadas {{n}}× mais altas, por isso a descida desenhada termina cedo ou tarde demais. Os números da estimativa são do terreno real.",
     "chosenHour": "(a hora escolhida)"
   },
   "tools": {

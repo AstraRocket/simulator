@@ -17,6 +17,20 @@ const reportRefused = () => {
   queueMicrotask(() => useWorkspaceStore.getState().warnStorageFull());
 };
 
+/**
+ * `next` with every value that did not change taken from `prev`. Settings are re-read from storage on each change,
+ * so without this every section would be a new object, and a view memoized on one (the 3D path's colors) would
+ * rebuild, and lose its camera, when an unrelated switch is flipped.
+ */
+function keepUnchanged(prev: Settings, next: Settings): Settings {
+  const out: Record<string, unknown> = { ...next };
+  for (const [k, v] of Object.entries(out)) {
+    const was = (prev as unknown as Record<string, unknown>)[k];
+    if (was !== v && typeof v === 'object' && v !== null && JSON.stringify(was) === JSON.stringify(v)) out[k] = was;
+  }
+  return out as unknown as Settings;
+}
+
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(loadSettings);
 
@@ -28,7 +42,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Only read, never written, so two tabs cannot echo one change.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (isSettingsStorageKey(e.key)) setSettings(loadSettings());
+      if (isSettingsStorageKey(e.key)) setSettings((s) => keepUnchanged(s, loadSettings()));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -47,7 +61,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           unsaved.current = { ...unsaved.current, ...patch };
           reportRefused();
         }
-        return next;
+        return keepUnchanged(s, next);
       }),
     [],
   );

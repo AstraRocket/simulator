@@ -1,17 +1,7 @@
-export function ToolLayout({
-  wide = false,
-  help = false,
-  children,
-}: {
-  wide?: boolean;
-  help?: boolean;
-  children: React.ReactNode;
-}) {
-  const cols = wide
-    ? 'lg:grid-cols-[22rem_minmax(0,1fr)]'
-    : help
-      ? 'lg:grid-cols-[22rem_minmax(0,28rem)] xl:grid-cols-[22rem_minmax(0,28rem)_minmax(0,22rem)]'
-      : 'lg:grid-cols-[22rem_minmax(0,28rem)]';
+export function ToolLayout({ help = false, children }: { help?: boolean; children: React.ReactNode }) {
+  const cols = help
+    ? 'lg:grid-cols-[22rem_minmax(0,28rem)] xl:grid-cols-[22rem_minmax(0,28rem)_minmax(0,22rem)]'
+    : 'lg:grid-cols-[22rem_minmax(0,28rem)]';
   return <div className={`grid gap-4 ${cols}`}>{children}</div>;
 }
 

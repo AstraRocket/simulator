@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { CameraChoice } from './flightCamera';
 
-/** The camera a view opens on, and the tracked stage when something outside the view picks it too. */
+/** The camera a view opens on, what it adds to the corner, and the tracked stage when something outside the view picks it too. */
 export interface FlightOpening {
   view: CameraChoice;
   tracked: number;
   setTracked: (body: number) => void;
+  /** Shown above the layer buttons. */
+  lead?: ReactNode;
 }
 
 /** Play, seek, loop, what the view tracks and the launch countdown; the frame loop advances `progressRef` itself. */

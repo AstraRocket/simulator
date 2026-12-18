@@ -1,5 +1,6 @@
 import type { ResultFlight } from '../../../services/flight/simulations';
 import { Map3dFrame } from '../../common/map/Map3dFrame';
+import { MapOr3d } from '../../common/map/MapOr3d';
 import { FlightPathPane } from '../flight3d/FlightPathPane';
 import { useDesignFigure } from '../useDesignFigure';
 import { useFlownMotors } from '../useFlownMotors';
@@ -26,7 +27,7 @@ export function Landing3D({
           pathResult={flight.result}
           design={design}
           {...flown}
-          opening={{ view: 'landscape', tracked: stage, setTracked: onStage }}
+          opening={{ view: 'landscape', tracked: stage, setTracked: onStage, lead: <MapOr3d /> }}
           loading={loading}
         />
       )}

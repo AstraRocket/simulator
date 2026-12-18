@@ -73,6 +73,20 @@ test('the choice carries between the 3D ground and the ground track', async ({ p
   await expect(attribution(page)).toHaveCount(0);
 });
 
+test('the ground is as it was left after a reload', async ({ page }) => {
+  await flyAndOpen3D(page);
+  await page.getByRole('button', { name: 'Street', exact: true }).click();
+  await page
+    .getByRole('button', { name: /terrain/i })
+    .first()
+    .click();
+  await page.reload();
+  await flyAndOpen3D(page);
+  await expect(page.getByRole('button', { name: 'Street', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(streetAttribution(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: /terrain/i }).first()).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('the Landscape camera lays imagery and terrain for kilometers around, and the other cameras keep it', async ({
   page,
 }) => {

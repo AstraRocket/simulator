@@ -4,6 +4,7 @@ import { configOf } from '../../../state/store';
 import {
   dropBusyLandingHours,
   setLandingHours,
+  useLandingFlights,
   useLandingHoursBusy,
   useLandingHoursFor,
   type LandingHoursRun,
@@ -40,6 +41,7 @@ export function EnvironmentLandingHours({
   const online = useOnline();
   const { simPrefs, tree, configs, rocket, sim } = useFlownDesign(flight);
   const run = useLandingHoursFor(flight.result);
+  const flights = useLandingFlights();
   // Whatever result they are for: flights keep going when the result on screen changes under them.
   const busy = useLandingHoursBusy();
   useEffect(() => dropBusyLandingHours, []);
@@ -68,6 +70,7 @@ export function EnvironmentLandingHours({
           prefs: effectivePrefs(simPrefs, sim.prefs),
           aeroTables: aeroTablesOf(sim.xmlExtra),
           astra: astraFlightOf(sim),
+          flights,
           apiKey: readWeatherKey(),
           onProgress: progress,
         },

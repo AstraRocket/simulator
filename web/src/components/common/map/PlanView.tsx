@@ -27,6 +27,7 @@ export function PlanView({
   under,
   children,
   overlay,
+  corner,
 }: {
   size: number;
   /** Meters from the pad to the edge of the drawing. */
@@ -38,6 +39,8 @@ export function PlanView({
   under?: (g: PlanGeometry) => ReactNode;
   children: (g: PlanGeometry) => ReactNode;
   overlay?: ReactNode;
+  /** Above the layer buttons. */
+  corner?: ReactNode;
 }) {
   const { t } = useTranslation();
   const half = size / 2;
@@ -125,7 +128,7 @@ export function PlanView({
         <circle cx={half} cy={half} r={3.5} className="fill-ink" />
       </svg>
 
-      {site && <TileLayerButtons layers={LAYERS} value={ground.layer} onPick={ground.pick} />}
+      {site && <TileLayerButtons layers={LAYERS} value={ground.layer} onPick={ground.pick} lead={corner} />}
       {overlay}
       {mapOn && tiles && <MapCredit>{tiles.attribution}</MapCredit>}
       {tiles && !mapOn && <MapCredit warn>{tooClose ? t('map.tooClose') : t('map.offline')}</MapCredit>}

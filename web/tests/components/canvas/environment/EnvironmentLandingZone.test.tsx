@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { ensembleAnswer } from '../../../testing/altimeterCloudFixture';
@@ -15,9 +16,12 @@ vi.mock('../../../../src/engine/simClient', async (orig) => ({
 }));
 
 vi.mock('../../../../src/components/canvas/flight3d/FlightPath3D', () => ({
-  FlightPath3D: ({ opening }: { opening: { view: string; tracked: number } }) => (
+  FlightPath3D: ({ opening }: { opening: { view: string; tracked: number; lead: ReactNode } }) => (
     <div>
-      {opening.view} {opening.tracked}
+      <p>
+        {opening.view} {opening.tracked}
+      </p>
+      {opening.lead}
     </div>
   ),
 }));
@@ -25,11 +29,13 @@ vi.mock('../../../../src/components/canvas/flight3d/FlightPath3D', () => ({
 import { EnvironmentLandingZone } from '../../../../src/components/canvas/environment/EnvironmentLandingZone';
 import { ConfirmDialog } from '../../../../src/components/common/ConfirmDialog';
 import { LandingResults } from '../../../../src/components/canvas/environment/LandingResults';
+import { LANDING_FLIGHTS } from '../../../../src/services/landing/landingFlights';
 import { resetAltimeterCloud } from '../../../../src/services/altimeterCloud/altimeterCloud';
 import {
   clearLandingHours,
   clearLandingZone,
   setLandingHours,
+  setLandingFlights,
   setLandingIn3d,
 } from '../../../../src/state/landingZoneStore';
 import {
@@ -60,7 +66,7 @@ const landingView = (
   <>
     <ConfirmDialog />
     <EnvironmentLandingZone flight={flight} source={source} outdated={false} />
-    <LandingResults flight={flight} latitudeDeg={40} longitudeDeg={-105} timezone="UTC" />
+    <LandingResults flight={flight} latitudeDeg={40} longitudeDeg={-105} timezone="UTC" controls={null} />
   </>
 );
 
@@ -80,6 +86,8 @@ const show = () => {
 
 beforeEach(() => {
   resetAltimeterCloud();
+  // Four under each of the three winds the fixture holds.
+  setLandingFlights(12);
   fake.fly = async () => landed;
   fake.reply = (url) =>
     url.pathname === '/api/weather/'
@@ -90,6 +98,7 @@ afterEach(() => {
   clearLandingZone();
   clearLandingHours();
   setLandingIn3d(false);
+  setLandingFlights(LANDING_FLIGHTS.start);
   rememberGroundImagery(false);
   rememberGroundTerrain(false);
   localStorage.clear();

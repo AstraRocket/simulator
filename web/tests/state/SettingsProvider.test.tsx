@@ -115,6 +115,27 @@ describe('SettingsProvider with another tab writing', () => {
     expect(written.theme).toBe('light');
   });
 
+  it('keeps every section it did not change the same object, so views memoized on one do not rebuild', () => {
+    loadSettings.mockReturnValue({ ...DEFAULT_SETTINGS });
+    let ctx!: ReturnType<typeof useSettings>;
+    render(
+      <SettingsProvider>
+        <Probe onRender={(c) => (ctx = c)} />
+      </SettingsProvider>,
+    );
+    localStorage.setItem(KEY, JSON.stringify(DEFAULT_SETTINGS));
+    const { phaseColors, units } = ctx.settings;
+
+    act(() => ctx.update({ landingHours: !DEFAULT_SETTINGS.landingHours }));
+    expect(ctx.settings.landingHours).toBe(!DEFAULT_SETTINGS.landingHours);
+    expect(ctx.settings.phaseColors).toBe(phaseColors);
+    expect(ctx.settings.units).toBe(units);
+
+    act(() => ctx.updateSection('phaseColors', { boost: '#000000' }));
+    expect(ctx.settings.phaseColors).not.toBe(phaseColors);
+    expect(ctx.settings.units).toBe(units);
+  });
+
   it('keeps a change storage refused, so the next change does not take it back', () => {
     loadSettings.mockReturnValue({ ...DEFAULT_SETTINGS, theme: 'dark' });
     localStorage.setItem(KEY, JSON.stringify({ ...DEFAULT_SETTINGS, theme: 'dark' }));

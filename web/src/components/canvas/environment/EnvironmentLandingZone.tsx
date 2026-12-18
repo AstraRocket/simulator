@@ -5,6 +5,7 @@ import {
   clearLandingZone,
   dropBusyLandingZone,
   setLandingZone,
+  useLandingFlights,
   useLandingZoneBusy,
   useLandingZoneFor,
   type LandingZoneRun,
@@ -46,6 +47,7 @@ export function EnvironmentLandingZone({
   const online = useOnline();
   const { simPrefs, tree, configs, rocket, sim } = useFlownDesign(flight);
   const run = useLandingZoneFor(flight.result);
+  const count = useLandingFlights();
   const busy = useLandingZoneBusy();
   useEffect(() => dropBusyLandingZone, []);
   useReportFlying('landingZone', busy);
@@ -89,6 +91,7 @@ export function EnvironmentLandingZone({
           astra: astraFlightOf(sim),
           powerClass: configPowerClass(tree, config, configDryMass(rocket, tree, config)),
           ensemble,
+          flights: count,
           onProgress: (done, total) => set({ kind: 'busy', text: t('env.landing.flying', { done, total }) }),
         },
         signal,

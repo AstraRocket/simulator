@@ -17,13 +17,15 @@ import { fetchEnsembleWinds, type EnsembleWinds } from '../altimeterCloud/ensemb
 import { landingOutlooks, type LandingOutlooks } from './landingOutlook';
 import { descentDrift, type DescentPlan, type DriftResult, type WindLayer } from './descentDrift';
 import { fetchTerrain, groundAt, type TerrainGrid } from './terrain';
+import { flightsEach } from './landingFlights';
 
 const SPEED_FACTORS = [0.8, 1, 1.2] as const;
 const DIRECTION_OFFSETS_DEG = [-15, 0, 15] as const;
 const RATE_FACTORS = [0.9, 1, 1.1] as const;
 
-/** Finer than RATE_FACTORS: under an ensemble the descent rate is the only other thing that varies. */
-const ENSEMBLE_RATE_FACTORS = [0.9, 0.95, 1, 1.05, 1.1] as const;
+/** Under an ensemble the descent rate is the only other thing that varies: `count` rates from 10% under to 10% over. */
+const ensembleRateFactors = (count: number): number[] =>
+  count <= 1 ? [1] : Array.from({ length: count }, (_, i) => 0.9 + (0.2 * i) / (count - 1));
 
 const layersOf = (levels: readonly WindLevel[]): WindLayer[] =>
   levels.map((l) => ({ altitudeM: l.altitudeM, speed: l.speed, fromDeg: l.directionDeg }));
@@ -54,6 +56,8 @@ export function estimateLanding(q: {
   padElevationM: number;
   plan: DescentPlan;
   ensemble?: EnsembleWinds | null;
+  /** Descents in all under an ensemble (`landingFlights`), shared out over its winds and rounded up. */
+  flights: number;
   groundAt?: (latDeg: number, lonDeg: number) => number;
 }): LandingEstimate | null {
   const base = { ...q, plan: q.plan };
@@ -71,9 +75,10 @@ export function estimateLanding(q: {
   }));
   if (q.ensemble) {
     const { members, validUnix } = q.ensemble;
+    const rates = ensembleRateFactors(flightsEach(q.flights, members.length));
     const flown = members.flatMap((levels) => {
       const wind = layersOf(levels);
-      return ENSEMBLE_RATE_FACTORS.map((rateFactor) => descentDrift({ ...base, wind, rateFactor }).landing);
+      return rates.map((rateFactor) => descentDrift({ ...base, wind, rateFactor }).landing);
     });
     const ensemble = { winds: members.length, validUnix };
     return { nominal, samples: flown, ellipse: driftEllipse(flown), hours: 1, byHour, ensemble };
@@ -107,6 +112,8 @@ export interface LandingQuery {
   hour: number;
   today: string;
   plan: DescentPlan;
+  /** Descents in all under an ensemble (`landingFlights`). */
+  flights: number;
   apiKey?: string;
 }
 
@@ -149,6 +156,7 @@ export async function runLandingEstimate(
     longitudeDeg: q.longitudeDeg,
     padElevationM,
     plan: q.plan,
+    flights: q.flights,
     ensemble:
       answer.endpoint === 'forecast'
         ? await fetchEnsembleWinds({ ...q, padElevationM, unix: sample.unix }, o.signal)

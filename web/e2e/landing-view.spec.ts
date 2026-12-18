@@ -51,3 +51,25 @@ test('predicts after asking, sends the key, and draws the map the size of the gr
   await expect.poll(async () => (await box(track)).width).toBeCloseTo(landing.width, 0);
   expect(landing.height).toBe(landing.width);
 });
+
+test('a wide pane holds the controls, the map and the hours side by side, with nothing to scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await flyForecast(page);
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  const fly = page.getByRole('button', { name: 'Fly the hours around this forecast' });
+  const before = await box(fly);
+  await fly.click();
+  const table = page.getByRole('table').filter({ hasText: 'Bearing from the pad' });
+  await expect(table).toBeVisible({ timeout: 60_000 });
+  const map = page.getByRole('img', { name: /seen from above/ });
+  const pane = page.getByRole('region', { name: 'Landing', exact: true });
+  await expect.poll(() => pane.evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0);
+  const [button, drawn, hours] = [await box(fly), await box(map), await box(table)];
+  expect(button).toEqual(before);
+  expect(button.x + button.width).toBeLessThan(drawn.x);
+  expect(drawn.x + drawn.width).toBeLessThan(hours.x);
+
+  await page.getByRole('button', { name: 'Ground track', exact: true }).click();
+  const track = page.getByRole('img', { name: /over the ground/i });
+  await expect.poll(async () => (await box(track)).width).toBeCloseTo(drawn.width, 0);
+});

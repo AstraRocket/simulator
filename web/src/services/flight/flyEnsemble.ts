@@ -8,10 +8,8 @@ import { landedPoint, type GroundPoint } from './groundTrack';
 import type { PowerClass } from './powerClass';
 import type { CompleteLaunch } from './requiredLaunch';
 import { launchLimitViolations } from './safetyLimits';
+import { flightsEach } from '../landing/landingFlights';
 import { freshSeed, simConditions, type AstraFlight, type SimPrefs } from './simulations';
-
-/** Flights per ensemble wind, each with its own turbulence. */
-const REPEATS = 4;
 
 export interface EnsembleFlights {
   /** Landings per branch, in the flight's own branch order. */
@@ -35,6 +33,8 @@ export async function flyEnsemble(
     astra?: AstraFlight;
     powerClass: PowerClass;
     ensemble: EnsembleWinds;
+    /** Flights in all (`landingFlights`), shared out over the winds flown and rounded up; each has its own turbulence. */
+    flights: number;
     onProgress?: (done: number, total: number) => void;
   },
   signal: AbortSignal,
@@ -53,8 +53,9 @@ export async function flyEnsemble(
     })
     .filter((launch) => !launchLimitViolations(launch, q.powerClass).length);
   const seed = q.prefs.randomSeed ?? freshSeed();
+  const repeats = flightsEach(q.flights, launches.length);
   const jobs = launches.flatMap((launch) =>
-    Array.from({ length: REPEATS }, (_, repeat) => ({ launch, randomSeed: (seed + repeat) | 0 })),
+    Array.from({ length: repeats }, (_, repeat) => ({ launch, randomSeed: (seed + repeat) | 0 })),
   );
   const failed = new AbortController();
   const stop = AbortSignal.any([signal, failed.signal]);

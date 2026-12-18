@@ -433,7 +433,7 @@
     "hosting": "Whoever hosts the app may keep standard web-server access logs (such as IP address and timestamp), as any website does. The app itself collects nothing.",
     "close": "Close",
     "weather": "The app sends requests to Open-Meteo only when you ask: Fetch in the Weather dialog, a search in Find a place, a run of the Landing estimator, and Fly the hours around this forecast. They carry the launch site’s coordinates and elevation, the chosen date, any place name you type, and your Open-Meteo key if you added one; Open-Meteo answers with the forecast, the ground elevation or the matching places. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
-    "maps": "Maps are off until you choose a layer. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The 3D buttons of the Landing view and the Landing estimator do the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
+    "maps": "Maps are off until you choose a layer. Your choice is kept in this browser, so a map or terrain you left on is fetched again the next time you open a view that draws it. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The 3D buttons of the Landing view and the Landing estimator do the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
     "altimeterCloud": "The Landing estimator and Predict the landing zone also send requests to AltimeterCloud, for the ensemble winds and for the water, roads, railways, power lines, trees, wind turbines and terrain around the landings. They carry the launch site's coordinates, the chosen date and hour, and the middle and size of the area the rocket may land in. They do not carry your design, and they do not identify this app or the site hosting it. They carry your AltimeterCloud key if you added one."
   },
   "help": {
@@ -2897,7 +2897,9 @@
       "stageLands": "{{stage}} lands at",
       "flyHours": "Fly the hours around this forecast",
       "flying": "Flying… {{done}} of {{total}}",
-      "flyHoursNote": "Flies this design under the forecast for each hour from two before to two after, as the forecast stands now.",
+      "flights": "Flights",
+      "flightsNote": "How many flights each button runs, shared out over the hours or the ensemble winds. Where they do not divide evenly, each gets the next whole number, so a run may fly a few more. More flights take longer. Up to {{max}}.",
+      "flyHoursNote": "Flies this design under the forecast for each hour from two before to two after, as the forecast stands now, and marks the middle of each hour's landings.",
       "outdated": "This result is outdated. Run the simulation again to fly the forecast hours for the rocket and site as they are now.",
       "hour": "Hour",
       "showZone": "Landing zone",
@@ -2910,7 +2912,7 @@
       "failed": "The flights could not be completed.",
       "zone": {
         "predict": "Predict the landing zone",
-        "predictNote": "Flies this design four times under each wind of NOAA's ensemble forecast, then checks the ground under the landings.",
+        "predictNote": "Flies this design under each wind of NOAA's ensemble forecast, then checks the ground under the landings.",
         "fetching": "Fetching the ensemble winds…",
         "checking": "Checking the ground…",
         "noEnsemble": "No ensemble forecast could be fetched for this site and time. One is held only for Europe, North America, Australia and New Zealand, from a few months back to about ten days ahead.",
@@ -2952,11 +2954,12 @@
     "estimateNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{hours}} forecast hours, wind speed 20% either way, direction 15° either way, and descent rate 10% either way.",
     "flatGround": "The ground's shape could not be fetched, so the landing is on flat ground at the pad's height.",
     "surfaceWindOnly": "Open-Meteo's record for this date has only the wind near the ground, so the whole descent drifts on it.",
-    "outdated": "The site, date, hour, apogee or descent rates have changed since this estimate. Press Estimate landing to update it.",
+    "outdated": "The site, date, hour, apogee, descent rates or flights have changed since this estimate. Press Estimate landing to update it.",
     "mapLabel": "Landing estimate seen from above, landing {{distance}} from the pad",
     "mapLabelSamples": "Landing estimates seen from above",
-    "ensembleNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{winds}} ensemble winds for {{time}}, each at five descent rates up to 10% either way. The lines hold 50%, 70% and 90% of the landings.",
-    "terrainScaled": "Heights drawn {{n}}× taller, so the descent drawn ends early or late. The numbers below are for the real ground.",
+    "ensembleNote": "An estimate from typed descent rates. The zone covers {{descents}} descents: {{winds}} ensemble winds for {{time}}, shared out over descent rates up to 10% either way. The lines hold 50%, 70% and 90% of the landings.",
+    "flightsNote": "How many descents the zone works out where NOAA's ensemble covers the site, shared out over its winds at descent rates up to 10% either way of yours. The same number as the Landing view's. Up to {{max}}.",
+    "terrainScaled": "Heights drawn {{n}}× taller, so the descent drawn ends early or late. The estimate's numbers are for the real ground.",
     "chosenHour": "(the hour you chose)"
   },
   "tools": {

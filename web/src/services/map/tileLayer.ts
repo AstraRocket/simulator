@@ -1,43 +1,62 @@
-import type { TileSourceId } from './slippyMap';
+import { readLocalJson, writeLocalJson } from '../storage/localPref';
+import { nsKey } from '../storage/storageKeys';
+import { TILE_SOURCES, type TileSourceId } from './slippyMap';
 
-let current: TileSourceId = 'satellite';
+/** How many times taller than it is the ground may be drawn. */
+export const TERRAIN_SCALES = [1, 2, 5, 10] as const;
 
-export const tileLayer = (): TileSourceId => current;
+/** How the ground is drawn, one answer for every view, kept in this browser. */
+interface GroundChoice {
+  layer: TileSourceId;
+  /** Off until asked for, so opening Results for the first time requests no tiles from anyone. */
+  imagery: boolean;
+  /** Off until asked for too: it comes from a third party. */
+  terrain: boolean;
+  terrainScale: number;
+  /** Whether landings are drawn over the landscape; kept with the rest, since without them it is a bare grid. */
+  landingIn3d: boolean;
+}
 
-export const rememberTileLayer = (id: TileSourceId): void => {
-  current = id;
-};
+const KEY = nsKey('ground');
 
-// Off by default so opening Results makes no third-party tile requests.
-// Behind a function because `react-hooks/immutability` flags direct module-level assignment.
-let ground = false;
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
-export const groundImagery = (): boolean => ground;
+function stored(): GroundChoice {
+  const s = readLocalJson(KEY, isRecord, {});
+  return {
+    layer:
+      typeof s.layer === 'string' && Object.hasOwn(TILE_SOURCES, s.layer) ? (s.layer as TileSourceId) : 'satellite',
+    imagery: s.imagery === true,
+    terrain: s.terrain === true,
+    terrainScale: TERRAIN_SCALES.find((n) => n === s.terrainScale) ?? 1,
+    landingIn3d: s.landingIn3d === true,
+  };
+}
 
-export const rememberGroundImagery = (on: boolean): void => {
-  ground = on;
-};
+let held: GroundChoice | null = null;
+const choice = (): GroundChoice => (held ??= stored());
 
-// Off by default too: terrain is fetched from a third party only once asked for.
-let terrain = false;
+// Held as well as written, so it still lasts for the session where storage is blocked or full.
+function keep(patch: Partial<GroundChoice>): void {
+  held = { ...choice(), ...patch };
+  writeLocalJson(KEY, held);
+}
 
-export const groundTerrain = (): boolean => terrain;
+export const tileLayer = (): TileSourceId => choice().layer;
+export const rememberTileLayer = (layer: TileSourceId): void => keep({ layer });
 
-export const rememberGroundTerrain = (on: boolean): void => {
-  terrain = on;
-};
+export const groundImagery = (): boolean => choice().imagery;
+export const rememberGroundImagery = (imagery: boolean): void => keep({ imagery });
+
+export const groundTerrain = (): boolean => choice().terrain;
+export const rememberGroundTerrain = (terrain: boolean): void => keep({ terrain });
+
+export const groundTerrainScale = (): number => choice().terrainScale;
+export const rememberGroundTerrainScale = (terrainScale: number): void => keep({ terrainScale });
+
+export const landingIn3d = (): boolean => choice().landingIn3d;
+export const rememberLandingIn3d = (in3d: boolean): void => keep({ landingIn3d: in3d });
 
 /** A landscape is its ground: imagery, unless a layer is already on, and terrain. */
-export const rememberLandscape = (): void => {
-  if (!ground) rememberTileLayer('satellite');
-  rememberGroundImagery(true);
-  rememberGroundTerrain(true);
-};
-
-let terrainScale = 1;
-
-export const groundTerrainScale = (): number => terrainScale;
-
-export const rememberGroundTerrainScale = (scale: number): void => {
-  terrainScale = scale;
-};
+export const rememberLandscape = (): void =>
+  keep({ layer: groundImagery() ? tileLayer() : 'satellite', imagery: true, terrain: true });
