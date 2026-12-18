@@ -6,6 +6,7 @@ export type HeaderDialog =
   | 'about'
   | 'updates'
   | 'privacy'
+  | 'reportBug'
   | 'settings'
   | 'library'
   | 'examples'

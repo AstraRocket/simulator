@@ -434,7 +434,28 @@
     "close": "Fermer",
     "weather": "L’application n’envoie de requêtes à Open-Meteo que lorsque vous le demandez : Récupérer dans la fenêtre Météo, une recherche dans Trouver un lieu, un calcul de l’Estimation d’atterrissage et Voler les heures autour de cette prévision. Elles contiennent les coordonnées et l’altitude du site de lancement, la date choisie, le nom de lieu saisi et votre clé Open-Meteo si vous en avez ajouté une ; Open-Meteo répond avec la prévision, l’altitude du terrain ou les lieux correspondants. Rien n’est envoyé autrement. Les requêtes n’identifient ni cette application ni le site qui l’héberge.",
     "maps": "Les cartes sont désactivées tant que vous ne choisissez pas de couche. Votre choix est conservé dans ce navigateur : une carte ou un relief laissé activé est donc de nouveau téléchargé la prochaine fois que vous ouvrez une vue qui le dessine. La caméra Paysage de la trajectoire 3D active l'imagerie satellite et le relief quand vous la choisissez. Les boutons 3D de la vue Atterrissage et de l'outil Estimation d’atterrissage font de même. L'imagerie satellite et routière vient d'Esri, et le relief de la trajectoire 3D, une fois activé, des tuiles de relief Mapzen sur Amazon Web Services. Ces requêtes contiennent les coordonnées cartographiques de la zone dessinée, qui désignent le site de lancement, et votre clé Esri si vous en avez ajouté une. Rien d'autre n'est envoyé.",
-    "altimeterCloud": "Estimation d’atterrissage et Prédire la zone d'atterrissage envoient aussi des requêtes à AltimeterCloud, pour les vents de l'ensemble et pour l'eau, les routes, les voies ferrées, les lignes électriques, les arbres, les éoliennes et le relief autour des atterrissages. Elles contiennent les coordonnées du site de lancement, la date et l'heure choisies, ainsi que le centre et la taille de la zone où la fusée peut atterrir. Elles ne contiennent pas votre conception et n'identifient ni cette application ni le site qui l'héberge. Elles contiennent votre clé AltimeterCloud si vous en avez ajouté une."
+    "altimeterCloud": "Estimation d’atterrissage et Prédire la zone d'atterrissage envoient aussi des requêtes à AltimeterCloud, pour les vents de l'ensemble et pour l'eau, les routes, les voies ferrées, les lignes électriques, les arbres, les éoliennes et le relief autour des atterrissages. Elles contiennent les coordonnées du site de lancement, la date et l'heure choisies, ainsi que le centre et la taille de la zone où la fusée peut atterrir. Elles ne contiennent pas votre conception et n'identifient ni cette application ni le site qui l'héberge. Elles contiennent votre clé AltimeterCloud si vous en avez ajouté une.",
+    "bugReport": "Un fichier de rapport de bug n'est créé que lorsque vous en enregistrez un depuis Signaler un bug, qui en montre d'abord tout le contenu. Il contient la version de l'application, votre navigateur et vos réglages, et les erreurs rencontrées par l'application, jamais vos conceptions. Il ne va nulle part si vous ne le partagez pas."
+  },
+  "bugReport": {
+    "title": "Signaler un bug",
+    "join": "Les bugs se signalent sur notre serveur Discord. Si vous n'en êtes pas encore membre, rejoignez-le d'abord : seuls les membres peuvent ouvrir le salon des rapports de bugs.",
+    "report": "Appuyez ensuite sur Signaler sur Discord. Vous verrez d'abord le fichier de rapport ; quand vous confirmez, le salon s'ouvre et le fichier est enregistré sur votre appareil, prêt à être glissé dans le salon. Dites ce que vous faisiez, ce qui s'est passé, ce que vous attendiez et les étapes pour le reproduire. Une capture d'écran aide.",
+    "file": "Le fichier contient les versions de l'application et des moteurs de calcul, le moteur de calcul utilisé, votre navigateur et votre carte graphique, vos unités et réglages de simulation, ainsi que les erreurs rencontrées par l'application, avec les adresses web raccourcies pour qu'aucun site de lancement ni aucune clé n'y figure. Tout le monde dans le salon peut l'ouvrir.",
+    "withOrk": "Enregistrer aussi la conception ouverte (.ork)",
+    "withOrkHint": "Enregistre la conception dans un fichier OpenRocket à part, à côté du rapport, comme Exporter ▸ OpenRocket, pour le joindre avec. Il contient les simulations de la conception et les sites de lancement qu'elles utilisent, et tout le monde dans le salon peut l'ouvrir. Votre navigateur peut demander d'autoriser deux téléchargements.",
+    "github": "Vous pouvez aussi ouvrir un ticket GitHub et y joindre le fichier.",
+    "githubLink": "Ouvrir un ticket GitHub",
+    "failed": "Le fichier n'a pas pu être créé. Vous pouvez quand même signaler le bug sans lui :",
+    "openChannel": "Ouvrir le salon des rapports de bugs",
+    "saveButton": "Enregistrer le rapport de bug",
+    "joinButton": "Rejoindre notre Discord",
+    "reportButton": "Signaler sur Discord",
+    "reviewTitle": "Vérifiez votre rapport de bug",
+    "reviewReport": "Voici tout le contenu du fichier. Confirmez pour ouvrir le salon des rapports de bugs et enregistrer le fichier sur votre appareil. Rien n'est publié tant que vous ne l'y joignez pas vous-même, et alors tout le monde dans le salon peut l'ouvrir.",
+    "reviewSave": "Voici tout le contenu du fichier. Confirmez pour l'enregistrer sur votre appareil. Il n'est envoyé nulle part.",
+    "confirmReport": "Ouvrir Discord et enregistrer",
+    "confirmSave": "Enregistrer le fichier"
   },
   "help": {
     "title": "Aide",

@@ -61,4 +61,13 @@ Designs are not in the backup, since each one saves as its own `.ork`. Neither a
 Yes. Flight simulations run in a background Web Worker, so the UI stays responsive while a flight computes.
 
 ### How do I report a bug or request a feature?
-See **[CONTRIBUTING.md](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md)**: bug reports, feature ideas, translations, and code are all welcome.
+The quickest way to report a bug is **Report a Bug** in the app menu:
+
+1. If you aren't a member of our [Discord server](https://discord.gg/yKDnzj6XZV) yet, press **Join Our Discord** first. Only members can open the bug report channel.
+2. Press **Report on Discord**. **Also save the open design (.ork)** is on, so your design is saved as its own file too; untick it if the bug has nothing to do with the design. You see everything in the bug report file before anything is saved.
+3. Press **Open Discord and Save**. The bug report channel opens, and the file is saved to your device, with the `.ork` beside it unless you turned the box off. Your browser may ask to allow two downloads.
+4. Drag the files into the channel, and say what you were doing, what happened, what you expected, and the steps to make it happen again.
+
+The file holds the app's and engines' versions, the engine you use, your browser and graphics card, your units and simulation settings, and any errors the app ran into. It has no designs, no launch sites and no keys. The `.ork` is the same file **Export ▸ OpenRocket** saves, with the design's simulations and their launch sites. Everyone in the channel can open both. **Save Bug Report File** saves it without opening Discord, for a [GitHub issue](https://github.com/AstraRocket/simulator/issues/new/choose) instead.
+
+For feature ideas, translations and code, see **[CONTRIBUTING.md](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md)**.

@@ -39,6 +39,7 @@ export interface FileMenuActions {
   onHelp: () => void;
   onSafety: () => void;
   onPrivacy: () => void;
+  onReportBug: () => void;
   onCheckUpdates: () => void;
   onAbout: () => void;
 }
@@ -202,6 +203,7 @@ function FileMenu({
       <MenuItem onClick={run(actions.onHelp)}>{t('menu.help')}</MenuItem>
       <MenuItem onClick={run(actions.onSafety)}>{t('menu.safety')}</MenuItem>
       {separator}
+      <MenuItem onClick={run(actions.onReportBug)}>{t('bugReport.title')}</MenuItem>
       <MenuItem onClick={run(actions.onPrivacy)}>{t('about.privacy')}</MenuItem>
       <MenuItem onClick={run(() => window.open(`${import.meta.env.BASE_URL}compatibility`, '_blank', 'noopener'))}>
         {t('about.compatibility')}

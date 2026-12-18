@@ -434,7 +434,28 @@
     "close": "Fechar",
     "weather": "A aplicação só envia pedidos para o Open-Meteo quando o pede: Obter na janela de meteorologia, uma pesquisa em Encontrar um local, uma execução da Estimativa de aterragem e Voar as horas em torno desta previsão. Levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de local que escrever e a sua chave do Open-Meteo, se tiver adicionado uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os locais encontrados. Fora disso, nada é enviado. Os pedidos não identificam esta aplicação nem o site que a disponibiliza.",
     "maps": "Os mapas ficam desligados até escolher uma camada. A sua escolha fica guardada neste navegador, por isso um mapa ou terreno que deixou ligado é transferido de novo da próxima vez que abre uma vista que o desenha. A câmara Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando a escolhe. Os botões 3D da vista Aterragem e da ferramenta Estimativa de aterragem fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando o liga, dos mosaicos de terreno da Mapzen na Amazon Web Services. Esses pedidos levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e a sua chave da Esri, se tiver adicionado uma. Nada mais é enviado.",
-    "altimeterCloud": "Estimativa de aterragem e Prever a zona de aterragem também enviam pedidos à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as vias férreas, as linhas elétricas, as árvores, as turbinas eólicas e o terreno à volta das aterragens. Levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguetão pode aterrar. Não levam o seu desenho nem identificam esta aplicação ou o site que a aloja. Levam a sua chave da AltimeterCloud, se tiver adicionado uma."
+    "altimeterCloud": "Estimativa de aterragem e Prever a zona de aterragem também enviam pedidos à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as vias férreas, as linhas elétricas, as árvores, as turbinas eólicas e o terreno à volta das aterragens. Levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguetão pode aterrar. Não levam o seu desenho nem identificam esta aplicação ou o site que a aloja. Levam a sua chave da AltimeterCloud, se tiver adicionado uma.",
+    "bugReport": "Um ficheiro de relatório de erro só é criado quando guarda um em Comunicar um erro, que mostra primeiro tudo o que contém. Contém a versão da aplicação, o seu navegador e as suas definições, e os erros que a aplicação encontrou, nunca os seus projetos. Não vai para lado nenhum a menos que o partilhe."
+  },
+  "bugReport": {
+    "title": "Comunicar um erro",
+    "join": "Os erros são comunicados no nosso servidor do Discord. Se ainda não é membro, junte-se primeiro: só os membros podem abrir o canal de comunicação de erros.",
+    "report": "Depois prima Comunicar no Discord. Primeiro verá o ficheiro do relatório; ao confirmar, o canal abre e o ficheiro é guardado no seu dispositivo, pronto a arrastar para o canal. Diga o que estava a fazer, o que aconteceu, o que esperava que acontecesse e os passos para voltar a acontecer. Uma captura de ecrã ajuda.",
+    "file": "O ficheiro contém as versões da aplicação e dos motores de cálculo, o motor de cálculo que usa, o seu navegador e a sua placa gráfica, as suas unidades e definições de simulação, e os erros que a aplicação encontrou, com os endereços web encurtados para não conterem nenhum local de lançamento nem chave. Qualquer pessoa no canal o pode abrir.",
+    "withOrk": "Guardar também o projeto aberto (.ork)",
+    "withOrkHint": "Guarda o projeto como ficheiro do OpenRocket à parte, junto ao relatório, como Exportar ▸ OpenRocket, para anexar com ele. Contém as simulações do projeto e os locais de lançamento que usam, e qualquer pessoa no canal o pode abrir. O seu navegador pode pedir para permitir duas transferências.",
+    "github": "Também pode abrir uma issue no GitHub e anexar lá o ficheiro.",
+    "githubLink": "Abrir uma issue no GitHub",
+    "failed": "Não foi possível criar o ficheiro. Ainda pode comunicar o erro sem ele:",
+    "openChannel": "Abrir o canal de comunicação de erros",
+    "saveButton": "Guardar relatório de erro",
+    "joinButton": "Juntar-se ao nosso Discord",
+    "reportButton": "Comunicar no Discord",
+    "reviewTitle": "Verifique o seu relatório de erro",
+    "reviewReport": "Isto é tudo o que o ficheiro contém. Confirme para abrir o canal de comunicação de erros e guardar o ficheiro no seu dispositivo. Nada é publicado até ser o próprio a anexá-lo lá, e então qualquer pessoa no canal o pode abrir.",
+    "reviewSave": "Isto é tudo o que o ficheiro contém. Confirme para o guardar no seu dispositivo. Não é enviado para lado nenhum.",
+    "confirmReport": "Abrir o Discord e guardar",
+    "confirmSave": "Guardar ficheiro"
   },
   "help": {
     "title": "Ajuda",

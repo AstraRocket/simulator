@@ -473,6 +473,16 @@ Two features show where landings spread and what is under them: the Landing esti
 
 **The estimator in 3D.** `flight3d/DescentPath3D.tsx` draws the descent with no `FlightResult`, rocket or playback. It shares the ground, the zone and hazard overlays, the hour flags and the panels with the 3D path: `useWideTerrain` and `useLandscapeSwitches` take plain landings, and `useFlightLandings` gets a flight's. `descentDrift` gives each point its height and time, and `rowsOnTerrain` ends the line on the ground as drawn, whose heights differ a little from the estimate's own grid. With no ensemble, the 2σ ellipse is laid down as a single zone. The 2D or 3D choice is one for the estimator and the Landing view (`MapOr3d.tsx`).
 
+## Report a Bug
+
+**Report a Bug** in the app menu (`components/layout/ReportBugDialog.tsx`) saves a JSON bug report file for the user to attach in the Discord bug report channel or to a GitHub issue. The links are in `services/app/discord.ts`.
+
+- `services/bugReport/problems.ts` keeps the newest 100 problems in memory: console errors and warnings, uncaught errors, unhandled rejections and failed `fetch` requests. `main.tsx` starts it before anything else. Each still reaches the console. Web addresses lose their query and fragment, which can carry a launch site's coordinates or a user's key.
+- `services/bugReport/bugReport.ts` writes the file: the app's and engines' versions, the engine preference and the backend running, the open view, the browser, the graphics card from `public/capability.js`, an allowlist of settings (never `launchDefaults` or `flyer`) and the problems. It never holds the design. **Also save the open design (.ork)** in the dialog, on by default, runs the store's `saveOrk` in the same click, without the preview images, so the design is its own `.ork` file, the one **Export ▸ OpenRocket** saves; the box is disabled while there is no built design (`info`), as that menu item is.
+- The dialog shows the whole file before anything is saved. **Report on Discord** opens the channel in the click itself, so the browser does not block the tab, and then saves the file and the `.ork`. Chrome may ask once to allow the two downloads.
+
+What the file holds is said in the dialog (`bugReport.file`, `bugReport.withOrkHint`), on the Privacy page (`privacy.bugReport`) and in the Help site's FAQ. Keep them in step with `bugReport.ts`.
+
 ## Where user data lives (swappable stores)
 
 Client-side user data lives behind **independently swappable, typed domain stores** (one each for designs, motors, materials, saved parts, launch locations and export templates) so any of them can be replaced with a different implementation without touching the services or the UI:

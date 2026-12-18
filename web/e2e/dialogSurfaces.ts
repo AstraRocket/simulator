@@ -25,6 +25,7 @@ export const DIALOG_SURFACES = {
   PrintExportDialog: 1,
   PrivacyDialog: 1,
   RecoverySizingReadout: 1,
+  ReportBugDialog: 2,
   SavePartButton: 1,
   SavedPartsDialog: 1,
   ReportPrintSettings: 1,

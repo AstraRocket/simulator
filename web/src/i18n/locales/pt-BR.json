@@ -434,7 +434,28 @@
     "close": "Fechar",
     "weather": "O app só envia solicitações ao Open-Meteo quando você pede: Buscar na janela de clima, uma pesquisa em Encontrar um lugar, uma execução da Estimativa de pouso e Voar as horas em torno desta previsão. Elas levam as coordenadas e a altitude do local de lançamento, a data escolhida, o nome de lugar que você digitar e sua chave do Open-Meteo, se você adicionou uma; o Open-Meteo responde com a previsão, a altitude do terreno ou os lugares encontrados. Nada é enviado de outra forma. As solicitações não identificam este app nem o site que o hospeda.",
     "maps": "Os mapas ficam desligados até você escolher uma camada. Sua escolha fica salva neste navegador, então um mapa ou terreno que você deixou ligado é baixado de novo na próxima vez que você abre uma vista que o desenha. A câmera Paisagem da trajetória 3D ativa as imagens de satélite e o terreno quando você a escolhe. Os botões 3D da vista Pouso e da ferramenta Estimativa de pouso fazem o mesmo. As imagens de satélite e de ruas vêm da Esri, e o terreno da trajetória 3D, quando você o liga, dos blocos de terreno da Mapzen na Amazon Web Services. Essas solicitações levam as coordenadas de mapa da área desenhada, que indicam o local de lançamento, e sua chave da Esri, se você adicionou uma. Nada mais é enviado.",
-    "altimeterCloud": "Estimativa de pouso e Prever a zona de pouso também enviam solicitações à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as ferrovias, as linhas de energia, as árvores, as turbinas eólicas e o terreno ao redor dos pousos. Elas levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguete pode pousar. Não levam o seu projeto nem identificam este aplicativo ou o site que o hospeda. Levam a sua chave da AltimeterCloud, se você adicionou uma."
+    "altimeterCloud": "Estimativa de pouso e Prever a zona de pouso também enviam solicitações à AltimeterCloud, para os ventos do conjunto e para a água, as estradas, as ferrovias, as linhas de energia, as árvores, as turbinas eólicas e o terreno ao redor dos pousos. Elas levam as coordenadas do local de lançamento, a data e a hora escolhidas, e o centro e o tamanho da área onde o foguete pode pousar. Não levam o seu projeto nem identificam este aplicativo ou o site que o hospeda. Levam a sua chave da AltimeterCloud, se você adicionou uma.",
+    "bugReport": "Um arquivo de relato de bug só é criado quando você salva um em Relatar um bug, que mostra antes tudo o que há nele. Ele contém a versão do app, seu navegador e suas configurações, e os erros que o app encontrou, nunca os seus projetos. Ele não vai para lugar nenhum a menos que você o compartilhe."
+  },
+  "bugReport": {
+    "title": "Relatar um bug",
+    "join": "Os bugs são relatados no nosso servidor do Discord. Se você ainda não é membro, entre primeiro: só membros podem abrir o canal de relatos de bugs.",
+    "report": "Depois toque em Relatar no Discord. Primeiro você verá o arquivo do relato; ao confirmar, o canal abre e o arquivo é salvo no seu dispositivo, pronto para arrastar para o canal. Conte o que você estava fazendo, o que aconteceu, o que esperava que acontecesse e os passos para fazer acontecer de novo. Uma captura de tela ajuda.",
+    "file": "O arquivo contém as versões do app e dos motores de cálculo, o motor de cálculo que você usa, seu navegador e sua placa de vídeo, suas unidades e configurações de simulação, e os erros que o app encontrou, com os endereços web encurtados para que não tenham nenhum local de lançamento nem chave. Qualquer pessoa no canal pode abri-lo.",
+    "withOrk": "Salvar também o projeto aberto (.ork)",
+    "withOrkHint": "Salva o projeto como um arquivo do OpenRocket separado, ao lado do relato, como Exportar ▸ OpenRocket, para anexar junto. Ele contém as simulações do projeto e os locais de lançamento que elas usam, e qualquer pessoa no canal pode abri-lo. Seu navegador pode pedir para permitir dois downloads.",
+    "github": "Você também pode abrir uma issue no GitHub e anexar o arquivo lá.",
+    "githubLink": "Abrir uma issue no GitHub",
+    "failed": "Não foi possível criar o arquivo. Você ainda pode relatar o bug sem ele:",
+    "openChannel": "Abrir o canal de relatos de bugs",
+    "saveButton": "Salvar relato de bug",
+    "joinButton": "Entrar no nosso Discord",
+    "reportButton": "Relatar no Discord",
+    "reviewTitle": "Confira seu relato de bug",
+    "reviewReport": "Isto é tudo o que há no arquivo. Confirme para abrir o canal de relatos de bugs e salvar o arquivo no seu dispositivo. Nada é publicado até você mesmo anexá-lo lá, e então qualquer pessoa no canal pode abri-lo.",
+    "reviewSave": "Isto é tudo o que há no arquivo. Confirme para salvá-lo no seu dispositivo. Ele não é enviado para lugar nenhum.",
+    "confirmReport": "Abrir o Discord e salvar",
+    "confirmSave": "Salvar arquivo"
   },
   "help": {
     "title": "Ajuda",

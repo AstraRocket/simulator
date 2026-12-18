@@ -434,7 +434,28 @@
     "close": "Close",
     "weather": "The app sends requests to Open-Meteo only when you ask: Fetch in the Weather dialog, a search in Find a place, a run of the Landing estimator, and Fly the hours around this forecast. They carry the launch site’s coordinates and elevation, the chosen date, any place name you type, and your Open-Meteo key if you added one; Open-Meteo answers with the forecast, the ground elevation or the matching places. Nothing is sent otherwise. The requests do not identify this app or the site hosting it.",
     "maps": "Maps are off until you choose a layer. Your choice is kept in this browser, so a map or terrain you left on is fetched again the next time you open a view that draws it. The 3D path's Landscape camera turns on satellite imagery and terrain when you pick it. The 3D buttons of the Landing view and the Landing estimator do the same. Satellite and street imagery come from Esri, and the 3D path's terrain, once you turn it on, from the Mapzen terrain tiles on Amazon Web Services. Those requests carry the map coordinates of the area being drawn, which name the launch site, and your Esri key if you added one. Nothing else is sent.",
-    "altimeterCloud": "The Landing estimator and Predict the landing zone also send requests to AltimeterCloud, for the ensemble winds and for the water, roads, railways, power lines, trees, wind turbines and terrain around the landings. They carry the launch site's coordinates, the chosen date and hour, and the middle and size of the area the rocket may land in. They do not carry your design, and they do not identify this app or the site hosting it. They carry your AltimeterCloud key if you added one."
+    "altimeterCloud": "The Landing estimator and Predict the landing zone also send requests to AltimeterCloud, for the ensemble winds and for the water, roads, railways, power lines, trees, wind turbines and terrain around the landings. They carry the launch site's coordinates, the chosen date and hour, and the middle and size of the area the rocket may land in. They do not carry your design, and they do not identify this app or the site hosting it. They carry your AltimeterCloud key if you added one.",
+    "bugReport": "A bug report file is made only when you save one from Report a Bug, which shows everything in it first. It holds the app's version, your browser and settings, and the errors the app ran into, never your designs. It goes nowhere unless you share it."
+  },
+  "bugReport": {
+    "title": "Report a Bug",
+    "join": "Bugs are reported on our Discord server. If you aren't a member yet, join it first: only members can open the bug report channel.",
+    "report": "Then press Report on Discord. You'll see the bug report file first; when you confirm, the channel opens and the file is saved to your device, ready to drag into the channel. Say what you were doing, what happened, what you expected to happen, and the steps to make it happen again. A screenshot helps.",
+    "file": "The file holds the app's and engines' versions, the engine you use, your browser and graphics card, your units and simulation settings, and any errors the app ran into, with web addresses cut short so no launch site or key is in them. Everyone in the channel can open it.",
+    "withOrk": "Also save the open design (.ork)",
+    "withOrkHint": "Saves the design as its own OpenRocket file beside the bug report file, as Export ▸ OpenRocket does, to attach with it. It holds the design's simulations and the launch sites they use, and everyone in the channel can open it. Your browser may ask to allow two downloads.",
+    "github": "You can also open a GitHub issue and attach the file there.",
+    "githubLink": "Open a GitHub issue",
+    "failed": "The file couldn't be written. You can still report the bug without it:",
+    "openChannel": "Open the bug report channel",
+    "saveButton": "Save Bug Report File",
+    "joinButton": "Join Our Discord",
+    "reportButton": "Report on Discord",
+    "reviewTitle": "Check Your Bug Report",
+    "reviewReport": "This is everything in the file. Confirm to open the bug report channel and save the file to your device. Nothing is posted until you attach it there yourself, and then everyone in the channel can open it.",
+    "reviewSave": "This is everything in the file. Confirm to save it to your device. It isn't sent anywhere.",
+    "confirmReport": "Open Discord and Save",
+    "confirmSave": "Save File"
   },
   "help": {
     "title": "Help",

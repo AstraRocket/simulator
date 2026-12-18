@@ -9,6 +9,7 @@ const NONE_OPEN: OpenFlags = {
   about: false,
   updates: false,
   privacy: false,
+  reportBug: false,
   settings: false,
   library: false,
   examples: false,

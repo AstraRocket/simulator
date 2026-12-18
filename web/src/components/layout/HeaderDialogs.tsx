@@ -14,6 +14,7 @@ const ExportDialog = lazyNamed(() => import('../report/ExportDialog'), 'ExportDi
 import { PrintExportDialog } from '../report/PrintExportDialog';
 import { HelpDialog } from './HelpDialog';
 import { PrivacyDialog } from './PrivacyDialog';
+import { ReportBugDialog } from './ReportBugDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { MotorDashboard } from '../sim/MotorDashboard';
 import { LocationsDialog } from '../sim/LocationsDialog';
@@ -45,6 +46,7 @@ export function HeaderDialogs({ flags, onClose }: { flags: OpenFlags; onClose: (
       {flags.about && <AboutDialog onClose={() => onClose('about')} />}
       {flags.updates && <UpdateCheckDialog onClose={() => onClose('updates')} />}
       {flags.privacy && <PrivacyDialog onClose={() => onClose('privacy')} />}
+      {flags.reportBug && <ReportBugDialog onClose={() => onClose('reportBug')} />}
       {/* '' is the docs index, so not a truthiness check. */}
       {helpPage !== null && <HelpDialog key={helpPage} page={helpPage} onClose={closeHelp} />}
       {flags.settings && <SettingsDialog onClose={() => onClose('settings')} />}

@@ -105,6 +105,7 @@ export function AppHeader() {
             onHelp: () => openHelp(),
             onSafety: () => openHelp('safety'),
             onPrivacy: () => open('privacy'),
+            onReportBug: () => open('reportBug'),
             onCheckUpdates: () => open('updates'),
             onAbout: () => open('about'),
           }}

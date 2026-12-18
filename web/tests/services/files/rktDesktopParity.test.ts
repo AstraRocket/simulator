@@ -918,7 +918,7 @@ describe('a structural part with a surface or line density', () => {
       `<BodyTube><Name>Air</Name><Len>300</Len><OD>24.8</OD><ID>24.0</ID><AttachedParts>${attached}</AttachedParts></BodyTube>`,
     );
 
-  // Desktop takes the surface density unconverted, so this fin would fly at about 3 kg/m³.
+  // Desktop takes the surface density unconverted, so this fin would fly at 0.31 kg/m³.
   it('divides a fin surface density by its thickness', () => {
     const { components } = tube(
       `<FinSet><Name>Fins</Name><FinCount>3</FinCount><RootChord>60</RootChord><TipChord>30</TipChord><SemiSpan>40</SemiSpan>

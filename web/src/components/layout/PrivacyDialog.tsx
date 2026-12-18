@@ -14,6 +14,7 @@ export function PrivacyDialog({ onClose }: { onClose: () => void }) {
         <p>{t('privacy.weather')}</p>
         <p>{t('privacy.altimeterCloud')}</p>
         <p>{t('privacy.maps')}</p>
+        <p>{t('privacy.bugReport')}</p>
         <p className="text-xs text-ink-faint">{t('privacy.hosting')}</p>
       </div>
 

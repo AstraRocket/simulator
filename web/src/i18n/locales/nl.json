@@ -434,7 +434,28 @@
     "close": "Sluiten",
     "weather": "De app stuurt alleen verzoeken naar Open-Meteo als je daarom vraagt: Ophalen in het weervenster, een zoekopdracht in Plaats zoeken, een berekening van de Landingsschatting en De uren rond deze voorspelling vliegen. Ze bevatten de coördinaten en hoogte van de lanceerplaats, de gekozen datum, een plaatsnaam die je typt en je Open-Meteo-sleutel als je die hebt toegevoegd; Open-Meteo antwoordt met de voorspelling, de terreinhoogte of de gevonden plaatsen. Anders wordt er niets verzonden. De verzoeken noemen deze app en de site waarop die draait niet.",
     "maps": "Kaarten staan uit tot je een laag kiest. Je keuze wordt in deze browser bewaard. Een kaart of terrein dat je aan liet staan, wordt dus weer opgehaald zodra je een weergave opent die het tekent. De camera Landschap van het 3D-pad zet satellietbeelden en terrein aan wanneer je hem kiest. De knoppen 3D van de weergave Landing en het hulpmiddel Landingsschatting doen hetzelfde. Satelliet- en stratenbeelden komen van Esri, en het terrein van het 3D-pad, zodra je het aanzet, van de Mapzen-terreintegels op Amazon Web Services. Die verzoeken bevatten de kaartcoördinaten van het getekende gebied, die de lanceerplek aanduiden, en je Esri-sleutel als je er een hebt toegevoegd. Verder wordt niets verzonden.",
-    "altimeterCloud": "Landingsschatting en Landingszone voorspellen sturen ook verzoeken naar AltimeterCloud, voor de ensemblewinden en voor water, wegen, spoorlijnen, hoogspanningslijnen, bomen, windturbines en terrein rond de landingen. Ze bevatten de coördinaten van de lanceerplek, de gekozen datum en het uur, en het midden en de grootte van het gebied waar de raket kan landen. Ze bevatten je ontwerp niet en maken niet bekend welke app dit is of welke site haar host. Ze bevatten je AltimeterCloud-sleutel als je er een hebt toegevoegd."
+    "altimeterCloud": "Landingsschatting en Landingszone voorspellen sturen ook verzoeken naar AltimeterCloud, voor de ensemblewinden en voor water, wegen, spoorlijnen, hoogspanningslijnen, bomen, windturbines en terrein rond de landingen. Ze bevatten de coördinaten van de lanceerplek, de gekozen datum en het uur, en het midden en de grootte van het gebied waar de raket kan landen. Ze bevatten je ontwerp niet en maken niet bekend welke app dit is of welke site haar host. Ze bevatten je AltimeterCloud-sleutel als je er een hebt toegevoegd.",
+    "bugReport": "Een bugrapport wordt alleen gemaakt als je er een opslaat via Bug melden, dat eerst alles laat zien wat erin staat. Het bevat de versie van de app, je browser en instellingen, en de fouten die de app tegenkwam, nooit je ontwerpen. Het gaat nergens heen tenzij je het deelt."
+  },
+  "bugReport": {
+    "title": "Bug melden",
+    "join": "Bugs worden gemeld op onze Discord-server. Ben je nog geen lid, word dan eerst lid: alleen leden kunnen het kanaal voor bugmeldingen openen.",
+    "report": "Druk daarna op Melden op Discord. Je ziet eerst het bugrapport; als je bevestigt, opent het kanaal en wordt het bestand op je apparaat opgeslagen, klaar om in het kanaal te slepen. Vertel wat je aan het doen was, wat er gebeurde, wat je verwachtte en hoe je het opnieuw laat gebeuren. Een schermafbeelding helpt.",
+    "file": "Het bestand bevat de versies van de app en de rekenkernen, de rekenkern die je gebruikt, je browser en videokaart, je eenheden en simulatie-instellingen, en de fouten die de app tegenkwam, met webadressen ingekort zodat er geen lanceerplaats of sleutel in staat. Iedereen in het kanaal kan het openen.",
+    "withOrk": "Ook het geopende ontwerp opslaan (.ork)",
+    "withOrkHint": "Slaat het ontwerp op als apart OpenRocket-bestand naast het bugrapport, zoals Exporteren ▸ OpenRocket, om samen bij te voegen. Het bevat de simulaties van het ontwerp en de lanceerplaatsen die ze gebruiken, en iedereen in het kanaal kan het openen. Je browser kan vragen om twee downloads toe te staan.",
+    "github": "Je kunt ook een issue op GitHub openen en het bestand daar bijvoegen.",
+    "githubLink": "Een issue op GitHub openen",
+    "failed": "Het bestand kon niet worden gemaakt. Je kunt de bug toch zonder bestand melden:",
+    "openChannel": "Het kanaal voor bugmeldingen openen",
+    "saveButton": "Bugrapport opslaan",
+    "joinButton": "Word lid van onze Discord",
+    "reportButton": "Melden op Discord",
+    "reviewTitle": "Controleer je bugrapport",
+    "reviewReport": "Dit is alles wat in het bestand staat. Bevestig om het kanaal voor bugmeldingen te openen en het bestand op je apparaat op te slaan. Er wordt niets geplaatst tot je het daar zelf bijvoegt, en dan kan iedereen in het kanaal het openen.",
+    "reviewSave": "Dit is alles wat in het bestand staat. Bevestig om het op je apparaat op te slaan. Het wordt nergens heen gestuurd.",
+    "confirmReport": "Discord openen en opslaan",
+    "confirmSave": "Bestand opslaan"
   },
   "help": {
     "title": "Help",

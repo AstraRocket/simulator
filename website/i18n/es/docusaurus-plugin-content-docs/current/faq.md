@@ -62,4 +62,13 @@ Los diseños no van en la copia, porque cada uno se guarda como su propio `.ork`
 Sí. Las simulaciones de vuelo se ejecutan en un Web Worker en segundo plano, así que la interfaz sigue respondiendo mientras se calcula un vuelo.
 
 ### ¿Cómo informo de un fallo o pido una función? {#how-do-i-report-a-bug-or-request-a-feature}
-Consulta la página **[Contribuir](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md)**: se agradecen informes de fallos, ideas de funciones, traducciones y código.
+La forma más rápida de informar de un fallo es **Informar de un error** en el menú de la aplicación:
+
+1. Si aún no eres miembro de nuestro [servidor de Discord](https://discord.gg/yKDnzj6XZV), pulsa primero **Únete a nuestro Discord**. Solo los miembros pueden abrir el canal de informes de errores.
+2. Pulsa **Informar en Discord**. **Guardar también el diseño abierto (.ork)** está marcada, así que tu diseño también se guarda como archivo aparte; desmárcala si el fallo no tiene nada que ver con el diseño. Ves todo lo que contiene el archivo del informe antes de que se guarde nada.
+3. Pulsa **Abrir Discord y guardar**. Se abre el canal de informes de errores y el archivo se guarda en tu dispositivo, con el `.ork` al lado salvo que desmarcaras la casilla. Puede que tu navegador pida permitir dos descargas.
+4. Arrastra los archivos al canal y cuenta qué estabas haciendo, qué pasó, qué esperabas y los pasos para que vuelva a ocurrir.
+
+El archivo contiene las versiones de la aplicación y de los motores de cálculo, el motor de cálculo que usas, tu navegador y tu tarjeta gráfica, tus unidades y ajustes de simulación, y los errores que encontró la aplicación. No contiene diseños, sitios de lanzamiento ni claves. El `.ork` es el mismo archivo que guarda **Exportar ▸ OpenRocket**, con las simulaciones del diseño y sus sitios de lanzamiento. Cualquiera en el canal puede abrir los dos. **Guardar el informe de error** lo guarda sin abrir Discord, para una [incidencia en GitHub](https://github.com/AstraRocket/simulator/issues/new/choose).
+
+Para ideas de funciones, traducciones y código, consulta la página **[Contribuir](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md)**.
