@@ -156,7 +156,7 @@ jobs:
     # the job installs nothing. The tag must match the @playwright/test version
     # in web/package-lock.json; the first step fails when they differ.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # digest pinned; bump with @playwright/test
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 # digest pinned; bump with @playwright/test
       options: --user 1001
     strategy:
       fail-fast: false
@@ -180,7 +180,7 @@ jobs:
       - name: Check the image matches Playwright
         run: |
           v=$(node -p "require('@playwright/test/package.json').version")
-          [ "$v" = "1.65.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in gates.yml"; exit 1; }
+          [ "$v" = "1.66.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in gates.yml"; exit 1; }
 
       - run: npm run gate:e2e:core -- --shard=${{ matrix.shard }}/3
 

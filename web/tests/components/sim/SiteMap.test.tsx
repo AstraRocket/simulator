@@ -50,8 +50,10 @@ describe('SiteMap', () => {
     fireEvent.pointerUp(map, { pointerId: 2, clientX: 200, clientY: 128 });
     fireEvent.pointerUp(map, { pointerId: 1, clientX: 160, clientY: 128 });
     expect(onPick).not.toHaveBeenCalled();
-    fireEvent.pointerDown(map, { pointerId: 3, clientX: 160, clientY: 128 });
-    fireEvent.pointerUp(map, { pointerId: 3, clientX: 160, clientY: 128 });
+    // A fresh tap reuses id 1, as a browser may once that finger has lifted. jsdom's
+    // setPointerCapture throws for any id but 1, the only pointer it treats as active.
+    fireEvent.pointerDown(map, { pointerId: 1, clientX: 160, clientY: 128 });
+    fireEvent.pointerUp(map, { pointerId: 1, clientX: 160, clientY: 128 });
     expect(onPick).toHaveBeenCalledWith(39.05, -104.8);
   });
 

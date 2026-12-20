@@ -3,6 +3,7 @@ import { fmtNum, shortDigits } from '../../i18n/format';
 import type { CatalogMotor } from '../../services/motors/motorDb';
 import { linePath, highestSample } from './chartScales';
 import { YGridRows } from '../common/chartAxes';
+import { token } from '../common/colorTokens';
 
 export type XY = readonly [number, number];
 
@@ -133,4 +134,16 @@ export interface MotorSeries {
   m: CatalogMotor;
   color: string;
   pts: [number, number][];
+}
+
+/** The fill under a thrust curve: the thrust color fading from `top` opacity to `bottom`, as `url(#id)`. */
+export function ThrustFill({ id, top, bottom }: { id: string; top: number; bottom: number }) {
+  return (
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={token('thrust')} stopOpacity={top} />
+        <stop offset="100%" stopColor={token('thrust')} stopOpacity={bottom} />
+      </linearGradient>
+    </defs>
+  );
 }

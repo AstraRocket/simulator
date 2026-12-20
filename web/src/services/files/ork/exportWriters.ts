@@ -104,13 +104,23 @@ const ringLikeBody = (w: OrkWriter, node: ComponentNode, d: number, length: numb
   autoRadius(w, d, node, 'outerRadius', 'outerradius');
 };
 
-const writeNosecone: NodeWriter = (w, node, d) => {
+/** What a nose cone and a transition open with, through `<shape>`: `defaults` fills a missing length or thickness. */
+function shapedBodyXml(
+  w: OrkWriter,
+  d: number,
+  node: ComponentNode,
+  defaults: { length: number; thickness: number },
+): void {
   header(w, d, node);
   finishXml(w, d, node);
   material(w, d, node);
-  w.emit(d, `<length>${num(node, 'length', COMPONENT_DEFAULTS.nosecone.length)}</length>`);
-  thicknessXml(w, d, node, COMPONENT_DEFAULTS.nosecone.thickness);
+  w.emit(d, `<length>${num(node, 'length', defaults.length)}</length>`);
+  thicknessXml(w, d, node, defaults.thickness);
   w.emit(d, `<shape>${escapeXml(nodeShape(node))}</shape>`);
+}
+
+const writeNosecone: NodeWriter = (w, node, d) => {
+  shapedBodyXml(w, d, node, COMPONENT_DEFAULTS.nosecone);
   w.emit(d, '<shapeclipped>false</shapeclipped>');
   shapeParamXml(w, d, node);
   w.emit(d, `<aftradius>${node['aftRadiusAuto'] === true ? 'auto' : noseConeAftRadius(node)}</aftradius>`);
@@ -126,12 +136,7 @@ function shoulderXml(w: OrkWriter, d: number, node: ComponentNode, side: 'fore' 
 }
 
 const writeTransition: NodeWriter = (w, node, d) => {
-  header(w, d, node);
-  finishXml(w, d, node);
-  material(w, d, node);
-  w.emit(d, `<length>${num(node, 'length', COMPONENT_DEFAULTS.transition.length)}</length>`);
-  thicknessXml(w, d, node, COMPONENT_DEFAULTS.transition.thickness);
-  w.emit(d, `<shape>${escapeXml(nodeShape(node))}</shape>`);
+  shapedBodyXml(w, d, node, COMPONENT_DEFAULTS.transition);
   // Only for clippable shapes; the kernel's default there is true (setShapeType).
   if (shapeIsClippable(nodeShape(node))) {
     const clippedOut = typeof node['clipped'] === 'boolean' ? node['clipped'] : true;

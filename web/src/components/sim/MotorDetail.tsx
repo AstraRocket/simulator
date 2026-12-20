@@ -6,7 +6,7 @@ import { useUnits } from '../../prefs/useUnits';
 import type { CatalogMotor } from '../../services/motors/motorDb';
 import { initialThrust } from '../../services/motors/motorPicker';
 import { avgThrustOf, ispOf, massFracOf } from '../../services/motors/motorMath';
-import { ChartAxes, CHART_HEADROOM, LegendSwatch } from './chartAxes';
+import { ChartAxes, CHART_HEADROOM, LegendSwatch, ThrustFill } from './chartAxes';
 import { chartScales, linePath, baselineArea, highestSample } from './chartScales';
 import { inUserUnit, motorTypeLabel } from './motorFormat';
 import { withFixedUnit } from '../../i18n/format';
@@ -224,12 +224,7 @@ export function ThrustChart({
           burn: burn == null ? NO_VALUE : fmtNum(burn, 2),
         })}
       >
-        <defs>
-          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={token('thrust')} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={token('thrust')} stopOpacity="0.04" />
-          </linearGradient>
-        </defs>
+        <ThrustFill id={fillId} top={0.45} bottom={0.04} />
         {0.5 < tMax && (
           <rect x={X(0)} y={PT} width={X(0.5) - X(0)} height={H - PT - PB} fill={token('thrust-band')} opacity="0.06" />
         )}

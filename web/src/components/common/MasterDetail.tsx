@@ -130,8 +130,11 @@ export function MasterRow({
     <button
       onClick={onClick}
       aria-pressed={selected}
+      // Faint text is 4.5:1 on raised but not on the selected tint, so a selected row lifts it to muted.
       className={`block w-full px-4 py-2.5 text-left ${
-        selected ? 'bg-accent-600/25 ring-1 ring-inset ring-accent-500/50' : 'hover:bg-raised'
+        selected
+          ? 'bg-accent-600/25 ring-1 ring-inset ring-accent-500/50 [&_.text-ink-faint]:text-ink-muted'
+          : 'hover:bg-raised'
       }`}
     >
       {children}

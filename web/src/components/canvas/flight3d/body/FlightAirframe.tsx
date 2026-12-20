@@ -144,15 +144,19 @@ function CordRun({ rig, copy, joint, radius }: { rig: AirframeRig; copy: number;
   const thick = Math.max(0.0008, radius * 0.06);
   return (
     <>
-      <mesh ref={aft} visible={false}>
-        <cylinderGeometry args={[thick, thick, 1, 8]} />
-        <meshStandardMaterial color={ink['scene-callout']} roughness={0.9} />
-      </mesh>
-      <mesh ref={fore} visible={false}>
-        <cylinderGeometry args={[thick, thick, 1, 8]} />
-        <meshStandardMaterial color={ink['scene-callout']} roughness={0.9} />
-      </mesh>
+      <CordMesh mesh={aft} thick={thick} color={ink['scene-callout']} />
+      <CordMesh mesh={fore} thick={thick} color={ink['scene-callout']} />
     </>
+  );
+}
+
+/** One leg of a shock cord: a unit cylinder that `stretch` places, hidden until the cord is out. */
+function CordMesh({ mesh, thick, color }: { mesh: RefObject<THREE.Mesh | null>; thick: number; color: string }) {
+  return (
+    <mesh ref={mesh} visible={false}>
+      <cylinderGeometry args={[thick, thick, 1, 8]} />
+      <meshStandardMaterial color={color} roughness={0.9} />
+    </mesh>
   );
 }
 
