@@ -25,7 +25,7 @@ jobs:
     # match @playwright/test in web/package-lock.json; the check step fails when
     # they differ.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # digest pinned; bump with @playwright/test
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 # digest pinned; bump with @playwright/test
       options: --user 1001
     strategy:
       # One shard failing must not cancel the other, or the first red shard
@@ -63,7 +63,7 @@ jobs:
       - name: Check the image matches Playwright
         run: |
           v=$(node -p "require('@playwright/test/package.json').version")
-          [ "$v" = "1.65.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in e2e-full.yml"; exit 1; }
+          [ "$v" = "1.66.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in e2e-full.yml"; exit 1; }
 
       - run: npm run gate:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
@@ -98,7 +98,7 @@ jobs:
     # match @playwright/test in web/package-lock.json; the check step fails when
     # they differ.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # digest pinned; bump with @playwright/test
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 # digest pinned; bump with @playwright/test
       options: --user 1001
     defaults:
       run:
@@ -138,7 +138,7 @@ jobs:
       - name: Check the image matches Playwright
         run: |
           v=$(node -p "require('@playwright/test/package.json').version")
-          [ "$v" = "1.65.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in e2e-full.yml"; exit 1; }
+          [ "$v" = "1.66.1" ] || { echo "::error::@playwright/test is $v; update the container image tag in e2e-full.yml"; exit 1; }
 
       - run: npm run e2e:update
 
