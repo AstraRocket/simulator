@@ -8,7 +8,7 @@ import UpstreamPin from '@site/src/components/UpstreamPin';
 
 :::info About this snapshot
 
-Checked **2026-10-25**, comparing **AstraRocket <AppVersion />** (engine built from OpenRocket <UpstreamPin />) against **[ThrustCurve.org](https://www.thrustcurve.org)**, read from its menus, its Attribute Search and Match a Rocket forms, and its motor guide and flight simulation help pages.
+Checked **2026-12-18**, comparing **AstraRocket <AppVersion />** (engine built from OpenRocket <UpstreamPin />) against **[ThrustCurve.org](https://www.thrustcurve.org)**, read from its menus, its Attribute Search and Match a Rocket forms, its motor guide and flight simulation help pages, and [its source code](https://github.com/JohnCoker/thrustcurve3) as of 2026-12-16.
 
 :::
 
@@ -26,15 +26,15 @@ ThrustCurve.org's **Match a Rocket** and this app's **[motor guide](./motors.md#
 
 | | ThrustCurve.org Match a Rocket | AstraRocket motor guide |
 | --- | --- | --- |
-| **The rocket** | Body diameter, dry weight, a drag coefficient preset (0.3 to 1.0), motor mount diameter and length. | Your design: every part, with the engine's mass, CG and drag. |
-| **The physics** | A quick simulation on the original RASP algorithms: one fixed drag coefficient, constant gravity, no wind, stopping at apogee. | OpenRocket's full flight simulation: drag that changes with speed, wind and turbulence, the atmosphere, through recovery to landing. |
+| **The rocket** | Body diameter, dry weight, a drag coefficient (typed, or a finish preset from 0.3 to 1.0), motor mount diameter and the longest motor it takes. A saved rocket can also carry its CG and CP, clusters and adapters, or be built from an uploaded `.ork`, `.rkt` or `.CDX1`. | Your design: every part, with the engine's mass, CG and drag. |
+| **The physics** | A quick simulation on the original RASP algorithms: one fixed drag coefficient, no wind, stopping at apogee. The air cools and gravity weakens with altitude. Transonic drag rise is not modeled, so a flight past Mach 0.9 is marked as likely too high. | The engine's full flight simulation (OpenRocket's, or Astra's): drag that changes with speed, wind and turbulence, the atmosphere, through recovery to landing. |
 | **The launch** | Temperature, base altitude, guide length and a stable velocity. | The simulation's own launch conditions: rail or rod, site, weather and wind profile. |
 | **Motors per run** | Every motor that fits and passes the filters. | Up to 8, ticked from the filtered list. |
-| **Filters** | Impulse class, motor type, manufacturer, out of production. | Impulse class, manufacturer, total impulse, diameter and fit, plugged, out of production, average and max thrust, burn time, weights, length, Isp, and thrust-to-weight for your rocket. |
-| **Results** | Liftoff weight, launch speed, max velocity, max acceleration, apogee, time to apogee, optimal delay. | Those, plus stability margin and thrust-to-weight at launcher exit, deployment and landing speeds, and each motor flown at the delay it offers nearest its best one. |
-| **Safety** | Flags motors with too little initial thrust for the weight, with notes when the 5:1 ratio or minimum velocity could not be checked. | The warnings a normal run gives: exit speed against your minimum, margin at exit, deployment speed, and the engine's flight warnings. NAR and Tripoli launch limits refuse a flight outright. |
+| **Filters** | Impulse class, motor type, manufacturer, out of production, favorite motors. A saved rocket can take several values of each. | Impulse class, manufacturer, total impulse, diameter, fit (by the bore and the room ahead of the mount), plugged, sparky, source (catalog or imported), out of production, average and max thrust, burn time, weights, length, Isp, and thrust-to-weight for your rocket. |
+| **Results** | Liftoff weight, thrust-to-weight, launch speed, max velocity, max acceleration, apogee, time to apogee, optimal delay, and each motor's max Mach. | Those, plus stability margin and thrust-to-weight at launcher exit, deployment and landing speeds, and each motor flown at the delay it offers nearest its best one. |
+| **Safety** | Flags motors with too little initial thrust for the weight, with notes when the 5:1 ratio or minimum velocity could not be checked. On a saved rocket with its CG and CP, motors that leave it unstable at liftoff (the CG less than one caliber, or a tenth of the length, ahead of the CP) fail too. | The warnings a normal run gives: exit speed against your minimum, margin at exit, deployment speed, and the engine's flight warnings. NAR and Tripoli launch limits refuse a flight outright. |
 | **Keeping a result** | | **Use** turns a row into a flight configuration and a simulation of it. |
-| **Saved rockets** | Rockets saved to an account, and a list of other users' public rockets. | Designs saved in the browser's design library; share one by sending the `.ork`. |
+| **Saved rockets** | Rockets saved to an account, from the form or an uploaded design file, and a list of other users' public rockets. | Designs saved in the browser's design library; share one by sending the `.ork`. |
 
 ## What ThrustCurve.org has
 
@@ -43,13 +43,14 @@ ThrustCurve.org's **Match a Rocket** and this app's **[motor guide](./motors.md#
 | **Contributing motor data** (from a certifying body, a manufacturer or a user) | Not available. The app reads the data ThrustCurve.org publishes. |
 | **TCtracer**, to trace a thrust curve from a graph image | Not available. Import an `.eng` or `.rse` file. |
 | **Search/Download API** | Not available. The app works from the synced catalog. |
-| **Search by flame, smoke, case, propellant, Class 1 (under 125 g), HazMat exempt and CSFM approved** | Not available. The catalog does not carry those fields; the propellant and whether a motor is sparky show in its detail. |
+| **Search by flame, smoke, case, propellant, Class 1 (under 125 g), HazMat exempt and CSFM approved** | Not available, apart from sparky: the motor picker, the Motor Dashboard and the motor guides can keep only sparky motors or leave them out. The catalog does not carry the other fields; the propellant shows in a motor's detail. |
 | **Search by motor type** (single use, reload, hybrid) | Not a filter. The type shows in a motor's detail and as a Motor Dashboard column. |
 | **Most popular, recently viewed and latest updates** | A banner says when a refreshed catalog arrives, with how many motors are new and how many were removed. |
 | **Certification, manufacturer and statistics pages** | Not available. The [Glossary](./glossary.md) covers the terms. |
 | **Manufacturer file sets** to download | Not available. |
 | **Accounts, saved and public rockets** | Not available. Nothing here needs an account. |
 | **Every fitting motor in one guide run** | Up to 8 per run, picked from the filtered list. |
+| **Your saved rockets on each motor's page** (which ones it fits, with a quick altitude and speed, and the design file to download with that motor in it, or to open in MMRocket Sim) | Not available. Open the `.ork`, `.rkt` or `.CDX1` here and pick the motor in the app, or fly candidates in the motor guide. |
 
 ## What AstraRocket has
 
@@ -60,7 +61,7 @@ ThrustCurve.org's **Match a Rocket** and this app's **[motor guide](./motors.md#
 | **Results past apogee** | Deployment speed, landing speed and where it came down, with the engine's warnings for each motor. |
 | **Each motor at a delay it offers** | Flown again at the charge nearest its best delay, so the deployment speed is the one that charge gives. |
 | **Keeping a motor** | **Use** makes a configuration and a simulation from a guide row, as one undo step. |
-| **Filters ThrustCurve.org's search does not have** | Total impulse, burn time, total and propellant weight, length, Isp, and thrust-to-weight worked out from your rocket, including the motors in other mounts and every motor in a cluster. |
+| **Filters ThrustCurve.org's search does not have** | Total impulse, total and propellant weight, Isp, and thrust-to-weight worked out from your rocket, including the motors in other mounts and every motor in a cluster. |
 | **Motor Dashboard** | Overlay thrust curves to compare them, or combine motors into one cluster curve. |
 | **Imported motors fly** | An `.eng` or `.rse` file becomes a motor you can pick and fly, saved in the browser. |
 | **Offline, with no account** | The catalog and its curves come with the app. |

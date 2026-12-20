@@ -259,10 +259,11 @@ En una pantalla ancha, los controles están a la izquierda, el mapa en el centro
 
 **2D** y **3D**, en la esquina del mapa, eligen cómo verlo. **3D** abre aquí la [ruta 3D](#landscape) con su cámara **Paisaje**, con las zonas, una bandera en el aterrizaje de cada hora y los colores de los peligros sobre el terreno, y todo lo demás que ofrece la ruta 3D: las otras cámaras, la reproducción, las **Flechas de viento**. Activa las imágenes de **Satélite** (salvo que ya hayas elegido una capa) y el **Terreno**. Tu elección se recuerda, junto con la capa del mapa y el terreno.
 
-**Bajo los aterrizajes** da la parte de los aterrizajes que cae sobre agua, carreteras, vías férreas, líneas eléctricas, árboles, aerogeneradores y terreno empinado. No es una comprobación de seguridad.
+**Bajo los aterrizajes** da la parte de los aterrizajes que cae sobre agua, carreteras, vías férreas, líneas eléctricas, árboles, aerogeneradores y terreno empinado, como hace el [estimador de aterrizaje](./tools.md#landing-estimator), y con los mismos límites: no es una comprobación de seguridad.
 
 - Solo cambian el viento y su turbulencia. El cohete, su motor y su recuperación son los mismos en todos los vuelos, así que la dispersión real es mayor.
 - Los vuelos aterrizan en terreno llano a la altura de la rampa.
+- El viento es el del conjunto en la más cercana de sus horas, de tres en tres, que el resultado nombra. La temperatura y la presión son las de la propia simulación.
 - Los vientos por encima de los límites de seguridad no se vuelan, y el resultado dice cuántos son.
 - El conjunto cubre Europa, Norteamérica, Australia y Nueva Zelanda, desde unos meses atrás hasta unos diez días por delante.
 
