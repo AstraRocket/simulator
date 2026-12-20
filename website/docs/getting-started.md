@@ -2,6 +2,20 @@
 title: "Getting Started"
 sidebar_position: 5
 ---
+## What you can do {#what-you-can-do}
+
+- **Design a rocket** from components and watch its CG, CP and stability update as you edit, in 2D, 3D and an aerodynamics view. See [Designing a Rocket](./designing-a-rocket.md).
+- **Pick motors** from about 1,150 real thrust curves, compare them on the Motor Dashboard, or let the motor guide fly a set of candidates and rank them. See [Motors](./motors.md).
+- **Simulate flights** on OpenRocket's engine, or on AstraRocket's own Astra engine *(beta)* and its MMRocket model, with forecast weather, wind aloft and saved launch sites. See [Running a Simulation](./running-a-simulation.md).
+- **Read the results**: flight charts, a ground track over satellite imagery, a 3D flight path you can play back and record as a video, the landing zone and a flight card to print. See [Views & Analysis](./views-and-analysis.md).
+- **Optimize a design** for apogee, speed, stability or landing distance, and chart flight variables of your own. See [Rocket Optimization](./optimization.md) and [Custom Expressions](./custom-expressions.md).
+- **Fly a rocket you have not designed** on the **Benchtop** tab, from its size, mass, CG and fins. See [Benchtop](./benchtop.md).
+- **Answer quick questions with no design**: ejection charge, fin flutter, landing estimate, parachute size and the Photo Studio, on the **Tools** tab. See [Tools](./tools.md).
+- **Open and save files**: OpenRocket `.ork` and RockSim `.rkt` both ways, plus RASAero II, a PDF design report with fin templates, 3D print files, CSV and KML. See [Files & Exports](./files-and-exports.md).
+- **Work anywhere**: on a phone or a desktop, offline after the first visit, in ten languages, with no account. See [Offline & Installing](./offline-and-installing.md).
+
+Everything else is on the **[Features](./features.md)** page.
+
 ## Open the app
 
 AstraRocket runs in your web browser: **there's nothing to install**. Open **[https://astrarocket.github.io/simulator/](https://astrarocket.github.io/simulator/)** and you're ready. It works on desktop and mobile; a modern browser (Chrome, Firefox, Safari, Edge) is all you need.
@@ -33,13 +47,14 @@ To see the full report, open menu → **Browser compatibility**. It shows a scor
 
 ## The layout
 
-On a desktop the workbench is five **tabs**, in the top bar beside the app name. Each one lays the window out the way its own job needs, rather than all of them sharing one fixed grid:
+On a desktop the workbench is six **tabs**, in the top bar beside the app name. Each one lays the window out the way its own job needs, rather than all of them sharing one fixed grid:
 
 - **Design.** The component tree on the left, the rocket view in the center, the selected part's editor on the right. That third column needs a window at least 1536px wide, which most laptops are not; in a narrower window the editor opens as a dialog over the drawing instead, with the same fields in the same units.
 - **Configurations.** The design's [flight configurations](./flight-configurations.md): which motors fly, with which delays and which recovery.
 - **Simulations.** The table of runs across the full width, with the selected simulation's editor (name, the configuration it flies, launch setup, options) on the right.
 - **Results.** The flight charts, ground track and 3D path in the center, the run's numbers on the right. It appears once a simulation has produced a result, and a finished run takes you straight to it.
-- **Tools.** [Quick answers that need no design](./tools.md): a landing estimate, a rail exit check and parachute sizing.
+- **Benchtop.** [Fly a rocket you have not designed](./benchtop.md), from its size, mass, CG, motor mount and fins.
+- **Tools.** [Quick answers that need no design](./tools.md): an ejection charge, fin flutter, a landing estimate, the Motor Dashboard, parachute sizing and the Photo Studio.
 
 The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Flight · 3D path · Ground track · Environment on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
 
@@ -56,7 +71,8 @@ On a **phone** the same areas become tabs along the bottom, because there is no 
 - **Config**: the flight configurations.
 - **Simulate**: configuration, launch setup, **Run**, and the result summary.
 - **Results**: the run's numbers (apogee, rail or rod exit, max speed, landing, downrange …) with the flight charts and the 3D flight path below them. It appears once a simulation has produced a result, and a finished run takes you straight to it.
-- **Tools**: the landing estimator, rail exit check and parachute sizing.
+- **Benchtop**: the same Benchtop form as on a desktop.
+- **Tools**: the same tools as on a desktop.
 
 The components panel is desktop-only, so a phone cannot add, reorder or delete parts. It can edit the ones a design already has: tap a part in the **Sketch** view and its editor opens as a dialog. Three things belong to the components panel, so they are not offered on a phone: **Custom Parts**, since a saved part is applied through a component, **Custom Materials**, since changing a design material changes its parts, and the **rocket's name and configuration**, since naming a design is part of building it. All three are also hidden while the drawing is maximized, along with the panel.
 

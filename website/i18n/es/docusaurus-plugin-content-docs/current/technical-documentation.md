@@ -2,7 +2,7 @@
 title: "Documentación técnica"
 sidebar_position: 3
 ---
-AstraRocket ejecuta **el propio núcleo de física de OpenRocket**: la aerodinámica, la masa y el CG y la integración del vuelo son código de OpenRocket, no una reimplementación (consulta [Arquitectura e interioridades](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). Así que, para *cómo funciona la física*, la referencia es la documentación técnica de OpenRocket, y aquí no se repite nada de ella.
+Por defecto, AstraRocket ejecuta **el propio núcleo de física de OpenRocket**: la aerodinámica, la masa y el CG y la integración del vuelo son código de OpenRocket, no una reimplementación (consulta [Arquitectura e interioridades](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). Así que, para *cómo funciona la física*, la referencia es la documentación técnica de OpenRocket, y aquí no se repite nada de ella. El motor **Astra** *(beta)* es una reimplementación propia de AstraRocket de los mismos modelos, comprobada frente a OpenRocket en cada cifra; sus documentos están [más abajo](#what-is-specific-to-astrarocket).
 
 ## Documentación técnica de OpenRocket {#openrocket-technical-documentation}
 
@@ -25,8 +25,11 @@ La **[página de recursos del wiki](https://github.com/openrocket/openrocket/wik
 
 ## Qué es propio de AstraRocket {#what-is-specific-to-astrarocket}
 
-Un documento es específico de AstraRocket:
+Estos documentos son específicos de AstraRocket:
 
 - **[Arquitectura e interioridades](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)**: qué partes del núcleo de OpenRocket se extrajeron, la compilación con TeaVM a WebAssembly y JavaScript, y el puñado de parches de compatibilidad aplicados al núcleo.
+- **[El motor Astra](https://github.com/AstraRocket/engine-astra)**: el motor propio de AstraRocket, un núcleo en Rust compilado a WebAssembly, y cómo se compila y se comprueba.
+- **[Diferencias conocidas con OpenRocket](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md)**: cada diferencia entre Astra y OpenRocket de escritorio que no es un error, con su motivo y lo que afecta.
+- **[Revisiones de mmrocket-sim](https://github.com/AstraRocket/engine-astra/blob/HEAD/MMROCKET-SIM.md)**: qué tomó el modelo MMRocket de Astra de cada revisión de mmrocket-sim, y cómo.
 
 AstraRocket es un proyecto independiente y no está afiliado a OpenRocket.

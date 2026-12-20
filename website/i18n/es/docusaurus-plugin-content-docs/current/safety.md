@@ -2,7 +2,7 @@
 title: "Seguridad"
 sidebar_position: 14
 ---
-AstraRocket es una herramienta de diseño y simulación. No es una autoridad en seguridad, y una simulación no es una hoja de vuelo. Esta página explica qué significan los números, qué no cubre el modelo y qué comprobar antes de volar.
+AstraRocket es una herramienta de diseño y simulación. No es una autoridad en seguridad, y una simulación no es un permiso para volar. Esta página explica qué significan los números, qué no cubre el modelo y qué comprobar antes de volar.
 
 ## Qué es un resultado de simulación {#what-a-simulation-result-is}
 
@@ -12,21 +12,23 @@ Trata el apogeo, el margen de estabilidad, la velocidad de apertura, la velocida
 
 ## Qué hace el modelo {#what-the-model-does}
 
-La física es el propio núcleo de OpenRocket, compilado para ejecutarse en tu navegador. Sus cifras estáticas se comprueban contra el mismo núcleo ejecutándose en una JVM y coinciden salvo por el redondeo de la última cifra. Sus vuelos coinciden con esa ejecución en la JVM dentro de una pequeña tolerancia, y con OpenRocket original sin modificar en cada evento de vuelo. Calcula:
+Por defecto, la física es el propio núcleo de OpenRocket, compilado para ejecutarse en tu navegador. Sus cifras estáticas se comprueban contra el mismo núcleo ejecutándose en una JVM y coinciden salvo por el redondeo de la última cifra. Sus vuelos coinciden con esa ejecución en la JVM dentro de una pequeña tolerancia, y con OpenRocket original sin modificar en cada evento de vuelo. Calcula:
 
 - La **aerodinámica** por el método Barrowman extendido, que da el CP, la resistencia y la estabilidad.
 - La **masa y el CG** a partir de la geometría de cada pieza por la densidad de su material, más cualquier [anulación](#before-you-fly) que introduzcas.
-- El **vuelo** como movimiento de cuerpo rígido integrado con RK4, gobernado por la curva de empuje real del motor que elegiste.
+- El **vuelo** como movimiento de cuerpo rígido integrado con Runge-Kutta (RK6 por defecto), gobernado por la curva de empuje real del motor que elegiste.
 - La **atmósfera** como el modelo estándar ISA, con tu propia temperatura, presión y humedad, o como una atmósfera pronosticada que cambia con la altitud (consulta [Ejecutar una simulación](./running-a-simulation.md)), con un modelo de gravedad WGS o constante y una Tierra plana, esférica o WGS84.
 - El **viento** como una media única con una desviación estándar de ráfagas, o como un perfil multinivel que cambia con la altitud, ambos con turbulencia de ruido rosa.
 
-La aplicación también muestra los avisos de vuelo del propio núcleo: apertura a alta velocidad, un principal que se abre demasiado rápido o demasiado lento, un piloto que se abre demasiado lento, un piloto sin principal, ausencia de sistema de recuperación, una apertura estando aún en la guía, un volteo con el motor encendido, etapas que se separan fuera de orden o antes de tiempo, un evento después del aterrizaje, un ángulo de ataque grande, y vuelo supersónico donde el método aerodinámico pasa a ser aproximado. Revisa estos avisos antes de volar.
+Con el [motor Astra](./settings.md#engine), las mismas cifras salen del núcleo propio de AstraRocket, comprobado frente a OpenRocket en cada cifra; sus pequeñas diferencias conocidas están en [DIVERGENCE.md](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md). Dos opciones cambian la propia aerodinámica: el [modelo MMRocket](./settings.md#flight-model) con Astra, y los [datos aerodinámicos propios](./running-a-simulation.md#custom-aero), cuya tabla sustituye la resistencia, la estabilidad o ambas calculadas.
+
+La aplicación también muestra los avisos de vuelo del propio núcleo: apertura a alta velocidad, un principal que se abre demasiado rápido o demasiado lento, un piloto que se abre demasiado lento, un piloto sin principal, ausencia de sistema de recuperación, una apertura estando aún en la guía, un volteo con el motor encendido, etapas que se separan fuera de orden o antes de tiempo, un evento después del aterrizaje, un ángulo de ataque grande, y vuelo supersónico donde el método aerodinámico pasa a ser aproximado. Con Astra avisa también cuando una etapa se separa mientras un motor de ella o de debajo sigue encendido. Revisa estos avisos antes de volar.
 
 ## Qué no sabe el modelo {#what-the-model-does-not-know}
 
 El modelo no tiene en cuenta lo siguiente:
 
-- **El aleteo (flutter) de las aletas.** No hay ningún modelo aeroelástico en el motor de física. Una aleta puede ser perfectamente estable en la simulación y romperse a Mach 0,8 en vuelo. La rigidez de las aletas, su fijación y su margen de flutter dependen de ti.
+- **El aleteo (flutter) de las aletas.** No hay ningún modelo aeroelástico en el motor de física. Una aleta puede ser perfectamente estable en la simulación y romperse a Mach 0,8 en vuelo. La rigidez de las aletas, su fijación y su margen de flutter dependen de ti. La herramienta [Flameo de aletas](./tools.md#fin-flutter), que también se abre desde el editor de un juego de aletas, da una velocidad de flameo y un margen aproximados (NACA TN 4197) fuera de la simulación.
 - **La resistencia estructural.** El cohete es un cuerpo rígido. Nada comprueba si el fuselaje sobrevive al max-Q, a una apertura brusca o a un desgarro del tubo.
 - **El inflado del paracaídas.** La resistencia de un dispositivo de recuperación se activa en su evento de apertura, tras el retardo que hayas fijado. Ni el transitorio de inflado del velamen ni la carga de choque de apertura se calculan. La aplicación te avisa de una apertura rápida en lugar de decirte qué le hace al tubo.
 - **La variación del motor.** La curva de empuje es una curva de certificación, no tu motor el día del lanzamiento. La dispersión entre lotes, la temperatura del propelente, la edad y el almacenamiento mueven el número real.
@@ -83,4 +85,4 @@ La aplicación modela motores a partir de curvas de empuje publicadas, y puede i
 
 ## Si un número parece equivocado {#if-a-number-looks-wrong}
 
-Si la aplicación discrepa del OpenRocket de escritorio, o de un vuelo que realmente hiciste, merece la pena informarlo: las diferencias frente al programa de escritorio se tratan como errores, porque el motor está pensado para coincidir con él. Consulta [Contribuir](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md).
+Si la aplicación discrepa del OpenRocket de escritorio, o de un vuelo que realmente hiciste, merece la pena informarlo: las diferencias frente al programa de escritorio con el modelo de OpenRocket se tratan como errores, porque el motor está pensado para coincidir con él. El modelo MMRocket difiere a propósito, y las pequeñas diferencias conocidas de Astra están en [DIVERGENCE.md](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md). Consulta [Contribuir](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md).

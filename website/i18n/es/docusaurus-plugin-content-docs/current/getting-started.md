@@ -2,6 +2,20 @@
 title: "Primeros pasos"
 sidebar_position: 5
 ---
+## Qué puedes hacer {#what-you-can-do}
+
+- **Diseñar un cohete** a partir de componentes y ver cómo su CG, CP y estabilidad se actualizan mientras editas, en 2D, en 3D y en una vista aerodinámica. Consulta [Diseñar un cohete](./designing-a-rocket.md).
+- **Elegir motores** entre unas 1.150 curvas de empuje reales, compararlos en el Panel de motores o dejar que la guía de motores vuele un grupo de candidatos y los ordene. Consulta [Motores](./motors.md).
+- **Simular vuelos** con el motor de cálculo de OpenRocket, o con Astra *(beta)*, el propio de AstraRocket, y su modelo MMRocket, con el tiempo previsto, el viento en altura y lugares de lanzamiento guardados. Consulta [Ejecutar una simulación](./running-a-simulation.md).
+- **Leer los resultados**: gráficas de vuelo, una traza en tierra sobre imágenes de satélite, una trayectoria 3D que puedes reproducir y grabar en vídeo, la zona de aterrizaje y una ficha de vuelo para imprimir. Consulta [Vistas y análisis](./views-and-analysis.md).
+- **Optimizar un diseño** para el apogeo, la velocidad, la estabilidad o la distancia de aterrizaje, y representar variables de vuelo propias. Consulta [Optimización del cohete](./optimization.md) y [Expresiones personalizadas](./custom-expressions.md).
+- **Volar un cohete que no has diseñado** en la pestaña **Banco**, a partir de su tamaño, masa, CG y aletas. Consulta [Banco](./benchtop.md).
+- **Responder preguntas rápidas sin diseño**: carga de eyección, flameo de aletas, estimación del aterrizaje, tamaño del paracaídas y el Estudio fotográfico, en la pestaña **Herramientas**. Consulta [Herramientas](./tools.md).
+- **Abrir y guardar archivos**: `.ork` de OpenRocket y `.rkt` de RockSim en ambos sentidos, además de RASAero II, un informe de diseño en PDF con plantillas de aletas, archivos para impresión 3D, CSV y KML. Consulta [Archivos y exportaciones](./files-and-exports.md).
+- **Trabajar en cualquier sitio**: en un teléfono o un ordenador, sin conexión después de la primera visita, en diez idiomas y sin cuenta. Consulta [Sin conexión e instalación](./offline-and-installing.md).
+
+Todo lo demás está en la página de **[Características](./features.md)**.
+
 ## Abre la aplicación {#open-the-app}
 
 AstraRocket se ejecuta en tu navegador: **no hay nada que instalar**. Abre **[https://astrarocket.github.io/simulator/](https://astrarocket.github.io/simulator/)** y ya está. Funciona en ordenador y en móvil; solo necesitas un navegador moderno (Chrome, Firefox, Safari, Edge).
@@ -33,13 +47,14 @@ Para ver el informe completo, abre menú → **Compatibilidad con navegadores**.
 
 ## La disposición {#the-layout}
 
-En un ordenador el banco de trabajo son cinco **pestañas**, en la barra superior junto al nombre de la aplicación. Cada una organiza la ventana como su propia tarea necesita, en vez de compartir todas una única cuadrícula fija:
+En un ordenador el banco de trabajo son seis **pestañas**, en la barra superior junto al nombre de la aplicación. Cada una organiza la ventana como su propia tarea necesita, en vez de compartir todas una única cuadrícula fija:
 
 - **Diseño.** El árbol de componentes a la izquierda, la vista del cohete en el centro y el editor de la pieza seleccionada a la derecha. Esa tercera columna necesita una ventana de al menos 1536px de ancho, más de lo que tienen la mayoría de los portátiles; en una ventana más estrecha el editor se abre como un diálogo sobre el dibujo, con los mismos campos y las mismas unidades.
 - **Configuraciones.** Las [configuraciones de vuelo](./flight-configurations.md) del diseño: qué motores vuelan, con qué retardos y con qué recuperación.
 - **Simulaciones.** La tabla de ejecuciones a todo lo ancho, con el editor de la simulación seleccionada (nombre, la configuración que vuela, configuración de lanzamiento, opciones) a la derecha.
 - **Resultados.** Las gráficas de vuelo, la traza en tierra y la trayectoria 3D en el centro, y los números de la ejecución a la derecha. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
-- **Herramientas.** [Respuestas rápidas que no necesitan un diseño](./tools.md): una estimación del aterrizaje, una comprobación de la salida del raíl y el dimensionado de paracaídas.
+- **Banco.** [Vuela un cohete que no has diseñado](./benchtop.md), a partir de su tamaño, masa, CG, soporte del motor y aletas.
+- **Herramientas.** [Respuestas rápidas que no necesitan un diseño](./tools.md): una carga de eyección, el flameo de aletas, una estimación del aterrizaje, el Panel de motores, el dimensionado de paracaídas y el Estudio fotográfico.
 
 La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Vuelo · Ruta 3D · Traza en tierra · Entorno en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
 
@@ -56,7 +71,8 @@ En un **teléfono** las mismas áreas pasan a ser pestañas en la parte inferior
 - **Config.**: las configuraciones de vuelo.
 - **Simular**: configuración de vuelo, configuración del lanzamiento, **Ejecutar** y el resumen de resultados.
 - **Resultados**: los números de la ejecución (apogeo, salida del raíl o de la varilla, velocidad máxima, aterrizaje, alcance …) con las gráficas de vuelo y la trayectoria 3D debajo. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
-- **Herramientas**: el estimador de aterrizaje, la salida del raíl y el dimensionado de paracaídas.
+- **Banco**: el mismo formulario de Banco que en un ordenador.
+- **Herramientas**: las mismas herramientas que en un ordenador.
 
 El panel de componentes es solo de escritorio, así que un teléfono no puede añadir, reordenar ni borrar piezas. Sí puede editar las que el diseño ya tiene: toca una pieza en la vista **Croquis** y su editor se abre como un diálogo. Tres cosas pertenecen al panel de componentes, así que no se ofrecen en un teléfono: **Piezas personalizadas**, porque una pieza guardada se aplica a través de un componente, **Materiales personalizados**, porque cambiar un material del diseño cambia sus piezas, y el **nombre y la configuración del cohete**, porque poner nombre a un diseño es parte de construirlo. Las tres también se ocultan mientras el dibujo está maximizado, junto con el panel.
 

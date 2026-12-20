@@ -2,7 +2,7 @@
 title: "Safety"
 sidebar_position: 14
 ---
-AstraRocket is a design and simulation tool. It is not a safety authority, and a simulation is not a flight card. This page explains what the numbers mean, what the model does not cover, and what to check before you fly.
+AstraRocket is a design and simulation tool. It is not a safety authority, and a simulation is not a clearance to fly. This page explains what the numbers mean, what the model does not cover, and what to check before you fly.
 
 ## What a simulation result is
 
@@ -12,7 +12,7 @@ Treat apogee, stability margin, deployment speed, descent rate and landing dista
 
 ## What the model does
 
-The physics is OpenRocket's own core, compiled to run in your browser. Its static figures are checked against the same core running on a JVM and match apart from rounding in the last digit. Its flights agree with that JVM run within a small tolerance, and with unmodified upstream OpenRocket on every flight event. It computes:
+By default the physics is OpenRocket's own core, compiled to run in your browser. Its static figures are checked against the same core running on a JVM and match apart from rounding in the last digit. Its flights agree with that JVM run within a small tolerance, and with unmodified upstream OpenRocket on every flight event. It computes:
 
 - **Aerodynamics** by the Extended Barrowman method, giving CP, drag and stability.
 - **Mass and CG** from each part's geometry times its material density, plus any [overrides](#before-you-fly) you enter.
@@ -20,13 +20,15 @@ The physics is OpenRocket's own core, compiled to run in your browser. Its stati
 - **Atmosphere** as the ISA standard model, your own temperature, pressure and humidity, or a forecast atmosphere that changes with altitude (see [Running a Simulation](./running-a-simulation.md)), with a WGS or constant gravity model and a flat, spherical or WGS84 earth.
 - **Wind** as either a single average with a gust standard deviation, or a multi-level profile that changes with altitude, both carrying pink-noise turbulence.
 
-The app also raises the kernel's own flight warnings: high-speed deployment, a main that opens too fast or too slow, a drogue that opens too slowly, a drogue with no main, no recovery device at all, a deployment while still on the launcher, a tumble while the motor is burning, stages that separate out of order or early, an event after landing, a large angle of attack, and supersonic flight where the aerodynamic method becomes approximate. Check these warnings before you fly.
+On the [Astra engine](./settings.md#engine) the same figures come from AstraRocket's own kernel, checked against OpenRocket on every figure; its known small differences are listed in [DIVERGENCE.md](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md). Two choices change the aerodynamics themselves: the [MMRocket model](./settings.md#flight-model) on Astra, and [custom aerodynamic data](./running-a-simulation.md#custom-aero), whose table replaces the computed drag, stability or both.
+
+The app also raises the kernel's own flight warnings: high-speed deployment, a main that opens too fast or too slow, a drogue that opens too slowly, a drogue with no main, no recovery device at all, a deployment while still on the launcher, a tumble while the motor is burning, stages that separate out of order or early, an event after landing, a large angle of attack, and supersonic flight where the aerodynamic method becomes approximate. On Astra it also warns when a stage separates while a motor in it or below it is still burning. Check these warnings before you fly.
 
 ## What the model does not know
 
 The model does not account for the following:
 
-- **Fin flutter.** There is no aeroelastic model anywhere in the engine. A fin can be perfectly stable in simulation and break off at Mach 0.8 in flight. Fin stiffness, attachment and flutter margin are up to you.
+- **Fin flutter.** There is no aeroelastic model anywhere in the engine. A fin can be perfectly stable in simulation and break off at Mach 0.8 in flight. Fin stiffness, attachment and flutter margin are up to you. The [Fin flutter](./tools.md#fin-flutter) tool, also opened from a fin set's editor, gives a rough flutter speed and margin (NACA TN 4197) outside the simulation.
 - **Structural strength.** The rocket is a rigid body. Nothing checks whether the airframe survives max-Q, a hard deployment, or a zipper.
 - **Parachute inflation.** A recovery device's drag switches on at its deployment event, after the delay you set. The canopy's inflation transient and the opening shock load are not computed. The app warns you about a fast deployment instead of telling you what it does to the tube.
 - **Motor variation.** The thrust curve is one certification curve, not your motor on launch day. Lot-to-lot spread, propellant temperature, age and storage all move the real number.
@@ -83,4 +85,4 @@ The app models motors from published thrust curves, and can import a curve you m
 
 ## If a number looks wrong
 
-If the app disagrees with desktop OpenRocket, or with a flight you actually flew, that is worth reporting: differences against the desktop program are treated as bugs, because the engine is meant to match it. See [CONTRIBUTING.md](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md).
+If the app disagrees with desktop OpenRocket, or with a flight you actually flew, that is worth reporting: differences against the desktop program on OpenRocket's model are treated as bugs, because the engine is meant to match it. The MMRocket model differs on purpose, and Astra's known small differences are in [DIVERGENCE.md](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md). See [CONTRIBUTING.md](https://github.com/AstraRocket/simulator/blob/HEAD/CONTRIBUTING.md).

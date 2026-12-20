@@ -2,7 +2,7 @@
 title: "Technical Documentation"
 sidebar_position: 3
 ---
-AstraRocket runs **OpenRocket's own physics kernel**: the aerodynamics, mass/CG and flight integration are OpenRocket's code, not a reimplementation (see [Architecture & internals](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). So for *how the physics works*, OpenRocket's own technical documentation is the reference, and nothing here restates it.
+By default AstraRocket runs **OpenRocket's own physics kernel**: the aerodynamics, mass/CG and flight integration are OpenRocket's code, not a reimplementation (see [Architecture & internals](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). So for *how the physics works*, OpenRocket's own technical documentation is the reference, and nothing here restates it. The **Astra** engine *(beta)* is AstraRocket's own reimplementation of the same models, checked against OpenRocket on every figure; its documents are listed [below](#what-is-specific-to-astrarocket).
 
 ## OpenRocket technical documentation
 
@@ -25,8 +25,11 @@ OpenRocket's **[Resources wiki page](https://github.com/openrocket/openrocket/wi
 
 ## What is specific to AstraRocket
 
-One document is specific to AstraRocket:
+These documents are specific to AstraRocket:
 
 - **[Architecture & internals](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)**: which parts of the OpenRocket core were extracted, the TeaVM compilation to WebAssembly and JavaScript, and the handful of compatibility patches applied to the kernel.
+- **[The Astra engine](https://github.com/AstraRocket/engine-astra)**: AstraRocket's own engine, a Rust kernel compiled to WebAssembly, and how it is built and checked.
+- **[Known differences from OpenRocket](https://github.com/AstraRocket/engine-astra/blob/HEAD/DIVERGENCE.md)**: every difference between Astra and desktop OpenRocket that is not a bug, with the reason and what it affects.
+- **[mmrocket-sim reviews](https://github.com/AstraRocket/engine-astra/blob/HEAD/MMROCKET-SIM.md)**: what Astra's MMRocket model took from each mmrocket-sim review, and how.
 
 AstraRocket is an independent project and is not affiliated with OpenRocket.
