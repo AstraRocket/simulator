@@ -6,7 +6,7 @@ import { SECTION_TO_AIRFOIL } from './surface';
 import { bodyTubeRadius, noseConeAftRadius, num, positionOf, str } from '../../../tree/nodeProps';
 import { partLength, startFromPosition } from '../../../tree/position';
 import { FIN_DEFAULTS, KERNEL_DEFAULTS } from '../../../tree/kernelDefaults';
-import { finPlanformPoints, finSpan, trapezoidDims } from '../../../tree/finPlanform';
+import { finPlanformPoints, finPlanformSums, finSpan, trapezoidDims } from '../../../tree/finPlanform';
 import { isPlanarFinSet } from '../../../tree/tubefins';
 import { isAssembly } from '../../../tree/assembly';
 import { walkNodes } from '../../../tree/treeWalk';
@@ -30,17 +30,9 @@ function finPlanform(w: Cdx1Writer, fin: ComponentNode): Trapezoid {
   const first = pts[0] ?? [0, 0];
   const root = (pts.at(-1) ?? first)[0] - first[0];
   const height = finSpan(fin);
-  let area = 0;
-  let moment = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const [x0, y0] = pts[i]!;
-    const [x1, y1] = pts[(i + 1) % pts.length]!;
-    const cross = x0 * y1 - x1 * y0;
-    area += cross / 2;
-    moment += ((x0 + x1) * cross) / 6;
-  }
-  const centroidX = moment / area - first[0];
-  area = Math.abs(area);
+  const sums = finPlanformSums(pts);
+  const centroidX = sums.moment / sums.area - first[0];
+  const area = Math.abs(sums.area);
   const tip = Math.max(0, (2 * area) / height - root);
   const sweep = (3 * (root + tip) * centroidX - (root * root + root * tip + tip * tip)) / (root + 2 * tip);
   return { root, tip, sweep, height };

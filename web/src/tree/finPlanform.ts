@@ -78,15 +78,26 @@ export function finPlanformPoints(node: ComponentNode): [number, number][] | nul
   return null;
 }
 
-/** One side's area (m²). */
-export function finPlanformArea(pts: readonly (readonly [number, number])[]): number {
+/**
+ * An outline's signed area (m², positive counterclockwise) and its first moment about x = 0 (m³), by the shoelace
+ * formula. `moment / area` is the centroid's x.
+ */
+export function finPlanformSums(pts: readonly (readonly [number, number])[]): { area: number; moment: number } {
   let twice = 0;
+  let moment = 0;
   for (let i = 0; i < pts.length; i++) {
     const [x0, y0] = pts[i]!;
     const [x1, y1] = pts[(i + 1) % pts.length]!;
-    twice += x0 * y1 - x1 * y0;
+    const cross = x0 * y1 - x1 * y0;
+    twice += cross;
+    moment += ((x0 + x1) * cross) / 6;
   }
-  return Math.abs(twice) / 2;
+  return { area: twice / 2, moment };
+}
+
+/** One side's area (m²). */
+export function finPlanformArea(pts: readonly (readonly [number, number])[]): number {
+  return Math.abs(finPlanformSums(pts).area);
 }
 
 /** Freeform: `last.x - first.x` (`FreeformFinSet.length`), not the furthest-aft point. */

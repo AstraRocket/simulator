@@ -1,8 +1,7 @@
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/types';
-import { partLabel } from '../../../i18n/format';
+import type { RocketTree, StaticInfo } from '../../../engine/types';
 import type { ExportData } from '../../../services/exports/schematicExport.js';
 import { computeSchematicLayout, RULER_H, RULER_W } from './schematicLayout';
 import { ZOOM_IDENTITY, zoomStep, MAX_ZOOM, WHEEL_ZOOM_FACTOR } from '../zoom';
@@ -19,6 +18,7 @@ import { SchematicGrid, SchematicRulerLayer, type RulerSides } from './Schematic
 import { rulerSpan } from './rulerSpan';
 import { useSchematicDrag } from './useSchematicDrag';
 import { useElementResize } from '../../common/useElementResize';
+import { useSchematicLabels } from './useSchematicLabels';
 
 // Module scope so memo dependencies keep one identity.
 const DEFAULT_RULERS = { top: true, bottom: false, left: true, right: false };
@@ -97,10 +97,7 @@ export function TreeSchematic({
 
   const zoomBy = (f: number) => setZoom((z) => zoomStep(z, w / 2, h / 2, f, WHEEL_ZOOM.max));
 
-  // Namespaces clipPath ids: url(#id) resolves to the first match in the document.
-  const uid = useId().replace(/:/g, '');
-  const partName = useCallback((n: ComponentNode) => partLabel(t, n), [t]);
-  const typeTag = useCallback((type: string) => t(`schematic.tag.${type}`), [t]);
+  const { uid, partName, typeTag } = useSchematicLabels();
   // The hovered id is deliberately not an input: hover resolves from `extents`, not a rebuild.
   const { shapes, overlay, wires, clipDefs, extents } = useMemo(
     () =>

@@ -50,6 +50,12 @@ import { switchBackend } from '../../state/engineStore';
 
 const RULER_SIDES = ['top', 'bottom', 'left', 'right'] as const;
 
+/** The Warnings speeds, in SI: the rail exit minimum, then the recovery speed limits. */
+const SPEED_LIMITS = [
+  { key: 'railExitVelocityMin', label: 'settings.railExitMin', hint: 'settings.railExitMinHint' },
+  ...SPEED_WARNINGS,
+] as const;
+
 export function GeneralTab() {
   const { t } = useTranslation();
   const { settings, update } = useSettings();
@@ -428,18 +434,7 @@ export function SimTab() {
         onChange={(v) => setSim({ randomSeed: seedFromInput(v) })}
       />
       <SubHeading>{t('settings.warnings')}</SubHeading>
-      <NumRow
-        label={t('settings.railExitMin')}
-        hint={t('settings.railExitMinHint')}
-        unit={u.sym('velocity')}
-        step={u.step('velocity', 1)}
-        min={u.toUi('velocity', MIN_SPEED_LIMIT)}
-        value={u.toUi('velocity', settings.simulation.railExitVelocityMin)}
-        onChange={onSi(u.plain('velocity'), (si) =>
-          setSim({ railExitVelocityMin: si ?? DEFAULT_SETTINGS.simulation.railExitVelocityMin }),
-        )}
-      />
-      {SPEED_WARNINGS.map((w) => (
+      {SPEED_LIMITS.map((w) => (
         <NumRow
           key={w.key}
           label={t(w.label)}

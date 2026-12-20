@@ -189,23 +189,29 @@ export function tubeFinShapes(paint: Painter, at: PartPlace, child: ComponentNod
   }
 }
 
+/**
+ * Where a part standing `reach` off the body surface at `station` is drawn: the y at the surface and at its far side,
+ * the topmost of the two, and its drawn height (at least 1 px). It stands at its clocking `angle` from the part's +y,
+ * so the view roll and pod angles turn it with the part.
+ */
+function standOff(ctx: Painter['ctx'], at: PartPlace, station: number, reach: number, angle: number) {
+  const c = Math.cos(angle + at.turn);
+  const R = at.surfaceAt(station);
+  const inner = at.baseY - R * c * ctx.scale;
+  const outer = at.baseY - (R + reach) * c * ctx.scale;
+  return { inner, outer, top: Math.min(inner, outer), height: Math.max(1, Math.abs(outer - inner)) };
+}
+
 export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode): void {
   const { ctx, shapes, nextKey, noteHover, partLine } = paint;
-  const { pStart, pLen, baseY, turn, surfaceAt } = at;
-  const grab = paint.clickable(child);
   const len = num(child, 'length', KERNEL_DEFAULTS.fairing.length);
-  const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
   const { fore, aft } = fairingEnds(child);
-  const start = axialStart(child, len, pStart, pLen);
+  const start = axialStart(child, len, at.pStart, at.pLen);
   const X = ctx.x0 + start * ctx.scale;
-  // It stands at its clocking from the part's +y, as a lug does, so the view roll and pod angles turn it the same way.
-  const c = Math.cos(num(child, 'angleOffset', 0) + turn);
-  const R = surfaceAt(start);
-  const y0 = baseY - R * c * ctx.scale;
-  const yh = baseY - (R + hgt) * c * ctx.scale;
-  const yTop = Math.min(y0, yh);
+  const hgt = num(child, 'height', KERNEL_DEFAULTS.fairing.height);
+  const { inner: y0, outer: yh, top: yTop, height } = standOff(ctx, at, start, hgt, num(child, 'angleOffset', 0));
   const Xe = X + len * ctx.scale;
-  noteHover(child, X, yTop, Xe, yTop + Math.max(1, Math.abs(y0 - yh)));
+  noteHover(child, X, yTop, Xe, yTop + height);
   // Each end its own: a streamlined ramp over 0.3 of the length, a rounded corner, or a square edge.
   const ramp = 0.3 * len * ctx.scale;
   const corner = Math.min(8, len * ctx.scale * 0.25);
@@ -223,29 +229,27 @@ export function fairingShape(paint: Painter, at: PartPlace, child: ComponentNode
         ? `L ${Xe - corner} ${yh} Q ${Xe} ${yh} ${Xe} ${shoulder} L ${Xe} ${y0}`
         : `L ${Xe} ${yh} L ${Xe} ${y0}`;
   shapes.push(
-    <path key={nextKey()} d={`M ${X} ${y0} ${front} ${back} Z`} {...partLine(child, figureInk(child))} {...grab} />,
+    <path
+      key={nextKey()}
+      d={`M ${X} ${y0} ${front} ${back} Z`}
+      {...partLine(child, figureInk(child))}
+      {...paint.clickable(child)}
+    />,
   );
 }
 
 export function lugShape(paint: Painter, at: PartPlace, child: ComponentNode): void {
   const { ctx, shapes, nextKey, noteHover, partLine } = paint;
-  const { pStart, pLen, baseY, turn, surfaceAt } = at;
   const grab = paint.clickable(child);
   const t = child.type;
   // A rail button is 0-long in the kernel (RailButton.getInstanceBoundingBox), so it is centered.
   const btn = t === 'railbutton' ? railButtonSize(child) : null;
   const len = btn ? btn.diameter : num(child, 'length', KERNEL_DEFAULTS.launchlug.length);
   const reach = btn ? btn.reach : 2 * num(child, 'outerRadius', KERNEL_DEFAULTS.launchlug.outerRadius);
-  const station = axialStart(child, btn ? 0 : len, pStart, pLen);
+  const station = axialStart(child, btn ? 0 : len, at.pStart, at.pLen);
   const start = btn ? station - len / 2 : station;
-  const c = Math.cos(
-    num(child, 'angleOffset', KERNEL_DEFAULTS[t === 'railbutton' ? 'railbutton' : 'launchlug'].angleOffset) + turn,
-  );
-  const R = surfaceAt(station);
-  const yInner = baseY - R * c * ctx.scale;
-  const yOuter = baseY - (R + reach) * c * ctx.scale;
-  const yTop = Math.min(yInner, yOuter);
-  const h = Math.max(1, Math.abs(yOuter - yInner));
+  const angle = num(child, 'angleOffset', KERNEL_DEFAULTS[t === 'railbutton' ? 'railbutton' : 'launchlug'].angleOffset);
+  const { top: yTop, height: h } = standOff(ctx, at, station, reach, angle);
   noteHover(child, ctx.x0 + start * ctx.scale, yTop, ctx.x0 + (start + len) * ctx.scale, yTop + h);
   shapes.push(
     <rect

@@ -7,7 +7,7 @@ import { SpecItem } from './MotorDetail';
 import { keyOf } from '../../services/motors/motorKey';
 import { inUserUnit } from './motorFormat';
 import { withFixedUnit } from '../../i18n/format';
-import { ChartAxes, CHART_HEADROOM, LegendSwatch, SeriesPath, MotorSeries } from './chartAxes';
+import { ChartAxes, CHART_HEADROOM, LegendSwatch, ThrustFill, SeriesPath, MotorSeries } from './chartAxes';
 import { chartScales, linePath, baselineArea, seriesFor } from './chartScales';
 import { token } from '../common/colorTokens';
 import { fmtList } from '../../i18n/format';
@@ -39,12 +39,7 @@ function CombineChart({ combined, series }: { combined: Sample[]; series: MotorS
         role="img"
         aria-label={t('dash.combineChartAria', { names: fmtList(usable.map((s) => motorName(s.m))) })}
       >
-        <defs>
-          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={token('thrust')} stopOpacity="0.28" />
-            <stop offset="100%" stopColor={token('thrust')} stopOpacity="0.03" />
-          </linearGradient>
-        </defs>
+        <ThrustFill id={fillId} top={0.28} bottom={0.03} />
         <ChartAxes dims={dims} tMax={tMax} fMax={fMax} X={X} Y={Y} fScale={u.factor('force')} />
         <path d={area} fill={`url(#${fillId})`} />
         {usable.map((s) => (

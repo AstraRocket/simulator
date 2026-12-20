@@ -1,13 +1,12 @@
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { ComponentNode, RocketTree, StaticInfo } from '../../../engine/types';
-import { partLabel } from '../../../i18n/format';
+import { useMemo, useRef, useState } from 'react';
+import type { RocketTree, StaticInfo } from '../../../engine/types';
 import { computeSchematicLayout } from './schematicLayout';
 import { type MotorDims } from '../../../tree/partExtent';
 import { buildSchematicShapes } from './schematicShapes';
 import { SchematicDefs } from './SchematicDefs';
 import { StabilityOverlay } from './SchematicOverlay';
 import { useElementResize } from '../../common/useElementResize';
+import { useSchematicLabels } from './useSchematicLabels';
 
 const NO_RULERS = { top: false, bottom: false, left: false, right: false };
 const noHover = () => {};
@@ -24,7 +23,6 @@ export function SchematicPreview({
   /** px */
   maxHeight?: number;
 }) {
-  const { t } = useTranslation();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(360);
   useElementResize(wrapRef, (_r, el) => {
@@ -36,9 +34,7 @@ export function SchematicPreview({
     [tree, info, cw, maxHeight],
   );
   const { chain, vHalf, w, h, scale, ctx } = layout;
-  const uid = useId().replace(/:/g, '');
-  const partName = useCallback((n: ComponentNode) => partLabel(t, n), [t]);
-  const typeTag = useCallback((type: string) => t(`schematic.tag.${type}`), [t]);
+  const { uid, partName, typeTag } = useSchematicLabels();
   const { shapes, overlay, wires, clipDefs } = useMemo(
     () =>
       buildSchematicShapes({ chain, ctx, scale, w, h, roll: 0, uid, motors, setHoverId: noHover, partName, typeTag }),

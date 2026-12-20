@@ -5,8 +5,15 @@ import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('../..', import.meta.url));
 const eslint = new ESLint({ cwd });
 
+// The resolved config, or a failed test: ESLint returns undefined for a file it ignores.
+const configFor = async (rel: string) => {
+  const cfg = await eslint.calculateConfigForFile(rel);
+  if (cfg === undefined) throw new Error(`no ESLint config resolves for ${rel}`);
+  return cfg;
+};
+
 beforeAll(async () => {
-  await eslint.calculateConfigForFile('src/main.tsx');
+  await configFor('src/main.tsx');
 }, 30_000);
 
 describe('the generated trees are outside the linter', () => {
@@ -24,7 +31,7 @@ describe('the generated trees are outside the linter', () => {
   it('lints the startup gate in public/ as an ES5 script', async () => {
     expect(await eslint.isPathIgnored('public/capability.js')).toBe(false);
     expect(await eslint.isPathIgnored('public/data/manifest.json')).toBe(true);
-    const cfg = await eslint.calculateConfigForFile('public/capability.js');
+    const cfg = await configFor('public/capability.js');
     expect(cfg.languageOptions?.ecmaVersion).toBe(5);
     expect(cfg.languageOptions?.sourceType).toBe('script');
     const [result] = await eslint.lintText('f(1,\n);\n', { filePath: 'public/capability.js' });
@@ -47,13 +54,13 @@ const severity = (rules: Record<string, unknown> | undefined, rule: string): num
 
 describe('the rules that are enabled are enabled on real files', () => {
   it('resolves the type-aware promise rules for a component', async () => {
-    const cfg = await eslint.calculateConfigForFile('src/components/layout/AppHeader.tsx');
+    const cfg = await configFor('src/components/layout/AppHeader.tsx');
     expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(2);
     expect(severity(cfg.rules, '@typescript-eslint/no-misused-promises')).toBe(2);
   });
 
   it('resolves the hook rules as errors', async () => {
-    const cfg = await eslint.calculateConfigForFile('src/components/layout/AppHeader.tsx');
+    const cfg = await configFor('src/components/layout/AppHeader.tsx');
     expect(severity(cfg.rules, 'react-hooks/rules-of-hooks')).toBe(2);
   });
 
@@ -64,20 +71,20 @@ describe('the rules that are enabled are enabled on real files', () => {
     'src/services/app/must.ts',
     'src/tree/position.ts',
   ])('bans a non-null assertion outside an index in %s', async (rel) => {
-    const cfg = await eslint.calculateConfigForFile(rel);
+    const cfg = await configFor(rel);
     expect(JSON.stringify(cfg.rules?.['no-restricted-syntax'])).toContain('TSNonNullExpression');
   });
 
   it('limits function size and complexity in the sources, not the tests', async () => {
-    const source = await eslint.calculateConfigForFile('src/state/store.ts');
+    const source = await configFor('src/state/store.ts');
     expect(severity(source.rules, 'max-lines-per-function')).toBe(2);
     expect(severity(source.rules, 'complexity')).toBe(2);
-    const test = await eslint.calculateConfigForFile('tests/repo/lintScope.test.ts');
+    const test = await configFor('tests/repo/lintScope.test.ts');
     expect(severity(test.rules, 'max-lines-per-function')).toBe(0);
   });
 
   it('leaves the type-aware rules OFF for the plain .mjs scripts', async () => {
-    const cfg = await eslint.calculateConfigForFile('scripts/sync-motors.mjs');
+    const cfg = await configFor('scripts/sync-motors.mjs');
     expect(severity(cfg.rules, '@typescript-eslint/no-floating-promises')).toBe(0);
   });
 });
