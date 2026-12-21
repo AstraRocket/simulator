@@ -277,7 +277,7 @@ test('the numbers beside the charts follow the picked flight', async ({ page }) 
   const tile = page
     .getByRole('region', { name: 'Results' })
     .getByText('Apogee', { exact: true })
-    .locator('xpath=following-sibling::div[1]');
+    .locator('xpath=following-sibling::div[1]/span[1]');
   await expect(picker).toHaveText(/^Tilted/);
   await expect(tile).toHaveText(tilted);
   await picker.click();

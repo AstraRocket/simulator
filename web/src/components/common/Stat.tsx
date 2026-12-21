@@ -36,7 +36,8 @@ export function Stat({
     <div className={`text-center ${card ? cardClass : ''}`}>
       <div className={`${labelClass} uppercase tracking-wide text-ink-muted`}>{label}</div>
       <div className={`${valueClass} font-semibold tabular-nums ${tone}`}>
-        {value}
+        {/* Its own element, so the number reads without the unit menu's options. */}
+        <span>{value}</span>
         {unit != null && <span className="ml-1 text-xs font-normal text-ink-faint">{unit}</span>}
       </div>
       {(sub != null || note || status) && (
