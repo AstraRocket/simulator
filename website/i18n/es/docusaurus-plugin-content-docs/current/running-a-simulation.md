@@ -130,7 +130,7 @@ Cambiar cualquier cosa de la tarjeta marca como desactualizados los resultados d
 
 ## Ejecútala {#run-it}
 
-Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Ruta 3D**, **Traza en tierra**, **Aterrizaje**, **Entorno** y **Tarjeta de vuelo** (consulta [Vistas y análisis](./views-and-analysis.md)).
+Pulsa **Simular vuelo**. El vuelo se calcula en un **Web Worker** en segundo plano, así que la interfaz sigue respondiendo. Mientras calcula (normalmente bastante menos de un segundo), el botón dice **Cancelar ejecución** y la fila de la simulación muestra **Ejecutando**. Al terminar, se abre la pestaña **Resultados** con sus vistas de **Vuelo**, **Resumen**, **Ruta 3D**, **Traza en tierra**, **Aterrizaje**, **Entorno** y **Tarjeta de vuelo** (consulta [Vistas y análisis](./views-and-analysis.md)).
 
 ### Cuándo se rechaza una ejecución {#when-a-run-is-refused}
 
@@ -185,10 +185,10 @@ Debajo, los resultados se muestran como fichas, en orden aproximadamente cronol�
 - **Tiempo a la salida**, **empuje/peso a la salida** y **ángulo de ataque a la salida**: cuándo salió el cohete de la guía, cuánto empujaba el motor frente a su peso en ese momento y el ángulo con que le llegaba el flujo de aire. Ese ángulo es la orientación hacia el viento, volada con el viento de la propia simulación, y se marca por encima del límite habitual de 20°.
 - **Viento máx. para 20°**: el viento constante que desviaría el flujo de aire 20° a la velocidad de salida de la guía (esa velocidad por tan 20°)
 - **Longitud de raíl necesaria** (**de varilla** o **de lanzador**, según las guías del diseño): qué longitud de guía necesita este cohete para salir de ella a tu velocidad mínima de salida de **Ajustes > Simulación**. El motor de vuelo lo calcula volando una breve prueba adicional del mismo cohete en una guía muy larga. Se marca cuando es más larga que la guía que has puesto, o cuando ninguna guía basta porque el motor se apaga antes.
-- **Retardo óptimo** y **tiempo hasta el apogeo**
+- **Retardo óptimo**, con el retardo con el que disparó de verdad el motor debajo, y **tiempo hasta el apogeo**
 - **Apogeo** (altitud máxima) y **velocidad / aceleración / Mach máximos**
 - **Vel. despliegue** (marcada si supera tu umbral de aviso; en verde cuando es suficientemente baja). En un diseño de [despliegue dual](./designing-a-rocket.md#dual-deployment) el motor de vuelo juzga el principal y el piloto contra sus propios umbrales, y devuelve un aviso por cada uno.
-- **Aterrizaje** (la velocidad de aterrizaje), **Tiempo de vuelo** y **Distancia** recorrida
+- **Aterrizaje**: la velocidad de aterrizaje, sus componentes vertical y horizontal, y si el cohete **Aterrizó** con un dispositivo de recuperación abierto, bajó con **No se desplegó la recuperación** o no aterrizó dentro del tiempo de la simulación. Después, **Tiempo de vuelo** y **Distancia** recorrida
 - **Max-Q**, el pico de presión dinámica de todo el vuelo. El motor no lo registra, así que se deriva de la densidad del aire y la velocidad del sonido que la simulación ya lleva; es la carga máxima que tiene que soportar el fuselaje. Un resultado sin densidad del aire almacenada no informa Max-Q en vez de dar un cero.
 - **q·α máx.**, el mayor producto de presión dinámica por ángulo de ataque mientras el cohete aún vuela hacia delante (hasta la apertura, si no hasta el apogeo), en la unidad de presión de la q máx. por tu unidad de ángulo (por ejemplo kPa·° o psi·°). La carga lateral sobre aletas y acopladores lo sigue. Se deriva igual que Max-Q.
 - **Alabeo máx.**, lo más rápido que giró el cohete durante el vuelo, leído de la serie de velocidad de alabeo del motor de simulación.
@@ -202,19 +202,22 @@ Un motor taponado no tiene carga de eyección. Cuando todos los motores que podr
 
 El aviso sigue al propio vuelo: aparece solo cuando la simulación muestra que la pieza no se abrió o el motor no se encendió, con cualquiera de los dos motores de simulación. La tabla de simulaciones lo cuenta con los demás avisos. Un resultado leído de un archivo no se comprueba, porque sus eventos no dicen a qué pieza pertenecen. Antes de volar, la tarjeta del motor en la [configuración de vuelo](./flight-configurations.md#motors) da la misma advertencia.
 
+### Guardar el resumen {#saving-the-summary}
+
+**⬇ CSV** y **⬇ PDF**, bajo **Antes de volar**, guardan todas las cifras de arriba junto con los eventos de vuelo. El PDF es una página en las unidades que muestra la pantalla, en el papel elegido para el informe de diseño. El CSV empieza con las cifras, dos pares de etiqueta y valor por línea, y sigue con la tabla de eventos. Consulta **[Archivos y exportaciones](./files-and-exports.md#exporting-data)**.
+
 ### Eventos de vuelo {#flight-events}
 
-Bajo las fichas, la tabla **Eventos de vuelo** es el vuelo como una lista que se lee de arriba abajo: una fila por evento, con el momento en que ocurrió y el estado del cohete en ese instante. Las gráficas marcan los mismos eventos como etiquetas, que solo muestran _cuándo_ ocurrieron.
+En la vista **Resumen**, tras **Vuelo** entre las vistas de Resultados, las fichas ocupan todo el ancho y les sigue la tabla **Eventos de vuelo**. **Abrir el resumen completo**, bajo las fichas del panel lateral, la abre. La tabla es el vuelo como una lista que se lee de arriba abajo: una fila por evento, con el momento en que ocurrió y el estado del cohete en ese instante. Las gráficas marcan los mismos eventos como etiquetas, que solo muestran _cuándo_ ocurrieron.
 
-Se nombra cada evento que levanta el motor, no solo los cinco que etiquetan las gráficas, incluidos la salida de la guía, la ignición, la separación de etapa y el volteo, que las gráficas no etiquetan. Cada fila lleva la **altitud** y la **velocidad** de su instante, en las unidades que elijas desde los encabezados de columna, y estos eventos añaden más cifras en una segunda línea:
+Se nombra cada evento que levanta el motor, no solo los cinco que etiquetan las gráficas, incluidos la salida de la guía, la ignición, la separación de etapa y el volteo, que las gráficas no etiquetan. Cada fila lleva la **altitud**, la **velocidad** y sus componentes **vertical** y **horizontal** (un descenso se lee negativo), y la **distancia**, cuánto se ha alejado de la plataforma sobre el terreno, en su instante, en las unidades que elijas desde los encabezados de columna. Estos eventos añaden más cifras en una segunda línea:
 
 - La **salida del raíl** (o de la varilla o de la guía, según las guías del diseño) da el margen estático, la relación empuje-peso y el ángulo de ataque con los que salió.
 - El **fin de empuje** da su Mach.
 - **Max-Q** da la presión dinámica y el Mach en el pico.
+- La **carga de eyección** da el retardo con el que disparó: el tiempo desde el fin de empuje anterior.
 
 Una **apertura de recuperación** nombra el paracaídas que se disparó, así que un piloto de doble apertura se puede distinguir del principal, y una etapa con racimo obtiene una fila por motor en vez de una por etapa. En un vuelo por etapas todas están en la misma tabla, etiquetadas e intercaladas en el mismo reloj de lanzamiento, porque ese es el orden en que ocurrió el vuelo: un propulsor gastado baja mientras el sostenedor sigue en ascenso libre.
-
-El botón **CSV** escribe la tabla como archivo. Consulta **[Archivos y exportaciones](./files-and-exports.md#exporting-data)**.
 
 Para el historial temporal completo, abre las **[vistas de Vuelo y Ruta 3D](./views-and-analysis.md)**. Para guardar los números, consulta **[Archivos y exportaciones](./files-and-exports.md)**.
 

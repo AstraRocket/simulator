@@ -883,7 +883,8 @@
     "ruler_left_abbr": "左",
     "ruler_right_abbr": "右",
     "environment": "環境",
-    "card": "フライトカード"
+    "card": "フライトカード",
+    "summary": "概要"
   },
   "summary": {
     "label": "設計の概要",
@@ -940,6 +941,12 @@
     "downrange": "水平距離",
     "deployVelocity": "展開速度",
     "optDelay": "最適な遅延",
+    "delayUsed": "使用した遅延 {{delay}}",
+    "landed": "着地",
+    "landingHoriz": "着地 水平",
+    "landingSplit": "垂直 {{vertical}} · 水平 {{horizontal}}",
+    "landingVert": "着地 垂直",
+    "noRecovery": "回収装置が展開されていません",
     "noMount": "シミュレーションを実行するにはモーターマウントを追加してください。",
     "failedNamed": "「{{name}}」が失敗しました：{{message}}",
     "noMotorNamed": "「{{name}}」に使えるモーターがありません。",
@@ -1174,6 +1181,9 @@
     "export": "エクスポート",
     "head": {
       "simulationLine": "シミュレーション: {{name}}",
+      "horizontalVelocity": "水平速度",
+      "verticalVelocity": "垂直速度",
+      "range": "距離",
       "time": "時間",
       "event": "イベント",
       "source": "発生元",
@@ -1416,7 +1426,11 @@
     "events": "飛行イベント",
     "event": "イベント",
     "twr": "推力重量比",
-    "eventsCsv": "飛行イベントをダウンロード（.csv）",
+    "delay": "遅延",
+    "range": "距離",
+    "summaryCsv": "飛行サマリーとイベントをダウンロード（.csv）",
+    "summaryPdf": "飛行サマリーをダウンロード（.pdf）",
+    "summaryTitle": "飛行サマリー",
     "peakTag": "ピーク"
   },
   "pathExport": {
@@ -2334,6 +2348,7 @@
     "atTarget": "指定した速度"
   },
   "sims": {
+    "openSummary": "完全な概要を開く",
     "new": "＋ 新規",
     "untitled": "シミュレーション {{n}}",
     "name": "名前",

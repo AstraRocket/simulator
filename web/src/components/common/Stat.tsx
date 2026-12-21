@@ -1,6 +1,9 @@
+import { Fragment } from 'react';
+
 export function Stat({
   label,
   value,
+  unit,
   sub,
   tone = 'text-ink-strong',
   card = false,
@@ -11,7 +14,9 @@ export function Stat({
 }: {
   label: string;
   value: string;
-  sub: React.ReactNode;
+  /** Shown on the value's line. */
+  unit?: React.ReactNode;
+  sub?: React.ReactNode;
   tone?: string;
   card?: boolean;
   inline?: boolean;
@@ -19,7 +24,8 @@ export function Stat({
   note?: string;
   status?: string;
 }) {
-  if (inline) return <InlineStat label={label} value={value} sub={sub} tone={tone} note={note} status={status} />;
+  if (inline)
+    return <InlineStat label={label} value={value} sub={unit ?? sub} tone={tone} note={note} status={status} />;
   // `dense` goes on each line, since a `text-*` size carries its own line height.
   const lead = dense ? ' leading-tight' : '';
   const labelClass = (card ? 'text-xs' : 'text-[10px]') + lead;
@@ -29,17 +35,23 @@ export function Stat({
   return (
     <div className={`text-center ${card ? cardClass : ''}`}>
       <div className={`${labelClass} uppercase tracking-wide text-ink-muted`}>{label}</div>
-      <div className={`${valueClass} font-semibold tabular-nums ${tone}`}>{value}</div>
-      <div className={`${subClass} text-ink-faint`}>
-        {sub}
-        {note && ` · ${note}`}
-        {status && (
-          <>
-            {' · '}
-            <span className={tone}>{status}</span>
-          </>
-        )}
+      <div className={`${valueClass} font-semibold tabular-nums ${tone}`}>
+        {/* Its own element, so the number reads without the unit menu's options. */}
+        <span>{value}</span>
+        {unit != null && <span className="ml-1 text-xs font-normal text-ink-faint">{unit}</span>}
       </div>
+      {(sub != null || note || status) && (
+        <div className={`${subClass} text-ink-faint`}>
+          {[sub, note, status && <span className={tone}>{status}</span>]
+            .filter((part) => part != null && part !== '' && part !== false)
+            .map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' · '}
+                {part}
+              </Fragment>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

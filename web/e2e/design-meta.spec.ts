@@ -24,7 +24,7 @@ test('editing the design notes keeps the flight results', async ({ page }) => {
   const apogeeValue = page
     .getByRole('region', { name: 'Results' })
     .getByText('Apogee', { exact: true })
-    .locator('xpath=following-sibling::div[1]');
+    .locator('xpath=following-sibling::div[1]/span[1]');
   const apogee = (await apogeeValue.textContent())?.trim();
   expect(apogee).toBeTruthy();
 

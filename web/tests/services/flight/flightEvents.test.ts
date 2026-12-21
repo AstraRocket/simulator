@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import type { FlightResult, FlightSeries } from '../../../src/engine/types';
 import {
   dynamicPressure,
+  ejectionDelay,
   eventRows,
+  flownDelay,
+  landingSplit,
+  landingVerdict,
+  rangeAt,
   eventTime,
   forwardFlightEnd,
   maxQ,
@@ -283,5 +288,80 @@ describe('roll rate against pitch natural frequency', () => {
   it('counts a flat stretch inside the band, and reports nothing near for a rocket that hardly rolls', () => {
     expect(resonanceFigures(ratioSeries([10, 10], [10, 10]), Infinity)).toEqual({ crossings: [], inBand: 1 });
     expect(resonanceFigures(ratioSeries([0.01, 0.02], [10, 10]), Infinity)).toEqual({ crossings: [], inBand: 0 });
+  });
+});
+
+describe('ejectionDelay and flownDelay', () => {
+  it('measures the charge from the last burnout before it', () => {
+    const events = [
+      { type: 'BURNOUT', time: 1.8 },
+      { type: 'EJECTION_CHARGE', time: 15.8 },
+    ];
+    expect(ejectionDelay(events, 15.8)).toBeCloseTo(14, 9);
+    expect(flownDelay(result({ events: events as never }))).toBeCloseTo(14, 9);
+  });
+
+  it('ignores a burnout after the charge, and has none without a burnout', () => {
+    expect(ejectionDelay([{ type: 'BURNOUT', time: 20 }], 15)).toBeNull();
+    expect(flownDelay(result({ events: [{ type: 'BURNOUT', time: 1 }] as never }))).toBeNull();
+  });
+
+  it('puts the delay on the ejection row only', () => {
+    const rows = eventRows(
+      result({
+        events: [
+          { type: 'BURNOUT', time: 1 },
+          { type: 'EJECTION_CHARGE', time: 3 },
+        ] as never,
+      }),
+    );
+    expect(rows.map((r) => [r.type, r.delay])).toEqual([
+      ['BURNOUT', null],
+      ['EJECTION_CHARGE', 2],
+    ]);
+  });
+});
+
+describe('rangeAt', () => {
+  it('is the distance over the ground from the pad', () => {
+    expect(rangeAt(series({ Px: [0, 3, 6, 9], Py: [0, 4, 8, 12] }), 2)).toBeCloseTo(10, 9);
+  });
+
+  it('is null without a ground track', () => {
+    expect(rangeAt(series(), 1)).toBeNull();
+  });
+});
+
+describe('landingSplit', () => {
+  const landed = (over: Partial<FlightSeries>) =>
+    result({ events: [{ type: 'GROUND_HIT', time: 3 }] as never, series: series(over) });
+
+  it('takes the vertical and lateral velocity at touchdown, a descent as negative', () => {
+    expect(landingSplit(landed({ Vz: [0, 0, 0, -5], Vl: [0, 0, 0, 1.5] }))).toEqual({ vertical: -5, horizontal: 1.5 });
+  });
+
+  it('works out the horizontal from the total when no lateral velocity was recorded', () => {
+    const split = landingSplit(landed({ Vz: [0, 0, 0, -3], velocity: [0, 0, 0, 5] }))!;
+    expect(split.horizontal).toBeCloseTo(4, 9);
+  });
+
+  it('is null without a vertical velocity or a landing', () => {
+    expect(landingSplit(landed({}))).toBeNull();
+    expect(landingSplit(result({ series: series({ Vz: [0, 0, 0, -5] }) }))).toBeNull();
+  });
+});
+
+describe('landingVerdict', () => {
+  it('says landed when a recovery device opened first', () => {
+    const events = [
+      { type: 'RECOVERY_DEVICE_DEPLOYMENT', time: 10 },
+      { type: 'GROUND_HIT', time: 40 },
+    ];
+    expect(landingVerdict(result({ events: events as never }))).toBe('landed');
+  });
+
+  it('says no recovery when it came down with none open, and not landed without a landing', () => {
+    expect(landingVerdict(result({ events: [{ type: 'GROUND_HIT', time: 20 }] as never }))).toBe('noRecovery');
+    expect(landingVerdict(result({ events: [] }))).toBe('notLanded');
   });
 });

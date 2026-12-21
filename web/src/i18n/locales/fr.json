@@ -885,7 +885,8 @@
     "ruler_left_abbr": "G",
     "ruler_right_abbr": "D",
     "environment": "Environnement",
-    "card": "Fiche de vol"
+    "card": "Fiche de vol",
+    "summary": "Résumé"
   },
   "summary": {
     "label": "Résumé de la conception",
@@ -942,6 +943,12 @@
     "downrange": "Distance au sol",
     "deployVelocity": "Vitesse de déploiement",
     "optDelay": "Délai optimal",
+    "delayUsed": "Délai utilisé {{delay}}",
+    "landed": "Atterri",
+    "landingHoriz": "Atterrissage horiz.",
+    "landingSplit": "Verticale {{vertical}} · horizontale {{horizontal}}",
+    "landingVert": "Atterrissage vert.",
+    "noRecovery": "Aucune récupération déployée",
     "noMount": "Ajoutez un support moteur pour lancer une simulation.",
     "failedNamed": "Échec de « {{name}} » : {{message}}",
     "noMotorNamed": "« {{name}} » n'a aucun moteur utilisable.",
@@ -1180,6 +1187,9 @@
     "export": "Exporter",
     "head": {
       "simulationLine": "Simulation : {{name}}",
+      "horizontalVelocity": "Vitesse horizontale",
+      "verticalVelocity": "Vitesse verticale",
+      "range": "Distance",
       "time": "Temps",
       "event": "Événement",
       "source": "Source",
@@ -1422,7 +1432,11 @@
     "events": "Événements de vol",
     "event": "Événement",
     "twr": "TWR",
-    "eventsCsv": "Télécharger les événements de vol (.csv)",
+    "delay": "Délai",
+    "range": "Distance",
+    "summaryCsv": "Télécharger le résumé et les événements du vol (.csv)",
+    "summaryPdf": "Télécharger le résumé du vol (.pdf)",
+    "summaryTitle": "Résumé du vol",
     "peakTag": "pic"
   },
   "pathExport": {
@@ -2350,6 +2364,7 @@
     "atTarget": "À votre vitesse"
   },
   "sims": {
+    "openSummary": "Ouvrir le résumé complet",
     "new": "＋ Nouvelle",
     "untitled": "Simulation {{n}}",
     "name": "Nom",

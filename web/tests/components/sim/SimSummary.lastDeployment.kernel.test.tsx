@@ -70,7 +70,7 @@ describe('SimSummary deploy speed with two deployments', () => {
   afterEach(() =>
     act(() => useWorkspaceStore.setState({ sims: before.sims, activeId: before.activeId, tree: before.tree })),
   );
-  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent;
+  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent ?? '';
 
   it('takes no verdict from the earlier chute the kernel warned for', async () => {
     const engine = await loadEngine();
@@ -88,7 +88,7 @@ describe('SimSummary deploy speed with two deployments', () => {
       } as never),
     );
     renderWithProviders(<SimSummary sim={flown} />);
-    expect(subOf(/^Deploy speed$/)).not.toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).not.toContain('Too fast');
   });
 
   it('still marks the tile when the last chute is the one the kernel warned for', async () => {
@@ -103,6 +103,6 @@ describe('SimSummary deploy speed with two deployments', () => {
       } as never),
     );
     renderWithProviders(<SimSummary sim={flown} />);
-    expect(subOf(/^Deploy speed$/)).toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).toContain('Too fast');
   });
 });

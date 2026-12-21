@@ -886,7 +886,8 @@
     "ruler_left_abbr": "Л",
     "ruler_right_abbr": "П",
     "environment": "Среда",
-    "card": "Полётная карта"
+    "card": "Полётная карта",
+    "summary": "Сводка"
   },
   "summary": {
     "label": "Сводка проекта",
@@ -943,6 +944,12 @@
     "downrange": "Удаление",
     "deployVelocity": "Скорость раскрытия",
     "optDelay": "Оптимальная задержка",
+    "delayUsed": "Использованная задержка {{delay}}",
+    "landed": "Приземлилась",
+    "landingHoriz": "Приземление гориз.",
+    "landingSplit": "Вертикально {{vertical}} · горизонтально {{horizontal}}",
+    "landingVert": "Приземление верт.",
+    "noRecovery": "Система спасения не раскрылась",
     "noMount": "Чтобы выполнить симуляцию, добавьте крепление двигателя.",
     "failedNamed": "«{{name}}»: сбой, {{message}}",
     "noMotorNamed": "У «{{name}}» нет пригодного двигателя.",
@@ -1183,6 +1190,9 @@
     "export": "Экспорт",
     "head": {
       "simulationLine": "Симуляция: {{name}}",
+      "horizontalVelocity": "Горизонтальная скорость",
+      "verticalVelocity": "Вертикальная скорость",
+      "range": "Дальность",
       "time": "Время",
       "event": "Событие",
       "source": "Источник",
@@ -1425,7 +1435,11 @@
     "events": "События полёта",
     "event": "Событие",
     "twr": "Тяга/вес",
-    "eventsCsv": "Скачать события полёта (.csv)",
+    "delay": "Задержка",
+    "range": "Дальность",
+    "summaryCsv": "Скачать сводку и события полёта (.csv)",
+    "summaryPdf": "Скачать сводку полёта (.pdf)",
+    "summaryTitle": "Сводка полёта",
     "peakTag": "пик"
   },
   "pathExport": {
@@ -2358,6 +2372,7 @@
     "atTarget": "При вашей скорости"
   },
   "sims": {
+    "openSummary": "Открыть полную сводку",
     "new": "＋ Создать",
     "untitled": "Симуляция {{n}}",
     "name": "Название",

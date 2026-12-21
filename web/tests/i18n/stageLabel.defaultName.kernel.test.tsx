@@ -7,6 +7,7 @@ import { stageLabel } from '../../src/i18n/format';
 import { buildTraces } from '../../src/components/canvas/charts/flightChartTraces';
 import { FlightChart } from '../../src/components/canvas/charts/FlightChart';
 import { EnvironmentLanding } from '../../src/components/canvas/environment/EnvironmentLanding';
+import { FlightExportButtons } from '../../src/components/sim/FlightExportButtons';
 import { FlightEventsTable } from '../../src/components/sim/FlightEventsTable';
 import { FlightCsvDialog } from '../../src/components/sim/FlightCsvDialog';
 import { exportBranchNames } from '../../src/services/exports/flightPathExport';
@@ -134,7 +135,7 @@ describe('a flight whose stages the user never named', () => {
 
   it('names the stage of each event row Stage n', async () => {
     const result = await fly();
-    renderWithProviders(<FlightEventsTable sim={result} simName="Sim" />);
+    renderWithProviders(<FlightEventsTable sim={result} />);
     const section = screen.getByRole('region', { name: t('flight.events') });
     expect(within(section).getAllByText(t('flight.stageN', { n: 2 })).length).toBeGreaterThan(0);
     expect(section.textContent).not.toMatch(/\[[A-Za-z]+\.[A-Za-z]+\]/);
@@ -143,8 +144,8 @@ describe('a flight whose stages the user never named', () => {
   it('writes no kernel default name into the events CSV', async () => {
     const result = await fly();
     const spy = vi.spyOn(saveFile, 'download').mockImplementation(() => {});
-    renderWithProviders(<FlightEventsTable sim={result} simName="Sim" />);
-    fireEvent.click(screen.getByTitle(t('flight.eventsCsv')));
+    renderWithProviders(<FlightExportButtons sim={result} simName="Sim" />);
+    fireEvent.click(screen.getByTitle(t('flight.summaryCsv')));
     const csv = spy.mock.calls[0]![1] as string;
     spy.mockRestore();
     expect(csv).toContain(t('flight.stageN', { n: 2 }));

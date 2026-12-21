@@ -884,7 +884,8 @@
     "ruler_left_abbr": "L",
     "ruler_right_abbr": "R",
     "environment": "Umgebung",
-    "card": "Flugkarte"
+    "card": "Flugkarte",
+    "summary": "Zusammenfassung"
   },
   "summary": {
     "label": "Zusammenfassung des Entwurfs",
@@ -941,6 +942,12 @@
     "downrange": "Entfernung vom Start",
     "deployVelocity": "Auswurfgeschwindigkeit",
     "optDelay": "Optimale Verzögerung",
+    "delayUsed": "Verwendete Verzögerung {{delay}}",
+    "landed": "Gelandet",
+    "landingHoriz": "Landung horiz.",
+    "landingSplit": "Vertikal {{vertical}} · horizontal {{horizontal}}",
+    "landingVert": "Landung vert.",
+    "noRecovery": "Keine Bergung ausgelöst",
     "noMount": "Fügen Sie eine Motorhalterung hinzu, um eine Simulation zu starten.",
     "failedNamed": "„{{name}}“ fehlgeschlagen: {{message}}",
     "noMotorNamed": "„{{name}}“ hat keinen nutzbaren Motor.",
@@ -1177,6 +1184,9 @@
     "export": "Exportieren",
     "head": {
       "simulationLine": "Simulation: {{name}}",
+      "horizontalVelocity": "Horizontalgeschwindigkeit",
+      "verticalVelocity": "Vertikalgeschwindigkeit",
+      "range": "Entfernung",
       "time": "Zeit",
       "event": "Ereignis",
       "source": "Quelle",
@@ -1419,7 +1429,11 @@
     "events": "Flugereignisse",
     "event": "Ereignis",
     "twr": "TWR",
-    "eventsCsv": "Flugereignisse herunterladen (.csv)",
+    "delay": "Verzögerung",
+    "range": "Entfernung",
+    "summaryCsv": "Flugzusammenfassung und Flugereignisse herunterladen (.csv)",
+    "summaryPdf": "Flugzusammenfassung herunterladen (.pdf)",
+    "summaryTitle": "Flugzusammenfassung",
     "peakTag": "Spitze"
   },
   "pathExport": {
@@ -2342,6 +2356,7 @@
     "atTarget": "Bei deiner Rate"
   },
   "sims": {
+    "openSummary": "Vollständige Zusammenfassung öffnen",
     "new": "＋ Neu",
     "untitled": "Simulation {{n}}",
     "name": "Name",

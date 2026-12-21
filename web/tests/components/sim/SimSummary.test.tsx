@@ -25,7 +25,7 @@ const sim = (Px: (number | null)[], Py: (number | null)[]) =>
     series: { time: [0, 1, 2], altitude: [0, 100, 0], Px, Py },
   }) as unknown as FlightResult;
 
-const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
+const tile = (label: string) => screen.getByText(label).nextElementSibling?.firstChild?.textContent;
 
 describe('SimSummary downrange', () => {
   // East and north come from the same last finite sample, as groundTrack.landingPoint reads it.
@@ -49,7 +49,7 @@ describe('SimSummary figure precision', () => {
     expect(tile('Landing')).toBe(ladder(6.2));
     expect(tile('Rod exit')).toBe(ladder(20));
     expect(tile('Max accel')).toBe(ladder(85));
-    expect(tile('Max speed')).toBe(ladder(50));
+    expect(tile('Max velocity')).toBe(ladder(50));
   });
 });
 
@@ -83,14 +83,14 @@ describe('SimSummary names the launcher after the design', () => {
 });
 
 describe('SimSummary verdicts', () => {
-  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent;
+  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent ?? '';
 
   it('names a slow launcher exit and a fast deployment', () => {
     const flown = sim([0, 0, 0], [0, 0, 0]);
     Object.assign(flown.summary, { launchRodVelocity: 3, deploymentVelocity: 60 });
     renderWithProviders(<SimSummary sim={flown} />);
     expect(subOf(/exit$/)).toContain('Below minimum');
-    expect(subOf(/^Deploy speed$/)).toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).toContain('Too fast');
   });
 
   it('adds no word to a reading inside the limits', () => {
@@ -98,7 +98,7 @@ describe('SimSummary verdicts', () => {
     Object.assign(flown.summary, { launchRodVelocity: 30, deploymentVelocity: 2 });
     renderWithProviders(<SimSummary sim={flown} />);
     expect(subOf(/exit$/)).not.toContain('Below minimum');
-    expect(subOf(/^Deploy speed$/)).not.toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).not.toContain('Too fast');
   });
 });
 
@@ -107,7 +107,7 @@ describe('SimSummary deployment threshold', () => {
   afterEach(() =>
     act(() => useWorkspaceStore.setState({ sims: before.sims, activeId: before.activeId, tree: before.tree })),
   );
-  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent;
+  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent ?? '';
 
   const show = (flown: FlightResult, prefs?: Record<string, number>) =>
     act(() =>
@@ -123,7 +123,7 @@ describe('SimSummary deployment threshold', () => {
     Object.assign(flown.summary, { deploymentVelocity: 15 });
     show(flown, { deploymentSpeedWarn: 10 });
     renderWithProviders(<SimSummary sim={flown} />);
-    expect(subOf(/^Deploy speed$/)).toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).toContain('Too fast');
   });
 
   it('takes the verdict from the kernel warnings when the flight has them', () => {
@@ -133,7 +133,7 @@ describe('SimSummary deployment threshold', () => {
     Object.assign(quiet.summary, { deploymentVelocity: 25 });
     show(quiet);
     renderWithProviders(<SimSummary sim={quiet} />);
-    expect(subOf(/^Deploy speed$/)).not.toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).not.toContain('Too fast');
   });
 
   it('says a dual-deployment main opened too slow', () => {
@@ -146,7 +146,7 @@ describe('SimSummary deployment threshold', () => {
     Object.assign(slow.summary, { deploymentVelocity: 5 });
     show(slow);
     renderWithProviders(<SimSummary sim={slow} />);
-    expect(subOf(/^Deploy speed$/)).toContain('Too slow');
+    expect(subOf(/^Deploy velocity$/)).toContain('Too slow');
   });
   it('does not take a warning by a name two recovery devices share', () => {
     const chute = '[Parachute.Parachute]';
@@ -168,7 +168,7 @@ describe('SimSummary deployment threshold', () => {
     Object.assign(stored.summary, { deploymentVelocity: 5 });
     show(stored);
     renderWithProviders(<SimSummary sim={stored} />);
-    expect(subOf(/^Deploy speed$/)).not.toContain('Too fast');
+    expect(subOf(/^Deploy velocity$/)).not.toContain('Too fast');
   });
 });
 

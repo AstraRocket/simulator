@@ -130,7 +130,7 @@ Changing anything on the card marks the simulation's Astra results outdated. Res
 
 ## Run it
 
-Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card** views (see [Views & Analysis](./views-and-analysis.md)).
+Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **Summary**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card** views (see [Views & Analysis](./views-and-analysis.md)).
 
 ### When a run is refused
 
@@ -185,10 +185,10 @@ Under it, results are shown as tiles, in roughly chronological flight order, inc
 - **Time at exit**, **thrust/weight at exit** and **angle of attack at exit**: when the rocket left the launcher, how hard the motor was pushing against its weight then, and the angle the airflow met it at. That angle is the weathercocking, flown with the run's own wind, and it is flagged above the usual 20° limit.
 - **Max wind for 20°**: the steady wind that would turn the airflow 20° at the launcher-exit speed (that speed times tan 20°)
 - **Rail length needed** (**Rod length needed** or **Launcher length needed**, after the design's guides): how long a launcher this rocket needs to leave it at your minimum exit speed from **Settings > Simulation**. The engine flies a short extra probe of the same rocket on a very long launcher to find it. It is flagged when it is longer than the launcher you set, or when no launcher is long enough because the motor burns out first.
-- **Optimum delay** and **time to apogee**
+- **Optimum delay**, with the delay the motor actually fired with under it, and **time to apogee**
 - **Apogee** (max altitude) and **max velocity / acceleration / Mach**
-- **Deploy speed** (flagged if above your warning threshold; green when safely low). On a [dual-deployment](./designing-a-rocket.md#dual-deployment) design the flight engine judges the main and the drogue against their own thresholds instead, and reports a warning for each.
-- **Landing** (the landing speed), **Flight time**, and **Downrange** distance
+- **Deploy velocity** (flagged if above your warning threshold; green when safely low). On a [dual-deployment](./designing-a-rocket.md#dual-deployment) design the flight engine judges the main and the drogue against their own thresholds instead, and reports a warning for each.
+- **Landing**: the landing speed, its vertical and horizontal parts, and whether the rocket **Landed** with a recovery device open, came down with **No recovery deployed**, or did not land within the simulation's time. Then **Flight time** and **Downrange** distance
 - **Max-Q**, the peak dynamic pressure over the whole flight. The engine does not record it, so it is derived from the air density and speed of sound the run already carries; it is the peak load the airframe has to withstand. A result with no stored air density reports no Max-Q rather than a zero.
 - **Max q·α**, the largest dynamic pressure times angle of attack while the rocket still flies forward (up to deployment, else apogee), in the Max q pressure unit times your angle unit (kPa·° or psi·°, for example). The side load on fins and couplers follows it. Derived the same way as Max-Q.
 - **Max roll rate**, the fastest the rocket rolled during the flight, read from the engine's roll rate series.
@@ -202,19 +202,22 @@ A plugged motor has no ejection charge. When every motor that could fire a part 
 
 The warning follows the flight itself: it appears only when the run shows the part did not deploy or the motor did not light, on either engine. The simulations table counts it with the other warnings. A result read from a file is not checked, because its events do not say which part they belong to. Before you fly, the motor's card in the [flight configuration](./flight-configurations.md#motors) gives the same caution.
 
+### Saving the summary
+
+**⬇ CSV** and **⬇ PDF**, under **Before you fly**, save every figure above with the flight events. The PDF is one page in the units the screen shows, on the paper set for the design report. The CSV starts with the figures, two label and value pairs a line, then the events table. See **[Files & Exports](./files-and-exports.md#exporting-data)**.
+
 ### Flight events
 
-Under the tiles, the **Flight events** table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.
+In the **Summary** view, after **Flight** in the Results views, the tiles fill the width and the **Flight events** table follows them. **Open full summary**, under the tiles in the side panel, opens it. The table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.
 
-Every event the engine raises is named, not just the five the charts label, including rail departure, ignition, stage separation and tumble, which the charts do not label. Each row carries the **altitude** and **speed** at its instant, in units you set from the column headers, and these events add more figures on a second line:
+Every event the engine raises is named, not just the five the charts label, including rail departure, ignition, stage separation and tumble, which the charts do not label. Each row carries the **altitude**, the **velocity** and its **vertical** and **horizontal** parts (a descent reads negative), and the **range**, how far over the ground from the pad, at its instant, in units you set from the column headers. These events add more figures on a second line:
 
 - **Rail departure** (or rod or launcher departure, after the design's guides) gives the static margin, thrust-to-weight and angle of attack it left with.
 - **Burnout** gives its Mach.
 - **Max-Q** gives the dynamic pressure and the Mach at the peak.
+- **Ejection charge** gives the delay it fired with: the time since the burnout before it.
 
 A **recovery deployment** names the parachute that fired, so a dual-deploy drogue can be told apart from the main, and a clustered stage gets one row per motor rather than one for the stage. On a staged flight every stage is in the one table, tagged and interleaved on the single launch clock, because that is the order the flight happened in: a spent booster comes down while the sustainer is still coasting.
-
-The **CSV** button writes the table as a file. See **[Files & Exports](./files-and-exports.md#exporting-data)**.
 
 For the full time-history, open the **[Flight and 3D-path views](./views-and-analysis.md)**. To save the numbers, see **[Files & Exports](./files-and-exports.md)**.
 

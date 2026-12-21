@@ -41,7 +41,7 @@ test('the Results tab does not scroll the page', async ({ page }) => {
   await ready(page);
   await runFlight(page);
   await openTab(page, 'Results');
-  await expect(page.getByRole('button', { name: 'Download flight events (.csv)' })).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Download flight summary and events (.csv)' })).toBeAttached();
   const m = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, h: window.innerHeight }));
   expect(m.sh).toBe(m.h);
 });

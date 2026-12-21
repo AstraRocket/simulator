@@ -62,7 +62,7 @@ describe('max q·α reads in one unit in the results tile, the simulations table
     const ui = PA_RAD / def('pressure', pres).toSI / def('angle', ang).toSI;
 
     renderWithProviders(<SimSummary sim={flight} />);
-    expect(screen.getByText(en.sim.maxQAlpha).nextElementSibling?.textContent).toBe(fmtNum(ui, 1));
+    expect(screen.getByText(en.sim.maxQAlpha).nextElementSibling?.firstChild?.textContent).toBe(fmtNum(ui, 1));
     expect(screen.getByText(sym)).toBeTruthy();
 
     const u = renderHook(() => useUnits(), { wrapper }).result.current;

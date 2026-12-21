@@ -9,7 +9,6 @@ import { DesignWarnings } from './DesignWarnings';
 import { LoadedBanner } from './LoadedBanner';
 import { CenterToolbar } from './CenterToolbar';
 import { CenterCanvas } from './CenterCanvas';
-import { FlightEventsTable } from '../sim/FlightEventsTable';
 import { SimSummary } from '../sim/SimSummary';
 import { useIsDesktop } from '../common/useMediaQuery';
 import { FlightWarnings } from '../sim/FlightWarnings';
@@ -62,8 +61,8 @@ export function CenterView() {
         // `relative` so the CSV button's sr-only label scrolls with this block instead of stretching the page.
         <div className="relative shrink-0 space-y-3 px-3 pt-3 lg:hidden">
           {!desktop && <FlightWarnings sim={result} />}
-          <SimSummary sim={result} />
-          <FlightEventsTable sim={result} simName={simName} designName={designName} />
+          {/* The Summary view shows these itself. */}
+          {view !== 'summary' && <SimSummary sim={result} simName={simName} designName={designName} />}
           {!desktop && <RecoveryChargesCard />}
         </div>
       )}

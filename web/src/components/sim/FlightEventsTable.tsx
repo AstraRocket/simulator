@@ -1,83 +1,39 @@
 import { useMemo } from 'react';
 import { useLauncherT } from '../common/useLauncher';
-import { fmtCalibers, fmtNum, stageLabel } from '../../i18n/format';
+import { fmtNum, stageLabel } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import type { FlightResult } from '../../engine/api';
-import { CSV_MIME, flightEventsCsv } from '../../services/exports/csvExport';
-import { EVENT_EXTRAS, EVENT_NAME, eventRows, type EventRow, type ExtraKey } from '../../services/flight/flightEvents';
-import { download, exportFilename } from '../../services/files/saveFile';
+import { EVENT_NAME, eventRows, type EventRow } from '../../services/flight/flightEvents';
 import { unitScope } from '../../prefs/units';
 import { useUnits } from '../../prefs/useUnits';
 import { UnitChip } from '../common/UnitChip';
 import { componentName } from '../../services/app/warningText';
 import { CardGroup } from '../common/CardGroup';
-import { smallButton } from '../common/smallButton';
+import { eventExtras } from './flightSheet';
 
 const NUM = 'py-1 pl-2 text-right tabular-nums';
 
 function Extras({ row }: { row: EventRow }) {
   const t = useLauncherT('shown');
   const u = useUnits();
-  const q = u.at(unitScope('sim', 'maxQ'), 'pressure');
-  const parts = (EVENT_EXTRAS[row.type] ?? []).flatMap((k: ExtraKey) => {
-    const v = row[k];
-    if (v == null || !Number.isFinite(v)) return [];
-    switch (k) {
-      case 'stability':
-        return [fmtCalibers(v, t)];
-      case 'twr':
-        return [`${t('flight.twr')} ${fmtNum(v, 1)}`];
-      case 'aoa':
-        return [`${t('flight.aoa')} ${u.fmtSym('angle', v, 1)}`];
-      case 'mach':
-        return [`${t('flight.mach')} ${fmtNum(v, 2)}`];
-      case 'q':
-        return [`${q.fmtSym(v)}`];
-    }
-  });
+  const parts = eventExtras(row, t, u);
   if (!parts.length) return null;
   return <div className="pb-1 pl-2 text-[10px] leading-snug text-ink-faint">{parts.join(' · ')}</div>;
 }
 
-export function FlightEventsTable({
-  sim,
-  simName,
-  designName,
-}: {
-  sim: FlightResult | null;
-  simName?: string;
-  designName?: string;
-}) {
+export function FlightEventsTable({ sim }: { sim: FlightResult | null }) {
   const t = useLauncherT('shown');
   const u = useUnits();
   const alt = u.at(unitScope('events', 'altitude'), 'distance');
   const spd = u.at(unitScope('events', 'velocity'), 'velocity');
+  const rng = u.at(unitScope('events', 'range'), 'distance');
   const rows = useMemo(() => eventRows(sim), [sim]);
   const staged = (sim?.branches?.length ?? 0) > 1;
   const stageName = (r: EventRow) => (staged ? stageLabel(t, r.branch, r.branchName) : '');
   if (!sim || !rows.length) return null;
 
   return (
-    <CardGroup
-      title={t('flight.events')}
-      region
-      aside={
-        <button
-          onClick={() =>
-            download(
-              exportFilename([designName, simName, 'flight-events'], 'csv'),
-              flightEventsCsv(rows, u.all, t, (r) => t(EVENT_NAME[r.type]!), stageName, simName),
-              CSV_MIME,
-            )
-          }
-          title={t('flight.eventsCsv')}
-          className={smallButton('chip', 'ink', 'shrink-0')}
-        >
-          <span aria-hidden>⬇</span> <span aria-hidden>CSV</span>
-          <span className="sr-only">{t('flight.eventsCsv')}</span>
-        </button>
-      }
-    >
+    <CardGroup title={t('flight.events')} region>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -106,6 +62,22 @@ export function FlightEventsTable({
                   className="text-[10px]"
                 />
               </th>
+              {/* In the Velocity column's unit, so one menu sets all three. */}
+              {(['csv.head.verticalVelocity', 'csv.head.horizontalVelocity'] as const).map((key) => (
+                <th key={key} scope="col" className="py-1 pl-2 text-right font-normal">
+                  <span className="block">{t(key)}</span>
+                  <span className="text-[10px] normal-case">{spd.sym}</span>
+                </th>
+              ))}
+              <th scope="col" className="py-1 pl-2 text-right font-normal">
+                <span className="block">{t('flight.range')}</span>
+                <UnitChip
+                  label={t('flight.range')}
+                  quantity="distance"
+                  scope={unitScope('events', 'range')}
+                  className="text-[10px]"
+                />
+              </th>
             </tr>
           </thead>
           {rows.map((r) => (
@@ -125,9 +97,12 @@ export function FlightEventsTable({
                 <td className={NUM}>{fmtNum(r.time, 2)}</td>
                 <td className={NUM}>{r.altitude != null ? alt.fmt(r.altitude) : NO_VALUE}</td>
                 <td className={NUM}>{r.velocity != null ? spd.fmt(r.velocity, 1) : NO_VALUE}</td>
+                <td className={NUM}>{r.vertical != null ? spd.fmt(r.vertical, 1) : NO_VALUE}</td>
+                <td className={NUM}>{r.horizontal != null ? spd.fmt(r.horizontal, 1) : NO_VALUE}</td>
+                <td className={NUM}>{r.range != null ? rng.fmt(r.range) : NO_VALUE}</td>
               </tr>
               <tr>
-                <td colSpan={4} className="p-0">
+                <td colSpan={7} className="p-0">
                   <Extras row={r} />
                 </td>
               </tr>

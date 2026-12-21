@@ -885,7 +885,8 @@
     "ruler_left_abbr": "Iz",
     "ruler_right_abbr": "De",
     "environment": "Entorno",
-    "card": "Tarjeta de vuelo"
+    "card": "Tarjeta de vuelo",
+    "summary": "Resumen"
   },
   "summary": {
     "label": "Resumen del diseño",
@@ -942,6 +943,12 @@
     "downrange": "Distancia",
     "deployVelocity": "Vel. despliegue",
     "optDelay": "Retardo óptimo",
+    "delayUsed": "Retardo usado {{delay}}",
+    "landed": "Aterrizó",
+    "landingHoriz": "Aterrizaje horiz.",
+    "landingSplit": "Vertical {{vertical}} · horizontal {{horizontal}}",
+    "landingVert": "Aterrizaje vert.",
+    "noRecovery": "No se desplegó la recuperación",
     "noMount": "Añade un soporte de motor para ejecutar una simulación.",
     "failedNamed": "\"{{name}}\" falló: {{message}}",
     "noMotorNamed": "\"{{name}}\" no tiene un motor utilizable.",
@@ -1180,6 +1187,9 @@
     "export": "Exportar",
     "head": {
       "simulationLine": "Simulación: {{name}}",
+      "horizontalVelocity": "Velocidad horizontal",
+      "verticalVelocity": "Velocidad vertical",
+      "range": "Distancia",
       "time": "Tiempo",
       "event": "Evento",
       "source": "Origen",
@@ -1422,7 +1432,11 @@
     "events": "Eventos de vuelo",
     "event": "Evento",
     "twr": "TWR",
-    "eventsCsv": "Descargar eventos de vuelo (.csv)",
+    "delay": "Retardo",
+    "range": "Distancia",
+    "summaryCsv": "Descargar resumen y eventos de vuelo (.csv)",
+    "summaryPdf": "Descargar resumen del vuelo (.pdf)",
+    "summaryTitle": "Resumen del vuelo",
     "peakTag": "pico"
   },
   "pathExport": {
@@ -2350,6 +2364,7 @@
     "atTarget": "A tu velocidad"
   },
   "sims": {
+    "openSummary": "Abrir el resumen completo",
     "new": "＋ Nueva",
     "untitled": "Simulación {{n}}",
     "name": "Nombre",
