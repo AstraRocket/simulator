@@ -105,7 +105,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Deployment**: A recovery device opening. Its **trigger** is what opens it: apogee, an altitude on the way down, a motor's ejection charge, or a stage event. *In the app:* **Deploy at** on a recovery device, and the `RECOVERY_DEVICE_DEPLOYMENT` flight event, which names the device that opened.
 
-**Deployment velocity (opening speed)**: How fast the rocket was moving when a device opened. Too fast risks a zippered tube or a torn canopy. *In the app:* the **Deploy speed** tile and the deployment-speed warnings. See **Zippering**.
+**Deployment velocity (opening speed)**: How fast the rocket was moving when a device opened. Too fast risks a zippered tube or a torn canopy. *In the app:* the **Deploy velocity** tile and the deployment-speed warnings. See **Zippering**.
 
 **Descent rate**: How fast the rocket comes down under a device. *In the app:* the descent-sizing block, measured from the flight once one has flown. See **Terminal velocity**.
 

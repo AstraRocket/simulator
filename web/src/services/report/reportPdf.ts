@@ -1,4 +1,4 @@
-import { saveBlob, exportFilename } from '../files/saveFile';
+import { exportFilename } from '../files/saveFile';
 import type { RocketTree } from '../../engine/types';
 import { walkNodes } from '../../tree/treeWalk';
 import { launcherKind, withLauncher } from '../design/launcher';
@@ -7,7 +7,8 @@ import type { UnitSelection } from '../../prefs/units';
 import { finSetsOf } from './layout';
 import type { ReportOptions } from './options';
 import { createPdfPage, heading, type PdfPage, type T } from './pdfPage';
-import { loadReportFonts, registerReportFonts, type ReportFontFiles } from './reportFonts';
+import { registerReportFonts, type ReportFontFiles } from './reportFonts';
+import { renderPdf, type ReportPdfHooks } from './pdfRender';
 import { writeDesignSection } from './designSection';
 import { writeMotorsSection } from './motorsSection';
 import { writeChargesSection } from './chargesSection';
@@ -19,11 +20,7 @@ import { writeMarkingGuideSection } from './markingSection';
 export type * from './options';
 export * from './layout';
 
-export interface ReportPdfHooks {
-  fetch?: (url: string) => Promise<Response>;
-  notice?: (message: string) => void;
-  canceled?: () => boolean;
-}
+export type { ReportPdfHooks } from './pdfRender';
 
 export async function downloadReportPdf(
   model: ReportModel,
@@ -49,15 +46,7 @@ export async function downloadReportPdf(
     return page;
   };
 
-  // Drawn once in Helvetica to learn whether any text is Japanese, then in Noto, unless it cannot be fetched.
-  let page = draw({});
-  const fonts = await loadReportFonts(new Set([...page.needs, 'latin']), hooks.fetch);
-  if (hooks.canceled?.()) return;
-  if (Object.keys(fonts).length) page = draw(fonts);
-  if (page.lost) hooks.notice?.(t('report.fontFallback'));
-  else if (page.uncovered) hooks.notice?.(t('report.scriptUncovered'));
-  // saveBlob, not doc.save(): its `<a download>` click does nothing in an iOS PWA.
-  await saveBlob(page.doc.output('blob'), exportFilename([model.name, 'report'], 'pdf'));
+  await renderPdf(draw, t, exportFilename([model.name, 'report'], 'pdf'), hooks);
 }
 
 function writeReport(page: PdfPage, model: ReportModel, tree: RocketTree, t: T, opts: ReportOptions): void {

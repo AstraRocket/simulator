@@ -884,7 +884,8 @@
     "ruler_left_abbr": "L",
     "ruler_right_abbr": "R",
     "environment": "Omgeving",
-    "card": "Vluchtkaart"
+    "card": "Vluchtkaart",
+    "summary": "Overzicht"
   },
   "summary": {
     "label": "Overzicht van het ontwerp",
@@ -941,6 +942,12 @@
     "downrange": "Afstand",
     "deployVelocity": "Openingssnelheid",
     "optDelay": "Optimale vertraging",
+    "delayUsed": "Gebruikte vertraging {{delay}}",
+    "landed": "Geland",
+    "landingHoriz": "Landing horiz.",
+    "landingSplit": "Verticaal {{vertical}} · horizontaal {{horizontal}}",
+    "landingVert": "Landing vert.",
+    "noRecovery": "Geen recovery ontplooid",
     "noMount": "Voeg een motorhouder toe om een simulatie te kunnen uitvoeren.",
     "failedNamed": "\"{{name}}\" is mislukt: {{message}}",
     "noMotorNamed": "\"{{name}}\" heeft geen bruikbare motor.",
@@ -1177,6 +1184,9 @@
     "export": "Exporteren",
     "head": {
       "simulationLine": "Simulatie: {{name}}",
+      "horizontalVelocity": "Horizontale snelheid",
+      "verticalVelocity": "Verticale snelheid",
+      "range": "Afstand",
       "time": "Tijd",
       "event": "Gebeurtenis",
       "source": "Bron",
@@ -1419,7 +1429,11 @@
     "events": "Vluchtgebeurtenissen",
     "event": "Gebeurtenis",
     "twr": "Stuwkracht/gewicht",
-    "eventsCsv": "Vluchtgebeurtenissen downloaden (.csv)",
+    "delay": "Vertraging",
+    "range": "Afstand",
+    "summaryCsv": "Vluchtoverzicht en vluchtgebeurtenissen downloaden (.csv)",
+    "summaryPdf": "Vluchtoverzicht downloaden (.pdf)",
+    "summaryTitle": "Vluchtoverzicht",
     "peakTag": "piek"
   },
   "pathExport": {
@@ -2342,6 +2356,7 @@
     "atTarget": "Bij jouw snelheid"
   },
   "sims": {
+    "openSummary": "Volledig overzicht openen",
     "new": "＋ Nieuw",
     "untitled": "Simulatie {{n}}",
     "name": "Naam",

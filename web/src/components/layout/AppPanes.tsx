@@ -2,10 +2,10 @@ import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'reac
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectDesignName, selectShownSim } from '../../state/store';
 import { TreePanel } from '../design/TreePanel';
-import { FlightEventsTable } from '../sim/FlightEventsTable';
 import { SimSummary } from '../sim/SimSummary';
 import { FlightWarnings } from '../sim/FlightWarnings';
 import { RecoveryChargesCard } from '../sim/RecoveryChargesCard';
+import { smallButton } from '../common/smallButton';
 import { PaneSplitter } from './PaneSplitter';
 import {
   SIDE_PANE_DEFAULT,
@@ -107,6 +107,7 @@ export function ResultsColumn({
   const shownSimName = useWorkspaceStore((s) => selectShownSim(s).name);
   const designName = useWorkspaceStore(selectDesignName);
   const summaryRef = useRef<HTMLElement>(null);
+  const setView = useWorkspaceStore((s) => s.setView);
   return (
     <>
       {/* `relative`: without a positioned ancestor, sr-only labels stretch the document and the app scrolls. */}
@@ -120,8 +121,12 @@ export function ResultsColumn({
         <div className="space-y-4">
           {/* Here or in CenterView's phone copy, never both: a hidden duplicate still answers to a search. */}
           {desktop && <FlightWarnings sim={result} />}
-          <SimSummary sim={result} />
-          <FlightEventsTable sim={result} simName={shownSimName} designName={designName} />
+          <SimSummary sim={result} simName={shownSimName} designName={designName} />
+          {result?.summary && (
+            <button type="button" onClick={() => setView('summary')} className={smallButton('sm', 'ink', 'w-full')}>
+              {t('sims.openSummary')}
+            </button>
+          )}
           {desktop && <RecoveryChargesCard />}
         </div>
       </section>

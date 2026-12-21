@@ -19,7 +19,7 @@ const t = i18n.t as unknown as (key: string, options?: Record<string, unknown>) 
 const wrapper = ({ children }: { children: ReactNode }) => <SettingsProvider>{children}</SettingsProvider>;
 const column = (flight: FlightResult) =>
   RESULT_COLUMNS.find((c) => c.id === 'downrange')!.value(flight.summary, flight);
-const tile = (label: string) => screen.queryByText(label)?.nextElementSibling?.textContent ?? null;
+const tile = (label: string) => screen.queryByText(label)?.nextElementSibling?.firstChild?.textContent ?? null;
 
 const lastGroundDistance = (flight: FlightResult): number => {
   const p = lastGroundSample(flight.series);

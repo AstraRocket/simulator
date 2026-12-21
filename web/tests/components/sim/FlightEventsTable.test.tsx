@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { screen, within } from '@testing-library/react';
 import { FlightEventsTable } from '../../../src/components/sim/FlightEventsTable';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
-import * as saveFile from '../../../src/services/files/saveFile';
 import type { FlightResult, FlightSeries } from '../../../src/engine/types';
 
 function series(over: Partial<FlightSeries> = {}): FlightSeries {
@@ -44,7 +43,17 @@ describe('FlightEventsTable', () => {
   it('puts each event on its own row with the state at that instant', () => {
     renderWithProviders(<FlightEventsTable sim={result({ events: [{ type: 'APOGEE', time: 2 }] })} />);
     const cells = within(rowFor('Apogee')).getAllByRole('cell');
-    expect(cells.map((c) => c.textContent)).toEqual(['2.00', '200', '20.0']);
+    expect(cells.map((c) => c.textContent)).toEqual(['2.00', '200', '20.0', '–', '–', '–']);
+  });
+
+  it('splits the velocity into vertical and horizontal columns, a descent as negative', () => {
+    const sim = result({
+      events: [{ type: 'APOGEE', time: 2 }],
+      series: series({ Vz: [0, 10, -3, -5], Vl: [0, 1, 4, 2] }),
+    });
+    renderWithProviders(<FlightEventsTable sim={sim} />);
+    const cells = within(rowFor('Apogee')).getAllByRole('cell');
+    expect(cells.slice(3, 5).map((c) => c.textContent?.replace('−', '-'))).toEqual(['-3.0', '4.0']);
   });
 
   it('names the component that raised it, so a drogue is told from a main', () => {
@@ -130,26 +139,6 @@ describe('FlightEventsTable', () => {
   it('leaves a single-stage flight unlabeled, having no stage worth naming', () => {
     renderWithProviders(<FlightEventsTable sim={result({ events: [{ type: 'APOGEE', time: 2 }] })} />);
     expect(screen.getByRole('rowheader').textContent?.trim()).toBe('Apogee');
-  });
-
-  it('writes the rows out as a CSV, titled with the run it came from', () => {
-    const spy = vi.spyOn(saveFile, 'download').mockImplementation(() => {});
-    renderWithProviders(
-      <FlightEventsTable
-        sim={result({ events: [{ type: 'LAUNCHROD', time: 1 }] })}
-        simName="C6 flight"
-        designName="Big Bertha"
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Download flight events (.csv)' }));
-    expect(spy).toHaveBeenCalledOnce();
-    const [file, body] = spy.mock.calls[0]!;
-    expect(file).toBe('Big_Bertha-C6_flight-flight-events.csv');
-    const text = body as string;
-    expect(text).toContain('# Simulation: C6 flight');
-    expect(text).toContain('Stability (cal),Thrust/weight');
-    expect(text).toContain('"Rod departure"');
-    spy.mockRestore();
   });
 
   it('offers the unit once per column rather than once per cell', () => {

@@ -17,6 +17,7 @@ import { qAlphaFactor, qAlphaSym, siToUi, siToUiDelta, type Quantity, type UnitS
 import { plainDecimal } from '../files/numberText';
 import { csvField, csvQuoted, neutralizeFormula } from './csvCell';
 import { componentName, isDefaultComponentName } from '../app/warningText';
+import { statPairs } from '../flight/statPairs';
 
 const EOL = '\r\n';
 
@@ -182,6 +183,7 @@ export function flightEventsCsv(
   eventName: (row: EventRow) => string,
   stageName: (row: EventRow) => string,
   name?: string,
+  stats: readonly { label: string; value: string; status?: string; newRow?: boolean }[] = [],
 ): string {
   const dist = col(units, 'distance');
   const vel = col(units, 'velocity');
@@ -191,6 +193,17 @@ export function flightEventsCsv(
 
   const lines: string[] = [];
   if (name) lines.push(`# ${t('csv.head.simulationLine', { name }).replace(/[\r\n,;\t]+/g, ' ')}`);
+  // The summary figures as the screen shows them, two label and value pairs a line, like the side panel's cards. The
+  // value is quoted, so a decimal comma stays in its cell; the `#` keeps a comment-skipping reader on the table.
+  if (stats.length) {
+    if (name) lines.push('');
+    const label = (s: { label: string }) => textCell(s.label);
+    const value = (s: { value: string; status?: string }) => textCell(s.status ? `${s.value} · ${s.status}` : s.value);
+    for (const [a, b] of statPairs(stats)) {
+      lines.push(row([`# ${a.label.replace(/[\r\n,;\t]+/g, ' ')}`, value(a), ...(b ? [label(b), value(b)] : [])]));
+    }
+    lines.push('');
+  }
   lines.push(
     row([
       titled(t('csv.head.time'), 's'),
@@ -199,11 +212,15 @@ export function flightEventsCsv(
       titled(t('csv.head.stage')),
       titled(t('csv.head.altitude'), dist.sym),
       titled(t('csv.head.velocity'), vel.sym),
+      titled(t('csv.head.verticalVelocity'), vel.sym),
+      titled(t('csv.head.horizontalVelocity'), vel.sym),
+      titled(t('csv.head.range'), dist.sym),
       titled(t('csv.head.stability'), t('stability.caliber')),
       titled(t('csv.head.thrustWeight')),
       titled(t('csv.head.aoa'), ang.sym),
       titled(t('csv.head.mach')),
       titled(t('csv.head.dynamicPressure'), pres.sym),
+      titled(t('csv.head.delay'), 's'),
     ]),
   );
   for (const r of rows) {
@@ -215,11 +232,15 @@ export function flightEventsCsv(
         text(stageName(r)),
         cell(mul(r.altitude, dist.f)),
         cell(mul(r.velocity, vel.f)),
+        cell(mul(r.vertical, vel.f)),
+        cell(mul(r.horizontal, vel.f)),
+        cell(mul(r.range, dist.f)),
         cell(r.stability),
         cell(r.twr),
         cell(mul(r.aoa, ang.f)),
         cell(r.mach),
         cell(mul(r.q, pres.f)),
+        cell(r.delay, 3),
       ]),
     );
   }

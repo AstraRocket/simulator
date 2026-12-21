@@ -884,7 +884,8 @@
     "ruler_left_abbr": "L",
     "ruler_right_abbr": "R",
     "environment": "Environment",
-    "card": "Flight card"
+    "card": "Flight card",
+    "summary": "Summary"
   },
   "summary": {
     "label": "Design summary",
@@ -926,7 +927,7 @@
     "cancel": "Cancel run",
     "prompt": "Run a simulation to see the flight profile.",
     "apogee": "Apogee",
-    "maxSpeed": "Max speed",
+    "maxSpeed": "Max velocity",
     "maxAccel": "Max accel",
     "toApogee": "To apogee",
     "flightTime": "Flight time",
@@ -939,8 +940,14 @@
     "maxMach": "Max Mach",
     "landing": "Landing",
     "downrange": "Downrange",
-    "deployVelocity": "Deploy speed",
+    "deployVelocity": "Deploy velocity",
     "optDelay": "Optimum delay",
+    "delayUsed": "Delay used {{delay}}",
+    "landed": "Landed",
+    "landingHoriz": "Landing horiz.",
+    "landingSplit": "Vertical {{vertical}} · horizontal {{horizontal}}",
+    "landingVert": "Landing vert.",
+    "noRecovery": "No recovery deployed",
     "noMount": "Add a motor mount to run a simulation.",
     "failedNamed": "\"{{name}}\" failed: {{message}}",
     "noMotorNamed": "\"{{name}}\" has no usable motor.",
@@ -1177,6 +1184,9 @@
     "export": "Export",
     "head": {
       "simulationLine": "Simulation: {{name}}",
+      "horizontalVelocity": "Horizontal velocity",
+      "verticalVelocity": "Vertical velocity",
+      "range": "Range",
       "time": "Time",
       "event": "Event",
       "source": "Source",
@@ -1419,7 +1429,11 @@
     "events": "Flight events",
     "event": "Event",
     "twr": "TWR",
-    "eventsCsv": "Download flight events (.csv)",
+    "delay": "Delay",
+    "range": "Range",
+    "summaryCsv": "Download flight summary and events (.csv)",
+    "summaryPdf": "Download flight summary (.pdf)",
+    "summaryTitle": "Flight summary",
     "peakTag": "peak"
   },
   "pathExport": {
@@ -2342,6 +2356,7 @@
     "atTarget": "At your rate"
   },
   "sims": {
+    "openSummary": "Open full summary",
     "new": "＋ New",
     "untitled": "Simulation {{n}}",
     "name": "Name",

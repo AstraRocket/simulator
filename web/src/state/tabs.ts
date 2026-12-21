@@ -13,8 +13,17 @@ export type AeroPane = 'charts' | 'components';
 
 export type TwoDView = 'side' | 'aft';
 
-export type ViewMode = '2d' | '3d' | 'drag' | 'flight' | 'path' | 'ground' | 'landing' | 'environment' | 'card';
+export type ViewMode =
+  '2d' | '3d' | 'drag' | 'flight' | 'summary' | 'path' | 'ground' | 'landing' | 'environment' | 'card';
 export const DESIGN_VIEWS: readonly ViewMode[] = ['2d', '3d', 'drag'];
-export const RESULT_VIEWS: readonly ViewMode[] = ['flight', 'path', 'ground', 'landing', 'environment', 'card'];
+export const RESULT_VIEWS: readonly ViewMode[] = [
+  'flight',
+  'summary',
+  'path',
+  'ground',
+  'landing',
+  'environment',
+  'card',
+];
 
 export const isResultView = (view: ViewMode): boolean => RESULT_VIEWS.includes(view);

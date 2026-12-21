@@ -886,7 +886,8 @@
     "ruler_left_abbr": "L",
     "ruler_right_abbr": "P",
     "environment": "Otoczenie",
-    "card": "Karta lotu"
+    "card": "Karta lotu",
+    "summary": "Podsumowanie"
   },
   "summary": {
     "label": "Podsumowanie projektu",
@@ -943,6 +944,12 @@
     "downrange": "Odległość",
     "deployVelocity": "Prędkość otwarcia",
     "optDelay": "Optymalne opóźnienie",
+    "delayUsed": "Użyte opóźnienie {{delay}}",
+    "landed": "Wylądowała",
+    "landingHoriz": "Lądowanie poz.",
+    "landingSplit": "Pionowo {{vertical}} · poziomo {{horizontal}}",
+    "landingVert": "Lądowanie pion.",
+    "noRecovery": "Nie otwarto systemu odzysku",
     "noMount": "Aby wykonać symulację, dodaj gniazdo silnika.",
     "failedNamed": "„{{name}}” nie udała się: {{message}}",
     "noMotorNamed": "„{{name}}” nie ma użytecznego silnika.",
@@ -1183,6 +1190,9 @@
     "export": "Eksportuj",
     "head": {
       "simulationLine": "Symulacja: {{name}}",
+      "horizontalVelocity": "Prędkość pozioma",
+      "verticalVelocity": "Prędkość pionowa",
+      "range": "Odległość",
       "time": "Czas",
       "event": "Zdarzenie",
       "source": "Źródło",
@@ -1425,7 +1435,11 @@
     "events": "Zdarzenia lotu",
     "event": "Zdarzenie",
     "twr": "Ciąg/masa",
-    "eventsCsv": "Pobierz zdarzenia lotu (.csv)",
+    "delay": "Opóźnienie",
+    "range": "Odległość",
+    "summaryCsv": "Pobierz podsumowanie i zdarzenia lotu (.csv)",
+    "summaryPdf": "Pobierz podsumowanie lotu (.pdf)",
+    "summaryTitle": "Podsumowanie lotu",
     "peakTag": "szczyt"
   },
   "pathExport": {
@@ -2358,6 +2372,7 @@
     "atTarget": "Przy twojej prędkości"
   },
   "sims": {
+    "openSummary": "Otwórz pełne podsumowanie",
     "new": "＋ Nowa",
     "untitled": "Symulacja {{n}}",
     "name": "Nazwa",

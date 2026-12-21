@@ -10,6 +10,7 @@ import { GroundTrack } from './charts/GroundTrack';
 import { LandingView } from './environment/LandingView';
 import { EnvironmentView } from './environment/EnvironmentView';
 import { FlightCard } from '../sim/FlightCard';
+import { SummaryView } from '../sim/SummaryView';
 import { FlightPathPane } from './flight3d/FlightPathPane';
 import { InfoOverlay } from './InfoOverlay';
 import { AeroAnalysis } from './aero/AeroAnalysis';
@@ -137,6 +138,8 @@ export function CenterCanvas({
         <div className="h-full p-2">
           {flight ? <FlightChart key={flight.id} flight={flight} flow={flow} /> : prompt}
         </div>
+      ) : view === 'summary' ? (
+        <div className="h-full">{flight ? <SummaryView /> : prompt}</div>
       ) : view === 'path' ? (
         <div className="relative h-full p-2">
           {gl.reason ? (

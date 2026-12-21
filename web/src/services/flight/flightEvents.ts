@@ -23,12 +23,13 @@ export const EVENT_NAME: Record<string, string> = {
   SIMULATION_END: 'flightEvent.simEnd',
 };
 
-export type ExtraKey = 'stability' | 'twr' | 'aoa' | 'mach' | 'q';
+export type ExtraKey = 'stability' | 'twr' | 'aoa' | 'mach' | 'q' | 'delay';
 
 export const EVENT_EXTRAS: Record<string, readonly ExtraKey[]> = {
   LAUNCHROD: ['stability', 'twr', 'aoa'],
   [MAX_Q]: ['q', 'mach'],
   BURNOUT: ['mach'],
+  EJECTION_CHARGE: ['delay'],
 };
 
 /** The event's name, with the part's when the flight splits into more than one. */
@@ -56,6 +57,14 @@ export interface EventRow {
   mach: number | null;
   /** Pa. */
   q: number | null;
+  /** m from the pad, over the ground. */
+  range: number | null;
+  /** s: an ejection charge's delay as flown. */
+  delay: number | null;
+  /** m/s, upward positive. */
+  vertical: number | null;
+  /** m/s over the ground. */
+  horizontal: number | null;
 }
 
 export interface MaxQPoint {
@@ -270,6 +279,79 @@ export function maxQ(series: FlightSeries | undefined): MaxQPoint | null {
   };
 }
 
+/**
+ * s: an ejection charge's time after the last burnout at or before it in the same branch. The kernel lights the
+ * charge at burnout plus the motor's delay (BasicEventSimulationEngine), so this is the delay as flown.
+ */
+export function ejectionDelay(
+  events: readonly { type: string; time: number }[] | undefined,
+  time: number,
+): number | null {
+  let burnout: number | null = null;
+  for (const e of events ?? [])
+    if (e.type === 'BURNOUT' && e.time <= time && (burnout == null || e.time > burnout)) burnout = e.time;
+  return burnout == null ? null : time - burnout;
+}
+
+/** The sustainer's first ejection charge's delay as flown; null when no charge fired (a plugged motor). */
+export function flownDelay(result: FlightResult): number | null {
+  const events = flightBranches(result)[0]?.events ?? result.events;
+  const t = eventTime(events, 'EJECTION_CHARGE');
+  return t == null ? null : ejectionDelay(events, t);
+}
+
+/** m from the pad at `t`, or null when the run recorded no ground track. */
+export function rangeAt(series: FlightSeries, t: number): number | null {
+  const east = seriesAt(series, 'Px', t);
+  const north = seriesAt(series, 'Py', t);
+  return east != null && north != null ? Math.hypot(east, north) : null;
+}
+
+export interface VelocitySplit {
+  /** m/s, upward positive, so a descent reads negative. */
+  vertical: number;
+  /** m/s over the ground. */
+  horizontal: number;
+}
+
+/**
+ * The velocity at `t` in its vertical and horizontal parts; null when the run recorded no vertical velocity. Horizontal
+ * is the lateral velocity, or what the total leaves over the vertical without it.
+ */
+function velocitySplit(series: FlightSeries, t: number): VelocitySplit | null {
+  const vz = seriesAt(series, 'Vz', t);
+  if (vz == null || !Number.isFinite(vz)) return null;
+  const vl = seriesAt(series, 'Vl', t);
+  const total = seriesAt(series, 'velocity', t);
+  const horizontal =
+    vl != null && Number.isFinite(vl)
+      ? Math.abs(vl)
+      : total != null && Number.isFinite(total)
+        ? Math.sqrt(Math.max(0, total * total - vz * vz))
+        : null;
+  return horizontal == null ? null : { vertical: vz, horizontal };
+}
+
+/** The sustainer's velocity split at touchdown; null when it did not land or the run recorded no vertical velocity. */
+export function landingSplit(result: FlightResult): VelocitySplit | null {
+  const branch = flightBranches(result)[0];
+  if (!branch) return null;
+  const t = eventTime(branch.events, 'GROUND_HIT');
+  return t == null ? null : velocitySplit(branch.series, t);
+}
+
+export type LandingVerdict = 'landed' | 'noRecovery' | 'notLanded';
+
+/** Whether the sustainer came down, and whether a recovery device opened before it did. */
+export function landingVerdict(result: FlightResult): LandingVerdict {
+  const events = flightBranches(result)[0]?.events ?? result.events;
+  const landed = eventTime(events, 'GROUND_HIT');
+  if (landed == null) return 'notLanded';
+  return events.some((e) => e.type === 'RECOVERY_DEVICE_DEPLOYMENT' && e.time <= landed) ? 'landed' : 'noRecovery';
+}
+
+const splitOrNull = (s: VelocitySplit | null) => ({ vertical: s?.vertical ?? null, horizontal: s?.horizontal ?? null });
+
 // The stable sort keeps same-instant events in the kernel's causal order.
 export function eventRows(result: FlightResult | null | undefined): EventRow[] {
   if (!result) return [];
@@ -296,6 +378,9 @@ export function eventRows(result: FlightResult | null | undefined): EventRow[] {
         aoa: seriesAt(series, 'aoa', time),
         mach: seriesAt(series, 'mach', time),
         q,
+        range: rangeAt(series, time),
+        delay: type === 'EJECTION_CHARGE' ? ejectionDelay(b.events, time) : null,
+        ...splitOrNull(velocitySplit(series, time)),
       });
     };
     for (const e of b.events ?? []) {

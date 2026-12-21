@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useLauncherT } from '../common/useLauncher';
-import { fmtNum } from '../../i18n/format';
+import { fmtNum, withFixedUnit } from '../../i18n/format';
 import { useScopedUnit } from '../common/useScopedUnit';
 import { fmtDegrees, qAlphaUnit, useUnits } from '../../prefs/useUnits';
 import { NO_VALUE } from '../../i18n/noValue';
 import { degToRad, unitScope } from '../../prefs/units';
 import type { FlightResult } from '../../engine/api';
-import { seriesAtEvent } from '../../services/flight/flightEvents';
+import { flownDelay, landingSplit, landingVerdict, seriesAtEvent } from '../../services/flight/flightEvents';
 import { stabilityTone, stabilityVerdictKey } from '../../services/flight/simReport';
 import { useSettings } from '../../state/useSettings';
 import { Stat } from '../common/Stat';
@@ -17,8 +17,11 @@ import { effectivePrefs, type SimPrefs } from '../../services/flight/simulations
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { SafetyCard } from './SafetyCard';
 import { flightFigures } from './simColumns';
+import { LANDING_VERDICT } from './flightSheet';
+import { FlightExportButtons } from './FlightExportButtons';
 
 const goodTone = 'text-ok-400';
+
 const warnTone = 'text-warn-400';
 
 function RailExitStats({ sim }: { sim: FlightResult }) {
@@ -44,7 +47,7 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
         card
         label={t('sim.rodExit')}
         value={rodExit.fmt(s.launchRodVelocity)}
-        sub={rodExit.chip(t('sim.rodExit'))}
+        unit={rodExit.chip(t('sim.rodExit'))}
         // Compared in SI, like the stored threshold.
         tone={s.launchRodVelocity >= railExitVelocityMin ? goodTone : warnTone}
         status={s.launchRodVelocity >= railExitVelocityMin ? undefined : t('limits.belowMin')}
@@ -54,28 +57,26 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
           card
           label={t('sim.railMargin')}
           value={fmtNum(railMargin, 2)}
+          unit={t('stability.caliber')}
           sub={
             railCp != null ? (
               <>
-                {t('stability.caliber')} · {t('flight.cp')} {railCpUnit.fmt(railCp)}{' '}
-                {railCpUnit.chip(t('sim.railMargin'))}
+                {t('flight.cp')} {railCpUnit.fmt(railCp)} {railCpUnit.chip(t('sim.railMargin'))}
               </>
-            ) : (
-              t('stability.caliber')
-            )
+            ) : undefined
           }
           tone={stabilityTone(railMargin)}
           status={t(stabilityVerdictKey(railMargin))}
         />
       )}
-      {rodTime != null && <Stat card label={t('sim.exitTime')} value={fmtNum(rodTime, 2)} sub={t('units.second')} />}
-      {railTwr != null && <Stat card label={t('sim.exitTwr')} value={fmtNum(railTwr, 1)} sub={t('sim.exitTwrSub')} />}
+      {rodTime != null && <Stat card label={t('sim.exitTime')} value={fmtNum(rodTime, 2)} unit={t('units.second')} />}
+      {railTwr != null && <Stat card label={t('sim.exitTwr')} value={fmtNum(railTwr, 1)} unit={t('sim.exitTwrSub')} />}
       {railAoa != null && (
         <Stat
           card
           label={t('sim.exitAoa')}
           value={u.fmt('angle', railAoa)}
-          sub={u.sym('angle')}
+          unit={u.sym('angle')}
           tone={railAoa > degToRad(WEATHERCOCK_LIMIT_DEG) ? warnTone : goodTone}
           status={railAoa > degToRad(WEATHERCOCK_LIMIT_DEG) ? t('limits.aboveMax') : undefined}
         />
@@ -85,7 +86,7 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
         card
         label={t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) })}
         value={maxWindUnit.fmt(maxWindMs(s.launchRodVelocity))}
-        sub={maxWindUnit.chip(t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }))}
+        unit={maxWindUnit.chip(t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }))}
       />
       {/* Undefined when not reported; null when no rod is long enough. */}
       {s.railLengthNeeded !== undefined && (
@@ -93,12 +94,8 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
           card
           label={t('sim.railNeeded')}
           value={s.railLengthNeeded == null ? NO_VALUE : railNeededUnit.fmt(s.railLengthNeeded)}
-          sub={
-            <>
-              {s.railLengthNeeded != null && <>{railNeededUnit.chip(t('sim.railNeeded'))} · </>}
-              {t('sim.railNeededFor', { speed: rodExit.fmtSym(railExitVelocityMin) })}
-            </>
-          }
+          unit={s.railLengthNeeded != null ? railNeededUnit.chip(t('sim.railNeeded')) : undefined}
+          sub={t('sim.railNeededFor', { speed: rodExit.fmtSym(railExitVelocityMin) })}
           tone={
             s.railLengthNeeded == null || (rodLengthM != null && s.railLengthNeeded > rodLengthM) ? warnTone : goodTone
           }
@@ -141,17 +138,26 @@ function FlightStats({ sim }: { sim: FlightResult }) {
         )
       : null;
   const { downrange } = flightFigures(sim);
+  const delay = flownDelay(sim);
+  const split = landingSplit(sim);
+  const landed = landingVerdict(sim);
   return (
     <>
       {s.optimumDelay != null && (
-        <Stat card label={t('sim.optDelay')} value={fmtNum(s.optimumDelay, 1)} sub={t('units.second')} />
+        <Stat
+          card
+          label={t('sim.optDelay')}
+          value={fmtNum(s.optimumDelay, 1)}
+          unit={t('units.second')}
+          sub={delay != null ? t('sim.delayUsed', { delay: withFixedUnit(delay, t('units.second')) }) : undefined}
+        />
       )}
-      <Stat card label={t('sim.toApogee')} value={fmtNum(s.timeToApogee, 1)} sub={t('units.second')} />
+      <Stat card label={t('sim.toApogee')} value={fmtNum(s.timeToApogee, 1)} unit={t('units.second')} />
       <Stat
         card
         label={t('sim.apogee')}
         value={apogee.fmt(s.maxAltitude)}
-        sub={apogee.chip(t('sim.apogee'))}
+        unit={apogee.chip(t('sim.apogee'))}
         tone="text-accent-400"
       />
       {s.deploymentVelocity != null && (
@@ -159,7 +165,7 @@ function FlightStats({ sim }: { sim: FlightResult }) {
           card
           label={t('sim.deployVelocity')}
           value={deployVel.fmt(s.deploymentVelocity)}
-          sub={deployVel.chip(t('sim.deployVelocity'))}
+          unit={deployVel.chip(t('sim.deployVelocity'))}
           tone={deployVerdict ? warnTone : goodTone}
           status={
             deployVerdict === 'tooSlow'
@@ -170,21 +176,29 @@ function FlightStats({ sim }: { sim: FlightResult }) {
           }
         />
       )}
-      {Number.isFinite(s.groundHitVelocity) && (
-        <Stat
-          card
-          label={t('sim.landing')}
-          value={landingVel.fmt(s.groundHitVelocity)}
-          sub={landingVel.chip(t('sim.landing'))}
-        />
-      )}
-      <Stat card label={t('sim.flightTime')} value={fmtNum(s.flightTime, 1)} sub={t('units.second')} />
+      <Stat
+        card
+        label={t('sim.landing')}
+        value={Number.isFinite(s.groundHitVelocity) ? landingVel.fmt(s.groundHitVelocity) : NO_VALUE}
+        unit={Number.isFinite(s.groundHitVelocity) ? landingVel.chip(t('sim.landing')) : undefined}
+        sub={
+          split
+            ? t('sim.landingSplit', {
+                vertical: landingVel.fmtSym(split.vertical),
+                horizontal: landingVel.fmtSym(split.horizontal),
+              })
+            : undefined
+        }
+        tone={landed === 'landed' ? undefined : warnTone}
+        status={t(LANDING_VERDICT[landed])}
+      />
+      <Stat card label={t('sim.flightTime')} value={fmtNum(s.flightTime, 1)} unit={t('units.second')} />
       {downrange != null && (
         <Stat
           card
           label={t('sim.downrange')}
           value={downrangeUnit.fmt(downrange)}
-          sub={downrangeUnit.chip(t('sim.downrange'))}
+          unit={downrangeUnit.chip(t('sim.downrange'))}
         />
       )}
     </>
@@ -208,36 +222,58 @@ function PeakStats({ sim }: { sim: FlightResult }) {
         card
         label={t('sim.maxAccel')}
         value={maxAccel.fmt(s.maxAcceleration)}
-        sub={maxAccel.chip(t('sim.maxAccel'))}
+        unit={maxAccel.chip(t('sim.maxAccel'))}
       />
-      <Stat card label={t('sim.maxSpeed')} value={maxSpeed.fmt(s.maxVelocity)} sub={maxSpeed.chip(t('sim.maxSpeed'))} />
-      <Stat card label={t('sim.maxMach')} value={fmtNum(s.maxMachNumber, 2)} sub={t('flight.mach')} />
+      <Stat
+        card
+        label={t('sim.maxSpeed')}
+        value={maxSpeed.fmt(s.maxVelocity)}
+        unit={maxSpeed.chip(t('sim.maxSpeed'))}
+      />
+      <Stat card label={t('sim.maxMach')} value={fmtNum(s.maxMachNumber, 2)} unit={t('flight.mach')} />
       {peakQ != null && (
-        <Stat card label={t('sim.maxQ')} value={maxQUnit.fmt(peakQ)} sub={maxQUnit.chip(t('sim.maxQ'))} />
+        <Stat card label={t('sim.maxQ')} value={maxQUnit.fmt(peakQ)} unit={maxQUnit.chip(t('sim.maxQ'))} />
       )}
       {/* In Max q's pressure unit times the angle unit, so both read in the same pressure. */}
       {peakQAlpha != null && (
-        <Stat card label={t('sim.maxQAlpha')} value={fmtNum(qAlpha.toUi(peakQAlpha), 1)} sub={qAlpha.sym} />
+        <Stat card label={t('sim.maxQAlpha')} value={fmtNum(qAlpha.toUi(peakQAlpha), 1)} unit={qAlpha.sym} />
       )}
       {peakRoll != null && (
         <Stat
           card
           label={t('sim.maxRollRate')}
           value={maxRollUnit.fmt(peakRoll)}
-          sub={maxRollUnit.chip(t('sim.maxRollRate'))}
+          unit={maxRollUnit.chip(t('sim.maxRollRate'))}
         />
       )}
     </>
   );
 }
 
-export function SimSummary({ sim }: { sim: FlightResult | null }) {
+export function SimSummary({
+  sim,
+  simName,
+  designName,
+  wide = false,
+}: {
+  sim: FlightResult | null;
+  simName?: string;
+  designName?: string;
+  /** More columns, for the Summary view's full width. */
+  wide?: boolean;
+}) {
   const t = useLauncherT('shown');
   if (!sim?.summary) return null;
   return (
     <div className="space-y-3">
       <SafetyCard />
-      <section aria-label={t('sims.summary')} className="grid grid-cols-2 gap-2">
+      <div className="flex justify-end">
+        <FlightExportButtons sim={sim} simName={simName} designName={designName} />
+      </div>
+      <section
+        aria-label={t('sims.summary')}
+        className={`grid gap-2 ${wide ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6' : 'grid-cols-2'}`}
+      >
         <RailExitStats sim={sim} />
         <FlightStats sim={sim} />
         <PeakStats sim={sim} />

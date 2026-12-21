@@ -885,7 +885,8 @@
     "ruler_left_abbr": "E",
     "ruler_right_abbr": "D",
     "environment": "Ambiente",
-    "card": "Cartão de voo"
+    "card": "Cartão de voo",
+    "summary": "Resumo"
   },
   "summary": {
     "label": "Resumo do projeto",
@@ -942,6 +943,12 @@
     "downrange": "Alcance",
     "deployVelocity": "Velocidade de abertura",
     "optDelay": "Retardo ideal",
+    "delayUsed": "Retardo usado {{delay}}",
+    "landed": "Pousou",
+    "landingHoriz": "Pouso horiz.",
+    "landingSplit": "Vertical {{vertical}} · horizontal {{horizontal}}",
+    "landingVert": "Pouso vert.",
+    "noRecovery": "Nenhuma recuperação acionada",
     "noMount": "Adicione um berço de motor para rodar uma simulação.",
     "failedNamed": "\"{{name}}\" falhou: {{message}}",
     "noMotorNamed": "\"{{name}}\" não tem um motor utilizável.",
@@ -1180,6 +1187,9 @@
     "export": "Exportar",
     "head": {
       "simulationLine": "Simulação: {{name}}",
+      "horizontalVelocity": "Velocidade horizontal",
+      "verticalVelocity": "Velocidade vertical",
+      "range": "Distância",
       "time": "Tempo",
       "event": "Evento",
       "source": "Origem",
@@ -1422,7 +1432,11 @@
     "events": "Eventos de voo",
     "event": "Evento",
     "twr": "Empuxo/peso",
-    "eventsCsv": "Baixar os eventos de voo (.csv)",
+    "delay": "Retardo",
+    "range": "Distância",
+    "summaryCsv": "Baixar o resumo e os eventos do voo (.csv)",
+    "summaryPdf": "Baixar o resumo do voo (.pdf)",
+    "summaryTitle": "Resumo do voo",
     "peakTag": "pico"
   },
   "pathExport": {
@@ -2350,6 +2364,7 @@
     "atTarget": "Na sua velocidade"
   },
   "sims": {
+    "openSummary": "Abrir o resumo completo",
     "new": "＋ Nova",
     "untitled": "Simulação {{n}}",
     "name": "Nome",

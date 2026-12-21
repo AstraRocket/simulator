@@ -24,6 +24,7 @@ export const VIEW: Record<ViewMode, string> = {
   '3d': '3D',
   drag: 'Aero',
   flight: 'Flight',
+  summary: 'Summary',
   path: '3D path',
   ground: 'Ground track',
   landing: 'Landing',

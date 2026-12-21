@@ -331,13 +331,13 @@ describe('the benchtop motor guide results', () => {
   it('shows the optional columns only when some row has the figure', async () => {
     const { unmount } = render({ guide });
     await screen.findByText('2 of 3 motors flown.');
-    expect(screen.getByRole('button', { name: /^Deploy speed/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Deploy velocity/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Stability/ })).toBeNull();
     unmount();
 
     render({ guide: { ...guide, rows: [row(H, {})] } });
     await screen.findByText('1 of 3 motors flown.');
-    expect(screen.queryByRole('button', { name: /^Deploy speed/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Deploy velocity/ })).toBeNull();
   });
 
   it('hands the picked row to Use, and refuses Use once the inputs have changed', async () => {

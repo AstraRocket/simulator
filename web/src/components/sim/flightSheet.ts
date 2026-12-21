@@ -1,0 +1,213 @@
+import { fmtCalibers, fmtNum, stageLabel, withFixedUnit } from '../../i18n/format';
+import { NO_VALUE } from '../../i18n/noValue';
+import type { FlightResult } from '../../engine/api';
+import {
+  EVENT_EXTRAS,
+  EVENT_NAME,
+  eventRows,
+  flownDelay,
+  landingSplit,
+  landingVerdict,
+  seriesAtEvent,
+  type EventRow,
+  type ExtraKey,
+} from '../../services/flight/flightEvents';
+import { stabilityVerdictKey } from '../../services/flight/simReport';
+import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
+import { componentName } from '../../services/app/warningText';
+import { degToRad, unitScope } from '../../prefs/units';
+import { fmtDegrees, qAlphaUnit, type Units } from '../../prefs/useUnits';
+import { deploymentVerdict, lastDeployment } from './speedWarnings';
+import { flightFigures } from './simColumns';
+import type { FlightSheet, SheetEvent, SheetStat } from '../../services/report/flightSummaryPdf';
+
+// The summary cards and the events table as text, in the units the screen shows them in.
+
+export const LANDING_VERDICT = {
+  landed: 'sim.landed',
+  noRecovery: 'sim.noRecovery',
+  notLanded: 'flight.notLanded',
+} as const;
+
+type T = (key: string, opts?: Record<string, unknown>) => string;
+
+export interface SheetContext {
+  /** m/s. */
+  railExitVelocityMin: number;
+  /** m, or null when the shown simulation is not this flight. */
+  rodLengthM: number | null;
+  /** m/s: the simulation's effective value. */
+  deploymentSpeedWarn: number;
+  sharedNames: ReadonlySet<string>;
+}
+
+/** The figures under an event's name: rail exit margin, TWR and AoA, Max-Q's q and Mach. */
+export function eventExtras(row: EventRow, t: T, u: Units): string[] {
+  const q = u.at(unitScope('sim', 'maxQ'), 'pressure');
+  return (EVENT_EXTRAS[row.type] ?? []).flatMap((k: ExtraKey) => {
+    const v = row[k];
+    if (v == null || !Number.isFinite(v)) return [];
+    switch (k) {
+      case 'stability':
+        return [fmtCalibers(v, t)];
+      case 'twr':
+        return [`${t('flight.twr')} ${fmtNum(v, 1)}`];
+      case 'aoa':
+        return [`${t('flight.aoa')} ${u.fmtSym('angle', v, 1)}`];
+      case 'mach':
+        return [`${t('flight.mach')} ${fmtNum(v, 2)}`];
+      case 'q':
+        return [q.fmtSym(v)];
+      case 'delay':
+        return [`${t('flight.delay')} ${withFixedUnit(v, t('units.second'))}`];
+    }
+  });
+}
+
+const sec = (t: T, v: number, digits: number): string => withFixedUnit(v, t('units.second'), digits);
+
+function railStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): SheetStat[] {
+  const s = sim.summary;
+  const rodExit = u.at(unitScope('sim', 'rodExit'), 'velocity');
+  const railCpUnit = u.at(unitScope('sim', 'railCp'), 'length');
+  const railNeededUnit = u.at(unitScope('sim', 'railNeeded'), 'length');
+  const maxWindUnit = u.at(unitScope('sim', 'maxWind'), 'windspeed');
+  const { exitTime, exitMargin, exitTwr, exitAoa } = flightFigures(sim);
+  const railCp = seriesAtEvent(sim, 'LAUNCHROD', 'cpLocation');
+  const out: SheetStat[] = [
+    {
+      label: t('sim.rodExit'),
+      value: rodExit.fmtSym(s.launchRodVelocity),
+      status: s.launchRodVelocity >= ctx.railExitVelocityMin ? undefined : t('limits.belowMin'),
+    },
+  ];
+  if (exitMargin != null) {
+    const cal = `${fmtNum(exitMargin, 2)} ${t('stability.caliber')}`;
+    out.push({
+      label: t('sim.railMargin'),
+      value: railCp != null ? `${cal} · ${t('flight.cp')} ${railCpUnit.fmtSym(railCp)}` : cal,
+      status: t(stabilityVerdictKey(exitMargin)),
+    });
+  }
+  if (exitTime != null) out.push({ label: t('sim.exitTime'), value: sec(t, exitTime, 2) });
+  if (exitTwr != null) out.push({ label: t('sim.exitTwr'), value: fmtNum(exitTwr, 1) });
+  if (exitAoa != null) {
+    out.push({
+      label: t('sim.exitAoa'),
+      value: u.fmtSym('angle', exitAoa),
+      status: exitAoa > degToRad(WEATHERCOCK_LIMIT_DEG) ? t('limits.aboveMax') : undefined,
+    });
+  }
+  out.push({
+    label: t('sim.maxWindEstimated', { angle: fmtDegrees(u, WEATHERCOCK_LIMIT_DEG) }),
+    value: maxWindUnit.fmtSym(maxWindMs(s.launchRodVelocity)),
+  });
+  // Undefined when not reported; null when no rod is long enough.
+  if (s.railLengthNeeded !== undefined) {
+    const needed = s.railLengthNeeded;
+    const forSpeed = t('sim.railNeededFor', { speed: rodExit.fmtSym(ctx.railExitVelocityMin) });
+    out.push({
+      label: t('sim.railNeeded'),
+      value: needed == null ? NO_VALUE : `${railNeededUnit.fmtSym(needed)} · ${forSpeed}`,
+      status:
+        needed == null
+          ? t('sim.railNeverReaches')
+          : ctx.rodLengthM != null && needed > ctx.rodLengthM
+            ? t('sim.railLonger')
+            : undefined,
+    });
+  }
+  return out;
+}
+
+function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): SheetStat[] {
+  const s = sim.summary;
+  const out: SheetStat[] = [];
+  if (s.optimumDelay != null) {
+    const delay = flownDelay(sim);
+    const used = delay != null ? ` · ${t('sim.delayUsed', { delay: sec(t, delay, 1) })}` : '';
+    out.push({ label: t('sim.optDelay'), value: sec(t, s.optimumDelay, 1) + used });
+  }
+  out.push({ label: t('sim.toApogee'), value: sec(t, s.timeToApogee, 1) });
+  out.push({ label: t('sim.apogee'), value: u.at(unitScope('sim', 'apogee'), 'distance').fmtSym(s.maxAltitude) });
+  if (s.deploymentVelocity != null) {
+    const verdict = deploymentVerdict(
+      s.deploymentVelocity,
+      sim.warnings,
+      ctx.deploymentSpeedWarn,
+      lastDeployment(sim.events),
+      ctx.sharedNames,
+    );
+    out.push({
+      label: t('sim.deployVelocity'),
+      value: u.at(unitScope('sim', 'deployVelocity'), 'velocity').fmtSym(s.deploymentVelocity),
+      status: verdict === 'tooSlow' ? t('limits.tooSlow') : verdict === 'tooFast' ? t('limits.tooFast') : undefined,
+    });
+  }
+  const landingVel = u.at(unitScope('sim', 'landing'), 'velocity');
+  const split = landingSplit(sim);
+  out.push({
+    label: t('sim.landing'),
+    value: Number.isFinite(s.groundHitVelocity) ? landingVel.fmtSym(s.groundHitVelocity) : NO_VALUE,
+    status: t(LANDING_VERDICT[landingVerdict(sim)]),
+  });
+  // The card's second line, as two figures that share a line in the PDF and the CSV.
+  if (split) {
+    out.push({ label: t('sim.landingVert'), value: landingVel.fmtSym(split.vertical), newRow: true });
+    out.push({ label: t('sim.landingHoriz'), value: landingVel.fmtSym(split.horizontal) });
+  }
+  out.push({ label: t('sim.flightTime'), value: sec(t, s.flightTime, 1) });
+  const { downrange } = flightFigures(sim);
+  if (downrange != null) {
+    out.push({ label: t('sim.downrange'), value: u.at(unitScope('sim', 'downrange'), 'distance').fmtSym(downrange) });
+  }
+  return out;
+}
+
+function peakStats(sim: FlightResult, t: T, u: Units): SheetStat[] {
+  const s = sim.summary;
+  const maxQUnit = u.at(unitScope('sim', 'maxQ'), 'pressure');
+  const { maxQ, maxQAlpha, maxRoll } = flightFigures(sim);
+  const qAlpha = qAlphaUnit(maxQUnit, u);
+  const out: SheetStat[] = [
+    { label: t('sim.maxAccel'), value: u.at(unitScope('sim', 'maxAccel'), 'acceleration').fmtSym(s.maxAcceleration) },
+    { label: t('sim.maxSpeed'), value: u.at(unitScope('sim', 'maxSpeed'), 'velocity').fmtSym(s.maxVelocity) },
+    { label: t('sim.maxMach'), value: fmtNum(s.maxMachNumber, 2) },
+  ];
+  if (maxQ != null) out.push({ label: t('sim.maxQ'), value: maxQUnit.fmtSym(maxQ) });
+  if (maxQAlpha != null) {
+    out.push({ label: t('sim.maxQAlpha'), value: `${fmtNum(qAlpha.toUi(maxQAlpha), 1)} ${qAlpha.sym}` });
+  }
+  if (maxRoll != null) {
+    out.push({ label: t('sim.maxRollRate'), value: u.at(unitScope('sim', 'maxRoll'), 'rollRate').fmtSym(maxRoll) });
+  }
+  return out;
+}
+
+export function flightSheet(sim: FlightResult, t: T, u: Units, ctx: SheetContext): FlightSheet {
+  const alt = u.at(unitScope('events', 'altitude'), 'distance');
+  const spd = u.at(unitScope('events', 'velocity'), 'velocity');
+  const rng = u.at(unitScope('events', 'range'), 'distance');
+  const staged = (sim.branches?.length ?? 0) > 1;
+  const events = eventRows(sim).map((r): SheetEvent => ({
+    event: r.source
+      ? `${t(EVENT_NAME[r.type] ?? r.type)} ${componentName(r.source, t)}`
+      : t(EVENT_NAME[r.type] ?? r.type),
+    stage: staged ? stageLabel(t, r.branch, r.branchName) : '',
+    time: fmtNum(r.time, 2),
+    altitude: r.altitude != null ? alt.fmt(r.altitude) : NO_VALUE,
+    velocity: r.velocity != null ? spd.fmt(r.velocity, 1) : NO_VALUE,
+    vertical: r.vertical != null ? spd.fmt(r.vertical, 1) : NO_VALUE,
+    horizontal: r.horizontal != null ? spd.fmt(r.horizontal, 1) : NO_VALUE,
+    range: r.range != null ? rng.fmt(r.range) : NO_VALUE,
+    details: eventExtras(r, t, u).join(' · '),
+  }));
+  return {
+    stats: sim.summary ? [...railStats(sim, t, u, ctx), ...flightStats(sim, t, u, ctx), ...peakStats(sim, t, u)] : [],
+    staged,
+    altitudeUnit: alt.sym,
+    velocityUnit: spd.sym,
+    rangeUnit: rng.sym,
+    events,
+  };
+}
