@@ -702,6 +702,16 @@
     "mainLowSpeedWarn": "Velocidade de abertura do principal (mín.)",
     "drogueLowSpeedWarn": "Velocidade de abertura do drogue (mín.)",
     "railExitMinHint": "Abaixo disto as aletas têm demasiado pouco fluxo de ar para dirigir, pelo que o foguetão pode virar-se para o vento ou ficar instável ao deixar a guia.",
+    "railExitTwrMin": "Impulso/peso mín. ao sair da guia",
+    "railExitTwrMinHint": "Abaixo desta razão o foguetão deixa a guia com pouco impulso de sobra, pelo que acelera devagar e o vento roda-o com facilidade. O resumo do voo assinala um valor mais baixo.",
+    "landingSpeedMax": "Velocidade máx. de aterragem",
+    "landingSpeedMaxHint": "Uma aterragem mais rápida é assinalada como demasiado rápida no resumo do voo e na Bancada. A predefinição é 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Estabilidade: no limite a partir de",
+    "stabilityMarginalMinHint": "Uma margem abaixo disto é Instável; daqui até ao mínimo de estável fica No limite. Aplica-se na rampa e ao sair da guia.",
+    "stabilityStableMin": "Estabilidade: estável a partir de",
+    "stabilityStableMinHint": "Uma margem daqui até ao limite de demasiado estável é Estável.",
+    "stabilityOverStableMax": "Estabilidade: demasiado estável acima de",
+    "stabilityOverStableMaxHint": "Uma margem acima disto é Demasiado estável: o foguetão vira-se com força para o vento.",
     "simModel": "Modelo de voo",
     "guideAwareRodClearance": "Saída conforme as guias",
     "guideAwareRodClearanceHint": "O OpenRocket guia o foguetão ao longo de todo o comprimento da guia, onde quer que estejam as argolas ou os botões de calha. Ligado: uma argola guia até a sua extremidade traseira deixar a haste, e uma calha até o penúltimo botão a deixar, pelo que um único botão não dá percurso guiado. Conte com uma saída mais cedo e uma velocidade de saída um pouco menor. Desligado, os resultados correspondem ao OpenRocket.",
@@ -2678,6 +2688,13 @@
     },
     "levelField": "{{field}}, nível {{n}}",
     "removeLevelN": "Remover o nível {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Marcar como visto",
+    "unacknowledge": "Mostrar de novo",
+    "count": "Vistos ({{count}})",
+    "show": "Mostrar",
+    "hide": "Ocultar"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

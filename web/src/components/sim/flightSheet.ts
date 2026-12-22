@@ -12,7 +12,7 @@ import {
   type EventRow,
   type ExtraKey,
 } from '../../services/flight/flightEvents';
-import { stabilityVerdictKey } from '../../services/flight/simReport';
+import { stabilityVerdictKey, type StabilityBands } from '../../services/flight/simReport';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { componentName } from '../../services/app/warningText';
 import { degToRad, unitScope } from '../../prefs/units';
@@ -23,7 +23,7 @@ import type { FlightSheet, SheetEvent, SheetStat } from '../../services/report/f
 
 // The summary cards and the events table as text, in the units the screen shows them in.
 
-export const LANDING_VERDICT = {
+const LANDING_VERDICT = {
   landed: 'sim.landed',
   noRecovery: 'sim.noRecovery',
   notLanded: 'flight.notLanded',
@@ -31,9 +31,24 @@ export const LANDING_VERDICT = {
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
+/** A landing faster than the user's limit, m/s. A flight that never landed has no landing speed to judge. */
+export const landsTooFast = (sim: FlightResult, landingSpeedMax: number): boolean =>
+  landingVerdict(sim) !== 'notLanded' && sim.summary.groundHitVelocity > landingSpeedMax;
+
+/** "Landed", and "Too fast" after it when the landing is over the user's limit. */
+export function landingStatus(sim: FlightResult, t: T, landingSpeedMax: number): string {
+  const verdict = t(LANDING_VERDICT[landingVerdict(sim)]);
+  return landsTooFast(sim, landingSpeedMax) ? `${verdict} · ${t('limits.tooFast')}` : verdict;
+}
+
 export interface SheetContext {
   /** m/s. */
   railExitVelocityMin: number;
+  /** Thrust over weight at launcher exit. */
+  railExitTwrMin: number;
+  /** m/s. */
+  landingSpeedMax: number;
+  stabilityBands: StabilityBands;
   /** m, or null when the shown simulation is not this flight. */
   rodLengthM: number | null;
   /** m/s: the simulation's effective value. */
@@ -86,11 +101,17 @@ function railStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): SheetS
     out.push({
       label: t('sim.railMargin'),
       value: railCp != null ? `${cal} · ${t('flight.cp')} ${railCpUnit.fmtSym(railCp)}` : cal,
-      status: t(stabilityVerdictKey(exitMargin)),
+      status: t(stabilityVerdictKey(exitMargin, ctx.stabilityBands)),
     });
   }
   if (exitTime != null) out.push({ label: t('sim.exitTime'), value: sec(t, exitTime, 2) });
-  if (exitTwr != null) out.push({ label: t('sim.exitTwr'), value: fmtNum(exitTwr, 1) });
+  if (exitTwr != null) {
+    out.push({
+      label: t('sim.exitTwr'),
+      value: fmtNum(exitTwr, 1),
+      status: exitTwr >= ctx.railExitTwrMin ? undefined : t('limits.belowMin'),
+    });
+  }
   if (exitAoa != null) {
     out.push({
       label: t('sim.exitAoa'),
@@ -149,7 +170,7 @@ function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): Shee
   out.push({
     label: t('sim.landing'),
     value: Number.isFinite(s.groundHitVelocity) ? landingVel.fmtSym(s.groundHitVelocity) : NO_VALUE,
-    status: t(LANDING_VERDICT[landingVerdict(sim)]),
+    status: landingStatus(sim, t, ctx.landingSpeedMax),
   });
   // The card's second line, as two figures that share a line in the PDF and the CSV.
   if (split) {

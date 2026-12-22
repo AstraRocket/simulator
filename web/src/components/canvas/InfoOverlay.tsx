@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useTranslation } from 'react-i18next';
 import type { StaticInfo } from '../../engine/api';
 import { stabilityState, stabilityToneOf } from '../../services/flight/simReport';
@@ -8,6 +9,7 @@ import { NO_VALUE } from '../../i18n/noValue';
 
 export function InfoOverlay({ info }: { info: StaticInfo | null }) {
   const { t } = useTranslation();
+  const bands = useStabilityBands();
   const u = useUnits();
   // The Stats tiles' unit chips, so the card and the tiles under it read the same unit.
   const length = u.at(unitScope('stats', 'length'), 'length');
@@ -16,10 +18,10 @@ export function InfoOverlay({ info }: { info: StaticInfo | null }) {
   const cp = u.at(unitScope('stats', 'cp'), 'length');
   if (!info) return null;
   const cal = info.stabilityCalibers;
-  const state = stabilityState(cal);
+  const state = stabilityState(cal, bands);
   // The engine's own percent of aerodynamic length (StaticInfo.stabilityPercent), not ours.
   const pct = info.stabilityPercent;
-  const margin = marginText(cal, pct, t);
+  const margin = marginText(cal, pct, t, bands);
   const rows: [string, React.ReactNode][] = [
     [t('stats.length'), length.fmtSym(info.length)],
     [t('stability.mass'), mass.fmtSym(info.mass)],

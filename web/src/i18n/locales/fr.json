@@ -702,6 +702,16 @@
     "mainLowSpeedWarn": "Vitesse de déploiement du principal (min.)",
     "drogueLowSpeedWarn": "Vitesse de déploiement du drogue (min.)",
     "railExitMinHint": "En dessous, les ailerons reçoivent trop peu d'écoulement pour guider la fusée, qui peut girouetter face au vent ou devenir instable en quittant la rampe.",
+    "railExitTwrMin": "Poussée/poids min. en sortie de rampe",
+    "railExitTwrMinHint": "En dessous de ce rapport, la fusée quitte la rampe avec peu de poussée en réserve : elle accélère lentement et le vent la fait tourner facilement. Le résumé du vol signale une valeur plus basse.",
+    "landingSpeedMax": "Vitesse max. d'atterrissage",
+    "landingSpeedMaxHint": "Un atterrissage plus rapide est signalé comme trop rapide dans le résumé du vol et dans l'Établi. La valeur par défaut est 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Stabilité : limite à partir de",
+    "stabilityMarginalMinHint": "Une marge inférieure est Instable ; d'ici au minimum stable, elle est Limite. S'applique sur la rampe et en sortie de rampe.",
+    "stabilityStableMin": "Stabilité : stable à partir de",
+    "stabilityStableMinHint": "Une marge d'ici à la limite de sur-stabilité est Stable.",
+    "stabilityOverStableMax": "Stabilité : sur-stable au-dessus de",
+    "stabilityOverStableMaxHint": "Une marge supérieure est Sur-stable : la fusée se tourne fortement face au vent.",
     "simModel": "Modèle de vol",
     "guideAwareRodClearance": "Sortie selon les guides",
     "guideAwareRodClearanceHint": "OpenRocket guide la fusée sur toute la longueur de la rampe, où que soient ses anneaux ou ses patins. Activé : un anneau guide jusqu'à ce que son extrémité arrière quitte la tige, et un rail jusqu'à ce que son avant-dernier patin le quitte, de sorte qu'un patin seul ne guide pas du tout. Attendez-vous à une sortie plus tôt et à une vitesse de sortie un peu plus faible. Désactivé, les résultats correspondent à OpenRocket.",
@@ -2678,6 +2688,13 @@
     },
     "levelField": "{{field}}, couche {{n}}",
     "removeLevelN": "Supprimer la couche {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Marquer comme lu",
+    "unacknowledge": "Réafficher",
+    "count": "Lus ({{count}})",
+    "show": "Afficher",
+    "hide": "Masquer"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

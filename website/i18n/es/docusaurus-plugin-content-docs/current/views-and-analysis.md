@@ -323,4 +323,4 @@ La franja **Información** bajo el dibujo resume el diseño actual como una cuad
 - **Pendiente fuerza normal**: CNα (por radián), la pendiente del coeficiente de fuerza normal de Barrowman a Mach 0,3.
 - **Inercia de cabeceo (cargado)** e **Inercia de alabeo (cargado)**, los momentos de inercia en kg·m².
 
-La ficha de estabilidad se colorea por franjas: de 1 a 6 calibres es estable; de 0,8 a 1 es marginal y por encima de 6 es sobreestable, ambas en el color de aviso; por debajo de 0,8 es inestable, en el color de peligro. El margen al salir del raíl de la pestaña Simulaciones usa las mismas franjas. Muchos aficionados buscan entre 1 y 2 calibres.
+La ficha de estabilidad se colorea por franjas: de 1 a 6 calibres es estable; de 0,8 a 1 es marginal y por encima de 6 es sobreestable, ambas en el color de aviso; por debajo de 0,8 es inestable, en el color de peligro. El margen al salir del raíl de la pestaña Simulaciones usa las mismas franjas. Esas son las franjas iniciales; [Ajustes](./settings.md#safety-warnings) mueve cada borde. Muchos aficionados buscan entre 1 y 2 calibres.

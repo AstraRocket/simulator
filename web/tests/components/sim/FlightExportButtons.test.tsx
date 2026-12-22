@@ -1,3 +1,4 @@
+import { STABILITY } from '../../../src/services/flight/simReport';
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as saveFile from '../../../src/services/files/saveFile';
@@ -167,6 +168,9 @@ describe('flightSheet matches the summary cards', () => {
     renderWithProviders(<Capture onUnits={(u, tt) => ((units = u), (t = tt))} />);
     const sheet = flightSheet(sim, t!, units!, {
       railExitVelocityMin: 15,
+      railExitTwrMin: 5,
+      landingSpeedMax: 6.096,
+      stabilityBands: STABILITY,
       rodLengthM: null,
       deploymentSpeedWarn: 30,
       sharedNames: new Set(),

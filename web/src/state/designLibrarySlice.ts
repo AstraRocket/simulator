@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import i18n from '../i18n';
+import { openDesignAcks, rememberDesignAcks } from '../services/app/warningAck';
 import { getDesignLibrary, type DesignMeta } from '../services/storage/designLibrary';
 import { forgetBaysUnlessUsed } from '../services/storage/bayStore';
 import { designNameOf } from '../services/app/appInfo';
@@ -43,6 +44,15 @@ export const createDesignLibrarySlice =
         const [designs, activeDesignId] = [await lib.list(), await lib.activeId()];
         if (mine !== designsGen) return;
         set({ designs, activeDesignId });
+        // The open design's acknowledgements go under its id once it has one (a first save, a boot), and a deleted
+        // design's go with it.
+        if (activeDesignId != null) {
+          rememberDesignAcks(
+            activeDesignId,
+            get().warningAcks,
+            designs.map((d) => d.id),
+          );
+        }
       },
 
       openDesign: async (id) => {
@@ -78,7 +88,8 @@ export const createDesignLibrarySlice =
         if (!opened) return missing();
         clearHistory();
         get().hydrate(opened);
-        set({ selectedId: null, ...LAND_ON_DESIGN });
+        // Another design, with what was acknowledged on it when it was last open.
+        set({ selectedId: null, warningAcks: openDesignAcks(id), ...LAND_ON_DESIGN });
         await get().refreshDesigns();
       },
 

@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../common/Dialog';
@@ -212,9 +213,12 @@ function GuideTable({
   const { t } = useTranslation();
   const u = useUnits();
   const { settings } = useSettings();
+  const stabilityBands = useStabilityBands();
   const limits = {
     railExitMin: settings.simulation.railExitVelocityMin,
     deployWarn: settings.simulation.deploymentSpeedWarn,
+    landingMax: settings.simulation.landingSpeedMax,
+    stabilityBands,
   };
   const notes = (r: SimpleGuideRow): string[] => [...simpleIssues(r.figures, limits)].map((k) => t(ISSUE_KEYS[k]));
   const cols = COLS.filter((c) => !OPTIONAL_COLS.has(c.id) || guide.rows.some((r) => c.value(r) != null));

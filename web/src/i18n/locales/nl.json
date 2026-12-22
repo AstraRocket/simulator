@@ -701,6 +701,16 @@
     "mainLowSpeedWarn": "Openingssnelheid hoofdparachute (min.)",
     "drogueLowSpeedWarn": "Openingssnelheid drogue (min.)",
     "railExitMinHint": "Daaronder hebben de vinnen te weinig luchtstroom om te sturen, dus kan de raket de wind in draaien of instabiel worden zodra hij de lanceerinrichting verlaat.",
+    "railExitTwrMin": "Min. stuwkracht/gewicht bij verlaten lanceerinrichting",
+    "railExitTwrMinHint": "Onder deze verhouding verlaat de raket de lanceerinrichting met weinig stuwkracht over, dus versnelt hij langzaam en draait de wind hem gemakkelijk. Het vluchtoverzicht markeert een lagere waarde.",
+    "landingSpeedMax": "Max. landingssnelheid",
+    "landingSpeedMaxHint": "Een snellere landing wordt in het vluchtoverzicht en in de Werkbank als te snel gemarkeerd. De standaardwaarde is 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Stabiliteit: grensgeval vanaf",
+    "stabilityMarginalMinHint": "Een marge daaronder is Instabiel; van hier tot het minimum voor stabiel is het een Grensgeval. Geldt op het platform en bij het verlaten van de lanceerinrichting.",
+    "stabilityStableMin": "Stabiliteit: stabiel vanaf",
+    "stabilityStableMinHint": "Een marge van hier tot de grens voor te stabiel is Stabiel.",
+    "stabilityOverStableMax": "Stabiliteit: te stabiel boven",
+    "stabilityOverStableMaxHint": "Een marge daarboven is Te stabiel: de raket draait sterk de wind in.",
     "simModel": "Vluchtmodel",
     "guideAwareRodClearance": "Verlaten volgens de geleiders",
     "guideAwareRodClearanceHint": "OpenRocket houdt de raket over de volle lengte van de lanceerinrichting geleid, waar de lugs of railknoppen ook zitten. Aan: een lug geleidt tot het achtereinde de stang verlaat, en een rail tot de op een na laatste knop hem verlaat, dus één knop geeft geen geleiding. Reken op een vroeger vertrek en een iets lagere uittreesnelheid. Uit: de resultaten komen overeen met OpenRocket.",
@@ -2668,6 +2678,13 @@
     },
     "levelField": "{{field}}, laag {{n}}",
     "removeLevelN": "Laag {{n}} verwijderen"
+  },
+  "warnAck": {
+    "acknowledge": "Gezien",
+    "unacknowledge": "Weer tonen",
+    "count": "Gezien ({{count}})",
+    "show": "Tonen",
+    "hide": "Verbergen"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

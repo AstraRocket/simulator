@@ -1,3 +1,4 @@
+import { STABILITY } from '../../../../src/services/flight/simReport';
 import { describe, it, expect } from 'vitest';
 import type { ComponentNode, RocketTree } from '../../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../../src/tree/kernelDefaults';
@@ -282,22 +283,24 @@ describe('marginText', () => {
   const t = (k: string) => i18n.t(k);
 
   it('marks each band with its own glyph and the stats strip word', () => {
-    expect(marginText(7, 12, t)!.text).toBe(`△ 7.00 cal · 12.0% (${t('stability.overStable')})`);
-    expect(marginText(2, 8, t)!.text).toBe(`✓ 2.00 cal · 8.0% (${t('stability.stable')})`);
-    expect(marginText(0.9, 1, t)!.text).toBe(`△ 0.90 cal · 1.0% (${t('stability.marginal')})`);
-    expect(marginText(0.5, 1, t)!.text).toBe(`⚠ 0.50 cal · 1.0% (${t('stability.unstable')})`);
-    expect(marginText(-0.5, -1, t)!.text).toBe(`⚠ -0.50 cal · -1.0% (${t('stability.unstable')})`);
+    expect(marginText(7, 12, t, STABILITY)!.text).toBe(`△ 7.00 cal · 12.0% (${t('stability.overStable')})`);
+    expect(marginText(2, 8, t, STABILITY)!.text).toBe(`✓ 2.00 cal · 8.0% (${t('stability.stable')})`);
+    expect(marginText(0.9, 1, t, STABILITY)!.text).toBe(`△ 0.90 cal · 1.0% (${t('stability.marginal')})`);
+    expect(marginText(0.5, 1, t, STABILITY)!.text).toBe(`⚠ 0.50 cal · 1.0% (${t('stability.unstable')})`);
+    expect(marginText(-0.5, -1, t, STABILITY)!.text).toBe(`⚠ -0.50 cal · -1.0% (${t('stability.unstable')})`);
   });
 
   it('hands back the glyph and figures without the word, for the info card', () => {
-    const m = marginText(2, 8, t)!;
+    const m = marginText(2, 8, t, STABILITY)!;
     expect(`${m.glyph} ${m.figures}`).toBe('✓ 2.00 cal · 8.0%');
   });
 
   it('writes the percentage as the report does, in the reader language', async () => {
     await i18n.changeLanguage('de');
     try {
-      expect(marginText(2, 12.3, t)!.figures).toBe(`2,00 ${t('stability.caliber')} · ${fmtPercent(12.3, 1)}`);
+      expect(marginText(2, 12.3, t, STABILITY)!.figures).toBe(
+        `2,00 ${t('stability.caliber')} · ${fmtPercent(12.3, 1)}`,
+      );
       expect(fmtPercent(12.3, 1)).toBe('12,3 %');
     } finally {
       await i18n.changeLanguage('en');
@@ -305,8 +308,8 @@ describe('marginText', () => {
   });
 
   it('prints nothing without a finite margin and percentage', () => {
-    expect(marginText(Number.NaN, 8, t)).toBeNull();
-    expect(marginText(2, null, t)).toBeNull();
+    expect(marginText(Number.NaN, 8, t, STABILITY)).toBeNull();
+    expect(marginText(2, null, t, STABILITY)).toBeNull();
   });
 });
 

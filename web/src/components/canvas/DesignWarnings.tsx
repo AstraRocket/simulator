@@ -1,3 +1,4 @@
+import { useWarningAcks } from '../../state/useWarningAcks';
 import { useMemo } from 'react';
 import { useLauncherT } from '../common/useLauncher';
 import { useUnits } from '../../prefs/useUnits';
@@ -9,6 +10,17 @@ import { blockedMotors } from '../../services/design/motorBlocked';
 import { hairlineTubeFins } from '../../services/design/requiredComponent';
 import { fmtNum } from '../../i18n/format';
 import { importNoteText } from '../../services/files/importNote';
+import { engineAckItem, isAcknowledged, type AckItem } from '../../services/app/warningAck';
+import { AckButton, AcknowledgedFold } from '../common/WarningAck';
+
+/** A warning's words, and what acknowledging it would record. */
+interface Entry {
+  text: string;
+  ack: AckItem | null;
+}
+
+/** A warning with no figure to compare: it comes back when it reads differently. */
+const plain = (id: string, text: string): Entry => ({ text, ack: { id, level: 1, value: null, margin: 0, text } });
 
 export function DesignWarnings() {
   const t = useLauncherT();
@@ -22,38 +34,62 @@ export function DesignWarnings() {
   const hairlineFins = useMemo(() => hairlineTubeFins(tree), [tree]);
   const sizeNotes = useWorkspaceStore((s) => s.sizeNotes);
   const dismissSizeNote = useWorkspaceStore((s) => s.dismissSizeNote);
+  const { acks, acknowledge, unacknowledge } = useWarningAcks();
   const changed = sizeNotes.map((n) => importNoteText(n, t));
-  const texts = [
-    ...(kernel ?? []).map((text) => warningText(text, t, (q, si) => u.fmtSym(q, si))),
+  const entries: Entry[] = [
+    ...(kernel ?? []).map((message) => ({
+      text: warningText(message, t, (q, si) => u.fmtSym(q, si)),
+      ack: engineAckItem('design', { message }),
+    })),
     ...outliers.map(({ node, material, density }) => {
       const quantity = material === 'surface' ? 'surfaceDensity' : 'lineDensity';
-      return t(material === 'surface' ? 'design.surfaceDensityOutlier' : 'design.lineDensityOutlier', {
+      const text = t(material === 'surface' ? 'design.surfaceDensityOutlier' : 'design.lineDensityOutlier', {
         part: componentName(kernelComponentName(node), t),
         density: u.fmt(quantity, density),
         unit: u.sym(quantity),
       });
+      return plain(`design:density:${node.id as string}`, text);
     }),
-    ...wide.map(({ node, designation, diameter, bore }) =>
-      t('design.motorTooWide', {
+    ...wide.map(({ node, designation, diameter, bore }) => {
+      const text = t('design.motorTooWide', {
         part: componentName(kernelComponentName(node), t),
         motor: designation,
         diameter: fmtNum(diameter, 1),
         bore: fmtNum(bore, 1),
-      }),
-    ),
-    ...blocked.map(({ node, designation, blocker, overlapM, behind }) =>
+      });
+      // Worse by more than half a millimeter over the bore brings it back.
+      const ack = {
+        id: `design:wide:${node.id as string}:${designation}`,
+        level: 1,
+        value: diameter - bore,
+        margin: 0.5,
+      };
+      return { text, ack: { ...ack, text } };
+    }),
+    ...blocked.map(({ node, designation, blocker, overlapM, behind }) => {
       // Behind the mount, how far the motor's front reaches says nothing: a shorter motor sticks out just as far.
-      t(behind ? 'design.motorBlockedBehind' : 'design.motorBlocked', {
+      const text = t(behind ? 'design.motorBlockedBehind' : 'design.motorBlocked', {
         part: componentName(kernelComponentName(node), t),
         motor: designation,
         blocker: componentName(kernelComponentName(blocker), t),
         overlap: u.fmtSym('length', overlapM),
-      }),
+      });
+      // Meters: half a millimeter further into the part brings it back.
+      const id = `design:blocked:${node.id as string}:${designation}:${blocker.id as string}`;
+      return { text, ack: { id, level: 1, value: overlapM, margin: 0.0005, text } };
+    }),
+    ...hairlineFins.map((part) =>
+      plain(
+        `design:thin:${part.id as string}`,
+        t('design.tubeFinTooThin', { part: componentName(kernelComponentName(part), t) }),
+      ),
     ),
-    ...hairlineFins.map((part) => t('design.tubeFinTooThin', { part: componentName(kernelComponentName(part), t) })),
   ];
-  const count = texts.length + changed.length;
+  const count = entries.length + changed.length;
   if (!count) return null;
+  const isFolded = (e: Entry) => !!e.ack && isAcknowledged(acks, e.ack);
+  const shown = entries.filter((e) => !isFolded(e));
+  const folded = entries.flatMap((e) => (e.ack && isFolded(e) ? [{ id: e.ack.id, text: e.text }] : []));
 
   return (
     <section
@@ -62,10 +98,11 @@ export function DesignWarnings() {
     >
       <div className="mb-1.5 text-[10px] uppercase tracking-wide text-warn-200">{t('design.warnings', { count })}</div>
       <ul className="space-y-1">
-        {texts.map((text, i) => (
+        {shown.map(({ text, ack }, i) => (
           <li key={`${text}-${i}`} className="flex gap-2 text-xs text-warn-200">
             <span aria-hidden>⚠</span>
-            <span className="min-w-0">{text}</span>
+            <span className="min-w-0 flex-1">{text}</span>
+            {ack && <AckButton onClick={() => acknowledge(ack)} />}
           </li>
         ))}
         {/* A size the cleanup changed stays listed until dismissed; Undo brings the old value back. */}
@@ -84,6 +121,7 @@ export function DesignWarnings() {
             </button>
           </li>
         ))}
+        <AcknowledgedFold className="text-warn-200" items={folded} onRestore={unacknowledge} />
       </ul>
     </section>
   );

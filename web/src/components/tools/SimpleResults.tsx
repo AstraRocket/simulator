@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../state/useSettings';
 import { unitScope } from '../../prefs/units';
@@ -5,7 +6,6 @@ import { NO_VALUE } from '../../i18n/noValue';
 import { fmtCalibers, fmtNum, withUnit } from '../../i18n/format';
 import { Notice } from '../common/Notice';
 import { ToolResultCard } from './ToolLayout';
-import { MAIN_BAND } from '../../services/flight/recoverySizing';
 import {
   SIMPLE_MACH_CAUTION,
   SIMPLE_NOSE_CALIBERS,
@@ -14,7 +14,7 @@ import {
   simpleIssues,
   type SimpleIssue,
 } from '../../services/flight/simpleRocket';
-import { STABILITY, stabilityTone } from '../../services/flight/simReport';
+import { stabilityTone } from '../../services/flight/simReport';
 import type { SimpleRocket } from './useSimpleRocket';
 
 export function SimpleProblem({ rocket }: { rocket: SimpleRocket }) {
@@ -50,6 +50,7 @@ export function SimpleProblem({ rocket }: { rocket: SimpleRocket }) {
 export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
   const { t } = useTranslation();
   const { settings } = useSettings();
+  const bands = useStabilityBands();
   const { u, err, flown, key } = rocket;
   const seconds = (v: number | null) => (v == null ? null : withUnit(fmtNum(v, 1), t('units.second')));
   const fig = flown?.figures;
@@ -57,6 +58,8 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
     ? simpleIssues(fig, {
         railExitMin: settings.simulation.railExitVelocityMin,
         deployWarn: settings.simulation.deploymentSpeedWarn,
+        landingMax: settings.simulation.landingSpeedMax,
+        stabilityBands: bands,
       })
     : new Set<SimpleIssue>();
   return (
@@ -106,17 +109,17 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
               <Figure
                 label={t('simpleTool.railStability')}
                 value={fmtCalibers(fig.railStability, t)}
-                tone={stabilityTone(fig.railStability)}
+                tone={stabilityTone(fig.railStability, bands)}
                 warn={
                   issues.has('unstable')
-                    ? t('simpleTool.lowStability', { min: calibers(STABILITY.marginal) })
+                    ? t('simpleTool.lowStability', { min: calibers(bands.marginal) })
                     : issues.has('marginal')
                       ? t('simpleTool.marginalStability', {
-                          low: calibers(STABILITY.marginal),
-                          high: calibers(STABILITY.stable),
+                          low: calibers(bands.marginal),
+                          high: calibers(bands.stable),
                         })
                       : issues.has('overStable')
-                        ? t('simpleTool.overStability', { max: calibers(STABILITY.overStable) })
+                        ? t('simpleTool.overStability', { max: calibers(bands.overStable) })
                         : null
                 }
               />
@@ -140,7 +143,7 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
                 value={u.fmtSym('velocity', fig.landingVelocity)}
                 warn={
                   issues.has('hardLanding')
-                    ? t('simpleTool.landsHard', { speed: u.fmtSym('velocity', MAIN_BAND.max) })
+                    ? t('simpleTool.landsHard', { speed: u.fmtSym('velocity', settings.simulation.landingSpeedMax) })
                     : null
                 }
               />

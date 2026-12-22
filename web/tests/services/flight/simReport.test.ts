@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  STABILITY,
+  stabilityBands,
   stabilityState,
   stabilityTone,
   stabilityVerdictKey,
@@ -11,58 +13,58 @@ import {
 
 describe('stabilityState (healthy-band classifier)', () => {
   it('returns null for null/undefined/non-finite input', () => {
-    expect(stabilityState(null)).toBeNull();
-    expect(stabilityState(undefined)).toBeNull();
-    expect(stabilityState(NaN)).toBeNull();
-    expect(stabilityState(Infinity)).toBeNull();
+    expect(stabilityState(null, STABILITY)).toBeNull();
+    expect(stabilityState(undefined, STABILITY)).toBeNull();
+    expect(stabilityState(NaN, STABILITY)).toBeNull();
+    expect(stabilityState(Infinity, STABILITY)).toBeNull();
   });
 
   it('classifies under / marginal / ok / over: [0.8, 1) marginal, [1, 6] ok', () => {
-    expect(stabilityState(0.79)).toBe('under');
-    expect(stabilityState(0.8)).toBe('marginal');
-    expect(stabilityState(0.99)).toBe('marginal');
-    expect(stabilityState(1.0)).toBe('ok');
-    expect(stabilityState(3)).toBe('ok');
-    expect(stabilityState(6.0)).toBe('ok');
-    expect(stabilityState(6.01)).toBe('over');
+    expect(stabilityState(0.79, STABILITY)).toBe('under');
+    expect(stabilityState(0.8, STABILITY)).toBe('marginal');
+    expect(stabilityState(0.99, STABILITY)).toBe('marginal');
+    expect(stabilityState(1.0, STABILITY)).toBe('ok');
+    expect(stabilityState(3, STABILITY)).toBe('ok');
+    expect(stabilityState(6.0, STABILITY)).toBe('ok');
+    expect(stabilityState(6.01, STABILITY)).toBe('over');
   });
 });
 
 describe('stabilityTone (rail exit)', () => {
   it('is green at or above 1 cal, amber in [0.8, 1), red below 0.8', () => {
-    expect(stabilityTone(1)).toBe('text-ok-400');
-    expect(stabilityTone(2.5)).toBe('text-ok-400');
-    expect(stabilityTone(0.8)).toBe('text-warn-400');
-    expect(stabilityTone(0.95)).toBe('text-warn-400');
-    expect(stabilityTone(0.79)).toBe('text-danger-400');
-    expect(stabilityTone(-0.1)).toBe('text-danger-400');
+    expect(stabilityTone(1, STABILITY)).toBe('text-ok-400');
+    expect(stabilityTone(2.5, STABILITY)).toBe('text-ok-400');
+    expect(stabilityTone(0.8, STABILITY)).toBe('text-warn-400');
+    expect(stabilityTone(0.95, STABILITY)).toBe('text-warn-400');
+    expect(stabilityTone(0.79, STABILITY)).toBe('text-danger-400');
+    expect(stabilityTone(-0.1, STABILITY)).toBe('text-danger-400');
   });
 });
 
 describe('stabilityVerdictKey', () => {
   it('reads the pad margin in the bands rail exit uses, and names the over-stable band', () => {
-    expect(stabilityVerdictKey(1)).toBe('stability.stable');
-    expect(stabilityVerdictKey(6)).toBe('stability.stable');
-    expect(stabilityVerdictKey(0.9)).toBe('stability.marginal');
-    expect(stabilityVerdictKey(0.5)).toBe('stability.unstable');
-    expect(stabilityVerdictKey(-1)).toBe('stability.unstable');
-    expect(stabilityVerdictKey(7)).toBe('stability.overStable');
+    expect(stabilityVerdictKey(1, STABILITY)).toBe('stability.stable');
+    expect(stabilityVerdictKey(6, STABILITY)).toBe('stability.stable');
+    expect(stabilityVerdictKey(0.9, STABILITY)).toBe('stability.marginal');
+    expect(stabilityVerdictKey(0.5, STABILITY)).toBe('stability.unstable');
+    expect(stabilityVerdictKey(-1, STABILITY)).toBe('stability.unstable');
+    expect(stabilityVerdictKey(7, STABILITY)).toBe('stability.overStable');
   });
 });
 
 describe('stabilityToneOf', () => {
   it('colors a margin by its band, as every on-pad readout does', () => {
-    expect(stabilityToneOf(stabilityState(7)!)).toBe('text-warn-400');
-    expect(stabilityToneOf(stabilityState(0.9)!)).toBe('text-warn-400');
-    expect(stabilityToneOf(stabilityState(0.5)!)).toBe('text-danger-400');
-    expect(stabilityToneOf(stabilityState(3)!)).toBe('text-ok-400');
+    expect(stabilityToneOf(stabilityState(7, STABILITY)!)).toBe('text-warn-400');
+    expect(stabilityToneOf(stabilityState(0.9, STABILITY)!)).toBe('text-warn-400');
+    expect(stabilityToneOf(stabilityState(0.5, STABILITY)!)).toBe('text-danger-400');
+    expect(stabilityToneOf(stabilityState(3, STABILITY)!)).toBe('text-ok-400');
   });
 });
 
 describe('a margin on the pad and at rail exit', () => {
   it('reads the same tone from its state as from its figure', () => {
     for (const cal of [-1, 0, 0.5, 0.79, 0.8, 0.9, 0.99, 1, 3, 6, 6.01, 7, 12]) {
-      expect(stabilityToneOf(stabilityState(cal)!)).toBe(stabilityTone(cal));
+      expect(stabilityToneOf(stabilityState(cal, STABILITY)!)).toBe(stabilityTone(cal, STABILITY));
     }
   });
 });
@@ -125,8 +127,23 @@ describe('stabilityVerdictKey with stabilityTone', () => {
       [-0.01, 'stability.unstable', 'text-danger-400'],
     ];
     for (const [cal, key, tone] of pairs) {
-      expect(stabilityVerdictKey(cal)).toBe(key);
-      expect(stabilityTone(cal)).toBe(tone);
+      expect(stabilityVerdictKey(cal, STABILITY)).toBe(key);
+      expect(stabilityTone(cal, STABILITY)).toBe(tone);
     }
+  });
+});
+
+describe("the user's stability bands", () => {
+  const bands = stabilityBands({ stabilityMarginalMin: 1.2, stabilityStableMin: 1.5, stabilityOverStableMax: 3 });
+
+  it('move every band edge', () => {
+    expect(stabilityState(1.19, bands)).toBe('under');
+    expect(stabilityState(1.2, bands)).toBe('marginal');
+    expect(stabilityState(1.49, bands)).toBe('marginal');
+    expect(stabilityState(1.5, bands)).toBe('ok');
+    expect(stabilityState(3, bands)).toBe('ok');
+    expect(stabilityState(3.01, bands)).toBe('over');
+    expect(stabilityVerdictKey(1, bands)).toBe('stability.unstable');
+    expect(stabilityVerdictKey(1, STABILITY)).toBe('stability.stable');
   });
 });

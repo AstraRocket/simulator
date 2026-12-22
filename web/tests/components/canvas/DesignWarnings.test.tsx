@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { DesignWarnings } from '../../../src/components/canvas/DesignWarnings';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
@@ -14,7 +14,7 @@ const initialTree = useWorkspaceStore.getState().tree;
 describe('DesignWarnings', () => {
   beforeEach(() => {
     setInfo([]);
-    useWorkspaceStore.setState({ tree: initialTree, sizeNotes: [] });
+    useWorkspaceStore.setState({ tree: initialTree, sizeNotes: [], warningAcks: {} });
   });
 
   it('renders nothing when the design is clean', () => {
@@ -52,6 +52,30 @@ describe('DesignWarnings', () => {
     renderWithProviders(<DesignWarnings />);
     expect(screen.getByLabelText('Design warnings (2)')).toBeTruthy();
     expect(screen.getByText(/^STD-660: a fabric density of .+ is far outside what real fabrics weigh/)).toBeTruthy();
+  });
+
+  it('folds an acknowledged warning into a counted line, and brings it back on request', () => {
+    setInfo(['[Warning.DISCONTINUITY]:  "Nose cone"', '[Warning.ZERO_AREA_FIN]:  "Fins"']);
+    renderWithProviders(<DesignWarnings />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Acknowledge' })[0]!);
+    // Still counted, no longer listed.
+    expect(screen.getByLabelText('Design warnings (2)')).toBeTruthy();
+    expect(screen.queryByText('Body diameter discontinuity: "Nose cone"')).toBeNull();
+    expect(screen.getByText('Fin has zero area: "Fins"')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Acknowledged \(1\)/ }));
+    expect(screen.getByText('Body diameter discontinuity: "Nose cone"')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Un-acknowledge' }));
+    expect(screen.queryByRole('button', { name: /^Acknowledged/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Acknowledge' })).toHaveLength(2);
+  });
+
+  it('shows an acknowledged warning again when it reads differently', () => {
+    setInfo(['[Warning.DISCONTINUITY]:  "Nose cone"']);
+    renderWithProviders(<DesignWarnings />);
+    fireEvent.click(screen.getByRole('button', { name: 'Acknowledge' }));
+    expect(screen.queryByText(/^Body diameter discontinuity/)).toBeNull();
+    act(() => setInfo(['[Warning.DISCONTINUITY]:  "Nose cone", "Body tube"']));
+    expect(screen.getByText('Body diameter discontinuity: "Nose cone", "Body tube"')).toBeTruthy();
   });
 
   it('shows a size note under the warnings until it is dismissed', () => {

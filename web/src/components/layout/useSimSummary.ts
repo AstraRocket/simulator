@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, configOf } from '../../state/store';
@@ -12,6 +13,7 @@ import { flightReadout, stabilityReadout } from './simSummaryReadouts';
 
 export function useSimSummary(info: StaticInfo) {
   const { t } = useTranslation();
+  const bands = useStabilityBands();
   const u = useUnits();
   const tree = useWorkspaceStore((s) => s.tree);
   const configs = useWorkspaceStore((s) => s.configs);
@@ -52,7 +54,7 @@ export function useSimSummary(info: StaticInfo) {
     sim,
     busy,
     blocked,
-    stability: stabilityReadout(info.stabilityCalibers, t),
+    stability: stabilityReadout(info.stabilityCalibers, t, bands),
     mass: massUnit.fmtSym(info.mass),
     config,
     configs,

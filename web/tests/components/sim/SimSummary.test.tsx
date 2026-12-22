@@ -102,6 +102,50 @@ describe('SimSummary verdicts', () => {
   });
 });
 
+describe("SimSummary reads the user's landing, thrust to weight and stability limits", () => {
+  const subOf = (label: RegExp) => screen.getByText(label).nextElementSibling?.nextElementSibling?.textContent ?? '';
+  afterEach(() => localStorage.clear());
+
+  // Landed under a parachute at 6.5 m/s, leaving the launcher at 4.2 thrust to weight and 1.3 cal.
+  const flown = () => {
+    const f = sim([0, 0, 0], [0, 0, 0]);
+    Object.assign(f.summary, { groundHitVelocity: 6.5 });
+    Object.assign(f, {
+      events: [
+        { type: 'LAUNCHROD', time: 1 },
+        { type: 'RECOVERY_DEVICE_DEPLOYMENT', time: 1.5 },
+        { type: 'GROUND_HIT', time: 2 },
+      ],
+      series: { ...f.series, Twr: [6, 4.2, 0], stability: [1.5, 1.3, 1] },
+    });
+    return f;
+  };
+
+  it('flags a landing over 20 ft/s and a thrust to weight under 5 to start with', () => {
+    renderWithProviders(<SimSummary sim={flown()} />);
+    expect(subOf(/^Landing$/)).toContain('Landed');
+    expect(subOf(/^Landing$/)).toContain('Too fast');
+    expect(subOf(/^Thrust\/weight at exit$/)).toContain('Below minimum');
+    expect(subOf(/^Static margin @/)).toContain('Stable');
+  });
+
+  it("judges by the user's limits once they are set", () => {
+    seedSettings({
+      simulation: {
+        landingSpeedMax: 7,
+        railExitTwrMin: 4,
+        stabilityMarginalMin: 1.2,
+        stabilityStableMin: 1.5,
+        stabilityOverStableMax: 6,
+      },
+    });
+    renderWithProviders(<SimSummary sim={flown()} />);
+    expect(subOf(/^Landing$/)).not.toContain('Too fast');
+    expect(subOf(/^Thrust\/weight at exit$/)).not.toContain('Below minimum');
+    expect(subOf(/^Static margin @/)).toContain('Marginal');
+  });
+});
+
 describe('SimSummary deployment threshold', () => {
   const before = useWorkspaceStore.getState();
   afterEach(() =>

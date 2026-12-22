@@ -1,6 +1,7 @@
 import { DEFAULT_FLYER, flyerFrom, type Flyer } from './flyer';
 import { withAeroModel, type AeroModel } from '../flight/aeroModel';
 import { nsKey } from './storageKeys';
+import { STABILITY } from '../flight/simReport';
 import { readLocalText, writeLocalJson } from './localPref';
 import type { PartKey } from '../design/partColors';
 import { readFigureStyles, type FigureStyles } from '../design/figureStyle';
@@ -64,6 +65,38 @@ const DEFAULT_LAUNCH: CompleteLaunch = {
   geodetic: 'spherical',
 };
 
+type StabilityKey = 'stabilityMarginalMin' | 'stabilityStableMin' | 'stabilityOverStableMax';
+type StabilityKeys = Pick<SimulationSettings, StabilityKey>;
+
+/**
+ * The three stability band edges, in order: marginal at or below stable, stable below over-stable. An edit that would
+ * cross a neighbor stops at it, so the bands never overlap; a value that is not a positive number is the default.
+ */
+export function orderedStabilityBands(s: StabilityKeys, edited?: StabilityKey): StabilityKeys {
+  const d = DEFAULT_SETTINGS.simulation;
+  const ok = (v: number, fallback: number) => (Number.isFinite(v) && v > 0 ? v : fallback);
+  let marginal = ok(s.stabilityMarginalMin, d.stabilityMarginalMin);
+  let stable = ok(s.stabilityStableMin, d.stabilityStableMin);
+  let over = ok(s.stabilityOverStableMax, d.stabilityOverStableMax);
+  if (edited === 'stabilityStableMin') {
+    marginal = Math.min(marginal, stable);
+    over = Math.max(over, stable);
+  } else if (edited === 'stabilityOverStableMax') {
+    stable = Math.min(stable, over);
+    marginal = Math.min(marginal, stable);
+  } else if (edited === 'stabilityMarginalMin') {
+    stable = Math.max(stable, marginal);
+    over = Math.max(over, stable);
+  } else if (!(marginal <= stable && stable <= over)) {
+    return {
+      stabilityMarginalMin: d.stabilityMarginalMin,
+      stabilityStableMin: d.stabilityStableMin,
+      stabilityOverStableMax: d.stabilityOverStableMax,
+    };
+  }
+  return { stabilityMarginalMin: marginal, stabilityStableMin: stable, stabilityOverStableMax: over };
+}
+
 export interface SimulationSettings {
   /** Seconds. */
   timeStep: number;
@@ -86,6 +119,14 @@ export interface SimulationSettings {
   drogueLowSpeedWarn: number;
   /** m/s. */
   railExitVelocityMin: number;
+  /** Thrust over weight at launcher exit; below it the summary flags the figure. */
+  railExitTwrMin: number;
+  /** m/s; a landing faster than this is flagged. */
+  landingSpeedMax: number;
+  /** Calibers: the stability bands on the pad and at launcher exit. Marginal from, stable from, over-stable past. */
+  stabilityMarginalMin: number;
+  stabilityStableMin: number;
+  stabilityOverStableMax: number;
   /** Changes the flight itself; false matches OpenRocket (full rod length, buttons ignored). */
   guideAwareRodClearance: boolean;
   /**
@@ -300,6 +341,12 @@ export const DEFAULT_SETTINGS: Settings = {
     mainLowSpeedWarn: 15.24,
     drogueLowSpeedWarn: 3.048,
     railExitVelocityMin: 15,
+    railExitTwrMin: 5,
+    // 20 ft/s, the top of the main parachute's descent band (recoverySizing MAIN_BAND).
+    landingSpeedMax: 6.096,
+    stabilityMarginalMin: STABILITY.marginal,
+    stabilityStableMin: STABILITY.stable,
+    stabilityOverStableMax: STABILITY.overStable,
     guideAwareRodClearance: false,
     aeroModel: 'openrocket',
   },
@@ -467,6 +514,9 @@ export function settingsFrom(value: unknown): Settings {
       sim.mainLowSpeedWarn = pos(sim.mainLowSpeedWarn, DEFAULT_SETTINGS.simulation.mainLowSpeedWarn);
       sim.drogueLowSpeedWarn = pos(sim.drogueLowSpeedWarn, DEFAULT_SETTINGS.simulation.drogueLowSpeedWarn);
       sim.railExitVelocityMin = pos(sim.railExitVelocityMin, DEFAULT_SETTINGS.simulation.railExitVelocityMin);
+      sim.railExitTwrMin = pos(sim.railExitTwrMin, DEFAULT_SETTINGS.simulation.railExitTwrMin);
+      sim.landingSpeedMax = pos(sim.landingSpeedMax, DEFAULT_SETTINGS.simulation.landingSpeedMax);
+      Object.assign(sim, orderedStabilityBands(sim));
       // The bridge fails the whole run on a wrong type here.
       sim.guideAwareRodClearance = sim.guideAwareRodClearance === true;
       sim.stepper = stepperOf(sim.stepper, DEFAULT_SETTINGS.simulation.stepper);

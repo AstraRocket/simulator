@@ -223,6 +223,12 @@ Each of the four deployment thresholds can also be overridden per simulation, in
 
 Changing any of those four marks every simulation that has already run as **outdated**, because its saved results no longer match the current settings. A simulation that pins the setting for itself is left alone, since its own value still applies. Run it again to bring the numbers up to date.
 
+Five more limits only decide how a figure is marked. They never reach the flight engine, so changing one changes no result and marks nothing outdated, and they have no per-simulation override.
+
+- **Max landing speed**: a landing faster than this reads **Too fast** on the Landing tile, in the flight summary's PDF and CSV, and in the Benchtop. It starts at 20 ft/s (6.1 m/s), the top of the usual band for a main parachute.
+- **Min thrust/weight at launcher exit**: the **Thrust/weight at exit** tile is green at or above this and reads **Below minimum** under it. It starts at 5.
+- **Stability: marginal from**, **stable from** and **over-stable above**: the three edges of the stability bands, in calibers. They start at 0.8, 1 and 6. A margin under the first is unstable, from the first to the second marginal, from the second to the third stable, and over the third over-stable. The same bands color the stability figure on the Design tab, in the header, on the drawings, at launcher exit on the Simulations tab, in both motor guides and in the Benchtop. The edges stay in order: moving one past its neighbor moves the neighbor with it.
+
 ## Flight model
 
 Also on the **Simulation** tab. Everything above decides when a flight *warns*. This changes what the flight does.

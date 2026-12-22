@@ -1,19 +1,24 @@
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { simStatusLabel, type simStatus } from '../../services/flight/simulations';
-import { stabilityState, stabilityToneOf, stabilityVerdictKey } from '../../services/flight/simReport';
+import {
+  stabilityState,
+  stabilityToneOf,
+  stabilityVerdictKey,
+  type StabilityBands,
+} from '../../services/flight/simReport';
 import { STABILITY_GLYPH } from '../canvas/stabilityText';
 import { fmtCalibers } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import type { StaticInfo } from '../../engine/api';
 
-export function stabilityReadout(cal: StaticInfo['stabilityCalibers'], t: TFunction): ReactNode {
-  const pad = stabilityState(cal);
+export function stabilityReadout(cal: StaticInfo['stabilityCalibers'], t: TFunction, bands: StabilityBands): ReactNode {
+  const pad = stabilityState(cal, bands);
   return (
     <span className={pad ? stabilityToneOf(pad) : 'text-ink-muted'}>
       {pad && <span aria-hidden>{`${STABILITY_GLYPH[pad]} `}</span>}
       {fmtCalibers(cal, t)}
-      {pad && <span className="sr-only">{` (${t(stabilityVerdictKey(cal))})`}</span>}
+      {pad && <span className="sr-only">{` (${t(stabilityVerdictKey(cal, bands))})`}</span>}
     </span>
   );
 }

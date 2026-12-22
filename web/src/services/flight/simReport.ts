@@ -1,15 +1,33 @@
 import type { FlightEventType } from '../../engine/types';
 
-/** Calibers: stable from 1, marginal from 0.8 below that, over-stable past 6. Pad and rail exit read the same bands. */
-export const STABILITY = { marginal: 0.8, stable: 1, overStable: 6 } as const;
+/** Calibers: stable from `stable`, marginal from `marginal` below that, over-stable past `overStable`. */
+export interface StabilityBands {
+  marginal: number;
+  stable: number;
+  overStable: number;
+}
+
+/** The bands a new install judges by. Pad and rail exit read the same bands, the user's from Settings. */
+export const STABILITY: StabilityBands = { marginal: 0.8, stable: 1, overStable: 6 };
+
+/** The user's bands, from the simulation settings. */
+export const stabilityBands = (s: {
+  stabilityMarginalMin: number;
+  stabilityStableMin: number;
+  stabilityOverStableMax: number;
+}): StabilityBands => ({
+  marginal: s.stabilityMarginalMin,
+  stable: s.stabilityStableMin,
+  overStable: s.stabilityOverStableMax,
+});
 
 export type RailBand = 'stable' | 'marginal' | 'unstable' | 'overStable';
-export const railBand = (cal: number): RailBand =>
-  cal > STABILITY.overStable
+export const railBand = (cal: number, bands: StabilityBands): RailBand =>
+  cal > bands.overStable
     ? 'overStable'
-    : cal >= STABILITY.stable
+    : cal >= bands.stable
       ? 'stable'
-      : cal >= STABILITY.marginal
+      : cal >= bands.marginal
         ? 'marginal'
         : 'unstable';
 
@@ -21,9 +39,9 @@ const STATE: Record<RailBand, StabilityState> = {
   overStable: 'over',
 };
 
-export function stabilityState(cal: number | null | undefined): StabilityState | null {
+export function stabilityState(cal: number | null | undefined, bands: StabilityBands): StabilityState | null {
   if (cal == null || !Number.isFinite(cal)) return null;
-  return STATE[railBand(cal)];
+  return STATE[railBand(cal, bands)];
 }
 
 export function stabilityToneOf(state: StabilityState): string {
@@ -38,12 +56,12 @@ const VERDICT: Record<RailBand, string> = {
 };
 
 // A finite margin, on the pad or at rail exit.
-export function stabilityTone(cal: number): string {
-  return stabilityToneOf(STATE[railBand(cal)]);
+export function stabilityTone(cal: number, bands: StabilityBands): string {
+  return stabilityToneOf(STATE[railBand(cal, bands)]);
 }
 
-export function stabilityVerdictKey(cal: number): string {
-  return VERDICT[railBand(cal)];
+export function stabilityVerdictKey(cal: number, bands: StabilityBands): string {
+  return VERDICT[railBand(cal, bands)];
 }
 
 export const EVENT_LABEL: Record<string, string> = {

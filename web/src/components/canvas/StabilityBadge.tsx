@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useTranslation } from 'react-i18next';
 import { fmtNum, fmtSig } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
@@ -25,6 +26,7 @@ export function StabilityBadge({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
+  const bands = useStabilityBands();
   const compact = useSettings().settings.statsLayout === 'compact';
   const tile = compact ? { inline: true } : { card: true, dense: true };
   const lengthTile = useScopedUnit(unitScope('stats', 'length'), 'length');
@@ -37,7 +39,7 @@ export function StabilityBadge({
   if (!info) return null;
   const cal = info.stabilityCalibers;
   // An uncomputable margin has no band: neutral, not a false "Unstable".
-  const padState = stabilityState(cal);
+  const padState = stabilityState(cal, bands);
   const padTone = padState ? stabilityToneOf(padState) : 'text-ink-muted';
   const pct = info.stabilityPercent;
   // Significant figures: inertias span orders of magnitude.
@@ -56,7 +58,7 @@ export function StabilityBadge({
         after={
           !expanded && (
             <span className="ml-auto truncate text-[11px] tabular-nums text-ink-muted">
-              {lengthTile.fmt(info.length)} {lengthTile.sym} · {stabilityReadout(cal, t)}
+              {lengthTile.fmt(info.length)} {lengthTile.sym} · {stabilityReadout(cal, t, bands)}
             </span>
           )
         }
@@ -116,7 +118,7 @@ export function StabilityBadge({
             label={t('stability.onPad')}
             value={`${fmtNum(cal, 2)} / ${fmtNum(pct, 1)}`}
             sub={`${t('stability.caliber')} / %`}
-            status={padState ? t(stabilityVerdictKey(cal)) : undefined}
+            status={padState ? t(stabilityVerdictKey(cal, bands)) : undefined}
             tone={padTone}
           />
           <Stat {...tile} label={t('stats.cd')} value={info.cd != null ? fmtNum(info.cd, 3) : NO_VALUE} sub="Ma 0.3" />

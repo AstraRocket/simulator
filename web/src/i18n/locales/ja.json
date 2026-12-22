@@ -700,6 +700,16 @@
     "mainLowSpeedWarn": "メインの展開速度（下限）",
     "drogueLowSpeedWarn": "ドローグの展開速度（下限）",
     "railExitMinHint": "これを下回るとフィンに当たる気流が弱すぎて姿勢を保てず、ランチャーを離れる際に風上へ向いたり不安定になったりします。",
+    "railExitTwrMin": "ランチャー離脱時の推力重量比の下限",
+    "railExitTwrMinHint": "この比を下回ると、ロケットは推力の余裕が少ないままランチャーを離れるため、加速が遅く、風で向きが変わりやすくなります。飛行サマリーではこれより低い値に印が付きます。",
+    "landingSpeedMax": "着地速度の上限",
+    "landingSpeedMaxHint": "これより速い着地は、飛行サマリーとベンチトップで「速すぎます」と表示されます。初期値は 20 ft/s（6.1 m/s）です。",
+    "stabilityMarginalMin": "安定性：境界の下限",
+    "stabilityMarginalMinHint": "これを下回るマージンは「不安定」、ここから安定の下限までは「境界」です。発射台上とランチャー離脱時の両方に適用されます。",
+    "stabilityStableMin": "安定性：安定の下限",
+    "stabilityStableMinHint": "ここから安定過剰の上限までのマージンは「安定」です。",
+    "stabilityOverStableMax": "安定性：安定過剰の上限",
+    "stabilityOverStableMaxHint": "これを超えるマージンは「安定過剰」です。ロケットが風上へ強く向きます。",
     "simModel": "飛行モデル",
     "guideAwareRodClearance": "ガイド位置を考慮したランチャー離脱",
     "guideAwareRodClearanceHint": "OpenRocket は、ラグやレールボタンの位置にかかわらず、ランチャーの全長にわたってロケットを誘導します。オンの場合、ラグはその後端がロッドを離れるまで、レールは後ろから 2 番目のボタンが離れるまで誘導するため、ボタンが 1 個だけでは誘導距離はありません。離脱はやや早く、離脱速度はやや低くなります。オフの場合、結果は OpenRocket と同じです。",
@@ -2658,6 +2668,13 @@
     },
     "levelField": "{{field}}（層 {{n}}）",
     "removeLevelN": "層 {{n}} を削除"
+  },
+  "warnAck": {
+    "acknowledge": "確認済みにする",
+    "unacknowledge": "確認済みを解除",
+    "count": "確認済み（{{count}}）",
+    "show": "表示",
+    "hide": "隠す"
   },
   "limits": {
     "sentenceJoin": "{{first}}{{next}}",

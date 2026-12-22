@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../../state/useStabilityBands';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
@@ -56,6 +57,7 @@ export function Rocket3D({
   presetSlot?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
+  const bands = useStabilityBands();
   const u = useUnits();
   const palette = usePartPalette();
   const { pieces, totalLen, maxR } = usePieces(tree, motors, palette);
@@ -166,7 +168,7 @@ export function Rocket3D({
               />
             )}
             {showMarkers && info && Number.isFinite(info.cp) && (
-              <StabilityCallout info={info} maxR={maxR} markerR={markerR} tex={cpTex} />
+              <StabilityCallout info={info} maxR={maxR} markerR={markerR} tex={cpTex} bands={bands} />
             )}
           </group>
         </Bounds>

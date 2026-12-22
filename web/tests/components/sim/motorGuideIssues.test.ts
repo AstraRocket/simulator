@@ -1,3 +1,4 @@
+import { STABILITY } from '../../../src/services/flight/simReport';
 import { describe, it, expect } from 'vitest';
 import { guideVerdict, verdictRank } from '../../../src/components/sim/motorGuideIssues';
 import type { GuideRow } from '../../../src/services/flight/motorGuide';
@@ -16,7 +17,7 @@ const row = (p: Partial<GuideRow>): GuideRow =>
     ...p,
   }) as GuideRow;
 
-const LIMITS = { railExitVelocityMin: 15, deploymentSpeedWarn: 20 };
+const LIMITS = { railExitVelocityMin: 15, deploymentSpeedWarn: 20, stabilityBands: STABILITY };
 
 describe('a guide row verdict', () => {
   it('finds nothing wrong with a clean flight', () => {

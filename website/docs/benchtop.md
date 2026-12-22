@@ -81,12 +81,12 @@ The figures come in two groups.
 - **Max velocity**, and **Max Mach**, flagged above Mach 0.8, where the drag estimate is roughest.
 - **Time to apogee**.
 - **Ideal delay**: the coast from burnout to apogee. **Nearest delay offered** is the delay the motor is sold with that comes closest.
-- **Stability off the launcher**, in calibers, read in the same bands as the Simulations tab: under 0.8 is flagged as likely unstable, 0.8 to 1 as marginal and over 6 as over-stable. It comes from your CG and fins, with the stand-in nose; the real nose moves it a little.
+- **Stability off the launcher**, in calibers, read in the same bands as the Simulations tab: under 0.8 is flagged as likely unstable, 0.8 to 1 as marginal and over 6 as over-stable, unless you have moved the bands in [Settings](./settings.md#safety-warnings). It comes from your CG and fins, with the stand-in nose; the real nose moves it a little.
 
 **Under the parachute**, with one:
 
 - **Deploy velocity**: how fast the rocket is moving when the charge fires, flagged over the deploy-speed warning in **Settings > Simulation**.
-- **Landing speed**, flagged over 20 ft/s (6.1 m/s).
+- **Landing speed**, flagged over the **Max landing speed** in [Settings](./settings.md#safety-warnings), 20 ft/s (6.1 m/s) to start with.
 - **Flight time**: liftoff to touchdown.
 
 Change an input after a flight and the result says it is out of date.
