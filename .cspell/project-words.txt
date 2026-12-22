@@ -7,6 +7,7 @@ aabbggrr
 absarc
 absb
 ACADVER
+acks
 ADOPTIUM
 Aero's
 aeroelastic
@@ -709,6 +710,7 @@ turb
 txw
 uclip
 UKRA
+unacknowledge
 unawaited
 unbuildable
 unbuilt

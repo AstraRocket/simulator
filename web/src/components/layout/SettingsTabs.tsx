@@ -6,6 +6,7 @@ import { useSettings } from '../../state/useSettings';
 import {
   DEFAULT_SETTINGS,
   HEADER_SUMMARY_PREFS,
+  orderedStabilityBands,
   PLAYBACK_SPEEDS,
   STATS_LAYOUTS,
   playbackLabel,
@@ -54,6 +55,18 @@ const RULER_SIDES = ['top', 'bottom', 'left', 'right'] as const;
 const SPEED_LIMITS = [
   { key: 'railExitVelocityMin', label: 'settings.railExitMin', hint: 'settings.railExitMinHint' },
   ...SPEED_WARNINGS,
+  { key: 'landingSpeedMax', label: 'settings.landingSpeedMax', hint: 'settings.landingSpeedMaxHint' },
+] as const;
+
+/** The stability band edges, in calibers. Keys stay literal so the i18n key scan can find them. */
+const STABILITY_LIMITS = [
+  { key: 'stabilityMarginalMin', label: 'settings.stabilityMarginalMin', hint: 'settings.stabilityMarginalMinHint' },
+  { key: 'stabilityStableMin', label: 'settings.stabilityStableMin', hint: 'settings.stabilityStableMinHint' },
+  {
+    key: 'stabilityOverStableMax',
+    label: 'settings.stabilityOverStableMax',
+    hint: 'settings.stabilityOverStableMaxHint',
+  },
 ] as const;
 
 export function GeneralTab() {
@@ -444,6 +457,36 @@ export function SimTab() {
           min={u.toUi('velocity', MIN_SPEED_LIMIT)}
           value={u.toUi('velocity', settings.simulation[w.key])}
           onChange={onSi(u.plain('velocity'), (si) => setSim({ [w.key]: si ?? DEFAULT_SETTINGS.simulation[w.key] }))}
+        />
+      ))}
+      <NumRow
+        label={t('settings.railExitTwrMin')}
+        hint={t('settings.railExitTwrMinHint')}
+        step={0.5}
+        min={0.1}
+        value={settings.simulation.railExitTwrMin}
+        onChange={(v) =>
+          setSim({ railExitTwrMin: v != null && v > 0 ? v : DEFAULT_SETTINGS.simulation.railExitTwrMin })
+        }
+      />
+      {STABILITY_LIMITS.map((b) => (
+        <NumRow
+          key={b.key}
+          label={t(b.label)}
+          hint={t(b.hint)}
+          unit={t('stability.caliber')}
+          step={0.1}
+          min={0.1}
+          value={settings.simulation[b.key]}
+          // An edit that crosses a neighboring edge moves that edge with it, so the bands never overlap.
+          onChange={(v) =>
+            setSim(
+              orderedStabilityBands(
+                { ...settings.simulation, [b.key]: v ?? DEFAULT_SETTINGS.simulation[b.key] },
+                b.key,
+              ),
+            )
+          }
         />
       ))}
       <SubHeading>{t('settings.simModel')}</SubHeading>

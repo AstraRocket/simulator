@@ -81,12 +81,12 @@ Las cifras vienen en dos grupos.
 - **Vel. máx**, y **Mach máx.**, marcado por encima de Mach 0,8, donde la estimación de la resistencia es más aproximada.
 - **Tiempo hasta el apogeo**.
 - **Retardo ideal**: el planeo desde el fin de combustión hasta el apogeo. **Retardo disponible más cercano** es el retardo con que se vende el motor que más se le acerca.
-- **Estabilidad al salir del lanzador**, en calibres, leída con las mismas franjas que la pestaña Simulaciones: por debajo de 0,8 se marca como probablemente inestable, de 0,8 a 1 como marginal y por encima de 6 como sobreestable. Sale de tu CG y tus aletas, con la ojiva sustituta; la ojiva real la cambia un poco.
+- **Estabilidad al salir del lanzador**, en calibres, leída con las mismas franjas que la pestaña Simulaciones: por debajo de 0,8 se marca como probablemente inestable, de 0,8 a 1 como marginal y por encima de 6 como sobreestable, salvo que hayas movido las franjas en [Ajustes](./settings.md#safety-warnings). Sale de tu CG y tus aletas, con la ojiva sustituta; la ojiva real la cambia un poco.
 
 **Bajo el paracaídas**, si lo lleva:
 
 - **Vel. despliegue**: lo rápido que va el cohete cuando salta la carga, marcada por encima del aviso de velocidad de despliegue de **Ajustes ▸ Simulación**.
-- **Velocidad de aterrizaje**, marcada por encima de 20 ft/s (6,1 m/s).
+- **Velocidad de aterrizaje**, marcada por encima de la **Velocidad máx. de aterrizaje** de [Ajustes](./settings.md#safety-warnings), 20 ft/s (6,1 m/s) al empezar.
 - **Tiempo de vuelo**: del despegue al aterrizaje.
 
 Si cambias un dato después de un vuelo, el resultado dice que está desactualizado.

@@ -223,6 +223,12 @@ Cada uno de los cuatro umbrales de despliegue también se puede sobrescribir por
 
 Al cambiar cualquiera de esos cuatro, todas las simulaciones que ya se han ejecutado se marcan como **desactualizadas**, porque sus resultados guardados ya no coinciden con los ajustes actuales. Una simulación que fija el ajuste por su cuenta no se toca, porque su propio valor sigue aplicándose. Vuelve a ejecutarla para actualizar los números.
 
+Otros cinco límites solo deciden cómo se marca una cifra. Nunca llegan al motor de vuelo, así que cambiar uno no cambia ningún resultado ni marca nada como desactualizado, y no se pueden sobrescribir por simulación.
+
+- **Velocidad máx. de aterrizaje**: un aterrizaje más rápido aparece como **Demasiado rápido** en la ficha de Aterrizaje, en el PDF y el CSV del resumen del vuelo, y en el Banco. Empieza en 20 ft/s (6,1 m/s), el tope de la franja habitual de un paracaídas principal.
+- **Empuje/peso mínimo a la salida de la guía**: la ficha **Empuje/peso a la salida** está en verde en este valor o por encima y muestra **Por debajo del mínimo** por debajo. Empieza en 5.
+- **Estabilidad: marginal desde**, **estable desde** y **sobreestable por encima de**: los tres bordes de las franjas de estabilidad, en calibres. Empiezan en 0,8, 1 y 6. Un margen por debajo del primero es inestable, del primero al segundo marginal, del segundo al tercero estable, y por encima del tercero sobreestable. Las mismas franjas colorean la cifra de estabilidad en la pestaña Diseño, en la cabecera, en los dibujos, a la salida de la guía en la pestaña Simulaciones, en las dos guías de motores y en el Banco. Los bordes se mantienen en orden: mover uno más allá de su vecino mueve al vecino con él.
+
 ## Modelo de vuelo {#flight-model}
 
 También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa* un vuelo. Esto cambia lo que hace el vuelo.

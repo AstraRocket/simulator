@@ -8,6 +8,8 @@ import { repairValues } from '../services/design/repairValues';
 import { withKernelEnds } from '../services/design/autoRadius';
 import { settleSizes, withSizeNotes, type SizeNote } from '../services/design/sizeRules';
 import { sizeNotesOf } from '../services/design/treeEdit';
+import { openDesignAcks } from '../services/app/warningAck';
+import { createWarningAckSlice, type WarningAckSlice } from './warningAckSlice';
 import { resultKey, type Simulation, withoutResults } from '../services/flight/simulations';
 import { createEditSlice, type EditDraft, type EditSlice } from './editSlice';
 import { createViewSlice, type ViewSlice } from './viewSlice';
@@ -69,7 +71,8 @@ export interface WorkspaceState
     RunSlice,
     DriftSweepSlice,
     MotorGuideSlice,
-    OptimizerSlice {
+    OptimizerSlice,
+    WarningAckSlice {
   tree: RocketTree;
   info: StaticInfo | null;
   err: string | null;
@@ -132,7 +135,10 @@ function storageWarningOf(
   };
 }
 
-type ReplaceWorkspace = (patch: Partial<WorkspaceState> | ((s: WorkspaceState) => Partial<WorkspaceState>)) => void;
+type ReplaceWorkspace = (
+  patch: Partial<WorkspaceState> | ((s: WorkspaceState) => Partial<WorkspaceState>),
+  keepAcks?: boolean,
+) => void;
 
 function hydrateWith(
   get: () => WorkspaceState,
@@ -157,17 +163,21 @@ function hydrateWith(
     const settled = settleSizes(fixed.tree);
     const changed = fixed.repaired.length > 0 || settled.notes.length > 0;
     clearHistory();
-    replaceWorkspace((s) => ({
-      // Not quiet when changed: the autosave keeps the change, so the note shows once.
-      quietReplace: changed ? s.quietReplace : s.quietReplace + 1,
-      repairNotes: repairNotes(fixed.repaired),
-      sizeNotes: settled.notes,
-      tree: settled.tree,
-      sims,
-      configs,
-      activeId,
-      loadedMeta: w.loadedMeta ?? null,
-    }));
+    replaceWorkspace(
+      (s) => ({
+        // Not quiet when changed: the autosave keeps the change, so the note shows once.
+        quietReplace: changed ? s.quietReplace : s.quietReplace + 1,
+        repairNotes: repairNotes(fixed.repaired),
+        sizeNotes: settled.notes,
+        tree: settled.tree,
+        sims,
+        configs,
+        activeId,
+        loadedMeta: w.loadedMeta ?? null,
+        // The same design coming back from the autosave, so what was acknowledged on it still is.
+      }),
+      true,
+    );
     if (!changed) markWritten(get());
   };
 }
@@ -255,30 +265,38 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
   };
 
   // The autosave timer clears only when its effect re-runs, so void it here first.
-  const replaceWorkspace = (patch: Partial<WorkspaceState> | ((s: WorkspaceState) => Partial<WorkspaceState>)) => {
+  const replaceWorkspace = (
+    patch: Partial<WorkspaceState> | ((s: WorkspaceState) => Partial<WorkspaceState>),
+    keepAcks = false,
+  ) => {
     voidPendingAutosave();
     abortRunWork();
     // Held by node id, and designs from the default rocket share their ids.
     forgetFinStockChoices();
-    set((s) => ({
-      hiddenParts: new Set<string>(),
-      simRuns: {},
-      lastRunIds: [],
-      resultSimId: null,
-      selectedSimIds: [],
-      simBusy: false,
-      ...NO_JOB_RESULTS,
-      err: null,
-      buildErr: null,
-      repairNotes: [],
-      sizeNotes: [],
-      selectedConfigId: null,
-      // Else the new design shows the old one's figures for a frame.
-      info: null,
-      rocket: null,
-      ...(s.storageNotices.save?.kind === 'conflict' ? storageWarningOf({ ...s.storageNotices, save: null }) : {}),
-      ...(typeof patch === 'function' ? patch(s) : patch),
-    }));
+    set((s) => {
+      const next = typeof patch === 'function' ? patch(s) : patch;
+      return {
+        hiddenParts: new Set<string>(),
+        simRuns: {},
+        lastRunIds: [],
+        resultSimId: null,
+        selectedSimIds: [],
+        simBusy: false,
+        ...NO_JOB_RESULTS,
+        err: null,
+        buildErr: null,
+        repairNotes: [],
+        sizeNotes: [],
+        // A design from a file or a new one has a new id, so none; a saved design gets its own back.
+        warningAcks: keepAcks ? s.warningAcks : openDesignAcks(next.activeDesignId ?? null),
+        selectedConfigId: null,
+        // Else the new design shows the old one's figures for a frame.
+        info: null,
+        rocket: null,
+        ...(s.storageNotices.save?.kind === 'conflict' ? storageWarningOf({ ...s.storageNotices, save: null }) : {}),
+        ...next,
+      };
+    });
   };
 
   // The app mounts before hydration, so the default must be a complete workspace.
@@ -301,6 +319,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     loadedMeta: null,
     repairNotes: [],
     sizeNotes: [],
+    ...createWarningAckSlice(set, get),
     rocket: null,
     past: [],
     future: [],

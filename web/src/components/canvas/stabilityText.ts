@@ -1,4 +1,9 @@
-import { stabilityState, stabilityVerdictKey, type StabilityState } from '../../services/flight/simReport.js';
+import {
+  stabilityState,
+  stabilityVerdictKey,
+  type StabilityBands,
+  type StabilityState,
+} from '../../services/flight/simReport.js';
 import { fmtCalibers, fmtPercent } from '../../i18n/format';
 import type { Units } from '../../prefs/useUnits';
 
@@ -13,12 +18,13 @@ export function marginText(
   cal: number,
   pct: number | null,
   t: (key: string) => string,
+  bands: StabilityBands,
 ): { state: StabilityState; glyph: string; figures: string; text: string } | null {
-  const state = stabilityState(cal);
+  const state = stabilityState(cal, bands);
   if (!state || pct == null || !Number.isFinite(pct)) return null;
   const glyph = STABILITY_GLYPH[state];
   const figures = `${fmtCalibers(cal, t)} · ${fmtPercent(pct, 1)}`;
-  return { state, glyph, figures, text: `${glyph} ${figures} (${t(stabilityVerdictKey(cal))})` };
+  return { state, glyph, figures, text: `${glyph} ${figures} (${t(stabilityVerdictKey(cal, bands))})` };
 }
 
 /** "CG · 412 mm": the marker's name and its station from the nose tip. */

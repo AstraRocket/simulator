@@ -8,6 +8,7 @@ import {
   SIM_BOUNDS,
   PLAYBACK_SPEEDS,
   settingsFrom,
+  orderedStabilityBands,
 } from '../../../src/services/storage/settings';
 import { CSV_SEPARATORS } from '../../../src/services/flight/flightColumns';
 import {
@@ -421,6 +422,60 @@ describe('loadSettings validates what reaches styles, jsPDF and the CSV writer',
     }
     localStorage.setItem(KEY, '{"simulation":{"railExitVelocityMin":12}}');
     expect(loadSettings().simulation.railExitVelocityMin).toBe(12);
+  });
+});
+
+describe('the landing, thrust to weight and stability limits', () => {
+  const sim = (o: object) => settingsFrom({ simulation: o }).simulation;
+  const D = DEFAULT_SETTINGS.simulation;
+
+  it('start at 20 ft/s, 5 and the 0.8, 1 and 6 caliber bands', () => {
+    expect(D.landingSpeedMax).toBeCloseTo(20 * 0.3048, 12);
+    expect(D.railExitTwrMin).toBe(5);
+    expect([D.stabilityMarginalMin, D.stabilityStableMin, D.stabilityOverStableMax]).toEqual([0.8, 1, 6]);
+  });
+
+  it('keep a positive number and fall back for anything else', () => {
+    expect(sim({ landingSpeedMax: 7.5, railExitTwrMin: 3 })).toMatchObject({ landingSpeedMax: 7.5, railExitTwrMin: 3 });
+    for (const bad of ['fast', 0, -1, null]) {
+      expect(sim({ landingSpeedMax: bad }).landingSpeedMax).toBe(D.landingSpeedMax);
+      expect(sim({ railExitTwrMin: bad }).railExitTwrMin).toBe(D.railExitTwrMin);
+      expect(sim({ stabilityStableMin: bad }).stabilityStableMin).toBe(D.stabilityStableMin);
+    }
+  });
+
+  it('keep stored bands that are in order, and take the defaults for bands that are not', () => {
+    const own = { stabilityMarginalMin: 1.2, stabilityStableMin: 1.5, stabilityOverStableMax: 3 };
+    expect(sim(own)).toMatchObject(own);
+    expect(sim({ stabilityMarginalMin: 2, stabilityStableMin: 1.5 })).toMatchObject({
+      stabilityMarginalMin: D.stabilityMarginalMin,
+      stabilityStableMin: D.stabilityStableMin,
+      stabilityOverStableMax: D.stabilityOverStableMax,
+    });
+  });
+
+  it('move a neighboring edge with an edit that crosses it', () => {
+    const bands = { stabilityMarginalMin: 0.8, stabilityStableMin: 1, stabilityOverStableMax: 6 };
+    expect(orderedStabilityBands({ ...bands, stabilityStableMin: 7 }, 'stabilityStableMin')).toEqual({
+      stabilityMarginalMin: 0.8,
+      stabilityStableMin: 7,
+      stabilityOverStableMax: 7,
+    });
+    expect(orderedStabilityBands({ ...bands, stabilityStableMin: 0.5 }, 'stabilityStableMin')).toEqual({
+      stabilityMarginalMin: 0.5,
+      stabilityStableMin: 0.5,
+      stabilityOverStableMax: 6,
+    });
+    expect(orderedStabilityBands({ ...bands, stabilityOverStableMax: 0.6 }, 'stabilityOverStableMax')).toEqual({
+      stabilityMarginalMin: 0.6,
+      stabilityStableMin: 0.6,
+      stabilityOverStableMax: 0.6,
+    });
+    expect(orderedStabilityBands({ ...bands, stabilityMarginalMin: 2 }, 'stabilityMarginalMin')).toEqual({
+      stabilityMarginalMin: 2,
+      stabilityStableMin: 2,
+      stabilityOverStableMax: 6,
+    });
   });
 });
 

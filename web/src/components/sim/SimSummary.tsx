@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useMemo } from 'react';
 import { useLauncherT } from '../common/useLauncher';
 import { fmtNum, withFixedUnit } from '../../i18n/format';
@@ -17,7 +18,7 @@ import { effectivePrefs, type SimPrefs } from '../../services/flight/simulations
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { SafetyCard } from './SafetyCard';
 import { flightFigures } from './simColumns';
-import { LANDING_VERDICT } from './flightSheet';
+import { landingStatus, landsTooFast } from './flightSheet';
 import { FlightExportButtons } from './FlightExportButtons';
 
 const goodTone = 'text-ok-400';
@@ -32,7 +33,8 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
   const railNeededUnit = useScopedUnit(unitScope('sim', 'railNeeded'), 'length');
   const maxWindUnit = useScopedUnit(unitScope('sim', 'maxWind'), 'windspeed');
   const { settings } = useSettings();
-  const { railExitVelocityMin } = settings.simulation;
+  const { railExitVelocityMin, railExitTwrMin } = settings.simulation;
+  const bands = useStabilityBands();
   const rodLengthM = useWorkspaceStore((st): number | null => {
     const shown = selectShownSim(st);
     return shown.result === sim ? shown.launch.launchRodLengthM : null;
@@ -65,12 +67,21 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
               </>
             ) : undefined
           }
-          tone={stabilityTone(railMargin)}
-          status={t(stabilityVerdictKey(railMargin))}
+          tone={stabilityTone(railMargin, bands)}
+          status={t(stabilityVerdictKey(railMargin, bands))}
         />
       )}
       {rodTime != null && <Stat card label={t('sim.exitTime')} value={fmtNum(rodTime, 2)} unit={t('units.second')} />}
-      {railTwr != null && <Stat card label={t('sim.exitTwr')} value={fmtNum(railTwr, 1)} unit={t('sim.exitTwrSub')} />}
+      {railTwr != null && (
+        <Stat
+          card
+          label={t('sim.exitTwr')}
+          value={fmtNum(railTwr, 1)}
+          unit={t('sim.exitTwrSub')}
+          tone={railTwr >= railExitTwrMin ? goodTone : warnTone}
+          status={railTwr >= railExitTwrMin ? undefined : t('limits.belowMin')}
+        />
+      )}
       {railAoa != null && (
         <Stat
           card
@@ -189,8 +200,8 @@ function FlightStats({ sim }: { sim: FlightResult }) {
               })
             : undefined
         }
-        tone={landed === 'landed' ? undefined : warnTone}
-        status={t(LANDING_VERDICT[landed])}
+        tone={landed === 'landed' && !landsTooFast(sim, settings.simulation.landingSpeedMax) ? undefined : warnTone}
+        status={landingStatus(sim, t, settings.simulation.landingSpeedMax)}
       />
       <Stat card label={t('sim.flightTime')} value={fmtNum(s.flightTime, 1)} unit={t('units.second')} />
       {downrange != null && (

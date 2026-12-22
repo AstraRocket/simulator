@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { must } from '../../services/app/must';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -384,13 +385,17 @@ function GuideTable({
 
   // Judged at render, not when flown, so changed thresholds re-read every row.
   const { railExitVelocityMin } = settings.simulation;
+  const stabilityBands = useStabilityBands();
   const { deploymentSpeedWarn } = effectivePrefs(settings.simulation, simPrefs);
   const verdicts = useMemo(
     () =>
       new Map(
-        guide.rows.map((r) => [r.key, guideVerdict(r, { railExitVelocityMin, deploymentSpeedWarn, sharedNames })]),
+        guide.rows.map((r) => [
+          r.key,
+          guideVerdict(r, { railExitVelocityMin, deploymentSpeedWarn, stabilityBands, sharedNames }),
+        ]),
       ),
-    [guide.rows, railExitVelocityMin, deploymentSpeedWarn, sharedNames],
+    [guide.rows, railExitVelocityMin, deploymentSpeedWarn, stabilityBands, sharedNames],
   );
 
   const [sort, setSort] = useState<GuideSort>({ key: 'apogee', desc: true });

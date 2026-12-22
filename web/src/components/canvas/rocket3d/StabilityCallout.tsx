@@ -1,3 +1,4 @@
+import type { StabilityBands } from '../../../services/flight/simReport';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as THREE from 'three';
@@ -14,8 +15,11 @@ export function StabilityCallout({
   maxR,
   markerR,
   tex,
+  bands,
 }: {
   info: StaticInfo;
+  /** From outside the canvas, where the settings are in reach. */
+  bands: StabilityBands;
   maxR: number;
   markerR: number;
   tex: THREE.Texture;
@@ -26,13 +30,13 @@ export function StabilityCallout({
   const cal = info.stabilityCalibers;
   const cpCallout = useMemo(() => {
     if (!Number.isFinite(info.cp)) return null;
-    const margin = marginText(cal, info.stabilityPercent, t);
+    const margin = marginText(cal, info.stabilityPercent, t, bands);
     if (!margin) return null;
     return {
       text: `${stationLabel(t, u, 'cp', info.cp)}    ${margin.text}`,
       color: scene[MARGIN_INK[margin.state]],
     };
-  }, [info, cal, t, u, scene]);
+  }, [info, cal, t, u, scene, bands]);
   return (
     <AxisCallout
       x={info.cp}

@@ -702,6 +702,16 @@
     "mainLowSpeedWarn": "Velocidade de abertura do principal (mín.)",
     "drogueLowSpeedWarn": "Velocidade de abertura do drogue (mín.)",
     "railExitMinHint": "Abaixo disto as aletas têm pouco fluxo de ar para dirigir, então o foguete pode cata-ventar contra o vento ou ficar instável ao deixar a guia.",
+    "railExitTwrMin": "Empuxo/peso mín. ao sair da guia",
+    "railExitTwrMinHint": "Abaixo desta razão o foguete deixa a guia com pouco empuxo de sobra, então acelera devagar e o vento o gira com facilidade. O resumo do voo marca um valor menor.",
+    "landingSpeedMax": "Velocidade máx. de pouso",
+    "landingSpeedMaxHint": "Um pouso mais rápido é marcado como rápido demais no resumo do voo e na Bancada. O padrão é 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Estabilidade: no limite a partir de",
+    "stabilityMarginalMinHint": "Uma margem abaixo disto é Instável; daqui até o mínimo de estável ela fica No limite. Vale na plataforma e ao sair da guia.",
+    "stabilityStableMin": "Estabilidade: estável a partir de",
+    "stabilityStableMinHint": "Uma margem daqui até o limite de estável demais é Estável.",
+    "stabilityOverStableMax": "Estabilidade: estável demais acima de",
+    "stabilityOverStableMaxHint": "Uma margem acima disto é Estável demais: o foguete vira com força contra o vento.",
     "simModel": "Modelo de voo",
     "guideAwareRodClearance": "Saída conforme as guias",
     "guideAwareRodClearanceHint": "O OpenRocket guia o foguete por todo o comprimento da guia, onde quer que estejam as argolas ou os botões de trilho. Ligado: uma argola guia até sua extremidade traseira deixar a haste, e um trilho até o penúltimo botão sair dele, então um único botão não dá nenhum percurso guiado. Espere uma saída mais cedo e uma velocidade de saída um pouco menor. Desligado, os resultados batem com o OpenRocket.",
@@ -2678,6 +2688,13 @@
     },
     "levelField": "{{field}}, nível {{n}}",
     "removeLevelN": "Remover o nível {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Marcar como visto",
+    "unacknowledge": "Mostrar de novo",
+    "count": "Vistos ({{count}})",
+    "show": "Mostrar",
+    "hide": "Ocultar"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

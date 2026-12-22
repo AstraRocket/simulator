@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../../state/useStabilityBands';
 import { useTranslation } from 'react-i18next';
 import type { StaticInfo } from '../../../engine/types';
 import { useUnits } from '../../../prefs/useUnits';
@@ -36,10 +37,11 @@ export function StabilityOverlay({
 }) {
   const { t } = useTranslation();
   const u = useUnits();
+  const bands = useStabilityBands();
   // NaN stations are skipped, or the SVG gets cx="NaN".
   const cgX = info && showMarkers && Number.isFinite(info.cg) ? ctx.x0 + info.cg * scale : null;
   const cpX = info && showMarkers && Number.isFinite(info.cp) ? ctx.x0 + info.cp * scale : null;
-  const margin = info ? marginText(info.stabilityCalibers, info.stabilityPercent, t) : null;
+  const margin = info ? marginText(info.stabilityCalibers, info.stabilityPercent, t, bands) : null;
   const stab = margin?.state ?? null;
   const cgLabel = info ? stationLabel(t, u, 'cg', info.cg) : t('schematic.cg');
   const cpLabel = info ? stationLabel(t, u, 'cp', info.cp) : t('schematic.cp');

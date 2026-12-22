@@ -1,3 +1,4 @@
+import { useStabilityBands } from '../../state/useStabilityBands';
 import { useMemo, useState } from 'react';
 import { useLauncherT } from '../common/useLauncher';
 import { fmtDateTime } from '../../i18n/format';
@@ -28,6 +29,7 @@ export function FlightExportButtons({
   const t = useLauncherT('shown');
   const u = useUnits();
   const { settings } = useSettings();
+  const bands = useStabilityBands();
   const [busy, setBusy] = useState(false);
   const rodLengthM = useWorkspaceStore((st): number | null => {
     const s = selectShownSim(st);
@@ -43,6 +45,9 @@ export function FlightExportButtons({
   const sheet = () =>
     flightSheet(sim, t, u, {
       railExitVelocityMin: settings.simulation.railExitVelocityMin,
+      railExitTwrMin: settings.simulation.railExitTwrMin,
+      landingSpeedMax: settings.simulation.landingSpeedMax,
+      stabilityBands: bands,
       rodLengthM,
       deploymentSpeedWarn: effectivePrefs(settings.simulation, ownPrefs).deploymentSpeedWarn,
       sharedNames,

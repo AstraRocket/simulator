@@ -1,3 +1,4 @@
+import { STABILITY } from '../../../src/services/flight/simReport';
 import { describe, expect, it } from 'vitest';
 import { simpleIssues, type SimpleFigures } from '../../../src/services/flight/simpleRocket';
 import { MAIN_BAND } from '../../../src/services/flight/recoverySizing';
@@ -18,7 +19,7 @@ const calm: SimpleFigures = {
   landingVelocity: 4,
   flightTime: 40,
 };
-const limits = { railExitMin: 15, deployWarn: 20 };
+const limits = { railExitMin: 15, deployWarn: 20, landingMax: MAIN_BAND.max, stabilityBands: STABILITY };
 
 describe('simpleIssues', () => {
   it('raises nothing for a sound flight', () => {

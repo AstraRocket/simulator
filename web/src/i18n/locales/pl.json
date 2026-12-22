@@ -703,6 +703,16 @@
     "mainLowSpeedWarn": "Prędkość otwarcia głównego (min.)",
     "drogueLowSpeedWarn": "Prędkość otwarcia hamującego (min.)",
     "railExitMinHint": "Poniżej tej wartości stateczniki mają za mały nadmuch, aby sterować, więc przy zejściu z prowadnicy rakieta może obrócić się w wiatr albo stracić stabilność.",
+    "railExitTwrMin": "Min. ciąg/ciężar przy zejściu z prowadnicy",
+    "railExitTwrMinHint": "Poniżej tego stosunku rakieta schodzi z prowadnicy z małym zapasem ciągu, więc przyspiesza powoli i wiatr łatwo ją obraca. Podsumowanie lotu oznacza niższą wartość.",
+    "landingSpeedMax": "Maks. prędkość lądowania",
+    "landingSpeedMaxHint": "Szybsze lądowanie jest oznaczane jako za szybkie w podsumowaniu lotu i w narzędziu Warsztat. Wartość domyślna to 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Stabilność: na granicy od",
+    "stabilityMarginalMinHint": "Zapas poniżej tej wartości to Niestabilna; stąd do minimum dla stabilnej to Na granicy. Dotyczy wyrzutni i zejścia z prowadnicy.",
+    "stabilityStableMin": "Stabilność: stabilna od",
+    "stabilityStableMinHint": "Zapas stąd do granicy nadmiernej stabilności to Stabilna.",
+    "stabilityOverStableMax": "Stabilność: nadmiernie stabilna powyżej",
+    "stabilityOverStableMaxHint": "Zapas powyżej tej wartości to Nadmiernie stabilna: rakieta mocno obraca się w wiatr.",
     "simModel": "Model lotu",
     "guideAwareRodClearance": "Uwzględniaj położenie prowadnic",
     "guideAwareRodClearanceHint": "OpenRocket prowadzi rakietę przez całą długość prowadnicy, niezależnie od położenia uszu startowych czy guzików szynowych. Włączone: ucho prowadzi, dopóki jego tylny koniec nie zejdzie z pręta, a szyna do zejścia przedostatniego guzika, więc pojedynczy guzik nie daje żadnego prowadzenia. Spodziewaj się wcześniejszego zejścia i nieco niższej prędkości na końcu prowadnicy. Wyłączone: wyniki zgodne z OpenRocket.",
@@ -2688,6 +2698,13 @@
     },
     "levelField": "{{field}}, poziom {{n}}",
     "removeLevelN": "Usuń poziom {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Potwierdź",
+    "unacknowledge": "Cofnij potwierdzenie",
+    "count": "Potwierdzone ({{count}})",
+    "show": "Pokaż",
+    "hide": "Ukryj"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

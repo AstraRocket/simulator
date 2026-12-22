@@ -323,4 +323,4 @@ The **Information** strip under the drawing summarizes the current design as a g
 - **Normal-force slope**: CNα (per radian), the Barrowman normal-force-coefficient slope at Mach 0.3.
 - **Pitch inertia (loaded)** and **Roll inertia (loaded)**, the moments of inertia in kg·m².
 
-The stability tile is colored by band: 1 to 6 calibers is stable; 0.8 to 1 is marginal and over 6 is over-stable, both in the warning color; under 0.8 is unstable, in the danger color. The margin at rail exit on the Simulations tab reads the same bands. Many flyers aim for 1 to 2 calibers.
+The stability tile is colored by band: 1 to 6 calibers is stable; 0.8 to 1 is marginal and over 6 is over-stable, both in the warning color; under 0.8 is unstable, in the danger color. The margin at rail exit on the Simulations tab reads the same bands. Those are the bands to start with; [Settings](./settings.md#safety-warnings) moves each edge. Many flyers aim for 1 to 2 calibers.

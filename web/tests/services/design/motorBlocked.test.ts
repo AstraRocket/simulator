@@ -341,6 +341,22 @@ describe('behind the mount, around a case that overhangs it', () => {
     expect(blockedMotors(tailed(0, 0.01), flown(spec('H', 0.2)))).toEqual([]);
   });
 
+  it('gives no room behind a ring or engine block narrower than the bore, not the gap to the case end', () => {
+    // 5 mm long with a 28 mm opening, just past the airframe's aft end; the case runs 10 mm out.
+    const behind = { length: 0.005, outerRadius: 0.02, position: { method: 'bottom', offset: 0.005 } };
+    const ring = { type: 'centeringring', id: 'ret', innerRadius: 0.014, ...behind };
+    const block = { type: 'engineblock', id: 'eb', thickness: 0.006, ...behind };
+    for (const part of [ring, block]) {
+      const tree = rocket([part]);
+      tree.components[0]!.children![0]!.children![0]!.motorOverhang = 0.01;
+      expect(motorRoom(tree, 'mmt')).toEqual({ lengthM: 0, limitedBy: expect.objectContaining({ id: part.id }) });
+      expect(found(tree, spec('H', 0.15))).toEqual([['H', part.id, 0.145]]);
+      // With no overhang the case never reaches it.
+      expect(motorRoom(rocket([part]), 'mmt')).toEqual({ lengthM: 0.6, limitedBy: null });
+    }
+    expect(motorRoom(tailed(0.03, 0.01), 'mmt')?.lengthM).toBe(0);
+  });
+
   it("counts a capped shoulder that reaches past the mount's aft end", () => {
     // The mount ends at 550 mm and the case 60 mm past it; the cone's shoulder is capped at 570 mm.
     const shoulder = {

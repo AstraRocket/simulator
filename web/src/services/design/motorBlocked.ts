@@ -398,8 +398,10 @@ function roomIn(
   // A motor as long as the stretch to the front of its frame: whatever it reaches deepest into is the nearest stop.
   const worst = worstFor(seat, { fore: front, aft, r: bore.innerR }, all, shells);
   const stop = worst ? front + worst.overlapM : front;
-  // Under a touch is no room at all, not a rounding remainder the picker would read as a limit of 0 mm.
-  const length = aft - stop;
+  // Stopped behind the mount, around the overhang: every motor seats its aft end there, so none loads whatever its
+  // length, and the gap from the part to the seat is not room. Under a touch is no room at all either, not a rounding
+  // remainder the picker would read as a limit of 0 mm.
+  const length = stop > seat.end + TOUCH_M ? 0 : aft - stop;
   const room: MotorRoom = { lengthM: length > TOUCH_M ? length : 0, limitedBy: worst?.blocker ?? null };
   return room;
 }

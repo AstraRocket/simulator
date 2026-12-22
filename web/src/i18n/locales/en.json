@@ -701,6 +701,16 @@
     "mainLowSpeedWarn": "Main deploy speed (min)",
     "drogueLowSpeedWarn": "Drogue deploy speed (min)",
     "railExitMinHint": "Below this the fins have too little airflow to steer, so the rocket can weathercock into the wind or go unstable as it leaves the launcher.",
+    "railExitTwrMin": "Min thrust/weight at launcher exit",
+    "railExitTwrMinHint": "Below this ratio the rocket leaves the launcher with little thrust to spare, so it accelerates slowly and wind turns it easily. The flight summary flags a lower figure.",
+    "landingSpeedMax": "Max landing speed",
+    "landingSpeedMaxHint": "A landing faster than this is flagged as too fast in the flight summary and in the Benchtop. The default is 20 ft/s (6.1 m/s).",
+    "stabilityMarginalMin": "Stability: marginal from",
+    "stabilityMarginalMinHint": "A margin below this is Unstable; from here up to the stable minimum it is Marginal. It applies on the pad and at launcher exit.",
+    "stabilityStableMin": "Stability: stable from",
+    "stabilityStableMinHint": "A margin from this up to the over-stable limit is Stable.",
+    "stabilityOverStableMax": "Stability: over-stable above",
+    "stabilityOverStableMaxHint": "A margin above this is Over-stable: the rocket turns hard into the wind.",
     "simModel": "Flight model",
     "guideAwareRodClearance": "Guide-aware launcher clearance",
     "guideAwareRodClearanceHint": "OpenRocket guides the rocket for the launcher's full length, wherever its lugs or rail buttons sit. When on, a lug guides until its aft end leaves the rod, and a rail until its second-to-last button leaves it, so one button gives no guided travel. Expect an earlier exit and a slightly lower exit velocity. When off, results match OpenRocket.",
@@ -2668,6 +2678,13 @@
     },
     "levelField": "{{field}} {{n}}",
     "removeLevelN": "Remove level {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Acknowledge",
+    "unacknowledge": "Un-acknowledge",
+    "count": "Acknowledged ({{count}})",
+    "show": "Show",
+    "hide": "Hide"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

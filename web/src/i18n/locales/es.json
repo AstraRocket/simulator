@@ -702,6 +702,16 @@
     "mainLowSpeedWarn": "Velocidad de apertura del principal (mín)",
     "drogueLowSpeedWarn": "Velocidad de apertura del piloto (mín)",
     "railExitMinHint": "Por debajo de esto las aletas tienen muy poco flujo para dirigir, y el cohete puede orientarse al viento o volverse inestable al salir de la guía.",
+    "railExitTwrMin": "Empuje/peso mínimo a la salida de la guía",
+    "railExitTwrMinHint": "Por debajo de esta relación el cohete sale de la guía con poco empuje de sobra, así que acelera despacio y el viento lo gira con facilidad. El resumen del vuelo marca una cifra menor.",
+    "landingSpeedMax": "Velocidad máx. de aterrizaje",
+    "landingSpeedMaxHint": "Un aterrizaje más rápido se marca como demasiado rápido en el resumen del vuelo y en el Banco. El valor por defecto es 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Estabilidad: marginal desde",
+    "stabilityMarginalMinHint": "Un margen por debajo es Inestable; desde aquí hasta el mínimo estable es Marginal. Se aplica en plataforma y a la salida de la guía.",
+    "stabilityStableMin": "Estabilidad: estable desde",
+    "stabilityStableMinHint": "Un margen desde aquí hasta el límite de sobreestable es Estable.",
+    "stabilityOverStableMax": "Estabilidad: sobreestable por encima de",
+    "stabilityOverStableMaxHint": "Un margen por encima es Sobreestable: el cohete se orienta con fuerza al viento.",
     "simModel": "Modelo de vuelo",
     "guideAwareRodClearance": "Salida según las guías",
     "guideAwareRodClearanceHint": "OpenRocket guía el cohete durante toda la longitud de la guía, estén donde estén sus anillas o patines. Activado: una anilla guía hasta que su extremo posterior sale de la varilla, y un raíl hasta que sale su penúltimo patín, así que un solo patín no da recorrido guiado. Espera una salida más temprana y una velocidad de salida algo menor. Desactivado, los resultados coinciden con OpenRocket.",
@@ -2678,6 +2688,13 @@
     },
     "levelField": "{{field}}, nivel {{n}}",
     "removeLevelN": "Eliminar nivel {{n}}"
+  },
+  "warnAck": {
+    "acknowledge": "Dar por visto",
+    "unacknowledge": "Volver a mostrar",
+    "count": "Vistos ({{count}})",
+    "show": "Mostrar",
+    "hide": "Ocultar"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",

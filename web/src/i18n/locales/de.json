@@ -701,6 +701,16 @@
     "mainLowSpeedWarn": "Auswurfgeschwindigkeit Hauptschirm (min.)",
     "drogueLowSpeedWarn": "Auswurfgeschwindigkeit Bremsschirm (min.)",
     "railExitMinHint": "Darunter haben die Finnen zu wenig Anströmung zum Steuern, die Rakete kann also in den Wind drehen (Windfahneneffekt) oder beim Verlassen der Startvorrichtung instabil werden.",
+    "railExitTwrMin": "Min. Schub/Gewicht beim Verlassen der Startvorrichtung",
+    "railExitTwrMinHint": "Unter diesem Verhältnis verlässt die Rakete die Startvorrichtung mit wenig Schubreserve, beschleunigt also langsam und wird vom Wind leicht gedreht. Die Flugübersicht markiert einen niedrigeren Wert.",
+    "landingSpeedMax": "Max. Landegeschwindigkeit",
+    "landingSpeedMaxHint": "Eine schnellere Landung wird in der Flugübersicht und in „Werkbank“ als zu schnell markiert. Der Standardwert ist 20 ft/s (6,1 m/s).",
+    "stabilityMarginalMin": "Stabilität: grenzwertig ab",
+    "stabilityMarginalMinHint": "Eine Marge darunter ist Instabil; von hier bis zum Minimum für Stabil ist sie Grenzwertig. Gilt auf der Rampe und beim Verlassen der Startvorrichtung.",
+    "stabilityStableMin": "Stabilität: stabil ab",
+    "stabilityStableMinHint": "Eine Marge von hier bis zur Grenze für Überstabil ist Stabil.",
+    "stabilityOverStableMax": "Stabilität: überstabil über",
+    "stabilityOverStableMaxHint": "Eine Marge darüber ist Überstabil: Die Rakete dreht stark in den Wind.",
     "simModel": "Flugmodell",
     "guideAwareRodClearance": "Startführung berücksichtigen",
     "guideAwareRodClearanceHint": "OpenRocket führt die Rakete über die volle Länge der Startvorrichtung, egal wo ihre Startösen oder Schienenknöpfe sitzen. Wenn an, führt eine Startöse, bis ihr hinteres Ende den Stab verlässt, und eine Schiene, bis der vorletzte Knopf sie verlässt; ein einzelner Knopf führt also gar nicht. Rechnen Sie mit einem früheren Verlassen und einer etwas geringeren Austrittsgeschwindigkeit. Wenn aus, entsprechen die Ergebnisse OpenRocket.",
@@ -2668,6 +2678,13 @@
     },
     "levelField": "{{field}}, Schicht {{n}}",
     "removeLevelN": "Schicht {{n}} entfernen"
+  },
+  "warnAck": {
+    "acknowledge": "Zur Kenntnis nehmen",
+    "unacknowledge": "Wieder anzeigen",
+    "count": "Zur Kenntnis genommen ({{count}})",
+    "show": "Anzeigen",
+    "hide": "Ausblenden"
   },
   "limits": {
     "sentenceJoin": "{{first}} {{next}}",
