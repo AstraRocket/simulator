@@ -130,18 +130,35 @@ export function readMotor(ctx: OrkImportContext, el: Element, node: ComponentNod
   // An unreadable one keeps the mount's, as desktop ignores it.
   const ignitionDelay = (igEl: Element | undefined): number =>
     (igEl && optNonNegTag(igEl, 'ignitiondelay')) ?? bareDelay;
+  // Once per mount and text: the same motor element is read for each configuration that names it.
+  const badExits = new Set<string>();
+  // MotorHandler: unreadable, negative or infinite is "assuming unknown", as is 0.
+  const nozzleExit = (motorEl: Element, designation: string): number | undefined => {
+    const raw = text(motorEl, ':scope > nozzleexitdiameter');
+    if (raw === null) return undefined;
+    const v = finiteNum(raw);
+    if (v !== undefined && v >= 0) return v > 0 ? v : undefined;
+    if (!badExits.has(raw)) {
+      badExits.add(raw);
+      ctx.notes.push(keyedNote('importNote.motorNozzleUnreadable', { motor: designation, value: raw.trim() }));
+    }
+    return undefined;
+  };
   const resolveRef = (motorEl: Element, igEl: Element | undefined): OrkMotorRef => {
     const digest = text(motorEl, ':scope > digest');
     const maker = text(motorEl, ':scope > manufacturer')?.trim();
+    const designation = text(motorEl, ':scope > designation') ?? '';
+    const exit = nozzleExit(motorEl, designation);
     return {
       // Empty, never a placeholder word: it reaches UI labels untranslated.
-      designation: text(motorEl, ':scope > designation') ?? '',
+      designation,
       ...(digest ? { digest } : {}),
       // Absent stays absent: findMotors filters on a maker only when one is given.
       ...(maker ? { manufacturer: maker } : {}),
       diameter: nonNegTag(motorEl, 'diameter', 0.018),
       length: nonNegTag(motorEl, 'length', 0.07),
       delay: readDelay(motorEl),
+      ...(exit !== undefined ? { nozzleExitDiameter: exit } : {}),
       mountId: node.id,
       ignitionEvent: ignitionEvent(igEl),
       ignitionDelay: ignitionDelay(igEl),

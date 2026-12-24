@@ -2,6 +2,7 @@
 title: "Syncing your work"
 sidebar_position: 5.5
 ---
+
 **AstraRocket does not sync.** There are no plans for a server. Your designs, motors, materials, parts, locations and settings live in **this browser on this device**, and nowhere else.
 
 To have your work on another computer or your phone, keep its **files** in a folder a cloud service already syncs for you: **Google Drive**, **OneDrive**, **Dropbox** or **iCloud Drive**. The service does the syncing; you **export** from AstraRocket into that folder, and **import** from it on the other device.

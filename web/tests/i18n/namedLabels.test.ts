@@ -49,7 +49,7 @@ describe('the glossary names each plotted symbol as the app labels it', () => {
   ])('%s', (locale, page) => {
     const names = locales.find((l) => l.file === `${locale}.json`)!.json.flightVar as Record<string, string>;
     const doc = readFileSync(page, 'utf8');
-    const rows = [...doc.matchAll(/^\| `([^`]+)` \| (.+) \|$/gm)].filter((m) => m[1]! in names);
+    const rows = [...doc.matchAll(/^\| `([^`]+)` +\| (.+?) *\|$/gm)].filter((m) => m[1]! in names);
     expect(rows.length).toBeGreaterThan(30);
     for (const [, symbol, name] of rows) expect([symbol, name]).toEqual([symbol, names[symbol!]]);
   });

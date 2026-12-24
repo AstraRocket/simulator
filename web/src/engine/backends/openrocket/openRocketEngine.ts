@@ -368,6 +368,13 @@ export class OpenRocketDesign implements EngineDesign {
         toKernelDelay(motor.ejectionDelay),
       ),
     );
+    // Its own exit, as desktop's MotorConfiguration holds it. An engine release before 0.4.0 has no such export, so
+    // there the motor flies without one.
+    const own = motor.nozzleExitDiameter;
+    const setNozzle = eng().setMotorNozzleById;
+    if (setNozzle && own !== undefined && Number.isFinite(own) && own > 0) {
+      callEngine('setMotorNozzleById', () => setNozzle(this.handle, componentId, own));
+    }
   }
 
   setStageActiveById(componentId: string, active: boolean): void {

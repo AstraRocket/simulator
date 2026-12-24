@@ -25,11 +25,17 @@ export function writeMachAlt(w: Cdx1Writer, machAlt: MachAltTable | undefined): 
 
 export const RASAERO_STAGE_MASS_WARNING: Keyed = { key: 'errors.exportRasaeroStageMass' };
 
-/** Inches. A cluster is one nozzle of the same total exit area, as `SimulationDTO.getNozzleExitDiameter`. */
+/**
+ * Inches. A cluster is one nozzle of the same total exit area, as `SimulationDTO.getNozzleExitDiameter`. The exit the
+ * stage's motor flies: the stage's typed one, else the motor's own (desktop's only one).
+ */
 export function stageNozzles(stagesIn: readonly ComponentNode[], slots: readonly StageEngineSlot[]): number[] {
   return stagesIn.map((st, i) => {
     const mount = slots[i]?.mount;
-    return mount ? num(st, 'nozzleExitDiameter', 0) * Math.sqrt(mountMotorCount(mount)) * IN : 0;
+    if (!mount) return 0;
+    const typed = num(st, 'nozzleExitDiameter', 0);
+    const exit = typed > 0 ? typed : (slots[i]?.motor?.seated?.nozzleExitDiameter ?? 0);
+    return exit * Math.sqrt(mountMotorCount(mount)) * IN;
   });
 }
 

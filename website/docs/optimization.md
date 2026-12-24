@@ -2,6 +2,7 @@
 title: "Rocket Optimization"
 sidebar_position: 12.3
 ---
+
 The optimizer answers "what size should this part be?": it flies a simulation over and over with chosen dimensions changed and keeps the design that best meets a goal, such as the highest apogee or a landing speed of exactly 5 m/s. It works the way desktop OpenRocket's optimizer does, with the same goals, stability limits and search methods. Open it with **Optimize** on the **Simulations** tab. It works on the active simulation, using that simulation's launch conditions, flight configuration and settings.
 
 ## Set it up
@@ -17,20 +18,20 @@ The dialog has two columns. The left one holds the parameters: the list to optim
 
 The list is built from the design. A part in a stage that the configuration grounds is left out.
 
-| Part | What can vary |
-| --- | --- |
-| Nose cone | Length; base diameter, unless it is automatic |
-| Transition | Length; fore and aft diameter, unless automatic; shape parameter, for a shape that has one |
-| Body tube | Length; diameter, unless automatic |
-| Trapezoidal fins | Root chord, tip chord, sweep length, height, position |
-| Elliptical fins | Root chord, height, position |
-| Freeform fins | Position |
-| Inner parts (inner tubes, couplers, rings, bulkheads, engine blocks, recovery devices, shock cords, mass components) | Position |
-| Mass component | Mass |
-| Motor mount | Motor overhang; ignition delay, for a motor in an upper stage |
-| Parachute | Diameter |
-| Streamer | Length, width |
-| Parachute or streamer | Deployment delay; deployment altitude, when it deploys at an altitude |
+| Part                                                                                                                 | What can vary                                                                              |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Nose cone                                                                                                            | Length; base diameter, unless it is automatic                                              |
+| Transition                                                                                                           | Length; fore and aft diameter, unless automatic; shape parameter, for a shape that has one |
+| Body tube                                                                                                            | Length; diameter, unless automatic                                                         |
+| Trapezoidal fins                                                                                                     | Root chord, tip chord, sweep length, height, position                                      |
+| Elliptical fins                                                                                                      | Root chord, height, position                                                               |
+| Freeform fins                                                                                                        | Position                                                                                   |
+| Inner parts (inner tubes, couplers, rings, bulkheads, engine blocks, recovery devices, shock cords, mass components) | Position                                                                                   |
+| Mass component                                                                                                       | Mass                                                                                       |
+| Motor mount                                                                                                          | Motor overhang; ignition delay, for a motor in an upper stage                              |
+| Parachute                                                                                                            | Diameter                                                                                   |
+| Streamer                                                                                                             | Length, width                                                                              |
+| Parachute or streamer                                                                                                | Deployment delay; deployment altitude, when it deploys at an altitude                      |
 
 Each value is set the way typing it into the design editor would set it, so automatic diameters and shoulders follow. A deployment or ignition delay that the flight configuration sets for itself is changed in that configuration, as desktop does.
 

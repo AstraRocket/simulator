@@ -47,6 +47,13 @@ export interface MotorSpec {
   imported?: true;
   type?: MotorType;
   /**
+   * m: this configuration's own nozzle exit for the motor, as desktop's MotorConfiguration holds it (an .ork's
+   * `<motor><nozzleexitdiameter>`, or the motor dialog's field). Flown on every model when the stage leaves its nozzle
+   * exit diameter blank, ahead of {@link publishedNozzleExit}; clamped to the motor's diameter. A different motor
+   * starts without one, as in desktop.
+   */
+  nozzleExitDiameter?: number;
+  /**
    * m: the manufacturer's published nozzle exit, for the MMRocket model only. Flown when the stage leaves its nozzle
    * exit diameter blank and the aerodynamic model is `mmrocket`; never on OpenRocket's model, which flies a blank as
    * no nozzle, as desktop does.

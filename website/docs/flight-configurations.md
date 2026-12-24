@@ -16,7 +16,7 @@ One row per configuration, one column per part it configures. The **Motors**, **
 - **Delete** removes it. Simulations flying it move to the first one left, so the app asks first when any do. The last configuration cannot be deleted: every simulation names the one it flies.
 - **Flights** counts the simulations flying each configuration.
 
-A configuration you have not named is labeled by its motors, much as the desktop labels it: one entry per stage that flies, separated by semicolons, with a stage's different motors separated by commas and a repeated one counted, as in *Estes A8; 3× Estes C6*. Unlike the desktop, a grounded stage has no entry rather than an empty one, a stage that flies with no motor shows a dash rather than *None*, the label has no square brackets, and the motors are named without their delays. Give it a name in the editor beside the table when the motors are not the point, for example *Contest* or *Sustainer only*.
+A configuration you have not named is labeled by its motors, much as the desktop labels it: one entry per stage that flies, separated by semicolons, with a stage's different motors separated by commas and a repeated one counted, as in _Estes A8; 3× Estes C6_. Unlike the desktop, a grounded stage has no entry rather than an empty one, a stage that flies with no motor shows a dash rather than _None_, the label has no square brackets, and the motors are named without their delays. Give it a name in the editor beside the table when the motors are not the point, for example _Contest_ or _Sustainer only_.
 
 On narrower screens the part columns are hidden and the editor moves under the table, so a phone still reaches everything in one pane.
 

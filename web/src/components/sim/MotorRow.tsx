@@ -71,6 +71,9 @@ export function MotorRow({
               {hasCurve ? (
                 <div className="mt-0.5 text-xs text-ink-faint">
                   {t('sims.delay')} {ejectionDelayText(motor.ejectionDelay, t)}
+                  {motor.nozzleExitDiameter !== undefined && motor.nozzleExitDiameter > 0
+                    ? ` · ${t('sims.nozzleExitIs', { exit: u.fmtSym('motorDimensions', motor.nozzleExitDiameter) })}`
+                    : null}
                   {motor.curveSrc ? <span className="text-ink-muted"> · {motor.curveSrc}</span> : null}
                 </div>
               ) : (

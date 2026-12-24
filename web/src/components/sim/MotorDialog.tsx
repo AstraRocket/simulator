@@ -33,7 +33,7 @@ export function MotorDialog({
 }) {
   const { t } = useTranslation();
   const choice = useMotorChoice({ onSelect, onClose, onError });
-  const { setDelay, selected, setSelected, setCurveIdx } = choice;
+  const { setDelay, setNozzle, selected, setSelected, setCurveIdx } = choice;
 
   const updated = useCatalogInfo()?.updated;
   // Restores the seated motor when the catalog lands, before any click can conflict.
@@ -43,6 +43,7 @@ export function MotorDialog({
       if (!m) return;
       setSelected(m);
       setDelay(current.ejectionDelay);
+      setNozzle(current.nozzleExitDiameter ?? null);
       const ci = m.curves?.findIndex((cv) => cv.src === current.curveSrc) ?? -1;
       setCurveIdx(ci >= 0 ? ci : 0);
     },

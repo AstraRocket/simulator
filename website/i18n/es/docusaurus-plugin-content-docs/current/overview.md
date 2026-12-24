@@ -3,6 +3,7 @@ title: "Descripción general"
 sidebar_position: 1
 slug: /
 ---
+
 ## ¿Qué es AstraRocket? {#what-is-astrarocket}
 
 **AstraRocket** es una aplicación web para diseñar cohetes de modelismo y simular sus vuelos. Funciona en un teléfono igual que en un ordenador, y está construida sobre el **motor de física de OpenRocket**: el mismo núcleo de simulación que usa el programa de escritorio OpenRocket, compilado para ejecutarse directamente en tu navegador.
@@ -27,7 +28,7 @@ Todo se ejecuta **en tu dispositivo**. No hay servidor, no hay cuentas y no se s
 AstraRocket **no** es una recreación de la aplicación de escritorio de OpenRocket. Es una interfaz web simplificada sobre el **mismo núcleo de física**:
 
 - La aerodinámica (Barrowman extendido), la masa y el CG, y la integración del vuelo (RK6 por defecto, o RK4) son el propio código de OpenRocket, compilado a WebAssembly (con JavaScript como alternativa).
-- **Astra** *(beta)*, el motor de cálculo propio de AstraRocket, puede volar en su lugar, comprobado frente a OpenRocket en cada cifra. Con Astra, el [modelo MMRocket](./settings.md#flight-model) opcional cambia el Barrowman extendido por la aerodinámica al estilo RASAero de mmrocket-sim. Consulta [Ajustes](./settings.md#engine).
+- **Astra** _(beta)_, el motor de cálculo propio de AstraRocket, puede volar en su lugar, comprobado frente a OpenRocket en cada cifra. Con Astra, el [modelo MMRocket](./settings.md#flight-model) opcional cambia el Barrowman extendido por la aerodinámica al estilo RASAero de mmrocket-sim. Consulta [Ajustes](./settings.md#engine).
 - Abre y guarda archivos **`.ork`** estándar, así que los diseños viajan en ambos sentidos entre AstraRocket y OpenRocket de escritorio.
 - No tiene todas las funciones del escritorio, y tiene algunas que el escritorio no tiene. La [comparación con OpenRocket](./comparison-openrocket.md) enumera ambas.
 

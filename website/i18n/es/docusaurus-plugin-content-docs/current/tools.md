@@ -2,6 +2,7 @@
 title: "Herramientas"
 sidebar_position: 12.5
 ---
+
 La pestaña **Herramientas** reúne respuestas rápidas que no necesitan un diseño: cuánta pólvora negra necesita una carga de eyección, a qué velocidad pueden volar las aletas de un cohete, dónde aterriza, cómo se comparan los motores del catálogo y qué tamaño de paracaídas necesita. Sirven para un cohete que no has modelado o para una comprobación rápida en el campo. En un teléfono es **🧰 Herramientas** en la barra inferior. Elige una herramienta en la fila de pestañas de arriba. Cada una conserva sus datos y su último resultado al cambiar de herramienta o de pestaña, hasta que se recarga la página.
 
 Todas las herramientas de aquí son estimaciones, y lo indican. Un cohete diseñado aquí obtiene mejores respuestas de su propia simulación.

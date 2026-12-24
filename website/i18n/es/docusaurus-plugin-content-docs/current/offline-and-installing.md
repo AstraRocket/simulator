@@ -2,6 +2,7 @@
 title: "Sin conexión e instalación"
 sidebar_position: 7
 ---
+
 AstraRocket funciona **sin conexión a internet** una vez que la has abierto, y se puede **instalar** para que quede junto a tus demás aplicaciones. No hace falta configurar nada, porque la primera visita se encarga. Esto es lo que puedes esperar.
 
 ## Por qué puede funcionar sin conexión {#why-it-can-work-offline}
@@ -34,12 +35,12 @@ El catálogo de motores lleva consigo la **curva de empuje** de cada motor, así
 
 Tu navegador te ofrecerá instalar la aplicación. Dónde encontrarlo:
 
-| | |
-|---|---|
-| **Android (Chrome)** | Menú **⋮** → *Añadir a pantalla de inicio* / *Instalar aplicación* |
-| **iPhone / iPad (Safari)** | Compartir **↑** → *Añadir a pantalla de inicio* |
-| **Escritorio (Chrome / Edge)** | El icono de instalar en la barra de direcciones, o Menú → *Instalar AstraRocket* |
-| **Escritorio (Safari)** | Archivo → *Añadir al Dock* |
+|                                |                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| **Android (Chrome)**           | Menú **⋮** → _Añadir a pantalla de inicio_ / _Instalar aplicación_               |
+| **iPhone / iPad (Safari)**     | Compartir **↑** → _Añadir a pantalla de inicio_                                  |
+| **Escritorio (Chrome / Edge)** | El icono de instalar en la barra de direcciones, o Menú → _Instalar AstraRocket_ |
+| **Escritorio (Safari)**        | Archivo → _Añadir al Dock_                                                       |
 
 Instalarla le da su propio icono y su propia ventana, sin pestañas ni barra de direcciones. Es la misma aplicación en cualquier caso: instalar no desbloquea nada, y el uso sin conexión funciona la instales o no.
 

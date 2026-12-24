@@ -3,6 +3,7 @@ title: "Overview"
 sidebar_position: 1
 slug: /
 ---
+
 ## What is AstraRocket?
 
 **AstraRocket** is a browser-based app for designing model rockets and simulating their flights. It works on a phone as well as a desktop, and is built on the **OpenRocket physics engine**: the same simulation core used by the OpenRocket desktop program, compiled to run directly in your web browser.
@@ -27,7 +28,7 @@ Everything runs **on your device**. There's no server, no account, and nothing i
 AstraRocket is **not** a re-creation of OpenRocket's desktop app. It's a streamlined web interface over the **same physics core**:
 
 - The aerodynamics (Extended Barrowman), mass/CG, and flight integration (RK6 by default, or RK4) are OpenRocket's own code, compiled to WebAssembly (with a JavaScript fallback).
-- **Astra** *(beta)*, AstraRocket's own engine, can fly in its place, checked against OpenRocket on every figure. On Astra, the opt-in [MMRocket model](./settings.md#flight-model) swaps Extended Barrowman for mmrocket-sim's RASAero-style aerodynamics. See [Settings](./settings.md#engine).
+- **Astra** _(beta)_, AstraRocket's own engine, can fly in its place, checked against OpenRocket on every figure. On Astra, the opt-in [MMRocket model](./settings.md#flight-model) swaps Extended Barrowman for mmrocket-sim's RASAero-style aerodynamics. See [Settings](./settings.md#engine).
 - It opens and saves standard **`.ork`** files, so designs move both ways between AstraRocket and desktop OpenRocket.
 - It does not have every desktop feature, and it has some desktop does not. The [comparison with OpenRocket](./comparison-openrocket.md) lists both.
 

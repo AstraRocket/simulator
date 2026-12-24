@@ -2,6 +2,7 @@
 title: "Tools"
 sidebar_position: 12.5
 ---
+
 The **Tools** tab holds quick answers that need no design: how much black powder an ejection charge needs, how fast a rocket's fins can fly, where it lands, how the motors in the catalog compare, and what size parachute it needs. They suit a rocket you have not modeled, or a quick check at the field. On a phone it is **🧰 Tools** on the bottom bar. Pick a tool from the row of tabs at the top. Each one keeps its inputs and its last result while you switch tools or tabs, until the page is reloaded.
 
 Every tool here is an estimate, and says so. A rocket designed here gets better answers from its own simulation.

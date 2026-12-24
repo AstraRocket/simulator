@@ -2,13 +2,14 @@
 title: "Safety"
 sidebar_position: 14
 ---
+
 AstraRocket is a design and simulation tool. It is not a safety authority, and a simulation is not a clearance to fly. This page explains what the numbers mean, what the model does not cover, and what to check before you fly.
 
 ## What a simulation result is
 
 Every figure the app produces is **educational and speculative**. It answers "what would this model do under these assumptions". It is not a prediction, not a safety assessment, and not a flight-worthiness certification.
 
-Treat apogee, stability margin, deployment speed, descent rate and landing distance as estimates to design *against*, then verify them against the rocket you actually built and the field you are actually standing on.
+Treat apogee, stability margin, deployment speed, descent rate and landing distance as estimates to design _against_, then verify them against the rocket you actually built and the field you are actually standing on.
 
 ## What the model does
 

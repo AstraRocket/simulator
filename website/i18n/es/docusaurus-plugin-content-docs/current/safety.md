@@ -2,13 +2,14 @@
 title: "Seguridad"
 sidebar_position: 14
 ---
+
 AstraRocket es una herramienta de diseño y simulación. No es una autoridad en seguridad, y una simulación no es un permiso para volar. Esta página explica qué significan los números, qué no cubre el modelo y qué comprobar antes de volar.
 
 ## Qué es un resultado de simulación {#what-a-simulation-result-is}
 
 Toda cifra que produce la aplicación es **educativa y especulativa**. Responde a la pregunta "qué haría este modelo bajo estas suposiciones". No es una predicción, ni una evaluación de seguridad, ni un certificado de aptitud para el vuelo.
 
-Trata el apogeo, el margen de estabilidad, la velocidad de apertura, la velocidad de descenso y la distancia de aterrizaje como estimaciones *contra las que* diseñar, y luego verifícalas con el cohete que realmente construiste y con el campo en el que realmente estás.
+Trata el apogeo, el margen de estabilidad, la velocidad de apertura, la velocidad de descenso y la distancia de aterrizaje como estimaciones _contra las que_ diseñar, y luego verifícalas con el cohete que realmente construiste y con el campo en el que realmente estás.
 
 ## Qué hace el modelo {#what-the-model-does}
 

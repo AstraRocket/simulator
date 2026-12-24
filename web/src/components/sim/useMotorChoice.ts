@@ -26,11 +26,15 @@ export function useMotorChoice({
   const [delay, setDelay] = useState(DEFAULT_DELAY);
   const [selected, setSelected] = useState<CatalogMotor | null>(null);
   const [curveIdx, setCurveIdx] = useState(0);
+  /** m: the configuration's own nozzle exit for the motor, as desktop's motor chooser has it; null for none. */
+  const [nozzle, setNozzle] = useState<number | null>(null);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const pickWrite = useLatest();
 
   // In the handler, not an effect, so the seeded values above are never stomped.
   const choose = (m: CatalogMotor) => {
+    // Desktop's ThrustCurveMotorSelectionPanel.select: another motor starts without an exit.
+    if (!selected || keyOf(selected) !== keyOf(m)) setNozzle(null);
     setSelected(m);
     setCurveIdx(0);
     const { delays, plugged } = parseDelays(m.delays);
@@ -45,9 +49,12 @@ export function useMotorChoice({
     setLoadingKey(keyOf(m));
     onError(null);
     try {
-      const spec = await catalogMotorSpec(m, delay, curveIndex);
+      const curve = await catalogMotorSpec(m, delay, curveIndex);
       if (!mine()) return;
-      onSelect(spec);
+      // Kept only for the motor it was set on: a double-clicked other row starts without one.
+      const own = selected && keyOf(selected) === keyOf(m) && nozzle !== null && nozzle > 0 ? nozzle : null;
+      // Desktop caps the field at the motor's diameter.
+      onSelect(own === null ? curve : { ...curve, nozzleExitDiameter: Math.min(own, curve.diameter) });
       onClose();
     } catch (e) {
       if (!mine()) return;
@@ -57,7 +64,19 @@ export function useMotorChoice({
     }
   };
 
-  return { delay, setDelay, selected, setSelected, curveIdx, setCurveIdx, loadingKey, choose, pick };
+  return {
+    delay,
+    setDelay,
+    nozzle,
+    setNozzle,
+    selected,
+    setSelected,
+    curveIdx,
+    setCurveIdx,
+    loadingKey,
+    choose,
+    pick,
+  };
 }
 
 export type MotorChoice = ReturnType<typeof useMotorChoice>;

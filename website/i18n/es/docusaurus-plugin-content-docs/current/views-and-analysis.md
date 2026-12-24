@@ -47,7 +47,7 @@ Un modelo 3D interactivo del cohete: órbita a su alrededor para inspeccionar la
 
 Resistencia y estabilidad frente al número de Mach, para analizar el comportamiento a alta velocidad:
 
-- **Cd vs Mach**: coeficiente de resistencia total en todo el rango de Mach. Aparece una segunda curva **Con empuje** solo si alguna etapa declara un diámetro de salida de tobera (el **Diámetro de salida de la tobera** de la etapa, o en el modelo MMRocket la salida publicada de un motor). Es la única cifra de este panel que depende del motor (todo lo demás es geometría), así que la barra indica para qué motor se calculó: el que tenga cargado la simulación activa.
+- **Cd vs Mach**: coeficiente de resistencia total en todo el rango de Mach. Aparece una segunda curva **Con empuje** solo si alguna etapa declara un diámetro de salida de tobera (el **Diámetro de salida de la tobera** de la etapa, la **Salida de tobera** propia de un motor desde el selector de motores, o en el modelo MMRocket la salida publicada de un motor). Es la única cifra de este panel que depende del motor (todo lo demás es geometría), así que la barra indica para qué motor se calculó: el que tenga cargado la simulación activa.
 - **Desglose de resistencia**: contribuciones de fricción, presión y base, apiladas. Para el mismo desglose _por pieza_, consulta la pestaña **Por componente** de abajo.
 - **CP vs Mach**: cómo se desplaza el centro de presión con la velocidad. Los botones de la esquina de la tarjeta eligen cómo se lee el eje: tu **unidad de longitud**, **% cuerpo** (un porcentaje de la longitud total del fuselaje, que es hasta dónde del cohete estás mirando) o **% longitud** (un porcentaje de la longitud _aerodinámica_, que es la cifra que da OpenRocket de escritorio). Los dos porcentajes difieren en cualquier diseño que lleve algo fuera de la envolvente aerodinámica: un botón de riel que sobresale, un cordón de choque, una masa de cola; por eso se ofrecen ambos en vez de elegir uno por ti. Una lectura sin longitud por la que dividir no se ofrece en absoluto.
 
@@ -183,13 +183,13 @@ El vídeo es lo que muestra la vista 3D al tamaño que tiene en pantalla, así q
 
 La grabación se guarda como un **zip** con el vídeo y cuatro archivos de marcadores, todos con el mismo nombre, para que un editor de vídeo pueda guiarse por los eventos del vuelo. Cada evento se sitúa donde cayó en el vídeo, así que cambiar la velocidad o saltar a un evento mientras grabas los mantiene en su sitio; los eventos que se saltan quedan fuera.
 
-| Archivo           | Para qué sirve                    | Cómo usarlo                                                                                                                                      |
-| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.mp4` o `.webm`  | El vídeo                          |                                                                                                                                                  |
-| `.srt`            | Subtítulos, uno por evento        | Impórtalo en cualquier editor (Premiere, Resolve, Final Cut, Shotcut, CapCut); queda en su propia pista en los eventos.                          |
-| `.edl`            | Marcadores de DaVinci Resolve     | Pon el vídeo en una línea de tiempo que empiece en 01:00:00:00 (el valor por defecto de Resolve) y luego **Timeline ▸ Import ▸ Timeline Markers from EDL**. |
-| `.fcpxml`         | Proyecto de Final Cut Pro         | **File ▸ Import ▸ XML** en Final Cut Pro o Resolve: el vídeo en una línea de tiempo con un marcador en cada evento. Guárdalo junto al vídeo.     |
-| `.chapters.txt`   | Capítulos de YouTube              | Pégalo en la descripción del vídeo. YouTube quiere que cada capítulo dure al menos 10 segundos, así que los eventos más juntos comparten uno.    |
+| Archivo          | Para qué sirve                | Cómo usarlo                                                                                                                                                 |
+| ---------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.mp4` o `.webm` | El vídeo                      |                                                                                                                                                             |
+| `.srt`           | Subtítulos, uno por evento    | Impórtalo en cualquier editor (Premiere, Resolve, Final Cut, Shotcut, CapCut); queda en su propia pista en los eventos.                                     |
+| `.edl`           | Marcadores de DaVinci Resolve | Pon el vídeo en una línea de tiempo que empiece en 01:00:00:00 (el valor por defecto de Resolve) y luego **Timeline ▸ Import ▸ Timeline Markers from EDL**. |
+| `.fcpxml`        | Proyecto de Final Cut Pro     | **File ▸ Import ▸ XML** en Final Cut Pro o Resolve: el vídeo en una línea de tiempo con un marcador en cada evento. Guárdalo junto al vídeo.                |
+| `.chapters.txt`  | Capítulos de YouTube          | Pégalo en la descripción del vídeo. YouTube quiere que cada capítulo dure al menos 10 segundos, así que los eventos más juntos comparten uno.               |
 
 Final Cut Pro no puede abrir WebM, y el soporte de Resolve varía, así que graba en un navegador que escriba MP4 (Chrome, Edge o Safari) cuando el vídeo vaya a un editor.
 
@@ -277,14 +277,14 @@ Sin un pronóstico, la vista explica cómo obtenerlo. Para un cohete no diseñad
 
 Las dos muestran el vuelo desde arriba, al mismo tamaño, con la rampa, la trayectoria y dónde cayó. Se diferencian en de dónde viene el viento.
 
-|                | [Traza en tierra](#ground-track-after-a-simulation)                                | Aterrizaje                                                                                        |
-| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Úsala para** | ver la trayectoria y qué tamaño de campo necesita el cohete con vientos que eliges | ver dónde puede aterrizar el día del lanzamiento                                                  |
-| **Viento**     | un rango de velocidades y rumbos que fijas (**Deriva**)                            | el pronóstico: las horas alrededor de la tuya, y el conjunto de la NOAA para la zona              |
-| **Necesita**   | un vuelo; latitud y longitud solo para las imágenes                                | latitud y longitud, y el tiempo de un pronóstico para el mapa                                     |
-| **Conexión**   | ninguna, salvo para imágenes nuevas                                                | necesaria para volar las horas o predecir la zona                                                 |
-| **Etapas**     | todas a la vez                                                                     | una cada vez                                                                                      |
-| **Solo aquí**  | la región de deriva                                                                | coordenadas, aterrizajes por hora, zona de aterrizaje, peligros, **3D**                           |
+|                | [Traza en tierra](#ground-track-after-a-simulation)                                | Aterrizaje                                                                           |
+| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Úsala para** | ver la trayectoria y qué tamaño de campo necesita el cohete con vientos que eliges | ver dónde puede aterrizar el día del lanzamiento                                     |
+| **Viento**     | un rango de velocidades y rumbos que fijas (**Deriva**)                            | el pronóstico: las horas alrededor de la tuya, y el conjunto de la NOAA para la zona |
+| **Necesita**   | un vuelo; latitud y longitud solo para las imágenes                                | latitud y longitud, y el tiempo de un pronóstico para el mapa                        |
+| **Conexión**   | ninguna, salvo para imágenes nuevas                                                | necesaria para volar las horas o predecir la zona                                    |
+| **Etapas**     | todas a la vez                                                                     | una cada vez                                                                         |
+| **Solo aquí**  | la región de deriva                                                                | coordenadas, aterrizajes por hora, zona de aterrizaje, peligros, **3D**              |
 
 ## Entorno (tras una simulación) {#environment-after-a-simulation}
 

@@ -313,7 +313,7 @@ describe('one finite-number parse', () => {
 describe('creator attribute', () => {
   it('names this app, not a program that does not exist', () => {
     const xml = exportOrk({ name: 'C', tree: wrap([]) });
-    expect(xml).toMatch(/<openrocket version="1\.10" creator="AstraRocket">/);
+    expect(xml).toMatch(/<openrocket version="1\.11" creator="AstraRocket">/);
     expect(xml).not.toContain('ArsRocketJs');
   });
 });

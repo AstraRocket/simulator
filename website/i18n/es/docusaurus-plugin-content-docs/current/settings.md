@@ -2,31 +2,32 @@
 title: "Ajustes"
 sidebar_position: 6
 ---
+
 Abre **Ajustes** desde el menú de la aplicación (☰, arriba a la derecha). Los ajustes son **globales**: se aplican a todos los diseños y simulaciones, y se recuerdan en tu navegador.
 
 ## Unidades {#units}
 
 Cada magnitud tiene su propia unidad, configurable en la pestaña **Unidades**. Los botones **Valores métricos** y **Valores imperiales** las cambian todas de una vez; debajo, cada magnitud tiene su propio desplegable:
 
-| Magnitud | Qué abarca | Métrico | Imperial |
-| --- | --- | --- | --- |
-| Dimensiones de componentes | longitudes, diámetros, espesores, CG / CP, las reglas del 2D | cm | in |
-| Dimensiones del motor | el diámetro y la longitud del propio motor, el filtro de diámetro del explorador de motores y el diámetro interior del soporte | mm | in |
-| Altitud / distancia | apogeo, alcance, altitudes de despliegue, altitud del campo | m | ft |
-| Área | el área de la tira de una cinta | cm² | in² |
-| Masa | masas de componentes y del cohete | g | oz |
-| Velocidad | salida de la guía, velocidad máxima, despliegue y aterrizaje | m/s | ft/s |
-| Velocidad del viento | viento y rachas de las condiciones de lanzamiento | m/s | mph |
-| Aceleración | aceleración máxima | m/s² | ft/s² |
-| Ángulo | ángulos de aletas y de la guía, dirección del viento | ° | ° |
-| Densidad (volumen) | materiales sólidos, por volumen | g/cm³ | oz/in³ |
-| Densidad (tela) | material de paracaídas y cintas, por superficie | g/m² | oz/ft² |
-| Densidad (cuerda) | cordón de choque y cuerdas de suspensión, por longitud | g/m | oz/ft |
-| Temperatura | temperatura del aire en el campo | °C | °F |
-| Presión | presión del aire en el campo | hPa | psi |
-| Empuje / fuerza | empuje del motor | N | lbf |
-| Impulso | impulso total | N·s | lbf·s |
-| Velocidad de alabeo | la velocidad de alabeo del vuelo | r/s | r/s |
+| Magnitud                   | Qué abarca                                                                                                                     | Métrico | Imperial |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------- | -------- |
+| Dimensiones de componentes | longitudes, diámetros, espesores, CG / CP, las reglas del 2D                                                                   | cm      | in       |
+| Dimensiones del motor      | el diámetro y la longitud del propio motor, el filtro de diámetro del explorador de motores y el diámetro interior del soporte | mm      | in       |
+| Altitud / distancia        | apogeo, alcance, altitudes de despliegue, altitud del campo                                                                    | m       | ft       |
+| Área                       | el área de la tira de una cinta                                                                                                | cm²     | in²      |
+| Masa                       | masas de componentes y del cohete                                                                                              | g       | oz       |
+| Velocidad                  | salida de la guía, velocidad máxima, despliegue y aterrizaje                                                                   | m/s     | ft/s     |
+| Velocidad del viento       | viento y rachas de las condiciones de lanzamiento                                                                              | m/s     | mph      |
+| Aceleración                | aceleración máxima                                                                                                             | m/s²    | ft/s²    |
+| Ángulo                     | ángulos de aletas y de la guía, dirección del viento                                                                           | °       | °        |
+| Densidad (volumen)         | materiales sólidos, por volumen                                                                                                | g/cm³   | oz/in³   |
+| Densidad (tela)            | material de paracaídas y cintas, por superficie                                                                                | g/m²    | oz/ft²   |
+| Densidad (cuerda)          | cordón de choque y cuerdas de suspensión, por longitud                                                                         | g/m     | oz/ft    |
+| Temperatura                | temperatura del aire en el campo                                                                                               | °C      | °F       |
+| Presión                    | presión del aire en el campo                                                                                                   | hPa     | psi      |
+| Empuje / fuerza            | empuje del motor                                                                                                               | N       | lbf      |
+| Impulso                    | impulso total                                                                                                                  | N·s     | lbf·s    |
+| Velocidad de alabeo        | la velocidad de alabeo del vuelo                                                                                               | r/s     | r/s      |
 
 Una instalación nueva arranca con los **valores métricos**, y los botones de restablecer restauran ese mismo conjunto.
 
@@ -34,7 +35,7 @@ Todo sigue tu elección: los campos donde escribes, el árbol de componentes, la
 
 ### Cambiar la unidad de un solo campo {#changing-a-unit-on-one-field}
 
-La unidad impresa junto a un valor también es un selector: haz clic y elige otra. Eso cambia **ese campo y nada más**: si pones la *Longitud* de una ojiva en pulgadas, su *Espesor*, el árbol de componentes, las reglas y la franja Información siguen en tu unidad por defecto. El cambio se mantiene al recargar.
+La unidad impresa junto a un valor también es un selector: haz clic y elige otra. Eso cambia **ese campo y nada más**: si pones la _Longitud_ de una ojiva en pulgadas, su _Espesor_, el árbol de componentes, las reglas y la franja Información siguen en tu unidad por defecto. El cambio se mantiene al recargar.
 
 Un campo que muestra algo distinto de tu valor por defecto aparece **en ámbar**, para que un valor en pulgadas entre centímetros se vea claramente como algo que elegiste y no como un error. Al pasar el ratón por encima muestra tu valor por defecto.
 
@@ -44,25 +45,25 @@ Esta pestaña sigue siendo el único sitio que lo mueve todo a la vez. Un campo 
 
 Como una elección por campo vive en un solo campo, es fácil olvidar dónde la hiciste. Tres controles lo deshacen, del más concreto al más amplio:
 
-| Control | Qué hace |
-| --- | --- |
-| **Restablecer N campos a estas unidades** (solo aparece si existe alguna) | Borra todas las elecciones por campo. Tus valores por defecto se quedan como están. |
-| **Valores métricos** / **Valores imperiales** | Fija todos los valores por defecto *y* borra todas las elecciones por campo, para que un preajuste siempre surta pleno efecto. |
-| **Restablecer Unidades** (abajo en el diálogo) | Vuelve a los valores métricos sin elecciones por campo: solo unidades, sin tocar tus colores, la simulación ni el resto de ajustes. |
+| Control                                                                   | Qué hace                                                                                                                            |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Restablecer N campos a estas unidades** (solo aparece si existe alguna) | Borra todas las elecciones por campo. Tus valores por defecto se quedan como están.                                                 |
+| **Valores métricos** / **Valores imperiales**                             | Fija todos los valores por defecto _y_ borra todas las elecciones por campo, para que un preajuste siempre surta pleno efecto.      |
+| **Restablecer Unidades** (abajo en el diálogo)                            | Vuelve a los valores métricos sin elecciones por campo: solo unidades, sin tocar tus colores, la simulación ni el resto de ajustes. |
 
-Una elección por campo se *borra* en vez de reescribirse, así que el campo vuelve a **seguir** tus valores por defecto: si cambias uno más adelante, el campo lo sigue.
+Una elección por campo se _borra_ en vez de reescribirse, así que el campo vuelve a **seguir** tus valores por defecto: si cambias uno más adelante, el campo lo sigue.
 
 ### Dónde viven tus elecciones de unidades {#where-your-unit-choices-live}
 
 Las unidades pertenecen **al navegador donde las configuras**, no a un diseño ni a un archivo. Esto significa:
 
 - Se aplican a todos los diseños que abras aquí y se mantienen hasta que las cambies.
-- **No** viajan dentro de un `.ork`. Si abres uno de tus archivos en OpenRocket de escritorio, lo verás en las unidades *de OpenRocket*, definidas en sus propias preferencias; y un archivo de OpenRocket se abre aquí en las tuyas. El cohete es idéntico en ambos casos: solo cambia la presentación.
+- **No** viajan dentro de un `.ork`. Si abres uno de tus archivos en OpenRocket de escritorio, lo verás en las unidades _de OpenRocket_, definidas en sus propias preferencias; y un archivo de OpenRocket se abre aquí en las tuyas. El cohete es idéntico en ambos casos: solo cambia la presentación.
 - **No** te siguen a otro ordenador, a otro navegador ni a una ventana privada, y borrar los datos del sitio en tu navegador las restablece junto con el resto de los ajustes.
 
 ### Sombreado de las tablas aerodinámicas {#aero-table-shading}
 
-**Colores ▸ Sombreado de las tablas aerodinámicas** elige cómo tiñen sus celdas las tablas por componente de [Aero](./views-and-analysis.md). *Por magnitud* es un solo color que se intensifica con el valor, escalado respecto al mayor de la tabla. *Por calor* reproduce exactamente el verde-rojo de OpenRocket de escritorio: su fórmula, su escala fija de 0 a 1,5 Cd y texto oscuro sobre celdas claras. Ninguno es más correcto; elige el que leas más rápido. *Por calor* se aplica solo a la tabla de **resistencia**. Su escala es una escala absoluta de Cd, y ni el CNα ni los coeficientes de alabeo encajan en ella: un CNα de 15 en unas aletas se saturaría en el mismo rojo que el 2 de una ojiva. Esas tablas quedan sin sombrear con *Por calor*, igual que OpenRocket de escritorio solo colorea su pestaña de resistencia. El mismo conmutador está junto a la leyenda bajo la tabla, así que puedes cambiarlo sin salir de la vista.
+**Colores ▸ Sombreado de las tablas aerodinámicas** elige cómo tiñen sus celdas las tablas por componente de [Aero](./views-and-analysis.md). _Por magnitud_ es un solo color que se intensifica con el valor, escalado respecto al mayor de la tabla. _Por calor_ reproduce exactamente el verde-rojo de OpenRocket de escritorio: su fórmula, su escala fija de 0 a 1,5 Cd y texto oscuro sobre celdas claras. Ninguno es más correcto; elige el que leas más rápido. _Por calor_ se aplica solo a la tabla de **resistencia**. Su escala es una escala absoluta de Cd, y ni el CNα ni los coeficientes de alabeo encajan en ella: un CNα de 15 en unas aletas se saturaría en el mismo rojo que el 2 de una ojiva. Esas tablas quedan sin sombrear con _Por calor_, igual que OpenRocket de escritorio solo colorea su pestaña de resistencia. El mismo conmutador está junto a la leyenda bajo la tabla, así que puedes cambiarlo sin salir de la vista.
 
 ### Lo que las unidades no cambian {#what-units-dont-change}
 
@@ -127,7 +128,7 @@ En **Opciones del simulador**:
 - **Método de simulación**: el integrador con el que avanza el vuelo, **Runge-Kutta 6 de 6 DOF** (el predeterminado) o **Runge-Kutta 4 de 6 DOF** (el predeterminado de OpenRocket de escritorio). RK6 da un paso de orden mayor y es algo más lento; los dos suelen coincidir de cerca. Una simulación abierta desde un `.ork` conserva el método que indica el archivo, y una que no indica ninguno (guardada antes de que el escritorio tuviera RK6) vuela RK4. El descenso con paracaídas y el vuelo en tumbo usan sus propios integradores en ambos casos. Se guarda en el `.ork`; un OpenRocket de escritorio sin RK6 vuela RK4.
 - **Método de cálculo**: se muestra solo como referencia, no se elige. Todo vuelo usa aerodinámica de Barrowman extendido, salvo que una simulación vuele con [datos aerodinámicos personalizados](./running-a-simulation.md#custom-aero) en su lugar.
 
-Cada simulación puede sobrescribir cualquiera de estos valores. Una sobrescritura **vacía** no está ausente: significa *seguir el valor global*, y el campo muestra ese valor global como marcador de posición. Por eso las opciones de ejecución nunca bloquean un vuelo: siempre hay un valor por defecto debajo. **Restablecer valores predeterminados** borra las sobrescrituras de una simulación; **Guardar como predeterminado** copia los valores actuales de la simulación a estos ajustes globales.
+Cada simulación puede sobrescribir cualquiera de estos valores. Una sobrescritura **vacía** no está ausente: significa _seguir el valor global_, y el campo muestra ese valor global como marcador de posición. Por eso las opciones de ejecución nunca bloquean un vuelo: siempre hay un valor por defecto debajo. **Restablecer valores predeterminados** borra las sobrescrituras de una simulación; **Guardar como predeterminado** copia los valores actuales de la simulación a estos ajustes globales.
 
 Cambiar el método de simulación, el paso de tiempo, el tiempo máximo de simulación, el paso angular máximo o la semilla aleatoria marca como **desactualizadas** todas las simulaciones que ya se han ejecutado. Una simulación que sobrescribe ese ajuste no se toca, porque su propio valor sigue aplicándose.
 
@@ -139,7 +140,7 @@ La pestaña **Lanzamiento** guarda las condiciones de lanzamiento con las que em
 
 Siete campos de lanzamiento no tienen un valor por defecto razonable, así que no pueden quedarse en blanco: **longitud de la guía**, **ángulo de la guía**, **velocidad del viento**, **desviación estándar del viento**, **altitud del sitio**, **latitud** y **longitud**. Se marcan con un **\*** rojo allá donde aparezcan, y se comportan igual que las [dimensiones obligatorias](./designing-a-rocket.md#required-dimensions) de un componente: borrar uno no guarda nada, y una simulación a la que le falte uno se nombra y se omite en lugar de volarse. La velocidad y la desviación estándar del viento solo son obligatorias con el modelo de viento **Promedio**: un perfil **Multinivel** no las usa, y el panel las oculta mientras hay uno.
 
-Estos siete son *obligatorios*, no *distintos de cero*: aire en calma, sin ráfagas, nivel del mar, el ecuador, el meridiano de Greenwich y una guía totalmente vertical son ajustes reales, y todos ellos valen cero. Solo la longitud de la guía tiene que ser positiva en la práctica.
+Estos siete son _obligatorios_, no _distintos de cero_: aire en calma, sin ráfagas, nivel del mar, el ecuador, el meridiano de Greenwich y una guía totalmente vertical son ajustes reales, y todos ellos valen cero. Solo la longitud de la guía tiene que ser positiva en la práctica.
 
 En este diálogo esos campos nunca pueden acabar en blanco: inicializan cada nueva simulación, así que borrar uno aquí conserva el valor que tenía.
 
@@ -206,7 +207,7 @@ También en la pestaña **Simulación**: cinco umbrales, en las unidades que hay
 
 - **Vel. mínima de salida de la guía**: por debajo de esto las aletas reciben muy poco flujo de aire para gobernar el cohete, así que puede orientarse hacia el viento o volverse inestable al salir de la guía. La ficha de salida de la guía está en verde a partir de este valor y avisa por debajo, y cada simulación pregunta al motor de vuelo qué longitud de guía necesita el cohete para alcanzarlo (la ficha **Longitud de raíl necesaria**). Como esa cifra forma parte del resultado, cambiar este valor marca los resultados como desactualizados. No se puede sobrescribir por simulación.
 
-Los otros cuatro son umbrales de despliegue. Colorean las fichas de resultados *y* llegan al motor de vuelo, así que deciden qué avisos informa una simulación y no solo cómo se colorean los números.
+Los otros cuatro son umbrales de despliegue. Colorean las fichas de resultados _y_ llegan al motor de vuelo, así que deciden qué avisos informa una simulación y no solo cómo se colorean los números.
 
 - **Aviso de vel. de despliegue sobre**: despliegue simple (sin piloto): por encima de esta velocidad, abrir el paracaídas arriesga rasgar el fuselaje o desgarrar la vela.
 
@@ -231,7 +232,7 @@ Otros cinco límites solo deciden cómo se marca una cifra. Nunca llegan al moto
 
 ## Modelo de vuelo {#flight-model}
 
-También en la pestaña **Simulación**. Todo lo anterior decide cuándo *avisa* un vuelo. Esto cambia lo que hace el vuelo.
+También en la pestaña **Simulación**. Todo lo anterior decide cuándo _avisa_ un vuelo. Esto cambia lo que hace el vuelo.
 
 - **Salida según las guías**: desactivado por defecto, que es el comportamiento propio de OpenRocket: el cohete permanece en la guía durante toda su longitud, estén donde estén las guías de lanzamiento o los botones de riel. OpenRocket calcula una longitud que tiene en cuenta las guías y luego no la usa, así que una guía montada por encima de la cola del cohete recibe un recorrido guiado que no tiene, y los botones de riel no se consideran en absoluto.
 

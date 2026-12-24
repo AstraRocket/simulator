@@ -2,7 +2,8 @@
 title: "Technical Documentation"
 sidebar_position: 3
 ---
-By default AstraRocket runs **OpenRocket's own physics kernel**: the aerodynamics, mass/CG and flight integration are OpenRocket's code, not a reimplementation (see [Architecture & internals](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). So for *how the physics works*, OpenRocket's own technical documentation is the reference, and nothing here restates it. The **Astra** engine *(beta)* is AstraRocket's own reimplementation of the same models, checked against OpenRocket on every figure; its documents are listed [below](#what-is-specific-to-astrarocket).
+
+By default AstraRocket runs **OpenRocket's own physics kernel**: the aerodynamics, mass/CG and flight integration are OpenRocket's code, not a reimplementation (see [Architecture & internals](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). So for _how the physics works_, OpenRocket's own technical documentation is the reference, and nothing here restates it. The **Astra** engine _(beta)_ is AstraRocket's own reimplementation of the same models, checked against OpenRocket on every figure; its documents are listed [below](#what-is-specific-to-astrarocket).
 
 ## OpenRocket technical documentation
 
