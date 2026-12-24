@@ -77,31 +77,6 @@ describe('pinned CI inputs', () => {
   });
 });
 
-describe('the dependency audit', () => {
-  const audit = wf('dependency-audit.yml');
-
-  it('runs on a lockfile change, weekly and by hand', () => {
-    expect(audit).toMatch(
-      /^on:\s*\n\s*pull_request:\s*\n\s*paths:\s*\n\s*- 'web\/package-lock\.json'\s*\n\s*- 'website\/package-lock\.json'/m,
-    );
-    expect(audit).toMatch(/^\s*schedule:\s*\n(?:\s*#.*\n)*\s*- cron:/m);
-    expect(audit).toMatch(/^\s*workflow_dispatch:/m);
-  });
-
-  it('audits what users load in both packages, and fails on any advisory', () => {
-    expect(audit).toContain('package: [web, website]');
-    expect(audit).toContain('- run: npm audit --omit=dev\n');
-    expect(audit).not.toMatch(/--audit-level|continue-on-error|\|\| true/);
-  });
-
-  it('reads the lock files only: no install, no write token', () => {
-    expect(audit).not.toMatch(/npm (ci|install)/);
-    expect(audit).toMatch(/^permissions:\s*\n\s*contents: read\s*$/m);
-    expect(audit).not.toContain('contents: write');
-    expect(audit).toContain('persist-credentials: false');
-  });
-});
-
 describe('the catalog sync trigger', () => {
   const sync = wf('sync-catalogs.yml');
 

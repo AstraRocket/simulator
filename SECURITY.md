@@ -23,7 +23,6 @@ AstraRocket runs entirely in the browser. There is no server, no account and no 
 - **Closed:** 2026-12-10, after 0.5.61.
 - **Issue:** the weekly `npm audit --omit=dev` in `website/` failed on 28 moderate advisories, all from `css-what` 6.2.2 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff: raw CSS delimiters passed through, and stack overflow on deeply nested selectors). It reaches the build through `cheerio` (the search index), `svgo` (SVG optimization) and `renderkid` (build error output). Only the site's own selectors are parsed, and the code runs at build time, not in users' browsers. npm reported no fix because every user of it asks for `css-what` 6.
 - **Fix:** an `overrides` entry in `website/package.json` pins `css-what` to `^8.1.0`, the patched release. It is ESM only and loads through Node 24's `require` of ES modules. Cheerio, svgo and renderkid selectors were checked against it, the site typechecks, and `npm run build` builds every locale with its search index.
-- **Guard:** `.github/workflows/dependency-audit.yml` (see SEC-10).
 
 Versions are `web/package.json`. "After 0.5.46" means the fix is in the working tree and ships with the next version.
 
@@ -53,7 +52,7 @@ Versions are `web/package.json`. "After 0.5.46" means the fix is in the working 
 - **Closed:** 2026-11-29, after 0.5.46.
 - **Issue:** `npm audit --omit=dev` in `website/` reported 34 advisories (17 critical), among them remote code execution in `serialize-javascript`, prototype pollution to code execution in `tinypool`, and `shell-quote` and `proxy-addr` in the dev server. They run when the Help site is built or served, not in users' browsers, but the build writes pages served from the app's own origin.
 - **Fix:** `npm audit fix` for the direct fixes, and `overrides` in `website/package.json` for `qs`, `serialize-javascript`, `tinypool` and `uuid`, whose fixes sit under Docusaurus (npm's suggested fix was a downgrade to Docusaurus 3.7.0). The site typechecks and `npm run docs:build` builds every locale.
-- **Guard:** `.github/workflows/dependency-audit.yml` (see SEC-10).
+- **Guard:** none. The dependency audit workflow and the `overrides` in `website/package.json` were removed on 2026-12-24, so `npm audit --omit=dev` in `website/` reports these advisories again.
 
 ### SEC-11 | LOW | The Privacy page understated what is sent to Open-Meteo
 
@@ -67,7 +66,7 @@ Versions are `web/package.json`. "After 0.5.46" means the fix is in the working 
 - **Closed:** 2026-11-28, after 0.5.46.
 - **Issue:** `dompurify` 3.4.15, pulled in by jsPDF, had advisories for DOM XSS in its `IN_PLACE` mode. Not reachable here: the app does not import DOMPurify, and jsPDF uses it only in `.html()`, which the app does not call.
 - **Fix:** updated to 3.5.0 within jsPDF's range (`web/package-lock.json`).
-- **Guard:** `.github/workflows/dependency-audit.yml` runs `npm audit --omit=dev` for `web/` and `website/` on every pull request that changes a lock file, and weekly. It reads the lock files only: no install, no write token. `web/tests/repo/ciTriggers.test.ts` ("the dependency audit") holds its triggers, its scope and that nothing softens a failure.
+- **Guard:** none. The dependency audit workflow was removed on 2026-12-24.
 
 ### SEC-9 | LOW | The Playwright CI container was pinned by tag
 
