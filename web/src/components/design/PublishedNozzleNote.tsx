@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ComponentNode } from '../../engine/types';
+import type { ComponentNode, MotorSpec } from '../../engine/types';
 import { useWorkspaceStore, selectConfig } from '../../state/store';
 import { useMmrocketInUse } from './useMmrocketInUse';
 import { useUnits } from '../../prefs/useUnits';
@@ -7,9 +7,15 @@ import { publishedExit } from '../../services/motors/nozzleExits';
 import { motorName } from '../../services/motors/motorName';
 import { stageNozzleMotors } from '../../services/motors/stageNozzleMotors';
 
+const ownExit = (spec: MotorSpec): number | null =>
+  spec.nozzleExitDiameter !== undefined && spec.nozzleExitDiameter > 0
+    ? Math.min(spec.nozzleExitDiameter, spec.diameter)
+    : null;
+
 /**
- * Under a blank stage nozzle exit, while the MMRocket model is in use on Astra: the exit each of the stage's motors
- * flies instead, and whose published figure it is, so a filled-in number is never mistaken for one the user typed.
+ * Under a blank stage nozzle exit: the exit each of the stage's motors flies instead, so a filled-in number is never
+ * mistaken for one the user typed. A motor's own exit (the motor dialog's, or the file's) flies on any model; without
+ * one, the MMRocket model on Astra flies the maker's published exit, and whose it is is named.
  */
 export function PublishedNozzleNote({ node }: { node: ComponentNode }) {
   const { t } = useTranslation();
@@ -18,16 +24,22 @@ export function PublishedNozzleNote({ node }: { node: ComponentNode }) {
   const tree = useWorkspaceStore((s) => s.tree);
   const inUse = useMmrocketInUse();
   const typed = typeof node.nozzleExitDiameter === 'number' && node.nozzleExitDiameter > 0;
-  if (!inUse || typed) return null;
+  if (typed) return null;
   const motors = stageNozzleMotors(tree, config, node);
-  if (!motors.length) return null;
+  const anyOwn = motors.some((spec) => ownExit(spec) !== null);
+  if (!motors.length || (!inUse && !anyOwn)) return null;
+  const hint = !anyOwn ? 'prop.publishedNozzleHint' : inUse ? 'prop.ownNozzleHintMmrocket' : 'prop.ownNozzleHint';
   return (
     <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-ink-faint">
-      <p>{t('prop.publishedNozzleHint')}</p>
+      <p>{t(hint)}</p>
       <ul className="list-disc pl-4">
         {motors.map((spec, i) => {
-          const found = publishedExit(spec);
           const motor = motorName(spec);
+          const own = ownExit(spec);
+          if (own !== null)
+            return <li key={i}>{t('prop.ownNozzleRow', { motor, exit: u.fmtSym('motorDimensions', own) })}</li>;
+          if (!inUse) return <li key={i}>{t('prop.ownNozzleNone', { motor })}</li>;
+          const found = publishedExit(spec);
           if (!found) return <li key={i}>{t('prop.publishedNozzleNone', { motor })}</li>;
           const values = { motor, exit: u.fmtSym('motorDimensions', found.exit), maker: found.manufacturer };
           return (

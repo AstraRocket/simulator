@@ -49,6 +49,12 @@ Los vuelos no se guardan ni añaden simulaciones. La tabla se queda hasta que la
 
 Cuando un motor ofrece varios retardos de eyección, elige el que vas a volar (o la opción **taponado** para motores usados sin carga de eyección). El retardo alimenta el momento de apertura de la recuperación en la simulación. Un motor taponado no dispara nada, así que un paracaídas o una etapa superior que espera su carga se señala; ver [Motores taponados](./running-a-simulation.md#plugged-motors).
 
+## Salida de tobera {#nozzle-exit}
+
+Bajo el detalle del motor, **Salida de tobera** fija el diámetro de salida de la tobera del motor que eliges, para este soporte y esta configuración, como lo hace el selector de motores de OpenRocket de escritorio. Mientras el motor arde, su chorro llena esa parte de la base del cohete, lo que reduce la resistencia de base, y el empuje recibe su corrección por la presión del aire. Déjalo en blanco para ninguna. No puede ser más ancha que el motor, y elegir otro motor la borra. La tarjeta del motor la muestra junto al retardo.
+
+El [Diámetro de salida de la tobera](./designing-a-rocket.md) propio de una etapa, si se escribe, vuela en su lugar para todos los motores de la etapa. La salida se guarda dentro del motor en el `.ork`, donde la lee y la escribe OpenRocket de escritorio 26.11.
+
 ## Importar tus propios motores {#importing-your-own-motors}
 
 ### Archivos `.eng` (RASP) {#eng-files-rasp}

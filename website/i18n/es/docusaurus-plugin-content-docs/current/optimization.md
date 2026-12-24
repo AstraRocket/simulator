@@ -2,6 +2,7 @@
 title: "Optimización del cohete"
 sidebar_position: 12.3
 ---
+
 El optimizador responde a "¿qué medida debería tener esta pieza?": vuela una simulación una y otra vez cambiando las medidas elegidas y conserva el diseño que mejor cumple un objetivo, como el apogeo más alto o una velocidad de aterrizaje de exactamente 5 m/s. Funciona como el optimizador de OpenRocket de escritorio, con los mismos objetivos, límites de estabilidad y métodos de búsqueda. Ábrelo con **Optimizar** en la pestaña **Simulaciones**. Trabaja sobre la simulación activa, con sus condiciones de lanzamiento, su configuración de vuelo y sus ajustes.
 
 ## Prepararlo {#set-it-up}
@@ -17,20 +18,20 @@ El cuadro tiene dos columnas. La izquierda contiene los parámetros: arriba la l
 
 La lista se construye a partir del diseño. Se deja fuera una pieza de una etapa que la configuración deja en tierra.
 
-| Pieza | Qué puede variar |
-| --- | --- |
-| Ojiva | Longitud; diámetro de la base, salvo que sea automático |
-| Transición | Longitud; diámetros delantero y trasero, salvo que sean automáticos; parámetro de forma, en una forma que lo tenga |
-| Tubo de cuerpo | Longitud; diámetro, salvo que sea automático |
-| Aletas trapezoidales | Cuerda de raíz, cuerda de punta, flecha, altura, posición |
-| Aletas elípticas | Cuerda de raíz, altura, posición |
-| Aletas libres | Posición |
-| Piezas interiores (tubos interiores, acopladores, anillos, mamparos, topes de motor, dispositivos de recuperación, cuerdas de choque, componentes de masa) | Posición |
-| Componente de masa | Masa |
-| Soporte de motor | Sobresaliente del motor; retardo de encendido, para un motor de una etapa superior |
-| Paracaídas | Diámetro |
-| Serpentina | Longitud, anchura |
-| Paracaídas o serpentina | Retardo de despliegue; altitud de despliegue, cuando se despliega a una altitud |
+| Pieza                                                                                                                                                      | Qué puede variar                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Ojiva                                                                                                                                                      | Longitud; diámetro de la base, salvo que sea automático                                                            |
+| Transición                                                                                                                                                 | Longitud; diámetros delantero y trasero, salvo que sean automáticos; parámetro de forma, en una forma que lo tenga |
+| Tubo de cuerpo                                                                                                                                             | Longitud; diámetro, salvo que sea automático                                                                       |
+| Aletas trapezoidales                                                                                                                                       | Cuerda de raíz, cuerda de punta, flecha, altura, posición                                                          |
+| Aletas elípticas                                                                                                                                           | Cuerda de raíz, altura, posición                                                                                   |
+| Aletas libres                                                                                                                                              | Posición                                                                                                           |
+| Piezas interiores (tubos interiores, acopladores, anillos, mamparos, topes de motor, dispositivos de recuperación, cuerdas de choque, componentes de masa) | Posición                                                                                                           |
+| Componente de masa                                                                                                                                         | Masa                                                                                                               |
+| Soporte de motor                                                                                                                                           | Sobresaliente del motor; retardo de encendido, para un motor de una etapa superior                                 |
+| Paracaídas                                                                                                                                                 | Diámetro                                                                                                           |
+| Serpentina                                                                                                                                                 | Longitud, anchura                                                                                                  |
+| Paracaídas o serpentina                                                                                                                                    | Retardo de despliegue; altitud de despliegue, cuando se despliega a una altitud                                    |
 
 Cada valor se fija como lo haría escribirlo en el editor del diseño, así que los diámetros automáticos y los hombros lo siguen. Un retardo de despliegue o de encendido que la configuración de vuelo fija por su cuenta se cambia en esa configuración, como hace el escritorio.
 

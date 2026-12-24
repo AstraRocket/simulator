@@ -18,13 +18,18 @@ export function buildExportMotorMap(
   for (const [id, m] of liveMotors(tree, config)) {
     if (!m.spec.designation) continue;
     const captured = base[id];
+    // Never the file's: the exit is the one seated now, cleared with a new motor.
+    const { nozzleExitDiameter: _fileExit, ...kept }: Partial<OrkExportMotor> =
+      captured && namesSeated(captured, m.spec) ? captured : {};
+    const exit = m.spec.nozzleExitDiameter;
     motors[id] = {
-      ...(captured && namesSeated(captured, m.spec) ? captured : {}),
+      ...kept,
       designation: m.spec.designation,
       ...(m.spec.manufacturer ? { manufacturer: m.spec.manufacturer } : {}),
       diameter: m.spec.diameter,
       length: m.spec.length,
       delay: m.spec.ejectionDelay,
+      ...(exit !== undefined && exit > 0 ? { nozzleExitDiameter: exit } : {}),
       ignitionEvent: m.ignitionEvent,
       ignitionDelay: m.ignitionDelay,
       seated: m.spec,

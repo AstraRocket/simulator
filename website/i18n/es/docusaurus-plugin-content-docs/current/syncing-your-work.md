@@ -2,6 +2,7 @@
 title: "Sincronizar tu trabajo"
 sidebar_position: 5.5
 ---
+
 **AstraRocket no sincroniza.** No hay planes de tener un servidor. Tus diseños, motores, materiales, piezas, ubicaciones y ajustes viven en **este navegador en este dispositivo**, y en ningún otro sitio.
 
 Para tener tu trabajo en otro ordenador o en tu teléfono, guarda sus **archivos** en una carpeta que ya sincronice un servicio en la nube: **Google Drive**, **OneDrive**, **Dropbox** o **iCloud Drive**. El servicio se encarga de sincronizar; tú **exportas** desde AstraRocket a esa carpeta e **importas** desde ella en el otro dispositivo.

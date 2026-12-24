@@ -47,7 +47,7 @@ An interactive 3D model of the rocket: orbit to inspect the geometry from any an
 
 Drag and stability vs Mach number, for analyzing high-speed behavior:
 
-- **Cd vs Mach**: total drag coefficient across the Mach range. A second **power-on** curve appears only when a stage declares a nozzle exit diameter (the stage's **Nozzle exit diameter**, or on the MMRocket model a motor's published exit). It is the one figure in this panel that depends on the motor (everything else is geometry) so the toolbar names the motor it was computed for, which is whichever the active simulation has loaded.
+- **Cd vs Mach**: total drag coefficient across the Mach range. A second **power-on** curve appears only when a stage declares a nozzle exit diameter (the stage's **Nozzle exit diameter**, a motor's own **Nozzle exit** from the motor picker, or on the MMRocket model a motor's published exit). It is the one figure in this panel that depends on the motor (everything else is geometry) so the toolbar names the motor it was computed for, which is whichever the active simulation has loaded.
 - **Drag breakdown**: friction / pressure / base contributions, stacked. For the same split _per part_, see the **Per component** pane below.
 - **CP vs Mach**: how the center of pressure moves with speed. The buttons in the card's corner choose how the axis reads: your **length unit**, **% body** (a percentage of the overall airframe length, which is how far along the rocket you are looking at), or **% length** (a percentage of the _aerodynamic_ length, which is the figure desktop OpenRocket quotes). The two percentages differ on any design carrying something outside the aerodynamic envelope (an overhanging rail button, a shock cord, a tail mass) so both are offered rather than one being chosen for you. A reading with no length to divide by is not offered at all.
 
@@ -277,14 +277,14 @@ Without a forecast, the view says how to get one. For a rocket not designed here
 
 Both show the flight from above, at the same size, with the pad, the path and where it came down. They differ in where the wind comes from.
 
-|                 | [Ground track](#ground-track-after-a-simulation)                       | Landing                                                                        |
-| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Use it to**   | see the path, and how big a field the rocket needs in winds you choose | see where it may land on launch day                                            |
-| **Wind**        | a range of speeds and headings you set (**Drift**)                     | the forecast: the hours around yours, and NOAA's ensemble for the landing zone |
-| **Needs**       | a flight; a latitude and longitude only for the imagery                | a latitude and longitude, and weather from a forecast for the map              |
-| **Connection**  | none, except for new imagery                                           | needed to fly the hours or predict the zone                                    |
-| **Stages**      | all at once                                                            | one at a time                                                                  |
-| **Only here**   | the drift region                                                       | landing coordinates, landings by hour, the landing zone, hazards, **3D**       |
+|                | [Ground track](#ground-track-after-a-simulation)                       | Landing                                                                        |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Use it to**  | see the path, and how big a field the rocket needs in winds you choose | see where it may land on launch day                                            |
+| **Wind**       | a range of speeds and headings you set (**Drift**)                     | the forecast: the hours around yours, and NOAA's ensemble for the landing zone |
+| **Needs**      | a flight; a latitude and longitude only for the imagery                | a latitude and longitude, and weather from a forecast for the map              |
+| **Connection** | none, except for new imagery                                           | needed to fly the hours or predict the zone                                    |
+| **Stages**     | all at once                                                            | one at a time                                                                  |
+| **Only here**  | the drift region                                                       | landing coordinates, landings by hour, the landing zone, hazards, **3D**       |
 
 ## Environment (after a simulation) {#environment-after-a-simulation}
 

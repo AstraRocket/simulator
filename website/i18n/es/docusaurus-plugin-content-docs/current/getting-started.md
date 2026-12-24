@@ -2,11 +2,12 @@
 title: "Primeros pasos"
 sidebar_position: 5
 ---
+
 ## Qué puedes hacer {#what-you-can-do}
 
 - **Diseñar un cohete** a partir de componentes y ver cómo su CG, CP y estabilidad se actualizan mientras editas, en 2D, en 3D y en una vista aerodinámica. Consulta [Diseñar un cohete](./designing-a-rocket.md).
 - **Elegir motores** entre unas 1.150 curvas de empuje reales, compararlos en el Panel de motores o dejar que la guía de motores vuele un grupo de candidatos y los ordene. Consulta [Motores](./motors.md).
-- **Simular vuelos** con el motor de cálculo de OpenRocket, o con Astra *(beta)*, el propio de AstraRocket, y su modelo MMRocket, con el tiempo previsto, el viento en altura y lugares de lanzamiento guardados. Consulta [Ejecutar una simulación](./running-a-simulation.md).
+- **Simular vuelos** con el motor de cálculo de OpenRocket, o con Astra _(beta)_, el propio de AstraRocket, y su modelo MMRocket, con el tiempo previsto, el viento en altura y lugares de lanzamiento guardados. Consulta [Ejecutar una simulación](./running-a-simulation.md).
 - **Leer los resultados**: gráficas de vuelo, una traza en tierra sobre imágenes de satélite, una trayectoria 3D que puedes reproducir y grabar en vídeo, la zona de aterrizaje y una ficha de vuelo para imprimir. Consulta [Vistas y análisis](./views-and-analysis.md).
 - **Optimizar un diseño** para el apogeo, la velocidad, la estabilidad o la distancia de aterrizaje, y representar variables de vuelo propias. Consulta [Optimización del cohete](./optimization.md) y [Expresiones personalizadas](./custom-expressions.md).
 - **Volar un cohete que no has diseñado** en la pestaña **Banco**, a partir de su tamaño, masa, CG y aletas. Consulta [Banco](./benchtop.md).
@@ -28,12 +29,12 @@ Al abrirla verás una breve pantalla de inicio mientras se carga el motor de fí
 
 ### Qué necesita tu navegador {#browser-requirements}
 
-| Navegador | Versión |
-| --- | --- |
-| Chrome, Edge | 111 o posterior; el motor WebAssembly rápido desde la 119 |
-| Firefox | 128 o posterior |
-| Safari (Mac, iPhone, iPad) | 16.4 o posterior; el motor WebAssembly rápido desde la 18.2 |
-| Opera, Brave, Samsung Internet, Vivaldi | según la versión de Chrome en la que se basan |
+| Navegador                               | Versión                                                     |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Chrome, Edge                            | 111 o posterior; el motor WebAssembly rápido desde la 119   |
+| Firefox                                 | 128 o posterior                                             |
+| Safari (Mac, iPhone, iPad)              | 16.4 o posterior; el motor WebAssembly rápido desde la 18.2 |
+| Opera, Brave, Samsung Internet, Vivaldi | según la versión de Chrome en la que se basan               |
 
 En un iPhone o iPad todos los navegadores usan el motor de Safari, así que Chrome, Edge y Firefox siguen allí la fila de Safari según la versión de iOS.
 
@@ -105,11 +106,11 @@ Tus cohetes se guardan **en este navegador, en este dispositivo**, automáticame
 
 Diseñar y simular no necesitan ningún servicio en línea, cuenta ni clave. Algunos extras obtienen datos de servicios externos, y solo cuando los usas:
 
-| Servicio | Para qué sirve | Sin clave | Con tu propia clave |
-| --- | --- | --- | --- |
-| **Esri** | [Mapas de satélite y de calles](./running-a-simulation.md#the-map) | Funciona. Una nota bajo los botones de capa del mapa sugiere añadir una clave. | [Una clave gratuita](./settings.md#esri-key): los mapas se usan con tu propia cuenta. |
+| Servicio           | Para qué sirve                                                                                                                                                        | Sin clave                                                                                                                            | Con tu propia clave                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Esri**           | [Mapas de satélite y de calles](./running-a-simulation.md#the-map)                                                                                                    | Funciona. Una nota bajo los botones de capa del mapa sugiere añadir una clave.                                                       | [Una clave gratuita](./settings.md#esri-key): los mapas se usan con tu propia cuenta.      |
 | **AltimeterCloud** | [La zona de aterrizaje](./views-and-analysis.md#where-it-landed) y los peligros que hay debajo, también en el [estimador de aterrizaje](./tools.md#landing-estimator) | Funciona, con un límite de unas 3 predicciones en 5 minutos. Para uso no comercial. Una nota bajo el botón sugiere añadir una clave. | [Una clave gratuita](./settings.md#altimetercloud-key): unas 10 predicciones en 5 minutos. |
-| **Open-Meteo** | [El tiempo](./running-a-simulation.md#weather), la búsqueda de lugares y el pronóstico del estimador de aterrizaje | Funciona, con límites diarios. Para uso no comercial. | [Una clave de un plan de pago](./settings.md#open-meteo-key): su servicio de pago. |
+| **Open-Meteo**     | [El tiempo](./running-a-simulation.md#weather), la búsqueda de lugares y el pronóstico del estimador de aterrizaje                                                    | Funciona, con límites diarios. Para uso no comercial.                                                                                | [Una clave de un plan de pago](./settings.md#open-meteo-key): su servicio de pago.         |
 
 Introduce las claves en menú → **Ajustes** → **Lanzamiento**. Los enlaces de la última columna explican cómo conseguir cada una. Una clave solo se guarda en este navegador: nunca va en un diseño, un `.ork` ni una copia de seguridad, así que vuelve a introducirla en otro dispositivo.
 

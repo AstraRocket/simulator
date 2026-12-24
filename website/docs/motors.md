@@ -49,6 +49,12 @@ The flights are not saved and do not add simulations. The table stays until you 
 
 Where a motor offers multiple ejection delays, pick the one you're flying (or a **plugged** option for motors used without an ejection charge). The delay feeds the recovery-deployment timing in the simulation. A plugged motor fires nothing, so a chute or upper stage that waits on its charge is flagged; see [Plugged motors](./running-a-simulation.md#plugged-motors).
 
+## Nozzle exit
+
+Below the motor's detail, **Nozzle exit** sets the nozzle exit diameter of the motor you are choosing, for this mount and configuration, as desktop OpenRocket's motor chooser does. While the motor burns its plume fills that much of the rocket's base, which lowers base drag, and the thrust gets its air-pressure correction. Leave it blank for none. It can be no wider than the motor, and picking another motor clears it. The motor's card shows it beside the delay.
+
+A stage's own [Nozzle exit diameter](./designing-a-rocket.md), when typed, flies instead for every motor in the stage. The exit is saved inside the motor in the `.ork`, where desktop OpenRocket 26.11 reads and writes it.
+
 ## Importing your own motors
 
 ### `.eng` files (RASP)

@@ -1142,6 +1142,31 @@ describe('staging, nozzles and the motors RASAero flies', () => {
     expect(warnings).toEqual([{ key: 'errors.exportRasaeroExtraMotors', values: { stage: 'Booster' } }]);
   });
 
+  const ownExit = (exit: number) =>
+    motor({
+      seated: {
+        designation: 'J350W',
+        diameter: 0.038,
+        length: 0.3,
+        times: [0, 1, 2],
+        thrusts: [0, 350, 0],
+        masses: [1.2, 0.9, 0.6],
+        cgX: 0.15,
+        ejectionDelay: 0,
+        nozzleExitDiameter: exit,
+      } as unknown as Cdx1ExportEngine['seated'],
+    });
+
+  it("writes the motor's own exit when the stage has none typed", () => {
+    const { cell } = run(staged(), { sm: motor(), bm: ownExit(0.0254) });
+    expect(cell('Booster1NozzleDiameter')).toBe('1');
+  });
+
+  it("writes the stage's typed exit over the motor's own", () => {
+    const { cell } = run(staged({ nozzleExitDiameter: 0.0508 }), { sm: motor(), bm: ownExit(0.0254) });
+    expect(cell('Booster1NozzleDiameter')).toBe('2');
+  });
+
   it('warns about a motor in a second mount of a stage', () => {
     const { warnings } = run(
       staged({}, [

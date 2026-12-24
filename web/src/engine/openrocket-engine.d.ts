@@ -22,6 +22,12 @@ declare module '*openrocket-engine.mjs' {
     ignitionEvent: string,
     ignitionDelay: number,
   ): void;
+  /**
+   * Call after setMotorById: the configuration's own nozzle exit for the motor (m), flown unless its stage has one.
+   * Absent from engine releases before 0.4.0.
+   */
+  export const setMotorNozzleById:
+    ((rocket: number, componentId: string, nozzleExitDiameter: number) => void) | undefined;
   export function setStageActiveById(rocket: number, componentId: string, active: boolean): void;
   export function addNoseCone(
     rocket: number,

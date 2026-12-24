@@ -68,6 +68,10 @@ export function motorMountXml(w: OrkWriter, depth: number, mount: ComponentNode)
     emit(depth + 2, `<diameter>${m.diameter}</diameter>`);
     emit(depth + 2, `<length>${m.length}</length>`);
     emit(depth + 2, `<delay>${m.delay >= PLUGGED_DELAY ? 'none' : m.delay}</delay>`);
+    // The motor's own, as RocketComponentSaver writes it: a stage's typed exit stays in the stage's own tag.
+    if (m.nozzleExitDiameter !== undefined && m.nozzleExitDiameter > 0) {
+      emit(depth + 2, `<nozzleexitdiameter>${m.nozzleExitDiameter}</nozzleexitdiameter>`);
+    }
     emit(depth + 1, '</motor>');
   }
   for (const c of withMotor) {

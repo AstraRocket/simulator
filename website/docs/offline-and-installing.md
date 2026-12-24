@@ -2,6 +2,7 @@
 title: "Offline use & installing"
 sidebar_position: 7
 ---
+
 AstraRocket works with **no internet connection** once you've opened it, and can be **installed** so it sits alongside your other apps. There is nothing to set up, since the first visit does it. Here is what to expect.
 
 ## Why it can work offline
@@ -34,12 +35,12 @@ The motor catalog carries each motor's **thrust curve** with it, so simulating o
 
 Your browser will offer to install the app. Where to find it:
 
-| | |
-|---|---|
-| **Android (Chrome)** | Menu **⋮** → *Add to Home screen* / *Install app* |
-| **iPhone / iPad (Safari)** | Share **↑** → *Add to Home Screen* |
-| **Desktop (Chrome / Edge)** | The install icon in the address bar, or Menu → *Install AstraRocket* |
-| **Desktop (Safari)** | File → *Add to Dock* |
+|                             |                                                                      |
+| --------------------------- | -------------------------------------------------------------------- |
+| **Android (Chrome)**        | Menu **⋮** → _Add to Home screen_ / _Install app_                    |
+| **iPhone / iPad (Safari)**  | Share **↑** → _Add to Home Screen_                                   |
+| **Desktop (Chrome / Edge)** | The install icon in the address bar, or Menu → _Install AstraRocket_ |
+| **Desktop (Safari)**        | File → _Add to Dock_                                                 |
 
 Installing gives it its own icon and its own window, without browser tabs and address bar. It's the same app either way: installing doesn't unlock anything, and offline works whether or not you install.
 

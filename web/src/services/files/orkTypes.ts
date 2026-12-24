@@ -27,6 +27,8 @@ export interface OrkMotorRef {
   diameter: number;
   length: number;
   delay: number;
+  /** m: the configuration's own exit for this motor (`<motor><nozzleexitdiameter>`); absent when it states none. */
+  nozzleExitDiameter?: number;
   mountId?: string;
   ignitionEvent?: string;
   ignitionDelay?: number;
@@ -91,6 +93,8 @@ export interface OrkExportMotor {
   diameter: number;
   length: number;
   delay: number;
+  /** m: written inside `<motor>` when above 0, as desktop's RocketComponentSaver writes it. */
+  nozzleExitDiameter?: number;
   ignitionEvent?: string;
   ignitionDelay?: number;
   embedded?: EmbeddedMotorFile;

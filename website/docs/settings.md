@@ -2,31 +2,32 @@
 title: "Settings"
 sidebar_position: 6
 ---
+
 Open **Settings** from the app menu (top-right ☰). Settings are **global**: they apply to every design and simulation, and are remembered in your browser.
 
 ## Units
 
 Every quantity has its own unit, set on the **Units** tab. **Metric defaults** and **Imperial defaults** set them all at once; below those, each quantity has its own dropdown:
 
-| Quantity | What it covers | Metric | Imperial |
-| --- | --- | --- | --- |
-| Component dimensions | lengths, diameters, thicknesses, CG / CP, the 2D rulers | cm | in |
-| Motor dimensions | a motor's own diameter and length, the motor browser's diameter filter and mount bore | mm | in |
-| Altitude / distance | apogee, downrange, deployment altitudes, launch-site altitude | m | ft |
-| Area | a streamer's strip area | cm² | in² |
-| Mass | component and rocket masses | g | oz |
-| Velocity | launcher exit, max speed, deployment and landing speeds | m/s | ft/s |
-| Wind speed | launch-condition wind and gusts | m/s | mph |
-| Acceleration | max acceleration | m/s² | ft/s² |
-| Angle | fin and launcher angles, wind direction | ° | ° |
-| Density (bulk) | solid materials, by volume | g/cm³ | oz/in³ |
-| Density (fabric) | parachute and streamer material, by area | g/m² | oz/ft² |
-| Density (cord) | shock cord and shroud lines, by length | g/m | oz/ft |
-| Temperature | launch-site air temperature | °C | °F |
-| Pressure | launch-site air pressure | hPa | psi |
-| Thrust / force | motor thrust | N | lbf |
-| Impulse | total impulse | N·s | lbf·s |
-| Roll rate | the flight's roll rate | r/s | r/s |
+| Quantity             | What it covers                                                                        | Metric | Imperial |
+| -------------------- | ------------------------------------------------------------------------------------- | ------ | -------- |
+| Component dimensions | lengths, diameters, thicknesses, CG / CP, the 2D rulers                               | cm     | in       |
+| Motor dimensions     | a motor's own diameter and length, the motor browser's diameter filter and mount bore | mm     | in       |
+| Altitude / distance  | apogee, downrange, deployment altitudes, launch-site altitude                         | m      | ft       |
+| Area                 | a streamer's strip area                                                               | cm²    | in²      |
+| Mass                 | component and rocket masses                                                           | g      | oz       |
+| Velocity             | launcher exit, max speed, deployment and landing speeds                               | m/s    | ft/s     |
+| Wind speed           | launch-condition wind and gusts                                                       | m/s    | mph      |
+| Acceleration         | max acceleration                                                                      | m/s²   | ft/s²    |
+| Angle                | fin and launcher angles, wind direction                                               | °      | °        |
+| Density (bulk)       | solid materials, by volume                                                            | g/cm³  | oz/in³   |
+| Density (fabric)     | parachute and streamer material, by area                                              | g/m²   | oz/ft²   |
+| Density (cord)       | shock cord and shroud lines, by length                                                | g/m    | oz/ft    |
+| Temperature          | launch-site air temperature                                                           | °C     | °F       |
+| Pressure             | launch-site air pressure                                                              | hPa    | psi      |
+| Thrust / force       | motor thrust                                                                          | N      | lbf      |
+| Impulse              | total impulse                                                                         | N·s    | lbf·s    |
+| Roll rate            | the flight's roll rate                                                                | r/s    | r/s      |
 
 A fresh install starts on the **metric defaults**, and the reset buttons restore the same set.
 
@@ -34,7 +35,7 @@ Everything follows your choice: the property fields you type into, the component
 
 ### Changing a unit on one field
 
-The unit printed next to a value is also a picker: click it and pick another. That changes **that field and nothing else**: set a nose cone's *Length* to inches and its *Thickness*, the component tree, the rulers and the Information strip all stay in your default unit. The change sticks across reloads.
+The unit printed next to a value is also a picker: click it and pick another. That changes **that field and nothing else**: set a nose cone's _Length_ to inches and its _Thickness_, the component tree, the rulers and the Information strip all stay in your default unit. The change sticks across reloads.
 
 A field showing something other than your default is **tinted amber**, so an inch value among centimeters is clearly something you chose and not an error. Hovering over it shows your default.
 
@@ -44,25 +45,25 @@ This tab stays the one place that moves everything at once. A field you have nev
 
 Because a per-field choice lives on one field, it can be easy to forget where you set it. Three controls put things back, from narrowest to widest:
 
-| Control | What it does |
-| --- | --- |
-| **Reset N fields back to these units** (appears only when some exist) | Clears every per-field choice. Your quantity defaults are left alone. |
-| **Metric defaults** / **Imperial defaults** | Sets all the quantity defaults *and* clears every per-field choice, so a preset always takes full effect. |
-| **Reset Units** (bottom of the dialog) | Back to the metric defaults with no per-field choices: units only, leaving your colors, simulation and other settings untouched. |
+| Control                                                               | What it does                                                                                                                     |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Reset N fields back to these units** (appears only when some exist) | Clears every per-field choice. Your quantity defaults are left alone.                                                            |
+| **Metric defaults** / **Imperial defaults**                           | Sets all the quantity defaults _and_ clears every per-field choice, so a preset always takes full effect.                        |
+| **Reset Units** (bottom of the dialog)                                | Back to the metric defaults with no per-field choices: units only, leaving your colors, simulation and other settings untouched. |
 
-A per-field choice is *cleared* rather than rewritten, so the field goes back to **following** your defaults: change a default later and it moves with it.
+A per-field choice is _cleared_ rather than rewritten, so the field goes back to **following** your defaults: change a default later and it moves with it.
 
 ### Where your unit choices live
 
 Units belong to **the browser you set them in**, not to a design and not to a file. This means:
 
 - They apply to every design you open here, and stay put until you change them.
-- They do **not** travel in a `.ork`. Open one of your files in desktop OpenRocket and it shows it in *OpenRocket's* units, set in its own preferences; a file from OpenRocket opens here in yours. The rocket is identical either way: only the presentation differs.
+- They do **not** travel in a `.ork`. Open one of your files in desktop OpenRocket and it shows it in _OpenRocket's_ units, set in its own preferences; a file from OpenRocket opens here in yours. The rocket is identical either way: only the presentation differs.
 - They do **not** follow you to another computer, another browser, or a private window, and clearing your browser's site data resets them along with every other setting.
 
 ### Aero table shading
 
-**Colors ▸ Aero table shading** picks how the [Aero](./views-and-analysis.md) per-component tables tint their cells. *By magnitude* is one color that strengthens with the value, scaled against the largest figure in the table. *By heat* reproduces desktop OpenRocket's green-to-red exactly: its formula, its fixed 0–1.5 Cd scale, dark text on light cells. Neither is more correct; pick the one you read faster. *By heat* applies to the **drag** table only. Its scale is an absolute Cd scale, and CNα and the roll coefficients do not fit it: a fin set's CNα of 15 would clamp to the same red as a nose cone's 2. Those tables stay unshaded under *By heat*, as desktop OpenRocket colors only its drag tab. The same switch sits beside the legend under the table, so you can change it without leaving the view.
+**Colors ▸ Aero table shading** picks how the [Aero](./views-and-analysis.md) per-component tables tint their cells. _By magnitude_ is one color that strengthens with the value, scaled against the largest figure in the table. _By heat_ reproduces desktop OpenRocket's green-to-red exactly: its formula, its fixed 0–1.5 Cd scale, dark text on light cells. Neither is more correct; pick the one you read faster. _By heat_ applies to the **drag** table only. Its scale is an absolute Cd scale, and CNα and the roll coefficients do not fit it: a fin set's CNα of 15 would clamp to the same red as a nose cone's 2. Those tables stay unshaded under _By heat_, as desktop OpenRocket colors only its drag tab. The same switch sits beside the legend under the table, so you can change it without leaving the view.
 
 ### What units don't change
 
@@ -127,7 +128,7 @@ Under **Simulator options**:
 - **Simulation method**: the integrator the flight steps with, **6-DOF Runge-Kutta 6** (the default) or **6-DOF Runge-Kutta 4** (desktop OpenRocket's default). RK6 is a higher-order step and slightly slower; the two usually agree closely. A simulation opened from a `.ork` keeps the method the file names, and one that names none (saved before desktop had RK6) flies RK4. Descent under a parachute and tumbling use their own steppers either way. Saved in the `.ork`; a desktop OpenRocket without RK6 flies RK4.
 - **Calculation method**: shown for reference only, not chosen. Every flight runs Extended Barrowman aerodynamics, unless a simulation flies [custom aerodynamic data](./running-a-simulation.md#custom-aero) in its place.
 
-Each simulation can override any of these. An override left **empty** is not missing: it means *follow the global*, and the field shows the global value as its placeholder. That is why run options never block a flight: there is always a default underneath. **Reset to default** clears a simulation's overrides; **Save as default** copies the simulation's current values into these global settings.
+Each simulation can override any of these. An override left **empty** is not missing: it means _follow the global_, and the field shows the global value as its placeholder. That is why run options never block a flight: there is always a default underneath. **Reset to default** clears a simulation's overrides; **Save as default** copies the simulation's current values into these global settings.
 
 Changing the simulation method, time step, max sim time, max angle step or random seed marks every simulation that has already run as **outdated**. A simulation that overrides that setting is left alone, since its own value still applies.
 
@@ -139,7 +140,7 @@ The **Launch** tab holds the launch conditions a new simulation starts from, in 
 
 Seven launch fields have no sensible default, so they cannot be left blank: **launcher length**, **launcher angle**, **wind speed**, **wind standard deviation**, **site altitude**, **latitude** and **longitude**. They are marked with a red **\*** wherever they appear, and behave exactly like a component's [required dimensions](./designing-a-rocket.md#required-dimensions): clearing one writes nothing, and a simulation missing one is named and skipped rather than flown. Wind speed and wind standard deviation are required only with the **Average** wind model: a **Multi-level** profile does not use them, and the panel hides them while one is set.
 
-These seven are *required*, not *non-zero*: still air, no gusts, sea level, the equator, the prime meridian and a launcher straight up are all real settings, and all of them are zero. Only launcher length has to be positive in practice.
+These seven are _required_, not _non-zero_: still air, no gusts, sea level, the equator, the prime meridian and a launcher straight up are all real settings, and all of them are zero. Only launcher length has to be positive in practice.
 
 In this dialog the same fields can never end up blank at all: they seed every new simulation, so clearing one here keeps the value it had.
 
@@ -206,7 +207,7 @@ Also on the **Simulation** tab: five thresholds, in the units you have chosen fo
 
 - **Min launcher-exit velocity**: below this the fins have too little airflow to steer, so the rocket can weathercock into the wind or go unstable as it leaves the launcher. The launcher-exit tile is green at or above this and warns below it, and each run asks the engine how long a launcher the rocket needs to reach it (the **Rail length needed** tile). Because that figure is part of the result, changing this marks results outdated. It has no per-simulation override.
 
-The other four are deployment thresholds. They color the result tiles *and* reach the flight engine, so they decide which warnings a run reports rather than only how the numbers are colored.
+The other four are deployment thresholds. They color the result tiles _and_ reach the flight engine, so they decide which warnings a run reports rather than only how the numbers are colored.
 
 - **Deploy-speed warning above**: single deployment (no drogue): above this speed, opening the parachute risks zippering the airframe or tearing the canopy.
 
@@ -231,7 +232,7 @@ Five more limits only decide how a figure is marked. They never reach the flight
 
 ## Flight model
 
-Also on the **Simulation** tab. Everything above decides when a flight *warns*. This changes what the flight does.
+Also on the **Simulation** tab. Everything above decides when a flight _warns_. This changes what the flight does.
 
 - **Guide-aware launcher clearance**: off by default, which is OpenRocket's own behavior: the rocket stays on the launcher for its full length wherever its launch lugs or rail buttons sit. OpenRocket computes a guide-aware length and then never uses it, so a guide mounted above the rocket's aft end is credited with guided travel it does not have, and rail buttons are not considered at all.
 

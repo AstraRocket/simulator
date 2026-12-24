@@ -2,6 +2,7 @@
 title: "Custom Expressions"
 sidebar_position: 12.2
 ---
+
 A custom expression is a flight variable of your own: a name, a symbol, a unit and a formula over the variables the engine computes, such as `0.5*m*Vt^2` for kinetic energy. The engine calculates it at every step of a flight and records it as one more series. Expressions only read the flight, so they never change it. They work as desktop OpenRocket's do, and the engine runs desktop's own parser.
 
 Open them with **Custom Expressions** in the menu, or at the end of **Add a series…** under the [flight charts](./views-and-analysis.md#flight-after-a-simulation). They belong to the design: every simulation calculates them, each change is an undo step, and a `.ork` file carries them both ways.
@@ -23,24 +24,24 @@ The list is the order of calculation: a formula can use the expressions above it
 
 Operators are `+`, `-`, `*`, `/`, `%` (remainder) and `^` (power), with parentheses. Every variable is in SI units, and angles are in radians, except latitude and longitude, which are in degrees.
 
-| Form | Means |
-| --- | --- |
-| `h` | The latest altitude |
-| `h[t-0.5]` | The altitude half a second ago, between recorded points where needed |
-| `h[0:t]` | Every altitude from launch until now, one value per time step. `h[:]` is the same. |
-| `h[t-2:t]` | The altitudes of the last 2 seconds |
+| Form       | Means                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `h`        | The latest altitude                                                                |
+| `h[t-0.5]` | The altitude half a second ago, between recorded points where needed               |
+| `h[0:t]`   | Every altitude from launch until now, one value per time step. `h[:]` is the same. |
+| `h[t-2:t]` | The altitudes of the last 2 seconds                                                |
 
 A range is for the functions that take one:
 
-| Function | Gives |
-| --- | --- |
-| `mean(h[0:t])`, `min`, `max`, `var`, `stdev`, `rms` | The mean, smallest, largest, variance, standard deviation or root mean square of a range |
-| `trapz(Ft[0:t])` | The integral of a range, here the impulse so far |
-| `tnear(h[:],100)` | The time at which a range is nearest a value |
-| `binf(Vt[:],10,50)` | The share of a range between two values |
-| `lclip(h,5)`, `uclip(h,100)` | The value, but no less or no more than a limit |
-| `abs`, `ceil`, `floor`, `round`, `sqrt`, `cbrt`, `exp`, `expm1`, `log`, `log10`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh` | The usual functions. `log` is the natural logarithm. |
-| `random(5)` | A random number from 0 to the value. It does not follow the simulation's random seed, so it differs from run to run. |
+| Function                                                                                                                                             | Gives                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `mean(h[0:t])`, `min`, `max`, `var`, `stdev`, `rms`                                                                                                  | The mean, smallest, largest, variance, standard deviation or root mean square of a range                             |
+| `trapz(Ft[0:t])`                                                                                                                                     | The integral of a range, here the impulse so far                                                                     |
+| `tnear(h[:],100)`                                                                                                                                    | The time at which a range is nearest a value                                                                         |
+| `binf(Vt[:],10,50)`                                                                                                                                  | The share of a range between two values                                                                              |
+| `lclip(h,5)`, `uclip(h,100)`                                                                                                                         | The value, but no less or no more than a limit                                                                       |
+| `abs`, `ceil`, `floor`, `round`, `sqrt`, `cbrt`, `exp`, `expm1`, `log`, `log10`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh` | The usual functions. `log` is the natural logarithm.                                                                 |
+| `random(5)`                                                                                                                                          | A random number from 0 to the value. It does not follow the simulation's random seed, so it differs from run to run. |
 
 ### Put range functions in parentheses
 

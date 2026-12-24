@@ -177,6 +177,56 @@ describe('MotorDialog', () => {
   });
 });
 
+// Desktop's motor chooser keeps a nozzle exit per motor and configuration, cleared when another motor is chosen.
+describe('MotorDialog nozzle exit', () => {
+  const exitBox = () => screen.getByRole('spinbutton', { name: /^Nozzle exit/ }) as HTMLInputElement;
+
+  it('seats the motor with the exit typed for it', async () => {
+    catalogMotorSpec.mockResolvedValue(seatedX);
+    const onSelect = vi.fn();
+    renderWithProviders(<Host current={null} onSelect={onSelect} />);
+    openPicker();
+    fireEvent.click(await row('X'));
+    fireEvent.change(exitBox(), { target: { value: '12' } });
+    fireEvent.blur(exitBox());
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    await waitFor(() => expect(onSelect).toHaveBeenCalledWith({ ...seatedX, nozzleExitDiameter: 0.012 }));
+  });
+
+  it('seats it without one when the box is left blank', async () => {
+    catalogMotorSpec.mockResolvedValue(seatedX);
+    const onSelect = vi.fn();
+    renderWithProviders(<Host current={null} onSelect={onSelect} />);
+    openPicker();
+    fireEvent.click(await row('X'));
+    expect(exitBox().value).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    await waitFor(() => expect(onSelect).toHaveBeenCalledWith(seatedX));
+  });
+
+  it('holds the exit to the motor diameter', async () => {
+    catalogMotorSpec.mockResolvedValue(seatedX);
+    const onSelect = vi.fn();
+    renderWithProviders(<Host current={null} onSelect={onSelect} />);
+    openPicker();
+    fireEvent.click(await row('X'));
+    fireEvent.change(exitBox(), { target: { value: '40' } });
+    fireEvent.blur(exitBox());
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    await waitFor(() => expect(onSelect).toHaveBeenCalled());
+    expect(onSelect.mock.calls[0]![0].nozzleExitDiameter).toBeCloseTo(0.018, 9);
+  });
+
+  it("shows the seated motor's exit and clears it for another motor", async () => {
+    renderWithProviders(<Host current={{ ...seatedX, nozzleExitDiameter: 0.012 }} onSelect={() => {}} />);
+    openPicker();
+    await row('X');
+    await waitFor(() => expect(exitBox().value).toBe('12'));
+    fireEvent.click(await row('Y'));
+    expect(exitBox().value).toBe('');
+  });
+});
+
 describe('MotorDialog deleting an imported motor', () => {
   it('asks first, and keeps the motor when the answer is no', async () => {
     const Z: CatalogMotor = { ...X, designation: 'Z', custom: true, id: 'z1' };

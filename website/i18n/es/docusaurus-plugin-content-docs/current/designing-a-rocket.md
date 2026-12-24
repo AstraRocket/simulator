@@ -2,6 +2,7 @@
 title: "Diseñar un cohete"
 sidebar_position: 8
 ---
+
 El panel de **Componentes** (a la izquierda en escritorio) contiene el árbol de componentes de tu cohete. A medida que añades y editas piezas, la vista 2D y las **estadísticas de estabilidad** (la franja inferior) se actualizan en vivo, así que siempre ves el efecto de un cambio sobre el CG, el CP y la estabilidad.
 
 ## Notas del diseño {#design-notes}
@@ -92,28 +93,27 @@ Si dejas en blanco el espesor de un hombro, OpenRocket lo toma de la pared de la
 
 Unos pocos valores son de los que el motor de vuelo no puede volar con cero, así que esos campos están marcados, y un diseño con uno de ellos a cero no se puede volar. Cualquier otra dimensión puede valer cero. Una ojiva, un tubo de cuerpo o una transición sin longitud, diámetro ni pared se construye y se vuela, igual que la vuela OpenRocket de escritorio: el ejemplo de cápsulas lleva su estabilizador sobre un tubo de cuerpo con las tres a cero.
 
-Un campo obligatorio lleva un pequeño **\*** rojo tras su etiqueta, siempre, esté relleno o no. Así ves qué necesita una pieza *antes* de dejar algo en blanco.
+Un campo obligatorio lleva un pequeño **\*** rojo tras su etiqueta, siempre, esté relleno o no. Así ves qué necesita una pieza _antes_ de dejar algo en blanco.
 
 Si un valor obligatorio vale **cero**, la etiqueta también se enmarca en rojo y el recuadro recibe un contorno rojo. La ayuda emergente explica el motivo.
 
-**No puedes dejar uno vacío por accidente.** Al borrar el recuadro se ve vacío mientras escribes, pero no se guarda nada: sal del campo y el valor anterior sigue ahí. (El foco nunca queda atrapado; siempre puedes salir del campo.) Escribir un **0** explícito *sí* se guarda, porque es deliberado, y se marca y se rechaza en lugar de volarse. Borrar un recuadro que no es obligatorio guarda un cero.
+**No puedes dejar uno vacío por accidente.** Al borrar el recuadro se ve vacío mientras escribes, pero no se guarda nada: sal del campo y el valor anterior sigue ahí. (El foco nunca queda atrapado; siempre puedes salir del campo.) Escribir un **0** explícito _sí_ se guarda, porque es deliberado, y se marca y se rechaza en lugar de volarse. Borrar un recuadro que no es obligatorio guarda un cero.
 
 ### ¿Qué dimensiones son obligatorias? {#which-dimensions-are-required}
 
-| Componente | Obligatorio |
-| --- | --- |
-| Juego de aletas trapezoidales / elípticas / de forma libre | Nº de aletas |
-| Juego de aletas tubulares | Nº de tubos, Longitud |
-| Anillo de centrado, mamparo, tubo guía | Número de instancias |
-| Botón de riel | Diámetro exterior, Altura, Número de instancias |
-| Conjunto de cápsulas / etapa paralela | Número de instancias |
+| Componente                                                 | Obligatorio                                     |
+| ---------------------------------------------------------- | ----------------------------------------------- |
+| Juego de aletas trapezoidales / elípticas / de forma libre | Nº de aletas                                    |
+| Juego de aletas tubulares                                  | Nº de tubos, Longitud                           |
+| Anillo de centrado, mamparo, tubo guía                     | Número de instancias                            |
+| Botón de riel                                              | Diámetro exterior, Altura, Número de instancias |
+| Conjunto de cápsulas / etapa paralela                      | Número de instancias                            |
 
-**Los diámetros que se ajustan a la pieza que los contiene se dejan en blanco.** Un acoplador, un tope de motor, un anillo centrador o un mamparo toman su diámetro exterior de la pieza en la que van montados, y un anillo centrador toma su diámetro interior del soporte del motor que lo atraviesa, así que dejarlos vacíos es válido. Es lo que los archivos `.ork` llaman *auto*, y el valor se ajusta solo cuando cambias el tubo de tamaño. En el editor es la casilla pequeña que hay junto al campo, y un acoplador, un tope de motor, un anillo centrador o un mamparo nuevo llega con ella marcada, así que la pieza encaja en el fuselaje al que la añades sin ningún cambio. Desmárcala, o elige una pieza del catálogo, y se usa el número que des. Un anillo centrador sin ningún tubo de motor que lo atraviese tiene diámetro interior cero, es decir, un disco macizo, como en OpenRocket de escritorio.
+**Los diámetros que se ajustan a la pieza que los contiene se dejan en blanco.** Un acoplador, un tope de motor, un anillo centrador o un mamparo toman su diámetro exterior de la pieza en la que van montados, y un anillo centrador toma su diámetro interior del soporte del motor que lo atraviesa, así que dejarlos vacíos es válido. Es lo que los archivos `.ork` llaman _auto_, y el valor se ajusta solo cuando cambias el tubo de tamaño. En el editor es la casilla pequeña que hay junto al campo, y un acoplador, un tope de motor, un anillo centrador o un mamparo nuevo llega con ella marcada, así que la pieza encaja en el fuselaje al que la añades sin ningún cambio. Desmárcala, o elige una pieza del catálogo, y se usa el número que des. Un anillo centrador sin ningún tubo de motor que lo atraviese tiene diámetro interior cero, es decir, un disco macizo, como en OpenRocket de escritorio.
 
 **Los diámetros del fuselaje también pueden ser automáticos.** Un tubo de fuselaje nuevo y los dos extremos de una transición nueva llegan con **Auto** marcado, y la base de una ojiva tiene la misma casilla. Un diámetro automático sigue a la pieza contigua a lo largo del fuselaje, a través de otros tubos automáticos y entre etapas, así que un tubo añadido entre otros dos coincide con ellos. Si no hay nada que seguir, mide 50 mm, como en OpenRocket de escritorio. El diámetro del tubo de un juego de aletas tubulares también puede ser **Auto**, que dimensiona los tubos para que se toquen entre sí alrededor del cuerpo.
 
 Muchas dimensiones valen cero con normalidad. Una **cuerda de punta** de 0 es una aleta delta; una **flecha** o un **ángulo de inclinación** de 0 es una aleta recta; un **hombro** o una **lengüeta** de 0 simplemente no existe; un **sobresaliente del motor** de 0 está enrasado; un **diámetro interior** de 0 en un anillo de centrado es un disco macizo; una **longitud** de 0 en un componente de masa es una masa puntual; y todos los **retardos** parten de 0, y el **desplazamiento angular** de una guía de lanzamiento o un botón de riel parte de 180° (el lado opuesto del tubo), como en el programa de escritorio. Una etapa no tiene ningún campo obligatorio: sus ajustes son disparadores y retardos.
-
 
 ## Filetes de las aletas {#fin-fillets}
 
@@ -124,8 +124,6 @@ El material importa porque un filete rara vez es del mismo material que la aleta
 **Las aletas tubulares no tienen filete.** Un juego de aletas tubulares es un tubo, no una aleta, así que el núcleo no tiene ningún filete que darle y la sección no aparece.
 
 **La lista de materiales de un filete tiene todos los materiales sólidos**, adhesivos incluidos. La de una pieza estructural deja fuera los adhesivos. Un material que una pieza ya usa sigue en su lista en cualquier caso.
-
-
 
 ## Carenados y protuberancias {#shrouds-and-protuberances}
 
@@ -184,7 +182,7 @@ El margen se califica como en la herramienta: por debajo de 1 el vuelo supera la
 Un cohete puede tener más de una etapa. **＋ Etapa** (en la fila que hay encima de la lista de componentes) añade un **propulsor** debajo de la etapa inferior actual; sus piezas (cuerpo, aletas, soporte de motor, recuperación) se construyen y editan exactamente igual que las del sostenedor. Selecciona un nodo de **etapa** para definir cómo abandona el conjunto:
 
 - **Separación de etapa**: el evento que libera el propulsor, que puede ser **Carga de eyección de la etapa superior**, **Fin de combustión de la etapa superior**, **Lanzamiento**, **Encendido de la etapa superior**, **Encendido de la siguiente etapa**, **Apogeo**, **Altitud (ascendiendo)**, **Altitud (descendiendo)** o **Nunca**. Una etapa configurada como **Nunca** permanece unida y baja con la etapa superior. Un **retardo** o una **altitud** opcionales afinan el disparo.
-- **Diámetro de salida de la tobera**: la salida de la tobera del motor de la etapa, también en un propulsor lateral. Mientras arde el motor de la etapa, su chorro llena esa parte de la base, lo que reduce la resistencia de base, y el empuje recibe su corrección por la presión del aire. Déjalo en 0 para ninguno, que vuela como OpenRocket de escritorio sin él. En el motor de simulación Astra con el [modelo MMRocket](./settings.md), un campo en blanco vuela en cambio la **salida de tobera publicada** de cada motor, para los motores AeroTech y Loki cuyo fabricante la publica (284 motores, de la recopilación de sus planos y hojas de instrucciones hecha por mmrocket-sim). El campo indica entonces cada motor de la etapa con la salida que vuela y de quién es la cifra, por ejemplo "H128W: 11,1 mm, tobera 01500 de AeroTech", y marca la menos segura. Un motor sin salida publicada vuela sin tobera, y un valor que escribas siempre manda. Se guarda en el `.ork`; una salida publicada no, porque viene del motor.
+- **Diámetro de salida de la tobera**: la salida de la tobera del motor de la etapa, también en un propulsor lateral. Mientras arde el motor de la etapa, su chorro llena esa parte de la base, lo que reduce la resistencia de base, y el empuje recibe su corrección por la presión del aire. Déjalo en 0 para ninguno, que vuela como OpenRocket de escritorio sin él. Un campo en blanco vuela la [Salida de tobera](./motors.md#nozzle-exit) propia de cada motor, fijada en el selector de motores, en cualquier motor de simulación y modelo; el campo indica entonces cada motor con la salida que vuela, por ejemplo "H128W: 11,0 mm, fijada para este motor". Sin ella, en el motor de simulación Astra con el [modelo MMRocket](./settings.md), un campo en blanco vuela la **salida de tobera publicada** de cada motor, para los motores AeroTech y Loki cuyo fabricante la publica (284 motores, de la recopilación de sus planos y hojas de instrucciones hecha por mmrocket-sim). El campo indica entonces cada motor de la etapa con la salida que vuela y de quién es la cifra, por ejemplo "H128W: 11,1 mm, tobera 01500 de AeroTech", y marca la menos segura. Un motor sin ninguna de las dos vuela sin tobera, y un valor que escribas aquí siempre manda. Se guarda en el `.ork`, y la salida propia de un motor se guarda con el motor; una salida publicada no, porque viene del catálogo.
 - **Encendido**: un motor se enciende con **Automático**, **Lanzamiento**, **Eyección de la etapa inferior** o **Fin de combustión de la etapa inferior** (o **Nunca**). Los dos eventos de la etapa inferior se disparan desde la etapa situada debajo de la del motor (un propulsor lateral cuenta), así que en la etapa inferior nunca se disparan. El motor de cada configuración tiene el suyo, que se define en la tarjeta del motor, en la pestaña Configuraciones (consulta **[Configuraciones de vuelo](./flight-configurations.md#motors)**). El **Encendido** del soporte y su retardo, en la sección **Motor** de la pestaña Diseño, aparecen cuando el tubo es un soporte de motor y son el encendido con el que empieza un motor nuevo en ese soporte. Cambiarlos también cambia el motor de cada configuración en ese soporte que sigue con el encendido anterior del soporte; un motor cuyo encendido se cambió a otra cosa lo conserva.
 
 Con un tubo de fuselaje seleccionado, **＋ Añadir ▸ Ensamblaje** añade una **Cápsula** o un **Propulsor** (una etapa paralela, adosada). Cada uno empieza con un tubo de fuselaje sobre el que construir, y un propulsor empieza con dos copias, como en el escritorio. Tras un vuelo por etapas, las **[gráficas de vuelo](./views-and-analysis.md#flight-after-a-simulation)** dibujan la trayectoria propia de cada etapa.
@@ -195,7 +193,7 @@ Con un tubo de fuselaje seleccionado, **＋ Añadir ▸ Ensamblaje** añade una 
 
 Toda edición se puede deshacer. Usa los botones **↶ / ↷** de la barra superior, o `Ctrl/⌘+Z` para deshacer y `Ctrl+Mayús+Z` (o `Ctrl+Y`) para rehacer. Una interacción es un paso: el arrastre completo de un deslizador o un valor escrito se deshacen de una sola vez, no carácter a carácter. Los atajos de teclado también funcionan mientras el editor de componentes está abierto como diálogo, como ocurre en ventanas demasiado estrechas para la columna de propiedades; un diálogo abierto encima los bloquea.
 
-Deshacer y rehacer abarcan **todo el espacio de trabajo** en una sola línea temporal: añadir, quitar, mover y editar componentes, **y** los cambios de simulación (motor, ignición, condiciones de lanzamiento, y añadir/renombrar/eliminar simulaciones). También restaura tu selección, así que vuelves a la pieza que cambió. Abrir un `.ork` o empezar un diseño nuevo borra el historial. Deshacer restaura tus *datos de entrada*; los resultados de vuelo siguen legibles y aparecen como **Desactualizado** hasta que vuelvas a ejecutarlos.
+Deshacer y rehacer abarcan **todo el espacio de trabajo** en una sola línea temporal: añadir, quitar, mover y editar componentes, **y** los cambios de simulación (motor, ignición, condiciones de lanzamiento, y añadir/renombrar/eliminar simulaciones). También restaura tu selección, así que vuelves a la pieza que cambió. Abrir un `.ork` o empezar un diseño nuevo borra el historial. Deshacer restaura tus _datos de entrada_; los resultados de vuelo siguen legibles y aparecen como **Desactualizado** hasta que vuelvas a ejecutarlos.
 
 ## Escalar todo el cohete {#scaling-the-whole-rocket}
 
@@ -237,7 +235,7 @@ El editor usa los mismos campos que el panel del componente, en las mismas unida
 
 ### Dimensionar un paracaídas {#sizing-a-parachute}
 
-El editor de un **paracaídas** tiene un botón **Dimensionado de descenso…** que abre el dimensionado en un diálogo. A partir de la masa de descenso del diseño (consulta *peso de recuperación*) y la densidad del aire en el campo de vuelo, ofrece:
+El editor de un **paracaídas** tiene un botón **Dimensionado de descenso…** que abre el dimensionado en un diálogo. A partir de la masa de descenso del diseño (consulta _peso de recuperación_) y la densidad del aire en el campo de vuelo, ofrece:
 
 - la **velocidad de descenso** que produce realmente esta campana, en [tu unidad de velocidad](./settings.md#units), coloreada frente a las bandas aceptadas de **principal** (15–20 ft/s) y **piloto** (50–75 ft/s), y
 - el **diámetro de campana** que necesitarías para alcanzar cada banda, con el propio coeficiente de resistencia de esta campana, y
@@ -301,21 +299,21 @@ El cordón elástico plano de 19 mm y 25 mm aparece una segunda vez como **Elast
 
 La aplicación añade un grupo **Adhesivos**, para los filetes de las aletas. Cada densidad de abajo está tomada de un documento del fabricante, citado en la tabla y guardado en los campos `source` y `note` de la propia entrada.
 
-| Material | kg/m³ | Qué es la cifra | Fuente |
-|---|---|---|---|
-| West System 105/205 Fast | 1180 | densidad relativa curada 1,18 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/206 Slow | 1180 | curada 1,18 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/207 Clear | 1150 | curada 1,15 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System 105/209 Extra Slow | 1160 | curada 1,16 | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf) |
-| West System Six10 | 1180 | curada 1,18 (resina 1,17, endurecedor 1,04) | [TDS](https://www.westsystem.com/app/uploads/2022/12/Six10-Technical-Data-Sheet.pdf) |
-| West System G/5 Five-Minute | 1210 | curada 1,21 | [TDS](https://eu.westsystem.com/app/uploads/2022/12/G5-Five-Minute-Epoxy-Adhesive-2024.pdf) |
-| AeroPoxy PR2032/PH3660 | 1110 | curada 1,11 | [Boletín PTM&W](https://web.archive.org/web/20220626225252/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20PR2032%20Bulletin%20w-4%20Hardeners%2024Jun08.pdf) |
-| AeroPoxy ES6209 | 1090 | curada 1,09 (resina 1,10, endurecedor 0,98) | [Boletín PTM&W](https://web.archive.org/web/20240712145738/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20ES6209%20Bulletin.pdf) |
-| RocketPoxy G5000 | 1500 | «densidad relativa mezclada 1,50» | [Ficha de Glenmarc](https://www.glenmarc.com/datasheets/EPOXY/RP_G5000_DATASHEET.pdf) |
-| TotalBoat High Performance | 1080 | **líquido mezclado**: resina 1,11, endurecedor ~1,00, 2:1 en volumen | [SDS](https://portal.sdsguru.com/SDS/Download/26223), [proporciones](https://www.totalboat.com/products/high-performance-epoxy-resin) |
-| BSI Quik / Mid / Slow-Cure | 1060 | **líquido mezclado**: par del SDS 0,97 / 1,15, 1:1 en volumen | [SDS](https://bsi-inc.com/sds_pdf/sds_slow_cure.pdf) |
-| J-B Weld Original | 1840 | **líquido mezclado**: parte A 1,78, parte B 1,902, 1:1 en volumen | [SDS parte A](https://cecas.clemson.edu/cedar/wp-content/uploads/2016/10/J-B-Weld.pdf), [SDS parte B](https://media.napaonline.com/is/content/GenuinePartsCompany/2118182pdf) |
-| Cola de carpintero (PVA, seca) | 1190 | película seca; ver abajo | [TDS de Titebond III](https://ardec.ca/media/catalog/specs/tds-titebond-III-ultimate-wood-glue.pdf) |
+| Material                       | kg/m³ | Qué es la cifra                                                      | Fuente                                                                                                                                                                                 |
+| ------------------------------ | ----- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| West System 105/205 Fast       | 1180  | densidad relativa curada 1,18                                        | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                         |
+| West System 105/206 Slow       | 1180  | curada 1,18                                                          | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                         |
+| West System 105/207 Clear      | 1150  | curada 1,15                                                          | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                         |
+| West System 105/209 Extra Slow | 1160  | curada 1,16                                                          | [TDS](https://www.westsystem.com/app/uploads/2022/09/105_205-207-Combined.pdf)                                                                                                         |
+| West System Six10              | 1180  | curada 1,18 (resina 1,17, endurecedor 1,04)                          | [TDS](https://www.westsystem.com/app/uploads/2022/12/Six10-Technical-Data-Sheet.pdf)                                                                                                   |
+| West System G/5 Five-Minute    | 1210  | curada 1,21                                                          | [TDS](https://eu.westsystem.com/app/uploads/2022/12/G5-Five-Minute-Epoxy-Adhesive-2024.pdf)                                                                                            |
+| AeroPoxy PR2032/PH3660         | 1110  | curada 1,11                                                          | [Boletín PTM&W](https://web.archive.org/web/20220626225252/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20PR2032%20Bulletin%20w-4%20Hardeners%2024Jun08.pdf) |
+| AeroPoxy ES6209                | 1090  | curada 1,09 (resina 1,10, endurecedor 0,98)                          | [Boletín PTM&W](https://web.archive.org/web/20240712145738/https://www.ptm-w.com/aeropoxy/AEROPOXY%20Product%20Bulletins/AEROPOXY%20ES6209%20Bulletin.pdf)                             |
+| RocketPoxy G5000               | 1500  | «densidad relativa mezclada 1,50»                                    | [Ficha de Glenmarc](https://www.glenmarc.com/datasheets/EPOXY/RP_G5000_DATASHEET.pdf)                                                                                                  |
+| TotalBoat High Performance     | 1080  | **líquido mezclado**: resina 1,11, endurecedor ~1,00, 2:1 en volumen | [SDS](https://portal.sdsguru.com/SDS/Download/26223), [proporciones](https://www.totalboat.com/products/high-performance-epoxy-resin)                                                  |
+| BSI Quik / Mid / Slow-Cure     | 1060  | **líquido mezclado**: par del SDS 0,97 / 1,15, 1:1 en volumen        | [SDS](https://bsi-inc.com/sds_pdf/sds_slow_cure.pdf)                                                                                                                                   |
+| J-B Weld Original              | 1840  | **líquido mezclado**: parte A 1,78, parte B 1,902, 1:1 en volumen    | [SDS parte A](https://cecas.clemson.edu/cedar/wp-content/uploads/2016/10/J-B-Weld.pdf), [SDS parte B](https://media.napaonline.com/is/content/GenuinePartsCompany/2118182pdf)          |
+| Cola de carpintero (PVA, seca) | 1190  | película seca; ver abajo                                             | [TDS de Titebond III](https://ardec.ca/media/catalog/specs/tds-titebond-III-ultimate-wood-glue.pdf)                                                                                    |
 
 Notas sobre las cifras:
 

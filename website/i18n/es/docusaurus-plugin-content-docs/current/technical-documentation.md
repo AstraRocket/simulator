@@ -2,7 +2,8 @@
 title: "Documentación técnica"
 sidebar_position: 3
 ---
-Por defecto, AstraRocket ejecuta **el propio núcleo de física de OpenRocket**: la aerodinámica, la masa y el CG y la integración del vuelo son código de OpenRocket, no una reimplementación (consulta [Arquitectura e interioridades](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). Así que, para *cómo funciona la física*, la referencia es la documentación técnica de OpenRocket, y aquí no se repite nada de ella. El motor **Astra** *(beta)* es una reimplementación propia de AstraRocket de los mismos modelos, comprobada frente a OpenRocket en cada cifra; sus documentos están [más abajo](#what-is-specific-to-astrarocket).
+
+Por defecto, AstraRocket ejecuta **el propio núcleo de física de OpenRocket**: la aerodinámica, la masa y el CG y la integración del vuelo son código de OpenRocket, no una reimplementación (consulta [Arquitectura e interioridades](https://github.com/AstraRocket/simulator/blob/HEAD/docs/ARCHITECTURE.md)). Así que, para _cómo funciona la física_, la referencia es la documentación técnica de OpenRocket, y aquí no se repite nada de ella. El motor **Astra** _(beta)_ es una reimplementación propia de AstraRocket de los mismos modelos, comprobada frente a OpenRocket en cada cifra; sus documentos están [más abajo](#what-is-specific-to-astrarocket).
 
 ## Documentación técnica de OpenRocket {#openrocket-technical-documentation}
 

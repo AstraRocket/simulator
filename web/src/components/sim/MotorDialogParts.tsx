@@ -161,10 +161,11 @@ export function MotorList({
 
 export function SelectedMotor({ shown, choice }: { shown: CatalogMotor; choice: MotorChoice }) {
   const { t } = useTranslation();
-  const { delay, setDelay, setSelected, curveIdx, setCurveIdx, loadingKey, pick } = choice;
+  const { delay, setDelay, nozzle, setNozzle, setSelected, curveIdx, setCurveIdx, loadingKey, pick } = choice;
   return (
     <>
       <MotorDetail motor={shown} onBack={() => setSelected(null)} curveIndex={curveIdx} onCurveChange={setCurveIdx} />
+      <NozzleExitControl motor={shown} nozzle={nozzle} onNozzle={setNozzle} />
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/10 p-2">
         <DelayControl motor={shown} delay={delay} onDelay={setDelay} />
         <DialogButton
@@ -179,6 +180,45 @@ export function SelectedMotor({ shown, choice }: { shown: CatalogMotor; choice: 
         </DialogButton>
       </div>
     </>
+  );
+}
+
+/** Desktop's motor chooser field: this configuration's own exit for the motor, at most its diameter. */
+function NozzleExitControl({
+  motor,
+  nozzle,
+  onNozzle,
+}: {
+  motor: CatalogMotor;
+  nozzle: number | null;
+  onNozzle: (m: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  const u = useUnits();
+  const fu = u.plain('motorDimensions');
+  const diameter = fromCatalog(motor.diameter);
+  const label = `${t('motorDlg.nozzleExit')} (${fu.sym})`;
+  return (
+    <div className="shrink-0 space-y-1 border-t border-line/10 px-2 pt-2 text-xs">
+      <label className="flex flex-wrap items-center gap-2 text-ink-faint">
+        {t('motorDlg.nozzleExit')}
+        <NumberInput
+          min={0}
+          max={fu.toUi(diameter)}
+          step={fu.step(0.0005)}
+          value={nozzle === null ? null : fu.toUi(nozzle)}
+          onChange={(ui) => {
+            const si = fu.toSi(ui);
+            onNozzle(si !== null && si > 0 ? Math.min(si, diameter) : null);
+          }}
+          placeholder={t('motorDlg.nozzleExitNone')}
+          ariaLabel={label}
+          className="w-20 rounded bg-canvas px-1.5 py-0.5 text-right tabular-nums text-ink-strong ring-1 ring-line/10 focus:outline-none focus:ring-accent-500"
+        />
+        <span>{fu.sym}</span>
+      </label>
+      <p className="text-[11px] leading-snug text-ink-faint">{t('motorDlg.nozzleExitHint')}</p>
+    </div>
   );
 }
 

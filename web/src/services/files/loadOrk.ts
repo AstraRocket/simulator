@@ -65,13 +65,39 @@ function unresolvedMotor(ref: {
   };
 }
 
+/** The spec is shared by every mount and configuration that seats the motor, so the exit goes on a copy. */
 function mountMotor(ref: OrkMotorRef, spec: MotorSpec): MountMotor {
-  const entry: MountMotor = { spec };
+  const exit = ref.nozzleExitDiameter;
+  const entry: MountMotor = {
+    spec: exit !== undefined && exit <= spec.diameter ? { ...spec, nozzleExitDiameter: exit } : spec,
+  };
   if (ref.ignitionEvent && IGNITION_EVENT_NAMES.has(ref.ignitionEvent)) {
     entry.ignitionEvent = ref.ignitionEvent as IgnitionEvent;
     entry.ignitionDelay = ref.ignitionDelay ?? 0;
   }
   return entry;
+}
+
+/**
+ * MotorConfiguration.setNozzleExitDiameter refuses an exit wider than the motor, and MotorMountHandler then flies
+ * none: noted once per mount, motor and exit.
+ */
+function exitChecker(notes: ImportNote[]): (mountId: string, ref: OrkMotorRef, spec: MotorSpec) => void {
+  const wide = new Set<string>();
+  return (mountId, ref, spec) => {
+    const exit = ref.nozzleExitDiameter;
+    if (exit === undefined || exit <= spec.diameter) return;
+    const key = `${mountId}|${spec.designation}|${exit}`;
+    if (wide.has(key)) return;
+    wide.add(key);
+    notes.push(
+      keyedNote('importNote.motorNozzleTooWide', {
+        motor: spec.designation || ref.designation,
+        exit: roundTo(exit * 1000, 2),
+        diameter: roundTo(spec.diameter * 1000, 2),
+      }),
+    );
+  };
 }
 
 // Keyed without delay: the `.ork` names `J350-14` but embeds `J350`.
@@ -261,12 +287,15 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
     );
   };
 
+  const checkExit = exitChecker(notes);
+
   const configs: LoadedConfig[] = [];
   for (const cfg of declared) {
     const motors: Record<string, MountMotor> = {};
     for (const [mountId, ref] of Object.entries(cfg.motors ?? {})) {
       const spec = await resolveMotor(ref);
       checkFit(mountId, spec);
+      checkExit(mountId, ref, spec);
       motors[mountId] = mountMotor(ref, spec);
     }
     // Empty mounts carry the mount's own ignition, as desktop does.

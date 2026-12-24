@@ -2,11 +2,12 @@
 title: "Getting Started"
 sidebar_position: 5
 ---
+
 ## What you can do {#what-you-can-do}
 
 - **Design a rocket** from components and watch its CG, CP and stability update as you edit, in 2D, 3D and an aerodynamics view. See [Designing a Rocket](./designing-a-rocket.md).
 - **Pick motors** from about 1,150 real thrust curves, compare them on the Motor Dashboard, or let the motor guide fly a set of candidates and rank them. See [Motors](./motors.md).
-- **Simulate flights** on OpenRocket's engine, or on AstraRocket's own Astra engine *(beta)* and its MMRocket model, with forecast weather, wind aloft and saved launch sites. See [Running a Simulation](./running-a-simulation.md).
+- **Simulate flights** on OpenRocket's engine, or on AstraRocket's own Astra engine _(beta)_ and its MMRocket model, with forecast weather, wind aloft and saved launch sites. See [Running a Simulation](./running-a-simulation.md).
 - **Read the results**: flight charts, a ground track over satellite imagery, a 3D flight path you can play back and record as a video, the landing zone and a flight card to print. See [Views & Analysis](./views-and-analysis.md).
 - **Optimize a design** for apogee, speed, stability or landing distance, and chart flight variables of your own. See [Rocket Optimization](./optimization.md) and [Custom Expressions](./custom-expressions.md).
 - **Fly a rocket you have not designed** on the **Benchtop** tab, from its size, mass, CG and fins. See [Benchtop](./benchtop.md).
@@ -28,12 +29,12 @@ When you open it, you'll see a brief splash screen while the physics engine load
 
 ### What your browser needs {#browser-requirements}
 
-| Browser | Version |
-| --- | --- |
-| Chrome, Edge | 111 or later; the fast WebAssembly engine from 119 |
-| Firefox | 128 or later |
-| Safari (Mac, iPhone, iPad) | 16.4 or later; the fast WebAssembly engine from 18.2 |
-| Opera, Brave, Samsung Internet, Vivaldi | by the Chrome version they are built on |
+| Browser                                 | Version                                              |
+| --------------------------------------- | ---------------------------------------------------- |
+| Chrome, Edge                            | 111 or later; the fast WebAssembly engine from 119   |
+| Firefox                                 | 128 or later                                         |
+| Safari (Mac, iPhone, iPad)              | 16.4 or later; the fast WebAssembly engine from 18.2 |
+| Opera, Brave, Samsung Internet, Vivaldi | by the Chrome version they are built on              |
 
 On an iPhone or iPad every browser uses Safari's engine, so Chrome, Edge and Firefox there follow the Safari row by the iOS version.
 
@@ -105,11 +106,11 @@ Your rockets are saved **in this browser, on this device**, automatically as you
 
 Designing and simulating need no online service, account or key. A few extras fetch data from outside services, and only when you use them:
 
-| Service | What it is for | Without a key | With your own key |
-| --- | --- | --- | --- |
-| **Esri** | [Satellite and street maps](./running-a-simulation.md#the-map) | Works. A note under the map's layer buttons suggests adding a key. | [A free key](./settings.md#esri-key): the maps are used under your own account. |
+| Service            | What it is for                                                                                                                                      | Without a key                                                                                                                   | With your own key                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Esri**           | [Satellite and street maps](./running-a-simulation.md#the-map)                                                                                      | Works. A note under the map's layer buttons suggests adding a key.                                                              | [A free key](./settings.md#esri-key): the maps are used under your own account.    |
 | **AltimeterCloud** | [The landing zone](./views-and-analysis.md#where-it-landed) and the hazards under it, also in the [landing estimator](./tools.md#landing-estimator) | Works, with a limit of about 3 predictions in 5 minutes. For non-commercial use. A note under the button suggests adding a key. | [A free key](./settings.md#altimetercloud-key): about 10 predictions in 5 minutes. |
-| **Open-Meteo** | [Weather](./running-a-simulation.md#weather), place search and the landing estimator's forecast | Works, with daily limits. For non-commercial use. | [A key from a paid plan](./settings.md#open-meteo-key): its paid service. |
+| **Open-Meteo**     | [Weather](./running-a-simulation.md#weather), place search and the landing estimator's forecast                                                     | Works, with daily limits. For non-commercial use.                                                                               | [A key from a paid plan](./settings.md#open-meteo-key): its paid service.          |
 
 Enter keys in menu → **Settings** → **Launch**. The links in the last column say how to get each one. A key is kept only in this browser: it is never saved into a design, a `.ork` or a backup, so enter it again on another device.
 
