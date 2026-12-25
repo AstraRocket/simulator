@@ -74,6 +74,8 @@ export default tseslint.config(
     // public/ is copied to the build untouched; capability.js is the one file in it written by hand.
     ignores: [
       'dist',
+      // The update-flow check's builds (dist-update-check, dist-update-check-b).
+      'dist-*',
       'coverage',
       'playwright-report',
       'test-results',
