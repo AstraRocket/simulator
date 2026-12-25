@@ -16,7 +16,8 @@ const VERSION_B = '0.0.0-update-b';
 const VERSION_C = '0.0.0-update-c';
 // Must match services/storage/settings.ts; this .mjs cannot import TS.
 const log = (...a) => console.log('[update-flow]', ...a);
-const chunkOf = (html) => html.match(/assets\/index-[\w-]+\.js/)?.[0] ?? null;
+// The entry chunk is named for its `input` key in vite.config.ts (`main`).
+const chunkOf = (html) => html.match(/assets\/main-[\w-]+\.js/)?.[0] ?? null;
 
 function build(version) {
   log(`building ${version}`);
