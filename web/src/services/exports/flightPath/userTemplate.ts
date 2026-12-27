@@ -38,7 +38,7 @@ function escaperFor(extension: string, cellStart = false): Escape {
 
 /** Compared per character, not by regex class, to satisfy `no-control-regex`. */
 function stripControls(raw: string): string {
-  return raw.replace(/./gsu, (ch) => (ch < ' ' || ch === '' ? ' ' : ch));
+  return raw.replace(/./gsu, (ch) => (ch < ' ' || ch === '\u007f' ? ' ' : ch));
 }
 
 type Span = TemplateSpans[number];

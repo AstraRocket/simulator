@@ -91,8 +91,8 @@
     "updates": "npx npm-check-updates"
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans": "^5.3.1",
-    "@fontsource-variable/noto-sans-jp": "^5.3.2",
+    "@fontsource-variable/noto-sans": "^6.0.1",
+    "@fontsource-variable/noto-sans-jp": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "astrarocket-engine": "https://github.com/AstraRocket/engine-java/releases/download/v0.4.3/astrarocket-engine-0.4.3.tgz",
@@ -116,7 +116,7 @@
     "@testing-library/react": "^16.3.3",
     "@thzero/library_cli": "^0.19.0",
     "@types/mustache": "^4.2.6",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.4",
     "@types/react-dom": "~19.3.0",
     "@types/three": "^0.188.0",

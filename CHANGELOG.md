@@ -104,6 +104,7 @@ so most entries describe getting a computation to match OpenRocket exactly.
 - **"Static statistics" is now "Information".** The strip under the drawing, and its setting in Settings, use the plainer name in every language.
 - **Engine updated to OpenRocket `unstable` of 2026-11-17.** A body tube on automatic diameter no longer reports itself linked to a neighbor that gave it no diameter. No flight moves. The bundled examples are desktop 26.11's saves, which carry their motors' thrust curves.
 - **Engine updated to OpenRocket `unstable` of 2026-11-28.** A motor now records whether it came from a user's thrust curve file, which desktop's motor selection dialog shows and filters on. No flight moves.
+- **Noto Sans 6 and `@types/node` 26.** The bundled Noto Sans and Noto Sans JP move to Fontsource 6, which splits the characters across its files differently and adds an "extra" file of punctuation, combining marks and symbols; every character the app and the guide write is still covered. The guide uses none of the extra file's characters, so its offline copy leaves that file out, as it does the alphabets it does not use. The guide's one Japanese file, for the "＋" of **＋ Add**, is renamed with it. `@types/node` moves to the 26 line; `engines` still asks for Node 24. TypeScript stays at 6.0, because typescript-eslint and two unit tests need the compiler API that TypeScript 7 no longer ships.
 
 ### Fixed
 
