@@ -39,7 +39,7 @@ The app reaches OpenRocket only through the `@JSExport` facade (engine-java's [`
 
 **What it buys:**
 
-- **Speed.** Compile once, then a tight numeric loop: a flight is 13 to 20 times faster than on or-wasm and a batch 40 to 66 times ([engine-astra's README, Performance](https://github.com/AstraRocket/engine-astra#performance)), so optimization and sweeps are cheap.
+- **Speed.** Compile once, then a tight numeric loop: a flight is 12 to 19 times faster than on or-wasm and a batch 36 to 62 times ([engine-astra's README, Performance](https://github.com/AstraRocket/engine-astra#performance)), so optimization and sweeps are cheap.
 - **A small engine we can read**, debug with ordinary browser tools, and change without the extract, patch, `DIVERGENCE.txt` and `LEDGER.md` cycle.
 - **New physics as a function to write**, not an OpenRocket class to patch: the fairing, protuberances, event rules and roll control landed this way, and similar items in `TODO.md` would too.
 - **No TeaVM workarounds** on `astra`: `LongUUID`, `Geo2D`, the `Collator` stub, the reflection-free calculator chain and the WASM-GC `clone` fix are OpenRocket-backend concerns only.
@@ -283,7 +283,7 @@ The bench (`npm run bench:astra`) times one flight to the ground (the median of 
 | dual-parachute-deployment   | 2.9 ms, 0.18 s, 1.7 s        | 9 ms, 0.55 s, 5.2 s        |
 | two-stage-high-power-rocket | 4.5 ms, 0.26 s, 2.6 s        | 14 ms, 0.8 s, 8.1 s        |
 
-Measured again on 2026-12-15 with kernel 0.5.0: 4.7 ms, 0.24 s and 2.4 s; 4.5 ms, 0.19 s and 1.9 s; 6.8 ms, 0.28 s and 2.9 s. Kernel 0.4.1, timed the same day against an earlier build of 0.5.0, took the same time for a flight and 1% to 3% less for most batches, so most of the change from the table is the machine or Node, not the kernel.
+Measured again on 2026-12-15 with kernel 0.5.0: 4.7 ms, 0.24 s and 2.4 s; 4.5 ms, 0.19 s and 1.9 s; 6.8 ms, 0.28 s and 2.9 s. Kernel 0.4.1, timed the same day against an earlier build of 0.5.0, took the same time for a flight and 1% to 3% less for most batches, so most of the change from the table is the machine or Node, not the kernel. Measured again on 2026-12-26 with kernel 0.7.1: 4.2 ms, 0.24 s and 2.4 s; 4.4 ms, 0.18 s and 1.8 s; 6.3 ms, 0.28 s and 2.8 s.
 
 The table's figures are after two performance passes that left every result bit for bit the same. The first: a cached stage list in the front end, flight rows decoded by column, the WASM square root, each fin set's terms computed once per set, the roughness limit worked out once per model; before it they were 7.5 ms, 0.64 s and 6.4 s; 8.1 ms, 0.42 s and 4.2 s; 18.6 ms, 0.66 s and 6.8 s. The second, a step at a time (the same bench, one run each; a flight's time moves by up to a millisecond or so between runs):
 

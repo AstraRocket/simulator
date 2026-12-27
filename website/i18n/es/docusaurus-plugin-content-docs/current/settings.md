@@ -260,21 +260,21 @@ La elección se guarda en este navegador. Si Astra no puede cargarse, la aplicac
 
 ### Qué velocidad tiene cada motor {#engine-speed}
 
-Tiempos de tres de los cohetes de ejemplo, medidos en Node en un ordenador de escritorio en diciembre de 2026 con Astra 0.5.0. En tu dispositivo serán distintos; lo que importa es la diferencia entre los motores.
+Tiempos de tres de los cohetes de ejemplo, medidos en Node en un ordenador de escritorio en diciembre de 2026 con Astra 0.7.1. En tu dispositivo serán distintos; lo que importa es la diferencia entre los motores.
 
 | Diseño                      | Prueba      | Astra  | OpenRocket (WebAssembly) | OpenRocket (JavaScript) |
 | --------------------------- | ----------- | ------ | ------------------------ | ----------------------- |
-| Cohete sencillo             | un vuelo    | 4,7 ms | 85 ms                    | 237 ms                  |
-|                             | 100 vuelos  | 0,24 s | 16,0 s                   | 45,4 s                  |
-|                             | 1000 vuelos | 2,4 s  | 155 s                    | 452 s                   |
-| Doble despliegue            | un vuelo    | 4,5 ms | 89 ms                    | 226 ms                  |
-|                             | 100 vuelos  | 0,19 s | 11,2 s                   | 28,7 s                  |
-|                             | 1000 vuelos | 1,9 s  | 116 s                    | 292 s                   |
-| Dos etapas de alta potencia | un vuelo    | 6,8 ms | 88 ms                    | 229 ms                  |
-|                             | 100 vuelos  | 0,28 s | 12,6 s                   | 31,2 s                  |
-|                             | 1000 vuelos | 2,9 s  | 115 s                    | 347 s                   |
+| Cohete sencillo             | un vuelo    | 4,2 ms | 76 ms                    | 200 ms                  |
+|                             | 100 vuelos  | 0,24 s | 14,7 s                   | 38,2 s                  |
+|                             | 1000 vuelos | 2,4 s  | 145 s                    | 375 s                   |
+| Doble despliegue            | un vuelo    | 4,4 ms | 85 ms                    | 201 ms                  |
+|                             | 100 vuelos  | 0,18 s | 10,3 s                   | 24,2 s                  |
+|                             | 1000 vuelos | 1,8 s  | 103 s                    | 242 s                   |
+| Dos etapas de alta potencia | un vuelo    | 6,3 ms | 74 ms                    | 197 ms                  |
+|                             | 100 vuelos  | 0,28 s | 10,1 s                   | 26,9 s                  |
+|                             | 1000 vuelos | 2,8 s  | 102 s                    | 271 s                   |
 
-En un vuelo, Astra es entre 13 y 20 veces más rápido que la versión WebAssembly de OpenRocket y entre 34 y 51 veces más rápido que la versión JavaScript. La versión WebAssembly es a su vez entre 2,5 y 3 veces más rápida que la de JavaScript.
+En un vuelo, Astra es entre 12 y 19 veces más rápido que la versión WebAssembly de OpenRocket y entre 31 y 47 veces más rápido que la versión JavaScript. La versión WebAssembly es a su vez entre 2,3 y 2,7 veces más rápida que la de JavaScript.
 
 Las filas de 100 y 1000 vuelos vuelan un mismo diseño muchas veces en un solo lote, donde Astra gana más. La aplicación todavía no vuela por lotes: el optimizador y el barrido de deriva vuelan una simulación cada vez, así que ahí cabe esperar la diferencia de un solo vuelo.
 

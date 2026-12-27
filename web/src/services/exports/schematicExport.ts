@@ -2,7 +2,7 @@ import type { StaticInfo } from '../../engine/types';
 import { fmtDateTime } from '../../i18n/format';
 import { siToUi, type UnitSelection } from '../../prefs/units.js';
 import { appName } from '../app/appInfo.js';
-import { escapeXml } from '../files/xmlUtil.js';
+import { escapeXml, stripXmlForbidden } from '../files/xmlUtil.js';
 import { KeyedError } from '../../i18n/keyedError';
 import { fmtList, fmtNum, fmtUpTo, ladderDigits, withUnit } from '../../i18n/format';
 import { staticInfoRows } from '../report/designInfo';
@@ -143,6 +143,8 @@ export function svgWithHeader(
   const { fs, lineH, lines, headerH } = headerBand(viewW, d);
   const totalH = viewH + headerH;
   const designer = d.designer?.trim();
+  // XMLSerializer writes a part name's forbidden character as it is, and one makes the whole file unreadable.
+  const drawing = stripXmlForbidden(inner);
   const metadata = designer
     ? '\n  <metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
       `<rdf:Description rdf:about=""><dc:creator>${escapeXml(designer)}</dc:creator></rdf:Description></rdf:RDF></metadata>`
@@ -162,7 +164,7 @@ export function svgWithHeader(
   font-family="${SVG_FAMILY}" fill="#20242c">${metadata}
   <rect x="0" y="0" width="${viewW}" height="${totalH}" fill="#ffffff"/>
   <g>${header}</g>
-  <g transform="translate(0 ${headerH})">${inner}</g>
+  <g transform="translate(0 ${headerH})">${drawing}</g>
 </svg>`;
 }
 
