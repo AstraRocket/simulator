@@ -1,5 +1,9 @@
 #!/bin/bash
 
 cd web
-npm run build:inc
+if [ $# -eq 0 ]; then
+  npm run build:inc
+else
+  npx library-cli --updateversion "$@" --silent && npx prettier --write --log-level warn package.json
+fi
 cd ..

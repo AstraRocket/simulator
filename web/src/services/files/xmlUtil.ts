@@ -9,8 +9,8 @@ export function escapeXml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-// By code unit, since `no-control-regex` rejects a control-character class.
-function stripXmlForbidden(s: string): string {
+/** Text or markup without the characters no XML file can carry. By code unit, since `no-control-regex` rejects a control-character class. */
+export function stripXmlForbidden(s: string): string {
   let out = '';
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

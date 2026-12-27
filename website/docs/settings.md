@@ -260,21 +260,21 @@ The choice is kept in this browser. If Astra cannot load, the app says so and of
 
 ### How fast each engine is {#engine-speed}
 
-Times for three of the example rockets, measured in Node on one desktop computer in December 2026 with Astra 0.5.0. Your device's times will differ; the gap between the engines is what to read.
+Times for three of the example rockets, measured in Node on one desktop computer in December 2026 with Astra 0.7.1. Your device's times will differ; the gap between the engines is what to read.
 
 | Design               | Test          | Astra  | OpenRocket (WebAssembly) | OpenRocket (JavaScript) |
 | -------------------- | ------------- | ------ | ------------------------ | ----------------------- |
-| Simple model rocket  | one flight    | 4.7 ms | 85 ms                    | 237 ms                  |
-|                      | 100 flights   | 0.24 s | 16.0 s                   | 45.4 s                  |
-|                      | 1,000 flights | 2.4 s  | 155 s                    | 452 s                   |
-| Dual deploy          | one flight    | 4.5 ms | 89 ms                    | 226 ms                  |
-|                      | 100 flights   | 0.19 s | 11.2 s                   | 28.7 s                  |
-|                      | 1,000 flights | 1.9 s  | 116 s                    | 292 s                   |
-| Two-stage high power | one flight    | 6.8 ms | 88 ms                    | 229 ms                  |
-|                      | 100 flights   | 0.28 s | 12.6 s                   | 31.2 s                  |
-|                      | 1,000 flights | 2.9 s  | 115 s                    | 347 s                   |
+| Simple model rocket  | one flight    | 4.2 ms | 76 ms                    | 200 ms                  |
+|                      | 100 flights   | 0.24 s | 14.7 s                   | 38.2 s                  |
+|                      | 1,000 flights | 2.4 s  | 145 s                    | 375 s                   |
+| Dual deploy          | one flight    | 4.4 ms | 85 ms                    | 201 ms                  |
+|                      | 100 flights   | 0.18 s | 10.3 s                   | 24.2 s                  |
+|                      | 1,000 flights | 1.8 s  | 103 s                    | 242 s                   |
+| Two-stage high power | one flight    | 6.3 ms | 74 ms                    | 197 ms                  |
+|                      | 100 flights   | 0.28 s | 10.1 s                   | 26.9 s                  |
+|                      | 1,000 flights | 2.8 s  | 102 s                    | 271 s                   |
 
-For one flight, Astra is 13 to 20 times faster than OpenRocket's WebAssembly build and 34 to 51 times faster than its JavaScript build. The WebAssembly build is itself 2.5 to 3 times faster than the JavaScript one.
+For one flight, Astra is 12 to 19 times faster than OpenRocket's WebAssembly build and 31 to 47 times faster than its JavaScript build. The WebAssembly build is itself 2.3 to 2.7 times faster than the JavaScript one.
 
 The rows of 100 and 1,000 flights fly one design many times in a single batch, where Astra gains the most. The app does not fly batches yet: the optimizer and the drift sweep fly one simulation at a time, so expect the one-flight gap there.
 

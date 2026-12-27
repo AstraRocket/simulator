@@ -107,6 +107,7 @@ so most entries describe getting a computation to match OpenRocket exactly.
 
 ### Fixed
 
+- **A saved SVG opens when a part's name holds a character XML cannot carry.** A name pasted from a word processor can hold an invisible control character. The 2D view's **SVG** wrote it into the file, and no program would then open the file. Such characters are now left out of the saved drawing.
 - **Turning a layer on or off in the 3D flight path keeps the camera where it is.** Any settings change, such as **Landings by hour** or **Wind arrows**, rebuilt the 3D scene and put the camera back to its starting place. Settings that did not change now stay as they were, so only what was switched changes.
 - **A fin with a RASAero section has the right drag on the MMRocket model.** A fin set with a section shape chosen and a square or rounded cross section was charged its trailing edge's base drag twice, usually 1 to 7% too much total drag and up to 31% in testing. Such designs now fly higher on that model. OpenRocket's own model was not affected.
 - **Long names in the PDF report's tables stay in their column.** In the parts table a long material name was printed over the dimensions beside it, and the lines between rows ran through the text. A long name now wraps, and each line sits below its row.

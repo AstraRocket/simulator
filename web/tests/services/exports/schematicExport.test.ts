@@ -105,6 +105,13 @@ describe('dataHeaderLines', () => {
   });
 });
 
+describe('svgWithHeader drawing', () => {
+  it('drops the characters no XML file can carry from the drawing', () => {
+    const svg = svgWithHeader('<title>Nose\u000bcone\ufffe</title>', 100, 50, data(), (px) => `${px}`);
+    expect(svg).toContain('<title>Nosecone</title>');
+  });
+});
+
 describe('svgWithHeader designer metadata', () => {
   const svgFor = (designer?: string) => svgWithHeader('<rect/>', 100, 50, data({ designer }), (px) => `${px}`);
 
