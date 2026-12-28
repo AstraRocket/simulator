@@ -149,6 +149,8 @@ export function readMotor(ctx: OrkImportContext, el: Element, node: ComponentNod
     const maker = text(motorEl, ':scope > manufacturer')?.trim();
     const designation = text(motorEl, ':scope > designation') ?? '';
     const exit = nozzleExit(motorEl, designation);
+    const statedDiameter = numTag(motorEl, 'diameter', NaN);
+    const statedLength = numTag(motorEl, 'length', NaN);
     return {
       // Empty, never a placeholder word: it reaches UI labels untranslated.
       designation,
@@ -157,6 +159,10 @@ export function readMotor(ctx: OrkImportContext, el: Element, node: ComponentNod
       ...(maker ? { manufacturer: maker } : {}),
       diameter: nonNegTag(motorEl, 'diameter', 0.018),
       length: nonNegTag(motorEl, 'length', 0.07),
+      stated: {
+        ...(Number.isFinite(statedDiameter) ? { diameter: statedDiameter } : {}),
+        ...(Number.isFinite(statedLength) ? { length: statedLength } : {}),
+      },
       delay: readDelay(motorEl),
       ...(exit !== undefined ? { nozzleExitDiameter: exit } : {}),
       mountId: node.id,

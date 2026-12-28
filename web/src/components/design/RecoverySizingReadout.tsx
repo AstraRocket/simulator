@@ -19,6 +19,9 @@ import { ReadoutOpener } from './ReadoutOpener';
 import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { deviceStageIndex, stageDescent } from '../../services/flight/stageDescent';
 import { keptDryMass } from '../../services/design/buildRocket';
+import { flownCompanions, flownSpillHole, plannedCompanions } from '../../services/flight/companionCanopies';
+import { flownAeroModel } from '../../services/flight/aeroModel';
+import { effectivePrefs } from '../../services/flight/simulations';
 
 export function RecoverySizingReadout({ node, onChange, onCommit }: NodeEditProps) {
   const { t } = useTranslation();
@@ -42,6 +45,11 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
   const tree = useWorkspaceStore((s) => s.tree);
   const config = useWorkspaceStore(selectConfig);
   const launch = useWorkspaceStore((s) => selectActive(s).launch);
+  // The model the active simulation flies, as its run does: only astra flies the MMRocket model.
+  const model = useWorkspaceStore((s) => {
+    const prefs = effectivePrefs(s.simPrefs, selectActive(s).prefs);
+    return flownAeroModel(prefs.aeroModel, prefs.engine === 'astra');
+  });
   const result = useWorkspaceStore((s) => (selectOutdated(s) ? null : selectActive(s).result));
 
   // The kernel flies the stored Cd even on Auto (Parachute.getComponentCD). Not `||`, which would replace a stored 0.
@@ -63,6 +71,7 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
         rate: flown.rate,
         measured: true,
         branch: result ? branchName(t, result, flown, device) : '',
+        companions: flownCompanions(tree, result, node, device, model) ?? plannedCompanions(tree, config, node, model),
       };
     }
     if (whole == null) return null;
@@ -75,8 +84,9 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
       rate: null,
       measured: false,
       branch: stage?.alone ? stageLabel(t, stage.alone.index, stage.alone.name) : '',
+      companions: plannedCompanions(tree, config, node, model),
     };
-  }, [info?.mass, tree, config, result, device, node.id, rocket, t]);
+  }, [info?.mass, tree, config, result, device, node, rocket, t, model]);
 
   if (sizing == null) return <p className="mt-3 text-xs text-ink-muted">{t('recovery.needsMotor')}</p>;
   return (
@@ -101,6 +111,8 @@ function SizingBody({ node, onUse }: { node: ComponentNode; onUse: (diameterM: n
         diameterM={diameter > 0 ? diameter : null}
         rateMs={sizing.rate}
         onUse={onUse}
+        companions={sizing.companions}
+        spillHoleM={flownSpillHole(node, model)}
       />
     </div>
   );

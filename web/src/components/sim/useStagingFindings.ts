@@ -1,0 +1,37 @@
+import type { Simulation } from '../../services/flight/simulations';
+import {
+  stagingFlightFindings,
+  type SeparationWait,
+  type StagingFinding,
+  type UnlitWait,
+} from '../../services/flight/stagingTriggers';
+import { partLabel } from '../../i18n/format';
+import { useFlightFindings } from './useFlightFindings';
+
+const NONE: StagingFinding[] = [];
+
+/** The staging the flight shows did not happen, though the configuration asked for it. */
+export const useStagingFindings = (sim: Simulation | null | undefined): StagingFinding[] =>
+  useFlightFindings(sim, stagingFlightFindings, NONE);
+
+type T = (key: string, opts?: Record<string, unknown>) => string;
+
+const UNLIT: Record<UnlitWait, string> = {
+  burnout: 'staging.unlitBurnout',
+  ejection: 'staging.unlitEjection',
+};
+
+const NO_SEPARATION: Record<SeparationWait, string> = {
+  ignition: 'staging.noSeparationIgnition',
+  burnout: 'staging.noSeparationBurnout',
+  ejection: 'staging.noSeparationEjection',
+  ejectionPlugged: 'staging.noSeparationEjectionPlugged',
+  upperIgnition: 'staging.noSeparationUpperIgnition',
+};
+
+/** One sentence, in the present tense, so it reads the same before a flight and after it. */
+export const stagingText = (f: StagingFinding, t: T): string =>
+  t(f.kind === 'ignition' ? UNLIT[f.waits] : NO_SEPARATION[f.waits], { part: partLabel(t, f.part) });
+
+export const stagingHelp = (f: StagingFinding, t: T): string =>
+  t(f.kind === 'ignition' ? 'staging.unlitHelp' : 'staging.noSeparationHelp');

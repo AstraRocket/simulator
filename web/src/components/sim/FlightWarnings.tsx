@@ -12,10 +12,13 @@ import { useAeroRangeFindings } from './useAeroRangeFindings';
 import { AeroRangeWarningRows } from './AeroRangeWarningRows';
 import { PluggedWarningRows } from './PluggedWarningRows';
 import { usePluggedFindings } from './usePluggedFindings';
+import { StagingWarningRows } from './StagingWarningRows';
+import { useStagingFindings } from './useStagingFindings';
 import { aeroRangeWarningText } from './aeroRangeWarningText';
 import { engineAckItem, isAcknowledged, type AckItem } from '../../services/app/warningAck';
 import { AckButton, AcknowledgedFold } from '../common/WarningAck';
 import type { AeroRangeFinding } from '../../services/flight/aeroTables';
+import { flightBranches } from '../../services/flight/flightColumns';
 
 export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
   const t = useLauncherT('shown');
@@ -25,12 +28,14 @@ export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
   const flutter = useFlutterFindings(shown.result === sim ? shown : null);
   const aeroRange = useAeroRangeFindings(shown.result === sim ? shown : null);
   const plugged = usePluggedFindings(shown.result === sim ? shown : null);
+  const staging = useStagingFindings(shown.result === sim ? shown : null);
   const { acks, acknowledge, unacknowledge } = useWarningAcks();
-  const count = warnings.length + flutter.length + aeroRange.length + plugged.length;
+  const count = warnings.length + flutter.length + aeroRange.length + plugged.length + staging.length;
   if (!sim || !count) return null;
   // Acknowledged for one simulation of this design. A flight that is not the shown simulation's shows everything.
   const scope = shown.result === sim ? `flight:${shown.id}` : null;
   const fmt = (q: 'velocity' | 'angle', si: number) => u.fmtSym(q, si);
+  const tumbled = (flightBranches(sim)[0]?.events ?? sim.events).some((e) => e.type === 'TUMBLE');
   const rangeAck = (f: AeroRangeFinding): AckItem | null => {
     if (!scope) return null;
     const text = aeroRangeWarningText(f, t);
@@ -50,6 +55,7 @@ export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
     <CardGroup title={t('sim.warnings', { count })}>
       <ul className="space-y-1.5">
         <PluggedWarningRows findings={plugged} />
+        <StagingWarningRows findings={staging} />
         <FlutterWarningRows findings={flutter} />
         <AeroRangeWarningRows
           findings={aeroRange.filter((f) => !isFolded(rangeAck(f)))}
@@ -60,7 +66,7 @@ export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
         />
         {rows.map(({ w, ack }, i) => {
           if (isFolded(ack)) return null;
-          const help = warningHelp(w.message, t);
+          const help = warningHelp(w.message, t, { tumbled });
           return (
             <li
               key={`${w.key}-${i}`}

@@ -11,6 +11,7 @@ import { fetchCatalog } from '../app/remoteData';
 import { noteCatalogLoad } from '../app/catalogUpdates';
 import { PLUGGED_DELAY } from '../../engine/types';
 import { keyOf } from './motorKey';
+import { sameMaker } from './motorName';
 import { toError } from '../app/errorMessage';
 import { assertImportSize, readFileText } from '../files/decodeText';
 import { distinctSorted } from '../app/collections';
@@ -344,12 +345,7 @@ export function matchCatalogMotor(
   return undefined;
 }
 
-/** Either name may hold the other ("Estes" and "Estes Industries"); case and padding are ignored. */
-export function sameMaker(catalogMaker: string, asked: string): boolean {
-  const got = catalogMaker.toLowerCase();
-  const want = asked.trim().toLowerCase();
-  return got === want || got.includes(want) || want.includes(got);
-}
+export { sameMaker };
 
 function doubtAbout(
   motor: CatalogMotor,

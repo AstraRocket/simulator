@@ -2,7 +2,7 @@ import type { MotorSpec } from '../../engine/types';
 import { toCatalogMm } from './catalogUnits';
 import table from './nozzleExits.generated.json';
 
-/** A motor's published nozzle exit (`npm run sync:nozzle-exits`, from mmrocket-sim's AeroTech and Loki data). */
+/** A motor's published nozzle exit and throat (`npm run sync:nozzle-exits`, from mmrocket-sim's AeroTech and Loki data). */
 export interface PublishedExit {
   manufacturer: string;
   code: string;
@@ -10,6 +10,8 @@ export interface PublishedExit {
   diameter: number;
   /** m. */
   exit: number;
+  /** m: the nozzle throat, which the MMRocket model's tail-off reads. */
+  throat?: number;
   confidence: 'high' | 'medium' | 'low';
   /** The maker's nozzle part number, such as `01000-4`. */
   part?: string;
@@ -37,8 +39,16 @@ export function publishedExit(spec: MotorSpec): PublishedExit | null {
   );
 }
 
-/** The spec the engine gets: with its published exit, which astra flies only on the MMRocket model. */
+/**
+ * The spec the engine gets: with its published exit and throat. astra flies the exit only on the MMRocket model, and
+ * both engines read the throat only there.
+ */
 export function withPublishedExit(spec: MotorSpec): MotorSpec {
   const found = publishedExit(spec);
-  return found ? { ...spec, publishedNozzleExit: found.exit } : spec;
+  if (!found) return spec;
+  return {
+    ...spec,
+    publishedNozzleExit: found.exit,
+    ...(found.throat !== undefined ? { publishedNozzleThroat: found.throat } : {}),
+  };
 }

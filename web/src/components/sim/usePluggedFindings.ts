@@ -1,21 +1,12 @@
-import { useMemo } from 'react';
-import { useWorkspaceStore, selectOutdated, configOf } from '../../state/store';
 import type { Simulation } from '../../services/flight/simulations';
 import { pluggedFindings, type PluggedDependent } from '../../services/flight/pluggedCharges';
 import { partLabel } from '../../i18n/format';
+import { useFlightFindings } from './useFlightFindings';
 
 const NONE: PluggedDependent[] = [];
 
-export function usePluggedFindings(sim: Simulation | null | undefined): PluggedDependent[] {
-  const tree = useWorkspaceStore((s) => s.tree);
-  const configs = useWorkspaceStore((s) => s.configs);
-  const outdated = useWorkspaceStore((s) => (sim ? selectOutdated(s, sim) : true));
-  return useMemo(() => {
-    if (!sim?.result || outdated) return NONE;
-    const found = pluggedFindings(tree, configOf(configs, sim), sim.result);
-    return found.length ? found : NONE;
-  }, [sim, tree, configs, outdated]);
-}
+export const usePluggedFindings = (sim: Simulation | null | undefined): PluggedDependent[] =>
+  useFlightFindings(sim, pluggedFindings, NONE);
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 

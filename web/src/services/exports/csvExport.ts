@@ -12,6 +12,7 @@ import type { GuideRow } from '../flight/motorGuide';
 import type { SimpleGuideRow } from '../flight/simpleRocket';
 import type { CatalogMotor } from '../motors/motorDb';
 import { avgThrustOf } from '../motors/motorMath';
+import { motorName } from '../motors/motorName';
 import { withLauncher, type LauncherKind } from '../design/launcher';
 import { qAlphaFactor, qAlphaSym, siToUi, siToUiDelta, type Quantity, type UnitSelection } from '../../prefs/units';
 import { plainDecimal } from '../files/numberText';
@@ -356,6 +357,39 @@ const motorCells = (r: GuideMotorCells, imp: UnitCol, force: UnitCol): string[] 
   cell(mul(avgThrustOf(r.row.motor), force.f)),
 ];
 
+/** What a guide table leaves out: a canceled run's note, and the motors that did not fly with why. */
+export interface GuideRunNotes {
+  note: string | null;
+  failed: readonly { motor: CatalogMotor; reason: string }[];
+}
+
+/** The note says how many of the motors asked for flew, as the guide's toolbar does, only for a canceled run. */
+export function guideRunNotes(
+  guide: { asked: number; partial: boolean; rows: readonly unknown[]; failed: GuideRunNotes['failed'] },
+  t: CsvTranslate,
+): GuideRunNotes {
+  const note = guide.partial ? t('guide.flownPartial', { flown: guide.rows.length, asked: guide.asked }) : null;
+  return { note, failed: guide.failed };
+}
+
+const NO_NOTES: GuideRunNotes = { note: null, failed: [] };
+
+// The note is a `#` line, as the flight CSV's comments, so a comment-skipping reader still finds the table.
+function withRunNotes(head: string[], body: string[], notes: GuideRunNotes, imp: UnitCol, force: UnitCol): string {
+  const width = head.length;
+  const lines = [row(head), ...body];
+  for (const f of notes.failed) {
+    const named = motorCells(
+      { motor: motorName(f.motor), manufacturer: f.motor.manufacturer, delay: '', row: { motor: f.motor } },
+      imp,
+      force,
+    );
+    lines.push(row([...named, ...Array<string>(Math.max(0, width - named.length - 1)).fill(''), textCell(f.reason)]));
+  }
+  if (notes.note) lines.unshift(`# ${notes.note.replace(/[\r\n,;\t]+/g, ' ')}`);
+  return lines.join(EOL) + EOL;
+}
+
 export interface GuideTableRow {
   motor: string;
   manufacturer: string;
@@ -369,26 +403,26 @@ export function motorGuideCsv(
   units: UnitSelection,
   t: CsvTranslate,
   launcher: LauncherKind | null = null,
+  notes: GuideRunNotes = NO_NOTES,
 ): string {
   const imp = col(units, 'impulse');
   const force = col(units, 'force');
   const c = peakColumns(units, t, launcher);
   const { dist, vel, acc } = c;
   const text = textCell;
-  const lines = [
-    row([
-      ...motorHeads(t, imp, force),
-      titled(t('csv.head.burnTime'), 's'),
-      titled(t('csv.head.optimumDelay'), 's'),
-      ...peakHeads(t, c),
-      titled(t('csv.head.railMargin'), t('stability.caliber')),
-      titled(t('csv.head.thrustWeight')),
-      titled(t('csv.head.timeToApogee'), 's'),
-      titled(t('csv.head.deploymentVelocity'), vel.sym),
-      titled(t('csv.head.landingVelocity'), vel.sym),
-      titled(t('csv.head.status')),
-    ]),
+  const head = [
+    ...motorHeads(t, imp, force),
+    titled(t('csv.head.burnTime'), 's'),
+    titled(t('csv.head.optimumDelay'), 's'),
+    ...peakHeads(t, c),
+    titled(t('csv.head.railMargin'), t('stability.caliber')),
+    titled(t('csv.head.thrustWeight')),
+    titled(t('csv.head.timeToApogee'), 's'),
+    titled(t('csv.head.deploymentVelocity'), vel.sym),
+    titled(t('csv.head.landingVelocity'), vel.sym),
+    titled(t('csv.head.status')),
   ];
+  const lines: string[] = [];
   for (const r of rows) {
     const g = r.row;
     lines.push(
@@ -410,7 +444,7 @@ export function motorGuideCsv(
       ]),
     );
   }
-  return lines.join(EOL) + EOL;
+  return withRunNotes(head, lines, notes, imp, force);
 }
 
 /** Values already in the columns' units; a blank cell is a figure the design did not reach, as desktop's `N/A`. */
@@ -432,7 +466,12 @@ export interface SimpleGuideTableRow {
   row: SimpleGuideRow;
 }
 
-export function simpleGuideCsv(rows: readonly SimpleGuideTableRow[], units: UnitSelection, t: CsvTranslate): string {
+export function simpleGuideCsv(
+  rows: readonly SimpleGuideTableRow[],
+  units: UnitSelection,
+  t: CsvTranslate,
+  notes: GuideRunNotes = NO_NOTES,
+): string {
   const dist = col(units, 'distance');
   const vel = col(units, 'velocity');
   const acc = col(units, 'acceleration');
@@ -441,28 +480,27 @@ export function simpleGuideCsv(rows: readonly SimpleGuideTableRow[], units: Unit
   const has = (k: 'railStability' | 'deployVelocity' | 'landingVelocity') => rows.some((r) => r.row.figures[k] != null);
   const stability = has('railStability');
   const descent = has('landingVelocity');
-  const lines = [
-    row([
-      ...motorHeads(t, imp, force),
-      titled(t('csv.head.exitVelocity'), vel.sym),
-      titled(t('csv.head.thrustWeight')),
-      titled(t('csv.head.maxAcceleration'), acc.sym),
-      titled(t('csv.head.apogee'), dist.sym),
-      titled(t('csv.head.maxVelocity'), vel.sym),
-      titled(t('csv.head.maxMach')),
-      titled(t('csv.head.timeToApogee'), 's'),
-      titled(t('csv.head.optimumDelay'), 's'),
-      ...(stability ? [titled(t('csv.head.railMargin'), t('stability.caliber'))] : []),
-      ...(descent
-        ? [
-            titled(t('csv.head.deploymentVelocity'), vel.sym),
-            titled(t('csv.head.landingVelocity'), vel.sym),
-            titled(t('csv.head.flightTime'), 's'),
-          ]
-        : []),
-      titled(t('csv.head.status')),
-    ]),
+  const head = [
+    ...motorHeads(t, imp, force),
+    titled(t('csv.head.exitVelocity'), vel.sym),
+    titled(t('csv.head.thrustWeight')),
+    titled(t('csv.head.maxAcceleration'), acc.sym),
+    titled(t('csv.head.apogee'), dist.sym),
+    titled(t('csv.head.maxVelocity'), vel.sym),
+    titled(t('csv.head.maxMach')),
+    titled(t('csv.head.timeToApogee'), 's'),
+    titled(t('csv.head.optimumDelay'), 's'),
+    ...(stability ? [titled(t('csv.head.railMargin'), t('stability.caliber'))] : []),
+    ...(descent
+      ? [
+          titled(t('csv.head.deploymentVelocity'), vel.sym),
+          titled(t('csv.head.landingVelocity'), vel.sym),
+          titled(t('csv.head.flightTime'), 's'),
+        ]
+      : []),
+    titled(t('csv.head.status')),
   ];
+  const lines: string[] = [];
   for (const r of rows) {
     const g = r.row;
     const f = g.figures;
@@ -485,5 +523,5 @@ export function simpleGuideCsv(rows: readonly SimpleGuideTableRow[], units: Unit
       ]),
     );
   }
-  return lines.join(EOL) + EOL;
+  return withRunNotes(head, lines, notes, imp, force);
 }

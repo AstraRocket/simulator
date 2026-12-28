@@ -18,6 +18,11 @@ vi.mock('../../src/services/design/buildRocket', async (orig) => ({
 }));
 
 vi.mock('../../src/engine/simClient', () => ({ warmSimWorker: vi.fn() }));
+const fileWrite = vi.hoisted(() => ({ saving: false }));
+vi.mock('../../src/services/files/saveFile', async (orig) => ({
+  ...(await orig<typeof import('../../src/services/files/saveFile')>()),
+  savingFile: () => fileWrite.saving,
+}));
 vi.mock('../../src/services/storage/persistStorage', () => ({
   requestPersistentStorage: vi.fn(() => Promise.resolve(true)),
 }));
@@ -413,6 +418,17 @@ describe('the unload journal', () => {
       await Promise.resolve();
     });
     expect(leave()).toBe(false);
+  });
+
+  it('asks before leaving while a file is being saved, whatever the workspace', async () => {
+    await mount();
+    expect(leave()).toBe(false);
+    fileWrite.saving = true;
+    try {
+      expect(leave()).toBe(true);
+    } finally {
+      fileWrite.saving = false;
+    }
   });
 
   it('does not journal a workspace it never hydrated', () => {

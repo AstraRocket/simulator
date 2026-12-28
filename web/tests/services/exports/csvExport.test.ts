@@ -5,6 +5,7 @@ import {
   flightEventsCsv,
   runTableCsv,
   motorGuideCsv,
+  guideRunNotes,
   simpleGuideCsv,
 } from '../../../src/services/exports/csvExport';
 import type { GuideRow } from '../../../src/services/flight/motorGuide';
@@ -588,6 +589,37 @@ describe('motorGuideCsv', () => {
     expect(Number(cells[7])).toBeCloseTo(1000, 6);
     expect(cells[cells.length - 2]).toBe('');
     expect(cells[cells.length - 1]).toBe('"Slow off the launcher"');
+  });
+
+  it('marks a canceled run and lists the motors that did not fly, with why', () => {
+    const lost = { designation: 'G80', manufacturer: 'AeroTech', impulse: 120, burn: 1.5, avgThrust: 80 } as never;
+    const notes = guideRunNotes(
+      { asked: 3, partial: true, rows: [row], failed: [{ motor: lost, reason: 'No curve' }] },
+      tEn,
+    );
+    const csv = motorGuideCsv(
+      [{ motor: 'F67W', manufacturer: 'AeroTech', delay: '7', status: 'OK', row }],
+      METRIC_UNITS,
+      tEn,
+      null,
+      notes,
+    );
+    const [note, head, flown, failed] = csv.trimEnd().split('\r\n');
+    expect(note).toBe('# 1 of 3 motors flown before the guide was canceled.');
+    expect(head!.startsWith('Motor,')).toBe(true);
+    expect(flown!.startsWith('"F67W"')).toBe(true);
+    const cells = failed!.split(',');
+    expect(cells).toHaveLength(head!.split(',').length);
+    expect(cells.slice(0, 3)).toEqual(['"G80"', '"AeroTech"', '""']);
+    expect(Number(cells[3])).toBe(120);
+    expect(cells.slice(5, -1).every((c) => c === '')).toBe(true);
+    expect(cells[cells.length - 1]).toBe('"No curve"');
+  });
+
+  it('adds no note to a run that finished', () => {
+    const notes = guideRunNotes({ asked: 1, partial: false, rows: [row], failed: [] }, tEn);
+    const csv = motorGuideCsv([], METRIC_UNITS, tEn, null, notes);
+    expect(csv.startsWith('Motor,')).toBe(true);
   });
 
   it('writes its headers in the language of its cells', () => {

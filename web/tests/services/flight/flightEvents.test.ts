@@ -13,12 +13,12 @@ import {
   maxQ,
   maxQAlpha,
   maxRollRate,
-  MAX_Q,
   qAlpha,
   resonanceFigures,
   rollPitchRatio,
   seriesAtEvent,
 } from '../../../src/services/flight/flightEvents';
+import { MAX_Q } from '../../../src/services/flight/eventNames';
 
 function series(over: Partial<FlightSeries> = {}): FlightSeries {
   return {

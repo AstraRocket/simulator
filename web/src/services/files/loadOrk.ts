@@ -7,6 +7,7 @@ import { parseDesignFile, type DesignFormat } from './designFile';
 import type { OrkExportMotor } from './orkFile';
 import type { LaunchConditions } from '../design/orkTree';
 import { loadCatalog, matchCatalogMotor, type CatalogMotor, type MotorMatchDoubt } from '../motors/motorDb';
+import { sameMaker } from '../motors/motorName';
 import { currentVersionsOf } from '../motors/currentVersion';
 import { customMotorToSpec, catalogMotorSpec } from '../motors/motorSpec';
 import { parseRseWithDigests, removeDelay } from '../motors/rseParser';
@@ -100,19 +101,36 @@ function exitChecker(notes: ImportNote[]): (mountId: string, ref: OrkMotorRef, s
   };
 }
 
+/** ThrustCurveMotorSetDatabase.findMotors' tolerance on a described motor's case, m. */
+const CASE_TOLERANCE_M = 0.005;
+
+/**
+ * Desktop's description match for a motor the digest does not name: the file's maker, when it gives one, and its
+ * diameter and length within 5 mm, each test skipped when the file states no size.
+ */
+function describesRef(curve: CustomMotor, ref: OrkMotorRef): boolean {
+  const near = (stated: number | undefined, mm: number) =>
+    stated === undefined || Math.abs(stated - mm / 1000) <= CASE_TOLERANCE_M;
+  return (
+    (ref.manufacturer === undefined || sameMaker(curve.manufacturer, ref.manufacturer)) &&
+    near(ref.stated?.diameter, curve.diameter) &&
+    near(ref.stated?.length, curve.length)
+  );
+}
+
 // Keyed without delay: the `.ork` names `J350-14` but embeds `J350`.
 function embeddedCurves(
   files: string[] | undefined,
   notes: ImportNote[],
-): { byName: Map<string, CustomMotor>; byDigest: Map<string, CustomMotor> } {
-  const byName = new Map<string, CustomMotor>();
+): { byName: Map<string, CustomMotor[]>; byDigest: Map<string, CustomMotor> } {
+  const byName = new Map<string, CustomMotor[]>();
   const byDigest = new Map<string, CustomMotor>();
   for (const text of files ?? []) {
     try {
       const motors = parseRseWithDigests(text);
       for (const { motor } of motors) {
         const key = removeDelay(motor.designation).toUpperCase();
-        if (!byName.has(key)) byName.set(key, motor);
+        byName.set(key, [...(byName.get(key) ?? []), motor]);
       }
       // A `.ork` names an embedded motor by desktop's digest; one motor per file.
       if (motors.length === 1) byDigest.set(motors[0]!.digest, motors[0]!.motor);
@@ -218,7 +236,8 @@ export async function loadOrk(buffer: ArrayBuffer): Promise<LoadedOrk> {
       const byDigest = ref.digest ? embedded.byDigest.get(ref.digest) : undefined;
       return byDigest ? customMotorToSpec(byDigest, ref.delay) : unresolvedMotor(ref);
     }
-    const own = () => embedded.byName.get(removeDelay(ref.designation).toUpperCase());
+    const own = () =>
+      embedded.byName.get(removeDelay(ref.designation).toUpperCase())?.find((curve) => describesRef(curve, ref));
     const match = matchCatalogMotor(catalog, ref.designation, ref.manufacturer, ref.digest);
     // The maker is a filter (ThrustCurveMotorSetDatabase.findMotors) unless the digest confirms the motor.
     const digestConfirms = !!ref.digest && !!match?.motor.digests?.some((d) => d.digest === ref.digest);

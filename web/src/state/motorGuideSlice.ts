@@ -8,6 +8,7 @@ import { flyGuideBatch, guideConfig, guideRow, type GuideRow, type MotorGuide } 
 import { hasLocalCurve, type CatalogMotor } from '../services/motors/motorDb';
 import { catalogMotorSpec } from '../services/motors/motorSpec';
 import { keyOf } from '../services/motors/motorKey';
+import { findSeated } from '../services/motors/seatedMotor';
 import { motorName } from '../services/motors/motorName';
 import { unflyable, unflyableText } from '../services/flight/runnability';
 import { configPowerClass } from '../services/flight/powerClass';
@@ -77,11 +78,17 @@ export const createMotorGuideSlice =
       const { ranOn, flownFrom, flownKey, runPrefs, seed } = batchBasis(s, sim, config);
 
       const job = guideJob.claim(set, simId, motors.length, { motorGuide: null });
+      const loaded = config.motors[mountId]?.spec;
+      const loadedExit = loaded?.nozzleExitDiameter ?? 0;
+      const seated = loaded && loadedExit > 0 ? { motor: findSeated(motors, loaded), diameter: loaded.diameter } : null;
 
       const fly = async (motor: CatalogMotor, delay: number): Promise<GuideRow> => {
         if (!hasLocalCurve(motor)) throw new Error(i18n.t('guide.noCurve'));
-        const spec = await catalogMotorSpec(motor, delay);
+        const curve = await catalogMotorSpec(motor, delay);
         if (job.signal.aborted) throw new SimCanceledError();
+        // The loaded motor keeps the exit set on it, as the motor dialog does; any other starts without one.
+        const own = seated !== null && seated.motor === motor && Math.abs(curve.diameter - seated.diameter) < 1e-4;
+        const spec = own ? { ...curve, nozzleExitDiameter: Math.min(loadedExit, curve.diameter) } : curve;
         const cfg = guideConfig(config, mountId, spec);
         const refused = unflyable(sim, primaryMotor(ranOn, cfg), configPowerClass(ranOn, cfg, massEmpty));
         if (refused) {

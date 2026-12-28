@@ -32,11 +32,14 @@ const RSE = `<engine-database><engine-list>
 
 const embedded = { value: [RSE] as string[] | undefined };
 
+const REF = { designation: 'J350-6', manufacturer: 'AeroTech', delay: 6, diameter: 0.038, length: 0.326 };
+const motorRef = { value: REF as Record<string, unknown> };
+
 vi.mock('../../../src/services/files/designFile', () => ({
   parseDesignFile: () => ({
     tree: { name: 'Big', components: [] },
     // A `.ork` designation carries the delay; the embedded curve is named without it.
-    motors: { mount1: { designation: 'J350-6', manufacturer: 'AeroTech', delay: 6, diameter: 0.038, length: 0.326 } },
+    motors: { mount1: motorRef.value },
     notes: [],
     ignored: [],
     embeddedMotors: embedded.value,
@@ -73,6 +76,7 @@ const SPEC = {
 beforeEach(() => {
   vi.clearAllMocks();
   embedded.value = [RSE];
+  motorRef.value = REF;
   catalogHit.value = false;
   customMotorToSpec.mockReturnValue(SPEC);
 });
@@ -129,5 +133,33 @@ describe('a motor the catalog lists with no thrust curve', () => {
     await loadOrk(new ArrayBuffer(0));
     expect(catalogMotorSpec).toHaveBeenCalledTimes(1);
     expect(customMotorToSpec).not.toHaveBeenCalled();
+  });
+});
+
+// ThrustCurveMotorSetDatabase.findMotors: with no digest match, the maker and a case within 5 mm must agree.
+describe('the curve the file brought, matched by name as desktop matches it', () => {
+  const flown = async (ref: Record<string, unknown>) => {
+    motorRef.value = ref;
+    const res = await loadOrk(new ArrayBuffer(0));
+    return res.configs[0]!.motors['mount1']!.spec;
+  };
+
+  it('is used when the stated case is within 5 mm', async () => {
+    expect(await flown({ ...REF, stated: { diameter: 0.0381, length: 0.33 } })).toBe(SPEC);
+  });
+
+  it('is not used for a case more than 5 mm off in diameter or length', async () => {
+    expect((await flown({ ...REF, stated: { diameter: 0.029, length: 0.326 } })).thrusts).toEqual([]);
+    expect((await flown({ ...REF, stated: { diameter: 0.038, length: 0.4 } })).thrusts).toEqual([]);
+    expect(customMotorToSpec).not.toHaveBeenCalled();
+  });
+
+  it('is not used for another maker', async () => {
+    expect((await flown({ ...REF, manufacturer: 'Cesaroni' })).thrusts).toEqual([]);
+  });
+
+  it('skips each test the file gives nothing for, as desktop skips a NaN', async () => {
+    const { manufacturer: _maker, ...noMaker } = REF;
+    expect(await flown({ ...noMaker, stated: {} })).toBe(SPEC);
   });
 });

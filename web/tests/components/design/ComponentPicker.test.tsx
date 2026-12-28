@@ -48,7 +48,16 @@ describe('ComponentPicker', () => {
 
   it('names every dimension it shows, and the unit once in the heading', async () => {
     const { dialog } = await open('bodytube');
-    expect(headers(dialog)).toEqual(['Mfr.', 'Part no.', 'OD (mm)', 'ID (mm)', 'Length (mm)', 'Material', 'Notes']);
+    expect(headers(dialog)).toEqual([
+      'Mfr.',
+      'Part no.',
+      'OD (mm)',
+      'ID (mm)',
+      'Length (mm)',
+      'Mass (g)',
+      'Material',
+      'Notes',
+    ]);
   });
 
   it('gives each type the columns that identify it', async () => {
@@ -58,7 +67,17 @@ describe('ComponentPicker', () => {
     ring.unmount();
 
     const chute = await open('parachute');
-    expect(headers(chute.dialog)).toEqual(['Mfr.', 'Part no.', 'Diameter (mm)', 'Drag coeff', 'Notes']);
+    expect(headers(chute.dialog)).toEqual([
+      'Mfr.',
+      'Part no.',
+      'Diameter (mm)',
+      'Drag coeff',
+      'Drag area (cm²)',
+      'Packed length (mm)',
+      'Packed diameter (mm)',
+      'Mass (g)',
+      'Notes',
+    ]);
     expect(headers(chute.dialog)).not.toContain('Length (mm)');
   });
 
@@ -177,7 +196,7 @@ describe('ComponentPicker', () => {
       fireEvent.change(within(dialog).getByLabelText(/Search parts/), { target: { value: 'blue tube mmt' } });
       const shown = rows(dialog);
       expect(shown.length).toBeGreaterThan(0);
-      for (const r of shown) expect(r[6]).toContain('MMT');
+      for (const r of shown) expect(r[7]).toContain('MMT');
     });
 
     it('narrows by material family', async () => {
@@ -188,7 +207,7 @@ describe('ComponentPicker', () => {
       expect(families).toContain('Fiberglass');
       expect(families.length).toBeLessThan(10);
       fireEvent.change(select, { target: { value: 'Fiberglass' } });
-      for (const r of rows(dialog)) expect(r[5]).toContain('Fiberglass');
+      for (const r of rows(dialog)) expect(r[6]).toContain('Fiberglass');
     });
 
     it('narrows nose cones by shape, with translated labels', async () => {
@@ -267,7 +286,16 @@ describe('ComponentPicker', () => {
   describe('an inner tube', () => {
     it('can be picked at all, from the body tube rows', async () => {
       const { dialog, onApply } = await open('innertube');
-      expect(headers(dialog)).toEqual(['Mfr.', 'Part no.', 'OD (mm)', 'ID (mm)', 'Length (mm)', 'Material', 'Notes']);
+      expect(headers(dialog)).toEqual([
+        'Mfr.',
+        'Part no.',
+        'OD (mm)',
+        'ID (mm)',
+        'Length (mm)',
+        'Mass (g)',
+        'Material',
+        'Notes',
+      ]);
       fireEvent.change(within(dialog).getByLabelText(/Search parts/), { target: { value: 'mmt' } });
       expect(rows(dialog).length).toBeGreaterThan(10);
       fireEvent.click(dialog.querySelector('tbody tr')!);
@@ -338,11 +366,112 @@ describe('ComponentPicker', () => {
     expect(widths()).toEqual(before);
   });
 
+  describe('columns that grow with the dialog', () => {
+    let boxWidth = 0;
+    let observed: (() => void)[] = [];
+    beforeEach(() => {
+      observed = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(private cb: () => void) {}
+          observe() {
+            observed.push(this.cb);
+          }
+          disconnect() {}
+        },
+      );
+      // jsdom lays nothing out: every header is "shown", text is 7 px a character, the box is `boxWidth`.
+      vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => boxWidth);
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+        font: '',
+        measureText: (text: string) => ({ width: text.length * 7 }),
+      } as unknown as CanvasRenderingContext2D);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    const widthOf = (dialog: HTMLElement, name: string): number => {
+      const th = [...dialog.querySelectorAll('thead th')].find((h) => h.textContent!.startsWith(name))!;
+      return parseFloat((th as HTMLElement).style.width);
+    };
+    const resize = (px: number) => {
+      boxWidth = px;
+      for (const cb of observed) cb();
+    };
+
+    it('fits a narrow dialog, keeping room for the notes, and widens in a wide one', async () => {
+      boxWidth = 900;
+      const { dialog } = await open('bodytube');
+      await waitFor(() => expect(widthOf(dialog, 'Mfr.')).toBeGreaterThan(0));
+      const named = ['Mfr.', 'Part no.', 'OD', 'ID', 'Length', 'Mass', 'Material'];
+      const total = named.map((n) => widthOf(dialog, n)).reduce((a, b) => a + b, 0);
+      expect(total).toBeLessThanOrEqual(900 - 160);
+      expect(widthOf(dialog, 'Mfr.')).toBeLessThan(144);
+      expect(widthOf(dialog, 'OD')).toBeGreaterThanOrEqual(64);
+      resize(3000);
+      await waitFor(() => expect(widthOf(dialog, 'Mfr.')).toBeGreaterThan(144));
+      expect(widthOf(dialog, 'Material')).toBeGreaterThan(144);
+      // The longest maker name in the catalog fits, and the column takes no more than that.
+      expect(widthOf(dialog, 'Mfr.')).toBeLessThan(24 * 16 + 1);
+      expect(dialog.querySelector('thead th:last-child')!.getAttribute('style')).toBeNull();
+    });
+
+    it('does not move a column while you type', async () => {
+      boxWidth = 1100;
+      const { dialog } = await open('bodytube');
+      await waitFor(() => expect(widthOf(dialog, 'Mfr.')).toBeGreaterThan(0));
+      const before = ['Mfr.', 'Part no.', 'Material'].map((n) => widthOf(dialog, n));
+      fireEvent.change(search(dialog), { target: { value: 'estes' } });
+      expect(['Mfr.', 'Part no.', 'Material'].map((n) => widthOf(dialog, n))).toEqual(before);
+    });
+  });
+
+  it('shows the drag area, packed size and mass of a parachute, and sorts by them', async () => {
+    const { dialog } = await open('parachute');
+    const col = (name: string) => headers(dialog).indexOf(name);
+    const shown = rows(dialog);
+    for (const name of ['Drag area (cm²)', 'Packed length (mm)', 'Packed diameter (mm)', 'Mass (g)'])
+      expect(
+        shown.some((r) => /\d/.test(r[col(name)]!)),
+        name,
+      ).toBe(true);
+    const cells = [...dialog.querySelectorAll('tbody tr')].map(
+      (tr) => tr.querySelectorAll('td')[col('Drag area (cm²)')]!,
+    );
+    const defaulted = cells.filter((c) => c.textContent!.startsWith('('));
+    expect(defaulted.length).toBeGreaterThan(0);
+    for (const c of defaulted) expect(c.getAttribute('title')).toContain('uses the default');
+    for (const name of ['Drag area', 'Packed length', 'Packed diameter', 'Mass']) {
+      fireEvent.click(head(dialog, name));
+      const th = [...dialog.querySelectorAll('thead th')].find((h) => h.textContent!.startsWith(name))!;
+      expect(th.getAttribute('aria-sort'), name).toBe('ascending');
+    }
+  });
+
+  it('shows the mass of a nose cone and a transition', async () => {
+    for (const type of ['nosecone', 'transition'] as const) {
+      const { dialog, unmount } = await open(type);
+      expect(headers(dialog), type).toContain('Mass (g)');
+      unmount();
+    }
+  });
+
+  it('sorts by material', async () => {
+    const { dialog } = await open('bodytube');
+    fireEvent.click(head(dialog, 'Material'));
+    const mats = rows(dialog).map((r) => r[6]!.toLowerCase());
+    expect(mats).toEqual([...mats].sort((a, b) => a.localeCompare(b)));
+  });
+
   it('puts the whole value on hover where a fixed width has to cut it off', async () => {
     const { dialog } = await open('bodytube');
     const cells = [...dialog.querySelectorAll('tbody tr')[0]!.querySelectorAll('td')];
     for (const td of cells) expect(td.className).toContain('truncate');
-    const material = cells[5]!;
+    const material = cells[6]!;
     expect(material.getAttribute('title')).toBeTruthy();
     expect(material.getAttribute('title')!.length).toBeGreaterThanOrEqual(material.textContent!.length);
   });

@@ -9,8 +9,8 @@ import {
   discSolidForNode,
   makeWatertight,
   countBoundaryEdges,
-  isSimplePolygon,
 } from '../../../src/services/exports/solidMesh';
+import { isSimplePolygon } from '../../../src/tree/finOutlineCheck';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 
 function quality(g: THREEType.BufferGeometry): { hole: number; nonManifold: number } {
@@ -382,6 +382,34 @@ describe('a self-crossing freeform fin is not exportable', () => {
 
   it('still exports the same outline uncrossed', () => {
     expect(solidForNode(fin(straight))).not.toBeNull();
+  });
+});
+
+describe('a fin outline is judged as seated on its body', () => {
+  const fin = (points: number[][]) =>
+    ({ type: 'freeformfinset', thickness: 0.003, points }) as unknown as ComponentNode;
+  // A conical boat tail narrowing 10 mm over the fin's 60 mm root.
+  const boatTail = { radiusAt: (x: number) => 0.02 - (x / 0.06) * 0.01, length: 0.06, front: 0, curved: true };
+
+  it('takes a point typed twice in a row as one corner', () => {
+    const doubled = [
+      [0, 0],
+      [0.02, 0.04],
+      [0.02, 0.04],
+      [0.06, 0.04],
+      [0.06, 0],
+    ];
+    expect(solidForNode(fin(doubled))).not.toBeNull();
+  });
+
+  it('prints a flat strake that fills the gap down to a boat tail, but not one flat on a straight tube', () => {
+    const flat = [
+      [0, 0],
+      [0.03, 0],
+      [0.06, 0],
+    ];
+    expect(solidForNode(fin(flat), boatTail)).not.toBeNull();
+    expect(solidForNode(fin(flat), 0.02)).toBeNull();
   });
 });
 

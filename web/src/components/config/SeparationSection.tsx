@@ -14,10 +14,13 @@ export function SeparationSection({
   config,
   stage,
   separates,
+  stagingNote = null,
 }: {
   config: FlightConfig;
   stage: ComponentNode;
   separates: boolean;
+  /** Why the separation event set can never come in this configuration, if it cannot. */
+  stagingNote?: string | null;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -96,6 +99,8 @@ export function SeparationSection({
           {event === 'never' && (
             <p className="mt-2 text-[11px] leading-snug text-ink-faint">{t('configs.neverSeparates')}</p>
           )}
+
+          {stagingNote && <p className="mt-2 text-[11px] leading-snug text-warn-400">{stagingNote}</p>}
         </>
       )}
     </OverrideCard>

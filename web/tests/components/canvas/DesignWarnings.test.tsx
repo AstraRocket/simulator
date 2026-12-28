@@ -4,7 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { DesignWarnings } from '../../../src/components/canvas/DesignWarnings';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { StaticInfo } from '../../../src/engine/types';
+import type { ComponentNode, StaticInfo } from '../../../src/engine/types';
 
 const setInfo = (warningTexts: string[]) =>
   useWorkspaceStore.setState({ info: { warnings: warningTexts.length, warningTexts } as StaticInfo });
@@ -117,5 +117,67 @@ describe('DesignWarnings', () => {
     });
     renderWithProviders(<DesignWarnings />);
     expect(screen.getByText(/^Straws: the tube fins are 0\.1 mm or less in radius/)).toBeTruthy();
+  });
+
+  describe('a packed chute that does not fit its bay', () => {
+    const withChute = (chute: Partial<ComponentNode>, extra: ComponentNode[] = []) =>
+      useWorkspaceStore.setState({
+        tree: {
+          components: [
+            {
+              type: 'stage',
+              id: 's',
+              children: [
+                {
+                  type: 'bodytube',
+                  id: 'b',
+                  name: 'Airframe',
+                  length: 0.3,
+                  outerRadius: 0.02,
+                  thickness: 0.0005,
+                  children: [
+                    ...extra,
+                    {
+                      type: 'parachute',
+                      id: 'p',
+                      name: 'Main',
+                      radius: 0.015,
+                      length: 0.08,
+                      ...chute,
+                    } as ComponentNode,
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+    it('says when it is wider than the bore, with both sizes', () => {
+      withChute({ radius: 0.021, position: { method: 'top', offset: 0.05 } });
+      renderWithProviders(<DesignWarnings />);
+      expect(
+        screen.getByText(/^Main: packed 4\.20 cm across, it is wider than the 3\.90 cm it has inside Airframe/),
+      ).toBeTruthy();
+    });
+
+    it('says when it runs past the end of its tube, and by how far', () => {
+      withChute({ position: { method: 'top', offset: 0.25 } });
+      renderWithProviders(<DesignWarnings />);
+      expect(screen.getByText(/^Main: packed, it runs 3\.00 cm past the end of Airframe/)).toBeTruthy();
+    });
+
+    it('says when it runs into a bulkhead', () => {
+      const bulkhead = {
+        type: 'bulkhead',
+        id: 'bh',
+        name: 'Bay bulkhead',
+        length: 0.005,
+        position: { method: 'top', offset: 0.1 },
+      } as ComponentNode;
+      withChute({ position: { method: 'top', offset: 0.07 } }, [bulkhead]);
+      renderWithProviders(<DesignWarnings />);
+      expect(screen.getByText(/^Main: packed, it runs 3\.50 cm into Bay bulkhead, which is solid/)).toBeTruthy();
+    });
   });
 });

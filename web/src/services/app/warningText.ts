@@ -1,4 +1,5 @@
 import { degToRad } from '../../prefs/units';
+import { EVENT_NAME } from '../flight/eventNames';
 
 /** TeaVM has no resource bundles, so warnings arrive as `[Warning.KEY] (value):  "Source"`. */
 const KEY = /^\[Warning\.([A-Za-z0-9_.]+)\]\s*/;
@@ -72,12 +73,57 @@ export function warningKeyOf(message: string): string | null {
   return KEY.exec(message)?.[1] ?? null;
 }
 
-export function warningHelp(message: string, translate: (key: string) => string | undefined): string | null {
+/** Both engines send the event as an untranslated key: `[Warning.EVENT_AFTER_LANDING][FlightEvent.Type.IGNITION]`. */
+const AFTER_LANDING_EVENT = /^\[FlightEvent\.Type\.([A-Z_]+)\]$/;
+
+/** The event that fired after landing, such as `IGNITION`; null for any other warning. */
+function eventAfterLanding(message: string): string | null {
+  const m = KEY.exec(message);
+  if (m?.[1] !== 'EVENT_AFTER_LANDING') return null;
+  return AFTER_LANDING_EVENT.exec(message.slice(m[0].length).trim())?.[1] ?? null;
+}
+
+/** What a warning's help depends on in the flight itself. */
+export interface WarningFlight {
+  /** The sustainer tumbled on its way down. */
+  tumbled: boolean;
+}
+
+/** A motor lit after landing has its own help; with no recovery device, a flight that tumbled is told so. */
+function helpKey(message: string, key: string, flight: WarningFlight | undefined): string {
+  if (eventAfterLanding(message) === 'IGNITION') return 'warnHelp.EVENT_AFTER_LANDING_IGNITION';
+  if (key === 'NO_RECOVERY_DEVICE' && flight?.tumbled) return 'warnHelp.NO_RECOVERY_DEVICE_tumbled';
+  return `warnHelp.${key}`;
+}
+
+export function warningHelp(
+  message: string,
+  translate: (key: string) => string | undefined,
+  flight?: WarningFlight,
+): string | null {
   const key = warningKeyOf(message);
   if (!key) return null;
-  const lookup = `warnHelp.${key}`;
+  const lookup = helpKey(message, key, flight);
   const help = translate(lookup);
   return help && help !== lookup ? help : null;
+}
+
+const textOf = (translate: (key: string) => string | undefined, key: string): string | null => {
+  const text = translate(key);
+  return text && text !== key ? text : null;
+};
+
+const OWN_AFTER_LANDING: Record<string, string> = { IGNITION: 'warn.EVENT_AFTER_LANDING_IGNITION' };
+
+/** A motor lit after landing gets its own line; any other event is named after the warning. */
+function afterLandingText(event: string, translate: (key: string) => string | undefined): string | null {
+  const ownKey = OWN_AFTER_LANDING[event];
+  const own = ownKey ? textOf(translate, ownKey) : null;
+  if (own) return own;
+  const head = textOf(translate, 'warn.EVENT_AFTER_LANDING');
+  const name = EVENT_NAME[event];
+  const label = name ? textOf(translate, name) : null;
+  return head ? `${head}: ${label ?? humanize(event)}` : null;
 }
 
 export type WarningValueFormat = (quantity: 'velocity' | 'angle', si: number) => string;
@@ -102,6 +148,9 @@ export function warningText(
   const m = KEY.exec(message);
   if (!m) return message;
   const key = m[1]!;
+  const event = eventAfterLanding(message);
+  const landed = event && afterLandingText(event, translate);
+  if (landed) return landed;
   const lookup = `warn.${key}`;
   const translated = translate(lookup);
   const head = translated && translated !== lookup ? translated : humanize(key);

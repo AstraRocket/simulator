@@ -11,6 +11,8 @@ import { motorRooms } from '../../services/design/motorBlocked';
 import { mountIgnition, sameIgnition } from '../../services/flight/flightConfigs';
 import { OtherMountsOffer, type PendingOffer } from './OtherMountsOffer';
 import { pluggedDependents } from '../../services/flight/pluggedCharges';
+import { stagingFindings } from '../../services/flight/stagingTriggers';
+import { stagingText } from '../sim/useStagingFindings';
 
 export function ConfigEditor() {
   const { t } = useTranslation();
@@ -31,6 +33,7 @@ export function ConfigEditor() {
   const devices = useMemo(() => findRecoveryDevices(tree), [tree]);
   const stages = useMemo(() => findStages(tree), [tree]);
   const dependents = useMemo(() => pluggedDependents(tree, config), [tree, config]);
+  const staging = useMemo(() => stagingFindings(tree, config), [tree, config]);
   const separates = useMemo(() => new Set(findSeparators(tree).map((n) => n.id as string)), [tree]);
   // Keyed by pick, so a fresh pick drops an Undo left over from the last one.
   const [pending, setPending] = useState<(PendingOffer & { pick: number }) | null>(null);
@@ -67,6 +70,7 @@ export function ConfigEditor() {
               config={config}
               stage={st}
               separates={separates.has(st.id as string)}
+              stagingNote={staging.flatMap((f) => (f.part.id === st.id ? [stagingText(f, t)] : []))[0] ?? null}
             />
           ))
         ) : (
@@ -95,7 +99,10 @@ export function ConfigEditor() {
                 liftoff={{ configId: config.id, mountId: id }}
                 onError={onError}
                 mount={mount}
-                pluggedNote={waiting.length ? t('sims.pluggedWaiting', { parts: waiting.join(', ') }) : null}
+                notes={[
+                  ...(waiting.length ? [t('sims.pluggedWaiting', { parts: waiting.join(', ') })] : []),
+                  ...staging.flatMap((f) => (f.part.id === mt.id ? [stagingText(f, t)] : [])),
+                ]}
                 ignition={ignition}
                 onIgnitionChange={(e, d, scope) => setMountIgnition(config.id, id, e, d, scope)}
                 ignitionEverywhere={

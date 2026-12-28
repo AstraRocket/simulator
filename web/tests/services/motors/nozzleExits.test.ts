@@ -32,6 +32,7 @@ describe('publishedExit', () => {
 
   it('puts the exit on the spec the engine gets, and leaves a motor with none as it was', () => {
     expect(withPublishedExit(seated()).publishedNozzleExit).toBe(row.exit);
+    expect(withPublishedExit(seated()).publishedNozzleThroat).toBe(row.throat);
     const plain = seated({ manufacturer: 'Estes' });
     expect(withPublishedExit(plain)).toBe(plain);
   });
@@ -40,6 +41,16 @@ describe('publishedExit', () => {
     for (const r of table.motors) {
       expect(r.exit).toBeGreaterThan(0);
       expect(r.exit * 1000).toBeLessThan(r.diameter);
+    }
+  });
+
+  // Not always narrower: mmrocket-sim gives AeroTech's G69N a throat as wide as its exit, which the tail-off leaves
+  // unfaded.
+  it('holds every throat no wider than its exit', () => {
+    for (const r of table.motors) {
+      if (r.throat === undefined) continue;
+      expect(r.throat).toBeGreaterThan(0);
+      expect(r.throat).toBeLessThanOrEqual(r.exit);
     }
   });
 });

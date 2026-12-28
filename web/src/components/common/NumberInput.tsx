@@ -67,8 +67,21 @@ export function NumberInput({
       reportDraft(p.draft, p.min, p.max, p.onChange);
     edited.current = false;
   };
+  // The value before this edit: a box left holding text the field refused goes back to it.
+  const before = useRef<number | null>(null);
+  // The last number this edit reported while typing.
+  const lastTyped = useRef<number | null>(null);
+  // A cleared box is a clear where the field takes one (`onChange(null)` blanks it or applies its default). Where the
+  // field refuses it, the value is still the prefix typed on the way, and that is what is put back.
+  const refusedOnLeave = (el: HTMLInputElement, p: typeof props): boolean =>
+    !p.commitOnBlur &&
+    !(sawBadInput.current && !el.validity.badInput) &&
+    (el.validity.badInput || (el.value.trim() === '' && !p.blank && value === lastTyped.current));
   const commit = (el: HTMLInputElement) => {
+    // Malformed text ("1e") or a refused clear keeps whatever prefix was typed on the way: restore instead.
+    const restore = refusedOnLeave(el, props) && before.current !== value;
     report(el, props);
+    if (restore) onChange(before.current);
     setDraft(null);
     onCommit?.();
   };
@@ -99,7 +112,11 @@ export function NumberInput({
       aria-invalid={invalid || undefined}
       value={draft ?? (blank ? '' : fmt(value))}
       // `fmt`, not `String`: the draft must start from the text shown, without float noise.
-      onFocus={() => setDraft(blank ? '' : fmt(value))}
+      onFocus={() => {
+        before.current = blank ? null : value;
+        lastTyped.current = null;
+        setDraft(blank ? '' : fmt(value));
+      }}
       onChange={(e) => {
         // Unparseable text ("-", "1e") arrives as '' with `badInput`; it is not a cleared field.
         if (e.target.validity.badInput) {
@@ -119,6 +136,7 @@ export function NumberInput({
         }
         const v = parseFieldValue(raw, min, max);
         if (v === null) return;
+        lastTyped.current = v;
         onChange(v);
       }}
       onBlur={(e) => commit(e.currentTarget)}

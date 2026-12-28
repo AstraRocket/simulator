@@ -127,7 +127,28 @@ export function materialFamily(p: Component): string | null {
   return null;
 }
 
-export type SortKey = 'fit' | 'mfr' | 'partNo' | 'od' | 'id' | 'length' | 'shape' | 'cd' | 'fore' | 'width';
+export type SortKey =
+  | 'fit'
+  | 'mfr'
+  | 'partNo'
+  | 'od'
+  | 'id'
+  | 'length'
+  | 'shape'
+  | 'cd'
+  | 'cdA'
+  | 'fore'
+  | 'width'
+  | 'material'
+  | 'mass'
+  | 'packedLength'
+  | 'packedDiameter';
+
+/** m². A parachute's drag area, with the applied default Cd where the catalog gives none. */
+export function parachuteCdA(p: Component): number | null {
+  if (p.type !== 'parachute') return null;
+  return (p.cd ?? KERNEL_DEFAULTS.parachute.cd) * Math.PI * (p.diameter / 2) ** 2;
+}
 
 export interface ComponentQuery {
   text: string;
@@ -182,8 +203,18 @@ function sortValue(p: Component, key: SortKey): string | number | null {
       return 'shape' in p ? p.shape : null;
     case 'cd':
       return p.type === 'parachute' ? (p.cd ?? KERNEL_DEFAULTS.parachute.cd) : null;
+    case 'cdA':
+      return parachuteCdA(p);
     case 'fore':
       return p.type === 'transition' ? p.foreOuterDiameter : null;
+    case 'material':
+      return 'material' in p && p.material ? p.material.toLowerCase() : null;
+    case 'mass':
+      return p.mass ?? null;
+    case 'packedLength':
+      return p.type === 'parachute' ? (p.packedLength ?? null) : null;
+    case 'packedDiameter':
+      return p.type === 'parachute' ? (p.packedDiameter ?? null) : null;
     case 'width':
       return p.type === 'streamer' ? p.stripWidth : null;
     case 'fit':
@@ -265,12 +296,21 @@ const TYPE_WORDS: Record<ComponentType, RegExp> = {
   railbutton: /^rail\s*buttons?$/i,
 };
 
+const STATED_CD = /\bcd\s*(\d*\.?\d+)\s*/gi;
+
+/** Drops a `Cd .75` the Cd column already shows; a figure that disagrees with the column stays. */
+function withoutStatedCd(p: Component): string {
+  if (!('cd' in p) || p.cd == null) return p.desc;
+  const cd = p.cd;
+  return p.desc.replace(STATED_CD, (all, n: string) => (Math.abs(parseFloat(n) - cd) < 0.005 ? '' : all));
+}
+
 export function describeNotes(p: Component): string {
   const typeWords = TYPE_WORDS[p.type];
   const bare = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   const pns = p.partNo.split(',').map(bare).filter(Boolean);
   const shape = 'shape' in p ? p.shape.toLowerCase() : null;
-  return p.desc
+  return withoutStatedCd(p)
     .split(',')
     .map((seg) => seg.trim())
     .filter((seg, i) => {

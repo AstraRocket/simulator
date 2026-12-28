@@ -1,9 +1,9 @@
 {
   "name": "astrarocket-web",
-  "version": "0.5.76",
+  "version": "0.5.78",
   "version_major": 0,
   "version_minor": 5,
-  "version_patch": 76,
+  "version_patch": 78,
   "version_date": "12/27/2026",
   "type": "module",
   "engines": {
@@ -95,8 +95,8 @@
     "@fontsource-variable/noto-sans-jp": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "astrarocket-engine": "https://github.com/AstraRocket/engine-java/releases/download/v0.4.3/astrarocket-engine-0.4.3.tgz",
-    "astrarocket-engine-astra": "https://github.com/AstraRocket/engine-astra/releases/download/v0.7.2/astrarocket-engine-astra-0.7.2.tgz",
+    "astrarocket-engine": "https://github.com/AstraRocket/engine-java/releases/download/v0.5.0/astrarocket-engine-0.5.0.tgz",
+    "astrarocket-engine-astra": "https://github.com/AstraRocket/engine-astra/releases/download/v0.8.0/astrarocket-engine-astra-0.8.0.tgz",
     "fflate": "^0.8.4",
     "i18next": "^27.2.16",
     "i18next-browser-languagedetector": "^8.3.2",

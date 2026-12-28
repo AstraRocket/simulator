@@ -2477,6 +2477,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
           "length": 0.194,
           "manufacturer": "AeroTech",
           "mountId": "00000000-0000-4000-8000-000000000047",
+          "stated": {
+            "diameter": 0.029,
+            "length": 0.194,
+          },
         },
         "00000000-0000-4000-8000-000000000068": {
           "delay": 1000000000,
@@ -2487,6 +2491,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
           "length": 0.124,
           "manufacturer": "AeroTech",
           "mountId": "00000000-0000-4000-8000-000000000068",
+          "stated": {
+            "diameter": 0.029,
+            "length": 0.124,
+          },
         },
       },
       "name": "Two stage",
@@ -2518,6 +2526,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
           "length": 0.07,
           "manufacturer": "Estes",
           "mountId": "00000000-0000-4000-8000-000000000042",
+          "stated": {
+            "diameter": 0.024,
+            "length": 0.07,
+          },
         },
         "00000000-0000-4000-8000-000000000047": {
           "delay": 6,
@@ -2528,6 +2540,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
           "length": 0.124,
           "manufacturer": "AeroTech",
           "mountId": "00000000-0000-4000-8000-000000000047",
+          "stated": {
+            "diameter": 0.029,
+            "length": 0.124,
+          },
         },
       },
       "name": null,
@@ -2592,6 +2608,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
     "length": 0.194,
     "manufacturer": "AeroTech",
     "mountId": "00000000-0000-4000-8000-000000000047",
+    "stated": {
+      "diameter": 0.029,
+      "length": 0.194,
+    },
   },
   "motors": {
     "00000000-0000-4000-8000-000000000047": {
@@ -2603,6 +2623,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
       "length": 0.194,
       "manufacturer": "AeroTech",
       "mountId": "00000000-0000-4000-8000-000000000047",
+      "stated": {
+        "diameter": 0.029,
+        "length": 0.194,
+      },
     },
     "00000000-0000-4000-8000-000000000068": {
       "delay": 1000000000,
@@ -2613,6 +2637,10 @@ exports[`golden .ork import > pins what the kitchen-sink export reads back as 1`
       "length": 0.124,
       "manufacturer": "AeroTech",
       "mountId": "00000000-0000-4000-8000-000000000068",
+      "stated": {
+        "diameter": 0.029,
+        "length": 0.124,
+      },
     },
   },
   "name": "Kitchen sink",

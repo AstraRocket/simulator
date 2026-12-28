@@ -375,6 +375,13 @@ export class OpenRocketDesign implements EngineDesign {
     if (setNozzle && own !== undefined && Number.isFinite(own) && own > 0) {
       callEngine('setMotorNozzleById', () => setNozzle(this.handle, componentId, own));
     }
+    // Its published throat, which only the MMRocket model's tail-off reads. An engine release before 0.5.0 has no such
+    // export, so there the motor's nozzle terms stop in one step at burnout.
+    const throat = motor.publishedNozzleThroat;
+    const setThroat = eng().setMotorThroatById;
+    if (setThroat && throat !== undefined && Number.isFinite(throat) && throat > 0) {
+      callEngine('setMotorThroatById', () => setThroat(this.handle, componentId, throat));
+    }
   }
 
   setStageActiveById(componentId: string, active: boolean): void {

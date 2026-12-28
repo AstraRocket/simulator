@@ -41,7 +41,7 @@ import { useFlightHeld } from '../common/useFlightHeld';
 import { useReportFlying } from '../../state/flightLock';
 import { useIsDesktop } from '../common/useMediaQuery';
 import { useLatest } from '../common/useLatest';
-import { simpleGuideCsv, CSV_MIME } from '../../services/exports/csvExport';
+import { simpleGuideCsv, guideRunNotes, CSV_MIME } from '../../services/exports/csvExport';
 import { download, exportFilename } from '../../services/files/saveFile';
 
 export function SimpleMotorGuide({
@@ -260,6 +260,7 @@ function GuideTable({
         })),
         u.all,
         t,
+        guideRunNotes(guide, t),
       ),
       CSV_MIME,
     );
