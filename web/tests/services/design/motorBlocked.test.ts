@@ -378,3 +378,46 @@ describe('motorRoom with no room', () => {
     expect(motorRoom(rocket([atSeat]), 'mmt')).toEqual(expect.objectContaining({ lengthM: 0 }));
   });
 });
+
+describe('a shoulder that plugs into a body-tube mount', () => {
+  // Minimum diameter: a 100 mm nose cone whose 50 mm shoulder plugs into the 300 mm body tube that is the mount.
+  const minimum = (spacer = 0): RocketTree =>
+    ({
+      components: [
+        node({
+          type: 'stage',
+          id: 's',
+          children: [
+            node({
+              type: 'nosecone',
+              id: 'nose',
+              length: 0.1,
+              aftRadius: 0.015,
+              shoulderLength: 0.05,
+              shoulderRadius: 0.0145,
+              shoulderThickness: 0.001,
+            }),
+            ...(spacer
+              ? [node({ type: 'bodytube', id: 'spacer', length: spacer, outerRadius: 0.015, thickness: 0.0005 })]
+              : []),
+            node({ type: 'bodytube', id: 'bt', motorMount: true, length: 0.3, outerRadius: 0.015, thickness: 0.0005 }),
+          ],
+        }),
+      ],
+    }) as unknown as RocketTree;
+  const load = (m: MotorSpec) => [newFlightConfig({ bt: { spec: m } })];
+
+  it('stops a motor that reaches up into the shoulder, and limits the room to it', () => {
+    // The shoulder ends 50 mm into the tube; a 280 mm case reaches 20 mm past the tube's front, 30 mm into it.
+    const [hit] = blockedMotors(minimum(), load(spec('J', 0.28)));
+    expect(hit?.blocker.id).toBe('nose');
+    expect(hit?.overlapM).toBeCloseTo(0.03, 6);
+    expect(motorRoom(minimum(), 'bt')?.lengthM).toBeCloseTo(0.25, 6);
+    expect(blockedMotors(minimum(), load(spec('I', 0.24)))).toEqual([]);
+  });
+
+  it('counts it through a spacer tube shorter than the shoulder', () => {
+    // A 20 mm spacer: the shoulder reaches 30 mm into the mount.
+    expect(motorRoom(minimum(0.02), 'bt')?.lengthM).toBeCloseTo(0.27, 6);
+  });
+});

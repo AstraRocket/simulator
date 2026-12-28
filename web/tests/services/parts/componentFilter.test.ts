@@ -11,10 +11,12 @@ import {
   fitRuleFor,
   fitScore,
   manufacturers,
+  parachuteCdA,
   queryComponents,
   queryIsEmpty,
   type ComponentQuery,
   type FitContext,
+  type SortKey,
 } from '../../../src/services/parts/componentFilter';
 import {
   isComponentRow,
@@ -86,6 +88,19 @@ describe('describeNotes', () => {
   it('does not mistake a unit hiding inside a word for a measurement', () => {
     expect(describeNotes({ ...byPartNo('BT_1.15_12_MMT'), desc: 'MMT' } as BodyTubeComponent)).toBe('MMT');
     expect(describeNotes({ ...byPartNo('CHUTE12-N'), desc: '6 lines' })).toBe('6 lines');
+  });
+
+  it('drops a stated Cd the Cd column already shows', () => {
+    const hex = byPartNo('HX-009');
+    expect(hex.desc, 'HX-009 description changed upstream').toBe('Hexagonal Parachute [Cd .75 (.3895 oz) 1.94 in^3]');
+    expect(describeNotes(hex)).toBe('Hexagonal Parachute [(.3895 oz) 1.94 in^3]');
+    expect(describeNotes(byPartNo('CFC-012-N'))).toBe('Elliptical Parachute [(1.3 oz) 7.4 in^3]');
+  });
+
+  it('keeps a stated Cd that disagrees with the Cd column', () => {
+    const hex = byPartNo('HX-009');
+    expect(describeNotes({ ...hex, cd: 0.8 })).toBe(hex.desc);
+    expect(describeNotes({ ...hex, cd: null })).toBe(hex.desc);
   });
 
   it('leaves a row with nothing but measurements empty rather than repeating them', () => {
@@ -337,6 +352,43 @@ describe('sorting by shape and drag coefficient', () => {
       (r) => r.part.cd ?? KERNEL_DEFAULTS.parachute.cd,
     );
     expect(cds).toEqual([...cds].sort((a, b) => a - b));
+  });
+
+  it('sorts parachutes by drag area, the Cd times the canopy area', () => {
+    const chutes = ofType('parachute');
+    const hex = byPartNo('HX-009');
+    expect(parachuteCdA(hex)).toBeCloseTo(0.75 * Math.PI * (hex.type === 'parachute' ? hex.diameter / 2 : 0) ** 2, 12);
+    const areas = queryComponents(chutes, q({ sort: 'cdA', showLegacy: true }), 'parachute').map((r) =>
+      parachuteCdA(r.part),
+    );
+    expect(areas.every((a) => a != null)).toBe(true);
+    expect(areas).toEqual([...areas].sort((a, b) => a! - b!));
+  });
+
+  it('sorts by mass and packed size with the rows that list none last, either way', () => {
+    const cases: [SortKey, Component['type'], (p: Component) => number | undefined][] = [
+      ['mass', 'nosecone', (p) => p.mass],
+      ['mass', 'parachute', (p) => p.mass],
+      ['packedLength', 'parachute', (p) => (p.type === 'parachute' ? p.packedLength : undefined)],
+      ['packedDiameter', 'parachute', (p) => (p.type === 'parachute' ? p.packedDiameter : undefined)],
+    ];
+    for (const [sort, type, value] of cases)
+      for (const dir of [1, -1] as const) {
+        const got = queryComponents(ofType(type), q({ sort, dir, showLegacy: true }), type).map((r) => value(r.part));
+        const known = got.filter((v): v is number => v != null);
+        expect(known.length, `${sort} ${type}`).toBeGreaterThan(10);
+        expect(got.slice(0, known.length), `${sort} ${type} ${dir}`).toEqual([...known].sort((a, b) => dir * (a - b)));
+        expect(got.slice(known.length).every((v) => v == null)).toBe(true);
+      }
+  });
+
+  it('sorts by material name, ignoring case', () => {
+    const tubes = ofType('bodytube');
+    const mats = queryComponents(tubes, q({ sort: 'material', showLegacy: true }), 'bodytube').map((r) =>
+      (r.part.material ?? '').toLowerCase(),
+    );
+    expect(new Set(mats).size).toBeGreaterThan(3);
+    expect(mats).toEqual([...mats].sort((a, b) => a.localeCompare(b)));
   });
 
   it('leaves a shape sort alone on a type that has no shape', () => {

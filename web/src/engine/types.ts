@@ -59,6 +59,12 @@ export interface MotorSpec {
    * no nozzle, as desktop does.
    */
   publishedNozzleExit?: number;
+  /**
+   * m: the manufacturer's published nozzle throat, for the MMRocket model only. With it, a burning motor whose exit
+   * flies (typed, its own or published) fades its pressure thrust and base-drag relief to zero by the end of its burn
+   * (mmrocket-sim's tail-off), where they otherwise stop in one step. OpenRocket's model never reads it.
+   */
+  publishedNozzleThroat?: number;
 }
 
 export type MotorType = 'SU' | 'reload' | 'hybrid';

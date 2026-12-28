@@ -1,5 +1,5 @@
-// The manufacturers' published nozzle exit diameters, taken from mmrocket-sim's `nozzles.json` (GPL-3.0, like this
-// app; see engine-java/ATTRIBUTION.md). They built it from AeroTech's drawings and Loki's instruction sheets, which
+// The manufacturers' published nozzle exit and throat diameters, taken from mmrocket-sim's `nozzles.json` (GPL-3.0, like
+// this app; see engine-java/ATTRIBUTION.md). The throat is what the MMRocket model's tail-off reads. They built it from AeroTech's drawings and Loki's instruction sheets, which
 // only their maintainer can rebuild, so it is copied, not computed. Each row is matched to this app's own catalog by
 // maker, full designation and casing diameter, so a seated motor finds its exit without a ThrustCurve id.
 //
@@ -51,11 +51,15 @@ for (const r of db.motors ?? []) {
   }
   const m = found[0];
   const confidence = ['high', 'medium', 'low'].includes(r.exitConfidence) ? r.exitConfidence : 'low';
+  const throat = r.throatDiameterM;
   rows.push({
     manufacturer: m.manufacturer,
     code: m.code ?? m.designation,
     diameter: m.diameter,
     exit: Number(exit.toPrecision(6)),
+    ...(typeof throat === 'number' && Number.isFinite(throat) && throat > 0
+      ? { throat: Number(throat.toPrecision(6)) }
+      : {}),
     confidence,
     ...(r.nozzlePartNo ? { part: r.nozzlePartNo } : {}),
   });

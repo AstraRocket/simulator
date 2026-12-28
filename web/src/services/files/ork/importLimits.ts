@@ -1,13 +1,11 @@
 import type { ComponentNode } from '../../../engine/types';
 import { KeyedError } from '../../../i18n/keyedError';
-import { clusterCount } from '../../../tree/cluster';
 import {
-  countOf,
   MAX_FIN_COUNT as KERNEL_MAX_FIN_COUNT,
   MAX_INSTANCE_COUNT,
   MAX_LINE_COUNT as NODE_MAX_LINE_COUNT,
 } from '../../../tree/nodeProps';
-import { KERNEL_DEFAULTS } from '../../../tree/kernelDefaults';
+import { instancesOf } from '../../../tree/instanceCopies';
 
 // Ceilings for an untrusted .ork: a crafted file gets a clear error, not a frozen tab.
 
@@ -16,6 +14,10 @@ export const MAX_ARCHIVE_ENTRIES = 256;
 export const MAX_GZIP_MEMBERS = 4;
 export const MAX_ARCHIVE_ENTRY_BYTES = 64 * 1024 * 1024; // 64 MiB uncompressed per member
 export const MAX_ARCHIVE_TOTAL_BYTES = 128 * 1024 * 1024; // 128 MiB uncompressed total
+// How far a design too large to read whole may inflate while its stored flight points are left out
+// (`storedPointStripper`). The import never reads those points: it takes a simulation's summary from `<flightdata>`'s
+// attributes, and a save writes that summary alone, so such a file opens as it would without them.
+export const MAX_STRIPPED_ORK_BYTES = 128 * 1024 * 1024;
 // JsonLite.MAX_DEPTH 64 allows 30 levels, walked at depth L - 1; engineBoundary.test.ts pins it.
 export const MAX_NESTING_DEPTH = 29;
 export const MAX_MOTOR_CONFIGS = 256;
@@ -38,31 +40,6 @@ type ImportFormat = '.ork' | '.rkt';
 export function countComponent(ctx: { nodeCount: number }, format: ImportFormat): void {
   if (++ctx.nodeCount > MAX_COMPONENTS) {
     throw new KeyedError('errors.file.tooManyComponents', { format });
-  }
-}
-
-// How many copies the kernel places of this node, and so of everything inside it (ComponentFactory.instancesOf).
-function instancesOf(n: ComponentNode): number {
-  switch (n.type) {
-    case 'podset':
-    case 'parallelstage':
-      return countOf(n, 'instanceCount', KERNEL_DEFAULTS[n.type].instanceCount);
-    case 'launchlug':
-    case 'railbutton':
-    case 'centeringring':
-    case 'bulkhead':
-    case 'engineblock':
-      return countOf(n, 'instanceCount', 1);
-    case 'trapezoidfinset':
-    case 'ellipticalfinset':
-    case 'freeformfinset':
-      return countOf(n, 'finCount', 3);
-    case 'tubefinset':
-      return countOf(n, 'finCount', 6);
-    case 'innertube':
-      return clusterCount(n['cluster'] as string | undefined);
-    default:
-      return 1;
   }
 }
 

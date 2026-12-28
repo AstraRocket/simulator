@@ -993,3 +993,45 @@ describe('a structural part with a surface or line density', () => {
     expect(find(components, 'Cap').density).toBeCloseTo(0.01 / (Math.PI * 0.012 ** 2), 6);
   });
 });
+
+describe("a RockSim file's launch guide length", () => {
+  const TUBE = '<BodyTube><Name>Air</Name><Len>300</Len><OD>24</OD><ID>23</ID></BodyTube>';
+  const withSims = (...guides: (string | null)[]): string =>
+    doc(TUBE, '<LaunchGuideLength>914.4</LaunchGuideLength>').replace(
+      '</DesignInformation>',
+      `</DesignInformation>
+  <SimulationResultsList>${guides
+    .map((g) => `<SimulationResults>${g === null ? '' : `<LaunchGuideLen>${g}</LaunchGuideLen>`}</SimulationResults>`)
+    .join('')}</SimulationResultsList>`,
+    );
+
+  it("sets the rod length from the first simulation's, in millimeters, as desktop's importer does", () => {
+    const res = importRkt(withSims('1828.8', '914.4'));
+    expect(res.launch).toEqual({ launchRodLengthM: 1.8288 });
+    expect(noteTexts(res.notes).some((t) => t.includes('apart from the launch guide length'))).toBe(true);
+  });
+
+  it("leaves the rod length to the app's own setting without a simulation, as desktop does", () => {
+    const res = importRkt(doc(TUBE, '<LaunchGuideLength>914.4</LaunchGuideLength>'));
+    expect(res.launch).toBeUndefined();
+    expect(noteTexts(res.notes).some((t) => t.includes('launch conditions are not imported.'))).toBe(true);
+  });
+
+  it('leaves out a length that is missing, zero, negative or not a number', () => {
+    for (const g of [null, '0', '-10', 'long']) expect(importRkt(withSims(g)).launch).toBeUndefined();
+  });
+
+  it('reaches the simulation the design opens with', () => {
+    const res = importRkt(withSims('1828.8'));
+    const defaults = { launchRodLengthM: 1 } as LaunchConditions;
+    const wired = wireLoadedOrk(
+      {
+        ...res,
+        configs: [{ id: 'c', name: null, isDefault: true, motors: {}, deployments: {}, separations: {}, grounded: [] }],
+        chosenConfigId: 'c',
+      } as unknown as LoadedOrk,
+      defaults,
+    );
+    expect(wired.sims[0]!.launch.launchRodLengthM).toBe(1.8288);
+  });
+});

@@ -28,6 +28,12 @@ declare module '*openrocket-engine.mjs' {
    */
   export const setMotorNozzleById:
     ((rocket: number, componentId: string, nozzleExitDiameter: number) => void) | undefined;
+  /**
+   * Call after setMotorById: the motor's published nozzle throat (m), which the MMRocket model's tail-off reads. Absent
+   * from engine releases before 0.5.0.
+   */
+  export const setMotorThroatById:
+    ((rocket: number, componentId: string, nozzleThroatDiameter: number) => void) | undefined;
   export function setStageActiveById(rocket: number, componentId: string, active: boolean): void;
   export function addNoseCone(
     rocket: number,

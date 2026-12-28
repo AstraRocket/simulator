@@ -18,6 +18,7 @@ import {
 import {
   describeNotes,
   emptyQuery,
+  parachuteCdA,
   fitRuleFor,
   queryComponents,
   type ComponentQuery,
@@ -113,6 +114,8 @@ export function ComponentPicker({
 function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ranked: boolean): Col[] {
   const len = (v: number | null | undefined) => (v == null ? NO_VALUE : u.fmt('length', v));
   const withUnit = (label: string) => colWithUnit(label, u.sym('length'));
+  // A missing Cd shows the applied default in parentheses, so it does not read as manufacturer data.
+  const noCd = (r: Ranked<Component>) => r.part.type === 'parachute' && r.part.cd == null;
   const od = (r: Ranked<Component>) => outerDiameterOf(r.part);
   const inner = (r: Ranked<Component>) => ('innerDiameter' in r.part ? r.part.innerDiameter : null);
   const length = (r: Ranked<Component>) => lengthOf(r.part);
@@ -153,6 +156,7 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
   const material: Col = {
     key: 'material',
     head: t('material.title'),
+    sort: 'material',
     w: 'w-36',
     hide: 'hidden lg:table-cell',
     cell: (r) => ('material' in r.part ? (r.part.material ?? NO_VALUE) : NO_VALUE),
@@ -190,6 +194,23 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
     w: 'w-28',
     cell: (r) => len(length(r)),
   };
+  // The catalog's listed mass; blank where it lists none.
+  const massCol: Col = {
+    key: 'mass',
+    head: colWithUnit(t('prop.mass'), u.sym('mass')),
+    sort: 'mass',
+    num: true,
+    w: 'w-24',
+    cell: (r) => (r.part.mass == null ? NO_VALUE : u.fmt('mass', r.part.mass)),
+  };
+  const packed = (key: 'packedLength' | 'packedDiameter'): Col => ({
+    key,
+    head: withUnit(t(`prop.${key}`)),
+    sort: key,
+    num: true,
+    w: 'w-28',
+    cell: (r) => len(r.part.type === 'parachute' ? r.part[key] : null),
+  });
   // A ring's and a bulkhead's `length` is its thickness.
   const thickCol: Col = { ...lenCol, head: withUnit(t('prop.thickness')) };
 
@@ -203,6 +224,7 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
 
   switch (type) {
     case 'bodytube':
+      return [...fitCol, ...ident, odCol, idCol, lenCol, massCol, material, notes];
     case 'tubecoupler':
     case 'engineblock':
     case 'launchlug':
@@ -223,6 +245,7 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
         // Sorted as the OD: the aft end is the one that meets the tube below.
         { ...odCol, head: withUnit(t('prop.aftDiameter')), w: 'w-28' },
         lenCol,
+        massCol,
         material,
         notes,
       ];
@@ -249,7 +272,7 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
     case 'bulkhead':
       return [...fitCol, ...ident, odCol, thickCol, material, notes];
     case 'nosecone':
-      return [...fitCol, ...ident, shapeCol, odCol, lenCol, material, notes];
+      return [...fitCol, ...ident, shapeCol, odCol, lenCol, massCol, material, notes];
     case 'parachute':
       return [
         ...ident,
@@ -260,15 +283,30 @@ function columnsFor(type: ComponentType, u: Units, t: (k: string) => string, ran
           sort: 'cd',
           num: true,
           w: 'w-24',
-          // A missing Cd shows the applied default in parentheses, so it does not read as manufacturer data.
           cell: (r) =>
             r.part.type === 'parachute'
               ? r.part.cd == null
                 ? `(${fmtNum(KERNEL_DEFAULTS.parachute.cd, 2)})`
                 : fmtNum(r.part.cd, 2)
               : NO_VALUE,
-          title: (r) => (r.part.type === 'parachute' && r.part.cd == null ? t('picker.cdDefault') : ''),
+          title: (r) => (noCd(r) ? t('picker.cdDefault') : ''),
         },
+        {
+          key: 'cdA',
+          head: colWithUnit(t('picker.colCdA'), u.sym('area')),
+          sort: 'cdA',
+          num: true,
+          w: 'w-24',
+          cell: (r) => {
+            const cdA = parachuteCdA(r.part);
+            if (cdA == null) return NO_VALUE;
+            return noCd(r) ? `(${u.fmt('area', cdA)})` : u.fmt('area', cdA);
+          },
+          title: (r) => (noCd(r) ? t('picker.cdADefault') : ''),
+        },
+        packed('packedLength'),
+        packed('packedDiameter'),
+        massCol,
         notes,
       ];
   }
@@ -299,6 +337,7 @@ function PickerDialog({
   const catType = catalogTypeFor(type);
   const ranked = useMemo(() => queryComponents(all, q, type, fit), [all, q, type, fit]);
   const shown = ranked.slice(0, ROW_CAP);
+  const sizeRows = useMemo(() => all.map((part) => ({ part, fit: null })), [all]);
   const baseCols = useMemo(() => columnsFor(catType, u, t, canFit), [catType, u, t, canFit]);
   const [delErr, setDelErr] = useState<string | null>(null);
   const remove = async (p: Component) => {
@@ -357,7 +396,7 @@ function PickerDialog({
         </div>
       }
     >
-      <PickerTable cols={cols} shown={shown} q={q} set={set} current={current} onApply={onApply} />
+      <PickerTable cols={cols} shown={shown} all={sizeRows} q={q} set={set} current={current} onApply={onApply} />
     </Dialog>
   );
 }

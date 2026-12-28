@@ -1,6 +1,8 @@
 import type { ComponentNode, RocketTree } from '../../engine/types';
 import { finPlanformMm, profileMm, type Pt } from './reportGeometry';
+import { cuttableFin } from '../../tree/finOutlineCheck';
 import { finMountOf } from '../../tree/finPlanform';
+import { enclosingCopies } from '../../tree/instanceCopies';
 import { profileEnds } from '../../tree/shapeProfile';
 import { noseConeAftRadius } from '../../tree/nodeProps';
 import { fmtNum, partLabel } from '../../i18n/format';
@@ -45,8 +47,13 @@ export function writeTemplatesSection(
 
 function writeFinTemplates(p: PdfPage, tree: RocketTree, finSets: ComponentNode[]): void {
   for (const n of finSets) {
-    const f = finPlanformMm(n, finMountOf(tree, String(n.id)));
-    template(p, `${partLabel(p.t, n)} × ${f.count}`, f.pts, outlineBox(f.pts));
+    const mount = finMountOf(tree, String(n.id));
+    // The cut file's rule: no template for an outline that touches or crosses itself, or encloses nothing.
+    if (!cuttableFin(n, mount)) continue;
+    const f = finPlanformMm(n, mount);
+    // Cut once per fin of every copy of the pod sets, boosters and clustered tubes it sits in.
+    const count = f.count * enclosingCopies(tree, String(n.id));
+    template(p, `${partLabel(p.t, n)} × ${count}`, f.pts, outlineBox(f.pts));
   }
 }
 

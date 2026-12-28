@@ -1,5 +1,5 @@
 {
-  "source": "mmrocket-sim nozzles.json (2026-12-10): Blocks with exitSource \"measured\" use Mountain Man Rockets' own caliper measurements, and all other blocks use manufacturer documents from AeroTech / RCS Rocket Motor Components and Loki Research.",
+  "source": "mmrocket-sim nozzles.json (2026-12-25): Blocks with exitSource \"measured\" use Mountain Man Rockets' own caliper measurements, and all other blocks use manufacturer documents from AeroTech / RCS Rocket Motor Components and Loki Research.",
   "license": "GPL-3.0, from mmrocket-sim (https://github.com/mtnmanak/mmrocket-sim)",
   "motors": [
     {
@@ -7,6 +7,7 @@
       "code": "C3.4T",
       "diameter": 18,
       "exit": 0.004775,
+      "throat": 0.001854,
       "confidence": "high",
       "part": "01000-4"
     },
@@ -15,6 +16,7 @@
       "code": "D13W",
       "diameter": 18,
       "exit": 0.004775,
+      "throat": 0.001956,
       "confidence": "high",
       "part": "01000-1"
     },
@@ -23,6 +25,7 @@
       "code": "D15T",
       "diameter": 24,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01300"
     },
@@ -31,6 +34,7 @@
       "code": "D2.3T",
       "diameter": 18,
       "exit": 0.004775,
+      "throat": 0.001854,
       "confidence": "high",
       "part": "01000-4"
     },
@@ -39,6 +43,7 @@
       "code": "D24T",
       "diameter": 18,
       "exit": 0.00635,
+      "throat": 0.003048,
       "confidence": "high",
       "part": "01050"
     },
@@ -47,6 +52,7 @@
       "code": "D7-RCT",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002515,
       "confidence": "medium",
       "part": "01250-1"
     },
@@ -55,6 +61,7 @@
       "code": "D9W",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002184,
       "confidence": "high",
       "part": "01250"
     },
@@ -63,6 +70,7 @@
       "code": "E11J",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002184,
       "confidence": "high",
       "part": "01250"
     },
@@ -71,6 +79,7 @@
       "code": "E12-RCJ",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002184,
       "confidence": "high",
       "part": "01250"
     },
@@ -79,6 +88,7 @@
       "code": "E16W",
       "diameter": 29,
       "exit": 0.004826,
+      "throat": 0.002184,
       "confidence": "high",
       "part": "01250"
     },
@@ -87,6 +97,7 @@
       "code": "E18W",
       "diameter": 24,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01300"
     },
@@ -95,6 +106,7 @@
       "code": "E23T",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "medium",
       "part": "01300-1"
     },
@@ -103,6 +115,7 @@
       "code": "E28T",
       "diameter": 24,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01350"
     },
@@ -111,6 +124,7 @@
       "code": "E6-RCT",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002515,
       "confidence": "medium",
       "part": "01250-1"
     },
@@ -119,6 +133,7 @@
       "code": "E7-RCT",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002515,
       "confidence": "medium",
       "part": "01250-1"
     },
@@ -127,6 +142,7 @@
       "code": "F12J",
       "diameter": 24,
       "exit": 0.004826,
+      "throat": 0.002184,
       "confidence": "high",
       "part": "01250"
     },
@@ -135,6 +151,7 @@
       "code": "F13-RCT",
       "diameter": 32,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01400"
     },
@@ -143,6 +160,7 @@
       "code": "F16-RCJ",
       "diameter": 32,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "high",
       "part": "01400-2"
     },
@@ -151,6 +169,7 @@
       "code": "F22J",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01300"
     },
@@ -159,6 +178,7 @@
       "code": "F23-RCW-SK",
       "diameter": 32,
       "exit": 0.00795,
+      "throat": 0.00381,
       "confidence": "medium",
       "part": "01450-1"
     },
@@ -167,6 +187,7 @@
       "code": "F24W",
       "diameter": 24,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "medium",
       "part": "01300-1"
     },
@@ -175,6 +196,7 @@
       "code": "F35W",
       "diameter": 24,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "medium",
       "part": "01150-2"
     },
@@ -183,6 +205,7 @@
       "code": "F37W",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01400"
     },
@@ -191,6 +214,7 @@
       "code": "F39T",
       "diameter": 24,
       "exit": 0.00795,
+      "throat": 0.004216,
       "confidence": "medium",
       "part": "01350-2"
     },
@@ -199,6 +223,7 @@
       "code": "F40W",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003454,
       "confidence": "medium",
       "part": "01300-2"
     },
@@ -207,6 +232,7 @@
       "code": "F51NT",
       "diameter": 24,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "medium",
       "part": "01150-2"
     },
@@ -215,6 +241,7 @@
       "code": "F52T",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003962,
       "confidence": "medium",
       "part": "01350-1"
     },
@@ -223,6 +250,7 @@
       "code": "F62T",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "high",
       "part": "01400-2"
     },
@@ -231,6 +259,7 @@
       "code": "G104T",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.004369,
       "confidence": "medium",
       "part": "01450-4"
     },
@@ -239,14 +268,25 @@
       "code": "G12-RCT",
       "diameter": 32,
       "exit": 0.00635,
+      "throat": 0.002642,
       "confidence": "high",
       "part": "01400"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G125T",
+      "diameter": 29,
+      "exit": 0.011125,
+      "throat": 0.005944,
+      "confidence": "medium",
+      "part": "01912"
     },
     {
       "manufacturer": "AeroTech",
       "code": "G12ST",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003048,
       "confidence": "high",
       "part": "01400-1M"
     },
@@ -255,6 +295,7 @@
       "code": "G25W",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01450"
     },
@@ -263,6 +304,7 @@
       "code": "G33",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003175,
       "confidence": "medium",
       "part": "01300-1"
     },
@@ -271,6 +313,7 @@
       "code": "G339N",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005232,
       "confidence": "high",
       "part": "01500-2"
     },
@@ -279,6 +322,7 @@
       "code": "G53FJ",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01350"
     },
@@ -287,6 +331,7 @@
       "code": "G54W",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003454,
       "confidence": "high",
       "part": "01400-3"
     },
@@ -295,6 +340,7 @@
       "code": "G61W",
       "diameter": 38,
       "exit": 0.00635,
+      "throat": 0.003454,
       "confidence": "high",
       "part": "01400-3"
     },
@@ -303,6 +349,7 @@
       "code": "G64W",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01350"
     },
@@ -311,6 +358,7 @@
       "code": "G67R",
       "diameter": 38,
       "exit": 0.00635,
+      "throat": 0.003454,
       "confidence": "high",
       "part": "01400-3"
     },
@@ -319,6 +367,7 @@
       "code": "G69N",
       "diameter": 38,
       "exit": 0.00795,
+      "throat": 0.00795,
       "confidence": "medium",
       "part": "01400"
     },
@@ -327,22 +376,43 @@
       "code": "G71R",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003962,
       "confidence": "medium",
       "part": "01350-1"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G72DM-14A",
+      "diameter": 29,
+      "exit": 0.011125,
+      "throat": 0.003937,
+      "confidence": "medium",
+      "part": "01912"
     },
     {
       "manufacturer": "AeroTech",
       "code": "G75J",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.003962,
       "confidence": "medium",
       "part": "01450-2"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G75M",
+      "diameter": 29,
+      "exit": 0.011125,
+      "throat": 0.004572,
+      "confidence": "medium",
+      "part": "01912"
     },
     {
       "manufacturer": "AeroTech",
       "code": "G76G",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.004369,
       "confidence": "medium",
       "part": "01350-4"
     },
@@ -351,6 +421,7 @@
       "code": "G77R",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -359,14 +430,25 @@
       "code": "G79W",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.004369,
       "confidence": "medium",
       "part": "01450-4"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "G80T",
+      "diameter": 29,
+      "exit": 0.011125,
+      "throat": 0.005613,
+      "confidence": "medium",
+      "part": "01912"
     },
     {
       "manufacturer": "AeroTech",
       "code": "G8ST",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.00287,
       "confidence": "high",
       "part": "01400-5M"
     },
@@ -375,6 +457,7 @@
       "code": "H100W_DMS",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004877,
       "confidence": "high",
       "part": "01500-11"
     },
@@ -383,6 +466,7 @@
       "code": "H112J",
       "diameter": 38,
       "exit": 0.00795,
+      "throat": 0.004089,
       "confidence": "medium",
       "part": "01450-3"
     },
@@ -391,6 +475,7 @@
       "code": "H123W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -399,6 +484,7 @@
       "code": "H128W",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -407,6 +493,7 @@
       "code": "H13ST",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003404,
       "confidence": "high",
       "part": "01400-6M"
     },
@@ -415,6 +502,7 @@
       "code": "H148R",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -423,6 +511,7 @@
       "code": "H14ST",
       "diameter": 29,
       "exit": 0.00635,
+      "throat": 0.003404,
       "confidence": "high",
       "part": "01400-6M"
     },
@@ -431,6 +520,7 @@
       "code": "H165R",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -439,6 +529,7 @@
       "code": "H169WS-13",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005588,
       "confidence": "high",
       "part": "01500-4"
     },
@@ -447,6 +538,7 @@
       "code": "H170M",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -455,6 +547,7 @@
       "code": "H178DM",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -463,6 +556,7 @@
       "code": "H180W",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.00541,
       "confidence": "high",
       "part": "01500-3"
     },
@@ -471,6 +565,7 @@
       "code": "H210R",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.00541,
       "confidence": "high",
       "part": "01500-3"
     },
@@ -479,6 +574,7 @@
       "code": "H219T",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -487,6 +583,7 @@
       "code": "H220T",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -495,6 +592,7 @@
       "code": "H238T",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -503,6 +601,7 @@
       "code": "H242T",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -511,6 +610,7 @@
       "code": "H250G",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -519,6 +619,7 @@
       "code": "H268R",
       "diameter": 29,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -527,6 +628,7 @@
       "code": "H283ST-15A",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -535,6 +637,7 @@
       "code": "H669N",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -543,6 +646,7 @@
       "code": "H73J",
       "diameter": 38,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01450"
     },
@@ -551,6 +655,7 @@
       "code": "H97J",
       "diameter": 29,
       "exit": 0.00795,
+      "throat": 0.004496,
       "confidence": "medium",
       "part": "01450-5"
     },
@@ -559,6 +664,7 @@
       "code": "H999N",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -567,6 +673,7 @@
       "code": "HP-G138T",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -575,6 +682,7 @@
       "code": "HP-H115DM",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005309,
       "confidence": "high",
       "part": "01500-8"
     },
@@ -583,6 +691,7 @@
       "code": "HP-H135W",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005588,
       "confidence": "high",
       "part": "01500-4"
     },
@@ -591,6 +700,7 @@
       "code": "HP-H182R",
       "diameter": 29,
       "exit": 0.011125,
+      "throat": 0.005588,
       "confidence": "high",
       "part": "01500-4"
     },
@@ -599,6 +709,7 @@
       "code": "HP-H195NT",
       "diameter": 29,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -607,6 +718,7 @@
       "code": "HP-H45W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -615,6 +727,7 @@
       "code": "HP-H550ST",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -623,6 +736,7 @@
       "code": "HP-I140W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006147,
       "confidence": "high",
       "part": "01500-10"
     },
@@ -631,6 +745,7 @@
       "code": "HP-I205W",
       "diameter": 29,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -639,6 +754,7 @@
       "code": "HP-I280DM",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.00795,
       "confidence": "high",
       "part": "01550-1"
     },
@@ -647,6 +763,7 @@
       "code": "HP-I500T",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.011913,
       "confidence": "high",
       "part": "01550-5"
     },
@@ -655,6 +772,7 @@
       "code": "HP-I65W",
       "diameter": 54,
       "exit": 0.0127,
+      "throat": 0.006756,
       "confidence": "medium",
       "part": "01700-1"
     },
@@ -663,6 +781,7 @@
       "code": "HP-J270W",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "01550-4"
     },
@@ -671,6 +790,7 @@
       "code": "HP-J425R",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "01550-4"
     },
@@ -679,6 +799,7 @@
       "code": "HP-K535W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.012294,
       "confidence": "high",
       "part": "01670-1"
     },
@@ -687,6 +808,7 @@
       "code": "HP-L1000W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -695,6 +817,7 @@
       "code": "I115W",
       "diameter": 54,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "medium",
       "part": "01500-5"
     },
@@ -703,6 +826,7 @@
       "code": "I117FJ",
       "diameter": 54,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "medium",
       "part": "01500-5"
     },
@@ -711,6 +835,7 @@
       "code": "I1299N",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.010262,
       "confidence": "high",
       "part": "01550-X"
     },
@@ -719,6 +844,7 @@
       "code": "I154J",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -727,6 +853,7 @@
       "code": "I161W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -735,6 +862,7 @@
       "code": "I170G",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -743,6 +871,7 @@
       "code": "I175WS",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.007137,
       "confidence": "high",
       "part": "01500-15"
     },
@@ -751,6 +880,7 @@
       "code": "I195J",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -759,6 +889,7 @@
       "code": "I200W",
       "diameter": 29,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -767,6 +898,7 @@
       "code": "I211W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -775,6 +907,7 @@
       "code": "I215R",
       "diameter": 54,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "medium",
       "part": "01500-5"
     },
@@ -783,6 +916,7 @@
       "code": "I218R",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.005791,
       "confidence": "high",
       "part": "01500-5"
     },
@@ -791,6 +925,7 @@
       "code": "I225FJ",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -799,6 +934,7 @@
       "code": "I229T",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.007569,
       "confidence": "medium",
       "part": "01550-4"
     },
@@ -807,6 +943,7 @@
       "code": "I245G",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "01500-8"
     },
@@ -815,6 +952,7 @@
       "code": "I284W",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -823,6 +961,7 @@
       "code": "I285R",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -831,6 +970,7 @@
       "code": "I300T",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.00795,
       "confidence": "medium",
       "part": "01550-1"
     },
@@ -839,6 +979,7 @@
       "code": "I305FJ",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -847,6 +988,7 @@
       "code": "I327DM",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006629,
       "confidence": "high",
       "part": "01500-8"
     },
@@ -855,6 +997,7 @@
       "code": "I357T",
       "diameter": 38,
       "exit": 0.011125,
+      "throat": 0.006756,
       "confidence": "high",
       "part": "01500-6"
     },
@@ -863,6 +1006,7 @@
       "code": "I364FJ",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -871,6 +1015,7 @@
       "code": "I366R",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -879,6 +1024,7 @@
       "code": "I40N-P",
       "diameter": 38,
       "exit": 0.007341,
+      "throat": 0.003962,
       "confidence": "high",
       "part": "01600"
     },
@@ -887,6 +1033,7 @@
       "code": "I435T",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.00795,
       "confidence": "high",
       "part": "01550-1"
     },
@@ -895,6 +1042,7 @@
       "code": "I49N",
       "diameter": 38,
       "exit": 0.00795,
+      "throat": 0.003581,
       "confidence": "high",
       "part": "01450"
     },
@@ -903,6 +1051,7 @@
       "code": "I599N",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.010109,
       "confidence": "medium",
       "part": "01550-5"
     },
@@ -911,6 +1060,7 @@
       "code": "I59WN",
       "diameter": 38,
       "exit": 0.00795,
+      "throat": 0.003962,
       "confidence": "high",
       "part": "01450"
     },
@@ -919,6 +1069,7 @@
       "code": "I600R",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -927,6 +1078,7 @@
       "code": "J1265T",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -935,6 +1087,7 @@
       "code": "J1299N",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014275,
       "confidence": "high",
       "part": "01670-2"
     },
@@ -943,6 +1096,7 @@
       "code": "J135W",
       "diameter": 54,
       "exit": 0.018514,
+      "throat": 0.008184,
       "confidence": "high",
       "part": "01700-3"
     },
@@ -951,6 +1105,7 @@
       "code": "J1799N",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.01905,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -959,6 +1114,7 @@
       "code": "J180T",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.008913,
       "confidence": "high",
       "part": "01700-2"
     },
@@ -967,6 +1123,7 @@
       "code": "J250FJ",
       "diameter": 54,
       "exit": 0.018514,
+      "throat": 0.008184,
       "confidence": "high",
       "part": "01700-3"
     },
@@ -975,6 +1132,7 @@
       "code": "J250W",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.00795,
       "confidence": "high",
       "part": "01550-1"
     },
@@ -983,6 +1141,7 @@
       "code": "J275W",
       "diameter": 54,
       "exit": 0.018514,
+      "throat": 0.008184,
       "confidence": "high",
       "part": "01700-3"
     },
@@ -991,6 +1150,7 @@
       "code": "J315R",
       "diameter": 54,
       "exit": 0.018514,
+      "throat": 0.008184,
       "confidence": "high",
       "part": "01700-3"
     },
@@ -999,6 +1159,7 @@
       "code": "J340M",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -1007,6 +1168,7 @@
       "code": "J350W",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -1015,6 +1177,7 @@
       "code": "J401FJ",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.009972,
       "confidence": "high",
       "part": "01700-6"
     },
@@ -1023,6 +1186,7 @@
       "code": "J415W",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.009972,
       "confidence": "high",
       "part": "01700-6"
     },
@@ -1031,6 +1195,7 @@
       "code": "J420R",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.007391,
       "confidence": "high",
       "part": "01550"
     },
@@ -1039,6 +1204,7 @@
       "code": "J435WS",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "01550-4"
     },
@@ -1047,6 +1213,7 @@
       "code": "J450DM",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "01550-4"
     },
@@ -1055,6 +1222,7 @@
       "code": "J460T",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.010709,
       "confidence": "high",
       "part": "01700-5"
     },
@@ -1063,6 +1231,7 @@
       "code": "J500G",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -1071,6 +1240,7 @@
       "code": "J510W",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "01550-4"
     },
@@ -1079,6 +1249,7 @@
       "code": "J520W",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.011659,
       "confidence": "high",
       "part": "01550-7"
     },
@@ -1087,6 +1258,7 @@
       "code": "J540R",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.009972,
       "confidence": "high",
       "part": "01700-6"
     },
@@ -1095,6 +1267,7 @@
       "code": "J570W",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -1103,6 +1276,7 @@
       "code": "J575FJ",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -1111,6 +1285,7 @@
       "code": "J800T",
       "diameter": 54,
       "exit": 0.026563,
+      "throat": 0.01331,
       "confidence": "high",
       "part": "01700-8"
     },
@@ -1119,6 +1294,7 @@
       "code": "J825R",
       "diameter": 38,
       "exit": 0.017475,
+      "throat": 0.009119,
       "confidence": "high",
       "part": "01550-2"
     },
@@ -1127,6 +1303,7 @@
       "code": "J90W",
       "diameter": 54,
       "exit": 0.0127,
+      "throat": 0.006756,
       "confidence": "medium",
       "part": "01700-1"
     },
@@ -1135,6 +1312,7 @@
       "code": "J99N",
       "diameter": 54,
       "exit": 0.011125,
+      "throat": 0.004572,
       "confidence": "high",
       "part": "01500"
     },
@@ -1143,6 +1321,7 @@
       "code": "K1000T",
       "diameter": 75,
       "exit": 0.03432,
+      "throat": 0.015083,
       "confidence": "high",
       "part": "01750-2"
     },
@@ -1151,6 +1330,7 @@
       "code": "K1050W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014275,
       "confidence": "high",
       "part": "01670-2"
     },
@@ -1159,6 +1339,7 @@
       "code": "K1100T",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015621,
       "confidence": "medium",
       "part": "01670-3"
     },
@@ -1167,6 +1348,7 @@
       "code": "K1103X",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015621,
       "confidence": "high",
       "part": "01670-3"
     },
@@ -1175,6 +1357,7 @@
       "code": "K1275R",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014275,
       "confidence": "high",
       "part": "01670-2"
     },
@@ -1183,6 +1366,7 @@
       "code": "K1499N",
       "diameter": 75,
       "exit": 0.03432,
+      "throat": 0.016091,
       "confidence": "high",
       "part": "01750-5"
     },
@@ -1191,6 +1375,7 @@
       "code": "K1800ST-P",
       "diameter": 75,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01780-2"
     },
@@ -1199,6 +1384,7 @@
       "code": "K185W",
       "diameter": 54,
       "exit": 0.02082,
+      "throat": 0.009512,
       "confidence": "high",
       "part": "01700-9"
     },
@@ -1207,6 +1393,7 @@
       "code": "K1999N",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.018644,
       "confidence": "high",
       "part": "01800-3"
     },
@@ -1215,6 +1402,7 @@
       "code": "K2050ST",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.018237,
       "confidence": "high",
       "part": "01670-6"
     },
@@ -1223,6 +1411,7 @@
       "code": "K250W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.012294,
       "confidence": "high",
       "part": "01670-1"
     },
@@ -1231,6 +1420,7 @@
       "code": "K270W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "high",
       "part": "01670"
     },
@@ -1239,6 +1429,7 @@
       "code": "K375NW",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -1247,6 +1438,7 @@
       "code": "K400C",
       "diameter": 54,
       "exit": 0.017475,
+      "throat": 0.010262,
       "confidence": "high",
       "part": "01550-3"
     },
@@ -1255,6 +1447,7 @@
       "code": "K455NW-17",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -1263,6 +1456,7 @@
       "code": "K456DM",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "high",
       "part": "01670"
     },
@@ -1271,6 +1465,7 @@
       "code": "K458W",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.01049,
       "confidence": "high",
       "part": "01800-1"
     },
@@ -1279,6 +1474,7 @@
       "code": "K480W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014097,
       "confidence": "high",
       "part": "01670-5"
     },
@@ -1287,6 +1483,7 @@
       "code": "K513FJ",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "high",
       "part": "01670"
     },
@@ -1295,6 +1492,7 @@
       "code": "K540M",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "high",
       "part": "01670"
     },
@@ -1303,6 +1501,7 @@
       "code": "K550W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "medium",
       "part": "01670"
     },
@@ -1311,6 +1510,7 @@
       "code": "K560W",
       "diameter": 75,
       "exit": 0.027757,
+      "throat": 0.012324,
       "confidence": "high",
       "part": "01750-1"
     },
@@ -1319,6 +1519,7 @@
       "code": "K62N",
       "diameter": 54,
       "exit": 0.0127,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "ISP12-500"
     },
@@ -1327,6 +1528,7 @@
       "code": "K650T",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.015088,
       "confidence": "high",
       "part": "01800-2"
     },
@@ -1335,6 +1537,7 @@
       "code": "K680R",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.01049,
       "confidence": "high",
       "part": "01800-1"
     },
@@ -1343,6 +1546,7 @@
       "code": "K695R",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011557,
       "confidence": "high",
       "part": "01670"
     },
@@ -1351,6 +1555,7 @@
       "code": "K700W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014097,
       "confidence": "high",
       "part": "01670-5"
     },
@@ -1359,14 +1564,25 @@
       "code": "K750ST",
       "diameter": 75,
       "exit": 0.03175,
+      "throat": 0.012319,
       "confidence": "high",
       "part": "01780"
+    },
+    {
+      "manufacturer": "AeroTech",
+      "code": "K76WN-P",
+      "diameter": 54,
+      "exit": 0.015875,
+      "throat": 0.00795,
+      "confidence": "high",
+      "part": "01650-M"
     },
     {
       "manufacturer": "AeroTech",
       "code": "K780R",
       "diameter": 75,
       "exit": 0.027757,
+      "throat": 0.012324,
       "confidence": "high",
       "part": "01750-1"
     },
@@ -1375,6 +1591,7 @@
       "code": "K805G",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014275,
       "confidence": "high",
       "part": "01670-2"
     },
@@ -1383,6 +1600,7 @@
       "code": "K828FJ",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.014097,
       "confidence": "high",
       "part": "01670-5"
     },
@@ -1391,6 +1609,7 @@
       "code": "K850DM",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -1399,6 +1618,7 @@
       "code": "K990DM",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -1407,6 +1627,7 @@
       "code": "L1040DM",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1415,6 +1636,7 @@
       "code": "L1090W",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "01670-7"
     },
@@ -1423,6 +1645,7 @@
       "code": "L1150R",
       "diameter": 75,
       "exit": 0.03432,
+      "throat": 0.015083,
       "confidence": "high",
       "part": "01750-2"
     },
@@ -1431,6 +1654,7 @@
       "code": "L1170FJ",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1439,6 +1663,7 @@
       "code": "L1250DM",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1447,6 +1672,7 @@
       "code": "L1256WS",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1455,6 +1681,7 @@
       "code": "L1300R",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.015088,
       "confidence": "high",
       "part": "01800-2"
     },
@@ -1463,6 +1690,7 @@
       "code": "L1365M",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1471,6 +1699,7 @@
       "code": "L1390G",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1479,6 +1708,7 @@
       "code": "L1420R",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1487,6 +1717,7 @@
       "code": "L1500T",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.018644,
       "confidence": "high",
       "part": "01800-3M"
     },
@@ -1495,6 +1726,7 @@
       "code": "L1520T",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.018263,
       "confidence": "high",
       "part": "01770-5"
     },
@@ -1503,6 +1735,7 @@
       "code": "L1940X",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.01905,
       "confidence": "high",
       "part": "01770-6"
     },
@@ -1511,6 +1744,7 @@
       "code": "L2200G",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1519,6 +1753,7 @@
       "code": "L2500ST",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.0254,
       "confidence": "high",
       "part": "01880"
     },
@@ -1527,6 +1762,7 @@
       "code": "L339N",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.008738,
       "confidence": "high",
       "part": "01800"
     },
@@ -1535,6 +1771,7 @@
       "code": "L400W",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.0127,
       "confidence": "low",
       "part": "01800-3"
     },
@@ -1543,6 +1780,7 @@
       "code": "L850W",
       "diameter": 75,
       "exit": 0.03432,
+      "throat": 0.015083,
       "confidence": "high",
       "part": "01750-2"
     },
@@ -1551,6 +1789,7 @@
       "code": "L875DM",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1559,6 +1798,7 @@
       "code": "L900DM",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1567,6 +1807,7 @@
       "code": "L952W",
       "diameter": 98,
       "exit": 0.02286,
+      "throat": 0.015088,
       "confidence": "high",
       "part": "01800-2"
     },
@@ -1575,6 +1816,7 @@
       "code": "M1075DM",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.018644,
       "confidence": "high",
       "part": "01800-3M"
     },
@@ -1583,6 +1825,7 @@
       "code": "M1297W",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1591,6 +1834,7 @@
       "code": "M1315W",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1599,6 +1843,7 @@
       "code": "M1340W",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.018644,
       "confidence": "high",
       "part": "01800-3M"
     },
@@ -1607,6 +1852,7 @@
       "code": "M1350W",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1615,6 +1861,7 @@
       "code": "M1419W",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.02065,
       "confidence": "high",
       "part": "01800M-1"
     },
@@ -1623,6 +1870,7 @@
       "code": "M1500G",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1631,6 +1879,7 @@
       "code": "M1550R",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1639,6 +1888,7 @@
       "code": "M1600R",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.018644,
       "confidence": "high",
       "part": "01800-3M"
     },
@@ -1647,6 +1897,7 @@
       "code": "M1780NT",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019533,
       "confidence": "high",
       "part": "01770-1"
     },
@@ -1655,6 +1906,7 @@
       "code": "M1800FJ",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1663,6 +1915,7 @@
       "code": "M1845NT",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1671,6 +1924,7 @@
       "code": "M1850W",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01770-4"
     },
@@ -1679,6 +1933,7 @@
       "code": "M1939W",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1687,6 +1942,7 @@
       "code": "M2000R",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1695,6 +1951,7 @@
       "code": "M2050X-P",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.017399,
       "confidence": "high",
       "part": "01770"
     },
@@ -1703,6 +1960,7 @@
       "code": "M2100G",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1711,6 +1969,7 @@
       "code": "M2225WS",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.019837,
       "confidence": "high",
       "part": "01770-7"
     },
@@ -1719,6 +1978,7 @@
       "code": "M2400T",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.021438,
       "confidence": "high",
       "part": "01800-4(M)"
     },
@@ -1727,6 +1987,7 @@
       "code": "M2500T",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.0254,
       "confidence": "high",
       "part": "01880"
     },
@@ -1735,6 +1996,7 @@
       "code": "M4500ST",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.028575,
       "confidence": "medium",
       "part": "01880-2"
     },
@@ -1743,6 +2005,7 @@
       "code": "M6000ST",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.03335,
       "confidence": "medium",
       "part": "01880-3"
     },
@@ -1751,6 +2014,7 @@
       "code": "M650W",
       "diameter": 75,
       "exit": 0.03175,
+      "throat": 0.015088,
       "confidence": "medium",
       "part": "01780-1"
     },
@@ -1759,6 +2023,7 @@
       "code": "M685W",
       "diameter": 75,
       "exit": 0.031212,
+      "throat": 0.015933,
       "confidence": "high",
       "part": "01750-6"
     },
@@ -1767,6 +2032,7 @@
       "code": "M750W",
       "diameter": 98,
       "exit": 0.045791,
+      "throat": 0.016708,
       "confidence": "high",
       "part": "01850-1"
     },
@@ -1775,6 +2041,7 @@
       "code": "N1000W",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.019837,
       "confidence": "high",
       "part": "01800-6(M)"
     },
@@ -1783,6 +2050,7 @@
       "code": "N1975W-PS",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.0254,
       "confidence": "medium",
       "part": "01880"
     },
@@ -1791,6 +2059,7 @@
       "code": "N2000W",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.0254,
       "confidence": "high",
       "part": "01800-5(M)"
     },
@@ -1799,6 +2068,7 @@
       "code": "N2220DM",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.0254,
       "confidence": "high",
       "part": "01880"
     },
@@ -1807,6 +2077,7 @@
       "code": "N2700W-PS",
       "diameter": 75,
       "exit": 0.047625,
+      "throat": 0.023825,
       "confidence": "high",
       "part": "01770-8"
     },
@@ -1815,6 +2086,7 @@
       "code": "N3300R",
       "diameter": 98,
       "exit": 0.04445,
+      "throat": 0.0254,
       "confidence": "high",
       "part": "01800-5(M)"
     },
@@ -1823,6 +2095,7 @@
       "code": "N4000W-PS",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.030963,
       "confidence": "medium",
       "part": "01880-4"
     },
@@ -1831,6 +2104,7 @@
       "code": "O5500X-PS",
       "diameter": 98,
       "exit": 0.06952,
+      "throat": 0.03335,
       "confidence": "medium",
       "part": "01880-3"
     },
@@ -1839,6 +2113,7 @@
       "code": "G66-LR",
       "diameter": 38,
       "exit": 0.011938,
+      "throat": 0.00397,
       "confidence": "high",
       "part": "#10"
     },
@@ -1847,6 +2122,7 @@
       "code": "G70-CT",
       "diameter": 38,
       "exit": 0.011938,
+      "throat": 0.00397,
       "confidence": "high",
       "part": "#10"
     },
@@ -1855,6 +2131,7 @@
       "code": "G80-LW",
       "diameter": 38,
       "exit": 0.011938,
+      "throat": 0.00397,
       "confidence": "high",
       "part": "#10"
     },
@@ -1863,6 +2140,7 @@
       "code": "H100-SF",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1871,6 +2149,7 @@
       "code": "H125-CT",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1879,6 +2158,7 @@
       "code": "H144-LW",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1887,6 +2167,7 @@
       "code": "H160-LB",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1895,6 +2176,7 @@
       "code": "H90-LR",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1903,6 +2185,7 @@
       "code": "HP-G69-SF",
       "diameter": 38,
       "exit": 0.011938,
+      "throat": 0.00397,
       "confidence": "high",
       "part": "#10"
     },
@@ -1911,6 +2194,7 @@
       "code": "HP-G94-IB",
       "diameter": 38,
       "exit": 0.011938,
+      "throat": 0.00397,
       "confidence": "medium",
       "part": "#10"
     },
@@ -1919,6 +2203,7 @@
       "code": "I110-LW",
       "diameter": 38,
       "exit": 0.016002,
+      "throat": 0.00635,
       "confidence": "high",
       "part": "#16"
     },
@@ -1927,6 +2212,7 @@
       "code": "I210-LR",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.007541,
       "confidence": "high",
       "part": "#19"
     },
@@ -1935,6 +2221,7 @@
       "code": "I316-SF",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.007541,
       "confidence": "high",
       "part": "#19"
     },
@@ -1943,6 +2230,7 @@
       "code": "I377-CT",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.007541,
       "confidence": "high",
       "part": "#19"
     },
@@ -1951,6 +2239,7 @@
       "code": "I405-LW",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.007541,
       "confidence": "high",
       "part": "#19"
     },
@@ -1959,6 +2248,7 @@
       "code": "I426LB",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "high",
       "part": "#22"
     },
@@ -1967,6 +2257,7 @@
       "code": "I430-LB",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.007541,
       "confidence": "high",
       "part": "#19"
     },
@@ -1975,6 +2266,7 @@
       "code": "J-326-LR",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "medium",
       "part": "#22"
     },
@@ -1983,6 +2275,7 @@
       "code": "J1000-LW",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.011112,
       "confidence": "medium",
       "part": "#28"
     },
@@ -1991,6 +2284,7 @@
       "code": "J1026CT",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.011112,
       "confidence": "high",
       "part": "#28"
     },
@@ -1999,6 +2293,7 @@
       "code": "J175-LW",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "#24"
     },
@@ -2007,6 +2302,7 @@
       "code": "J300LR",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "medium",
       "part": "#24"
     },
@@ -2015,6 +2311,7 @@
       "code": "J320-LR",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "high",
       "part": "#22"
     },
@@ -2023,6 +2320,7 @@
       "code": "J350-SF",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "#24"
     },
@@ -2031,6 +2329,7 @@
       "code": "J396-SF",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "high",
       "part": "#22"
     },
@@ -2039,6 +2338,7 @@
       "code": "J474-CT",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.011112,
       "confidence": "high",
       "part": "#28"
     },
@@ -2047,6 +2347,7 @@
       "code": "J525-LW",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "#24"
     },
@@ -2055,6 +2356,7 @@
       "code": "J528-LW",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "high",
       "part": "#22"
     },
@@ -2063,6 +2365,7 @@
       "code": "J650-SF",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.011112,
       "confidence": "high",
       "part": "#28"
     },
@@ -2071,6 +2374,7 @@
       "code": "J670LB",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "medium",
       "part": "#24"
     },
@@ -2079,6 +2383,7 @@
       "code": "J712-LB",
       "diameter": 38,
       "exit": 0.019812,
+      "throat": 0.008733,
       "confidence": "high",
       "part": "#22"
     },
@@ -2087,6 +2392,7 @@
       "code": "J820-LW",
       "diameter": 54,
       "exit": 0.0254,
+      "throat": 0.009525,
       "confidence": "high",
       "part": "#24"
     },
@@ -2095,6 +2401,7 @@
       "code": "K1127-LB",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.011112,
       "confidence": "high",
       "part": "#28"
     },
@@ -2103,6 +2410,7 @@
       "code": "K250-LW",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011509,
       "confidence": "high",
       "part": "#29"
     },
@@ -2111,6 +2419,7 @@
       "code": "K350-LW",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.01667,
       "confidence": "high",
       "part": "#42"
     },
@@ -2119,6 +2428,7 @@
       "code": "K527LR",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011509,
       "confidence": "medium",
       "part": "#29"
     },
@@ -2127,6 +2437,7 @@
       "code": "K627LR",
       "diameter": 38,
       "exit": 0.02286,
+      "throat": 0.009921,
       "confidence": "high",
       "part": "#25"
     },
@@ -2135,6 +2446,7 @@
       "code": "K690-SF",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011509,
       "confidence": "high",
       "part": "#29"
     },
@@ -2143,6 +2455,7 @@
       "code": "K830-SF",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.01667,
       "confidence": "high",
       "part": "#42"
     },
@@ -2151,6 +2464,7 @@
       "code": "K960-LW",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.011509,
       "confidence": "high",
       "part": "#29"
     },
@@ -2159,6 +2473,7 @@
       "code": "L1040LR",
       "diameter": 54,
       "exit": 0.03363,
+      "throat": 0.012573,
       "confidence": "high",
       "part": "54/2800 single-use (L1040LR)"
     },
@@ -2167,6 +2482,7 @@
       "code": "L1400-LW",
       "diameter": 54,
       "exit": 0.03175,
+      "throat": 0.01667,
       "confidence": "high",
       "part": "#42"
     },
@@ -2175,6 +2491,7 @@
       "code": "L1482-LB",
       "diameter": 76,
       "exit": 0.0381,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "#40"
     },
@@ -2183,6 +2500,7 @@
       "code": "L2050LW",
       "diameter": 54,
       "exit": 0.040462,
+      "throat": 0.020955,
       "confidence": "high",
       "part": "54/4000 single-use (L2050LW)"
     },
@@ -2191,6 +2509,7 @@
       "code": "L480-LR",
       "diameter": 76,
       "exit": 0.0381,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "#40"
     },
@@ -2199,6 +2518,7 @@
       "code": "L780-SF",
       "diameter": 76,
       "exit": 0.0381,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "#40"
     },
@@ -2207,6 +2527,7 @@
       "code": "L840CT",
       "diameter": 76,
       "exit": 0.0381,
+      "throat": 0.015875,
       "confidence": "medium",
       "part": "#40"
     },
@@ -2215,6 +2536,7 @@
       "code": "L930-LW",
       "diameter": 76,
       "exit": 0.0381,
+      "throat": 0.015875,
       "confidence": "high",
       "part": "#40"
     },
@@ -2223,6 +2545,7 @@
       "code": "M1200-SF",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.020637,
       "confidence": "high",
       "part": "#52"
     },
@@ -2231,6 +2554,7 @@
       "code": "M1378LR",
       "diameter": 54,
       "exit": 0.039675,
+      "throat": 0.016713,
       "confidence": "high",
       "part": "54/4000 single-use (M1378LR)"
     },
@@ -2239,6 +2563,7 @@
       "code": "M1650LC",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.020637,
       "confidence": "medium",
       "part": "#52"
     },
@@ -2247,6 +2572,7 @@
       "code": "M1882-LW",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.020637,
       "confidence": "high",
       "part": "#52"
     },
@@ -2255,6 +2581,7 @@
       "code": "M1969SF",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.022225,
       "confidence": "high",
       "part": "#56"
     },
@@ -2263,6 +2590,7 @@
       "code": "M2550-LB",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.020637,
       "confidence": "high",
       "part": "#52"
     },
@@ -2271,6 +2599,7 @@
       "code": "M3000-LW",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.022225,
       "confidence": "high",
       "part": "#56"
     },
@@ -2279,6 +2608,7 @@
       "code": "M3464LB",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.022225,
       "confidence": "high",
       "part": "#56"
     },
@@ -2287,6 +2617,7 @@
       "code": "M900-LR",
       "diameter": 76,
       "exit": 0.046177,
+      "throat": 0.020637,
       "confidence": "high",
       "part": "#52"
     }

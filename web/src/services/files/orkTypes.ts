@@ -26,6 +26,11 @@ export interface OrkMotorRef {
   digest?: string;
   diameter: number;
   length: number;
+  /**
+   * m: the case size the file states, each absent when missing or unreadable. Desktop's MotorHandler reads those as
+   * NaN, and its description match (ThrustCurveMotorSetDatabase.findMotors) then skips that test.
+   */
+  stated?: { diameter?: number; length?: number };
   delay: number;
   /** m: the configuration's own exit for this motor (`<motor><nozzleexitdiameter>`); absent when it states none. */
   nozzleExitDiameter?: number;

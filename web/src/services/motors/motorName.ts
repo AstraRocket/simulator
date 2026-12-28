@@ -19,3 +19,10 @@ export function motorDesignation(spec: Pick<MotorSpec, 'designation' | 'code' | 
   if (!spec.designation) return '';
   return `${motorName(spec)}-${delayString(spec.ejectionDelay)}`;
 }
+
+/** Either name may hold the other ("Estes" and "Estes Industries"); case and padding are ignored. */
+export function sameMaker(catalogMaker: string, asked: string): boolean {
+  const got = catalogMaker.toLowerCase();
+  const want = asked.trim().toLowerCase();
+  return got === want || got.includes(want) || want.includes(got);
+}

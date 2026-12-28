@@ -1,6 +1,7 @@
 import type { ComponentNode, RocketTree } from '../../engine/types';
 import { countOf, kernelCountOf, num } from '../../tree/nodeProps';
 import { finCutContour, finMountOf, finRootPoints, type FinParent } from '../../tree/finPlanform';
+import { cuttableFin } from '../../tree/finOutlineCheck';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import {
   nodeContext,
@@ -12,6 +13,7 @@ import {
   type Tube,
 } from '../../tree/discGeometry';
 import { parentStartOf } from '../../tree/axialRebase';
+import { enclosingCopies } from '../../tree/instanceCopies';
 import type { Translate } from '../../i18n/keyedError';
 import { englishText } from '../../i18n/englishText';
 
@@ -67,8 +69,10 @@ function dedupe(pts: Pt[]): Pt[] {
   return out;
 }
 
-function finPart(node: ComponentNode, parent: FinParent, l: LabelText): Part | null {
+function finPart(node: ComponentNode, parent: FinParent, l: LabelText, enclosingCopies: number): Part | null {
   // `root` is the kernel's root chord, not the furthest-aft point (overhanging fins).
+  // The 3D print's rule: an outline that touches or crosses itself, or encloses nothing, is not a part.
+  if (!cuttableFin(node, parent)) return null;
   const contour = finCutContour(node, parent);
   if (!contour) return null;
   const outline = dedupe(contour.map(([x, y]) => ({ x, y })));
@@ -92,7 +96,7 @@ function finPart(node: ComponentNode, parent: FinParent, l: LabelText): Part | n
   );
   // `reduce`, not a spread: a long outline spread into Math.max can overflow the stack.
   const span = outline.reduce((m, p) => (p.y > m ? p.y : m), -Infinity);
-  const count = countOf(node, 'finCount', COMPONENT_DEFAULTS.finset.finCount);
+  const count = countOf(node, 'finCount', COMPONENT_DEFAULTS.finset.finCount) * enclosingCopies;
   const thickness = num(node, 'thickness', COMPONENT_DEFAULTS.finset.thickness);
   const labels = [
     count ? l('export.dxf.cutCount', { name: node.name || label, qty: count }) : node.name || label,
@@ -107,6 +111,7 @@ function discPart(
   boreR: number | null,
   label: string,
   l: LabelText,
+  enclosingCopies: number,
   holes: Hole[] | null = null,
   boreNeed: number | null = null,
 ): Part {
@@ -126,8 +131,9 @@ function discPart(
     boreR !== null && boreR > EPS && boreR < outerR - EPS
       ? l('export.dxf.discBoreDims', { diameter: dim(outerR * 2), bore: dim(boreR * 2) })
       : l('export.dxf.discDims', { diameter: dim(outerR * 2) });
-  // A repeated ring or bulkhead is cut once per copy, as a fin set's fins are.
-  const copies = kernelCountOf(node, 'instanceCount');
+  // A repeated ring or bulkhead is cut once per copy, as a fin set's fins are, and once per copy of each pod set,
+  // booster or clustered tube it sits in.
+  const copies = kernelCountOf(node, 'instanceCount') * enclosingCopies;
   const name = node.name || label;
   const labels = [copies > 1 ? l('export.dxf.cutCount', { name, qty: copies }) : name, dims];
   if (boreNeed !== null) labels.push(l('export.dxf.boreTooSmall', { bore: dim(boreNeed * 2) }));
@@ -141,6 +147,7 @@ function partForNode(
   parentStart: number,
   finParent: FinParent,
   l: LabelText,
+  enclosingCopies: number,
   holes: Hole[] | null = null,
   boreNeed: number | null = null,
 ): Part | null {
@@ -149,9 +156,9 @@ function partForNode(
     case 'ellipticalfinset':
     case 'freeformfinset':
       // Tab height clamps to the parent's outer radius, not its bore (FinSet.getMaxTabHeight).
-      return finPart(node, finParent, l);
+      return finPart(node, finParent, l, enclosingCopies);
     case 'bulkhead':
-      return discPart(node, plateOuter(node, enclosing), null, l('export.dxf.bulkhead'), l);
+      return discPart(node, plateOuter(node, enclosing), null, l('export.dxf.bulkhead'), l, enclosingCopies);
     case 'centeringring': {
       const outer = plateOuter(node, enclosing);
       return discPart(
@@ -160,6 +167,7 @@ function partForNode(
         statedOrRingBore(node, parent, outer, parentStart),
         l('export.dxf.centeringring'),
         l,
+        enclosingCopies,
         holes,
         boreNeed,
       );
@@ -335,6 +343,7 @@ export function componentToDxf(tree: RocketTree, nodeId: string, t: Translate = 
     ctx.parent ? parentStartOf(tree, ctx.parent) : 0,
     finMountOf(tree, nodeId),
     labelText(t),
+    enclosingCopies(tree, nodeId),
     ringHolesIn(tree, ctx),
     ringBoreNeedIn(tree, nodeId),
   );

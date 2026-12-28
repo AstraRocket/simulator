@@ -189,6 +189,51 @@ describe('the text layer', () => {
     expect(texts(componentToDxf(tree, 'cr')!)[0]).toBe('Centering ring');
   });
 
+  it('cuts no fin whose outline crosses itself, as the 3D print refuses it', () => {
+    const crossed = JSON.parse(JSON.stringify(tree)) as RocketTree;
+    const body = crossed.components[0]!.children![1]!;
+    body.children!.push({
+      type: 'freeformfinset',
+      id: 'bowtie',
+      finCount: 3,
+      thickness: 0.003,
+      points: [
+        [0, 0],
+        [0.06, 0.04],
+        [0.02, 0.04],
+        [0.06, 0],
+      ],
+    } as never);
+    expect(componentToDxf(crossed, 'bowtie')).toBeNull();
+  });
+
+  it('counts every copy of the pod set a part sits in', () => {
+    const podded = JSON.parse(JSON.stringify(tree)) as RocketTree;
+    const body = podded.components[0]!.children![1]!;
+    body.children!.push({
+      type: 'podset',
+      id: 'pods',
+      instanceCount: 3,
+      radiusOffset: 0.03,
+      children: [
+        {
+          type: 'bodytube',
+          id: 'podTube',
+          length: 0.1,
+          outerRadius: 0.01,
+          thickness: 0.0005,
+          children: [
+            { type: 'trapezoidfinset', id: 'podFins', finCount: 3, rootChord: 0.03, tipChord: 0.02, height: 0.02 },
+            { type: 'bulkhead', id: 'podBh', length: 0.003 },
+          ],
+        },
+      ],
+    } as never);
+    expect(texts(componentToDxf(podded, 'podFins')!)[0]).toBe('Trapezoidal fin (cut 9)');
+    expect(texts(componentToDxf(podded, 'podBh')!)[0]).toBe('Bulkhead (cut 3)');
+    expect(texts(componentToDxf(podded, 'fins')!)[0]).toBe('Trapezoidal fin (cut 4)');
+  });
+
   it("writes the caller's language, accents folded to ASCII", async () => {
     await i18n.changeLanguage('fr');
     const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');

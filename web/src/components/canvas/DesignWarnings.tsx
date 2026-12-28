@@ -7,6 +7,7 @@ import { componentName, kernelComponentName, warningText } from '../../services/
 import { treeRecoveryDensityOutliers } from '../../services/design/recoveryDensity';
 import { tooWideMotors } from '../../services/design/motorWidth';
 import { blockedMotors } from '../../services/design/motorBlocked';
+import { bayMisfits, type BayMisfit } from '../../services/design/bayFit';
 import { hairlineTubeFins } from '../../services/design/requiredComponent';
 import { fmtNum } from '../../i18n/format';
 import { importNoteText } from '../../services/files/importNote';
@@ -32,6 +33,7 @@ export function DesignWarnings() {
   const wide = useMemo(() => tooWideMotors(tree, configs), [tree, configs]);
   const blocked = useMemo(() => blockedMotors(tree, configs), [tree, configs]);
   const hairlineFins = useMemo(() => hairlineTubeFins(tree), [tree]);
+  const misfits = useMemo(() => bayMisfits(tree), [tree]);
   const sizeNotes = useWorkspaceStore((s) => s.sizeNotes);
   const dismissSizeNote = useWorkspaceStore((s) => s.dismissSizeNote);
   const { acks, acknowledge, unacknowledge } = useWarningAcks();
@@ -78,6 +80,11 @@ export function DesignWarnings() {
       const id = `design:blocked:${node.id as string}:${designation}:${blocker.id as string}`;
       return { text, ack: { id, level: 1, value: overlapM, margin: 0.0005, text } };
     }),
+    ...misfits.map((m) => {
+      const { text, id, value } = misfitText(m);
+      // Meters: half a millimeter further out brings it back.
+      return { text, ack: { id, level: 1, value, margin: 0.0005, text } };
+    }),
     ...hairlineFins.map((part) =>
       plain(
         `design:thin:${part.id as string}`,
@@ -85,6 +92,43 @@ export function DesignWarnings() {
       ),
     ),
   ];
+  function misfitText(m: BayMisfit): { text: string; id: string; value: number } {
+    const part = componentName(kernelComponentName(m.node), t);
+    const key = `design:bay:${m.kind}:${m.node.id as string}`;
+    switch (m.kind) {
+      case 'wide':
+        return {
+          text: t('design.packedTooWide', {
+            part,
+            parent: componentName(kernelComponentName(m.parent), t),
+            diameter: u.fmtSym('length', m.diameterM),
+            bore: u.fmtSym('length', m.boreM),
+          }),
+          id: key,
+          value: m.diameterM - m.boreM,
+        };
+      case 'past':
+        return {
+          text: t('design.packedPastEnd', {
+            part,
+            parent: componentName(kernelComponentName(m.parent), t),
+            over: u.fmtSym('length', m.overM),
+          }),
+          id: key,
+          value: m.overM,
+        };
+      case 'overlap':
+        return {
+          text: t('design.packedOverlaps', {
+            part,
+            blocker: componentName(kernelComponentName(m.blocker), t),
+            overlap: u.fmtSym('length', m.overlapM),
+          }),
+          id: `${key}:${m.blocker.id as string}`,
+          value: m.overlapM,
+        };
+    }
+  }
   const count = entries.length + changed.length;
   if (!count) return null;
   const isFolded = (e: Entry) => !!e.ack && isAcknowledged(acks, e.ack);

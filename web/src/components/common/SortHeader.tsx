@@ -1,16 +1,18 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 export function SortHeader({
   active = false,
   dir = 1,
   onSort,
   className = '',
+  style,
   children,
 }: {
   active?: boolean;
   dir?: 1 | -1;
   onSort?: () => void;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
@@ -18,6 +20,7 @@ export function SortHeader({
       scope="col"
       aria-sort={onSort ? (!active ? 'none' : dir === 1 ? 'ascending' : 'descending') : undefined}
       className={className}
+      style={style}
     >
       {onSort ? (
         <button

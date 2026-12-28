@@ -24,7 +24,7 @@ The UI is **responsive**: the workbench has six tabs (Design Â· Configurations Â
 - **Flight charts**: altitude, velocity, acceleration, Mach, thrust, mass, drag, and stability over time - with per-stage trajectory overlays for staged flights.
 
 **Plan the flight**
-- **Flight configurations**, as in OpenRocket: a motor per mount with its ignition, deployment and separation per configuration, and which stages fly. A plugged motor that leaves a chute or an upper stage with no charge to fire it is flagged before you run.
+- **Flight configurations**, as in OpenRocket: a motor per mount with its ignition, deployment and separation per configuration, and which stages fly. A plugged motor that leaves a chute or an upper stage with no charge to fire it is flagged before you run. So is a motor that waits on a stage below with no motor that lights, and a stage set to separate on a motor event that cannot come.
 - **Optimizer** (OpenRocket's general optimization), a **motor guide** that flies a shortlist of motors side by side, and a **drift sweep** over wind speed and heading.
 - **Benchtop**: fly a kit or a rocket you have not designed from what you can measure on the bench (size, weight, balance point, motor mount, fins, parachute), to answer "how high on this motor?" or "which motors suit it?", then open it as a design.
 - **Tools**: landing estimate from the forecast wind and terrain, parachute sizing, fin flutter, ejection charge sizing, the motor dashboard, and a Photo Studio for renders of your rocket.

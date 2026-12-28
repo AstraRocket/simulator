@@ -27,6 +27,7 @@ import { warmSimWorker } from '../engine/simClient';
 import { appName, defaultDesignName } from '../services/app/appInfo';
 import { defaultStageName } from '../services/design/orkTree';
 import { onPartClipboard } from '../services/storage/partClipboard';
+import { savingFile } from '../services/files/saveFile';
 
 export const REBUILD_DEBOUNCE_MS = 150;
 
@@ -179,7 +180,9 @@ export function useWorkspaceEffects() {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       flush();
       const s = useWorkspaceStore.getState();
-      if (!hydrated.current || s.storageNotices.save === null || unchangedSinceWrite(s)) return;
+      // Leaving closes an open save dialog or cuts a file being written short.
+      const unwritten = hydrated.current && s.storageNotices.save !== null && !unchangedSinceWrite(s);
+      if (!unwritten && !savingFile()) return;
       e.preventDefault();
       // Chrome before 119 and older Safari ask only when this is set.
       e.returnValue = '';

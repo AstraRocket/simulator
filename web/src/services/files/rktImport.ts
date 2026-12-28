@@ -2,7 +2,7 @@ import i18n from '../../i18n';
 import type { ComponentNode, ComponentType } from '../../engine/types';
 import { syncAutoRadii } from '../design/autoRadius';
 import { settleImported } from '../design/sizeRules';
-import { defaultStageName, freshId } from '../design/orkTree';
+import { defaultStageName, freshId, type LaunchConditions } from '../design/orkTree';
 import { xmlText as text } from './xmlUtil';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
 import { clampCount, finiteNum } from './ork/numbers';
@@ -886,7 +886,8 @@ export function importRkt(data: ArrayBuffer | string): OrkImportResult {
   const notes = [...ctx.notes];
   notes.push(...ignoredNotes(ctx.ignored));
   for (const d of ctx.dropped) notes.push(keyedNote(d));
-  notes.push(keyedNote('importNote.rocksimNoMotors'));
+  const launch = rocksimLaunch(doc);
+  notes.push(keyedNote(launch ? 'importNote.rocksimNoMotorsGuide' : 'importNote.rocksimNoMotors'));
   const grounding: OrkFlightConfig | null = ctx.removed.length
     ? defaultOrkConfig({ grounded: [...ctx.removed] })
     : null;
@@ -899,5 +900,18 @@ export function importRkt(data: ArrayBuffer | string): OrkImportResult {
     chosenConfigId: grounding?.id ?? null,
     ignored: [...ctx.ignored],
     notes,
+    ...(launch ? { launch } : {}),
   };
+}
+
+/**
+ * The launch guide length of the file's first simulation, in millimeters on disk, as desktop OpenRocket's importer
+ * sets each simulation's rod length (SimulationResultsHandler.setLaunchConditions). The design-level
+ * `LaunchGuideLength` is RockSim's default for new simulations, which desktop does not read either. A length that is
+ * not a positive number is left out.
+ */
+function rocksimLaunch(doc: Document): Partial<LaunchConditions> | undefined {
+  const sim = doc.querySelector('RockSimDocument > SimulationResultsList > SimulationResults');
+  const mm = sim ? num(sim, 'LaunchGuideLen') : undefined;
+  return mm !== undefined && mm > 0 ? { launchRodLengthM: mm / 1000 } : undefined;
 }

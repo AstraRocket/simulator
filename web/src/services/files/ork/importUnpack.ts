@@ -8,6 +8,7 @@ import {
   MAX_GZIP_MEMBERS,
 } from './importLimits';
 import { KeyedError } from '../../../i18n/keyedError';
+import { storedPointStripper } from './storedPoints';
 
 export type OrkArchive = {
   xml: string;
@@ -61,14 +62,11 @@ function stallGuard(push: (chunk: Uint8Array, final: boolean) => void) {
   };
 }
 
-function gunzipCapped(bytes: Uint8Array): Uint8Array {
-  const chunks: Uint8Array[] = [];
-  let total = 0;
+function gunzipCapped(bytes: Uint8Array, strip = false): Uint8Array {
+  const sink = memberSink(strip, () => {});
   const stream = new Gunzip((chunk) => {
     if (chunk.length) guard.produced();
-    total += chunk.length;
-    if (total > MAX_ARCHIVE_ENTRY_BYTES) throw new KeyedError('errors.file.archiveTooLarge');
-    chunks.push(chunk);
+    sink.push(chunk);
   });
   let members = 1;
   stream.onmember = () => {
@@ -76,7 +74,54 @@ function gunzipCapped(bytes: Uint8Array): Uint8Array {
   };
   const guard = stallGuard((chunk, final) => stream.push(chunk, final));
   feed(guard.push, bytes);
-  return joined(chunks);
+  return sink.result();
+}
+
+/**
+ * One member's inflated bytes, held to MAX_ARCHIVE_ENTRY_BYTES; `count` sees what is kept, for the archive's total.
+ * With `strip` the stored flight points are left out as it inflates (`storedPointStripper`), for a design too large
+ * to read whole. Stripping that leaves out nothing refuses it as before.
+ */
+function memberSink(strip: boolean, count: (kept: Uint8Array) => void) {
+  if (strip) {
+    const stripper = storedPointStripper();
+    return {
+      push: (data: Uint8Array) => stripper.push(data),
+      result: () => {
+        const kept = stripper.finish();
+        if (!kept) throw new KeyedError('errors.file.archiveTooLarge');
+        count(kept);
+        return kept;
+      },
+    };
+  }
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  return {
+    push: (data: Uint8Array) => {
+      size += data.length;
+      if (size > MAX_ARCHIVE_ENTRY_BYTES) throw new KeyedError('errors.file.archiveTooLarge');
+      count(data);
+      chunks.push(data);
+    },
+    result: () => joined(chunks),
+  };
+}
+
+const isTooLarge = (e: unknown): boolean => e instanceof KeyedError && e.key === 'errors.file.archiveTooLarge';
+
+/** First as it is, so a design under the caps reads byte for byte; then without its stored flight points. */
+function orStripped<T>(read: (strip: boolean) => T): T {
+  try {
+    return read(false);
+  } catch (e) {
+    if (!isTooLarge(e)) throw e;
+    try {
+      return read(true);
+    } catch (again) {
+      throw again instanceof KeyedError ? again : e;
+    }
+  }
 }
 
 class GuardedInflate implements UnzipDecoder {
@@ -98,50 +143,45 @@ class GuardedInflate implements UnzipDecoder {
  * A file cut off inside a later member streams without an error and without that member, so a
  * streamed read counts only when the directory is there and names as many members.
  */
-function unzipCapped(bytes: Uint8Array): Map<string, Uint8Array> {
+function unzipCapped(bytes: Uint8Array, strip = false): Map<string, Uint8Array> {
   try {
-    const streamed = unzipStreaming(bytes);
+    const streamed = unzipStreaming(bytes, strip);
     if (streamed.size === directoryCount(bytes)) return streamed;
   } catch (e) {
     if (e instanceof KeyedError && e.key !== 'errors.file.archiveCorrupt') throw e;
   }
   try {
-    return unzipFromDirectory(bytes);
+    return unzipFromDirectory(bytes, strip);
   } catch (e) {
     if (e instanceof KeyedError) throw e;
     throw new KeyedError('errors.file.archiveCorrupt');
   }
 }
 
-function memberCounter() {
+/** With `strip`, the design member (`.ork`) leaves out its stored flight points. */
+function memberCounter(strip: boolean) {
   let entryCount = 0;
   let total = 0;
   return {
-    entry: () => {
+    entry: (name: string) => {
       if (++entryCount > MAX_ARCHIVE_ENTRIES) throw new KeyedError('errors.file.archiveTooManyEntries');
-      let size = 0;
-      return (data: Uint8Array) => {
-        size += data.length;
-        total += data.length;
-        if (size > MAX_ARCHIVE_ENTRY_BYTES || total > MAX_ARCHIVE_TOTAL_BYTES) {
-          throw new KeyedError('errors.file.archiveTooLarge');
-        }
-      };
+      return memberSink(strip && name.toLowerCase().endsWith('.ork'), (kept) => {
+        total += kept.length;
+        if (total > MAX_ARCHIVE_TOTAL_BYTES) throw new KeyedError('errors.file.archiveTooLarge');
+      });
     },
   };
 }
 
-function unzipStreaming(bytes: Uint8Array): Map<string, Uint8Array> {
+function unzipStreaming(bytes: Uint8Array, strip: boolean): Map<string, Uint8Array> {
   const members = new Map<string, Uint8Array>();
-  const counter = memberCounter();
+  const counter = memberCounter(strip);
   const unzip = new Unzip((file) => {
-    const count = counter.entry();
-    const chunks: Uint8Array[] = [];
+    const sink = counter.entry(file.name);
     file.ondata = (err, data, final) => {
       if (err) throw err;
-      count(data);
-      chunks.push(data);
-      if (final) members.set(file.name, joined(chunks));
+      sink.push(data);
+      if (final) members.set(file.name, sink.result());
     };
     file.start();
   });
@@ -173,14 +213,14 @@ function directoryCount(bytes: Uint8Array): number {
   return view.getUint16(endOfDirectory(view) + 10, true);
 }
 
-function unzipFromDirectory(bytes: Uint8Array): Map<string, Uint8Array> {
+function unzipFromDirectory(bytes: Uint8Array, strip: boolean): Map<string, Uint8Array> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const corrupt = () => new KeyedError('errors.file.archiveCorrupt');
   const eocd = endOfDirectory(view);
   const count = view.getUint16(eocd + 10, true);
   if (count > MAX_ARCHIVE_ENTRIES) throw new KeyedError('errors.file.archiveTooManyEntries');
   const members = new Map<string, Uint8Array>();
-  const counter = memberCounter();
+  const counter = memberCounter(strip);
   let at = view.getUint32(eocd + 16, true);
   for (let i = 0; i < count; i++) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50) throw corrupt();
@@ -197,24 +237,21 @@ function unzipFromDirectory(bytes: Uint8Array): Map<string, Uint8Array> {
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     if (start + csize > bytes.length) throw corrupt();
     const data = bytes.subarray(start, start + csize);
-    const tally = counter.entry();
-    const chunks: Uint8Array[] = [];
+    const sink = counter.entry(name);
     if (method === 0) {
-      tally(data);
-      chunks.push(data);
+      sink.push(data);
     } else if (method === 8) {
       let ended = false;
       const inflate = new GuardedInflate();
       inflate.ondata = (err, out, final) => {
         if (err) throw err;
-        tally(out);
-        chunks.push(out);
+        sink.push(out);
         if (final) ended = true;
       };
       feed((chunk, final) => inflate.push(chunk, final), data);
       if (!ended) throw corrupt();
     } else throw corrupt();
-    members.set(name, joined(chunks));
+    members.set(name, sink.result());
     at = next;
   }
   return members;
@@ -230,7 +267,7 @@ export function unpackOrk(data: ArrayBuffer | string, gunzipped = false): OrkArc
   if (!gunzipped && isGzip(bytes)) {
     let inner: Uint8Array;
     try {
-      inner = gunzipCapped(bytes);
+      inner = orStripped((strip) => gunzipCapped(bytes, strip));
     } catch (e) {
       if (e instanceof KeyedError) throw e;
       throw new KeyedError('errors.file.archiveCorrupt');
@@ -238,7 +275,7 @@ export function unpackOrk(data: ArrayBuffer | string, gunzipped = false): OrkArc
     return unpackOrk(inner.buffer.slice(inner.byteOffset, inner.byteOffset + inner.byteLength) as ArrayBuffer, true);
   }
   if (isZip(bytes)) {
-    const entries = unzipCapped(bytes);
+    const entries = orStripped((strip) => unzipCapped(bytes, strip));
     const names = [...entries.keys()];
     const named = (ext: string) => names.find((n) => n.toLowerCase().endsWith(ext));
     const entryName = named('.ork') ?? named('.rkt') ?? names[0];

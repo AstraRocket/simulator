@@ -15,6 +15,7 @@ import { flutterWarningText } from './flutterWarningText';
 import { useAeroRangeFindings } from './useAeroRangeFindings';
 import { aeroRangeWarningText } from './aeroRangeWarningText';
 import { pluggedWarningText, usePluggedFindings } from './usePluggedFindings';
+import { stagingText, useStagingFindings } from './useStagingFindings';
 import { useTranslation } from 'react-i18next';
 import { aeroTablesOf, calcMethodKey, hasAeroTables } from '../../services/flight/aeroTables';
 import type { SimPick } from '../../state/simSlice';
@@ -45,9 +46,11 @@ function WarningsButton({
   const u = useUnits();
   const flutter = useFlutterFindings(sim);
   const plugged = usePluggedFindings(sim);
+  const staging = useStagingFindings(sim);
   const aeroRange = useAeroRangeFindings(sim);
   const lines = [
     ...plugged.map((f) => pluggedWarningText(f, t)),
+    ...staging.map((f) => stagingText(f, t)),
     ...flutter.map((f) => flutterWarningText(f, t)),
     ...aeroRange.map((f) => aeroRangeWarningText(f, t)),
     ...(sim.result?.warnings ?? []).map((w) => warningText(w.message, t, (q, si) => u.fmtSym(q, si))),

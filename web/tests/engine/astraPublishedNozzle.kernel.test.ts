@@ -30,12 +30,18 @@ const withStageNozzle = (tree: RocketTree, exit: number): RocketTree => ({
   components: tree.components.map((s) => (s.type === 'stage' ? { ...s, nozzleExitDiameter: exit } : s)),
 });
 
-function design(opts: { published?: number; stageExit?: number; model?: AeroModelId } = {}): EngineDesign {
+function design(
+  opts: { published?: number; throat?: number; stageExit?: number; model?: AeroModelId } = {},
+): EngineDesign {
   astraBackend.setAeroModelDefault(opts.model ?? 'openrocket');
   const tree = opts.stageExit === undefined ? SIMPLE.tree : withStageNozzle(SIMPLE.tree, opts.stageExit);
   const d = astraBackend.build(tree);
   for (const { mountId, motor, ignition } of SIMPLE.setup.motors) {
-    const spec: MotorSpec = opts.published === undefined ? motor : { ...motor, publishedNozzleExit: opts.published };
+    const spec: MotorSpec = {
+      ...motor,
+      ...(opts.published === undefined ? {} : { publishedNozzleExit: opts.published }),
+      ...(opts.throat === undefined ? {} : { publishedNozzleThroat: opts.throat }),
+    };
     d.setMotorById(mountId, spec);
     if (ignition) d.setMotorIgnitionById(mountId, ignition.event, ignition.delay);
   }
@@ -67,6 +73,34 @@ describe('a published nozzle exit on astra', () => {
     const typed = apogee(design({ model: 'mmrocket', stageExit: PUBLISHED }));
     const d = design({ published: PUBLISHED });
     expect(apogee(d, 'mmrocket')).toBe(typed);
+    expect(apogee(d, 'openrocket')).toBe(apogee(design()));
+  });
+});
+
+// mmrocket-sim's tail-off (v0.265): with a throat, the pressure thrust and the base relief fade as the curve's thrust
+// falls below the nozzle's separation thrust.
+describe('a published nozzle throat on astra', () => {
+  const THROAT = 0.004;
+
+  it("is ignored on OpenRocket's model: the flight is bit-identical", () => {
+    expect(apogee(design({ published: PUBLISHED, throat: THROAT }))).toBe(apogee(design()));
+  });
+
+  it('fades the flight on the MMRocket model, under a published or a typed exit', () => {
+    const published = apogee(design({ model: 'mmrocket', published: PUBLISHED }));
+    expect(apogee(design({ model: 'mmrocket', published: PUBLISHED, throat: THROAT }))).not.toBe(published);
+    const typed = apogee(design({ model: 'mmrocket', stageExit: PUBLISHED }));
+    expect(apogee(design({ model: 'mmrocket', stageExit: PUBLISHED, throat: THROAT }))).not.toBe(typed);
+  });
+
+  it('does nothing without an exit', () => {
+    expect(apogee(design({ model: 'mmrocket', throat: THROAT }))).toBe(apogee(design({ model: 'mmrocket' })));
+  });
+
+  it("follows a flight's model, set after the motor", () => {
+    const faded = apogee(design({ model: 'mmrocket', published: PUBLISHED, throat: THROAT }));
+    const d = design({ published: PUBLISHED, throat: THROAT });
+    expect(apogee(d, 'mmrocket')).toBe(faded);
     expect(apogee(d, 'openrocket')).toBe(apogee(design()));
   });
 });

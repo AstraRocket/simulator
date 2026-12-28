@@ -198,3 +198,30 @@ describe('the descent-sizing block on a staged design with no run', () => {
     expect(result.current.recoveryEstimated).toBe(true);
   });
 });
+
+describe('the descent-sizing block with a spill hole', () => {
+  const VENTED = { ...CHUTE, spillHoleDiameter: 0.1 } as unknown as ComponentNode;
+  beforeEach(() => seed());
+
+  const mainDiameter = (node: ComponentNode): number => {
+    const patches: Partial<ComponentNode>[] = [];
+    open(node, (p) => patches.push(p));
+    fireEvent.click(screen.getByRole('button', { name: 'Use the main diameter' }));
+    return (patches[0] as { diameter: number }).diameter;
+  };
+
+  it("ignores the hole on OpenRocket's model, which has none", () => {
+    const plain = mainDiameter(CHUTE);
+    document.body.innerHTML = '';
+    expect(mainDiameter(VENTED)).toBe(plain);
+    expect(body()).not.toMatch(/spill hole/);
+  });
+
+  it('sizes a larger canopy that keeps the hole when the simulation flies the MMRocket model on astra', () => {
+    const plain = mainDiameter(CHUTE);
+    document.body.innerHTML = '';
+    useWorkspaceStore.setState((s) => ({ simPrefs: { ...s.simPrefs, engine: 'astra', aeroModel: 'mmrocket' } }));
+    expect(mainDiameter(VENTED)).toBeGreaterThan(plain);
+    expect(body()).toMatch(/include the .* spill hole/);
+  });
+});

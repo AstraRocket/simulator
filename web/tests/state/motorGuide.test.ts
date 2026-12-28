@@ -134,6 +134,19 @@ describe('a motor guide', () => {
     expect(st().motorGuideRun).toBeNull();
   });
 
+  it("keeps the loaded motor's own nozzle exit, and starts any other motor without one", async () => {
+    seatMotor(st().sims[0]!.name, { ...C6, nozzleExitDiameter: 0.012 });
+    const done = start([CHARGED, BARE]);
+    await flights(2);
+    expect(calls.map((c) => [seated(c).designation, seated(c).nozzleExitDiameter])).toEqual([
+      ['C6', 0.012],
+      ['C5', undefined],
+    ]);
+    calls.forEach((c) => c.settle(flight(5)));
+    await done;
+    expect(st().motorGuide?.rows.find((r) => r.spec.designation === 'C6')?.spec.nozzleExitDiameter).toBe(0.012);
+  });
+
   it('flies a motor again at its nearest charge when that differs from the probe', async () => {
     const done = start([CHARGED]);
     await flights(1);

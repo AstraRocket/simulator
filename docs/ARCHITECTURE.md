@@ -96,6 +96,12 @@ Some warnings follow from the configuration alone, by OpenRocket's own rules, so
 - The configuration editor shows those parts on the plugged motor's card, before any run.
 - `pluggedFindings(tree, config, result)` keeps the dependents the flight shows did not fire (no `RECOVERY_DEVICE_DEPLOYMENT` or `IGNITION` event from that part), and the results' **Warnings** card lists them (`usePluggedFindings`, `PluggedWarningRows`). A result read from a file names its events without part ids, so it gets none.
 
+`services/flight/stagingTriggers.ts` is the one for **staging that cannot happen**, by desktop's `IgnitionEvent` and `SeparationEvent` (desktop gives no warning; the flight runs without it):
+
+- `stagingFindings(tree, config)` first finds the motors that light, from the launch up. Launch lights a motor; Automatic lights one in the launch stage or a booster; Burnout and Ejection charge (and Automatic higher up) need a lit motor, with an unplugged charge for Ejection, in a stage whose `getUpperStage()` is the motor's own. That is the core stage below for a core stage, and the stage a booster rides on for a booster, so a booster's burnout never lights the stage above the one it rides on. A motor left unlit is named, unless lit motors below have only plugged charges (that one is `pluggedCharges`'s). A stage or booster set to separate on Ignition, Burnout or Ejection is named when no motor with its own stage number lights (or, for Ejection, all of them are plugged), and on Upper ignition when none with the number before it does. Stage numbers run in tree order over stages and boosters, ignored parts left out, as `Rocket.updateStageNumbers`.
+- The configuration editor shows them on the motor's card and under the stage's separation event.
+- `stagingFlightFindings(tree, config, result)` keeps those the flight confirms (no `IGNITION` from the mount, no `STAGE_SEPARATION` from the stage), for the **Warnings** card (`useStagingFindings`, `StagingWarningRows`) and the simulations table. A flight in which nothing lights never leaves the pad and names no parts, so only the note before flying covers it. `stagingTriggers.kernel.test.ts` checks each rule against the desktop engine's flights.
+
 The kernel decides what fires; these only read the configuration and the flight's own events, so they report rules, not numbers.
 
 ### The tools and whose numbers they show

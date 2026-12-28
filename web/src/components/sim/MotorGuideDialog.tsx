@@ -36,7 +36,7 @@ import { useLiftoffFields } from './useLiftoffFields';
 import { guideVerdict, verdictRank, type GuideIssue, type GuideVerdict } from './motorGuideIssues';
 import { colWithUnit, fmtNum, partLabel } from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
-import { motorGuideCsv, CSV_MIME } from '../../services/exports/csvExport';
+import { motorGuideCsv, guideRunNotes, CSV_MIME } from '../../services/exports/csvExport';
 import { download, exportFilename } from '../../services/files/saveFile';
 import { useIsDesktop } from '../common/useMediaQuery';
 import {
@@ -449,6 +449,7 @@ function GuideTable({
         u.all,
         t,
         launcher,
+        guideRunNotes(guide, t),
       ),
       CSV_MIME,
     );

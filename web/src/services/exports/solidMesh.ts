@@ -3,7 +3,8 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ComponentNode } from '../../engine/types';
 import { noseConeAftRadius, num, numOpt } from '../../tree/nodeProps';
 import { finCutContour, finRootChord, finSpan, mountRadius, type FinParent } from '../../tree/finPlanform';
-import { freeformPoints, partLength } from '../../tree/position';
+import { cuttableFin, isSimplePolygon } from '../../tree/finOutlineCheck';
+import { partLength } from '../../tree/position';
 import { hasShoulder, nodeOuterProfile, profileEnds, shouldersOf } from '../../tree/shapeProfile';
 import { tubeFinRadius } from '../../tree/tubefins';
 import { FIN_DEFAULTS, kernelDefault } from '../../tree/kernelDefaults';
@@ -137,43 +138,7 @@ export function makeWatertight(geo: THREE.BufferGeometry): THREE.BufferGeometry 
   return out;
 }
 
-function segmentsCross(a: [number, number], b: [number, number], c: [number, number], d: [number, number]): boolean {
-  const cross = (ox: number, oy: number, px: number, py: number) => ox * py - oy * px;
-  const d1 = cross(d[0] - c[0], d[1] - c[1], a[0] - c[0], a[1] - c[1]);
-  const d2 = cross(d[0] - c[0], d[1] - c[1], b[0] - c[0], b[1] - c[1]);
-  const d3 = cross(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]);
-  const d4 = cross(b[0] - a[0], b[1] - a[1], d[0] - a[0], d[1] - a[1]);
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
-  // Touching counts too, or a figure-8 outline extrudes into a non-manifold pinch.
-  const within = (p: [number, number], q: [number, number], r: [number, number]) =>
-    Math.min(p[0], r[0]) <= q[0] &&
-    q[0] <= Math.max(p[0], r[0]) &&
-    Math.min(p[1], r[1]) <= q[1] &&
-    q[1] <= Math.max(p[1], r[1]);
-  if (d1 === 0 && within(c, a, d)) return true;
-  if (d2 === 0 && within(c, b, d)) return true;
-  if (d3 === 0 && within(a, c, b)) return true;
-  if (d4 === 0 && within(a, d, b)) return true;
-  return false;
-}
-
-export function isSimplePolygon(pts: [number, number][]): boolean {
-  const n = pts.length;
-  if (n < 3) return false;
-  // Checked explicitly: the collinear cases below depend on exact floating-point zeros.
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      if (pts[i]![0] === pts[j]![0] && pts[i]![1] === pts[j]![1]) return false;
-    }
-  }
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      if (j === i + 1 || (i === 0 && j === n - 1)) continue; // adjacent: shares an endpoint
-      if (segmentsCross(pts[i]!, pts[(i + 1) % n]!, pts[j]!, pts[(j + 1) % n]!)) return false;
-    }
-  }
-  return true;
-}
+export { isSimplePolygon };
 
 // A lathe's radius-0 pole welds into zero-area triangles that read as non-manifold.
 function dropDegenerate(geo: THREE.BufferGeometry, areaTol = 1e-12): THREE.BufferGeometry {
@@ -267,11 +232,12 @@ export function ringSolid(
 function oneFinSolid(child: ComponentNode, parent: FinParent): THREE.BufferGeometry | null {
   // A freeform outline with no root has none; other sets fly the bridge default.
   const root = child.type === 'freeformfinset' ? finRootChord(child, 0) : finRootChord(child);
-  const height = finSpan(child);
+  // Seated: a flat strake on a boat tail spans the gap down to the body.
+  const height = finSpan(child, parent);
   const thickness = num(child, 'thickness', FIN_DEFAULTS.thickness);
 
   if (!(thickness > 0) || !(root > 0) || !(height > 0)) return null;
-  if (child.type === 'freeformfinset' && !isSimplePolygon(freeformPoints(child))) return null;
+  if (!cuttableFin(child, parent)) return null;
 
   // Sampling an elliptical curve here instead would give a sine arch.
   const contour = finCutContour(child, parent);

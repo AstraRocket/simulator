@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NumberInput } from '../../../src/components/common/NumberInput';
@@ -161,5 +162,57 @@ describe('NumberInput commitOnBlur, unmounted mid-edit', () => {
     unmount();
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith(6);
+  });
+});
+
+describe('NumberInput, an entry the field refuses', () => {
+  // A required field: it takes numbers and refuses a cleared box, as NumberRow does.
+  function Required({ start, seen }: { start: number; seen: (v: number) => void }) {
+    const [value, setValue] = useState(start);
+    return (
+      <NumberInput
+        value={value}
+        ariaLabel="len"
+        onChange={(v) => {
+          if (v === null) return;
+          setValue(v);
+          seen(v);
+        }}
+      />
+    );
+  }
+
+  const edit = (steps: (input: HTMLInputElement) => void) => {
+    cleanup();
+    const seen = vi.fn();
+    renderWithProviders(<Required start={60} seen={seen} />);
+    const input = screen.getByLabelText('len') as HTMLInputElement;
+    fireEvent.focus(input);
+    steps(input);
+    fireEvent.blur(input);
+    return { input, seen };
+  };
+
+  it('puts the earlier value back when a typed prefix is then cleared', () => {
+    const { input, seen } = edit((el) => {
+      fireEvent.change(el, { target: { value: '6' } });
+      fireEvent.change(el, { target: { value: '' } });
+    });
+    expect(seen).toHaveBeenLastCalledWith(60);
+    expect(input.value).toBe('60');
+  });
+
+  it('keeps a value typed in full', () => {
+    const { input } = edit((el) => fireEvent.change(el, { target: { value: '65' } }));
+    expect(input.value).toBe('65');
+  });
+
+  it('puts the earlier value back after text the browser cannot read', () => {
+    const { input } = edit((el) => {
+      fireEvent.change(el, { target: { value: '1' } });
+      Object.defineProperty(el, 'validity', { configurable: true, value: { badInput: true } });
+      fireEvent.change(el, { target: { value: '' } });
+    });
+    expect(input.value).toBe('60');
   });
 });

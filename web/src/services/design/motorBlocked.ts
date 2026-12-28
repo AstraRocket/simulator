@@ -251,6 +251,13 @@ type Worst = { blocker: ComponentNode; overlapM: number } | null;
 const deeper = (worst: Worst, blocker: ComponentNode, overlapM: number): Worst =>
   !worst || overlapM > worst.overlapM ? { blocker, overlapM } : worst;
 
+/**
+ * A shoulder from the part ahead of a body-tube mount, directly or through a spacer tube, that reaches into the
+ * mount's own bore: the motor shares that bore with it, so the shoulder stops the motor wherever it ends.
+ */
+const plugsInto = (o: Obstacle, s: Seat): boolean =>
+  s.mount.type === 'bodytube' && o.parent === s.parent && o.start <= s.start + TOUCH_M && o.end > s.start + TOUCH_M;
+
 /** How far the motor's front reaches into `o`; null when `o` is not in its way. */
 function obstacleOverlap(o: Obstacle, s: Seat, m: Stretch): number | null {
   if (o.node === s.mount || o.end <= m.fore + TOUCH_M || o.start >= m.aft - TOUCH_M) return null;
@@ -265,8 +272,11 @@ function obstacleOverlap(o: Obstacle, s: Seat, m: Stretch): number | null {
       : s.seats.some((at) => o.centers.some((c) => crosses(at, m.r, c, o)));
   if (!hit) return null;
   // A shoulder alongside the mount is passed inside the mount, so only what lies ahead of it counts, unless the
-  // shoulder reaches past the mount's aft end into a case that overhangs it.
-  const reach = !o.aheadOnly || (o.end > s.end + TOUCH_M && m.aft > s.end + TOUCH_M) ? o.end : Math.min(o.end, s.start);
+  // shoulder reaches past the mount's aft end into a case that overhangs it, or plugs into the mount itself.
+  const reach =
+    !o.aheadOnly || (o.end > s.end + TOUCH_M && m.aft > s.end + TOUCH_M) || plugsInto(o, s)
+      ? o.end
+      : Math.min(o.end, s.start);
   return reach > m.fore + TOUCH_M ? reach - m.fore : null;
 }
 

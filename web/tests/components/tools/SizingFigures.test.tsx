@@ -32,3 +32,33 @@ describe('SizingFigures rate tone', () => {
     expect(toneAt(18)).toContain('text-ok-400');
   });
 });
+
+describe('SizingFigures beside other canopies', () => {
+  // A 1 m canopy at Cd 0.8 holds 1 kg near 5 m/s, slower than both targets: neither size is needed.
+  const companions = { cdA: 0.8 * Math.PI * 0.25, names: ['Twin', '[Parachute.Parachute]'] };
+
+  it('says when the others alone meet a target, and names them in order', () => {
+    renderWithProviders(<SizingFigures massKg={1} cd={0.8} rho={1.225} diameterM={0.6} companions={companions} />);
+    expect(screen.getAllByText(/^None needed: the other canopies alone come down at/)).toHaveLength(2);
+    expect(screen.getByText(/^Sizes count the drag of Parachute, Twin,/)).toBeTruthy();
+    expect(screen.queryAllByRole('button', { name: /drogue/i })).toHaveLength(0);
+  });
+
+  it('shows no note with nothing beside it', () => {
+    renderWithProviders(<SizingFigures massKg={1} cd={0.8} rho={1.225} diameterM={0.6} />);
+    expect(screen.queryByText(/^Sizes count the drag/)).toBeNull();
+    expect(screen.queryByText(/^None needed/)).toBeNull();
+  });
+});
+
+describe('SizingFigures with a spill hole', () => {
+  it('flies the vented canopy and says each size keeps the hole', () => {
+    renderWithProviders(<SizingFigures massKg={1} cd={0.8} rho={1.225} diameterM={0.6} spillHoleM={0.12} />);
+    expect(screen.getByText(/^These sizes include the .* spill hole\. On the MMRocket model/)).toBeTruthy();
+  });
+
+  it('says nothing of a hole without one', () => {
+    renderWithProviders(<SizingFigures massKg={1} cd={0.8} rho={1.225} diameterM={0.6} />);
+    expect(screen.queryByText(/spill hole/)).toBeNull();
+  });
+});

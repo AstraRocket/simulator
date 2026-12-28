@@ -154,6 +154,49 @@ export function canopyDiameter(massKg: number, rateMs: number, cd: number, rho: 
   return Math.sqrt((4 * area) / Math.PI);
 }
 
+/** m/s under a total drag area (m²), every open canopy's Cd times area summed. */
+export function rateUnderCdA(massKg: number, cdA: number, rho: number): number {
+  if (!(massKg > 0) || !(cdA > 0) || !(rho > 0)) return Infinity;
+  return Math.sqrt((2 * massKg * G0) / (rho * cdA));
+}
+
+/** The widest spill hole the MMRocket model flies, as a share of the canopy's diameter (mmrocket-sim's canopyVent). */
+export const SPILL_HOLE_MAX_SHARE = 0.95;
+
+/**
+ * The share of a canopy's Cd that flies with a spill hole of `holeM` on the MMRocket model: the canopy area the hole
+ * leaves, 1 - (h/D)^2, the hole capped at 0.95 D. 1 with no hole or no positive diameter, as the engines fly them.
+ */
+export function spillHoleShare(holeM: number, diameterM: number): number {
+  if (!(holeM > 0) || !Number.isFinite(holeM) || !(diameterM > 0)) return 1;
+  const h = Math.min(holeM, SPILL_HOLE_MAX_SHARE * diameterM);
+  return 1 - (h / diameterM) ** 2;
+}
+
+/**
+ * m: this canopy's diameter when `otherCdA` (m²) of other canopies is open beside it, sized for only the drag they
+ * leave missing. Null when they alone hold the descent to `rateMs`. With a spill hole of `holeM` that flies, the
+ * canopy keeps the hole: Cd π/4 (D² - h²) covers the missing drag, or, past the cap, Cd π/4 D² times the capped share.
+ */
+export function canopyDiameterBeside(
+  massKg: number,
+  rateMs: number,
+  cd: number,
+  rho: number,
+  otherCdA: number,
+  holeM = 0,
+): number | null {
+  const vented = holeM > 0 && Number.isFinite(holeM);
+  if (!(otherCdA > 0) && !vented) return canopyDiameter(massKg, rateMs, cd, rho);
+  if (!(massKg > 0) || !(rateMs > 0) || !(cd > 0) || !(rho > 0)) return Infinity;
+  const missing = (2 * massKg * G0) / (rho * rateMs * rateMs) - Math.max(otherCdA, 0);
+  if (missing <= 0) return null;
+  const solid = (4 * missing) / (Math.PI * cd);
+  if (!vented) return Math.sqrt(solid);
+  const open = Math.sqrt(solid + holeM * holeM);
+  return holeM <= SPILL_HOLE_MAX_SHARE * open ? open : Math.sqrt(solid / (1 - SPILL_HOLE_MAX_SHARE ** 2));
+}
+
 const CANOPY_STEP: Record<string, number> = { mm: 10, cm: 1, m: 0.01, in: 1, ft: 0.1 };
 
 // Up, not nearest, so the canopy lands a little slower than the target, never faster.

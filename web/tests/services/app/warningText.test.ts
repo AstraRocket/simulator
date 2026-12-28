@@ -120,3 +120,30 @@ describe('warningText, in the reader units', () => {
     expect(warningText('[Warning.LargeAOA.str2] (30°)', t)).toBe('Large AOA (30°)');
   });
 });
+
+describe('an event after landing', () => {
+  const english = localeTranslator(en);
+  const landed = (type: string) => `[Warning.EVENT_AFTER_LANDING][FlightEvent.Type.${type}]`;
+
+  it('says a motor lit, with help of its own', () => {
+    expect(warningText(landed('IGNITION'), english)).toBe('A motor lit after landing');
+    expect(warningHelp(landed('IGNITION'), english)).toContain('fire hazard');
+  });
+
+  it('names any other event, never its raw key', () => {
+    expect(warningText(landed('EJECTION_CHARGE'), english)).toBe('An event fired after landing: Ejection charge');
+    expect(warningText(landed('SOMETHING_NEW'), english)).toBe('An event fired after landing: Something new');
+    expect(warningHelp(landed('EJECTION_CHARGE'), english)).toBeNull();
+  });
+});
+
+describe('no recovery device', () => {
+  const english = localeTranslator(en);
+  const message = '[Warning.NO_RECOVERY_DEVICE]';
+
+  it('says the rocket falls ballistic, or that it tumbled when the flight shows it', () => {
+    expect(warningHelp(message, english)).toContain('falls ballistic');
+    expect(warningHelp(message, english, { tumbled: false })).toContain('falls ballistic');
+    expect(warningHelp(message, english, { tumbled: true })).toContain('tumbled');
+  });
+});
