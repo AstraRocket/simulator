@@ -32,8 +32,8 @@ export function AppHeader() {
   const onExportJson = useWorkspaceStore((s) => s.exportJson);
   const onSaveRkt = useWorkspaceStore((s) => s.saveRkt);
   const openFile = (f: File) => fireAction(onOpenFile(f));
-  const ork = useFilePick({ accept: '.ork', onFile: openFile });
-  const rkt = useFilePick({ accept: '.rkt', onFile: openFile });
+  const ork = useFilePick({ accept: '.ork', onFile: openFile, label: t('file.importOrkLabel') });
+  const rkt = useFilePick({ accept: '.rkt', onFile: openFile, label: t('file.importRktLabel') });
   const { flags, open, close } = useHeaderDialogs();
   const openHelp = useHelpStore((s) => s.openHelp);
 
