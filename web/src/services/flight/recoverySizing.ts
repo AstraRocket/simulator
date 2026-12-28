@@ -140,13 +140,6 @@ export function descentMass(
   return dm > 0 ? dm : null;
 }
 
-/** m/s. */
-export function descentRate(massKg: number, diameterM: number, cd: number, rho: number): number {
-  const area = (Math.PI * diameterM * diameterM) / 4;
-  if (!(massKg > 0) || !(area > 0) || !(cd > 0) || !(rho > 0)) return Infinity;
-  return Math.sqrt((2 * massKg * G0) / (rho * cd * area));
-}
-
 /** m. */
 export function canopyDiameter(massKg: number, rateMs: number, cd: number, rho: number): number {
   if (!(massKg > 0) || !(rateMs > 0) || !(cd > 0) || !(rho > 0)) return Infinity;
@@ -161,7 +154,7 @@ export function rateUnderCdA(massKg: number, cdA: number, rho: number): number {
 }
 
 /** The widest spill hole the MMRocket model flies, as a share of the canopy's diameter (mmrocket-sim's canopyVent). */
-export const SPILL_HOLE_MAX_SHARE = 0.95;
+const SPILL_HOLE_MAX_SHARE = 0.95;
 
 /**
  * The share of a canopy's Cd that flies with a spill hole of `holeM` on the MMRocket model: the canopy area the hole

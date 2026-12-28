@@ -80,7 +80,7 @@ function gunzipCapped(bytes: Uint8Array, strip = false): Uint8Array {
 /**
  * One member's inflated bytes, held to MAX_ARCHIVE_ENTRY_BYTES; `count` sees what is kept, for the archive's total.
  * With `strip` the stored flight points are left out as it inflates (`storedPointStripper`), for a design too large
- * to read whole. Stripping that leaves out nothing refuses it as before.
+ * to read whole. A design with no flight points to leave out is refused.
  */
 function memberSink(strip: boolean, count: (kept: Uint8Array) => void) {
   if (strip) {

@@ -3,7 +3,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ComponentNode } from '../../engine/types';
 import { noseConeAftRadius, num, numOpt } from '../../tree/nodeProps';
 import { finCutContour, finRootChord, finSpan, mountRadius, type FinParent } from '../../tree/finPlanform';
-import { cuttableFin, isSimplePolygon } from '../../tree/finOutlineCheck';
+import { cuttableFin } from '../../tree/finOutlineCheck';
 import { partLength } from '../../tree/position';
 import { hasShoulder, nodeOuterProfile, profileEnds, shouldersOf } from '../../tree/shapeProfile';
 import { tubeFinRadius } from '../../tree/tubefins';
@@ -137,8 +137,6 @@ export function makeWatertight(geo: THREE.BufferGeometry): THREE.BufferGeometry 
   }
   return out;
 }
-
-export { isSimplePolygon };
 
 // A lathe's radius-0 pole welds into zero-area triangles that read as non-manifold.
 function dropDegenerate(geo: THREE.BufferGeometry, areaTol = 1e-12): THREE.BufferGeometry {

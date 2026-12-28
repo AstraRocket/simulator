@@ -8,13 +8,17 @@ import {
   canopyRoundUp,
   classifyRate,
   descentMass,
-  descentRate,
   DROGUE_BAND,
   isaAt,
   MAIN_BAND,
   propellantMass,
+  rateUnderCdA,
   siteAirDensity,
 } from '../../../src/services/flight/recoverySizing';
+
+/** m/s under one round canopy of diameter `d` (m). */
+const descentRate = (massKg: number, d: number, cd: number, rho: number) =>
+  rateUnderCdA(massKg, (cd * Math.PI * d * d) / 4, rho);
 
 const ENGINE_JAVA = engineJavaDir();
 

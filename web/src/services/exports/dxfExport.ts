@@ -2,6 +2,7 @@ import type { ComponentNode, RocketTree } from '../../engine/types';
 import { countOf, kernelCountOf, num } from '../../tree/nodeProps';
 import { finCutContour, finMountOf, finRootPoints, type FinParent } from '../../tree/finPlanform';
 import { cuttableFin } from '../../tree/finOutlineCheck';
+import { pointBounds, type Bounds } from '../../tree/pointBounds';
 import { COMPONENT_DEFAULTS } from '../../tree/componentDefaults';
 import {
   nodeContext,
@@ -177,32 +178,29 @@ function partForNode(
   }
 }
 
-function bounds(ents: Ent[]): { minX: number; minY: number; maxX: number; maxY: number } {
-  let minX = Infinity,
-    minY = Infinity,
-    maxX = -Infinity,
-    maxY = -Infinity;
-  const add = (x: number, y: number) => {
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-  };
-  for (const e of ents) {
-    if (e.kind === 'poly') for (const p of e.pts) add(p.x, p.y);
-    else if (e.kind === 'circle') {
-      add(e.c.x - e.r, e.c.y - e.r);
-      add(e.c.x + e.r, e.c.y + e.r);
-    } else if (e.kind === 'line') {
-      add(e.a.x, e.a.y);
-      add(e.b.x, e.b.y);
-    } else {
-      add(e.at.x, e.at.y - e.h);
-      add(e.at.x + e.h * 0.7 * e.s.length, e.at.y + e.h);
-    }
-  }
-  if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-  return { minX, minY, maxX, maxY };
+/** The points that bound an entity: a polyline's vertices, a circle's or a text's box corners, a line's ends. */
+function corners(e: Ent): [number, number][] {
+  if (e.kind === 'poly') return e.pts.map((p) => [p.x, p.y]);
+  if (e.kind === 'circle')
+    return [
+      [e.c.x - e.r, e.c.y - e.r],
+      [e.c.x + e.r, e.c.y + e.r],
+    ];
+  if (e.kind === 'line')
+    return [
+      [e.a.x, e.a.y],
+      [e.b.x, e.b.y],
+    ];
+  return [
+    [e.at.x, e.at.y - e.h],
+    [e.at.x + e.h * 0.7 * e.s.length, e.at.y + e.h],
+  ];
+}
+
+function bounds(ents: Ent[]): Bounds {
+  const box = pointBounds(ents.flatMap(corners));
+  if (!Number.isFinite(box.minX)) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+  return box;
 }
 
 function textBlock(geom: Ent[], lines: string[]): Ent[] {

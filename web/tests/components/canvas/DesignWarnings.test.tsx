@@ -4,7 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { DesignWarnings } from '../../../src/components/canvas/DesignWarnings';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
-import type { StaticInfo } from '../../../src/engine/types';
+import type { ComponentNode, StaticInfo } from '../../../src/engine/types';
 
 const setInfo = (warningTexts: string[]) =>
   useWorkspaceStore.setState({ info: { warnings: warningTexts.length, warningTexts } as StaticInfo });
@@ -120,7 +120,7 @@ describe('DesignWarnings', () => {
   });
 
   describe('a packed chute that does not fit its bay', () => {
-    const withChute = (chute: object, extra: object[] = []) =>
+    const withChute = (chute: Partial<ComponentNode>, extra: ComponentNode[] = []) =>
       useWorkspaceStore.setState({
         tree: {
           components: [
@@ -137,7 +137,14 @@ describe('DesignWarnings', () => {
                   thickness: 0.0005,
                   children: [
                     ...extra,
-                    { type: 'parachute', id: 'p', name: 'Main', radius: 0.015, length: 0.08, ...chute },
+                    {
+                      type: 'parachute',
+                      id: 'p',
+                      name: 'Main',
+                      radius: 0.015,
+                      length: 0.08,
+                      ...chute,
+                    } as ComponentNode,
                   ],
                 },
               ],
@@ -167,7 +174,7 @@ describe('DesignWarnings', () => {
         name: 'Bay bulkhead',
         length: 0.005,
         position: { method: 'top', offset: 0.1 },
-      };
+      } as ComponentNode;
       withChute({ position: { method: 'top', offset: 0.07 } }, [bulkhead]);
       renderWithProviders(<DesignWarnings />);
       expect(screen.getByText(/^Main: packed, it runs 3\.50 cm into Bay bulkhead, which is solid/)).toBeTruthy();

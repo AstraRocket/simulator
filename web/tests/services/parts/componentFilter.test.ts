@@ -22,6 +22,7 @@ import {
   isComponentRow,
   type BodyTubeComponent,
   type Component,
+  type ParachuteComponent,
   type TubeComponent,
 } from '../../../src/services/parts/componentDb';
 const catalog: Component[] = readData<{ components: unknown[] }>('components.generated.json').components.filter(
@@ -98,7 +99,7 @@ describe('describeNotes', () => {
   });
 
   it('keeps a stated Cd that disagrees with the Cd column', () => {
-    const hex = byPartNo('HX-009');
+    const hex = byPartNo('HX-009') as ParachuteComponent;
     expect(describeNotes({ ...hex, cd: 0.8 })).toBe(hex.desc);
     expect(describeNotes({ ...hex, cd: null })).toBe(hex.desc);
   });

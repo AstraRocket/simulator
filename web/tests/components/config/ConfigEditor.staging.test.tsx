@@ -17,7 +17,7 @@ const tree = TWO_STAGE as unknown as RocketTree;
 const config = newFlightConfig({ 'sustainer-mount': { spec: { ...C6, ejectionDelay: 5 }, ignitionEvent: 'burnout' } });
 
 const UNLIT = 'The motor in Inner tube never lights: it waits for the burnout of the stage below';
-const UNSEPARATED = 'Booster never separates: it waits for its own motor to burn out';
+const NEVER_SEPARATES = 'Booster never separates: it waits for its own motor to burn out';
 
 describe('staging that cannot happen, before flying', () => {
   beforeEach(() => {
@@ -35,7 +35,7 @@ describe('staging that cannot happen, before flying', () => {
   it("says so under the stage's separation event", () => {
     st().setConfigsTab('separation');
     renderWithProviders(<ConfigEditor />);
-    expect(screen.getByText((text) => text.startsWith(UNSEPARATED))).toBeTruthy();
+    expect(screen.getByText((text) => text.startsWith(NEVER_SEPARATES))).toBeTruthy();
   });
 });
 

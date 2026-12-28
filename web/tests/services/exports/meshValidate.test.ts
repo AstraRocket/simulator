@@ -2,12 +2,8 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { ComponentNode } from '../../../src/engine/types';
 import { meshTolerances, triangleArea, validateSolid } from '../../../src/services/exports/meshValidate';
-import {
-  countBoundaryEdges,
-  isSimplePolygon,
-  makeWatertight,
-  solidForNode,
-} from '../../../src/services/exports/solidMesh';
+import { countBoundaryEdges, makeWatertight, solidForNode } from '../../../src/services/exports/solidMesh';
+import { isSimplePolygon } from '../../../src/tree/finOutlineCheck';
 
 const node = (props: Record<string, unknown>): ComponentNode => ({ id: 'n1', ...props }) as unknown as ComponentNode;
 

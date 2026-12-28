@@ -1,14 +1,8 @@
-import {
-  PLUGGED_DELAY,
-  type ComponentNode,
-  type FlightEvent,
-  type FlightResult,
-  type RocketTree,
-} from '../../engine/types';
+import { PLUGGED_DELAY, type ComponentNode, type FlightResult, type RocketTree } from '../../engine/types';
 import { isRecoveryDevice } from '../../tree/componentKinds';
 import { hasUsableCurve } from '../motors/motorCurve';
 import { effectiveDeployment, flyingNodes, type FlightConfig } from './flightConfigs';
-import { flightBranches } from './flightColumns';
+import { firedIds, sourcedEvents } from './eventSources';
 
 // What a plugged motor's missing ejection charge leaves unfired, by OpenRocket's own rules:
 // `DeployEvent.EJECTION` fires on a charge from a motor in the device's own assembly (stage, booster or pod set),
@@ -92,16 +86,13 @@ export function pluggedDependents(tree: RocketTree, config: FlightConfig): Plugg
   return out;
 }
 
-const firedIds = (events: readonly FlightEvent[], type: FlightEvent['type']): Set<string> =>
-  new Set(events.flatMap((e) => (e.type === type && e.sourceId != null ? [e.sourceId] : [])));
-
 /**
  * The dependents that the flight shows did not fire. A result read from a file names its events without ids, so it
  * cannot be matched to parts and gets none.
  */
 export function pluggedFindings(tree: RocketTree, config: FlightConfig, result: FlightResult): PluggedDependent[] {
-  const events = flightBranches(result).flatMap((b) => b.events ?? []);
-  if (!events.some((e) => e.sourceId != null)) return [];
+  const events = sourcedEvents(result);
+  if (!events) return [];
   const deployed = firedIds(events, 'RECOVERY_DEVICE_DEPLOYMENT');
   const lit = firedIds(events, 'IGNITION');
   return pluggedDependents(tree, config).filter((d) =>

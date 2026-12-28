@@ -9,8 +9,8 @@ import {
   discSolidForNode,
   makeWatertight,
   countBoundaryEdges,
-  isSimplePolygon,
 } from '../../../src/services/exports/solidMesh';
+import { isSimplePolygon } from '../../../src/tree/finOutlineCheck';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 
 function quality(g: THREEType.BufferGeometry): { hole: number; nonManifold: number } {

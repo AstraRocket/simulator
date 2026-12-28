@@ -1,5 +1,6 @@
 import type { ComponentNode } from '../engine/types';
-import { finPointsWithRoot, type FinParent } from './finPlanform';
+import { finPlanformSums, finPointsWithRoot, type FinParent } from './finPlanform';
+import { pointBounds } from './pointBounds';
 
 type P = [number, number];
 
@@ -34,16 +35,7 @@ export function isSimplePolygon(pts: [number, number][]): boolean {
     if (seen.has(key)) return false;
     seen.add(key);
   }
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const [x, y] of pts) {
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-  }
+  const { minX, minY, maxX, maxY } = pointBounds(pts);
   const cells = Math.max(1, Math.ceil(Math.sqrt(n)));
   const cw = (maxX - minX) / cells || 1;
   const ch = (maxY - minY) / cells || 1;
@@ -91,22 +83,9 @@ function collapseRepeats(pts: readonly P[]): P[] {
 
 // Relative to the outline's size, so a model rocket's fin and a large one are judged alike.
 function hasArea(pts: readonly P[]): boolean {
-  let twice = 0;
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (let i = 0; i < pts.length; i++) {
-    const [x0, y0] = pts[i]!;
-    const [x1, y1] = pts[(i + 1) % pts.length]!;
-    twice += x0 * y1 - x1 * y0;
-    minX = Math.min(minX, x0);
-    maxX = Math.max(maxX, x0);
-    minY = Math.min(minY, y0);
-    maxY = Math.max(maxY, y0);
-  }
+  const { minX, minY, maxX, maxY } = pointBounds(pts);
   const size = Math.max(maxX - minX, maxY - minY);
-  return Math.abs(twice) / 2 > 1e-9 * size * size;
+  return Math.abs(finPlanformSums(pts).area) > 1e-9 * size * size;
 }
 
 /**

@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-import { useWorkspaceStore, selectOutdated, configOf } from '../../state/store';
 import type { Simulation } from '../../services/flight/simulations';
 import {
   stagingFlightFindings,
@@ -8,20 +6,13 @@ import {
   type UnlitWait,
 } from '../../services/flight/stagingTriggers';
 import { partLabel } from '../../i18n/format';
+import { useFlightFindings } from './useFlightFindings';
 
 const NONE: StagingFinding[] = [];
 
 /** The staging the flight shows did not happen, though the configuration asked for it. */
-export function useStagingFindings(sim: Simulation | null | undefined): StagingFinding[] {
-  const tree = useWorkspaceStore((s) => s.tree);
-  const configs = useWorkspaceStore((s) => s.configs);
-  const outdated = useWorkspaceStore((s) => (sim ? selectOutdated(s, sim) : true));
-  return useMemo(() => {
-    if (!sim?.result || outdated) return NONE;
-    const found = stagingFlightFindings(tree, configOf(configs, sim), sim.result);
-    return found.length ? found : NONE;
-  }, [sim, tree, configs, outdated]);
-}
+export const useStagingFindings = (sim: Simulation | null | undefined): StagingFinding[] =>
+  useFlightFindings(sim, stagingFlightFindings, NONE);
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 

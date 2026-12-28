@@ -4,7 +4,7 @@ import { lerpAt } from './interpolate';
 import { flightBranches } from './flightColumns';
 import { EVENT_NAME, MAX_Q } from './eventNames';
 
-export { EVENT_NAME, MAX_Q };
+export { EVENT_NAME };
 
 export type ExtraKey = 'stability' | 'twr' | 'aoa' | 'mach' | 'q' | 'delay';
 

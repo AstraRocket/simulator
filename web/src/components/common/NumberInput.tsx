@@ -69,12 +69,16 @@ export function NumberInput({
   };
   // The value before this edit: a box left holding text the field refused goes back to it.
   const before = useRef<number | null>(null);
+  // The last number this edit reported while typing.
+  const lastTyped = useRef<number | null>(null);
+  // A cleared box is a clear where the field takes one (`onChange(null)` blanks it or applies its default). Where the
+  // field refuses it, the value is still the prefix typed on the way, and that is what is put back.
   const refusedOnLeave = (el: HTMLInputElement, p: typeof props): boolean =>
     !p.commitOnBlur &&
     !(sawBadInput.current && !el.validity.badInput) &&
-    (el.validity.badInput || (el.value.trim() === '' && !p.blank));
+    (el.validity.badInput || (el.value.trim() === '' && !p.blank && value === lastTyped.current));
   const commit = (el: HTMLInputElement) => {
-    // Malformed text ("1e") or a cleared required box keeps whatever prefix was typed on the way: restore instead.
+    // Malformed text ("1e") or a refused clear keeps whatever prefix was typed on the way: restore instead.
     const restore = refusedOnLeave(el, props) && before.current !== value;
     report(el, props);
     if (restore) onChange(before.current);
@@ -110,6 +114,7 @@ export function NumberInput({
       // `fmt`, not `String`: the draft must start from the text shown, without float noise.
       onFocus={() => {
         before.current = blank ? null : value;
+        lastTyped.current = null;
         setDraft(blank ? '' : fmt(value));
       }}
       onChange={(e) => {
@@ -131,6 +136,7 @@ export function NumberInput({
         }
         const v = parseFieldValue(raw, min, max);
         if (v === null) return;
+        lastTyped.current = v;
         onChange(v);
       }}
       onBlur={(e) => commit(e.currentTarget)}

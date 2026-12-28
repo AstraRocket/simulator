@@ -202,6 +202,21 @@ describe('NumberInput, an entry the field refuses', () => {
     expect(input.value).toBe('60');
   });
 
+  it('clears a box whose field takes a clear, even after a typed prefix', () => {
+    cleanup();
+    function Clearable() {
+      const [value, setValue] = useState<number | null>(60);
+      return <NumberInput value={value} ariaLabel="len" onChange={setValue} />;
+    }
+    renderWithProviders(<Clearable />);
+    const input = screen.getByLabelText('len') as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '6' } });
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.blur(input);
+    expect(input.value).toBe('');
+  });
+
   it('keeps a value typed in full', () => {
     const { input } = edit((el) => fireEvent.change(el, { target: { value: '65' } }));
     expect(input.value).toBe('65');

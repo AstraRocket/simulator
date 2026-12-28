@@ -1,15 +1,9 @@
-import {
-  PLUGGED_DELAY,
-  type ComponentNode,
-  type FlightEvent,
-  type FlightResult,
-  type RocketTree,
-} from '../../engine/types';
+import { PLUGGED_DELAY, type ComponentNode, type FlightResult, type RocketTree } from '../../engine/types';
 import { findSeparators } from '../../tree/findParts';
 import { hasUsableCurve } from '../motors/motorCurve';
 import { isLeftOut } from '../design/engineTree';
 import { effectiveSeparation, flyingNodes, stageFlies, type FlightConfig } from './flightConfigs';
-import { flightBranches } from './flightColumns';
+import { firedIds, sourcedEvents } from './eventSources';
 
 // Staging that waits on an event no motor in this configuration can raise, by desktop OpenRocket's own rules:
 // `IgnitionEvent` lights a motor on the burnout or ejection charge of a motor whose stage's `getUpperStage()` is the
@@ -146,16 +140,13 @@ export function stagingFindings(tree: RocketTree, config: FlightConfig): Staging
   return out;
 }
 
-const firedIds = (events: readonly FlightEvent[], type: FlightEvent['type']): Set<string> =>
-  new Set(events.flatMap((e) => (e.type === type && e.sourceId != null ? [e.sourceId] : [])));
-
 /**
  * The findings the flight shows did not happen. A result read from a file names its events without ids, so it cannot
  * be matched to parts and gets none.
  */
 export function stagingFlightFindings(tree: RocketTree, config: FlightConfig, result: FlightResult): StagingFinding[] {
-  const events = flightBranches(result).flatMap((b) => b.events ?? []);
-  if (!events.some((e) => e.sourceId != null)) return [];
+  const events = sourcedEvents(result);
+  if (!events) return [];
   const lit = firedIds(events, 'IGNITION');
   const separated = firedIds(events, 'STAGE_SEPARATION');
   return stagingFindings(tree, config).filter((f) =>
