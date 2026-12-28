@@ -5,6 +5,7 @@ import type { LaunchConditions } from '../../../src/services/design/orkTree';
 import { exportCdx1 } from '../../../src/services/files/rasaeroExport';
 import { IN, fmt } from '../../../src/services/files/rasaero/units';
 import { stageEngineSlots, type Cdx1ExportEngine } from '../../../src/services/files/rasaero/engines';
+import { rasaeroManufacturerAbbrev } from '../../../src/services/files/rasaero/motorNames';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
 import {
   rasaeroSurface,
@@ -754,10 +755,6 @@ describe('a trailing narrowing transition on a booster', () => {
 
 // Manufacturer.getManufacturer resolves "Loki" to Loki Research before the RASAero table.
 describe('engine manufacturer abbreviations (desktop table)', () => {
-  const stage = { type: 'stage', id: 's', children: [{ type: 'bodytube', id: 'mmt' }] } as never;
-  const engine = (manufacturer: string) =>
-    stageEngineSlots([stage], { mmt: { designation: 'J350W', manufacturer } }, true)[0]!.engine;
-
   it.each([
     ['Animal Motor Works', 'AMW'],
     ['AMW', 'AMW'],
@@ -767,8 +764,18 @@ describe('engine manufacturer abbreviations (desktop table)', () => {
     ['West Coast Hybrids', 'WCH'],
     ['WCH', 'WCH'],
     ['West Coast', 'WCH'],
-  ])('writes %s as %s', (manufacturer, abbrev) => {
-    expect(engine(manufacturer)).toBe(`J350W  (${abbrev})`);
+    ['NoThrust', 'NoThrust'],
+    ['Loki Research EX', 'LR-EX'],
+    ['Derek Deville DEAP EX', 'DEAP-EX'],
+    ['Historical', 'Hist'],
+  ])('reads %s as %s', (manufacturer, abbrev) => {
+    expect(rasaeroManufacturerAbbrev(manufacturer)).toBe(abbrev);
+  });
+
+  it('writes the maker RASAero lists the motor under', () => {
+    const stage = { type: 'stage', id: 's', children: [{ type: 'bodytube', id: 'mmt' }] } as never;
+    const slot = stageEngineSlots([stage], { mmt: { designation: 'K550W', manufacturer: 'Aerotech RCS' } }, true)[0]!;
+    expect(slot.engine).toBe('K550W  (AT)');
   });
 });
 
@@ -1009,9 +1016,12 @@ describe('staging, nozzles and the motors RASAero flies', () => {
       },
     ] as RocketTree['components'],
   });
+  // RASAero lists it as J350W-L, found by its common name in a case of this size.
   const motor = (o: Partial<Cdx1ExportEngine> = {}): Cdx1ExportEngine => ({
     designation: 'J350W',
     manufacturer: 'AeroTech',
+    diameter: 0.038,
+    length: 0.337,
     ...o,
   });
   const run = (t: RocketTree, motors: Record<string, Cdx1ExportEngine>, extra: object = {}) => {
@@ -1036,7 +1046,7 @@ describe('staging, nozzles and the motors RASAero flies', () => {
       sm: motor(),
       bm: motor({ designation: 'K550W', seated: curveless as unknown as Cdx1ExportEngine['seated'] }),
     });
-    expect(cell('SustainerEngine')).toBe('J350W  (AT)');
+    expect(cell('SustainerEngine')).toBe('J350W-L  (AT)');
     expect(cell('Booster1Engine')).toBeUndefined();
     expect(warnings).toContainEqual({ key: 'errors.exportRasaeroUnbuiltMotor', values: { motor: 'K550W' } });
   });

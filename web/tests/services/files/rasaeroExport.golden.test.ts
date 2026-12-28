@@ -160,9 +160,17 @@ describe('golden .CDX1 export', () => {
         [1.5, 3000],
       ],
       motors: {
-        sMount: { designation: 'J350W', manufacturer: 'AeroTech', ignitionEvent: 'burnout', ignitionDelay: 1.2 },
+        // RASAero lists the J350W as J350W-L, found by its common name and case; the K550W and L1115 as named.
+        sMount: {
+          designation: 'J350W',
+          manufacturer: 'AeroTech',
+          diameter: 0.038,
+          length: 0.337,
+          ignitionEvent: 'burnout',
+          ignitionDelay: 1.2,
+        },
         b1Mount: { designation: 'K550W', manufacturer: 'Aerotech RCS', ignitionEvent: 'automatic', ignitionDelay: 9 },
-        b2Mount: { designation: 'L1000', manufacturer: 'Cesaroni Technology Inc.' },
+        b2Mount: { designation: 'L1115', manufacturer: 'Cesaroni Technology Inc.', diameter: 0.075, length: 0.621 },
       },
       warnings,
     });
@@ -200,7 +208,11 @@ describe('golden .CDX1 export', () => {
       motors: { b: { designation: 'X' } },
     });
     expect(xml).toMatchSnapshot();
-    expect(warnings).toEqual([RASAERO_SURFACE_WARNING]);
+    // A motor with no maker RASAero knows is left out with desktop's warning.
+    expect(warnings).toEqual([
+      { key: 'errors.exportRasaeroMotorNotListed', values: { motor: 'X' } },
+      RASAERO_SURFACE_WARNING,
+    ]);
   });
 
   it('maps each remaining nose shape', () => {

@@ -8,7 +8,7 @@ import type { ComponentInfo, RocketTree } from '../engine/types';
 import type { EngineDesign } from '../engine/contract';
 import type { StageLaunch } from '../services/files/rasaero/stageLaunch';
 import { buildDesignInfo } from '../services/report/designInfo';
-import { buildExportMotorMap, fillMotorDigests } from '../services/motors/exportMotors';
+import { buildExportMotorMap, bundledCatalog, fillMotorDigests } from '../services/motors/exportMotors';
 import { buildConfiguredRocket, builtFrom, computeStaticInfo } from '../services/design/buildRocket';
 import { stageNodes, walkNodes } from '../tree/treeWalk';
 import { effectivePrefs, isOutdated } from '../services/flight/simulations';
@@ -207,6 +207,7 @@ export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice
         const active = selectActive(get());
         const motors = buildExportMotorMap(tree, selectConfig(get()), loadedMeta?.exportMotors ?? {});
         const { downloadCdx1 } = await import('../services/files/rasaeroExport');
+        const catalog = await bundledCatalog();
         const config = selectConfig(get());
         // The selected configuration's deployments, as desktop's exporter reads them.
         const flown = configuredTree(tree, config);
@@ -222,6 +223,7 @@ export const createExportSlice: StateCreator<WorkspaceState, [], [], ExportSlice
           name: designNameOf(tree, loadedMeta),
           tree: flown,
           motors,
+          catalog,
           grounded: config.grounded,
           launch: active.launch,
           launchMassKg: info?.mass,

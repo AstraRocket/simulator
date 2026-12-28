@@ -147,6 +147,7 @@ DATCOM
 dbcook
 dconst
 deae
+DEAP
 Dedup
 Degele
 Delrin
@@ -168,6 +169,7 @@ designtype
 desync
 desynced
 Deutsch
+Deville
 devirtualizer
 dflt
 dirct
@@ -399,6 +401,7 @@ lowerstageseparation
 luma
 Maccoll
 macrotask
+makerless
 mapfiles
 Mapzen
 massc
@@ -470,6 +473,7 @@ nonoverlapping
 nosetorootbottom
 nosetoroottop
 nosuchfinish
+NOTHRUST
 Noto
 notsimulated
 nowarn

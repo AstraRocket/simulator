@@ -1,10 +1,10 @@
 {
   "name": "astrarocket-web",
-  "version": "0.5.78",
+  "version": "0.5.79",
   "version_major": 0,
   "version_minor": 5,
-  "version_patch": 78,
-  "version_date": "12/27/2026",
+  "version_patch": 79,
+  "version_date": "12/28/2026",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -69,6 +69,7 @@
     "sync:motor-digests": "node scripts/sync-motor-digests.mjs",
     "sync:motors": "node scripts/sync-motors.mjs",
     "sync:nozzle-exits": "node scripts/sync-nozzle-exits.mjs",
+    "sync:rasaero-motors": "node scripts/sync-rasaero-motors.mjs",
     "sync:preset-digests": "node scripts/sync-preset-digests.mjs",
     "test": "vitest run",
     "test:coverage": "node scripts/check.mjs coverage",

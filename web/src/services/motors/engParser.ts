@@ -1,5 +1,6 @@
 // RASP `.eng` header: designation diameter(mm) length(mm) delays propWeight(kg) totalWeight(kg) manufacturer.
-// As upstream's RASPMotorLoader, one bad motor refuses the whole file.
+// As upstream's RASPMotorLoader, one bad motor refuses the whole file. Unlike it, a header may leave out the maker:
+// OpenMotor writes six fields when it has none, and desktop refuses that file for want of a seventh.
 import { customMotorId, motorHeaderProblem, type CustomMotor } from './motorStore';
 import { impulseClass } from './motorCombine';
 import { totalImpulse } from './motorMath';
@@ -8,6 +9,15 @@ import { MAX_CURVE_SAMPLES, MAX_THRUST_N, finalizeCurve } from './curveFinalize'
 import { delayList } from './motorPicker';
 import { KeyedError } from '../../i18n/keyedError';
 import { readDecimal } from '../files/numberText';
+
+/** Six fields are a header only when its sizes and weights read as numbers; a data line has two. */
+function isHeader(fields: readonly string[]): boolean {
+  if (fields.length >= 7) return true;
+  return (
+    fields.length === 6 &&
+    [fields[1], fields[2], fields[4], fields[5]].every((f) => Number.isFinite(readDecimal(f ?? '')))
+  );
+}
 
 interface Line {
   text: string;
@@ -35,7 +45,7 @@ export function parseEng(text: string): CustomMotor[] {
 
 function parseMotor(lines: readonly Line[], at: number): { motor: CustomMotor; next: number } {
   const header = lines[at]!.text.split(/\s+/);
-  if (header.length < 7) {
+  if (header.length < 6) {
     throw new KeyedError('errors.motorFile.engHeader');
   }
   const [rawDesignation = '', diaS = '', lenS = '', delaysS, propS = '', totalS = '', ...mfr] = header;
@@ -55,13 +65,13 @@ function parseMotor(lines: readonly Line[], at: number): { motor: CustomMotor; n
   // `customToRow` reads only `delayList`, so the delays must go through it here.
   const delays = delayList(delaysS, 'rasp');
 
-  // Any non-data line refuses the file, as upstream; only a 7-field header ends the block.
+  // Any non-data line refuses the file, as upstream; only a header ends the block.
   const raw: { time: number; thrust: number }[] = [];
   let i = at + 1;
   for (; i < lines.length; i++) {
     const line = lines[i]!;
     const fields = line.text.split(/\s+/);
-    if (fields.length >= 7) break;
+    if (isHeader(fields)) break;
     const [t, f] = fields.map(readDecimal);
     if (fields.length !== 2 || t === undefined || f === undefined || !Number.isFinite(t) || !Number.isFinite(f)) {
       throw new KeyedError('errors.motorFile.engDataLine', { line: line.no, text: line.text });

@@ -8,6 +8,7 @@ import { hasUsableCurve } from '../motors/motorCurve';
 import { collectNodes } from '../../tree/treeWalk';
 import { designSurface } from './rasaero/surface';
 import { CDX1_ENGINE_EXPORT, stageEngineSlots, type Cdx1ExportEngine } from './rasaero/engines';
+import type { CatalogRow } from './rasaero/motorNames';
 import { refuseAssemblies, writeSustainerChain } from './rasaero/sustainer';
 import { writeBoosters } from './rasaero/booster';
 import { writeRecovery } from './rasaero/recovery';
@@ -28,6 +29,8 @@ export interface Cdx1ExportInput {
   launch?: Partial<LaunchConditions>;
   machAlt?: MachAltTable;
   motors?: Record<string, Cdx1ExportEngine>;
+  /** The motor catalog, for the propellant of a motor RASAero's list names by its common name only. */
+  catalog?: readonly CatalogRow[];
   grounded?: readonly string[];
   engineExport?: boolean;
   warnings?: Keyed[];
@@ -41,6 +44,7 @@ export function exportCdx1({
   stageLaunch,
   launch,
   motors,
+  catalog,
   engineExport,
   machAlt,
   grounded,
@@ -56,7 +60,18 @@ export function exportCdx1({
     (stagesIn.length === 1 && launchMassKg !== undefined ? [{ massKg: launchMassKg, cgM: launchCgM ?? 0 }] : []);
 
   const w = createCdx1Writer(warnings);
-  const slots = stageEngineSlots(stagesIn, builtMotors(w, stagesIn, motors), engineExport ?? CDX1_ENGINE_EXPORT);
+  const slots = stageEngineSlots(
+    stagesIn,
+    builtMotors(w, stagesIn, motors),
+    engineExport ?? CDX1_ENGINE_EXPORT,
+    catalog,
+  );
+  for (const slot of slots) {
+    if (!slot.unnamed || !slot.motor) continue;
+    const key =
+      slot.unnamed === 'propellant' ? 'errors.exportRasaeroMotorPropellant' : 'errors.exportRasaeroMotorNotListed';
+    w.warn({ key, values: { motor: slot.motor.seated?.code || slot.motor.designation } });
+  }
   const nozzles = stageNozzles(stagesIn, slots);
   for (const n of ignoredParts(tree.components)) {
     w.warn({ key: 'errors.exportRasaeroIgnored', values: { name: notePartName(n) } });
