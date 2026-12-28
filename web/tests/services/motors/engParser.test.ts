@@ -174,8 +174,30 @@ TD20 24 90 4-6 0.02 0.05 Test
     expect(() => parseEng('')).toThrow();
   });
 
-  it('throws on a header with fewer than 7 fields', () => {
+  it('throws on a header with fewer than 6 fields', () => {
     expect(() => parseEng('C6 18 70 0-3\n0 0\n1 0')).toThrow(/header/i);
+    expect(() => parseEng('C6 18 70 0-3 0.01\n0 0\n1 0')).toThrow(/header/i);
+  });
+
+  it('reads a six-field header with no maker, as OpenMotor writes it, as a Custom motor', () => {
+    const [m] = parseEng('H100 38 150 P 0.100 0.250\n0 0\n0.5 100\n1.0 0');
+    expect(m).toMatchObject({ designation: 'H100', manufacturer: 'Custom', diameter: 38, length: 150 });
+    expect(m!.propWeightG).toBeCloseTo(100, 9);
+    expect(m!.totalWeightG).toBeCloseTo(250, 9);
+  });
+
+  it('ends a motor at a makerless header, so a file of such motors reads each one', () => {
+    const motors = parseEng(
+      'H100 38 150 P 0.100 0.250\n0 0\n0.5 100\n1.0 0\nI200 38 250 P 0.200 0.400\n0 0\n1 200\n2 0',
+    );
+    expect(motors.map((m) => m.designation)).toEqual(['H100', 'I200']);
+    expect(motors[1]!.samples.at(-1)!.time).toBe(2);
+  });
+
+  it('still refuses a six-field line whose sizes are not numbers, inside a curve', () => {
+    expect(() => parseEng('H100 38 150 P 0.100 0.250 Maker\n0 0\n0.5 100\na b c d e f\n1.0 0')).toThrow(
+      expect.objectContaining({ key: 'errors.motorFile.engDataLine' }),
+    );
   });
 
   it('throws on non-numeric dimensions', () => {

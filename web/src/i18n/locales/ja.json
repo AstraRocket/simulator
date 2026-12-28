@@ -222,6 +222,8 @@
     "exportRasaeroLaunchStageDelay": "RASAero ファイルは保存されましたが、RASAero は打ち上げ段の点火遅延を無視するため、段「{{stage}}」は打ち上げ時に点火するように書き出しました。",
     "exportRasaeroExtraMotors": "RASAero ファイルは保存されましたが、RASAero は段「{{stage}}」でモーターを 1 つだけ飛ばします。他のモーターは段の重量と重心にのみ含まれます。",
     "exportRasaeroUnbuiltMotor": "RASAero ファイルはモーター「{{motor}}」なしで保存されました。使用できる推力曲線がないため、打ち上げ重量に含まれていません。モーターを選んでから再度エクスポートすると記載されます。",
+    "exportRasaeroMotorNotListed": "RASAero ファイルはモーター「{{motor}}」なしで保存されました。RASAero II のモーター一覧に、このモーターの一意の項目がありません。RASAero の Flight Simulation 画面でモーターを選んでください。モーターのないブースターは、そこで含めるまで飛行から外れます。",
+    "exportRasaeroMotorPropellant": "RASAero ファイルはモーター「{{motor}}」なしで保存されました。RASAero II のモーター一覧では、別の推進剤を指しうる名前でしか載っていません。RASAero の Flight Simulation 画面でモーターを選んでください。モーターのないブースターは、そこで含めるまで飛行から外れます。",
     "exportRasaeroFinShape": "RASAero ファイルは保存されましたが、RASAero のフィンは台形のため、フィンセット「{{name}}」はルートコード、スパン、面積、面積重心が同じ台形として書き出しました。",
     "exportRasaeroExtraFins": "RASAero ファイルは保存されましたが、RASAero では部品 1 つにつきフィンセットは 1 つだけのため、「{{part}}」のフィンセット「{{name}}」は省きました。",
     "exportJson": "JSON をエクスポートできませんでした: {{reason}}",

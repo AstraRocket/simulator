@@ -674,7 +674,7 @@ exports[`golden .CDX1 export > pins the three-stage design with engines, recover
 </MachAlt>
 <SimulationList>
 <Simulation>
-<SustainerEngine>J350W  (AT)</SustainerEngine>
+<SustainerEngine>J350W-L  (AT)</SustainerEngine>
 <SustainerLaunchWt>2.4251</SustainerLaunchWt>
 <SustainerNozzleDiameter>0</SustainerNozzleDiameter>
 <SustainerCG>17.7165</SustainerCG>
@@ -686,7 +686,7 @@ exports[`golden .CDX1 export > pins the three-stage design with engines, recover
 <Booster1CG>27.559</Booster1CG>
 <Booster1NozzleDiameter>1</Booster1NozzleDiameter>
 <IncludeBooster1>True</IncludeBooster1>
-<Booster2Engine>L1000  (CTI)</Booster2Engine>
+<Booster2Engine>L1115  (CTI)</Booster2Engine>
 <Booster2LaunchWt>5.5116</Booster2LaunchWt>
 <Booster2Delay>3</Booster2Delay>
 <Booster2CG>35.433</Booster2CG>

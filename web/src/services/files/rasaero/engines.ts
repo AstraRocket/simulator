@@ -2,58 +2,18 @@ import type { ComponentNode, MotorSpec } from '../../../engine/types';
 import { collectNodes } from '../../../tree/treeWalk';
 import { clusterCount } from '../../../tree/cluster';
 import { str } from '../../../tree/nodeProps';
+import { rasaeroMotorName, type CatalogRow, type RasaeroName } from './motorNames';
 
 /** RASAero II throws a NullReferenceException on an engine name missing from its motor database. */
 export const CDX1_ENGINE_EXPORT = true;
 
-// Subset of desktop RASAeroCommonConstants.OPENROCKET_TO_RASAERO_MANUFACTURER; unmatched makers are omitted.
-const RASAERO_MFG: Array<[abbrev: string, names: string[]]> = [
-  ['AT', ['AEROTECH', 'AT', 'ISP']],
-  ['ES', ['ESTES', 'ESTES INDUSTRIES', 'ES', 'E']],
-  ['AP', ['APOGEE', 'APOGEE COMPONENTS', 'AP']],
-  ['QU', ['QUEST', 'QUEST AEROSPACE', 'QU', 'Q']],
-  [
-    'CTI',
-    [
-      'CESARONI',
-      'CESARONI TECHNOLOGY',
-      'CESARONI TECHNOLOGY INC',
-      'CESARONI TECHNOLOGY INCORPORATED',
-      'CTI',
-      'CES',
-      'PRO38',
-    ],
-  ],
-  ['EM', ['ELLIS', 'ELLIS MOUNTAIN', 'EM']],
-  ['Contrail', ['CONTRAIL', 'CONTRAIL ROCKETS', 'CONTRAIL ROCKET', 'CR']],
-  ['RV', ['ROCKETVISION', 'ROCKETVISION FLIGHT-STAR', 'ROCKET VISION', 'RV']],
-  ['RR', ['ROADRUNNER', 'ROADRUNNER ROCKETRY', 'RR']],
-  ['SRS', ['SKYR', 'SKY RIPPER', 'SKYRIPPER', 'SKY RIPPER SYSTEMS', 'SRS']],
-  ['LR', ['LOKI', 'LOKI RESEARCH', 'LR']],
-  ['PML', ['PML', 'PUBLIC MISSILES', 'PUBLIC MISSILES LTD', 'PUBLIC MISSILES LIMITED']],
-  ['KBA', ['KBA', 'KOSDON BY AEROTECH', 'KOSDON/AT', 'KOSDON/AEROTECH', 'K-AT']],
-  ['GM', ['GORILLA', 'GORILLA ROCKET MOTORS', 'GORILLA MOTORS', 'GM']],
-  ['RTW', ['RATT', 'RATT WORKS', 'RTW', 'RT']],
-  ['HT', ['HYPERTEK', 'HT']],
-  ['AMW', ['AMW', 'ANIMAL MOTOR WORKS', 'ANIMAL', 'AW']],
-  ['WCH', ['WEST COAST HYBRIDS', 'WEST COAST HYBRID', 'WEST COAST', 'WCH', 'WCR']],
-  // Not an Animal Motor Works alias in desktop's Manufacturer table.
-  ['AMW/ProX', ['AMW PROX', 'AMW/PROX']],
-];
-const RASAERO_MFG_LOOKUP: Record<string, string> = Object.fromEntries(
-  RASAERO_MFG.flatMap(([abbrev, names]) => names.map((n) => [n, abbrev])),
-);
-
-function rasaeroManufacturerAbbrev(mfg: string | undefined): string | null {
-  if (!mfg) return null;
-  const n = mfg.trim().toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ');
-  if (n.startsWith('AEROTECH') || n.startsWith('AT-') || n.startsWith('RCS-')) return 'AT';
-  return RASAERO_MFG_LOOKUP[n] ?? null;
-}
-
 export interface Cdx1ExportEngine {
   designation: string;
   manufacturer?: string;
+  /** m; the case RASAero's list is matched by when the full designation is not in it. */
+  diameter?: number;
+  /** m. */
+  length?: number;
   /** Seconds; `PLUGGED_DELAY` or more for a plugged motor. */
   delay?: number;
   ignitionEvent?: string;
@@ -64,16 +24,19 @@ export interface Cdx1ExportEngine {
 
 export interface StageEngineSlot {
   engine: string | null;
+  /** Why a motor of this stage has no name in RASAero's list. */
+  unnamed?: Exclude<RasaeroName['kind'], 'found'>;
   motor?: Cdx1ExportEngine;
   mount?: ComponentNode;
   extraMotors: boolean;
 }
 
-/** The two spaces in 'DESIGNATION  (ABBREV)' are what the desktop's RASAero importer reads back. */
+/** Each stage's motor under the name RASAero's own list gives it (`motorNames.ts`), or none. */
 export function stageEngineSlots(
   stagesIn: ComponentNode[],
   motors: Record<string, Cdx1ExportEngine> | undefined,
   engineOn: boolean,
+  catalog: readonly CatalogRow[] = [],
 ): StageEngineSlot[] {
   return stagesIn.map((st): StageEngineSlot => {
     if (!motors) return { engine: null, extraMotors: false };
@@ -81,14 +44,27 @@ export function stageEngineSlots(
     const mounts = collectNodes(st.children ?? [], (n) => !!motors[n.id as string]);
     const mount = mounts[0];
     const found = mount?.id ? motors[mount.id] : undefined;
-    const abbrev = found && engineOn ? rasaeroManufacturerAbbrev(found.manufacturer) : null;
+    const named = found && engineOn ? rasaeroMotorName(motorToName(found), catalog) : undefined;
     return {
-      engine: found && abbrev ? `${found.designation}  (${abbrev})` : null,
+      engine: named?.kind === 'found' ? named.engine : null,
+      ...(named && named.kind !== 'found' ? { unnamed: named.kind } : {}),
       motor: found,
       mount,
       extraMotors: mounts.length > 1 || (!!mount && mountMotorCount(mount) > 1),
     };
   });
+}
+
+function motorToName(m: Cdx1ExportEngine) {
+  const code = m.seated?.code;
+  return {
+    designation: m.designation,
+    ...(code ? { code } : {}),
+    ...(m.manufacturer ? { manufacturer: m.manufacturer } : {}),
+    diameter: m.diameter ?? m.seated?.diameter ?? 0,
+    length: m.length ?? m.seated?.length ?? 0,
+    ...(m.delay !== undefined ? { delay: m.delay } : {}),
+  };
 }
 
 export function mountMotorCount(mount: ComponentNode): number {

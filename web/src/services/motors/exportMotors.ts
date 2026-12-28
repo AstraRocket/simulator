@@ -1,5 +1,5 @@
 import type { MotorSpec, RocketTree } from '../../engine/types';
-import { catalogDigest, loadCatalog, matchCatalogMotor, sameMaker } from './motorDb';
+import { catalogDigest, loadCatalog, matchCatalogMotor, sameMaker, type CatalogMotor } from './motorDb';
 import { liveMotors, type FlightConfig } from '../flight/flightConfigs';
 import type { OrkExportMotor } from '../files/orkFile';
 import { embeddedMotorFile } from '../files/ork/embeddedMotors';
@@ -50,6 +50,15 @@ function namesSeated(ref: OrkExportMotor, spec: MotorSpec): boolean {
 
 const DIAMETER_TOLERANCE_MM = 1;
 
+/** The bundled catalog, or none when it cannot load: the caller goes on without what it adds. */
+export async function bundledCatalog(): Promise<CatalogMotor[]> {
+  try {
+    return (await loadCatalog()).filter((row) => row.custom !== true);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * A catalog row is used only on an undoubted match with the same maker: desktop lets a digest win
  * whatever the maker. A checksum matching nothing makes desktop report the motor as changed.
@@ -57,13 +66,9 @@ const DIAMETER_TOLERANCE_MM = 1;
 export async function fillMotorDigests(
   motors: Record<string, OrkExportMotor>,
 ): Promise<Record<string, OrkExportMotor>> {
-  let catalog;
-  try {
-    // Bundled rows only: an imported motor would match its own digest-less row.
-    catalog = (await loadCatalog()).filter((row) => row.custom !== true);
-  } catch {
-    return motors;
-  }
+  // Bundled rows only: an imported motor would match its own digest-less row.
+  const catalog = await bundledCatalog();
+  if (!catalog.length) return motors;
   const out: Record<string, OrkExportMotor> = {};
   for (const [id, m] of Object.entries(motors)) {
     // Diameter: Quest's 13 and 18 mm A3. Full code: AeroTech's F67C and F67W are both F67.

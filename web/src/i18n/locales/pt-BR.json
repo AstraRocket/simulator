@@ -222,6 +222,8 @@
     "exportRasaeroLaunchStageDelay": "O arquivo do RASAero foi salvo, mas o RASAero ignora o atraso de ignição do estágio de lançamento, então o estágio \"{{stage}}\" foi gravado para acender no lançamento.",
     "exportRasaeroExtraMotors": "O arquivo do RASAero foi salvo, mas o RASAero simula só um motor no estágio \"{{stage}}\"; os outros motores só contam para o peso e o CG do estágio.",
     "exportRasaeroUnbuiltMotor": "O arquivo do RASAero foi salvo sem o motor \"{{motor}}\": ele não tem uma curva de empuxo utilizável, então o peso de lançamento não o inclui. Escolha um motor e exporte de novo para nomeá-lo.",
+    "exportRasaeroMotorNotListed": "O arquivo do RASAero foi salvo sem o motor \"{{motor}}\": a lista de motores do RASAero II não tem uma entrada única para ele. Escolha o motor na tela Flight Simulation do RASAero; um propulsor sem motor fica fora do voo até que você o inclua lá.",
+    "exportRasaeroMotorPropellant": "O arquivo do RASAero foi salvo sem o motor \"{{motor}}\": a lista de motores do RASAero II só o tem sob um nome que pode indicar outro propelente. Escolha o motor na tela Flight Simulation do RASAero; um propulsor sem motor fica fora do voo até que você o inclua lá.",
     "exportRasaeroFinShape": "O arquivo do RASAero foi salvo, mas as aletas do RASAero são trapézios, então o conjunto de aletas \"{{name}}\" foi gravado como o trapézio com a mesma corda da raiz, envergadura, área e centroide de área.",
     "exportRasaeroExtraFins": "O arquivo do RASAero foi salvo, mas o RASAero tem um conjunto de aletas por peça, então o conjunto de aletas \"{{name}}\" em \"{{part}}\" foi deixado de fora.",
     "exportJson": "Não foi possível exportar JSON: {{reason}}",
