@@ -67,12 +67,26 @@ export function PanelClip({ id, w, height }: { id: string; w: number; height: nu
   );
 }
 
-export function PanelLines({ paths, colors }: { paths: readonly string[]; colors: readonly string[] }) {
+export function PanelLines({
+  paths,
+  lines,
+}: {
+  paths: readonly string[];
+  lines: readonly { color: string; dash?: string | undefined }[];
+}) {
   return (
     <>
       {paths.map((d, i) =>
         d ? (
-          <path key={i} d={d} fill="none" stroke={colors[i]} strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
+          <path
+            key={i}
+            d={d}
+            fill="none"
+            stroke={lines[i]?.color}
+            strokeDasharray={lines[i]?.dash}
+            strokeWidth={1.75}
+            vectorEffect="non-scaling-stroke"
+          />
         ) : null,
       )}
     </>

@@ -622,6 +622,7 @@
     "confirmDelete": "Löschen von Simulationen bestätigen",
     "confirmDuplicate": "Duplizieren von Simulationen bestätigen",
     "autoRunOutdated": "Veraltete Simulationen automatisch ausführen",
+    "viewAfterRun": "Nach Abschluss einer Simulation öffnen",
     "warnings": "Sicherheitswarnungen",
     "railExitMin": "Min. Geschwindigkeit beim Verlassen der Startvorrichtung",
     "deploySpeedWarn": "Warnung bei Auswurfgeschwindigkeit über",
@@ -719,8 +720,8 @@
     "aeroModel": "Aerodynamikmodell",
     "aeroModelHint": "Das Extended Barrowman von OpenRocket, wie Desktop-OpenRocket fliegt, oder MMRocket, das Modell von mmrocket-sim auf Grundlage von RASAero II, an Windkanaldaten angepasst. Es korrigiert Druckpunkt, Normalkraft und Widerstand über Mach 1, ergänzt bei jeder Geschwindigkeit den Flossen-Interferenzwiderstand von RASAero (80 % mehr Flossenreibung), setzt eine Untergrenze für den Widerstand einer kurzen, stumpfen Spitze und liest das RASAero-Profil jedes Flossensatzes. Unterhalb von etwa Mach 1 begrenzt es den Heckwiderstand des Rumpfs auf das im Windkanal gemessene Niveau, und bei jeder Geschwindigkeit dämpft es Nicken und Gieren stärker. Druckpunkt und Stabilitätsmaß im Design-Tab folgen ihm, wie die Flüge. Eine Simulation kann in ihren Optionen ihr eigenes wählen.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Extended Barrowman)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Zu MMRocket wechseln?",
     "aeroModelConfirm": "Die Ergebnisse stimmen dann nicht mehr mit Desktop-OpenRocket überein. Flossen haben bei jeder Geschwindigkeit mehr Widerstand, das Apogäum fällt also niedriger aus; über Mach 1 liegt der Druckpunkt meist weiter hinten, das Stabilitätsmaß wird also höher angezeigt. Elliptische, freie und andere Flossen außerhalb des Interferenzmodells von OpenRocket erhalten zusätzlich Rumpfauftrieb. Die Korrekturen wurden an wenige Windkanalmodelle angepasst, nicht an Ihr Modell, und ein zu weit hinten liegender Druckpunkt überschätzt die Stabilität einer Rakete. Mit dem OpenRocket-Modell geflogene Simulationen gelten als veraltet.",
@@ -998,6 +999,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "Max. q·α",
     "maxRollRate": "Max. Rollrate",
+    "cdAtMaxQ": "CD bei Max-Q",
+    "minMargin": "Min. Stabilitätsmaß in der Brennphase",
+    "maxMargin": "Max. Stabilitätsmaß in der Brennphase",
     "safetyAckTitle": "Sicherheitshinweise bestätigen",
     "safetyAckBody": "Diese Hinweise wegzuklappen ändert nichts daran, was die Simulation Ihnen nicht sagen kann: Finnenflattern, Strukturlasten, Füllung und Öffnungsstoß des Fallschirms sowie das Verhalten Ihres Motors am Flugtag. Sie bleiben dafür verantwortlich, die Rakete auf der Werkbank zu überprüfen und nach Ihren Sicherheitsregeln zu fliegen. Die Überschrift bleibt über den Zahlen stehen, und die Hinweise sind einen Klick entfernt.",
     "safetyAckConfirm": "Verstanden",
@@ -1196,6 +1200,7 @@
     "stage": "Zu exportierende Stufe",
     "export": "Exportieren",
     "head": {
+      "model": "Modell",
       "simulationLine": "Simulation: {{name}}",
       "horizontalVelocity": "Horizontalgeschwindigkeit",
       "verticalVelocity": "Vertikalgeschwindigkeit",
@@ -3626,9 +3631,22 @@
       "below": "fällt unter"
     }
   },
+  "models": {
+    "events": "Flugereignisse im Vergleich",
+    "lastShown": "Mindestens ein Modell bleibt eingeblendet.",
+    "title": "Aerodynamikmodelle",
+    "launchLanding": "Start und Landung",
+    "run": "Alle Modelle fliegen",
+    "runHint": "Diese Simulation einmal mit jedem Aerodynamikmodell fliegen und die Ergebnisse vergleichen.",
+    "cancel": "Abbrechen ({{done}} von {{total}} geflogen)",
+    "own": "Modell dieser Simulation",
+    "stale": "Der Entwurf oder diese Simulation hat sich geändert, seit diese Modelle geflogen wurden.",
+    "tablesNote": "Diese Simulation fliegt mit eigenen aerodynamischen Daten, die die Berechnung der Modelle ersetzen. Die Modelle unterscheiden sich daher weniger oder gar nicht."
+  },
   "flying": {
     "held": "Läuft bereits: {{job}}. Warte, bis es fertig ist, oder brich es ab, bevor du etwas anderes startest.",
     "sims": "Simulationen",
+    "models": "Aerodynamikmodelle",
     "guide": "Motorberater",
     "optimizer": "Raketenoptimierung",
     "sweep": "Abdriftanalyse",

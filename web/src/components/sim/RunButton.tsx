@@ -4,6 +4,7 @@ import { Notice } from '../common/Notice';
 import { RunToggleButton } from '../common/RunToggleButton';
 import { useWorkspaceStore, selectActive, configOf } from '../../state/store';
 import { useFlightHeld } from '../common/useFlightHeld';
+import { useRunAllModels } from '../common/useRunAllModels';
 import { primaryMotor } from '../../services/flight/flightConfigs';
 import { useUnits } from '../../prefs/useUnits';
 import { designBlocker, designBlockerText, unflyableSims, unflyableText } from '../../services/flight/runnability';
@@ -26,6 +27,8 @@ export function RunButton({ className = '' }: { className?: string }) {
   const rocket = useWorkspaceStore((s) => s.rocket);
   const runSims = useWorkspaceStore((s) => s.runSims);
   const cancelRun = useWorkspaceStore((s) => s.cancelRun);
+
+  const models = useRunAllModels(runIds[0]!);
 
   const about = useMemo(
     () => runIds.map((id) => sims.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x),
@@ -66,7 +69,18 @@ export function RunButton({ className = '' }: { className?: string }) {
         disabled={!busy && (!built || blocked)}
         className="w-full"
       />
-      {notice && !busy && (
+      {/* One simulation at a time. */}
+      {models && runIds.length === 1 && (
+        <RunToggleButton
+          busy={models.busy}
+          label={models.label}
+          onClick={models.onClick}
+          disabled={!models.busy && (busy || !built || blocked)}
+          title={t('models.runHint')}
+          className="w-full"
+        />
+      )}
+      {notice && !busy && !models?.busy && (
         <Notice tone="warn">
           <span aria-hidden="true">⚠</span>{' '}
           {!blocked && refused.length ? `${t('sim.skipping', { count: refused.length })} ` : ''}

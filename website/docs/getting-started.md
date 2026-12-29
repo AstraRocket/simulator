@@ -71,7 +71,7 @@ On a **phone** the same areas become tabs along the bottom, because there is no 
 - **Sketch**: the rocket view and its toolbar (2D · 3D · Aero). The 2D and 3D views are turned a quarter turn when you hold the phone upright, so the rocket runs down the long edge of the screen instead of being squeezed into its width; turn the phone sideways and they turn back. Dialogs fill the screen there too.
 - **Config**: the flight configurations.
 - **Simulate**: configuration, launch setup, **Run**, and the result summary.
-- **Results**: the run's numbers (apogee, rail or rod exit, max speed, landing, downrange …) with the flight charts and the 3D flight path below them. It appears once a simulation has produced a result, and a finished run takes you straight to it.
+- **Results**: the flight charts, the 3D flight path and the other flight views, with the run's numbers (apogee, rail or rod exit, max speed, landing, downrange …) below them. It appears once a simulation has produced a result, and a finished run takes you straight to it.
 - **Benchtop**: the same Benchtop form as on a desktop.
 - **Tools**: the same tools as on a desktop.
 

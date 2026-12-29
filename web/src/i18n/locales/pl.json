@@ -622,6 +622,7 @@
     "confirmDelete": "Potwierdzaj usuwanie symulacji",
     "confirmDuplicate": "Potwierdzaj duplikowanie symulacji",
     "autoRunOutdated": "Automatycznie uruchamiaj nieaktualne symulacje",
+    "viewAfterRun": "Po zakończeniu symulacji otwórz",
     "warnings": "Ostrzeżenia bezpieczeństwa",
     "railExitMin": "Min. prędkość przy zejściu z prowadnicy",
     "deploySpeedWarn": "Ostrzegaj przy prędkości otwarcia powyżej",
@@ -721,8 +722,8 @@
     "aeroModel": "Model aerodynamiczny",
     "aeroModelHint": "Własny rozszerzony Barrowman z OpenRocket, tak jak w OpenRocket na komputer, albo MMRocket: model mmrocket-sim oparty na RASAero II, dopasowany do danych z tunelu aerodynamicznego. Koryguje CP, siłę normalną i opór powyżej Mach 1, przy każdej prędkości dodaje opór interferencji stateczników z RASAero (80% więcej tarcia stateczników), ustala dolną granicę oporu krótkiego, tępego nosa i odczytuje profil RASAero każdego zespołu stateczników. Poniżej około Mach 1 ogranicza opór denny kadłuba do poziomu zmierzonego w tunelach aerodynamicznych, a przy każdej prędkości silniej tłumi pochylanie i odchylanie. CP i zapas stateczności na karcie Projekt podążają za nim, tak jak loty. Symulacja może wybrać własny w swoich opcjach.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (rozszerzony Barrowman)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Przełączyć na MMRocket?",
     "aeroModelConfirm": "Wyniki przestaną zgadzać się z OpenRocket na komputer. Stateczniki mają większy opór przy każdej prędkości, więc apogeum wychodzi niżej; powyżej Mach 1 CP zwykle leży dalej z tyłu, więc zapas stateczności wygląda na większy. Stateczniki eliptyczne, dowolne i inne spoza modelu interferencji OpenRocket dostają też dodatkową siłę nośną kadłuba. Poprawki dopasowano do kilku modeli z tunelu aerodynamicznego, nie do twojego projektu, a CP umieszczony zbyt daleko z tyłu zawyża stateczność rakiety. Symulacje wykonane z modelem OpenRocket są oznaczone jako nieaktualne.",
@@ -1002,6 +1003,9 @@
     "maxQ": "Maks. ciśnienie dynamiczne",
     "maxQAlpha": "Maks. q·α",
     "maxRollRate": "Maks. prędkość przechylania",
+    "cdAtMaxQ": "CD przy maks. ciśnieniu dynamicznym",
+    "minMargin": "Min. zapas podczas rozpędu",
+    "maxMargin": "Maks. zapas podczas rozpędu",
     "safetyAckTitle": "Potwierdź uwagi o bezpieczeństwie",
     "safetyAckBody": "Zwinięcie tego nie zmienia tego, czego symulacja nie potrafi powiedzieć: flatteru stateczników, obciążeń konstrukcji, wypełniania spadochronu i szarpnięcia przy otwarciu ani tego, jak twój silnik zachowa się w dniu startu. Nadal odpowiadasz za sprawdzenie rakiety na warsztacie i za lot zgodny ze swoimi zasadami bezpieczeństwa. Nagłówek zostaje nad liczbami, a uwagi są jedno kliknięcie dalej.",
     "safetyAckConfirm": "Rozumiem",
@@ -1202,6 +1206,7 @@
     "stage": "Stopień do wyeksportowania",
     "export": "Eksportuj",
     "head": {
+      "model": "Model",
       "simulationLine": "Symulacja: {{name}}",
       "horizontalVelocity": "Prędkość pozioma",
       "verticalVelocity": "Prędkość pionowa",
@@ -3666,9 +3671,22 @@
       "below": "spadnie poniżej"
     }
   },
+  "models": {
+    "events": "Porównanie zdarzeń lotu",
+    "lastShown": "Co najmniej jeden model pozostaje widoczny.",
+    "title": "Modele aerodynamiczne",
+    "launchLanding": "Start i lądowanie",
+    "run": "Uruchom wszystkie modele",
+    "runHint": "Wykonaj tę symulację raz z każdym modelem aerodynamicznym i porównaj wyniki.",
+    "cancel": "Anuluj (wykonano {{done}} z {{total}})",
+    "own": "Model tej symulacji",
+    "stale": "Od oblatania tych modeli zmienił się projekt lub ta symulacja.",
+    "tablesNote": "Ta symulacja korzysta z własnych danych aerodynamicznych, które zastępują obliczenia modeli, więc modele różnią się mniej lub wcale."
+  },
   "flying": {
     "held": "Trwa już: {{job}}. Zanim uruchomisz coś innego, poczekaj na zakończenie albo anuluj.",
     "sims": "Symulacje",
+    "models": "Modele aerodynamiczne",
     "guide": "Przewodnik silników",
     "optimizer": "Optymalizacja rakiety",
     "sweep": "Analiza dryfu",

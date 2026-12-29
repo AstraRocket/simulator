@@ -5,11 +5,13 @@ import { flightBranches, otherColumn, seriesColumn } from '../../../services/fli
 import {
   RESONANCE_BAND,
   dynamicPressure,
+  forwardFlightEnd,
   qAlpha,
   rollPitchRatio,
   rollRate,
 } from '../../../services/flight/flightEvents';
 import { token } from '../../common/colorTokens';
+import type { ModelFlights } from '../useModelFlights';
 import { ladderDigits } from '../../../i18n/format';
 
 export interface Meta {
@@ -147,6 +149,7 @@ export const traceUnit = (m: Meta, u: Pick<Units, 'sym'>, t: (key: string) => st
 
 export interface PanelLine {
   color: string;
+  dash?: string | undefined;
   name: string;
   pts: (readonly [number, number])[];
   xs: number[];
@@ -191,7 +194,7 @@ export function panelSeries(
       const ti = time[i];
       const v = raw[i];
       if (ti == null || v == null || !Number.isFinite(ti) || !Number.isFinite(v)) continue;
-      if (meta.aero && ti > clipT) continue;
+      if (meta.aero && ti > (b.clipT ?? clipT)) continue;
       const y = v * scale + offset;
       p.push([ti, y] as const);
       xa.push(ti);
@@ -199,7 +202,7 @@ export function panelSeries(
       if (y < dMin) dMin = y;
       if (y > dMax) dMax = y;
     }
-    out.push({ color: b.color, name: b.name, pts: p, xs: xa, ys: ya, t0: xa[0], t1: xa[xa.length - 1] });
+    out.push({ color: b.color, dash: b.dash, name: b.name, pts: p, xs: xa, ys: ya, t0: xa[0], t1: xa[xa.length - 1] });
   }
   if (!(dMin < Infinity)) {
     dMin = 0;
@@ -265,14 +268,7 @@ export function visibleSeries(saved: readonly string[], available: readonly Meta
   return available.filter((m) => want.has(m.key)).map((m) => m.key);
 }
 
-const STAGE_COLORS = [
-  token('series-1'),
-  token('series-2'),
-  token('series-3'),
-  token('series-4'),
-  token('series-5'),
-  token('series-6'),
-];
+const STAGE_COLORS = [token('series-1'), token('series-2'), token('series-3'), token('series-4'), token('series-5')];
 
 export interface ChartFlight {
   id: string;
@@ -284,20 +280,50 @@ export type Branch = {
   key: string;
   name: string;
   color: string;
+  /** Its line's dashes; solid when absent. */
+  dash?: string;
+  /** The aerodynamic model of another flight drawn beside the shown one; absent for the shown flight's own. */
+  model?: string;
+  /** Its model's `ModelFlight.slot`. */
+  slot: number;
+  /** Its stage, the same under every model. */
+  stage: { key: string; name: string };
+  /** That flight's own end of forward flight. */
+  clipT?: number;
   events: { type: string; time: number }[];
   series: FlightSeries;
 };
 
-// The key carries the simulation id so hiding a stage never hides another flight's same-numbered stage.
-export function buildTraces(
-  flight: ChartFlight | null,
-  stageLabel: (i: number, name: string | undefined) => string,
-): Branch[] {
-  if (!flight) return [];
-  return flightBranches(flight.result).map((b, i) => ({
-    key: `${flight.id}:${i}`,
-    name: stageLabel(i, b.name),
-    color: STAGE_COLORS[i % STAGE_COLORS.length]!,
+/** The dashes of the lines past each full round of colors. */
+const DASHES = ['7 3', '2 3', '10 3 2 3'];
+
+/** The `n`th line's look: past the last color they come round again, each time nearer the ink and with other dashes. */
+export function lineStyle(n: number): { color: string; dash?: string } {
+  const color = STAGE_COLORS[n % STAGE_COLORS.length]!;
+  const round = Math.floor(n / STAGE_COLORS.length);
+  if (!round) return { color };
+  const share = Math.round(100 * 0.8 ** round);
+  return {
+    color: `color-mix(in oklab, ${color} ${share}%, ${token('ink-strong')})`,
+    dash: DASHES[(round - 1) % DASHES.length]!,
+  };
+}
+
+/** The color of a model's line where each has one. */
+export const modelColor = (slot: number): string => lineStyle(slot).color;
+
+type StageLabel = (i: number, name: string | undefined) => string;
+
+function resultTraces(
+  result: FlightResult,
+  name: StageLabel,
+  stage: (i: number, name: string | undefined) => Branch['stage'],
+  extra: (i: number) => Pick<Branch, 'key' | 'color' | 'dash' | 'slot'>,
+) {
+  return flightBranches(result).map((b, i): Branch => ({
+    ...extra(i),
+    name: name(i, b.name),
+    stage: stage(i, b.name),
     events: b.events ?? [],
     series: {
       ...b.series,
@@ -307,4 +333,37 @@ export function buildTraces(
       rollPitchRatio: rollPitchRatio(b.series) ?? undefined,
     },
   }));
+}
+
+/**
+ * The flight's stages, then each other model's when it was flown with every model. The key carries the simulation id
+ * so hiding a stage never hides another flight's same-numbered stage.
+ */
+export function buildTraces(
+  flight: ChartFlight | null,
+  stageLabel: StageLabel,
+  models: ModelFlights | null = null,
+): Branch[] {
+  if (!flight) return [];
+  const stages = flightBranches(flight.result).length;
+  const named =
+    (model: string): StageLabel =>
+    (i, name) =>
+      stages > 1 ? `${model}: ${stageLabel(i, name)}` : model;
+  const slot = models?.ownSlot ?? 0;
+  const stage = (i: number, name: string | undefined) => ({ key: `${flight.id}:${i}`, name: stageLabel(i, name) });
+  const own = resultTraces(flight.result, models ? named(models.own) : stageLabel, stage, (i) => ({
+    key: slot ? `${flight.id}:model${slot}:${i}` : `${flight.id}:${i}`,
+    ...lineStyle(stages * slot + i),
+    slot,
+  }));
+  const others = (models?.others ?? []).flatMap((m) => {
+    const end = forwardFlightEnd({ events: m.result.events ?? [], summary: m.result.summary });
+    return resultTraces(m.result, named(m.name), stage, (i) => ({
+      key: `${flight.id}:model${m.slot}:${i}`,
+      ...lineStyle(stages * m.slot + i),
+      slot: m.slot,
+    })).map((b) => ({ ...b, model: m.model, ...(Number.isFinite(end) ? { clipT: end } : {}) }));
+  });
+  return [...own, ...others];
 }

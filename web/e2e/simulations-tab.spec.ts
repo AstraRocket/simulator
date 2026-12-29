@@ -274,6 +274,7 @@ test('the numbers beside the charts follow the picked flight', async ({ page }) 
   expect(tilted).not.toBe(upright);
 
   await openTab(page, 'Results');
+  await page.getByRole('button', { name: 'Flight', exact: true }).click();
   const tile = page
     .getByRole('region', { name: 'Results' })
     .getByText('Apogee', { exact: true })

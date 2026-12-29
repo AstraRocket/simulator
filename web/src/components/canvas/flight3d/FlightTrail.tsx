@@ -2,7 +2,9 @@ import { useCallback, useMemo, useRef, type ComponentRef, type RefObject } from 
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
+import type { ModelTracks } from './useModelTracks';
 import type { ColoredTrack } from './flightScene';
+import { HOUR_COLORS } from '../../common/map/hazardStyle';
 import type { FlightBody } from '../../../services/flight/flightBodies';
 import { indexAtTime, trackPositionAt } from './flightTrack';
 
@@ -21,7 +23,13 @@ const hide = (line: TrailLine | null) => {
   line.frustumCulled = false;
 };
 
-const AHEAD_OPACITY = 0.22;
+const AHEAD_OPACITY = 0.9;
+// Pixels.
+const AHEAD_WIDTH = 3.5;
+const FLOWN_WIDTH = 5;
+const EDGE_WIDTH = 7;
+// Above the ground's layers and under every trail, so no path's edge covers another path.
+const EDGE_ORDER = -0.5;
 
 // Scene units, in which the apogee stands 24 high.
 const DASH = { dashed: true, dashSize: 0.35, gapSize: 0.25 } as const;
@@ -30,36 +38,52 @@ const DASH = { dashed: true, dashSize: 0.35, gapSize: 0.25 } as const;
 export function FlightTrails({
   tracks,
   bodies,
+  edge,
   duration,
   progressRef,
 }: {
   tracks: readonly ColoredTrack[];
   bodies: readonly FlightBody[];
+  /** The color along both sides; dark unless given. */
+  edge?: string;
   duration: number;
   progressRef: RefObject<number>;
 }) {
-  const clock = { duration, progressRef };
+  const shared = { edge, duration, progressRef };
   return tracks.map((track, i) => (
     <group key={i}>
       <FlightTrail
         track={track}
         from={i === 0 ? -Infinity : (bodies[i]?.separatedAt ?? -Infinity)}
         to={track.estimatedFromT}
-        {...clock}
+        {...shared}
       />
       {Number.isFinite(track.estimatedFromT) && (
-        <FlightTrail track={track} from={track.estimatedFromT} dashed {...clock} />
+        <FlightTrail track={track} from={track.estimatedFromT} dashed {...shared} />
       )}
     </group>
   ));
 }
 
-/** The path flown so far, from the first sample at `from`, over a faint one of the whole flight. */
+/** The other aerodynamic models' paths, each with its own edge. */
+export function ModelTrails({
+  models,
+  ...clock
+}: {
+  models: readonly ModelTracks[];
+  duration: number;
+  progressRef: RefObject<number>;
+}) {
+  return models.map((m) => <FlightTrails key={m.name} tracks={m.tracks} bodies={m.bodies} edge={m.edge} {...clock} />);
+}
+
+/** The path flown so far, from the first sample at `from`, over a thinner one of the whole flight, edged to show over a map. */
 function FlightTrail({
   track,
   from,
   to = Infinity,
   dashed = false,
+  edge,
   duration,
   progressRef,
 }: {
@@ -69,6 +93,7 @@ function FlightTrail({
   to?: number;
   /** For a stretch that is estimated, not flown by the engine. */
   dashed?: boolean;
+  edge?: string;
   duration: number;
   progressRef: RefObject<number>;
 }) {
@@ -125,15 +150,25 @@ function FlightTrail({
     <>
       <Line
         points={points}
+        color={edge ?? HOUR_COLORS.casing}
+        lineWidth={EDGE_WIDTH}
+        transparent
+        opacity={edge ? 0.9 : 0.55}
+        depthWrite={false}
+        renderOrder={EDGE_ORDER}
+        {...dash}
+      />
+      <Line
+        points={points}
         vertexColors={colors}
-        lineWidth={2}
+        lineWidth={AHEAD_WIDTH}
         transparent
         opacity={AHEAD_OPACITY}
         depthWrite={false}
         {...dash}
       />
-      <Line ref={attachFlown} points={points} vertexColors={colors} lineWidth={3} {...dash} />
-      <Line ref={attachHead} points={HEAD} lineWidth={3} />
+      <Line ref={attachFlown} points={points} vertexColors={colors} lineWidth={FLOWN_WIDTH} transparent {...dash} />
+      <Line ref={attachHead} points={HEAD} lineWidth={FLOWN_WIDTH} transparent />
     </>
   );
 }

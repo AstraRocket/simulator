@@ -16,3 +16,10 @@ export const ZONE_COLORS = { line: '#ff1f8f', casing: '#ffffff', dotCasing: '#00
 
 /** The forecast hours' landings in the 3D path: white, as on the flat map, and the flown hour blue. */
 export const HOUR_COLORS = { line: '#ffffff', casing: '#000000', tag: '#0b1220', flown: '#38bdf8' } as const;
+
+// Away from the default boost, coast and descent colors they run beside.
+const MODEL_EDGES = [HOUR_COLORS.line, '#ff3df2', '#fff000', '#ef4444'] as const;
+
+/** The edge of a path by its model's `ModelFlight.slot`; the simulation's own model's is the usual dark one. */
+export const modelEdge = (slot: number): string =>
+  slot > 0 ? MODEL_EDGES[(slot - 1) % MODEL_EDGES.length]! : HOUR_COLORS.casing;

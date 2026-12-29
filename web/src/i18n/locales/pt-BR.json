@@ -622,6 +622,7 @@
     "confirmDelete": "Confirmar a exclusão de simulações",
     "confirmDuplicate": "Confirmar a duplicação de simulações",
     "autoRunOutdated": "Executar automaticamente simulações desatualizadas",
+    "viewAfterRun": "Ao terminar uma simulação, abrir",
     "warnings": "Avisos de segurança",
     "railExitMin": "Velocidade mín. ao sair da guia",
     "deploySpeedWarn": "Avisar velocidade de abertura acima de",
@@ -720,8 +721,8 @@
     "aeroModel": "Modelo aerodinâmico",
     "aeroModelHint": "O Barrowman estendido do próprio OpenRocket, como o OpenRocket para desktop voa, ou o MMRocket, o modelo do mmrocket-sim baseado no RASAero II, ajustado a dados de túnel de vento. Ele corrige o CP, a força normal e o arrasto acima de Mach 1, acrescenta em qualquer velocidade o arrasto de interferência das aletas do RASAero (80% a mais de atrito nas aletas), põe um piso no arrasto de uma coifa curta e rombuda e lê o perfil RASAero de cada conjunto de aletas. Abaixo de cerca de Mach 1, limita o arrasto de base do corpo ao nível medido em túnel de vento e, em qualquer velocidade, amortece mais a arfagem e a guinada. O CP e a margem da aba Projeto o seguem, como os voos. Uma simulação pode escolher o seu nas opções dela.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Barrowman estendido)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Mudar para o MMRocket?",
     "aeroModelConfirm": "Os resultados deixarão de coincidir com o OpenRocket para desktop. As aletas têm mais arrasto em qualquer velocidade, então o apogeu sai mais baixo; acima de Mach 1 o CP costuma ficar mais para trás, então a margem de estabilidade aparece maior. Aletas elípticas, livres e outras fora do modelo de interferência do OpenRocket também ganham sustentação extra do corpo. As correções foram ajustadas a poucos modelos de túnel de vento, não ao seu projeto, e um CP colocado atrás demais superestima a estabilidade de um foguete. Simulações feitas com o modelo do OpenRocket aparecem como desatualizadas.",
@@ -1000,6 +1001,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "q·α máx.",
     "maxRollRate": "Rolagem máx.",
+    "cdAtMaxQ": "CD em Max-Q",
+    "minMargin": "Margem mín. na propulsão",
+    "maxMargin": "Margem máx. na propulsão",
     "safetyAckTitle": "Confirmar a leitura das notas de segurança",
     "safetyAckBody": "Recolher isto não muda o que a simulação não consegue dizer: flutter das aletas, cargas estruturais, inflação do paraquedas e o choque de abertura, e como o seu motor se comporta no dia. Você continua responsável por conferir o foguete na bancada e por voar dentro do seu código de segurança. O título fica acima dos números, e as notas estão a um clique.",
     "safetyAckConfirm": "Entendi",
@@ -1199,6 +1203,7 @@
     "stage": "Estágio a exportar",
     "export": "Exportar",
     "head": {
+      "model": "Modelo",
       "simulationLine": "Simulação: {{name}}",
       "horizontalVelocity": "Velocidade horizontal",
       "verticalVelocity": "Velocidade vertical",
@@ -3646,9 +3651,22 @@
       "below": "cai abaixo de"
     }
   },
+  "models": {
+    "events": "Comparação dos eventos de voo",
+    "lastShown": "Pelo menos um modelo permanece visível.",
+    "title": "Modelos aerodinâmicos",
+    "launchLanding": "Lançamento e pouso",
+    "run": "Executar todos os modelos",
+    "runHint": "Voe esta simulação uma vez com cada modelo aerodinâmico e compare os resultados.",
+    "cancel": "Cancelar ({{done}} de {{total}} voados)",
+    "own": "Modelo desta simulação",
+    "stale": "O projeto ou esta simulação mudou desde que estes modelos foram voados.",
+    "tablesNote": "Esta simulação voa com dados aerodinâmicos próprios, que substituem o cálculo dos modelos, então eles diferem menos ou nada."
+  },
   "flying": {
     "held": "Já está voando: {{job}}. Espere terminar, ou cancele, antes de iniciar outra coisa.",
     "sims": "Simulações",
+    "models": "Modelos aerodinâmicos",
     "guide": "Guia de motores",
     "optimizer": "Otimização do foguete",
     "sweep": "Varredura de deriva",

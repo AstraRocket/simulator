@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceStore, selectDesignName, selectShownSim } from '../../state/store';
+import { useWorkspaceStore, selectDesignName, selectShownFlight, selectShownSim } from '../../state/store';
 import { TreePanel } from '../design/TreePanel';
 import { SimSummary } from '../sim/SimSummary';
 import { FlightWarnings } from '../sim/FlightWarnings';
@@ -103,7 +103,7 @@ export function ResultsColumn({
   style: CSSProperties;
 }) {
   const { t } = useTranslation();
-  const result = useWorkspaceStore((s) => selectShownSim(s).result ?? null);
+  const result = useWorkspaceStore((s) => selectShownFlight(s).result ?? null);
   const shownSimName = useWorkspaceStore((s) => selectShownSim(s).name);
   const designName = useWorkspaceStore(selectDesignName);
   const summaryRef = useRef<HTMLElement>(null);

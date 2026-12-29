@@ -5,7 +5,7 @@ import type { FlightResult } from '../../engine/api';
 import { warningText, warningHelp } from '../../services/app/warningText';
 import { WARNING_ROW, WARNING_TONE } from './warningTone';
 import { CardGroup } from '../common/CardGroup';
-import { useWorkspaceStore, selectShownSim } from '../../state/store';
+import { useWorkspaceStore, selectShownFlight } from '../../state/store';
 import { useFlutterFindings } from './useFlutterFindings';
 import { FlutterWarningRows } from './FlutterWarningRows';
 import { useAeroRangeFindings } from './useAeroRangeFindings';
@@ -24,7 +24,7 @@ export function FlightWarnings({ sim }: { sim: FlightResult | null }) {
   const t = useLauncherT('shown');
   const u = useUnits();
   const warnings = sim?.warnings ?? [];
-  const shown = useWorkspaceStore(selectShownSim);
+  const shown = useWorkspaceStore(selectShownFlight);
   const flutter = useFlutterFindings(shown.result === sim ? shown : null);
   const aeroRange = useAeroRangeFindings(shown.result === sim ? shown : null);
   const plugged = usePluggedFindings(shown.result === sim ? shown : null);

@@ -622,6 +622,7 @@
     "confirmDelete": "Verwijderen van simulaties bevestigen",
     "confirmDuplicate": "Dupliceren van simulaties bevestigen",
     "autoRunOutdated": "Verouderde simulaties automatisch uitvoeren",
+    "viewAfterRun": "Openen als een simulatie klaar is",
     "warnings": "Veiligheidswaarschuwingen",
     "railExitMin": "Min. snelheid bij verlaten lanceerinrichting",
     "deploySpeedWarn": "Waarschuwen bij openingssnelheid boven",
@@ -719,8 +720,8 @@
     "aeroModel": "Aerodynamisch model",
     "aeroModelHint": "De eigen Extended Barrowman van OpenRocket, zoals desktop-OpenRocket vliegt, of MMRocket: het model van mmrocket-sim, gebaseerd op RASAero II en afgestemd op windtunnelgegevens. Het corrigeert drukpunt, normaalkracht en weerstand boven Mach 1, voegt bij elke snelheid de vininterferentieweerstand van RASAero toe (80% meer wrijving van de vinnen), legt een ondergrens onder de weerstand van een korte, stompe neus en leest het RASAero-profiel van elke vinnenset. Onder ongeveer Mach 1 begrenst het de bodemweerstand van de romp tot het in windtunnels gemeten niveau, en bij elke snelheid dempt het stampen en gieren sterker. Drukpunt en marge op het tabblad Ontwerp volgen het, net als de vluchten. Een simulatie kan in haar opties een eigen model kiezen.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Extended Barrowman)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Naar MMRocket overschakelen?",
     "aeroModelConfirm": "De resultaten komen dan niet meer overeen met desktop-OpenRocket. Vinnen krijgen bij elke snelheid meer weerstand, dus het apogeum valt lager uit; boven Mach 1 ligt het drukpunt meestal verder naar achteren, dus de stabiliteitsmarge lijkt hoger. Elliptische, vrije en andere vinnen buiten het interferentiemodel van OpenRocket krijgen ook extra romplift. De correcties zijn afgestemd op een paar windtunnelmodellen, niet op uw ontwerp, en een te ver naar achteren gelegd drukpunt overschat hoe stabiel een raket is. Vluchten met het OpenRocket-model staan als verouderd.",
@@ -998,6 +999,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "Max. q·α",
     "maxRollRate": "Max. rolsnelheid",
+    "cdAtMaxQ": "CD bij Max-Q",
+    "minMargin": "Min. marge in stuwfase",
+    "maxMargin": "Max. marge in stuwfase",
     "safetyAckTitle": "De veiligheidsnotities bevestigen",
     "safetyAckBody": "Dit wegklappen verandert niets aan wat de simulatie niet kan vertellen: vinflutter, constructiebelasting, het vullen van de parachute en de openingsschok, en hoe jouw motor die dag presteert. Je blijft zelf verantwoordelijk voor het nameten van de raket op de werkbank en voor vliegen binnen je veiligheidsvoorschriften. De kop blijft boven de getallen staan en de notities zijn één klik weg.",
     "safetyAckConfirm": "Begrepen",
@@ -1196,6 +1200,7 @@
     "stage": "Te exporteren trap",
     "export": "Exporteren",
     "head": {
+      "model": "Model",
       "simulationLine": "Simulatie: {{name}}",
       "horizontalVelocity": "Horizontale snelheid",
       "verticalVelocity": "Verticale snelheid",
@@ -3626,9 +3631,22 @@
       "below": "daalt onder"
     }
   },
+  "models": {
+    "events": "Vluchtgebeurtenissen vergeleken",
+    "lastShown": "Er blijft minstens één model zichtbaar.",
+    "title": "Aerodynamische modellen",
+    "launchLanding": "Lancering en landing",
+    "run": "Alle modellen vliegen",
+    "runHint": "Vlieg deze simulatie één keer met elk aerodynamisch model en vergelijk de resultaten.",
+    "cancel": "Annuleren ({{done}} van {{total}} gevlogen)",
+    "own": "Model van deze simulatie",
+    "stale": "Het ontwerp of deze simulatie is veranderd sinds deze modellen zijn gevlogen.",
+    "tablesNote": "Deze simulatie vliegt met eigen aerodynamische gegevens, die de berekening van de modellen vervangen. De modellen verschillen daardoor minder of helemaal niet."
+  },
   "flying": {
     "held": "Al bezig met vliegen: {{job}}. Wacht tot het klaar is, of annuleer het, voordat je iets anders start.",
     "sims": "Simulaties",
+    "models": "Aerodynamische modellen",
     "guide": "Motorgids",
     "optimizer": "Raketoptimalisatie",
     "sweep": "Driftreeks",

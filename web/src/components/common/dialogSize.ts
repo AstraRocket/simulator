@@ -3,12 +3,14 @@ import { readLocalJson, writeLocalJson } from '../../services/storage/localPref'
 import { withKey } from '../../services/app/objectKeys';
 import { isRecord } from '../../services/app/numbers';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | '3xl' | '4xl' | '6xl';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'lgUp' | '3xl' | '4xl' | '6xl';
 
 const WIDTH: Record<DialogSize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
+  // `lg`, and wider where the screen has room.
+  lgUp: 'max-w-lg lg:max-w-2xl 2xl:max-w-3xl',
   '3xl': 'max-w-3xl',
   '4xl': 'max-w-4xl',
   '6xl': 'max-w-6xl',

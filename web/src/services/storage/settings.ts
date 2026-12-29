@@ -29,6 +29,7 @@ import { parseDefaultMaterialKey } from '../design/materialSlots';
 import { THEME_PREFS, type NonDaylightPref, type ThemePref } from '../app/theme';
 import { KERNEL_LAUNCH_SITE } from '../../tree/kernelDefaults';
 import { isRecord } from '../app/numbers';
+import { RESULT_VIEW_IDS, type ResultView } from '../app/resultViews';
 import { shearModulusOf } from '../materials/materialTypes';
 
 // The minimum keeps the design actions on one row.
@@ -110,6 +111,8 @@ export interface SimulationSettings {
   confirmDelete: boolean;
   confirmDuplicate: boolean;
   autoRunOutdated: boolean;
+  /** The Results view a finished run opens. */
+  viewAfterRun: ResultView;
   /** m/s; also replaces the kernel's hard-coded 20 m/s deployment warning. */
   deploymentSpeedWarn: number;
   /** m/s. */
@@ -200,6 +203,8 @@ export interface Settings {
   report: ReportSettings;
   pathExport: PathExportSettings;
   flightSeries: string[];
+  /** Result column ids left out where several aerodynamic models are compared. */
+  hiddenFigures: string[];
   flightCsv: CsvFormat;
   wipAcknowledged: boolean;
   flyer: Flyer;
@@ -336,6 +341,7 @@ export const DEFAULT_SETTINGS: Settings = {
     confirmDelete: true,
     confirmDuplicate: true,
     autoRunOutdated: false,
+    viewAfterRun: 'summary',
     deploymentSpeedWarn: 20,
     mainHighSpeedWarn: 30.48,
     mainLowSpeedWarn: 15.24,
@@ -371,6 +377,7 @@ export const DEFAULT_SETTINGS: Settings = {
   report: DEFAULT_REPORT,
   pathExport: DEFAULT_PATH_EXPORT,
   flightSeries: ['altitude', 'velocity', 'acceleration'],
+  hiddenFigures: [],
   flightCsv: defaultCsvFormat(),
   wipAcknowledged: false,
   flyer: DEFAULT_FLYER,
@@ -434,6 +441,17 @@ function phaseColorsOf(saved: unknown): Settings['phaseColors'] {
 /** A fresh copy, never the constant: a caller patching a nested block would rewrite the defaults. */
 export const defaultSettings = (): Settings => structuredClone(DEFAULT_SETTINGS);
 
+/** The yes-or-no choices around a run, and the view it opens, each its default when the saved one is unusable. */
+function runChoices(sim: SimulationSettings) {
+  const d = DEFAULT_SETTINGS.simulation;
+  return {
+    confirmDelete: flag(sim.confirmDelete, d.confirmDelete),
+    confirmDuplicate: flag(sim.confirmDuplicate, d.confirmDuplicate),
+    autoRunOutdated: flag(sim.autoRunOutdated, d.autoRunOutdated),
+    viewAfterRun: RESULT_VIEW_IDS.find((v) => v === sim.viewAfterRun) ?? d.viewAfterRun,
+  };
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
@@ -443,6 +461,9 @@ export function loadSettings(): Settings {
     return defaultSettings();
   }
 }
+
+const textList = (v: unknown, fallback: string[]): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : fallback;
 
 export function settingsFrom(value: unknown): Settings {
   if (!isRecord(value)) return defaultSettings();
@@ -522,9 +543,7 @@ export function settingsFrom(value: unknown): Settings {
       sim.stepper = stepperOf(sim.stepper, DEFAULT_SETTINGS.simulation.stepper);
       const seed: unknown = sim.randomSeed;
       sim.randomSeed = typeof seed === 'number' && Number.isFinite(seed) ? seedFromInput(seed) : null;
-      sim.confirmDelete = flag(sim.confirmDelete, DEFAULT_SETTINGS.simulation.confirmDelete);
-      sim.confirmDuplicate = flag(sim.confirmDuplicate, DEFAULT_SETTINGS.simulation.confirmDuplicate);
-      sim.autoRunOutdated = flag(sim.autoRunOutdated, DEFAULT_SETTINGS.simulation.autoRunOutdated);
+      Object.assign(sim, runChoices(sim));
       return sim;
     })(),
     // eslint-disable-next-line complexity -- a flat list of field cleanups
@@ -619,9 +638,8 @@ export function settingsFrom(value: unknown): Settings {
       return r;
     })(),
     pathExport: loadPathExport(s.pathExport),
-    flightSeries: Array.isArray(s.flightSeries)
-      ? s.flightSeries.filter((x): x is string => typeof x === 'string')
-      : DEFAULT_SETTINGS.flightSeries,
+    flightSeries: textList(s.flightSeries, DEFAULT_SETTINGS.flightSeries),
+    hiddenFigures: textList(s.hiddenFigures, DEFAULT_SETTINGS.hiddenFigures),
     flightCsv: (() => {
       const c = { ...DEFAULT_SETTINGS.flightCsv, ...(s.flightCsv ?? {}) };
       c.columns = Array.isArray(c.columns)

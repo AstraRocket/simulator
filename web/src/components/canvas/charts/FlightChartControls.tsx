@@ -6,7 +6,7 @@ import { SERIES, pairKey, traceLabel } from './flightChartTraces';
 import { CustomExpressionsDialog } from '../../sim/CustomExpressionsDialog';
 import { ToggleButton } from '../../common/ToggleButton';
 import { smallButton } from '../../common/smallButton';
-import type { ChartSeries } from './useChartSeries';
+import type { ChartSeries, StageToggle } from './useChartSeries';
 
 const PAIR = '__pair';
 const EXPRESSIONS = '__expressions';
@@ -88,32 +88,39 @@ export function FlightChartHeader({
   );
 }
 
-export function StageToggles({ series }: { series: ChartSeries }) {
+/** A button for each stage, where there are several. */
+export function StageToggles({ series }: { series: StageToggle }) {
   const { t } = useTranslation();
-  const { branches, isOn, toggleStage, selectedBranches } = series;
+  const { branches, stages, isOn, toggleStage } = series;
+  if (stages.length < 2) return null;
+  const shown = stages.filter((stage) => isOn({ stage })).length;
   return (
     <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
       <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
         {t('flight.stages')}
       </span>
-      {branches.map((b) => {
-        const active = isOn(b.key);
+      {stages.map((stage) => {
+        const active = isOn({ stage });
         // aria-disabled, not disabled: it stays focusable so its reason can be read.
-        const locked = active && selectedBranches.length === 1;
+        const locked = active && shown === 1;
+        // With several models a stage has a color for each.
+        const [line, ...more] = branches.filter((b) => b.stage.key === stage.key);
         return (
           <button
-            key={b.key}
-            onClick={() => toggleStage(b.key)}
+            key={stage.key}
+            onClick={() => toggleStage(stage.key)}
             aria-pressed={active}
             aria-disabled={locked || undefined}
             title={locked ? t('flight.lastStageShown') : undefined}
             className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 aria-disabled:cursor-not-allowed ${active ? 'bg-elevated text-ink-strong ring-line/20' : 'bg-raised text-ink-muted ring-line/10'}`}
           >
-            <span
-              className="inline-block h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: b.color, opacity: active ? 1 : 0.4 }}
-            />
-            {b.name}
+            {line && !more.length && (
+              <span
+                className="inline-block h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: line.color, opacity: active ? 1 : 0.4 }}
+              />
+            )}
+            {stage.name}
           </button>
         );
       })}

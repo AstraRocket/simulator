@@ -11,7 +11,8 @@ const STOP = '■︎';
 
 /**
  * The run button that turns into a stop button while busy.
- * `glyph`: `lead` puts ▶ before the idle label, `only` shows just ▶ or ■ and names the button by `label`.
+ * `glyph`: `lead` puts ▶ before the idle label, `only` shows just ▶ or ■ and names the button by `label`,
+ * and `double` does the same with ▶▶.
  */
 export function RunToggleButton({
   busy,
@@ -28,23 +29,24 @@ export function RunToggleButton({
   onClick: () => void;
   disabled?: boolean;
   title?: string;
-  glyph?: 'none' | 'lead' | 'only';
+  glyph?: 'none' | 'lead' | 'only' | 'double';
   size?: keyof typeof SIZE;
   className?: string;
 }) {
+  const iconOnly = glyph === 'only' || glyph === 'double';
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       title={title}
-      aria-label={glyph === 'only' ? label : undefined}
+      aria-label={iconOnly ? label : undefined}
       className={`font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-50 ${SIZE[size]} ${
         busy ? 'bg-prominent hover:bg-prominent-hover' : 'bg-accent-600 hover:bg-accent-700'
       } ${className}`}
     >
-      {glyph === 'only' ? (
-        <span aria-hidden>{busy ? STOP : PLAY}</span>
+      {iconOnly ? (
+        <span aria-hidden>{busy ? STOP : glyph === 'double' ? PLAY + PLAY : PLAY}</span>
       ) : glyph === 'lead' && !busy ? (
         <>
           <span aria-hidden>{PLAY}</span> {label}

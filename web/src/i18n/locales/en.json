@@ -622,6 +622,7 @@
     "confirmDelete": "Confirm deletion of simulations",
     "confirmDuplicate": "Confirm duplication of simulations",
     "autoRunOutdated": "Run outdated simulations automatically",
+    "viewAfterRun": "When a simulation finishes, open",
     "warnings": "Safety warnings",
     "railExitMin": "Min launcher-exit velocity",
     "deploySpeedWarn": "Deploy-speed warning above",
@@ -719,8 +720,8 @@
     "aeroModel": "Aerodynamic model",
     "aeroModelHint": "OpenRocket's own Extended Barrowman, as desktop OpenRocket flies, or MMRocket: mmrocket-sim's model, built on RASAero II's methods and fitted to wind-tunnel data. It corrects the CP, normal force and drag past Mach 1, adds RASAero's fin interference drag (80% more fin friction drag) at every speed, puts a floor under a short, blunt nose's drag, and reads each fin set's RASAero section. Below about Mach 1 it limits the body's base drag to the level measured in wind tunnels, and at every speed it damps pitch and yaw more. The Design tab's CP and margin follow it, as flights do. A simulation can pick its own in its options.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Extended Barrowman)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Switch to MMRocket?",
     "aeroModelConfirm": "Results will no longer match desktop OpenRocket. Fins get more drag at every speed, so apogee reads lower; past Mach 1 the CP usually sits farther aft, so the stability margin reads higher. Elliptical, freeform and other fins outside OpenRocket's interference model also get extra body lift. The corrections were fitted to a few wind-tunnel models, not to your design, and a CP placed too far aft overstates how stable a rocket is. Runs flown on OpenRocket's model are marked outdated.",
@@ -998,6 +999,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "Max q·α",
     "maxRollRate": "Max roll rate",
+    "cdAtMaxQ": "Cd at Max-Q",
+    "minMargin": "Min margin in boost",
+    "maxMargin": "Max margin in boost",
     "safetyAckTitle": "Acknowledge the safety notes",
     "safetyAckBody": "Folding these away does not change what the simulation cannot tell you: fin flutter, structural loads, parachute inflation and opening shock, and how your motor performs on launch day. You are still responsible for verifying the rocket on the bench and for flying under your safety code. The heading stays above the numbers, and the notes are one click away.",
     "safetyAckConfirm": "I understand",
@@ -1196,6 +1200,7 @@
     "stage": "Stage to export",
     "export": "Export",
     "head": {
+      "model": "Model",
       "simulationLine": "Simulation: {{name}}",
       "horizontalVelocity": "Horizontal velocity",
       "verticalVelocity": "Vertical velocity",
@@ -3626,9 +3631,22 @@
       "below": "drops below"
     }
   },
+  "models": {
+    "events": "Flight events compared",
+    "lastShown": "At least one model stays shown.",
+    "title": "Aerodynamic models",
+    "launchLanding": "Launch and landing",
+    "run": "Run all models",
+    "runHint": "Fly this simulation once with each aerodynamic model and compare the results.",
+    "cancel": "Cancel ({{done}} of {{total}} flown)",
+    "own": "This simulation's model",
+    "stale": "The design or this simulation has changed since these models were flown.",
+    "tablesNote": "This simulation flies custom aerodynamic data, which replaces what the models calculate, so they differ less or not at all."
+  },
   "flying": {
     "held": "Already flying: {{job}}. Wait for it to finish, or cancel it, before starting anything else.",
     "sims": "Simulations",
+    "models": "Aerodynamic models",
     "guide": "Motor guide",
     "optimizer": "Rocket optimization",
     "sweep": "Drift sweep",

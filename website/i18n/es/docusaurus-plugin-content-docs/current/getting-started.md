@@ -71,7 +71,7 @@ En un **teléfono** las mismas áreas pasan a ser pestañas en la parte inferior
 - **Croquis**: la vista del cohete y su barra de herramientas (2D · 3D · Aero). Las vistas 2D y 3D se giran un cuarto de vuelta cuando sostienes el teléfono en vertical, para que el cohete recorra el lado largo de la pantalla en vez de quedar aplastado en su anchura; gira el teléfono y vuelven a su posición. Los diálogos también ocupan toda la pantalla allí.
 - **Config.**: las configuraciones de vuelo.
 - **Simular**: configuración de vuelo, configuración del lanzamiento, **Ejecutar** y el resumen de resultados.
-- **Resultados**: los números de la ejecución (apogeo, salida del raíl o de la varilla, velocidad máxima, aterrizaje, alcance …) con las gráficas de vuelo y la trayectoria 3D debajo. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
+- **Resultados**: las gráficas de vuelo, la trayectoria 3D y las demás vistas del vuelo, con los números de la ejecución (apogeo, salida del raíl o de la varilla, velocidad máxima, aterrizaje, alcance …) debajo. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
 - **Banco**: el mismo formulario de Banco que en un ordenador.
 - **Herramientas**: las mismas herramientas que en un ordenador.
 

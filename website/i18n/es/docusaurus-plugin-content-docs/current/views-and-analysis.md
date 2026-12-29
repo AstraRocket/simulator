@@ -80,7 +80,7 @@ Un panel de **gráficas de vuelo** a lo largo del tiempo: altitud, velocidad, ac
 
 Este selector es independiente de las casillas de la pestaña Simulaciones, que eligen qué vuela **Ejecutar**, no qué estás leyendo.
 
-**Cohetes por etapas**: cuando un vuelo se separa en más de una etapa, aparece un **selector de etapas** sobre las gráficas. Cada etapa seleccionada se dibuja con su propia línea de color (el ascenso, descenso y aterrizaje propios de un propulsor agotado) compartiendo la escala de cada gráfica, y con la lectura al pasar el cursor y los marcadores de eventos cubriendo todas las etapas mostradas. Deselecciona una etapa para centrarte en el resto.
+**Cohetes por etapas**: cuando un vuelo se separa en más de una etapa, aparece un **selector de etapas** sobre las gráficas. Cada etapa seleccionada se dibuja con su propia línea de color (el ascenso, descenso y aterrizaje propios de un propulsor agotado) compartiendo la escala de cada gráfica, y con la lectura al pasar el cursor y los marcadores de eventos cubriendo todas las etapas mostradas. A partir de cinco líneas, como con varias etapas en varios modelos aerodinámicos, los colores se repiten en otro tono y con trazos, y la leyenda sobre las gráficas muestra la línea de cada una. Deselecciona una etapa para centrarte en el resto.
 
 ## Resumen (tras una simulación) {#summary}
 
@@ -95,6 +95,8 @@ El norte va arriba, la rampa está en el centro y ambos ejes comparten escala, a
 La vista [Aterrizaje](#where-it-landed) también dibuja un mapa como este. [¿Traza en tierra o Aterrizaje?](#ground-track-or-landing) explica cuál usar.
 
 Dibuja las mismas trazas que las gráficas de vuelo, así que un vuelo por etapas muestra el descenso propio de cada una: un propulsor agotado suele caer lejos del sostenedor.
+
+Tras [Ejecutar todos los modelos](./running-a-simulation.md), cada modelo aerodinámico tiene su propia trayectoria, en los colores de empuje, inercia y descenso de la ruta 3D: con borde oscuro la del modelo propio de la simulación y con borde blanco la del otro. Los botones de modelo, junto a los de las vistas, muestran u ocultan cada una, y una tarjeta de **Aterrizaje** indica dónde aterriza cada uno, con sus coordenadas, distancia y rumbo.
 
 ### El terreno bajo la traza {#the-ground-under-the-track}
 

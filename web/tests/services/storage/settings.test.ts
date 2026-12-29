@@ -530,3 +530,10 @@ describe('default materials across a reload', () => {
     expect(parseDefaultMaterialKey('surface')).toBeNull();
   });
 });
+
+describe('the compared figures turned off', () => {
+  it('are kept, without what is not an id', () => {
+    expect(settingsFrom({ hiddenFigures: ['apogee', 3] }).hiddenFigures).toEqual(['apogee']);
+    expect(settingsFrom({ hiddenFigures: 'apogee' }).hiddenFigures).toEqual([]);
+  });
+});

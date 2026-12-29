@@ -55,7 +55,14 @@ export function FlightXYPanel({
     let xMax = -Infinity;
     let yMin = Infinity;
     let yMax = -Infinity;
-    const out: { color: string; pts: [number, number][]; time: number[]; xv: number[]; yv: number[] }[] = [];
+    const out: {
+      color: string;
+      dash: string | undefined;
+      pts: [number, number][];
+      time: number[];
+      xv: number[];
+      yv: number[];
+    }[] = [];
     for (const b of branches) {
       const pts: [number, number][] = [];
       const time: number[] = [];
@@ -70,7 +77,7 @@ export function FlightXYPanel({
         const v = yr[i];
         if (ti == null || a == null || v == null || !Number.isFinite(ti) || !Number.isFinite(a) || !Number.isFinite(v))
           continue;
-        if (clipped && ti > clipT) continue;
+        if (clipped && ti > (b.clipT ?? clipT)) continue;
         const x = a * xs + xo;
         const y = v * ys + yo;
         pts.push([x, y]);
@@ -82,7 +89,7 @@ export function FlightXYPanel({
         if (y < yMin) yMin = y;
         if (y > yMax) yMax = y;
       }
-      out.push({ color: b.color, pts, time, xv, yv });
+      out.push({ color: b.color, dash: b.dash, pts, time, xv, yv });
     }
     if (!(xMin < Infinity)) [xMin, xMax, yMin, yMax] = [0, 1, 0, 1];
     let [lx, hx] = axisRange(xMin, xMax, !!xMeta.level, { pad: 0.05, headroom: 0 });
@@ -175,7 +182,7 @@ export function FlightXYPanel({
         <PanelClip id={`${uid}-clip`} w={w} height={height} />
       </defs>
       <g clipPath={`url(#${uid}-clip)`}>
-        <PanelLines paths={paths} colors={lines.map((l) => l.color)} />
+        <PanelLines paths={paths} lines={lines} />
         {hovered.map(({ l, a, v }, i) =>
           a != null && v != null ? <circle key={i} cx={X(a)} cy={Y(v)} r={3} fill={l.color} /> : null,
         )}

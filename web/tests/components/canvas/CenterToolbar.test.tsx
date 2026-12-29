@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { afterEach, describe, it, expect, beforeEach } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 
 import { CenterToolbar } from '../../../src/components/canvas/CenterToolbar';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { resultKey, type SimRun } from '../../../src/services/flight/simulations';
 import { configOf } from '../../../src/state/workspaceSelectors';
+import { selectShownFlight } from '../../../src/state/store';
 
 const st = () => useWorkspaceStore.getState();
 
@@ -20,6 +21,64 @@ const renderToolbar = () =>
       onToggleMaxed={() => {}}
     />,
   );
+
+describe('CenterToolbar model buttons', () => {
+  const own = { summary: {} } as never;
+  const other = { summary: {} } as never;
+  const fly = (result: unknown = own) =>
+    useWorkspaceStore.setState({
+      tab: 'results',
+      view: 'summary',
+      resultSimId: null,
+      sims: [{ ...st().sims[0]!, result: result as never }],
+      activeId: st().sims[0]!.id,
+      hiddenModels: [],
+      modelComparison: {
+        simId: st().sims[0]!.id,
+        own: 'openrocket',
+        flights: [
+          { model: 'openrocket', result: own },
+          { model: 'mmrocket', result: other },
+        ],
+      } as never,
+    });
+  afterEach(() => act(() => useWorkspaceStore.setState({ modelComparison: null, hiddenModels: [] })));
+  const group = () => screen.getByRole('group', { name: 'Aerodynamic models' });
+  const button = (name: RegExp) => within(group()).getByRole('button', { name });
+  const on = (name: RegExp) => button(name).getAttribute('aria-pressed') === 'true';
+
+  it('starts with every model on, by name', () => {
+    fly();
+    renderToolbar();
+    const names = within(group()).getAllByRole('button');
+    expect(names.map((n) => n.textContent.split(' ')[0])).toEqual(['MMRocket', 'OpenRocket']);
+    expect(names.every((n) => n.getAttribute('aria-pressed') === 'true')).toBe(true);
+  });
+
+  it("shows the other model's flight with the simulation's own off, and keeps the last one on", () => {
+    fly();
+    renderToolbar();
+    expect(selectShownFlight(st()).result).toBe(own);
+    fireEvent.click(button(/^OpenRocket/));
+    expect(selectShownFlight(st()).result).toBe(other);
+    expect(selectShownFlight(st())).toBe(selectShownFlight(st()));
+    expect(button(/^MMRocket/).getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button(/^MMRocket/));
+    expect(on(/^MMRocket/)).toBe(true);
+    fireEvent.click(button(/^OpenRocket/));
+    expect(selectShownFlight(st()).result).toBe(own);
+    expect(on(/^MMRocket/) && on(/^OpenRocket/)).toBe(true);
+  });
+
+  it('is gone, with nothing hidden, once the simulation has flown again', () => {
+    const again = { summary: {} };
+    fly(again);
+    useWorkspaceStore.setState({ hiddenModels: ['openrocket'] });
+    renderToolbar();
+    expect(screen.queryByRole('group', { name: 'Aerodynamic models' })).toBeNull();
+    expect(selectShownFlight(st()).result).toBe(again);
+  });
+});
 
 describe('CenterToolbar run state', () => {
   const setRun = (run: SimRun | undefined) => {

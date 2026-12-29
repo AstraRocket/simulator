@@ -622,6 +622,7 @@
     "confirmDelete": "Confirmar la eliminación de simulaciones",
     "confirmDuplicate": "Confirmar la duplicación de simulaciones",
     "autoRunOutdated": "Ejecutar automáticamente las simulaciones desactualizadas",
+    "viewAfterRun": "Al terminar una simulación, abrir",
     "warnings": "Avisos de seguridad",
     "railExitMin": "Vel. mínima de salida de la guía",
     "deploySpeedWarn": "Aviso de vel. de despliegue sobre",
@@ -720,8 +721,8 @@
     "aeroModel": "Modelo aerodinámico",
     "aeroModelHint": "El Barrowman extendido propio de OpenRocket, como vuela OpenRocket de escritorio, o MMRocket, el modelo de mmrocket-sim basado en RASAero II, ajustado a datos de túnel de viento. Corrige el CP, la fuerza normal y la resistencia por encima de Mach 1, añade a cualquier velocidad la resistencia de interferencia de aletas de RASAero (un 80 % más de fricción en las aletas), pone un mínimo a la resistencia de una ojiva corta y roma, y lee el perfil RASAero de cada conjunto de aletas. Por debajo de Mach 1, aproximadamente, limita la resistencia de base del cuerpo al nivel medido en túnel de viento, y a cualquier velocidad amortigua más el cabeceo y la guiñada. El CP y el margen de la pestaña Diseño lo siguen, igual que los vuelos. Una simulación puede elegir el suyo en sus opciones.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Barrowman extendido)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "¿Cambiar a MMRocket?",
     "aeroModelConfirm": "Los resultados dejarán de coincidir con OpenRocket de escritorio. Las aletas tienen más resistencia a cualquier velocidad, así que el apogeo sale más bajo; por encima de Mach 1 el CP suele quedar más atrás, así que el margen de estabilidad se ve mayor. Las aletas elípticas, de forma libre y otras fuera del modelo de interferencia de OpenRocket reciben además sustentación extra del cuerpo. Las correcciones se ajustaron a unos pocos modelos de túnel de viento, no a tu diseño, y un CP situado demasiado atrás exagera lo estable que es un cohete. Las simulaciones voladas con el modelo de OpenRocket aparecen como desactualizadas.",
@@ -1000,6 +1001,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "q·α máx.",
     "maxRollRate": "Alabeo máx.",
+    "cdAtMaxQ": "CD en Max-Q",
+    "minMargin": "Margen mín. durante el empuje",
+    "maxMargin": "Margen máx. durante el empuje",
     "safetyAckTitle": "Confirma que has leído las notas de seguridad",
     "safetyAckBody": "Plegarlas no cambia lo que la simulación no puede decirte: el flutter de las aletas, las cargas estructurales, el inflado del paracaídas y su golpe de apertura, y cómo rinde tu motor ese día. Sigues siendo responsable de verificar el cohete en el banco y de volar según tu código de seguridad. El encabezado permanece sobre los números y las notas están a un clic.",
     "safetyAckConfirm": "Entendido",
@@ -1199,6 +1203,7 @@
     "stage": "Etapa a exportar",
     "export": "Exportar",
     "head": {
+      "model": "Modelo",
       "simulationLine": "Simulación: {{name}}",
       "horizontalVelocity": "Velocidad horizontal",
       "verticalVelocity": "Velocidad vertical",
@@ -3646,9 +3651,22 @@
       "below": "baja de"
     }
   },
+  "models": {
+    "events": "Comparación de eventos de vuelo",
+    "lastShown": "Al menos un modelo permanece visible.",
+    "title": "Modelos aerodinámicos",
+    "launchLanding": "Lanzamiento y aterrizaje",
+    "run": "Ejecutar todos los modelos",
+    "runHint": "Vuela esta simulación una vez con cada modelo aerodinámico y compara los resultados.",
+    "cancel": "Cancelar ({{done}} de {{total}} volados)",
+    "own": "Modelo de esta simulación",
+    "stale": "El diseño o esta simulación han cambiado desde que se volaron estos modelos.",
+    "tablesNote": "Esta simulación vuela con datos aerodinámicos propios, que sustituyen lo que calculan los modelos, así que difieren menos o nada."
+  },
   "flying": {
     "held": "Ya está volando: {{job}}. Espera a que termine, o cancélalo, antes de empezar otra cosa.",
     "sims": "Simulaciones",
+    "models": "Modelos aerodinámicos",
     "guide": "Guía de motores",
     "optimizer": "Optimización del cohete",
     "sweep": "Barrido de deriva",

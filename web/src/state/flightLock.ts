@@ -8,18 +8,22 @@ import type { WorkspaceState } from './store';
 // Monte Carlo joins as one more job here.
 
 export type FlightJob =
-  'sims' | 'guide' | 'optimizer' | 'sweep' | 'benchtop' | 'benchtopGuide' | 'forecast' | 'landingZone';
+  'sims' | 'models' | 'guide' | 'optimizer' | 'sweep' | 'benchtop' | 'benchtopGuide' | 'forecast' | 'landingZone';
 
 /** Jobs the page runs outside the workspace store, each reported by the component that flies it. */
 type LocalFlightJob = Extract<FlightJob, 'benchtop' | 'benchtopGuide' | 'forecast' | 'landingZone'>;
 
 const useLocalFlight = create<{ job: LocalFlightJob | null }>(() => ({ job: null }));
 
-type StoreFlags = Pick<WorkspaceState, 'simBusy' | 'motorGuideRun' | 'optimizerRun' | 'driftSweepRun'>;
+type StoreFlags = Pick<
+  WorkspaceState,
+  'simBusy' | 'modelComparisonRun' | 'motorGuideRun' | 'optimizerRun' | 'driftSweepRun'
+>;
 
 /** The workspace store's own job in flight, if any. */
 export function storeFlight(s: StoreFlags): FlightJob | null {
   if (s.simBusy) return 'sims';
+  if (s.modelComparisonRun) return 'models';
   if (s.motorGuideRun) return 'guide';
   if (s.optimizerRun) return 'optimizer';
   if (s.driftSweepRun) return 'sweep';
@@ -39,6 +43,7 @@ export function blockingFlight(s: StoreFlags, own: FlightJob): FlightJob | null 
 
 const JOB_NAME: Record<FlightJob, string> = {
   sims: 'flying.sims',
+  models: 'flying.models',
   guide: 'flying.guide',
   optimizer: 'flying.optimizer',
   sweep: 'flying.sweep',

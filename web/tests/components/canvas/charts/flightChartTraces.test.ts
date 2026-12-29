@@ -4,6 +4,7 @@ import {
   SERIES,
   buildTraces,
   extraSeries,
+  lineStyle,
   pairKey,
   pairSeries,
   panelSeries,
@@ -44,6 +45,23 @@ describe('buildTraces', () => {
     const traces = buildTraces(flight('a', 'Simulation 1', ['Sustainer', 'Booster']), stageLabel);
     expect(traces.map((x) => x.name)).toEqual(['Sustainer', 'Booster']);
     expect(traces[0]!.color).not.toBe(traces[1]!.color);
+  });
+
+  it('never draws two lines alike, however many stages and models', () => {
+    const looks = Array.from({ length: 20 }, (_, n) => lineStyle(n));
+    expect(new Set(looks.map((l) => l.color)).size).toBe(20);
+    // The first five are solid; a line sharing a hue with an earlier one has other dashes too.
+    expect(looks.slice(0, 5).every((l) => !l.dash)).toBe(true);
+    for (let n = 0; n < 5; n++) expect(new Set([0, 5, 10, 15].map((k) => looks[n + k]!.dash)).size).toBe(4);
+  });
+
+  it('gives every stage of every model its own look', () => {
+    const own = flight('a', 'Simulation 1', ['S', 'B', 'C']);
+    const others = [1, 2, 3].map((slot) => ({ model: `m${slot}`, name: `M${slot}`, slot, result: own.result }));
+    const traces = buildTraces(own, stageLabel, { own: 'M0', ownSlot: 0, others });
+    expect(traces).toHaveLength(12);
+    expect(new Set(traces.map((x) => x.color)).size).toBe(12);
+    expect(traces.filter((x) => x.dash)).toHaveLength(7);
   });
 
   it('falls back to a numbered stage when the engine did not name the branch', () => {
@@ -280,6 +298,8 @@ describe('the roll ÷ pitch frequency chart', () => {
     key: 'a:0',
     name: 'Stage 1',
     color: 'c',
+    slot: 0,
+    stage: { key: 'a', name: 'a' },
     events: [],
     series: { time: dΦ.map((_, i) => i), dΦ, ωn } as unknown as FlightSeries,
   });

@@ -83,6 +83,24 @@ describe('simulation table figures from the flight data', () => {
     expect(value('downrange')).toBe(50);
   });
 
+  it('reads the drag coefficient at Max-Q and the margins between the launcher and the last burnout', () => {
+    const f = {
+      ...flight,
+      series: { ...series, time: [0, 1, 2, 3, 4], stability: [9, 2, 1.2, 3, -8], Cd: [0.9, 0.5, 0.6, 0.7, 0.8] },
+      events: [
+        { type: 'LAUNCHROD', time: 0.5 },
+        { type: 'BURNOUT', time: 1.5 },
+        { type: 'BURNOUT', time: 3 },
+        { type: 'APOGEE', time: 4 },
+      ],
+    } as unknown as FlightResult;
+    // Halfway between 9 and 2 as it leaves the launcher; the -8 after burnout is left out.
+    expect(value('maxMargin', f)).toBeCloseTo(5.5);
+    expect(value('minMargin', f)).toBeCloseTo(1.2);
+    expect(value('cdAtMaxQ', f)).toBe(0.5);
+    expect(value('minMargin')).toBeNull();
+  });
+
   it('gives the same figures on a second read of the same flight', () => {
     const first = RESULT_COLUMNS.map((c) => c.value(summary, flight));
     expect(RESULT_COLUMNS.map((c) => c.value(summary, flight))).toEqual(first);
@@ -90,7 +108,18 @@ describe('simulation table figures from the flight data', () => {
 
   it('leaves the figures empty for a flight that never left the rail', () => {
     const bare = { summary, series: { time: [0] } as unknown as FlightSeries, events: [] } as FlightResult;
-    for (const id of ['exitTime', 'exitMargin', 'exitTwr', 'exitAoa', 'maxQ', 'maxQAlpha', 'maxRoll', 'downrange']) {
+    for (const id of [
+      'exitTime',
+      'exitMargin',
+      'exitTwr',
+      'exitAoa',
+      'maxQ',
+      'maxQAlpha',
+      'maxRoll',
+      'cdAtMaxQ',
+      'minMargin',
+      'downrange',
+    ]) {
       expect(value(id, bare), id).toBeNull();
     }
   });

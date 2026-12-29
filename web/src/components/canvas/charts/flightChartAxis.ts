@@ -10,7 +10,7 @@ export const EVENT_ROW_H = 12;
 export const minWindow = (maxT: number) => Math.max(maxT / 500, 0.05);
 
 // Loop, do not spread: a six-figure argument list makes `Math.max` throw RangeError.
-export function maxFlightTime(branches: { series: FlightSeries }[], flightTime: number | undefined): number {
+export function maxFlightTime(branches: readonly { series: FlightSeries }[], flightTime: number | undefined): number {
   let m = Math.max(flightTime || 1, 1);
   for (const b of branches) for (const t of b.series.time ?? []) if (t > m) m = t;
   return m;

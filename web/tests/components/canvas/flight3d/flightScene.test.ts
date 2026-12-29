@@ -1,6 +1,6 @@
+import { boostWindows } from '../../../../src/services/flight/flightPhases';
 import { describe, it, expect } from 'vitest';
 import {
-  boostWindows,
   buildFlightScene,
   eventPills,
   flightStageNames,

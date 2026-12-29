@@ -10,6 +10,7 @@ import { bodyPieces, bodySpans, pieceExtent } from './body/bodyMotion';
 import { AirframeRig, assemblyCopies, onAxis } from './body/airframeRig';
 import { drawnMotion } from './body/drawnMotion';
 import type { FlightScene } from './flightScene';
+import type { ModelTracks } from './useModelTracks';
 import { airframeRadius } from './launchPad';
 import { hungDevices } from './body/hungDevices';
 import { recoveryShape } from './body/recoveryMotion';
@@ -29,6 +30,8 @@ export function useFlightParts(
   tree: RocketTree,
   motors: MotorDims | undefined,
   effects: boolean,
+  /** Drawn beside it, so the overview takes them in. */
+  models: readonly ModelTracks[],
 ) {
   const palette = usePartPalette();
   const { pieces, nozzles, totalLen, maxR } = usePieces(tree, motors, palette);
@@ -62,13 +65,14 @@ export function useFlightParts(
 
   const bounds = useMemo(() => {
     const box = new THREE.Box3();
-    for (const track of tracks) for (const p of track.scenePts) box.expandByPoint(p);
+    for (const track of [...tracks, ...models.flatMap((m) => m.tracks)])
+      for (const p of track.scenePts) box.expandByPoint(p);
     // Down to the ground, the pad's or a lower landing's, never past it.
     const lowest = Math.min(0, box.min.y);
     box.expandByScalar((totalLen * overviewScale) / 2);
     box.min.y = lowest;
     return box;
-  }, [tracks, totalLen, overviewScale]);
+  }, [tracks, models, totalLen, overviewScale]);
   return {
     pieces,
     nozzles,

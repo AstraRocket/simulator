@@ -914,7 +914,7 @@ describe('running a selection', () => {
   it('shows the run, one flight or a batch', async () => {
     await s().runSims([s().activeId]);
     expect(s().tab).toBe('results');
-    expect(s().view).toBe('flight');
+    expect(s().view).toBe('summary');
 
     s().setTab('design');
     s().addSim();

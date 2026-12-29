@@ -12,7 +12,7 @@ import { FlightLand } from './FlightLandscape';
 import { useLandscape, type LandscapeLook } from './useLandscape';
 import { flightMiddle, flightReach, type EventPill, type FlightScene } from './flightScene';
 import { FlightStep } from './FlightStep';
-import { FlightTrails } from './FlightTrail';
+import { FlightTrails, ModelTrails } from './FlightTrail';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
 import { FlightMarks } from './FlightMarks';
@@ -29,6 +29,7 @@ import { FlameGlow } from './body/FlightEffects';
 import { BodyEffects, BodyFlames, FlyingBody } from './body/FlyingBody';
 import { FlightSky } from './scenery/FlightSky';
 import { FlightSmoke } from './body/FlightSmoke';
+import type { ModelTracks } from './useModelTracks';
 import { useFlightParts } from './useFlightParts';
 import { useFlightShot } from './useFlightShot';
 import type { FlightPlayback } from './useFlightPlayback';
@@ -38,6 +39,8 @@ import { RedrawOnUpdate } from './redraw';
 
 export function FlightPathScene({
   scene,
+  models,
+  edge,
   pills,
   labelRefs,
   ringLabelRef,
@@ -59,6 +62,10 @@ export function FlightPathScene({
   playback,
 }: {
   scene: FlightScene;
+  /** The other aerodynamic models' flights, drawn as lines. */
+  models: readonly ModelTracks[];
+  /** The shown path's own, when it is not the usual dark one. */
+  edge?: string;
   pills: readonly EventPill[];
   /** The page elements `FlightLabels` draws, placed each frame here. */
   labelRefs: RefObject<(HTMLDivElement | null)[]>;
@@ -93,7 +100,7 @@ export function FlightPathScene({
   const padRef = useRef<THREE.Group>(null);
   const scaleRef = useRef(1);
 
-  const parts = useFlightParts(scene, bodies, tree, motors, effects);
+  const parts = useFlightParts(scene, bodies, tree, motors, effects, models);
   const { pieces, nozzles, overviewScale, devices, burns, owned, extents, spans, pops } = parts;
   const { radius, frames, rigs, hung, drawn, bounds } = parts;
   const { unitsPerMeter, tracks } = scene;
@@ -131,11 +138,7 @@ export function FlightPathScene({
         bodies={bodies}
         spans={spans}
         shotAt={shotAt}
-        still={still}
-        playing={playing}
-        speed={speed}
-        loop={loop}
-        progressRef={progressRef}
+        {...{ still, playing, speed, loop, progressRef }}
         modelRefs={modelRefs}
         hung={hung}
         deviceRefs={deviceRefs}
@@ -151,8 +154,9 @@ export function FlightPathScene({
         onTick={onTick}
         onEnd={onEnd}
       />
-      <FlightTrails tracks={tracks} bodies={bodies} {...clock} />
-      <FlightMarks scene={scene} nowT={nowT} ringScale={modelScale / overviewScale} />
+      <FlightTrails tracks={tracks} bodies={bodies} edge={edge} {...clock} />
+      <ModelTrails models={models} {...clock} />
+      <FlightMarks models={models} edge={edge} scene={scene} nowT={nowT} ringScale={modelScale / overviewScale} />
       <group ref={ringRef} />
       <FlightRingProjector groupRef={ringRef} placeRef={ringPlaceRef} />
       <FlightLabelProjector pills={pills} middle={middle} labelRefs={labelRefs} />

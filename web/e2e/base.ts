@@ -162,7 +162,10 @@ export function runButton(page: Page) {
 export async function runFlight(page: Page): Promise<void> {
   await openTab(page, 'Simulations');
   await page.getByRole('button', { name: /Run flight simulation/ }).click();
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+  const flight = page.getByRole('button', { name: 'Flight', exact: true });
+  await expect(flight).toBeVisible({ timeout: 30_000 });
+  // A run opens Summary unless the settings say otherwise.
+  await flight.click();
 }
 
 // Chromium may report a refused connection as "interrupted by another navigation".

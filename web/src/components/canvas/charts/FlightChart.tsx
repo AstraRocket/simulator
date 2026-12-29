@@ -11,6 +11,7 @@ import { useChartSeries } from './useChartSeries';
 import { useCrosshairAnnouncement } from './useCrosshairAnnouncement';
 import { EventLabelStrip } from './FlightChartEvents';
 import { eventStripHeight, packEventLabels } from './flightChartEventLabels';
+import { ModelKey } from '../../common/ModelKey';
 import { FlightChartHeader, SeriesPicker, StageToggles } from './FlightChartControls';
 import { FlightChartPanel } from './FlightChartPanel';
 import { eventsSummary } from './chartSummary';
@@ -37,7 +38,6 @@ export function FlightChart({ flight, flow = false }: { flight: ChartFlight; flo
     (s) => !!aeroTablesOf(s.sims.find((x) => x.id === flight.id)?.xmlExtra).dragLookup,
   );
   const { branches, selectedBranches, on, activeMetas } = series;
-  const multistage = branches.length >= 2;
 
   const maxT = useMemo(
     () => maxFlightTime(branches, flight.result.summary.flightTime),
@@ -58,7 +58,12 @@ export function FlightChart({ flight, flow = false }: { flight: ChartFlight; flo
   const centerT = () => hoverT ?? (t0 + t1) / 2;
 
   const events = useMemo(
-    () => selectedBranches.flatMap((b) => b.events).filter((e) => EVENT_LABEL[e.type] && e.time <= maxT),
+    () =>
+      selectedBranches
+        // One model's: every model's together would draw each event several times, slightly apart.
+        .filter((b) => b.model === selectedBranches[0]?.model)
+        .flatMap((b) => b.events)
+        .filter((e) => EVENT_LABEL[e.type] && e.time <= maxT),
     [selectedBranches, maxT],
   );
 
@@ -105,7 +110,12 @@ export function FlightChart({ flight, flow = false }: { flight: ChartFlight; flo
         centerT={centerT}
         onCsv={() => setCsvOpen(true)}
       />
-      {multistage && <StageToggles series={series} />}
+      <StageToggles series={series} />
+      {branches.length > series.stages.length && (
+        <div className="px-3 pt-2">
+          <ModelKey items={selectedBranches} />
+        </div>
+      )}
       <SeriesPicker series={series} />
       <div // eslint-disable-line jsx-a11y-x/no-noninteractive-element-interactions -- a focusable crosshair: the arrows move it, and the group names it without claiming a widget role it does not fit
         ref={hostRef}
@@ -166,7 +176,14 @@ export function FlightChart({ flight, flow = false }: { flight: ChartFlight; flo
           </>
         )}
       </div>
-      {csvOpen && <FlightCsvDialog result={flight.result} simName={flight.name} onClose={() => setCsvOpen(false)} />}
+      {csvOpen && (
+        <FlightCsvDialog
+          simId={flight.id}
+          result={flight.result}
+          simName={flight.name}
+          onClose={() => setCsvOpen(false)}
+        />
+      )}
     </div>
   );
 }

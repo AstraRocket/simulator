@@ -12,7 +12,7 @@ import {
   type EventRow,
   type ExtraKey,
 } from '../../services/flight/flightEvents';
-import { stabilityVerdictKey, type StabilityBands } from '../../services/flight/simReport';
+import { stabilityTone, stabilityVerdictKey, type StabilityBands } from '../../services/flight/simReport';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { componentName } from '../../services/app/warningText';
 import { degToRad, unitScope } from '../../prefs/units';
@@ -100,6 +100,8 @@ function railStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): SheetS
     const cal = `${fmtNum(exitMargin, 2)} ${t('stability.caliber')}`;
     out.push({
       label: t('sim.railMargin'),
+      detail: railCp != null ? `${t('flight.cp')} ${railCpUnit.fmtSym(railCp)}` : undefined,
+      tone: stabilityTone(exitMargin, ctx.stabilityBands),
       value: railCp != null ? `${cal} · ${t('flight.cp')} ${railCpUnit.fmtSym(railCp)}` : cal,
       status: t(stabilityVerdictKey(exitMargin, ctx.stabilityBands)),
     });
@@ -129,6 +131,7 @@ function railStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): SheetS
     const forSpeed = t('sim.railNeededFor', { speed: rodExit.fmtSym(ctx.railExitVelocityMin) });
     out.push({
       label: t('sim.railNeeded'),
+      detail: forSpeed,
       value: needed == null ? NO_VALUE : `${railNeededUnit.fmtSym(needed)} · ${forSpeed}`,
       status:
         needed == null
@@ -146,8 +149,9 @@ function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): Shee
   const out: SheetStat[] = [];
   if (s.optimumDelay != null) {
     const delay = flownDelay(sim);
-    const used = delay != null ? ` · ${t('sim.delayUsed', { delay: sec(t, delay, 1) })}` : '';
-    out.push({ label: t('sim.optDelay'), value: sec(t, s.optimumDelay, 1) + used });
+    const detail = delay != null ? t('sim.delayUsed', { delay: sec(t, delay, 1) }) : undefined;
+    const value = sec(t, s.optimumDelay, 1);
+    out.push({ label: t('sim.optDelay'), value: detail ? `${value} · ${detail}` : value, detail });
   }
   out.push({ label: t('sim.toApogee'), value: sec(t, s.timeToApogee, 1) });
   out.push({ label: t('sim.apogee'), value: u.at(unitScope('sim', 'apogee'), 'distance').fmtSym(s.maxAltitude) });
@@ -171,6 +175,13 @@ function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): Shee
     label: t('sim.landing'),
     value: Number.isFinite(s.groundHitVelocity) ? landingVel.fmtSym(s.groundHitVelocity) : NO_VALUE,
     status: landingStatus(sim, t, ctx.landingSpeedMax),
+    detail:
+      split &&
+      t('sim.landingSplit', {
+        vertical: landingVel.fmtSym(split.vertical),
+        horizontal: landingVel.fmtSym(split.horizontal),
+      }),
+    tone: landingVerdict(sim) === 'landed' && !landsTooFast(sim, ctx.landingSpeedMax) ? 'text-ink-soft' : undefined,
   });
   // The card's second line, as two figures that share a line in the PDF and the CSV.
   if (split) {
@@ -188,7 +199,7 @@ function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): Shee
 function peakStats(sim: FlightResult, t: T, u: Units): SheetStat[] {
   const s = sim.summary;
   const maxQUnit = u.at(unitScope('sim', 'maxQ'), 'pressure');
-  const { maxQ, maxQAlpha, maxRoll } = flightFigures(sim);
+  const { maxQ, maxQAlpha, maxRoll, cdAtMaxQ, minMargin, maxMargin } = flightFigures(sim);
   const qAlpha = qAlphaUnit(maxQUnit, u);
   const out: SheetStat[] = [
     { label: t('sim.maxAccel'), value: u.at(unitScope('sim', 'maxAccel'), 'acceleration').fmtSym(s.maxAcceleration) },
@@ -202,13 +213,22 @@ function peakStats(sim: FlightResult, t: T, u: Units): SheetStat[] {
   if (maxRoll != null) {
     out.push({ label: t('sim.maxRollRate'), value: u.at(unitScope('sim', 'maxRoll'), 'rollRate').fmtSym(maxRoll) });
   }
+  if (cdAtMaxQ != null) out.push({ label: t('sim.cdAtMaxQ'), value: fmtNum(cdAtMaxQ, 3) });
+  const cal = (v: number) => `${fmtNum(v, 2)} ${t('stability.caliber')}`;
+  if (minMargin != null) out.push({ label: t('sim.minMargin'), value: cal(minMargin) });
+  if (maxMargin != null) out.push({ label: t('sim.maxMargin'), value: cal(maxMargin) });
   return out;
 }
 
+/** The events table's units. */
+export const eventUnits = (u: Units) => ({
+  alt: u.at(unitScope('events', 'altitude'), 'distance'),
+  spd: u.at(unitScope('events', 'velocity'), 'velocity'),
+  rng: u.at(unitScope('events', 'range'), 'distance'),
+});
+
 export function flightSheet(sim: FlightResult, t: T, u: Units, ctx: SheetContext): FlightSheet {
-  const alt = u.at(unitScope('events', 'altitude'), 'distance');
-  const spd = u.at(unitScope('events', 'velocity'), 'velocity');
-  const rng = u.at(unitScope('events', 'range'), 'distance');
+  const { alt, spd, rng } = eventUnits(u);
   const staged = (sim.branches?.length ?? 0) > 1;
   const events = eventRows(sim).map((r): SheetEvent => ({
     event: r.source

@@ -80,7 +80,7 @@ A panel of **flight charts** over time: altitude, velocity, acceleration, Mach, 
 
 This picker is separate from the Simulations tab's checkboxes, which choose what **Run** flies, not what you are reading.
 
-**Staged rockets**: when a flight separated into more than one stage, a **stage selector** appears above the charts. Each selected stage draws as its own colored line (a spent booster's separate climb, descent, and landing) sharing each chart's scale, with the hover readout and event markers covering every shown stage. Deselect a stage to focus on the rest.
+**Staged rockets**: when a flight separated into more than one stage, a **stage selector** appears above the charts. Each selected stage draws as its own colored line (a spent booster's separate climb, descent, and landing) sharing each chart's scale, with the hover readout and event markers covering every shown stage. Past five lines, as with several stages under several aerodynamic models, the colors come round again in another shade with dashes, and the key above the charts shows each line's. Deselect a stage to focus on the rest.
 
 ## Summary (after a simulation) {#summary}
 
@@ -95,6 +95,8 @@ North is up, the pad is at the center, and both axes share one scale, so the pic
 The [Landing](#where-it-landed) view draws a map like this one too. [Ground track or Landing?](#ground-track-or-landing) says which to use.
 
 It draws the same traces the flight charts do, so a staged flight shows each stage's own descent: a spent booster usually lands well away from the sustainer.
+
+After [Run all models](./running-a-simulation.md), each aerodynamic model has its own path, in the 3D path's boost, coast and descent colors: a dark edge for the simulation's own model and a white one for the other. The model buttons beside the view buttons show or hide each one, and a **Landing** card gives where each lands, with its coordinates, distance and bearing.
 
 ### The ground under the track
 

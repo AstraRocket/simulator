@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { useWorkspaceStore } from '../../../src/state/store';
 import { FlightCsvDialog } from '../../../src/components/sim/FlightCsvDialog';
 import * as saveFile from '../../../src/services/files/saveFile';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
@@ -121,5 +122,66 @@ describe('FlightCsvDialog comment character', () => {
     fireEvent.change(box(), { target: { value: '' } });
     fireEvent.blur(box());
     expect(box().value).toBe('#');
+  });
+});
+
+describe('FlightCsvDialog after every aerodynamic model has flown', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+    act(() => useWorkspaceStore.setState({ modelComparison: null, hiddenModels: [] }));
+  });
+
+  const open = (separator = ',', hiddenModels: string[] = []) => {
+    const other = { ...flight, series: { time: [0, 1], altitude: [0, 77] } } as unknown as FlightResult;
+    act(() =>
+      useWorkspaceStore.setState({
+        hiddenModels,
+        modelComparison: {
+          simId: 'x',
+          own: 'openrocket',
+          flights: [
+            { model: 'openrocket', result: flight },
+            { model: 'mmrocket', result: other },
+          ],
+        },
+      } as never),
+    );
+    seedSettings({ flightCsv: { columns: ['time', 'altitude'], separator, decimals: 0 } });
+    renderWithProviders(
+      <FlightCsvDialog
+        simId="x"
+        result={hiddenModels.includes('openrocket') ? other : flight}
+        simName="Sim"
+        onClose={() => {}}
+      />,
+    );
+  };
+
+  it('writes every model shown into one file, with a Model column first', () => {
+    open();
+    expect(screen.queryByRole('combobox', { name: 'Model' })).toBeNull();
+    const own = 'OpenRocket';
+    const other = 'MMRocket';
+    expect(exportedRows().map((r) => r.trim())).toEqual([`${own},0,0`, `${own},1,10`, `${other},0,0`, `${other},1,77`]);
+    const [file, csv] = vi.mocked(saveFile.download).mock.calls[0]!;
+    expect(file).not.toContain('MMRocket');
+    expect(csv).toMatch(/^# Model,Time/m);
+  });
+
+  it('keeps the model in one field when a space separates them', () => {
+    open(' ');
+    for (const r of exportedRows()) expect(r.trim().split(' ')).toHaveLength(3);
+  });
+
+  it.each([
+    ['mmrocket', 'OpenRocket', '10'],
+    ['openrocket', 'MMRocket', '77'],
+  ] as const)('with %s turned off, writes only the flight shown and names the file after it', (off, name, peak) => {
+    open(',', [off]);
+    expect(exportedRows().map((r) => r.trim())).toEqual(['0,0', `1,${peak}`]);
+    const [file, csv] = vi.mocked(saveFile.download).mock.calls[0]!;
+    expect(file).toContain(name);
+    expect(csv).toContain(`Simulation: Sim · ${name}`);
   });
 });

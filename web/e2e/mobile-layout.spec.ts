@@ -64,7 +64,7 @@ test('a finished run lands on the Results tab', async ({ page }) => {
   await expect(resultsTab).toBeVisible({ timeout: 30_000 });
 
   await expect(resultsTab).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Summary', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   for (const v of ['Flight', '3D path']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeVisible();
@@ -105,12 +105,14 @@ test('the desktop workbench splits the view families across its tabs too', async
   }
 });
 
-test('the Results tab leads with the safety card, and the numbers scroll up behind it', async ({ page }) => {
+test('the Results tab leads with the safety card, and the numbers follow the view', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await ready(page);
   await page.getByRole('button', { name: /Simulate/ }).click();
   await page.getByRole('button', { name: /Run flight simulation/ }).click();
   await expect(page.getByRole('button', { name: /Results/ })).toBeVisible({ timeout: 30_000 });
+  // Summary, which a run opens, holds the card itself; the other views have it above them.
+  await page.getByRole('button', { name: 'Flight', exact: true }).click();
 
   const m = await page.evaluate(() => {
     const card = document.querySelector('main section[aria-label="Before you fly"]');
@@ -135,6 +137,7 @@ test('the Results tab leads with the safety card, and the numbers scroll up behi
         ? Math.round(lead.getBoundingClientRect().top + parseFloat(getComputedStyle(lead).paddingTop))
         : null,
       firstShown,
+      halfTop: box(half),
       colHolds: !!col && !!card && !!grid && col.contains(card) && col.contains(grid),
       colScrolls: col ? col.scrollHeight > col.clientHeight : false,
       chartHeight: half ? Math.round(half.getBoundingClientRect().height) : 0,
@@ -147,7 +150,9 @@ test('the Results tab leads with the safety card, and the numbers scroll up behi
   expect(m.colScrolls).toBe(true);
   expect(m.firstShown).toBe(true);
   expect(m.cardTop).toBe(m.leadTop);
-  expect(m.summaryTop).toBeGreaterThanOrEqual(m.cardBottom!);
+  // The view tabs and the view, then the numbers.
+  expect(m.halfTop).toBeGreaterThanOrEqual(m.cardBottom!);
+  expect(m.summaryTop).toBeGreaterThanOrEqual(m.halfTop! + m.chartHeight);
 
   // First in DOM order: the sim editor keeps its own copy mounted behind the Simulate tab.
   const summary = page.getByRole('region', { name: 'Simulation results' }).first();
@@ -196,4 +201,24 @@ test('the 3D path opens with its panels folded on a phone, and unfolds them', as
   await expect(speed).toHaveCount(0);
   await page.getByRole('button', { name: 'More controls' }).click();
   await expect(speed).toBeVisible();
+});
+
+test('the Results tabs scroll sideways to the last one', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await runFlight(page);
+  const last = page.getByRole('button', { name: 'Flight card', exact: true });
+  const row = last.locator('xpath=../..');
+  const right = async () => {
+    const b = (await last.boundingBox())!;
+    return b.x + b.width;
+  };
+  expect(await row.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
+  expect(await right()).toBeGreaterThan(390);
+  await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect.poll(right).toBeLessThanOrEqual(390);
+  await last.click();
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  expect(await right()).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: info.outputPath('tabs.png') });
 });

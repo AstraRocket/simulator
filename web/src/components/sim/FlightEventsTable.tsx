@@ -9,7 +9,7 @@ import { useUnits } from '../../prefs/useUnits';
 import { UnitChip } from '../common/UnitChip';
 import { componentName } from '../../services/app/warningText';
 import { CardGroup } from '../common/CardGroup';
-import { eventExtras } from './flightSheet';
+import { eventExtras, eventUnits } from './flightSheet';
 
 const NUM = 'py-1 pl-2 text-right tabular-nums';
 
@@ -21,19 +21,23 @@ function Extras({ row }: { row: EventRow }) {
   return <div className="pb-1 pl-2 text-[10px] leading-snug text-ink-faint">{parts.join(' · ')}</div>;
 }
 
-export function FlightEventsTable({ sim }: { sim: FlightResult | null }) {
+export function FlightEventsTable({
+  sim,
+  model,
+}: {
+  sim: FlightResult | null;
+  /** Named beside other models' tables. */ model?: string;
+}) {
   const t = useLauncherT('shown');
   const u = useUnits();
-  const alt = u.at(unitScope('events', 'altitude'), 'distance');
-  const spd = u.at(unitScope('events', 'velocity'), 'velocity');
-  const rng = u.at(unitScope('events', 'range'), 'distance');
+  const { alt, spd, rng } = eventUnits(u);
   const rows = useMemo(() => eventRows(sim), [sim]);
   const staged = (sim?.branches?.length ?? 0) > 1;
   const stageName = (r: EventRow) => (staged ? stageLabel(t, r.branch, r.branchName) : '');
   if (!sim || !rows.length) return null;
 
   return (
-    <CardGroup title={t('flight.events')} region>
+    <CardGroup title={model ? `${t('flight.events')} · ${model}` : t('flight.events')} region>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>

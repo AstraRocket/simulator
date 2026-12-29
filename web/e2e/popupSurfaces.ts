@@ -10,6 +10,7 @@ export const POPUP_SURFACES = {
   HelpDialog: 1,
   ImageExportMenu: 1,
   LoadedBanner: 1,
+  ModelComparisonCard: 1,
   MotorFilterBar: 2,
   MotorGrid: 1,
   OptParamPicker: 1,

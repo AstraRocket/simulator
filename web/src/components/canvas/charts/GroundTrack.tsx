@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDegrees, fmtGroundDistance, groundDistanceNumber, useUnits } from '../../../prefs/useUnits';
 import { unitScope } from '../../../prefs/units';
@@ -16,11 +16,19 @@ import { planSize } from '../../common/map/planSize';
 import { PlanView } from '../../common/map/PlanView';
 import { mapButtonClass } from '../../common/map/mapButton';
 import { useSiteGround } from '../../common/map/useTileVerdict';
+import { groundPhases } from '../../../services/flight/flightPhases';
+import { useSettings } from '../../../state/useSettings';
+import { CardGroup } from '../../common/CardGroup';
+import { modelEdge } from '../../common/map/hazardStyle';
+import { LandingList } from '../environment/LandingList';
+import { PathKey } from '../flight3d/PhaseLegend';
+import { useModelFlights } from '../useModelFlights';
 import type { ChartFlight } from './flightChartTraces';
-import { useStageTraces } from './useChartSeries';
+import { StageToggles } from './FlightChartControls';
+import { useStageToggles, useStageTraces } from './useChartSeries';
 import { useElementResize } from '../../common/useElementResize';
 import { token } from '../../common/colorTokens';
-import { LandingRing, LinedTrack, SampleDots, ZoneEllipse } from '../../common/map/PlanMarks';
+import { SweepRegions, TrackLines, type PhasedLine } from './GroundTrackLayers';
 
 export function GroundTrack({
   flight,
@@ -47,12 +55,29 @@ export function GroundTrack({
     () => traces.map((tr) => groundTrackLine(tr.key, tr.name, tr.color, tr)),
     [traces],
   );
-  const drawn = lines.filter((l) => l.points.length >= 2);
+  const toggles = useStageToggles(traces);
+  const drawn = lines.filter((l, i) => l.points.length >= 2 && toggles.isOn(traces[i]!));
 
-  const mine = useWorkspaceStore((s) => selectDriftSweepFor(s, flight.id));
+  // With every model flown, drawn as the 3D path draws them: by phase, each model by its edge.
+  const models = useModelFlights(flight.id, flight.result);
+  const { settings } = useSettings();
+  const colors = settings.phaseColors;
+  const phased = useMemo(
+    (): ReadonlyMap<string, PhasedLine> =>
+      new Map(
+        models ? traces.map((tr) => [tr.key, { runs: groundPhases(tr), edge: modelEdge(tr.slot) }] as const) : [],
+      ),
+    [models, traces],
+  );
+
+  // Flown with the simulation's own model, so offered and drawn only with it.
+  const swept = useWorkspaceStore((s) => selectDriftSweepFor(s, flight.id));
+  const canSweep = !models?.ownSlot;
+  const mine = canSweep ? swept : null;
   const [sweepOpen, setSweepOpen] = useState(false);
 
   const regions = useMemo<DriftRegion[]>(() => (mine ? sweepRegions(mine.landings) : []), [mine]);
+  const isRegionOn = (r: DriftRegion) => !traces[r.branch] || toggles.isOn(traces[r.branch]!);
 
   const ellipses = useMemo(
     () => new Map(regions.flatMap((r) => (r.ellipse ? [[r.branch, ellipsePolygon(r.ellipse)] as const] : []))),
@@ -77,7 +102,13 @@ export function GroundTrack({
   const distNum = (m: number) => groundDistanceNumber(dist, m);
   const fmtDist = (m: number) => fmtGroundDistance(dist, m);
 
-  return (
+  // The landing ring's colors, where the line has its phases'.
+  const mark = (l: { key: string; color: string }): CSSProperties => {
+    const edge = phased.get(l.key)?.edge;
+    return edge ? { backgroundColor: colors.descent, boxShadow: `0 0 0 1.5px ${edge}` } : { backgroundColor: l.color };
+  };
+
+  const plan = (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden">
       <div ref={fitRef} className="flex min-h-0 w-full flex-1 items-center justify-center">
         <PlanView
@@ -87,56 +118,11 @@ export function GroundTrack({
           ground={ground}
           fmtDist={fmtDist}
           ariaLabel={t('flight.groundTrackLabel')}
-          under={({ X, Y, poly, mapOn }) => (
-            <>
-              {/* Hull and ellipse both on purpose: over a whole-compass sweep the ellipse sits inside the samples. */}
-              {regions.map((r) => {
-                const color = regionColor(r.branch);
-                const ell = ellipses.get(r.branch);
-                return (
-                  <g key={`sweep-${r.branch}`}>
-                    {r.hull.length >= 3 ? (
-                      <polygon
-                        points={poly(r.hull)}
-                        fill={color}
-                        fillOpacity={0.14}
-                        stroke={color}
-                        strokeOpacity={0.45}
-                      />
-                    ) : (
-                      r.hull.length === 2 && (
-                        <polyline
-                          points={poly(r.hull)}
-                          fill="none"
-                          stroke={color}
-                          strokeOpacity={0.45}
-                          strokeWidth={2}
-                        />
-                      )
-                    )}
-                    {ell && <ZoneEllipse points={poly(ell)} color={color} />}
-                    <SampleDots samples={r.samples} color={color} mapOn={mapOn} X={X} Y={Y} />
-                    <g stroke={color} strokeWidth={1.5} strokeOpacity={0.9}>
-                      <line
-                        x1={X(r.centroid.east) - 5}
-                        y1={Y(r.centroid.north)}
-                        x2={X(r.centroid.east) + 5}
-                        y2={Y(r.centroid.north)}
-                      />
-                      <line
-                        x1={X(r.centroid.east)}
-                        y1={Y(r.centroid.north) - 5}
-                        x2={X(r.centroid.east)}
-                        y2={Y(r.centroid.north) + 5}
-                      />
-                    </g>
-                  </g>
-                );
-              })}
-            </>
+          under={(g) => (
+            <SweepRegions regions={regions.filter(isRegionOn)} ellipses={ellipses} colorOf={regionColor} g={g} />
           )}
           overlay={
-            <>
+            canSweep && (
               <div className="absolute right-1 top-1 flex max-h-[calc(100%-0.5rem)] flex-col items-end gap-1">
                 <button
                   onClick={() => setSweepOpen((v) => !v)}
@@ -154,25 +140,10 @@ export function GroundTrack({
                 </button>
                 {sweepOpen && <DriftSweepPanel simId={flight.id} launch={launch} />}
               </div>
-            </>
+            )
           }
         >
-          {({ X, Y, poly, mapOn }) => (
-            <>
-              {drawn.map((l) => (
-                <g key={l.key}>
-                  <LinedTrack points={poly(l.points)} color={l.color} mapOn={mapOn} />
-                </g>
-              ))}
-              {drawn.map((l) =>
-                l.landing ? (
-                  <g key={`${l.key}-end`}>
-                    <LandingRing at={l.landing} r={4} color={l.color} mapOn={mapOn} X={X} Y={Y} />
-                  </g>
-                ) : null,
-              )}
-            </>
-          )}
+          {(g) => <TrackLines lines={drawn} phased={phased} g={g} />}
         </PlanView>
       </div>
 
@@ -186,7 +157,7 @@ export function GroundTrack({
           const region = regions.find((r) => r.branch === lines.indexOf(l));
           return (
             <span key={l.key} className="flex items-center gap-1.5 text-[11px] text-ink-soft">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: l.color }} />
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={mark(l)} />
               <span>{l.name}</span>
               {l.landing ? (
                 <span className="tabular-nums text-ink-muted">
@@ -205,6 +176,32 @@ export function GroundTrack({
           );
         })}
         {!drawn.length && <span className="text-[11px] text-ink-faint">{t('flight.groundTrackEmpty')}</span>}
+      </div>
+    </div>
+  );
+
+  if (!models) return plan;
+  return (
+    <div className="@container/ground h-full overflow-y-auto">
+      <div className="flex h-full flex-col gap-2 @[48rem]/ground:flex-row">
+        <div className="shrink-0 space-y-2 @[48rem]/ground:w-76 @[48rem]/ground:overflow-y-auto">
+          {/* Undoes its own side padding, to line up with the cards. */}
+          {toggles.stages.length > 1 && (
+            <div className="-mx-3">
+              <StageToggles series={toggles} />
+            </div>
+          )}
+          <CardGroup title={t('env.landing.title')}>
+            <LandingList flight={flight} sited={site !== null} />
+          </CardGroup>
+          <PathKey
+            own={models.own}
+            ownEdge={models.ownSlot ? modelEdge(models.ownSlot) : undefined}
+            models={models.others.map((m) => ({ name: m.name, edge: modelEdge(m.slot) }))}
+            phases
+          />
+        </div>
+        <div className="min-h-88 min-w-0 flex-1">{plan}</div>
       </div>
     </div>
   );

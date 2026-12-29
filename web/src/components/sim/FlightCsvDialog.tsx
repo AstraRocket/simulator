@@ -8,6 +8,7 @@ import {
   flightColumns,
   startsFormula,
   usableCommentChar,
+  type CsvFormat,
   type FlightColumn,
 } from '../../services/flight/flightColumns';
 import { useWorkspaceStore, selectDesignName } from '../../state/store';
@@ -17,29 +18,46 @@ import { download } from '../../services/files/saveFile';
 import type { FlightResult } from '../../engine/types';
 import { stageLabel } from '../../i18n/format';
 import { Check } from '../common/Check';
+import { useModelFlights } from '../canvas/useModelFlights';
 import { NumberInput } from '../common/NumberInput';
 import { DialogButton } from '../common/DialogButton';
 
+const box = 'rounded-lg bg-surface/60 p-3 ring-1 ring-line/10';
+const label = 'mb-2 text-[10px] font-semibold uppercase tracking-wide text-ink-muted';
+const field = 'rounded-md bg-raised px-2 py-1 text-xs text-ink-strong ring-1 ring-line/10';
+
 export function FlightCsvDialog({
-  result,
+  simId,
+  result: own,
   simName,
   onClose,
 }: {
+  /** Whose flight it is, to write its other shown aerodynamic models' too. */
+  simId?: string;
   result: FlightResult;
   simName: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
+  const flown = useModelFlights(simId, own);
+  const models = flown && [{ name: flown.own, result: own }, ...flown.others];
+  // The models the Results view shows go in one file; one alone needs no Model column.
+  const model = models?.length === 1 ? models[0] : undefined;
+  const flights = useMemo(() => [own, ...(flown?.others ?? []).map((m) => m.result)], [flown, own]);
   const designName = useWorkspaceStore(selectDesignName);
   const { settings, updateSection } = useSettings();
   // A stored two-character backslash-t means the tab character.
   const saved =
     settings.flightCsv.separator === '\\t' ? { ...settings.flightCsv, separator: '\t' } : settings.flightCsv;
 
-  const branches = result.branches ?? [];
+  // A stage may stay on under one model and not another.
+  const branches = flights.map((f) => f.branches ?? []).reduce((a, b) => (b.length > a.length ? b : a));
   const [branchIndex, setBranchIndex] = useState(0);
-  const columns = useMemo(() => flightColumns(result, branchIndex), [result, branchIndex]);
+  const columns = useMemo(() => {
+    const all = flights.flatMap((f) => flightColumns(f, branchIndex));
+    return all.filter((c, i) => all.findIndex((x) => x.key === c.key) === i);
+  }, [flights, branchIndex]);
 
   const available = new Set(columns.map((c) => c.key));
   const chosen = saved.columns.filter((k) => available.has(k));
@@ -52,14 +70,24 @@ export function FlightCsvDialog({
   const unit = (c: FlightColumn) => (c.quantity ? u.sym(c.quantity) : (c.unit ?? ''));
 
   const onExport = () => {
-    const csv = flightDataCsv(result, u.all, { ...saved, columns: chosen, branchIndex, columnName: name }, simName);
-    download(exportFilename([designName, simName, 'flight-data'], 'csv'), csv, CSV_MIME);
+    const opts = { ...saved, columns: chosen, branchIndex, columnName: name };
+    const csv =
+      models && !model
+        ? models
+            .filter((m) => branchIndex === 0 || m.result.branches?.[branchIndex])
+            .map((m) =>
+              flightDataCsv(
+                m.result,
+                u.all,
+                { ...opts, available: columns, model: { head: t('csv.head.model'), name: m.name } },
+                `${simName} · ${m.name}`,
+              ),
+            )
+            .join('')
+        : flightDataCsv(flights[0]!, u.all, opts, model ? `${simName} · ${model.name}` : simName);
+    download(exportFilename([designName, simName, model?.name, 'flight-data'], 'csv'), csv, CSV_MIME);
     onClose();
   };
-
-  const box = 'rounded-lg bg-surface/60 p-3 ring-1 ring-line/10';
-  const label = 'mb-2 text-[10px] font-semibold uppercase tracking-wide text-ink-muted';
-  const field = 'rounded-md bg-raised px-2 py-1 text-xs text-ink-strong ring-1 ring-line/10';
 
   return (
     <Dialog
@@ -117,44 +145,7 @@ export function FlightCsvDialog({
         </div>
 
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
-          <div className={box}>
-            <div className={label}>{t('csv.format')}</div>
-            <div className="space-y-2 text-xs text-ink-soft">
-              <div className="flex items-center justify-between gap-2">
-                <span>{t('csv.separator')}</span>
-                <select
-                  className={field}
-                  aria-label={t('csv.separator')}
-                  value={saved.separator}
-                  onChange={(e) => patch({ separator: e.target.value })}
-                >
-                  {CSV_SEPARATORS.map((sep) => (
-                    <option key={sep} value={sep}>
-                      {sep === '\t' ? t('csv.tab') : sep === ' ' ? t('csv.space') : sep}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span>{t('csv.decimals')}</span>
-                <NumberInput
-                  min={0}
-                  max={12}
-                  step={1}
-                  className={`${field} w-16 text-right`}
-                  ariaLabel={t('csv.decimals')}
-                  value={saved.decimals}
-                  onChange={(v) => v !== null && patch({ decimals: Math.floor(v) })}
-                />
-              </div>
-              <Check
-                className=""
-                checked={saved.exponential}
-                onChange={(v) => patch({ exponential: v })}
-                label={t('csv.exponential')}
-              />
-            </div>
-          </div>
+          <FormatBox saved={saved} patch={patch} />
 
           <div className={box}>
             <div className={label}>{t('csv.comments')}</div>
@@ -183,25 +174,85 @@ export function FlightCsvDialog({
           </div>
 
           {branches.length > 1 && (
-            <div className={box}>
-              <div className={label}>{t('csv.stage')}</div>
-              <select
-                className={`${field} w-full`}
-                aria-label={t('csv.stage')}
-                value={branchIndex}
-                onChange={(e) => setBranchIndex(Number(e.target.value))}
-              >
-                {branches.map((b, i) => (
-                  <option key={i} value={i}>
-                    {stageLabel(t, i, b.name)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <PickBox
+              label={t('csv.stage')}
+              value={String(branchIndex)}
+              onChange={(v) => setBranchIndex(Number(v))}
+              options={branches.map((b, i) => ({ value: String(i), name: stageLabel(t, i, b.name) }))}
+            />
           )}
         </div>
       </div>
     </Dialog>
+  );
+}
+
+function FormatBox({ saved, patch }: { saved: CsvFormat; patch: (p: Partial<CsvFormat>) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className={box}>
+      <div className={label}>{t('csv.format')}</div>
+      <div className="space-y-2 text-xs text-ink-soft">
+        <div className="flex items-center justify-between gap-2">
+          <span>{t('csv.separator')}</span>
+          <select
+            className={field}
+            aria-label={t('csv.separator')}
+            value={saved.separator}
+            onChange={(e) => patch({ separator: e.target.value })}
+          >
+            {CSV_SEPARATORS.map((sep) => (
+              <option key={sep} value={sep}>
+                {sep === '\t' ? t('csv.tab') : sep === ' ' ? t('csv.space') : sep}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span>{t('csv.decimals')}</span>
+          <NumberInput
+            min={0}
+            max={12}
+            step={1}
+            className={`${field} w-16 text-right`}
+            ariaLabel={t('csv.decimals')}
+            value={saved.decimals}
+            onChange={(v) => v !== null && patch({ decimals: Math.floor(v) })}
+          />
+        </div>
+        <Check
+          className=""
+          checked={saved.exponential}
+          onChange={(v) => patch({ exponential: v })}
+          label={t('csv.exponential')}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PickBox({
+  label: name,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly { value: string; name: string }[];
+}) {
+  return (
+    <div className={box}>
+      <div className={label}>{name}</div>
+      <select className={`${field} w-full`} aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 

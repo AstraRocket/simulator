@@ -18,6 +18,7 @@ export function CrosshairLine({ x, top, bottom }: { x: number; top: number; bott
 
 export interface HoverSeries {
   color: string;
+  dash?: string | undefined;
   xs: number[];
   ys: number[];
   t0?: number;

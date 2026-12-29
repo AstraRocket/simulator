@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectOutdated, selectShownSim, type WorkspaceState } from '../../state/store';
 import { simStatus, simStatusLabel, type SimStatus } from '../../services/flight/simulations';
 import { ResultPicker } from '../sim/ResultPicker';
+import { ModelPicker } from './ModelPicker';
 import { ViewToggle } from './ViewToggle';
 import { JOINED, SideAftPresets, ToolDivider, ToolGroup, ViewBtn } from './ViewBtn';
 import { ToggleButton } from '../common/ToggleButton';
@@ -105,7 +106,8 @@ export function CenterToolbar({
       </div>
       <div ref={onCtrlSlot} className="flex items-center gap-1" />
       {/* ml-auto keeps it right when wrapped alone, where justify-between does nothing. */}
-      <div className="ml-auto flex shrink-0 items-center gap-1">
+      <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-1 lg:shrink-0 lg:flex-nowrap">
+        {tab === 'results' && <ModelPicker />}
         <ViewToggle view={view} onChange={onView} family={tab === 'results' ? 'result' : 'design'} />
         <span className="hidden lg:block">
           {/* One accessible name plus aria-pressed; the tooltip says what the next press does. */}

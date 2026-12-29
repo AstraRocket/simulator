@@ -36,6 +36,8 @@ import { MIN_SPEED_LIMIT, SPEED_WARNINGS } from '../sim/speedWarnings';
 import { EsriKeyField } from '../sim/EsriKeyField';
 import { AltimeterCloudKeyField } from '../sim/AltimeterCloudKeyField';
 import { CardGroup } from '../common/CardGroup';
+import { graphics3d } from '../../services/app/graphics';
+import { RESULT_VIEW_IDS, type ResultView } from '../../services/app/resultViews';
 import { THEME_PREFS, type ThemePref } from '../../services/app/theme';
 import { seedFromInput, stepperOf } from '../../services/flight/simulations';
 import { withKey } from '../../services/app/objectKeys';
@@ -357,6 +359,30 @@ export function SketchTab() {
   );
 }
 
+/** Sorted by name; a 3D view that is turned off cannot be picked. */
+function ViewAfterRunSelect({ value, onChange }: { value: ResultView; onChange: (v: ResultView) => void }) {
+  const { t, i18n } = useTranslation();
+  const no3d = !graphics3d().enabled;
+  const views = RESULT_VIEW_IDS.map((id) => ({ id, name: t(`view.${id}`) })).sort((a, b) =>
+    a.name.localeCompare(b.name, i18n.language),
+  );
+  return (
+    <SelectRow<ResultView>
+      label={t('settings.viewAfterRun')}
+      value={value}
+      onChange={onChange}
+      width="w-56 lg:w-72"
+      labelClassName="text-sm text-ink-soft"
+    >
+      {views.map((v) => (
+        <option key={v.id} value={v.id} disabled={no3d && v.id === 'path'}>
+          {v.name}
+        </option>
+      ))}
+    </SelectRow>
+  );
+}
+
 export function SimTab() {
   const { t } = useTranslation();
   const { settings, updateSection } = useSettings();
@@ -397,6 +423,10 @@ export function SimTab() {
         checked={settings.simulation.autoRunOutdated}
         onChange={(v) => setSim({ autoRunOutdated: v })}
       />
+      <ViewAfterRunSelect
+        value={settings.simulation.viewAfterRun}
+        onChange={(viewAfterRun) => setSim({ viewAfterRun })}
+      />
       <SubHeading>{t('settings.simOptions')}</SubHeading>
       {/* Only astra flies the MMRocket model, so only astra offers the choice. */}
       {onAstra && (
@@ -405,7 +435,7 @@ export function SimTab() {
             label={t('settings.aeroModel')}
             value={settings.simulation.aeroModel}
             onChange={(v) => void setAeroModel(v)}
-            width="w-56"
+            width="w-56 lg:w-72"
             labelClassName="text-sm text-ink-soft"
           >
             {AERO_MODELS.map((m) => (
@@ -536,7 +566,7 @@ function EngineSelect() {
         label={t('settings.engine')}
         value={shown}
         onChange={(v) => void change(v)}
-        width="w-56"
+        width="w-56 lg:w-72"
         labelClassName="text-sm text-ink-soft"
       >
         {SELECTABLE_BACKENDS.map((p) => (

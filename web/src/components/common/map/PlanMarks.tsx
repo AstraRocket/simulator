@@ -32,6 +32,45 @@ export function LandingRing({
   );
 }
 
+/** A track in its phases' colors, as the 3D path draws it; draw every track's edge first, so none covers another. */
+export function TrackEdge({ points, edge }: { points: string; edge: string }) {
+  return (
+    <polyline
+      points={points}
+      fill="none"
+      stroke={edge}
+      strokeOpacity={0.9}
+      strokeWidth={6.5}
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+    />
+  );
+}
+
+export function PhasedTrack({ runs }: { runs: readonly { points: string; color: string }[] }) {
+  return runs.map((r, i) => (
+    <polyline
+      key={i}
+      points={r.points}
+      fill="none"
+      stroke={r.color}
+      strokeWidth={3.5}
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+    />
+  ));
+}
+
+export function EdgedRing({ at, color, edge, X, Y }: Project & { at: GroundPoint; color: string; edge: string }) {
+  const ring = { cx: X(at.east), cy: Y(at.north), r: 6, fill: 'none' };
+  return (
+    <>
+      <circle {...ring} stroke={edge} strokeWidth={5.5} />
+      <circle {...ring} stroke={color} strokeWidth={2.5} />
+    </>
+  );
+}
+
 export function SampleDots({
   samples,
   color,

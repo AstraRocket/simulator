@@ -1,31 +1,12 @@
 import * as THREE from 'three';
-import type { FlightEvent, FlightResult } from '../../../engine/types';
+import type { FlightResult } from '../../../engine/types';
 import { flightBranches } from '../../../services/flight/flightColumns';
 import { eventTime, forwardFlightEnd } from '../../../services/flight/flightEvents';
+import { phaseAt } from '../../../services/flight/flightPhases';
 import { buildTrack, hasAttitude, trackRows, type FlightTrack } from './flightTrack';
 import { rowsOnTerrain, type HeightAt } from './terrainTrack';
 import { stageLabel } from '../../../i18n/format';
 import { exportFilename } from '../../../services/files/saveFile';
-
-// A burnout with no open burn extends the previous window (cluster motors burning out apart).
-export function boostWindows(events: readonly Pick<FlightEvent, 'type' | 'time'>[]): [number, number][] {
-  const out: [number, number][] = [];
-  let start: number | null = null;
-  for (const e of [...events].sort((a, b) => a.time - b.time)) {
-    if (e.type === 'IGNITION') {
-      start ??= e.time;
-    } else if (e.type === 'BURNOUT') {
-      if (start != null) out.push([start, e.time]);
-      else if (out.length) out[out.length - 1]![1] = Math.max(out[out.length - 1]![1], e.time);
-      else out.push([0, e.time]);
-      start = null;
-    }
-  }
-  return out;
-}
-
-const isBoosting = (t: number, windows: readonly [number, number][]): boolean =>
-  windows.some(([a, b]) => t >= a && t < b);
 
 export type PhaseColors = { boost: string; coast: string; descent: string };
 
@@ -64,8 +45,16 @@ function nearestIndex(times: readonly number[], t: number): number {
   return best;
 }
 
-/** `heightAt` lands the flight on real ground; without it, on level ground at the pad's height, as the engine flies. */
-export function buildFlightScene(result: FlightResult, phase: PhaseColors, heightAt?: HeightAt): FlightScene {
+/**
+ * `heightAt` lands the flight on real ground; without it, on level ground at the pad's height, as the engine flies.
+ * `scale`, in scene units per meter, draws it to another flight's scale instead of its own.
+ */
+export function buildFlightScene(
+  result: FlightResult,
+  phase: PhaseColors,
+  heightAt?: HeightAt,
+  scale?: number,
+): FlightScene {
   const flown = flightBranches(result).map((b, i) => ({
     rows: trackRows(b.series),
     events: b.events ?? [],
@@ -75,7 +64,7 @@ export function buildFlightScene(result: FlightResult, phase: PhaseColors, heigh
   // Loop, don't spread: Math.max(...bigArray) overflows the argument stack.
   let maxA = 1;
   for (const r of main.rows) if (r.a > maxA) maxA = r.a;
-  const s = 24 / maxA;
+  const s = scale ?? 24 / maxA;
 
   const tracks = flown.map(({ rows: engineRows, events, summary }): ColoredTrack => {
     const landed = eventTime(events, 'GROUND_HIT') != null;
@@ -84,7 +73,7 @@ export function buildFlightScene(result: FlightResult, phase: PhaseColors, heigh
       : { rows: engineRows, estimatedFromT: Infinity, metTerrain: false };
     const lastT = last(rows)?.t ?? 0;
     const apT = eventTime(events, 'APOGEE') ?? summary?.timeToApogee ?? lastT;
-    const burns = boostWindows(events);
+    const phaseOf = phaseAt(events, apT);
     const deployed = eventTime(events, 'RECOVERY_DEVICE_DEPLOYMENT');
     // Not EJECTION_CHARGE: a booster's charge lands in the sustainer's branch.
     const end = forwardFlightEnd({ events, summary });
@@ -102,7 +91,7 @@ export function buildFlightScene(result: FlightResult, phase: PhaseColors, heigh
       estimatedFromT,
       metTerrain,
       colors: rows.map((r) => {
-        const c = new THREE.Color(isBoosting(r.t, burns) ? phase.boost : r.t <= apT ? phase.coast : phase.descent);
+        const c = new THREE.Color(phase[phaseOf(r.t)]);
         return [c.r, c.g, c.b];
       }),
     };
@@ -174,6 +163,18 @@ export function flightStageNames(
   const named = flightBranches(result).map((b, i) => stageLabel(t, i, b.name));
   return named.map((name, i) => (named.indexOf(name) < i ? `${name} (${i + 1})` : name));
 }
+
+/** The video's key: the shown path's phases, then the other models by their paths' edge. */
+export const videoLegend = (
+  phase: PhaseColors,
+  models: readonly { name: string; edge: string }[],
+  t: (key: string) => string,
+): { color: string; label: string }[] => [
+  { color: phase.boost, label: t('flight.boost') },
+  { color: phase.coast, label: t('flight.coast') },
+  { color: phase.descent, label: t('flight.descent') },
+  ...models.map((m) => ({ color: m.edge, label: m.name })),
+];
 
 /** The flight video's file base and title, after the design's name. */
 export function flightVideoNaming(designName: string): { base: string; title: string } {

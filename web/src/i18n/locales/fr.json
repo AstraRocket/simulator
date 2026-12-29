@@ -622,6 +622,7 @@
     "confirmDelete": "Confirmer la suppression des simulations",
     "confirmDuplicate": "Confirmer la duplication des simulations",
     "autoRunOutdated": "Exécuter automatiquement les simulations obsolètes",
+    "viewAfterRun": "À la fin d'une simulation, ouvrir",
     "warnings": "Avertissements de sécurité",
     "railExitMin": "Vitesse min. en sortie de rampe",
     "deploySpeedWarn": "Avertir au-dessus d'une vitesse de déploiement de",
@@ -720,8 +721,8 @@
     "aeroModel": "Modèle aérodynamique",
     "aeroModelHint": "Le Barrowman étendu d'OpenRocket, tel que le vole OpenRocket bureau, ou MMRocket, le modèle de mmrocket-sim fondé sur RASAero II, ajusté sur des données de soufflerie. Il corrige le CP, la force normale et la traînée au-delà de Mach 1, ajoute à toute vitesse la traînée d'interférence des ailerons de RASAero (80 % de frottement en plus sur les ailerons), fixe un plancher à la traînée d'une ogive courte et émoussée, et lit le profil RASAero de chaque jeu d'ailerons. En dessous d'environ Mach 1, il limite la traînée de culot du corps au niveau mesuré en soufflerie, et à toute vitesse il amortit davantage le tangage et le lacet. Le CP et la marge de l'onglet Conception le suivent, comme les vols. Une simulation peut choisir le sien dans ses options.",
     "aeroModelOption": {
-      "openrocket": "OpenRocket (Barrowman étendu)",
-      "mmrocket": "MMRocket (Astra)"
+      "openrocket": "OpenRocket",
+      "mmrocket": "MMRocket"
     },
     "aeroModelConfirmTitle": "Passer à MMRocket ?",
     "aeroModelConfirm": "Les résultats ne correspondront plus à OpenRocket bureau. Les ailerons ont plus de traînée à toute vitesse, donc l'apogée est plus bas ; au-delà de Mach 1 le CP se place souvent plus en arrière, donc la marge de stabilité paraît plus élevée. Les ailerons elliptiques, libres et les autres hors du modèle d'interférence d'OpenRocket reçoivent aussi une portance supplémentaire du corps. Les corrections ont été ajustées sur quelques modèles de soufflerie, pas sur votre conception, et un CP placé trop en arrière surestime la stabilité d'une fusée. Les simulations faites avec le modèle d'OpenRocket apparaissent comme obsolètes.",
@@ -1000,6 +1001,9 @@
     "maxQ": "Max-Q",
     "maxQAlpha": "q·α max.",
     "maxRollRate": "Roulis max.",
+    "cdAtMaxQ": "CD à Max-Q",
+    "minMargin": "Marge min. en propulsion",
+    "maxMargin": "Marge max. en propulsion",
     "safetyAckTitle": "Accuser réception des consignes de sécurité",
     "safetyAckBody": "Replier ces consignes ne change rien à ce que la simulation ne peut pas vous dire : le flottement des ailerons, les charges structurelles, le gonflement du parachute et le choc à l'ouverture, ainsi que le comportement de votre moteur le jour J. Il vous revient toujours de vérifier la fusée sur l'établi et de voler selon votre code de sécurité. Le titre reste au-dessus des chiffres, et les consignes sont à un clic.",
     "safetyAckConfirm": "J'ai compris",
@@ -1199,6 +1203,7 @@
     "stage": "Étage à exporter",
     "export": "Exporter",
     "head": {
+      "model": "Modèle",
       "simulationLine": "Simulation : {{name}}",
       "horizontalVelocity": "Vitesse horizontale",
       "verticalVelocity": "Vitesse verticale",
@@ -3646,9 +3651,22 @@
       "below": "passe sous"
     }
   },
+  "models": {
+    "events": "Événements de vol comparés",
+    "lastShown": "Au moins un modèle reste affiché.",
+    "title": "Modèles aérodynamiques",
+    "launchLanding": "Lancement et atterrissage",
+    "run": "Lancer tous les modèles",
+    "runHint": "Faire voler cette simulation une fois avec chaque modèle aérodynamique et comparer les résultats.",
+    "cancel": "Annuler ({{done}} sur {{total}} effectués)",
+    "own": "Modèle de cette simulation",
+    "stale": "La conception ou cette simulation a changé depuis que ces modèles ont volé.",
+    "tablesNote": "Cette simulation vole avec des données aérodynamiques personnalisées, qui remplacent le calcul des modèles : ils diffèrent donc moins, voire pas du tout."
+  },
   "flying": {
     "held": "Déjà en vol : {{job}}. Attendez la fin, ou annulez, avant de lancer autre chose.",
     "sims": "Simulations",
+    "models": "Modèles aérodynamiques",
     "guide": "Guide des moteurs",
     "optimizer": "Optimisation de la fusée",
     "sweep": "Balayage de dérive",
