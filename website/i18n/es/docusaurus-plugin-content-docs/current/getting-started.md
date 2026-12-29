@@ -57,7 +57,7 @@ En un ordenador el banco de trabajo son seis **pestañas**, en la barra superior
 - **Banco.** [Vuela un cohete que no has diseñado](./benchtop.md), a partir de su tamaño, masa, CG, soporte del motor y aletas.
 - **Herramientas.** [Respuestas rápidas que no necesitan un diseño](./tools.md): una carga de eyección, el flameo de aletas, una estimación del aterrizaje, el Panel de motores, el dimensionado de paracaídas y el Estudio fotográfico.
 
-La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Vuelo · Ruta 3D · Traza en tierra · Entorno en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
+La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Resumen · Vuelo · Ruta 3D · Traza en tierra · Aterrizaje · Entorno · Tarjeta de vuelo en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
 
 ### Ajustar el tamaño de los paneles {#sizing-the-panes}
 

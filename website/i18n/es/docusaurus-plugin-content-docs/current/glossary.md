@@ -81,7 +81,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Cinta**: Una cinta usada en lugar de un paracaídas para un descenso rápido y a la deriva en cohetes pequeños. _En la aplicación:_ **Cinta**, dimensionada por longitud y ancho de tira.
 
-**Coeficiente de arrastre (Cd)**: El arrastre expresado con independencia del tamaño y la velocidad, para poder comparar formas. _En la aplicación:_ la columna `Cd`, el recuadro de coeficiente de arrastre y el **Coef. de resistencia** propio de cada dispositivo de recuperación.
+**Coeficiente de arrastre (Cd)**: El arrastre expresado con independencia del tamaño y la velocidad, para poder comparar formas. _En la aplicación:_ la columna `Cd`, el recuadro de coeficiente de arrastre, el resultado **CD en Max-Q** y el **Coef. de resistencia** propio de cada dispositivo de recuperación.
 
 **Cola de bote**: Una transición en la cola que se estrecha hacia atrás, reduciendo el arrastre de base. _En la aplicación:_ una **Transición** cuyo **Diámetro trasero** es menor que su **Diámetro delantero**.
 
@@ -223,7 +223,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Mamparo**: Un disco macizo que cierra un tubo, usado para soportar una carga de eyección o sellar un compartimento.
 
-**Margen de estabilidad**: Cuánto queda el CP por detrás del CG, en **calibres** o como porcentaje de la longitud. Positivo quiere decir que el cohete tiende a volar recto; muy poco y va nervioso, demasiado y se orienta al viento con fuerza. _En la aplicación:_ el recuadro y la insignia de estabilidad, calculados por el motor.
+**Margen de estabilidad**: Cuánto queda el CP por detrás del CG, en **calibres** o como porcentaje de la longitud. Positivo quiere decir que el cohete tiende a volar recto; muy poco y va nervioso, demasiado y se orienta al viento con fuerza. _En la aplicación:_ el recuadro y la insignia de estabilidad, calculados por el motor, y los resultados **Margen mín. durante el empuje** y **Margen máx. durante el empuje**.
 
 **Masa de propelente**: Cuánta masa del motor se consume. _En la aplicación:_ la diferencia entre la masa cargada y la masa tras la combustión de un motor, que es lo que resta la masa de recuperación.
 

@@ -57,7 +57,7 @@ On a desktop the workbench is six **tabs**, in the top bar beside the app name. 
 - **Benchtop.** [Fly a rocket you have not designed](./benchtop.md), from its size, mass, CG, motor mount and fins.
 - **Tools.** [Quick answers that need no design](./tools.md): an ejection charge, fin flutter, a landing estimate, the Motor Dashboard, parachute sizing and the Photo Studio.
 
-The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Flight · 3D path · Ground track · Environment on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
+The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Summary · Flight · 3D path · Ground track · Landing · Environment · Flight card on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
 
 ### Sizing the panes {#sizing-the-panes}
 

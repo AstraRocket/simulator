@@ -73,7 +73,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Capped shoulder**: A shoulder closed off by a disc, which adds mass. _In the app:_ the **Shoulder capped** checkbox. See **Shoulder**.
 
-**Cd (drag coefficient)**: Drag expressed independently of size and speed, so shapes can be compared. _In the app:_ the `Cd` column, the drag-coefficient tile, and each recovery device's own **Drag coeff**.
+**Cd (drag coefficient)**: Drag expressed independently of size and speed, so shapes can be compared. _In the app:_ the `Cd` column, the drag-coefficient tile, the **Cd at Max-Q** result, and each recovery device's own **Drag coeff**.
 
 **Cd override**: Replacing a part's computed drag coefficient with one you supply. _In the app:_ the **Overrides** section. See **Override**.
 
@@ -339,7 +339,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Spill hole**: A vent in the middle of a canopy, which lets it descend faster and more stably. _In the app:_ there is no field for it; a spill hole diameter read from a `.ork` file is kept and written back when the design is saved.
 
-**Stability margin**: How far the CP sits behind the CG, in **calibers** or as a percentage of length. Positive means the rocket tends to fly straight; too little and it is twitchy, too much and it weathercocks hard. _In the app:_ the stability tile and badge, computed by the engine.
+**Stability margin**: How far the CP sits behind the CG, in **calibers** or as a percentage of length. Positive means the rocket tends to fly straight; too little and it is twitchy, too much and it weathercocks hard. _In the app:_ the stability tile and badge, computed by the engine, and the **Min margin in boost** and **Max margin in boost** results.
 
 **Stage**: A section with its own motor that can separate. **Serial staging** is stages stacked nose to tail; see **Parallel stage** for alongside.
 
