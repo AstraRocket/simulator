@@ -20,6 +20,8 @@ import { HourTable } from '../../common/HourTable';
 import { LandingColumns } from '../../common/map/LandingColumns';
 import { LandingMap } from '../../common/map/LandingMap';
 import { hourMarks } from '../../common/map/hourMarks';
+import { modelColor } from '../charts/flightChartTraces';
+import { useModelFlights } from '../useModelFlights';
 import { Landing3D } from './Landing3D';
 
 const card = 'space-y-2 rounded-xl bg-surface p-3 ring-1 ring-line/10';
@@ -56,12 +58,26 @@ export function LandingResults({
   const hours = hoursRun.kind === 'done' ? hoursRun.hours : null;
   const zone = zoneRun.kind === 'done' ? zoneRun : null;
   const marks = useMemo(() => hourMarks(hours ?? [], picked, timezone), [hours, picked, timezone]);
+  const models = useModelFlights(flight.id, flight.result);
+  const modelPaths = useMemo(
+    () =>
+      (models?.others ?? []).map((m) => {
+        const branch = flightBranches(m.result)[picked];
+        return {
+          name: m.name,
+          color: modelColor(m.slot),
+          path: trackPoints(branch?.series),
+          landing: landedPoint(branch),
+        };
+      }),
+    [models, picked],
+  );
   // In its column from the start, so the first result does not move it.
-  if (!hours && !zone) return <LandingColumns controlsWidth={CONTROLS_WIDTH} controls={controls} />;
+  if (!hours && !zone && !models) return <LandingColumns controlsWidth={CONTROLS_WIDTH} controls={controls} />;
 
   const outlook = zone?.outlooks.bodies[picked];
   const landing = landedPoint(branches[picked]);
-  const drawable = landing !== null || marks.length > 0 || outlook !== undefined;
+  const drawable = landing !== null || models !== null || marks.length > 0 || outlook !== undefined;
   return (
     <LandingColumns
       controlsWidth={CONTROLS_WIDTH}
@@ -94,6 +110,9 @@ export function LandingResults({
               zones={outlook?.zones}
               hours={marks}
               hazards={zone?.outlooks.hazardMap}
+              models={modelPaths}
+              ownModel={models?.own}
+              ownColor={models?.ownSlot ? modelColor(models.ownSlot) : undefined}
               distanceUnit={dist}
               paneHeight={paneHeight}
             />

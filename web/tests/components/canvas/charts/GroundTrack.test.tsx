@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { GroundTrack } from '../../../../src/components/canvas/charts/GroundTrack';
 import { DriftSweepPanel } from '../../../../src/components/canvas/charts/DriftSweepPanel';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
@@ -323,5 +323,78 @@ describe('GroundTrack angle readouts', () => {
     const spans = screen.getAllByRole('option').map((o) => o.textContent);
     expect(spans).toContain('±1.57 rad');
     expect(spans.join('')).not.toContain('°');
+  });
+});
+
+describe('GroundTrack after every aerodynamic model has flown', () => {
+  afterEach(() => act(() => useWorkspaceStore.setState({ modelComparison: null, hiddenModels: [] })));
+
+  it('draws each model by phase with its own edge, lists where each lands, and drops a hidden one', () => {
+    const own = flight();
+    own.result.events = [
+      { type: 'IGNITION', time: 0 },
+      { type: 'BURNOUT', time: 1 },
+      { type: 'APOGEE', time: 2 },
+      { type: 'GROUND_HIT', time: 3 },
+    ];
+    const other = { ...own.result };
+    act(() =>
+      useWorkspaceStore.setState({
+        modelComparison: {
+          simId: 'sim-1',
+          own: 'openrocket',
+          flights: [
+            { model: 'openrocket', result: own.result },
+            { model: 'mmrocket', result: other },
+          ],
+        },
+      } as never),
+    );
+    renderWithProviders(<GroundTrack flight={own} {...HOME} />);
+    const strokes = () => [...document.querySelectorAll('polyline')].map((el) => el.getAttribute('stroke'));
+    // Two edges, then boost, coast and descent for each model.
+    expect(strokes()).toHaveLength(8);
+    expect(strokes().slice(0, 2)).toEqual(['#000000', '#ffffff']);
+    expect(new Set(strokes().slice(2)).size).toBe(3);
+    expect(screen.getByText(/^OpenRocket.* lands at$/)).toBeTruthy();
+    expect(screen.getByText(/^MMRocket.* lands at$/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Rocket/ })).toBeNull();
+    act(() => useWorkspaceStore.setState({ hiddenModels: ['mmrocket'] }));
+    expect(strokes()).toHaveLength(4);
+    expect(strokes()).not.toContain('#ffffff');
+  });
+
+  it('has one button for each stage, for every model at once', () => {
+    const own = flight();
+    const stage = { events: own.result.events, series: own.result.series };
+    own.result.branches = [
+      { name: 'Upper', ...stage },
+      { name: 'Booster', ...stage },
+    ] as never;
+    const other = { ...own.result };
+    act(() =>
+      useWorkspaceStore.setState({
+        modelComparison: {
+          simId: 'sim-1',
+          own: 'openrocket',
+          flights: [
+            { model: 'openrocket', result: own.result },
+            { model: 'mmrocket', result: other },
+          ],
+        },
+      } as never),
+    );
+    renderWithProviders(<GroundTrack flight={own} {...HOME} />);
+    const edges = () => document.querySelectorAll('polyline[stroke="#000000"], polyline[stroke="#ffffff"]').length;
+    expect(edges()).toBe(4);
+    expect(screen.queryByRole('button', { name: /Rocket/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Booster' }));
+    expect(edges()).toBe(2);
+  });
+
+  it('keeps the plain line after a normal run', () => {
+    renderWithProviders(<GroundTrack flight={flight()} {...HOME} />);
+    expect(document.querySelectorAll('polyline')).toHaveLength(1);
+    expect(screen.queryByText(/lands at/)).toBeNull();
   });
 });

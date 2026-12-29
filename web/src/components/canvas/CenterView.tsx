@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceStore, selectDesignName, selectShownSim } from '../../state/store';
+import { useWorkspaceStore, selectDesignName, selectShownFlight, selectShownSim } from '../../state/store';
 import { confirm } from '../../state/confirmStore';
 import { useSettings } from '../../state/useSettings';
 import { StabilityBadge } from './StabilityBadge';
@@ -9,6 +9,7 @@ import { DesignWarnings } from './DesignWarnings';
 import { LoadedBanner } from './LoadedBanner';
 import { CenterToolbar } from './CenterToolbar';
 import { CenterCanvas } from './CenterCanvas';
+import { SafetyCard } from '../sim/SafetyCard';
 import { SimSummary } from '../sim/SimSummary';
 import { useIsDesktop } from '../common/useMediaQuery';
 import { FlightWarnings } from '../sim/FlightWarnings';
@@ -33,7 +34,7 @@ export function CenterView() {
   };
   const view = useWorkspaceStore((s) => s.view);
   const info = useWorkspaceStore((s) => s.info);
-  const result = useWorkspaceStore((s) => selectShownSim(s).result ?? null);
+  const result = useWorkspaceStore((s) => selectShownFlight(s).result ?? null);
   const designName = useWorkspaceStore(selectDesignName);
   const simName = useWorkspaceStore((s) => selectShownSim(s).name);
   const { flight, pathResult } = useResultFlight();
@@ -58,12 +59,10 @@ export function CenterView() {
         <LoadedBanner loaded={loadedMeta} onClose={onCloseLoaded} />
       </div>
       {tab === 'results' && (
-        // `relative` so the CSV button's sr-only label scrolls with this block instead of stretching the page.
-        <div className="relative shrink-0 space-y-3 px-3 pt-3 lg:hidden">
+        <div className="shrink-0 space-y-3 px-3 pt-3 lg:hidden">
           {!desktop && <FlightWarnings sim={result} />}
-          {/* The Summary view shows these itself. */}
-          {view !== 'summary' && <SimSummary sim={result} simName={simName} designName={designName} />}
-          {!desktop && <RecoveryChargesCard />}
+          {/* The Summary view shows this and the numbers itself. */}
+          {view !== 'summary' && result?.summary && <SafetyCard />}
         </div>
       )}
       <div
@@ -89,6 +88,13 @@ export function CenterView() {
           />
         </div>
       </div>
+      {tab === 'results' && (
+        // `relative` so the CSV button's sr-only label scrolls with this block instead of stretching the page.
+        <div className="relative shrink-0 space-y-3 px-3 pb-3 lg:hidden">
+          {view !== 'summary' && <SimSummary sim={result} simName={simName} designName={designName} safety={false} />}
+          {!desktop && <RecoveryChargesCard />}
+        </div>
+      )}
       <div
         className={`${showStats ? '' : 'hidden'} min-h-0 flex-1 overflow-y-auto lg:flex-none lg:overflow-visible ${
           onDesign && !maxed ? 'lg:block' : ''

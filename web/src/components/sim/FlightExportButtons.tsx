@@ -1,5 +1,4 @@
-import { useStabilityBands } from '../../state/useStabilityBands';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useLauncherT } from '../common/useLauncher';
 import { fmtDateTime } from '../../i18n/format';
 import { errorText } from '../../i18n/keyedError';
@@ -7,16 +6,17 @@ import type { FlightResult } from '../../engine/api';
 import { useUnits } from '../../prefs/useUnits';
 import { useSettings } from '../../state/useSettings';
 import { selectShownSim, useWorkspaceStore } from '../../state/store';
-import { effectivePrefs, type SimPrefs } from '../../services/flight/simulations';
-import { sharedDeviceNames } from '../../services/flight/recoveryFlown';
 import { smallButton } from '../common/smallButton';
-import { flightSheet } from './flightSheet';
+import { useModelFlights } from '../canvas/useModelFlights';
+import { eventComparison } from './eventComparison';
+import { useFlightSheet } from './useFlightSheet';
+import { modelComparisonRows } from './modelComparisonRows';
 import { stageLabel } from '../../i18n/format';
 import { EVENT_NAME, eventRows } from '../../services/flight/flightEvents';
 import { CSV_MIME, flightEventsCsv } from '../../services/exports/csvExport';
 import { download, exportFilename } from '../../services/files/saveFile';
 
-/** The summary cards and the flight events as one CSV or one PDF, in the units the screen shows. */
+/** The summary cards and the flight events as one CSV or one PDF, in the units the screen shows; every model's, where several flew. */
 export function FlightExportButtons({
   sim,
   simName,
@@ -29,29 +29,13 @@ export function FlightExportButtons({
   const t = useLauncherT('shown');
   const u = useUnits();
   const { settings } = useSettings();
-  const bands = useStabilityBands();
   const [busy, setBusy] = useState(false);
-  const rodLengthM = useWorkspaceStore((st): number | null => {
-    const s = selectShownSim(st);
-    return s.result === sim ? s.launch.launchRodLengthM : null;
-  });
-  const ownPrefs = useWorkspaceStore((st): Partial<SimPrefs> | undefined => {
-    const s = selectShownSim(st);
-    return s.result === sim ? s.prefs : undefined;
-  });
+  const simId = useWorkspaceStore((st) => selectShownSim(st).id);
+  const models = useModelFlights(simId, sim);
   const tree = useWorkspaceStore((st) => st.tree);
-  const sharedNames = useMemo(() => sharedDeviceNames(tree.components), [tree]);
 
-  const sheet = () =>
-    flightSheet(sim, t, u, {
-      railExitVelocityMin: settings.simulation.railExitVelocityMin,
-      railExitTwrMin: settings.simulation.railExitTwrMin,
-      landingSpeedMax: settings.simulation.landingSpeedMax,
-      stabilityBands: bands,
-      rodLengthM,
-      deploymentSpeedWarn: effectivePrefs(settings.simulation, ownPrefs).deploymentSpeedWarn,
-      sharedNames,
-    });
+  const sheetOf = useFlightSheet(sim);
+  const sheet = (flight = sim) => sheetOf(flight);
 
   const saveCsv = () => {
     const staged = (sim.branches?.length ?? 0) > 1;
@@ -65,9 +49,42 @@ export function FlightExportButtons({
         (r) => (staged ? stageLabel(t, r.branch, r.branchName) : ''),
         simName,
         sheet().stats,
+        models && {
+          own: models.own,
+          others: models.others.map((m) => ({
+            name: m.name,
+            rows: eventRows(m.result),
+            stats: sheet(m.result).stats,
+          })),
+        },
       ),
       CSV_MIME,
     );
+  };
+
+  // With several aerodynamic models flown, those shown.
+  const pdfSheets = () => {
+    if (!models) return sheet();
+    const flights = [{ name: models.own, result: sim }, ...models.others];
+    const { figures, events } = eventComparison(flights, 0, t, u);
+    return {
+      names: flights.map((f) => f.name),
+      ownFirst: models.ownSlot === 0,
+      comparison: (flights.length > 1 ? modelComparisonRows(flights, 0, t, u) : [])
+        .filter((r) => !settings.hiddenFigures.includes(r.id))
+        .map((r) => ({
+          label: r.label,
+          values: r.cells.map((c) => [c.value, c.diff].filter(Boolean).join(' ')),
+        })),
+      eventFigures: figures.map((f) => `${f.label} (${f.unit})`),
+      events: (flights.length > 1 ? events : []).map((e) => ({
+        event: [e.event, e.source, e.stage && `(${e.stage})`].filter(Boolean).join(' '),
+        values: flights.map((_, i) =>
+          e.cells.map((byFlight) => [byFlight[i]?.value, byFlight[i]?.diff].filter(Boolean).join(' ')),
+        ),
+      })),
+      sheets: flights.map((f) => sheet(f.result)),
+    };
   };
 
   const savePdf = async () => {
@@ -76,7 +93,7 @@ export function FlightExportButtons({
       const { downloadFlightSummaryPdf } = await import('../../services/report/flightSummaryPdf');
       const { report } = settings;
       await downloadFlightSummaryPdf(
-        sheet(),
+        pdfSheets(),
         { designName, simName, author: tree.designer, date: fmtDateTime(Date.now()) },
         t,
         {

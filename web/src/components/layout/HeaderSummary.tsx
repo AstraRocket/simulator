@@ -4,6 +4,7 @@ import { useWorkspaceStore } from '../../state/store';
 import { useSettings } from '../../state/useSettings';
 import { useIsXl } from '../common/useMediaQuery';
 import { useSimSummary } from './useSimSummary';
+import { useRunAllModels } from '../common/useRunAllModels';
 import { useElementResize } from '../common/useElementResize';
 import { RunToggleButton } from '../common/RunToggleButton';
 import type { StaticInfo } from '../../engine/api';
@@ -26,8 +27,8 @@ const cssPx = (v: string): number => {
 function FittedSummary({ info, pref }: { info: StaticInfo; pref: HeaderSummaryPref }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLElement>(null);
-  const start = pref === 'full' ? 0 : 1;
-  // 0 full, 1 compact, 2 none.
+  const start = pref === 'full' ? 0 : 2;
+  // 0 full, 1 full with Run all models as an icon, 2 compact, 3 none.
   const [level, setLevel] = useState(start);
   const [pass, setPass] = useState(0);
   const lastWidth = useRef(-1);
@@ -38,7 +39,7 @@ function FittedSummary({ info, pref }: { info: StaticInfo; pref: HeaderSummaryPr
     if (!wrap || !strip) return;
     const style = getComputedStyle(strip);
     const needs = strip.offsetWidth + cssPx(style.marginLeft) + cssPx(style.marginRight);
-    if (needs > wrap.clientWidth) setLevel((l) => Math.min(l + 1, 2));
+    if (needs > wrap.clientWidth) setLevel((l) => Math.min(l + 1, 3));
   };
   useLayoutEffect(fit, [level, pass]);
   useElementResize(stripRef, fit);
@@ -54,7 +55,7 @@ function FittedSummary({ info, pref }: { info: StaticInfo; pref: HeaderSummaryPr
   // `-ml-2` cancels the header's `xl:gap-2`; the strip's `mx-2` puts it back inside.
   return (
     <div ref={wrapRef} className="-ml-2 flex min-w-0 flex-1 basis-0 justify-center overflow-hidden">
-      <SummaryStrip ref={stripRef} info={info} compact={level > 0} hidden={level === 2} />
+      <SummaryStrip ref={stripRef} info={info} iconModels={level > 0} compact={level > 1} hidden={level === 3} />
     </div>
   );
 }
@@ -62,16 +63,20 @@ function FittedSummary({ info, pref }: { info: StaticInfo; pref: HeaderSummaryPr
 function SummaryStrip({
   ref,
   info,
+  iconModels,
   compact,
   hidden,
 }: {
   ref: Ref<HTMLElement>;
   info: StaticInfo;
+  iconModels: boolean;
   compact: boolean;
   hidden: boolean;
 }) {
   const { t } = useTranslation();
-  const { busy, blocked, stability, mass, config, configName, flight, runLabel, runTitle, onRun } = useSimSummary(info);
+  const { sim, busy, blocked, stability, mass, config, configName, flight, runLabel, runTitle, onRun } =
+    useSimSummary(info);
+  const models = useRunAllModels(sim.id);
   return (
     <section
       ref={ref}
@@ -103,6 +108,18 @@ function SummaryStrip({
         size={compact ? 'xs' : 'sm'}
         className="m-1"
       />
+      {models && (
+        <RunToggleButton
+          busy={models.busy}
+          label={models.label}
+          onClick={models.onClick}
+          disabled={!models.busy && blocked}
+          title={iconModels ? models.label : (models.held ?? t('models.runHint'))}
+          glyph={iconModels ? 'double' : 'lead'}
+          size={compact ? 'xs' : 'sm'}
+          className="m-1 ml-0"
+        />
+      )}
     </section>
   );
 }

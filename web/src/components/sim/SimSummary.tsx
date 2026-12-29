@@ -13,9 +13,11 @@ import { useSettings } from '../../state/useSettings';
 import { Stat } from '../common/Stat';
 import { deploymentVerdict, lastDeployment } from './speedWarnings';
 import { sharedDeviceNames } from '../../services/flight/recoveryFlown';
-import { selectShownSim, useWorkspaceStore } from '../../state/store';
-import { effectivePrefs, type SimPrefs } from '../../services/flight/simulations';
+import { selectShownSim, selectShownSimOf, useWorkspaceStore } from '../../state/store';
+import { effectivePrefs } from '../../services/flight/simulations';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
+import { useModelFlights } from '../canvas/useModelFlights';
+import { ModelComparisonCard } from './ModelComparisonCard';
 import { SafetyCard } from './SafetyCard';
 import { flightFigures } from './simColumns';
 import { landingStatus, landsTooFast } from './flightSheet';
@@ -35,10 +37,7 @@ function RailExitStats({ sim }: { sim: FlightResult }) {
   const { settings } = useSettings();
   const { railExitVelocityMin, railExitTwrMin } = settings.simulation;
   const bands = useStabilityBands();
-  const rodLengthM = useWorkspaceStore((st): number | null => {
-    const shown = selectShownSim(st);
-    return shown.result === sim ? shown.launch.launchRodLengthM : null;
-  });
+  const rodLengthM = useWorkspaceStore((st) => selectShownSimOf(st, sim)?.launch.launchRodLengthM ?? null);
   const s = sim.summary;
   // At rail exit, unlike the on-pad Stability tile (Mach 0.3, fully loaded).
   const { exitTime: rodTime, exitMargin: railMargin, exitTwr: railTwr, exitAoa: railAoa } = flightFigures(sim);
@@ -130,10 +129,7 @@ function FlightStats({ sim }: { sim: FlightResult }) {
   const landingVel = useScopedUnit(unitScope('sim', 'landing'), 'velocity');
   const downrangeUnit = useScopedUnit(unitScope('sim', 'downrange'), 'distance');
   const { settings } = useSettings();
-  const ownPrefs = useWorkspaceStore((st): Partial<SimPrefs> | undefined => {
-    const shown = selectShownSim(st);
-    return shown.result === sim ? shown.prefs : undefined;
-  });
+  const ownPrefs = useWorkspaceStore((st) => selectShownSimOf(st, sim)?.prefs);
   const { deploymentSpeedWarn } = effectivePrefs(settings.simulation, ownPrefs);
   const tree = useWorkspaceStore((st) => st.tree);
   const sharedNames = useMemo(() => sharedDeviceNames(tree.components), [tree]);
@@ -225,7 +221,7 @@ function PeakStats({ sim }: { sim: FlightResult }) {
   const maxRollUnit = useScopedUnit(unitScope('sim', 'maxRoll'), 'rollRate');
   const s = sim.summary;
   // The kernel does not record Max-Q, so it is derived from the flight data.
-  const { maxQ: peakQ, maxQAlpha: peakQAlpha, maxRoll: peakRoll } = flightFigures(sim);
+  const { maxQ: peakQ, maxQAlpha: peakQAlpha, maxRoll: peakRoll, cdAtMaxQ, minMargin, maxMargin } = flightFigures(sim);
   const qAlpha = qAlphaUnit(maxQUnit, u);
   return (
     <>
@@ -257,7 +253,28 @@ function PeakStats({ sim }: { sim: FlightResult }) {
           unit={maxRollUnit.chip(t('sim.maxRollRate'))}
         />
       )}
+      {cdAtMaxQ != null && <Stat card label={t('sim.cdAtMaxQ')} value={fmtNum(cdAtMaxQ, 3)} />}
+      {minMargin != null && (
+        <Stat card label={t('sim.minMargin')} value={fmtNum(minMargin, 2)} unit={t('stability.caliber')} />
+      )}
+      {maxMargin != null && (
+        <Stat card label={t('sim.maxMargin')} value={fmtNum(maxMargin, 2)} unit={t('stability.caliber')} />
+      )}
     </>
+  );
+}
+
+/** One flight's figures as cards. */
+export function SummaryCards({ sim, wide = false, label }: { sim: FlightResult; wide?: boolean; label: string }) {
+  return (
+    <section
+      aria-label={label}
+      className={`grid gap-2 ${wide ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6' : 'grid-cols-2'}`}
+    >
+      <RailExitStats sim={sim} />
+      <FlightStats sim={sim} />
+      <PeakStats sim={sim} />
+    </section>
   );
 }
 
@@ -266,29 +283,39 @@ export function SimSummary({
   simName,
   designName,
   wide = false,
+  cards = true,
+  safety = true,
 }: {
   sim: FlightResult | null;
   simName?: string;
   designName?: string;
-  /** More columns, for the Summary view's full width. */
+  /** More columns and the models table, for the Summary view's full width. */
   wide?: boolean;
+  /** Off where the caller draws them, each model's with its events. */
+  cards?: boolean;
+  /** Off where the caller puts the safety card further up. */
+  safety?: boolean;
 }) {
   const t = useLauncherT('shown');
+  const simId = useWorkspaceStore((st) => selectShownSim(st).id);
+  const models = useModelFlights(simId, sim ?? undefined);
   if (!sim?.summary) return null;
   return (
     <div className="space-y-3">
-      <SafetyCard />
+      {safety && <SafetyCard />}
+      {wide && <ModelComparisonCard />}
       <div className="flex justify-end">
         <FlightExportButtons sim={sim} simName={simName} designName={designName} />
       </div>
-      <section
-        aria-label={t('sims.summary')}
-        className={`grid gap-2 ${wide ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6' : 'grid-cols-2'}`}
-      >
-        <RailExitStats sim={sim} />
-        <FlightStats sim={sim} />
-        <PeakStats sim={sim} />
-      </section>
+      {cards && !models && <SummaryCards sim={sim} wide={wide} label={t('sims.summary')} />}
+      {cards &&
+        models &&
+        [{ name: models.own, result: sim }, ...models.others].map((m) => (
+          <div key={m.name} className="space-y-2">
+            <h3 className="text-sm font-semibold text-ink-strong">{m.name}</h3>
+            <SummaryCards sim={m.result} wide={wide} label={`${t('sims.summary')} · ${m.name}`} />
+          </div>
+        ))}
     </div>
   );
 }

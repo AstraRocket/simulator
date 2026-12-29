@@ -45,6 +45,7 @@ export const SECTIONS = {
     'launch-locations',
     'site-map',
     'drift-sweep',
+    'model-comparison',
   ],
   results: ['custom-expressions', 'flight-chart-panels', 'flight-ground-map', 'ground-track-map', 'landing-view'],
   tools: ['tools-tab', 'landing-estimator'],

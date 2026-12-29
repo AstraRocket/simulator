@@ -214,7 +214,7 @@ export function useTerrainScene(result: FlightResult, phase: PhaseColors, site: 
     [drawn, field, result, phase, trueScene],
   );
   const told = terrain.status === 'ready' ? { ...terrain, status: far.status, failure: far.failure } : terrain;
-  return { scene, trueScene, terrain: told, wide };
+  return { scene, trueScene, terrain: told, wide, drawn: drawn ?? field };
 }
 
 /** On terrain a branch lands where its drawn path ends, not when the engine met its level ground. */

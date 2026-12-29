@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useWorkspaceStore, selectShownSim } from '../../state/store';
+import { useWorkspaceStore, selectShownFlight } from '../../state/store';
 import { toResultFlight, type ResultFlight } from '../../services/flight/simulations';
 
 export function useResultFlight() {
-  const shown = useWorkspaceStore(selectShownSim);
+  const shown = useWorkspaceStore(selectShownFlight);
 
   // useMemo, not a selector: a zustand selector building a fresh object re-renders forever.
   const flight = useMemo<ResultFlight | null>(() => toResultFlight(shown), [shown]);

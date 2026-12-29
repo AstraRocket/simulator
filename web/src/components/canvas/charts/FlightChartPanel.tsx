@@ -173,7 +173,7 @@ export function FlightChartPanel({
           />
         ))}
         {single && !meta.level && area && <path d={area} fill={`url(#${uid}-${meta.key})`} />}
-        <PanelLines paths={paths} colors={list.map((s) => s.color)} />
+        <PanelLines paths={paths} lines={list} />
         {hoverT != null && (
           <PanelHover
             hoverT={hoverT}

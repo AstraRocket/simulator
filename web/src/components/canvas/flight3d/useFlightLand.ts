@@ -24,7 +24,7 @@ export function useFlightLand(
   const mapSource = ground.imagery === 'unavailable' ? null : ground.source;
   const switches = useLandscapeSwitches(useFlightLandings(result, camera.tracked));
   const wanted = landscape || mapSource !== null || switches.anyShown;
-  const { scene, trueScene, terrain, wide } = useTerrainScene(result, phase, site, wanted);
+  const { scene, trueScene, terrain, wide, drawn } = useTerrainScene(result, phase, site, wanted);
   const look = useLandscapeLook(switches, wide);
   const { wind, predicted, hoursFlown } = switches.panel;
   const velocityAt = useMemo(() => (wind && launch ? airVelocityAt(launch) : null), [wind, launch]);
@@ -35,6 +35,8 @@ export function useFlightLand(
     terrain,
     scene,
     trueScene,
+    /** The ground `scene` lands on, or null while it is level. */
+    drawn,
     /** The scene while it lands on terrain. */
     landed: wide?.field ? scene : null,
     look,

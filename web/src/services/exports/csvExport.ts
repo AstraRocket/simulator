@@ -47,6 +47,10 @@ export interface FlightCsvOptions extends Omit<CsvFormat, 'columns'> {
   columns: readonly string[];
   branchIndex: number;
   columnName: (c: FlightColumn) => string;
+  /** One of several models' flights in one file: the first column's heading, and what each row has in it. */
+  model?: { head: string; name: string };
+  /** The columns `columns` may name, when not this flight's own; one the flight lacks is left blank. */
+  available?: readonly FlightColumn[];
 }
 
 const DEFAULT_CSV_OPTIONS: FlightCsvOptions = {
@@ -60,6 +64,13 @@ function value(v: number | null | undefined, o: FlightCsvOptions): string {
   return o.exponential ? v.toExponential(o.decimals) : v.toFixed(o.decimals);
 }
 
+/** The leading Model column's heading and value, or neither. The value holds no space where one separates fields. */
+function modelColumn(model: FlightCsvOptions['model'], sep: string, clean: (text: string) => string): string[][] {
+  if (!model) return [[], []];
+  const name = clean(model.name);
+  return [[clean(model.head)], [sep === ' ' ? name.replace(/ /g, '_') : name]];
+}
+
 /** Layout matches OpenRocket's CSV export so its parsers read this file too. */
 export function flightDataCsv(
   r: FlightResult,
@@ -68,7 +79,7 @@ export function flightDataCsv(
   name?: string,
 ): string {
   const o: FlightCsvOptions = { ...DEFAULT_CSV_OPTIONS, ...opts };
-  const cols = usableColumns(flightColumns(r, o.branchIndex), o.columns);
+  const cols = usableColumns(o.available ?? flightColumns(r, o.branchIndex), o.columns);
   const series = branchSeries(r, o.branchIndex);
   const branch = r.branches?.length ? r.branches[o.branchIndex] : undefined;
   const sep = o.separator;
@@ -80,6 +91,8 @@ export function flightDataCsv(
       .replace(/[\r\n,;\t]/g, ' ');
     return sep === ' ' ? flat.split(' ').map(neutralizeFormula).join(' ') : neutralizeFormula(flat);
   };
+
+  const [modelHead = [], modelCell = []] = modelColumn(o.model, sep, clean);
 
   const unitOf = (c: (typeof cols)[number]): string => (c.quantity ? units[c.quantity] : (c.unit ?? ''));
   // A unit with an offset (°C, °F) needs `siToUi`: a multiplier drops the offset.
@@ -106,12 +119,13 @@ export function flightDataCsv(
   if (o.simDescription && o.fieldDescriptions) lines.push(o.commentChar);
   if (o.fieldDescriptions) {
     comment(
-      cols
-        .map((c) => {
+      [
+        ...modelHead,
+        ...cols.map((c) => {
           const u = unitOf(c);
           return clean(o.columnName(c)) + (u ? ` (${u})` : '');
-        })
-        .join(sep),
+        }),
+      ].join(sep),
     );
   }
 
@@ -130,12 +144,13 @@ export function flightDataCsv(
     const t = time?.[i];
     if (t != null && Number.isFinite(t)) eventsUpTo(t);
     lines.push(
-      cols
-        .map((c, j) => {
+      [
+        ...modelCell,
+        ...cols.map((c, j) => {
           const raw = (series as Record<string, (number | null)[] | undefined>)[c.key]?.[i];
           return value(raw == null ? null : converters[j]!(raw), o);
-        })
-        .join(sep),
+        }),
+      ].join(sep),
     );
   }
   eventsUpTo(Infinity);
@@ -177,6 +192,9 @@ export function aeroTableCsv(d: AeroSweep, units: UnitSelection): string {
   return lines.join(EOL) + EOL;
 }
 
+type SummaryStat = { label: string; value: string; status?: string; newRow?: boolean };
+
+/** `models`, where several aerodynamic models flew: `rows` and `stats` are `own`'s, and a Model column leads the table. */
 export function flightEventsCsv(
   rows: readonly EventRow[],
   units: UnitSelection,
@@ -184,7 +202,11 @@ export function flightEventsCsv(
   eventName: (row: EventRow) => string,
   stageName: (row: EventRow) => string,
   name?: string,
-  stats: readonly { label: string; value: string; status?: string; newRow?: boolean }[] = [],
+  stats: readonly SummaryStat[] = [],
+  models: {
+    own: string;
+    others: readonly { name: string; rows: readonly EventRow[]; stats: readonly SummaryStat[] }[];
+  } | null = null,
 ): string {
   const dist = col(units, 'distance');
   const vel = col(units, 'velocity');
@@ -192,21 +214,25 @@ export function flightEventsCsv(
   const pres = col(units, 'pressure');
   const text = (v: string | undefined): string => (v ? textCell(v) : '');
 
+  const flown = [{ name: models?.own, rows, stats }, ...(models?.others ?? [])];
   const lines: string[] = [];
   if (name) lines.push(`# ${t('csv.head.simulationLine', { name }).replace(/[\r\n,;\t]+/g, ' ')}`);
   // The summary figures as the screen shows them, two label and value pairs a line, like the side panel's cards. The
   // value is quoted, so a decimal comma stays in its cell; the `#` keeps a comment-skipping reader on the table.
-  if (stats.length) {
-    if (name) lines.push('');
-    const label = (s: { label: string }) => textCell(s.label);
-    const value = (s: { value: string; status?: string }) => textCell(s.status ? `${s.value} · ${s.status}` : s.value);
-    for (const [a, b] of statPairs(stats)) {
+  const label = (s: { label: string }) => textCell(s.label);
+  const value = (s: { value: string; status?: string }) => textCell(s.status ? `${s.value} · ${s.status}` : s.value);
+  for (const f of flown) {
+    if (!f.stats.length) continue;
+    if (lines.length && lines.at(-1) !== '') lines.push('');
+    if (f.name) lines.push(`# ${f.name.replace(/[\r\n,;\t]+/g, ' ')}`);
+    for (const [a, b] of statPairs(f.stats)) {
       lines.push(row([`# ${a.label.replace(/[\r\n,;\t]+/g, ' ')}`, value(a), ...(b ? [label(b), value(b)] : [])]));
     }
     lines.push('');
   }
   lines.push(
     row([
+      ...(models ? [titled(t('csv.head.model'))] : []),
       titled(t('csv.head.time'), 's'),
       titled(t('csv.head.event')),
       titled(t('csv.head.source')),
@@ -224,9 +250,10 @@ export function flightEventsCsv(
       titled(t('csv.head.delay'), 's'),
     ]),
   );
-  for (const r of rows) {
+  for (const { r, model } of flown.flatMap((f) => f.rows.map((r) => ({ r, model: f.name })))) {
     lines.push(
       row([
+        ...(models ? [text(model)] : []),
         cell(r.time, 3),
         text(eventName(r)),
         text(r.source && componentName(r.source, t)),

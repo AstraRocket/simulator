@@ -238,6 +238,28 @@ export function maxRollRate(series: FlightSeries | undefined): number | null {
   return best;
 }
 
+/**
+ * Calibers: the lowest and highest static margin from launcher exit to the last burnout, or to the end of forward
+ * flight if that comes first. Null without either event.
+ */
+export function boostMargins(result: FlightResult): { min: number; max: number } | null {
+  const { events, series } = result;
+  const from = eventTime(events, 'LAUNCHROD');
+  const burnouts = events.filter((e) => e.type === 'BURNOUT').map((e) => e.time);
+  if (from == null || !burnouts.length) return null;
+  const to = Math.min(Math.max(...burnouts), forwardFlightEnd(result));
+  if (to < from) return null;
+  const between = (series.stability ?? []).filter((_, i) => series.time[i]! > from && series.time[i]! < to);
+  const margins = [seriesAt(series, 'stability', from), ...between, seriesAt(series, 'stability', to)].filter(
+    (v): v is number => v != null && Number.isFinite(v),
+  );
+  if (!margins.length) return null;
+  return margins.reduce((r, v) => ({ min: Math.min(r.min, v), max: Math.max(r.max, v) }), {
+    min: Infinity,
+    max: -Infinity,
+  });
+}
+
 export function maxQ(series: FlightSeries | undefined): MaxQPoint | null {
   const qs = dynamicPressure(series);
   if (!qs || !series) return null;

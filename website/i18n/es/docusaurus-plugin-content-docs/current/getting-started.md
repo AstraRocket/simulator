@@ -57,7 +57,7 @@ En un ordenador el banco de trabajo son seis **pestañas**, en la barra superior
 - **Banco.** [Vuela un cohete que no has diseñado](./benchtop.md), a partir de su tamaño, masa, CG, soporte del motor y aletas.
 - **Herramientas.** [Respuestas rápidas que no necesitan un diseño](./tools.md): una carga de eyección, el flameo de aletas, una estimación del aterrizaje, el Panel de motores, el dimensionado de paracaídas y el Estudio fotográfico.
 
-La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Vuelo · Ruta 3D · Traza en tierra · Entorno en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
+La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Resumen · Vuelo · Ruta 3D · Traza en tierra · Aterrizaje · Entorno · Tarjeta de vuelo en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
 
 ### Ajustar el tamaño de los paneles {#sizing-the-panes}
 
@@ -71,7 +71,7 @@ En un **teléfono** las mismas áreas pasan a ser pestañas en la parte inferior
 - **Croquis**: la vista del cohete y su barra de herramientas (2D · 3D · Aero). Las vistas 2D y 3D se giran un cuarto de vuelta cuando sostienes el teléfono en vertical, para que el cohete recorra el lado largo de la pantalla en vez de quedar aplastado en su anchura; gira el teléfono y vuelven a su posición. Los diálogos también ocupan toda la pantalla allí.
 - **Config.**: las configuraciones de vuelo.
 - **Simular**: configuración de vuelo, configuración del lanzamiento, **Ejecutar** y el resumen de resultados.
-- **Resultados**: los números de la ejecución (apogeo, salida del raíl o de la varilla, velocidad máxima, aterrizaje, alcance …) con las gráficas de vuelo y la trayectoria 3D debajo. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
+- **Resultados**: las gráficas de vuelo, la trayectoria 3D y las demás vistas del vuelo, con los números de la ejecución (apogeo, salida del raíl o de la varilla, velocidad máxima, aterrizaje, alcance …) debajo. Aparece en cuanto una simulación ha producido un resultado, y al terminar una ejecución te lleva directamente allí.
 - **Banco**: el mismo formulario de Banco que en un ordenador.
 - **Herramientas**: las mismas herramientas que en un ordenador.
 

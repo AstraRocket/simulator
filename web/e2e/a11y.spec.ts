@@ -313,6 +313,20 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
       name: `Results / ${VIEW[view]} / before a run`,
       open: (page) => neverFlownView(page, view),
     })),
+    // Their own load: only the Astra engine flies more than one model.
+    ...(['two models compared', 'one model of two'] as const).map((shown): Scan => ({
+      name: `Results / Summary / ${shown}`,
+      boot: true,
+      open: async (page) => {
+        await page.addInitScript((key) => localStorage.setItem(key, 'astra'), nsKey('engine'));
+        await ready(page);
+        await page.locator('header').getByRole('button', { name: 'Run all models', exact: true }).click();
+        await page.getByRole('region', { name: 'Flight events compared' }).waitFor({ timeout: 60_000 });
+        if (shown === 'two models compared') return;
+        const models = page.getByRole('group', { name: 'Aerodynamic models' });
+        await models.getByRole('button', { name: /^OpenRocket/ }).click();
+      },
+    })),
     {
       name: 'Results / 3D path / landscape',
       open: async (page) => {
@@ -1237,6 +1251,21 @@ const POPUP_SCANS: Record<PopupSurface, Scan[]> = {
         const help = page.locator('details').filter({ hasText: 'How it works' });
         await help.locator('summary').click();
         await expect(help).toHaveAttribute('open', '');
+      },
+    },
+  ],
+  ModelComparisonCard: [
+    {
+      name: 'Popup / compared figures',
+      boot: true,
+      open: async (page) => {
+        await page.addInitScript((key) => localStorage.setItem(key, 'astra'), nsKey('engine'));
+        await ready(page);
+        await page.locator('header').getByRole('button', { name: 'Run all models', exact: true }).click();
+        const card = page.getByRole('region', { name: 'Aerodynamic models' });
+        await card.waitFor({ timeout: 60_000 });
+        await openDetails(card.locator('summary', { hasText: 'Columns' }));
+        await card.getByRole('checkbox', { name: 'Max roll rate' }).uncheck();
       },
     },
   ],

@@ -13,6 +13,7 @@ import { aeroTablesOf } from '../services/flight/aeroTables';
 import { customExpressionsOf } from '../services/flight/customExpressions';
 import { simulateInWorker, SimTimeoutError, SimCanceledError } from '../engine/simClient';
 import { designBlockerText } from '../services/flight/runnability';
+import { loadSettings } from '../services/storage/settings';
 import { landingView, planRun, runProblems } from '../services/flight/runPlan';
 import { configDryMass } from '../services/design/buildRocket';
 import { errorText } from '../i18n/keyedError';
@@ -23,6 +24,7 @@ import { selectOutdated } from './simSlice';
 import { flownStill, launcherT } from './runBasis';
 import { heldByFlight } from './flightLock';
 import { abortDriftSweep } from './driftSweepSlice';
+import { abortModelComparison } from './modelComparisonSlice';
 import { abortMotorGuide } from './motorGuideSlice';
 import { abortOptimizer } from './optimizerSlice';
 
@@ -48,14 +50,20 @@ let batchAbort: AbortController | null = null;
 
 /** Every job `abortRunWork` stops; a new job goes in both. */
 export const jobRunning = (
-  s: Pick<WorkspaceState, 'simBusy' | 'driftSweepRun' | 'motorGuideRun' | 'optimizerRun'>,
-): boolean => s.simBusy || s.driftSweepRun !== null || s.motorGuideRun !== null || s.optimizerRun !== null;
+  s: Pick<WorkspaceState, 'simBusy' | 'driftSweepRun' | 'modelComparisonRun' | 'motorGuideRun' | 'optimizerRun'>,
+): boolean =>
+  s.simBusy ||
+  s.driftSweepRun !== null ||
+  s.modelComparisonRun !== null ||
+  s.motorGuideRun !== null ||
+  s.optimizerRun !== null;
 
 // The caller resets the run state in the same `set` as the workspace swap.
 export function abortRunWork(): void {
   batchAbort?.abort();
   batchAbort = null;
   abortDriftSweep();
+  abortModelComparison();
   abortMotorGuide();
   abortOptimizer();
 }
@@ -173,7 +181,7 @@ export const createRunSlice: StateCreator<WorkspaceState, [], [], RunSlice> = (s
       if (get().tree !== ranOn) return outcomes;
       const landed = flying.map((f) => f.sim.id).filter((id) => get().sims.find((x) => x.id === id)?.result);
       const show = landingView(landed, selectActive(get()).id);
-      if (show) set({ ...show, view: 'flight', tab: 'results' });
+      if (show) set({ ...show, view: loadSettings().simulation.viewAfterRun, tab: 'results' });
       return outcomes;
     } finally {
       // A later batch may already own the flag and controller.

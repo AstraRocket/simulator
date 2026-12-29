@@ -20,6 +20,7 @@ import { createConfigSlice, sanitizeConfigs, type ConfigSlice } from './configSl
 import { createSimSlice, sanitizeSims, type SimSlice } from './simSlice';
 import { abortRunWork, createRunSlice, type RunSlice } from './runSlice';
 import { createDriftSweepSlice, type DriftSweepSlice } from './driftSweepSlice';
+import { createModelComparisonSlice, type ModelComparisonSlice } from './modelComparisonSlice';
 import { createMotorGuideSlice, type MotorGuideSlice } from './motorGuideSlice';
 import { createOptimizerSlice, type OptimizerSlice } from './optimizerSlice';
 import { markWritten, voidPendingAutosave } from './writtenWorkspace';
@@ -39,6 +40,13 @@ export {
 export { selectEditedConfig, selectMotorDims, type IgnitionScope } from './configSlice';
 export { selectOutdated, selectRunFailed } from './simSlice';
 export { isDriftSweepStale, selectDriftSweepFor } from './driftSweepSlice';
+export {
+  isModelComparisonStale,
+  selectModelComparisonFor,
+  selectShownFlight,
+  selectShownSimOf,
+  selectSimModels,
+} from './modelComparisonSlice';
 export { isMotorGuideStale, selectMotorGuideFor } from './motorGuideSlice';
 export { isOptimizerStale, selectOptimizerFor } from './optimizerSlice';
 import type { LoadedMeta as LoadedFileMeta } from '../services/files/wireLoadedOrk';
@@ -70,6 +78,7 @@ export interface WorkspaceState
     SimSlice,
     RunSlice,
     DriftSweepSlice,
+    ModelComparisonSlice,
     MotorGuideSlice,
     OptimizerSlice,
     WarningAckSlice {
@@ -119,6 +128,8 @@ type StorageNotice = { msg: string; kind: StorageWarningKind | null };
 const NO_JOB_RESULTS = {
   driftSweep: null,
   driftSweepRun: null,
+  modelComparison: null,
+  modelComparisonRun: null,
   motorGuide: null,
   motorGuideRun: null,
   optimizer: null,
@@ -331,6 +342,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get, api) => {
     ...createSimSlice({ ...steps, seed: sim0 })(set, get, api),
     ...createRunSlice(set, get, api),
     ...createDriftSweepSlice(set, get, api),
+    ...createModelComparisonSlice(set, get, api),
     ...createMotorGuideSlice({ recordStep })(set, get, api),
     ...createOptimizerSlice({ recordStep })(set, get, api),
 

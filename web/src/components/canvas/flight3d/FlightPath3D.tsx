@@ -11,14 +11,15 @@ import { windAt } from '../../../services/flight/flightWind';
 import { usePadRose } from './scenery/usePadRose';
 import type { LauncherKind } from '../../../services/design/launcher';
 import { lerpAt } from '../../../services/flight/interpolate';
-import { eventPills, flightStageNames, flightVideoNaming } from './flightScene';
+import { eventPills, flightStageNames, flightVideoNaming, videoLegend } from './flightScene';
 import { useWorkspaceStore, selectDesignName } from '../../../state/store';
 import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
 import { MapCredit } from '../../common/map/MapParts';
+import { useModelTracks } from './useModelTracks';
 import { useFold } from './useFold';
 import { LayersPanel } from './LayersPanel';
-import { PhaseLegend } from './PhaseLegend';
+import { PathKey } from './PhaseLegend';
 import type { LaunchConditions } from '../../../services/design/orkTree';
 import { LandscapePanel } from './LandscapePanel';
 import { FlightDial } from './FlightDial';
@@ -64,6 +65,7 @@ function eventCallout(time: number, name: string, altM: number, unit: FieldUnit)
 }
 
 export function FlightPath3D({
+  simId,
   result,
   tree,
   motors,
@@ -75,6 +77,8 @@ export function FlightPath3D({
   pad: padIn = { windFromDeg: null, launcher: 'rod' },
   opening,
 }: {
+  /** Whose flight it is, to draw its other models' beside it. */
+  simId?: string | undefined;
   result: FlightResult;
   tree: RocketTree;
   motors?: MotorDims;
@@ -100,8 +104,21 @@ export function FlightPath3D({
   // Another flight may have fewer.
   const tracked = controls.tracked < bodies.length ? controls.tracked : 0;
   const place = { latitudeDeg, longitudeDeg, launch };
-  const { site, ground, mapSource, terrain, scene, trueScene, landed, look, velocityAt, setView, panel } =
-    useFlightLand(result, phase, place, { ...controls, tracked });
+  const {
+    site,
+    ground,
+    mapSource,
+    terrain,
+    scene: shown,
+    trueScene,
+    drawn,
+    landed,
+    look,
+    velocityAt,
+    setView,
+    panel,
+  } = useFlightLand(result, phase, place, { ...controls, tracked });
+  const { own, ownEdge, models, scene } = useModelTracks(simId, result, tree, shown, phase, drawn);
   const names = useMemo(() => flightStageNames(result, t), [result, t]);
   const designName = useWorkspaceStore(selectDesignName);
   const playback = { ...controls, setView, tracked };
@@ -154,11 +171,7 @@ export function FlightPath3D({
           { label: t('flight.velocity'), value: velocityUnit.fmtSym(lerpAt(track.times, track.vels, at) ?? 0) },
           { label: t('flight.time'), value: withFixedUnit(at, t('units.second')) },
         ],
-        legend: [
-          { color: phase.boost, label: t('flight.boost') },
-          { color: phase.coast, label: t('flight.coast') },
-          { color: phase.descent, label: t('flight.descent') },
-        ],
+        legend: videoLegend(phase, models, t),
         dial: dialFace(liveWind, roseRef.current, u, t('flight.north')),
         // Held for the same stretch of video whatever the playback speed.
         caption: captionAt(callouts, at, CALLOUT_HOLD_S * controls.speed),
@@ -183,6 +196,8 @@ export function FlightPath3D({
     <div ref={boxRef} className="relative h-full overflow-hidden rounded-xl bg-canvas ring-1 ring-line/10">
       <FlightPathScene
         scene={scene}
+        models={models}
+        edge={ownEdge}
         pills={pills}
         labelRefs={labelRefs}
         ringLabelRef={ringLabelRef}
@@ -212,7 +227,7 @@ export function FlightPath3D({
         <Hud label={t('flight.time')} value={withFixedUnit(nowT, t('units.second'))} />
       </div>
       <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-end gap-2">
-        {fold.shown && <PhaseLegend />}
+        <PathKey own={own} ownEdge={ownEdge} models={models} phases={fold.shown} />
         <FlightDial roseRef={roseRef} wind={wind} />
       </div>
       <LayersPanel

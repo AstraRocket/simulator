@@ -116,7 +116,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       id="settings"
       title={t('settings.title')}
       onClose={onClose}
-      size="lg"
+      size="lgUp"
       height={560}
       toolbar={
         <div role="tablist" aria-label={t('settings.title')} className="flex flex-wrap gap-1 p-3">

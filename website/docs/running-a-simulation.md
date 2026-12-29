@@ -9,7 +9,7 @@ Simulations live on the **Simulations** tab: a table with one row per simulation
 
 A row that has a result ends in a 📊 button, **View results**, which opens the Results tab on that simulation.
 
-**Columns** in the toolbar chooses which columns the table shows, from every figure the results offer: apogee, the speeds, acceleration and Mach, Max-Q, max q·α, max roll rate, the launcher-exit figures, max wind, rail length needed, the times, the optimum delay, deployment and landing speeds, and downrange distance. The table scrolls sideways when they do not fit. Drag a column heading onto another to move it there, or use the ◀ ▶ buttons beside it in the menu. A column you turn on goes last. **Name** can move but not hide. Your choice and order are remembered in this browser. Columns worked out from the flight samples (Max-Q, max q·α, max roll rate, the exit time, thrust/weight, margin and angle, and downrange) stay blank for a simulation with only a summary from a file until it is run here.
+**Columns** in the toolbar chooses which columns the table shows, from every figure the results offer: apogee, the speeds, acceleration and Mach, Max-Q, max q·α, max roll rate, Cd at Max-Q, the lowest and highest margin in boost, the launcher-exit figures, max wind, rail length needed, the times, the optimum delay, deployment and landing speeds, and downrange distance. The table scrolls sideways when they do not fit. Drag a column heading onto another to move it there, or use the ◀ ▶ buttons beside it in the menu. A column you turn on goes last. **Name** can move but not hide. Your choice and order are remembered in this browser. Columns worked out from the flight samples (Max-Q, max q·α, max roll rate, Cd at Max-Q, the margins in boost, the exit time, thrust/weight, margin and angle, and downrange) stay blank for a simulation with only a summary from a file until it is run here.
 
 Select rows as in a file list: click a row to pick it alone, **Ctrl+click** (**⌘+click** on a Mac) to add or drop a row, and **Shift+click** to pick every row from the current one to the one you click. The checkboxes do the same, for a touch screen. The selection chooses which rows **Run** flies, which rows **Duplicate** and **Delete** act on, and which rows the editor changes. With more than one selected, the editor says _Editing N selected simulations_, and a field you change is set on all of them, the configuration included. Names stay per simulation. A field where the selected simulations differ says so, and changing it sets them all to the new value.
 
@@ -130,7 +130,7 @@ Changing anything on the card marks the simulation's Astra results outdated. Res
 
 ## Run it
 
-Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Flight**, **Summary**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card** views (see [Views & Analysis](./views-and-analysis.md)).
+Press **Run flight simulation**. The flight runs in a background **Web Worker**, so the interface stays responsive. While it computes (typically well under a second), the button reads **Cancel run** and the simulation's row shows **Running**. When it finishes, the **Results** tab opens with its **Summary**, **Flight**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card** views (see [Views & Analysis](./views-and-analysis.md)).
 
 ### When a run is refused
 
@@ -172,7 +172,9 @@ These two checks are also the _only_ safety rules the app enforces. What the sim
 
 ## Read the results
 
-Running opens the **Results** tab on the flight you just ran, whether one simulation or a batch.
+Running opens the **Results** tab on the flight you just ran, whether one simulation or a batch. It opens on **Summary**; to open another view, change **When a simulation finishes, open** in **Settings ▸ Simulation**.
+
+On the Astra engine, **Run all models**, under the Run button and beside **Run** in the top bar, flies the picked simulation once with each aerodynamic model, all on the same wind. **Results ▸ Summary** then has a table of every figure: a line per model, and each one's difference from the simulation's own model. It takes the place of the summary cards, so it also has their verdicts, such as **Unstable** or **Too fast**. **Columns** on the card picks which figures show there and in the PDF's comparison; your choice is remembered in this browser. **Flight events compared** follows: each event once, with a line under it for each model's time, altitude, velocities and range, and the difference in parentheses. A model without that event has a blank line. Each model's own flight events come last, and the side panel still shows each model's cards. With one model turned on, Summary shows its cards again. No simulations are added to the list, and the simulation keeps its own model's flight as its result. The **Flight** charts, **3D path**, **Ground track** and **Landing** views draw a line for each model, until you run the simulation again. In the 3D path both use the same boost, coast and descent colors, and the other model's path has a white edge. A button for each model, beside the Results view buttons, turns it on or off in all of them, and in what **⬇ CSV** and **⬇ PDF** save. All are on to start with, and at least one stays on. With the simulation's own model off, the other model's flight takes its place everywhere, including in new landing predictions; the **Drift** sweep, which flies the simulation's own model, is then not offered. The comparison is not saved with the design.
 
 A **Before you fly** card heads the results: what these numbers are (estimates from a model, not a flight card), what the model never had (fin flutter, structural loads, parachute inflation and opening shock, your motor's behavior on launch day), and the reminder to weigh and balance the rocket you actually built and enter those as overrides before trusting the margin. It links to **[Safety](./safety.md)**. It comes before the numbers because you should know how far to trust them before you read them.
 
@@ -192,6 +194,8 @@ Under it, results are shown as tiles, in roughly chronological flight order, inc
 - **Max-Q**, the peak dynamic pressure over the whole flight. The engine does not record it, so it is derived from the air density and speed of sound the run already carries; it is the peak load the airframe has to withstand. A result with no stored air density reports no Max-Q rather than a zero.
 - **Max q·α**, the largest dynamic pressure times angle of attack while the rocket still flies forward (up to deployment, else apogee), in the Max q pressure unit times your angle unit (kPa·° or psi·°, for example). The side load on fins and couplers follows it. Derived the same way as Max-Q.
 - **Max roll rate**, the fastest the rocket rolled during the flight, read from the engine's roll rate series.
+- **Cd at Max-Q**, the drag coefficient at the peak dynamic pressure.
+- **Min margin in boost** and **Max margin in boost**, the lowest and highest static margin from launcher exit to the last burnout.
 
 ### Plugged motors {#plugged-motors}
 
@@ -204,11 +208,11 @@ The warning follows the flight itself: it appears only when the run shows the pa
 
 ### Saving the summary
 
-**⬇ CSV** and **⬇ PDF**, under **Before you fly**, save every figure above with the flight events. The PDF is one page in the units the screen shows, on the paper set for the design report. The CSV starts with the figures, two label and value pairs a line, then the events table. See **[Files & Exports](./files-and-exports.md#exporting-data)**.
+**⬇ CSV** and **⬇ PDF**, under **Before you fly**, save every figure above with the flight events. The PDF is one page in the units the screen shows, on the paper set for the design report. The CSV starts with the figures, two label and value pairs a line, then the events table. After **Run all models**, both save every model: the PDF has both comparison tables, then a page per model, and the CSV has each model's figures, then one events table with a **Model** column. See **[Files & Exports](./files-and-exports.md#exporting-data)**.
 
 ### Flight events
 
-In the **Summary** view, after **Flight** in the Results views, the tiles fill the width and the **Flight events** table follows them. **Open full summary**, under the tiles in the side panel, opens it. The table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.
+In the **Summary** view, first in the Results views, the tiles fill the width and the **Flight events** table follows them. **Open full summary**, under the tiles in the side panel, opens it. The table is the flight as a list you can read down: one row per event, with the time it happened and the state of the rocket at that instant. The charts mark the same events as labels, which show only _when_ they happened.
 
 Every event the engine raises is named, not just the five the charts label, including rail departure, ignition, stage separation and tumble, which the charts do not label. Each row carries the **altitude**, the **velocity** and its **vertical** and **horizontal** parts (a descent reads negative), and the **range**, how far over the ground from the pad, at its instant, in units you set from the column headers. These events add more figures on a second line:
 

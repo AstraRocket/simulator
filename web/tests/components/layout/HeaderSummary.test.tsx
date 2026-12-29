@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders, seedSettings } from '../../testing/renderWithProviders';
 import { useWorkspaceStore, configOf } from '../../../src/state/store';
+import { useEngineStore } from '../../../src/state/engineStore';
 import { resultKey } from '../../../src/services/flight/simulations';
 import type { StaticInfo } from '../../../src/engine/api';
 import { HeaderSummary } from '../../../src/components/layout/HeaderSummary';
@@ -78,6 +79,24 @@ describe('HeaderSummary', () => {
     renderWithProviders(<HeaderSummary />);
     expect(strip().textContent).toContain('Configuration');
     expect(screen.getByRole('button', { name: /Run/ }).textContent).toContain('Run');
+  });
+
+  it('offers every model beside Run, on Astra only', () => {
+    const { backend } = useEngineStore.getState();
+    const run = vi.fn(() => Promise.resolve());
+    const { runAllModels } = st();
+    act(() => useWorkspaceStore.setState({ runAllModels: run }));
+    const { unmount } = renderWithProviders(<HeaderSummary />);
+    expect(screen.queryByRole('button', { name: 'Run all models' })).toBeNull();
+    unmount();
+    act(() => useEngineStore.setState({ backend: 'astra' }));
+    renderWithProviders(<HeaderSummary />);
+    fireEvent.click(screen.getByRole('button', { name: 'Run all models' }));
+    expect(run).toHaveBeenCalledWith(st().sims[0]!.id);
+    act(() => {
+      useEngineStore.setState({ backend });
+      useWorkspaceStore.setState({ runAllModels });
+    });
   });
 
   // jsdom lays nothing out: the full strip is 600px and the compact one 200px.

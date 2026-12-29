@@ -22,7 +22,19 @@ const summary: FlightSummary = {
   optimumDelay: 5,
 };
 
-const FROM_FLIGHT = ['maxQ', 'maxQAlpha', 'maxRoll', 'exitTime', 'exitTwr', 'exitMargin', 'exitAoa', 'downrange'];
+const FROM_FLIGHT = [
+  'maxQ',
+  'maxQAlpha',
+  'maxRoll',
+  'cdAtMaxQ',
+  'minMargin',
+  'maxMargin',
+  'exitTime',
+  'exitTwr',
+  'exitMargin',
+  'exitAoa',
+  'downrange',
+];
 
 describe('simulation table columns', () => {
   it('offers every summary figure and every figure the results panel works out', () => {

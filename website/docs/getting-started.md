@@ -57,7 +57,7 @@ On a desktop the workbench is six **tabs**, in the top bar beside the app name. 
 - **Benchtop.** [Fly a rocket you have not designed](./benchtop.md), from its size, mass, CG, motor mount and fins.
 - **Tools.** [Quick answers that need no design](./tools.md): an ejection charge, fin flutter, a landing estimate, the Motor Dashboard, parachute sizing and the Photo Studio.
 
-The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Flight · 3D path · Ground track · Environment on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
+The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Summary · Flight · 3D path · Ground track · Landing · Environment · Flight card on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
 
 ### Sizing the panes {#sizing-the-panes}
 
@@ -71,7 +71,7 @@ On a **phone** the same areas become tabs along the bottom, because there is no 
 - **Sketch**: the rocket view and its toolbar (2D · 3D · Aero). The 2D and 3D views are turned a quarter turn when you hold the phone upright, so the rocket runs down the long edge of the screen instead of being squeezed into its width; turn the phone sideways and they turn back. Dialogs fill the screen there too.
 - **Config**: the flight configurations.
 - **Simulate**: configuration, launch setup, **Run**, and the result summary.
-- **Results**: the run's numbers (apogee, rail or rod exit, max speed, landing, downrange …) with the flight charts and the 3D flight path below them. It appears once a simulation has produced a result, and a finished run takes you straight to it.
+- **Results**: the flight charts, the 3D flight path and the other flight views, with the run's numbers (apogee, rail or rod exit, max speed, landing, downrange …) below them. It appears once a simulation has produced a result, and a finished run takes you straight to it.
 - **Benchtop**: the same Benchtop form as on a desktop.
 - **Tools**: the same tools as on a desktop.
 

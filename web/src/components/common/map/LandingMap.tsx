@@ -15,11 +15,22 @@ import { PlanView } from './PlanView';
 import { planSize } from './planSize';
 import { useSettings } from '../../../state/useSettings';
 import { useGroundLayer } from './useTileVerdict';
+import { ModelKey } from '../ModelKey';
 import { useElementResize } from '../useElementResize';
 import { token } from '../colorTokens';
 
 const NO_ZONES: readonly LandingZone[] = [];
 const NO_HOURS: readonly HourMark[] = [];
+
+/** The same flight under another aerodynamic model. */
+export interface ModelPath {
+  name: string;
+  color: string;
+  path: readonly GroundPoint[];
+  landing: GroundPoint | null;
+}
+
+const NO_MODELS: readonly ModelPath[] = [];
 
 export function LandingMap({
   latitudeDeg,
@@ -31,6 +42,9 @@ export function LandingMap({
   zones = NO_ZONES,
   hours = NO_HOURS,
   hazards = null,
+  models = NO_MODELS,
+  ownModel,
+  ownColor = token('accent-400'),
   distanceUnit,
   paneHeight,
 }: {
@@ -44,6 +58,10 @@ export function LandingMap({
   zones?: readonly LandingZone[];
   hours?: readonly HourMark[];
   hazards?: HazardMap | null;
+  models?: readonly ModelPath[];
+  /** The model `path` flew, named beside the others. */
+  ownModel?: string | undefined;
+  ownColor?: string | undefined;
   distanceUnit: FieldUnit;
   /** The height of the results pane to fill; without one, the map keeps to a card's size. */
   paneHeight?: number | undefined;
@@ -76,9 +94,10 @@ export function LandingMap({
           ...hours.map((h) => h.at),
           ...hourSpread(hours),
           ...(landing ? [landing] : []),
+          ...models.flatMap((m) => m.path),
         ],
       ),
-    [path, samples, zone, zones, hours, landing],
+    [path, samples, zone, zones, hours, landing, models],
   );
 
   const fmtDist = (m: number) => fmtGroundDistance(distanceUnit, m);
@@ -115,12 +134,19 @@ export function LandingMap({
       >
         {(g) => (
           <>
-            <LinedTrack points={g.poly(path)} color={token('accent-400')} mapOn={g.mapOn} />
-            {landing && <LandingRing at={landing} r={5} color={token('accent-400')} mapOn={g.mapOn} X={g.X} Y={g.Y} />}
+            {models.map((m) => (
+              <g key={m.name}>
+                <LinedTrack points={g.poly(m.path)} color={m.color} mapOn={g.mapOn} />
+                {m.landing && <LandingRing at={m.landing} r={5} color={m.color} mapOn={g.mapOn} X={g.X} Y={g.Y} />}
+              </g>
+            ))}
+            <LinedTrack points={g.poly(path)} color={ownColor} mapOn={g.mapOn} />
+            {landing && <LandingRing at={landing} r={5} color={ownColor} mapOn={g.mapOn} X={g.X} Y={g.Y} />}
             {showHours && <HourLandings marks={hours} g={g} />}
           </>
         )}
       </PlanView>
+      {ownModel !== undefined && <ModelKey items={[{ name: ownModel, color: ownColor }, ...models]} />}
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink-muted">
         {both && (
           <>

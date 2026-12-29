@@ -5,13 +5,16 @@ import { unitScope, type Quantity } from '../../prefs/units';
 import { nsKey } from '../../services/storage/storageKeys';
 import { readLocalJson, writeLocalJson } from '../../services/storage/localPref';
 import {
+  boostMargins,
   eventTime,
   forwardFlightEnd,
   maxQ,
   maxQAlpha,
   maxRollRate,
+  seriesAt,
   seriesAtEvent,
 } from '../../services/flight/flightEvents';
+import { finiteOr } from '../../services/app/numbers';
 import { distanceFromPad, landedPoint } from '../../services/flight/groundTrack';
 import { WEATHERCOCK_LIMIT_DEG, maxWindMs } from '../../services/flight/weathercock';
 import { usePersistedState } from '../common/usePersistedState';
@@ -55,6 +58,10 @@ export interface FlightFigures {
   maxQ: number | null;
   maxQAlpha: number | null;
   maxRoll: number | null;
+  /** Calibers, while the motors burn. */
+  minMargin: number | null;
+  maxMargin: number | null;
+  cdAtMaxQ: number | null;
   /** Null for a flight that never hit the ground (cut off by the time limit): it has no landing. */
   downrange: number | null;
 }
@@ -66,14 +73,19 @@ export function flightFigures(flight: FlightResult): FlightFigures {
   if (hit) return hit;
   const aoa = seriesAtEvent(flight, 'LAUNCHROD', 'aoa');
   const landing = landedPoint(flight);
+  const peakQ = maxQ(flight.series);
+  const margins = boostMargins(flight);
   const out: FlightFigures = {
     exitTime: eventTime(flight.events, 'LAUNCHROD') ?? null,
     exitMargin: seriesAtEvent(flight, 'LAUNCHROD', 'stability'),
     exitTwr: seriesAtEvent(flight, 'LAUNCHROD', 'Twr'),
     exitAoa: aoa == null ? null : Math.abs(aoa),
-    maxQ: maxQ(flight.series)?.q ?? null,
+    maxQ: peakQ?.q ?? null,
     maxQAlpha: maxQAlpha(flight.series, forwardFlightEnd(flight))?.value ?? null,
     maxRoll: maxRollRate(flight.series),
+    minMargin: margins?.min ?? null,
+    maxMargin: margins?.max ?? null,
+    cdAtMaxQ: peakQ ? finiteOr(seriesAt(flight.series, 'Cd', peakQ.time), null) : null,
     downrange: landing ? distanceFromPad(landing) : null,
   };
   figuresCache.set(flight, out);
@@ -86,6 +98,8 @@ const fromFlight =
     flight ? flightFigures(flight)[key] : null;
 
 const seconds = (t: Translate) => t('units.second');
+
+const calibers = (t: Translate) => t('stability.caliber');
 
 const scoped = (key: string, quantity: Quantity) => ({ scope: { key, quantity } });
 
@@ -108,13 +122,16 @@ export const RESULT_COLUMNS: readonly SimResultCol[] = [
     value: fromFlight('maxQAlpha'),
   },
   { id: 'maxRoll', label: 'sim.maxRollRate', ...scoped('maxRoll', 'rollRate'), value: fromFlight('maxRoll') },
+  { id: 'cdAtMaxQ', label: 'sim.cdAtMaxQ', digits: 3, value: fromFlight('cdAtMaxQ') },
+  { id: 'minMargin', label: 'sim.minMargin', unit: calibers, digits: 2, value: fromFlight('minMargin') },
+  { id: 'maxMargin', label: 'sim.maxMargin', unit: calibers, digits: 2, value: fromFlight('maxMargin') },
   { id: 'rodExit', label: 'sim.rodExit', ...scoped('rodExit', 'velocity'), value: (r) => r.launchRodVelocity },
   { id: 'exitTime', label: 'sim.exitTime', unit: seconds, digits: 2, value: fromFlight('exitTime') },
   { id: 'exitTwr', label: 'sim.exitTwr', digits: 1, value: fromFlight('exitTwr') },
   {
     id: 'exitMargin',
     label: 'sim.railMargin',
-    unit: (t) => t('stability.caliber'),
+    unit: calibers,
     digits: 2,
     value: fromFlight('exitMargin'),
   },

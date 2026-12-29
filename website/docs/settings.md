@@ -104,10 +104,11 @@ These are on the **Simulation** tab, and seed each new simulation's run (you can
 - **Confirm deletion of simulations**: ask before removing a simulation. On by default, because a deleted simulation takes its results with it.
 - **Confirm duplication of simulations**: ask before duplicating the selected simulations. On by default.
 - **Run outdated simulations automatically**: when the Results tab shows a simulation that has never run or whose result is outdated, run it. Off by default.
+- **When a simulation finishes, open**: which Results view comes up after **Run** or **Run all models**: 3D path, Environment, Flight, Flight card, Ground track, Landing or Summary. **Summary** by default.
 
 Under **Simulator options**:
 
-- **Aerodynamic model**: first under the heading, and shown only on the [Astra engine](#engine). **OpenRocket (Extended Barrowman)** by default, which is OpenRocket's own aerodynamics, or **MMRocket (Astra)**, which only Astra flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner, HB-2, and NACA and NASA base-drag tests), taken as a whole:
+- **Aerodynamic model**: first under the heading, and shown only on the [Astra engine](#engine). **OpenRocket** by default, which is OpenRocket's own aerodynamics, or **MMRocket**, which only Astra flies: on OpenRocket the choice is not shown and every flight uses Extended Barrowman. Picking the MMRocket model asks you to confirm, because results stop matching desktop OpenRocket. It is mmrocket-sim's RASAero-style model, fitted to wind-tunnel data (ARCAS, Basic Finner, HB-2, and NACA and NASA base-drag tests), taken as a whole:
 
   - **Past Mach 1**, the body's CP and normal force grow with Mach instead of staying at their Mach 1 values, fin lift follows 2D supersonic theory, and nose, boattail and fin wave drag, base drag and skin friction fall off with Mach as measured. The CP usually moves aft, so the margin reads higher at speed.
   - **At every speed**, fin friction drag rises 80%, the share RASAero II books as fin-body interference, so apogee comes out lower. Fins induce lift on the body beside them (NACA Report 1307): OpenRocket already counts it for trapezoidal fins on a body tube, and the MMRocket model counts it for the rest too (elliptical and freeform fins, fins not on a body tube), which moves their CP aft.
