@@ -1,8 +1,8 @@
+import { MaterialGroupOptions } from './MaterialGroupOptions';
 import { useTranslation } from 'react-i18next';
 import { groupsOf } from '../../services/materials/materials';
 import type { Material, MaterialType } from '../../services/materials/materialTypes';
 import type { FieldUnit } from '../../prefs/useUnits';
-import { groupLabel } from './materialUnits';
 import { DensityInput } from './DensityInput';
 import { Check } from '../common/Check';
 import { DialogButton } from '../common/DialogButton';
@@ -55,11 +55,7 @@ export function CustomMaterialForm({
           onChange={(e) => setGroup(e.target.value)}
           className="min-w-0 flex-1 rounded bg-surface px-2 py-1.5 text-sm text-ink-strong ring-1 ring-line/10"
         >
-          {groupsOf(mats).map((g) => (
-            <option key={g} value={g}>
-              {groupLabel(t, g)}
-            </option>
-          ))}
+          <MaterialGroupOptions groups={groupsOf(mats)} />
         </select>
       </label>
       <DensityInput

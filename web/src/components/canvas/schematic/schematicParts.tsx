@@ -15,7 +15,8 @@ import { KERNEL_DEFAULTS } from '../../../tree/kernelDefaults.js';
 import { railButtonSize } from '../rocket3d/railButton';
 import { placementOffsets, turnedOffset } from '../../../tree/placement';
 import { tubeFinSeat } from '../../../tree/tubefins.js';
-import { axialStart, motorSeatStart } from '../../../tree/position.js';
+import { axialStart, motorSeatStart, partLength } from '../../../tree/position.js';
+import { PIN_DIAMETER_M, pinCountOf, pinRingIn, pinSizeOf } from '../../../services/flight/ejectionBay';
 import { DISC_TYPES } from '../../../services/files/componentFormats.js';
 import { discDims, tubeRadii } from '../../../tree/discGeometry.js';
 import { token } from '../../common/colorTokens';
@@ -262,6 +263,55 @@ export function lugShape(paint: Painter, at: PartPlace, child: ComponentNode): v
       {...grab}
     />,
   );
+}
+
+/** px: the least a pin's head is drawn across, so a 2 mm pin still shows on a whole rocket. */
+const MIN_PIN_PX = 3;
+
+/**
+ * A shear pin object is drawn as its pins, as the 3D view does: one head per pin at the object's middle, spaced evenly
+ * around its ring from the object's radial direction. A head on the near side is filled and one on the far side is a
+ * dashed outline. Each is foreshortened by where it sits around the tube: round facing the viewer, a sliver standing
+ * off the wall at the top and bottom edges.
+ */
+export function shearPinShapes(paint: Painter, at: PartPlace, child: ComponentNode, airframe?: ComponentNode): void {
+  const { ctx, overlay, nextKey, nameOf, noteHover, selStroke, selWidth } = paint;
+  const length = partLength(child);
+  const station = axialStart(child, length, at.pStart, at.pLen) + length / 2;
+  const count = pinCountOf(child);
+  const R = pinRingIn(child, airframe) / 2 || at.surfaceAt(station);
+  if (!(count > 0) || !(R > 0)) return;
+  const d = PIN_DIAMETER_M[pinSizeOf(child)];
+  const first = num(child, 'radialDirection', 0) + at.turn;
+  const grab = paint.clickable(child);
+  const cx = ctx.x0 + station * ctx.scale;
+  const rx = Math.max(MIN_PIN_PX / 2, 0.9 * d * ctx.scale);
+  for (let i = 0; i < count; i++) {
+    const ang = first + (2 * Math.PI * i) / count;
+    const c = Math.cos(ang);
+    const s = Math.sin(ang);
+    const near = s >= 0;
+    // The head is 1.8 d across and 0.6 d tall (rocketPieces.ts pinGeometry), seen face-on at s = 1 and side-on at c = 1.
+    const ry = Math.max(MIN_PIN_PX / 4, rx * Math.abs(s) + (rx / 3) * Math.abs(c));
+    const cy = at.baseY - (R + 0.3 * d) * c * ctx.scale;
+    noteHover(child, cx - rx, cy - ry, cx + rx, cy + ry);
+    overlay.push(
+      <ellipse
+        key={nextKey()}
+        cx={cx}
+        cy={cy}
+        rx={rx}
+        ry={ry}
+        fill={near ? figureInk(child) : 'rgba(127,127,127,0.001)'}
+        stroke={selStroke(child, token('sch-line'))}
+        strokeWidth={selWidth(child, 0.8)}
+        strokeDasharray={near ? dashOf(child) : dashOf(child, '2 2')}
+        {...grab}
+      >
+        <title>{nameOf(child)}</title>
+      </ellipse>,
+    );
+  }
 }
 
 /** The tag text is `schematic.tag.<type>`, in the user's language. */

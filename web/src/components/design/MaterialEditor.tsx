@@ -1,3 +1,5 @@
+import { byLabel } from '../common/byLabel';
+import { MaterialGroupOptions } from './MaterialGroupOptions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUnits } from '../../prefs/useUnits';
@@ -9,7 +11,7 @@ import { EditorFooter, EditorHeading } from '../common/MasterDetail';
 import { useReportDirty } from '../common/useGuardedSelection';
 import { DensityInput } from './DensityInput';
 import { UnitChip } from '../common/UnitChip';
-import { DENSITY_LABEL, QUANTITY, groupLabel } from './materialUnits';
+import { DENSITY_LABEL, QUANTITY } from './materialUnits';
 import { Check } from '../common/Check';
 import { ShearModulusInput } from './ShearModulusInput';
 import { fmtList } from '../../i18n/format';
@@ -125,9 +127,9 @@ export function MaterialEditor({
               }}
               className={field}
             >
-              {MATERIAL_TYPES.map((k) => (
+              {byLabel(MATERIAL_TYPES, (k) => t(`myMaterials.type.${k}`)).map(([k, text]) => (
                 <option key={k} value={k}>
-                  {t(`myMaterials.type.${k}`)}
+                  {text}
                 </option>
               ))}
             </select>
@@ -168,11 +170,7 @@ export function MaterialEditor({
           {t('material.group')}
         </label>
         <select id="mat-group" value={group} onChange={(e) => setGroup(e.target.value)} className={field}>
-          {[...new Set([...groups(type), group])].map((g) => (
-            <option key={g} value={g}>
-              {groupLabel(t, g)}
-            </option>
-          ))}
+          <MaterialGroupOptions groups={[...new Set([...groups(type), group])]} />
         </select>
 
         <Check

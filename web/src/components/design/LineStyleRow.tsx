@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LINE_STYLES, readLineStyle, type LineStyle } from '../../services/design/figureStyle';
@@ -30,9 +31,9 @@ export function LineStyleRow({
         className="h-7 min-w-0 flex-1 rounded-md bg-raised px-2 text-xs text-ink-strong ring-1 ring-line/10 focus:outline-none focus:ring-accent-500 disabled:bg-raised/50 disabled:text-ink-muted"
       >
         <option value="">{t('prop.lineStyleDefault')}</option>
-        {LINE_STYLES.map((s) => (
+        {byLabel(LINE_STYLES, (s) => t(`prop.lineStyle_${s}`)).map(([s, text]) => (
           <option key={s} value={s}>
-            {t(`prop.lineStyle_${s}`)}
+            {text}
           </option>
         ))}
       </select>

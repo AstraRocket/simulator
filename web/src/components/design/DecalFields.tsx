@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentType, RocketTree } from '../../engine/types';
@@ -205,9 +206,9 @@ export function DecalFields({
             title={t('prop.decalEdgeHint')}
             onChange={(edgeMode) => setDecal({ edgeMode })}
           >
-            {EDGE_MODES.map((m) => (
+            {byLabel(EDGE_MODES, (m) => t(`prop.decalEdge_${m}`)).map(([m, text]) => (
               <option key={m} value={m}>
-                {t(`prop.decalEdge_${m}`)}
+                {text}
               </option>
             ))}
           </SelectRow>

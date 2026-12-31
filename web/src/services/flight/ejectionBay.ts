@@ -174,8 +174,13 @@ export const holdsShearPins = (n: ComponentNode): boolean => isShearPins(n) && p
 
 /** m: the ring a pin object's pins sit on. Typed, or the outside of the airframe part around it; 0 with neither. */
 export function pinRingDiameter(tree: RocketTree, node: ComponentNode): number {
+  const airframe = node.id ? lineageOf(tree.components, node.id).find((n) => BAY_PARTS.has(n.type)) : undefined;
+  return pinRingIn(node, airframe);
+}
+
+/** m: as `pinRingDiameter`, for a caller that already holds the airframe part around the pin object. */
+export function pinRingIn(node: ComponentNode, airframe: ComponentNode | undefined): number {
   const typed = node[PIN_RING_KEY];
   if (typeof typed === 'number' && Number.isFinite(typed) && typed > 0) return typed;
-  const airframe = node.id ? lineageOf(tree.components, node.id).find((n) => BAY_PARTS.has(n.type)) : undefined;
   return airframe ? 2 * (tubeRadii(airframe)?.outerR ?? 0) : 0;
 }

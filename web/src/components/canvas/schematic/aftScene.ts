@@ -26,6 +26,14 @@ import { withKernelEnds } from '../../../services/design/autoRadius';
 import { partLabel } from '../../../i18n/format';
 import { token } from '../../common/colorTokens';
 import { dashOf } from '../../../services/design/figureStyle';
+import {
+  BAY_PARTS,
+  PIN_DIAMETER_M,
+  isShearPins,
+  pinCountOf,
+  pinRingIn,
+  pinSizeOf,
+} from '../../../services/flight/ejectionBay';
 
 // Looking down +X; +y right, +z up, the kernel's cross-section frame.
 
@@ -81,6 +89,8 @@ interface AftBuild {
   /** Key suffix naming the enclosing instances, so each copy's shapes stay unique. */
   copy: string;
   hiddenIds: ReadonlySet<string> | undefined;
+  /** The airframe part around the children being walked, which a pin object's ring falls back to. */
+  airframe?: ComponentNode;
 }
 
 const isHidden = (b: AftBuild, n: ComponentNode): boolean => !!n.id && !!b.hiddenIds?.has(n.id);
@@ -351,6 +361,31 @@ function drawDisc(b: AftBuild, child: ComponentNode, { parent, cy, cz, pStart, p
   walkCopy(b, { parent: child, pRadius: outerR, cy: cy + off.y, cz: cz + off.z, pStart: start, pLen: len, turn }, 0);
 }
 
+/**
+ * A shear pin object is drawn as its pins, as the 3D and side views do: evenly around its ring, the first at the
+ * object's radial direction. Each is its head standing off the ring and its shank going in (rocketPieces.ts
+ * pinGeometry).
+ */
+function drawShearPins(b: AftBuild, child: ComponentNode, at: AftParent) {
+  const length = partLength(child);
+  const middle = axialStart(child, length, at.pStart, at.pLen) + length / 2 - at.pStart;
+  const count = pinCountOf(child);
+  const R = pinRingIn(child, b.airframe) / 2 || (bodyRadiusAt(at.parent, middle) ?? at.pRadius);
+  if (!(count > 0) || !(R > 0)) return;
+  const d = PIN_DIAMETER_M[pinSizeOf(child)];
+  const first = Math.PI / 2 + num(child, 'radialDirection', 0) + at.turn;
+  const ink = { ...partInk(b, child), title: `${nameOf(b, child)} ×${count}` };
+  for (let i = 0; i < count; i++) {
+    const angle = first + (2 * Math.PI * i) / count;
+    const pin = { kind: 'fin' as const, y: at.cy, z: at.cz, angle, ...ink };
+    b.outer.push(
+      { ...pin, key: `${keyOf(b, child, i)}:shank`, from: R - 3 * d, to: R, thick: d },
+      { ...pin, key: `${keyOf(b, child, i)}:head`, from: R, to: R + 0.6 * d, thick: 1.8 * d },
+    );
+  }
+  reach(b, at.cy, at.cz, R + 0.6 * d);
+}
+
 /** Draws nothing itself: only its children can show from behind. */
 function walkInternal(b: AftBuild, child: ComponentNode, { pRadius, cy, cz, pStart, pLen, turn }: AftParent) {
   const { length: len, radius } = internalExtent(child, pRadius);
@@ -360,6 +395,9 @@ function walkInternal(b: AftBuild, child: ComponentNode, { pRadius, cy, cz, pSta
 }
 
 function walkChildren(b: AftBuild, at: AftParent) {
+  // Put back on the way out, so a pod's own tubes do not stay the airframe of the parts drawn after the pod.
+  const outerAirframe = b.airframe;
+  if (BAY_PARTS.has(at.parent.type)) b.airframe = at.parent;
   for (const child of at.parent.children ?? []) {
     if (isHidden(b, child)) continue;
     const type = child.type;
@@ -370,9 +408,11 @@ function walkChildren(b: AftBuild, at: AftParent) {
     else if (type === 'railbutton') drawRailButton(b, child, at);
     else if (type === 'launchlug') drawLaunchLug(b, child, at);
     else if (type === 'innertube') drawInnerTube(b, child, at);
+    else if (isShearPins(child)) drawShearPins(b, child, at);
     else if (DISC_TYPES.has(type)) drawDisc(b, child, at);
     else if (child.children?.length) walkInternal(b, child, at);
   }
+  b.airframe = outerAirframe;
 }
 
 function walkCopy(b: AftBuild, at: AftParent, i: number) {
