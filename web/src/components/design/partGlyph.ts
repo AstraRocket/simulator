@@ -1,4 +1,3 @@
-import type { ComponentNode } from '../../engine/types';
 import { token } from '../common/colorTokens';
 
 const TYPE_COLOR: Record<string, string> = {
@@ -45,7 +44,6 @@ const TYPE_SYMBOL: Record<string, string> = {
   engineblock: '⊙',
   launchlug: '▮',
   railbutton: '▪',
-  masscomponent: '◆',
   parachute: '☂',
   streamer: '≈',
   shockcord: '∿',
@@ -53,21 +51,7 @@ const TYPE_SYMBOL: Record<string, string> = {
   parallelstage: '❚',
 };
 
-/** By `massComponentType`; a plain mass component keeps its part type's symbol. */
-const MASS_SYMBOL: Record<string, string> = {
-  altimeter: '⏲',
-  battery: '⚡',
-  deploymentcharge: '✸',
-  flightcomputer: '⌨',
-  payload: '⊠',
-  recoveryhardware: '⛓',
-  shearpin: '⊤',
-  tracker: '📍',
-};
-
-/** The symbol and color a part wears in a component tree. */
-export function partGlyph(node: ComponentNode): { symbol: string; color: string } {
-  const { type, massComponentType: kind } = node;
-  const mass = type === 'masscomponent' && typeof kind === 'string' ? MASS_SYMBOL[kind] : undefined;
-  return { symbol: mass ?? TYPE_SYMBOL[type] ?? '□', color: TYPE_COLOR[type] ?? token('ink-muted') };
+/** The symbol and color a part type wears in a component tree. */
+export function partGlyph(type: string): { symbol: string; color: string } {
+  return { symbol: TYPE_SYMBOL[type] ?? '□', color: TYPE_COLOR[type] ?? token('ink-muted') };
 }

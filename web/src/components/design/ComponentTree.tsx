@@ -11,7 +11,7 @@ import { useUnits, type Units } from '../../prefs/useUnits';
 import { partLabel } from '../../i18n/format';
 import { isFinSet } from '../../tree/tubefins';
 import { finCountOf } from '../../tree/nodeProps';
-import { partGlyph } from './partGlyph';
+import { PartSymbol } from './PartSymbol';
 import { Disclosure } from '../common/Disclosure';
 import { toggled } from '../../services/app/collections';
 import { collectNodes } from '../../tree/treeWalk';
@@ -124,7 +124,6 @@ function Row({
   const u = useUnits();
   const ownIgnored = canIgnore(node) && isIgnored(node);
   const ignored = ignoredAbove || ownIgnored;
-  const { symbol, color } = partGlyph(node);
   const label = typeLabel(node.type, t);
   const name = partLabel(t, node);
   const isMount = node.motorMount === true;
@@ -178,9 +177,7 @@ function Row({
         ) : (
           <span className="w-6 shrink-0" aria-hidden />
         )}
-        <span className="w-4 shrink-0 text-center text-xs leading-none" style={{ color }} aria-hidden>
-          {symbol}
-        </span>
+        <PartSymbol node={node} className="text-xs" />
         <RowName
           name={name}
           selected={selected}

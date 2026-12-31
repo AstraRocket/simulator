@@ -69,21 +69,21 @@ A parachute's or streamer's **Opens at** says which end of its bay comes apart i
 
 ### Mass component types
 
-A mass component's **Type** says what it is, and each type has its own symbol in the component tree:
+A mass component's **Type** says what it is, and each type has its own symbol, the same in the component tree and in the 2D side view:
 
-| Symbol | Type              |
-| ------ | ----------------- |
-| ⏲      | Altimeter         |
-| ⚡     | Battery           |
-| ✸      | Deployment charge |
-| ⌨      | Flight computer   |
-| ◆      | Mass component    |
-| ⊠      | Payload           |
-| ⛓      | Recovery hardware |
-| ⊤      | Shear pins        |
-| 📍     | Tracker           |
+| Type              | Symbol          |
+| ----------------- | --------------- |
+| Altimeter         | A dial          |
+| Battery           | A battery cell  |
+| Deployment charge | A burst         |
+| Flight computer   | A chip          |
+| Mass component    | A canister      |
+| Payload           | A crate         |
+| Recovery hardware | Two chain links |
+| Shear pins        | A pin           |
+| Tracker           | A map pin       |
 
-The 2D side view draws each type its own way too, once the part is large enough on screen: an altimeter is a dial, a battery a cell, a deployment charge a burst, a flight computer a chip, a payload a crate, recovery hardware two chain links, a tracker a map pin, and a plain mass component a canister. Shear pins are drawn as the pins themselves.
+The side view shows the symbol once the part is large enough on screen, and draws shear pins as the pins themselves, around the tube.
 
 ### What goes inside a mass component
 

@@ -69,21 +69,21 @@ Con **Despliegue dual**, el **Dispositivo principal** elige cuál de los demás 
 
 ### Tipos de componente de masa {#mass-component-types}
 
-El **Tipo** de un componente de masa indica qué es, y cada tipo tiene su propio símbolo en el árbol de componentes:
+El **Tipo** de un componente de masa indica qué es, y cada tipo tiene su propio símbolo, el mismo en el árbol de componentes y en la vista lateral 2D:
 
-| Símbolo | Tipo                     |
-| ------- | ------------------------ |
-| ⏲       | Altímetro                |
-| ⚡      | Batería                  |
-| ✸       | Carga de expulsión       |
-| ⊠       | Carga útil               |
-| ◆       | Componente de masa       |
-| ⛓       | Herrajes de recuperación |
-| 📍      | Localizador              |
-| ⌨       | Ordenador de vuelo       |
-| ⊤       | Pasadores de corte       |
+| Tipo                     | Símbolo                 |
+| ------------------------ | ----------------------- |
+| Altímetro                | Una esfera con aguja    |
+| Batería                  | Una pila                |
+| Carga de expulsión       | Un estallido            |
+| Carga útil               | Una caja                |
+| Componente de masa       | Un bote                 |
+| Herrajes de recuperación | Dos eslabones de cadena |
+| Localizador              | Un marcador de mapa     |
+| Ordenador de vuelo       | Un chip                 |
+| Pasadores de corte       | Un pasador              |
 
-La vista lateral 2D también dibuja cada tipo a su manera, cuando la pieza se ve lo bastante grande en pantalla: un altímetro es una esfera con aguja, una batería una pila, una carga de expulsión un estallido, un ordenador de vuelo un chip, una carga útil una caja, los herrajes de recuperación dos eslabones de cadena, un localizador un marcador de mapa y un componente de masa sin más un bote. Los pasadores de corte se dibujan como los propios pasadores.
+La vista lateral muestra el símbolo cuando la pieza se ve lo bastante grande en pantalla, y dibuja los pasadores de corte como los propios pasadores, alrededor del tubo.
 
 ### Qué cabe dentro de un componente de masa {#what-goes-inside-a-mass-component}
 
