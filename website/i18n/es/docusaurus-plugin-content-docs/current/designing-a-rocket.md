@@ -67,6 +67,24 @@ Con **Despliegue dual**, el **Dispositivo principal** elige cuál de los demás 
 
 **Abre por**, en un paracaídas o una cinta, indica qué extremo de su bahía se separa en la [trayectoria de vuelo 3D](./views-and-analysis.md#flight-effects): **Automático**, **La parte delantera del compartimento**, **La parte trasera del compartimento** o **Nada (sigue cerrado)**. Automático lo deduce de las piezas que rodean el dispositivo. Solo cambia cómo se dibuja el vuelo, así que ningún resultado queda desactualizado. OpenRocket no tiene este ajuste, así que el `.ork` lo guarda en un elemento propio de la aplicación, que el escritorio pasa por alto.
 
+### Tipos de componente de masa {#mass-component-types}
+
+El **Tipo** de un componente de masa indica qué es, y cada tipo tiene su propio símbolo en el árbol de componentes:
+
+| Símbolo | Tipo                     |
+| ------- | ------------------------ |
+| ⏲       | Altímetro                |
+| ⚡      | Batería                  |
+| ✸       | Carga de expulsión       |
+| ⊠       | Carga útil               |
+| ◆       | Componente de masa       |
+| ⛓       | Herrajes de recuperación |
+| 📍      | Localizador              |
+| ⌨       | Ordenador de vuelo       |
+| ⊤       | Pasadores de corte       |
+
+La vista lateral 2D también dibuja cada tipo a su manera, cuando la pieza se ve lo bastante grande en pantalla: un altímetro es una esfera con aguja, una batería una pila, una carga de expulsión un estallido, un ordenador de vuelo un chip, una carga útil una caja, los herrajes de recuperación dos eslabones de cadena, un localizador un marcador de mapa y un componente de masa sin más un bote. Los pasadores de corte se dibujan como los propios pasadores.
+
 ### Qué cabe dentro de un componente de masa {#what-goes-inside-a-mass-component}
 
 Un componente de masa no es solo un lastre: puede contener estructura interior propia, así que una bahía de altímetro o una bandeja de carga útil se modela como la bandeja más los anillos, mamparos, electrónica y equipo de recuperación anidados dentro. Se le añaden piezas igual que a un tubo de cuerpo.

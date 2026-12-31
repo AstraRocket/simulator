@@ -67,6 +67,24 @@ With **Dual deployment**, the **Main device** picks which of the stage's other p
 
 A parachute's or streamer's **Opens at** says which end of its bay comes apart in the [3D flight path](./views-and-analysis.md#flight-effects): **Automatic**, the **front**, the **back**, or **nothing**. Automatic works it out from the parts around the device. It changes how the flight is drawn and nothing else, so no result goes out of date. OpenRocket has no such setting, so the `.ork` keeps it in an element of the app's own, which desktop reads past.
 
+### Mass component types
+
+A mass component's **Type** says what it is, and each type has its own symbol in the component tree:
+
+| Symbol | Type              |
+| ------ | ----------------- |
+| ⏲      | Altimeter         |
+| ⚡     | Battery           |
+| ✸      | Deployment charge |
+| ⌨      | Flight computer   |
+| ◆      | Mass component    |
+| ⊠      | Payload           |
+| ⛓      | Recovery hardware |
+| ⊤      | Shear pins        |
+| 📍     | Tracker           |
+
+The 2D side view draws each type its own way too, once the part is large enough on screen: an altimeter is a dial, a battery a cell, a deployment charge a burst, a flight computer a chip, a payload a crate, recovery hardware two chain links, a tracker a map pin, and a plain mass component a canister. Shear pins are drawn as the pins themselves.
+
 ### What goes inside a mass component
 
 A mass component is not only a lump of ballast: it can hold inner structure of its own, so an altimeter bay or a payload sled can be modeled as the sled plus the rings, bulkheads, hardware and recovery gear nested inside it. Add parts to it the same way as to a body tube.

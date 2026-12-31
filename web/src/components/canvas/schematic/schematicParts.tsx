@@ -23,6 +23,7 @@ import { token } from '../../common/colorTokens';
 import { pointsAttr } from '../../common/svgPath';
 import { dashOf } from '../../../services/design/figureStyle';
 import { innerTubeExtent, internalExtent } from '../../../tree/partExtent';
+import { massGlyph } from './massGlyph';
 import { figureInk, type Painter } from './schematicPainter';
 
 /** Where a child part sits: its parent's span and radius in meters, and the section's centerline in px. */
@@ -355,21 +356,7 @@ function partGlyph(
       </g>,
     );
   } else if (child.type === 'masscomponent') {
-    overlay.push(
-      <g key={nextKey()} {...glyphProps}>
-        <rect
-          x={gcx - g * 0.7}
-          y={gcy - g * 0.35}
-          width={g * 1.4}
-          height={g * 1.05}
-          fill={figureInk(child)}
-          fillOpacity="0.35"
-        />
-        <path
-          d={`M ${gcx - g * 0.35} ${gcy - g * 0.35} A ${g * 0.4} ${g * 0.5} 0 0 1 ${gcx + g * 0.35} ${gcy - g * 0.35}`}
-        />
-      </g>,
-    );
+    overlay.push(massGlyph(child, nextKey(), gcx, gcy, g));
   } else if (child.type === 'centeringring') {
     overlay.push(
       <g key={nextKey()} {...glyphProps}>

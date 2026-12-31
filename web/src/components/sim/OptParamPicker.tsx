@@ -143,7 +143,7 @@ function PartBranch({
   const id = node.id;
   const own = params.filter((p) => p.nodeId === id);
   const kids = node.children ?? [];
-  const { symbol, color } = partGlyph(node.type);
+  const { symbol, color } = partGlyph(node);
   const indent = (d: number) => ({ paddingLeft: 4 + d * 16 });
 
   const leaves = (d: number) =>

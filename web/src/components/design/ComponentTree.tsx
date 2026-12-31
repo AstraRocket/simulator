@@ -124,7 +124,7 @@ function Row({
   const u = useUnits();
   const ownIgnored = canIgnore(node) && isIgnored(node);
   const ignored = ignoredAbove || ownIgnored;
-  const { symbol, color } = partGlyph(node.type);
+  const { symbol, color } = partGlyph(node);
   const label = typeLabel(node.type, t);
   const name = partLabel(t, node);
   const isMount = node.motorMount === true;
