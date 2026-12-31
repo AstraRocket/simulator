@@ -319,7 +319,13 @@ const simFigure = (key: string, quantity: Quantity) => ({ quantity, scope: unitS
 const COLS: GuideCol<GuideRow>[] = [
   ...motorCols<GuideRow>(),
   { id: 'burn', label: 'guide.colBurn', value: (r) => r.motor.burn, digits: 1 },
-  { id: 'apogee', label: 'sim.apogee', ...simFigure('apogee', 'distance'), value: (r) => r.apogee },
+  {
+    id: 'apogee',
+    label: 'sim.apogee',
+    ...simFigure('apogee', 'distance'),
+    value: (r) => r.apogee,
+    note: (r) => (r.highestRecorded ? 'sim.highestRecorded' : null),
+  },
   { id: 'maxVelocity', label: 'sim.maxSpeed', ...simFigure('maxSpeed', 'velocity'), value: (r) => r.maxVelocity },
   {
     id: 'maxAcceleration',

@@ -29,7 +29,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Angle of attack (AoA, α)**: The angle between where the rocket points and where it is going. _In the app:_ the **Angle of attack** column, and the large-angle-of-attack warning, which fires when a flight leaves the range the aerodynamics are valid over.
 
-**Apogee**: The highest point of a flight. _In the app:_ the **Apogee** tile and the `APOGEE` flight event.
+**Apogee**: The highest point of a flight. _In the app:_ the **Apogee** tile and the `APOGEE` flight event. A flight that stopped while still climbing has none, and its tile reads **Highest recorded**.
 
 **Aspect ratio**: A streamer's length against its width: high is long and narrow, low is short and wide. _In the app:_ **Aspect ratio** on a streamer, a derived field: typing one keeps the strip area and changes the length and width.
 
@@ -239,7 +239,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Nose cone**: The rocket's front, shaped to cut drag. Its **profile** is the curve of its outline. See **Ogive**, **Haack**, **Shape parameter**.
 
-**Nozzle**: The motor's throat and bell, which accelerate the exhaust. _In the app:_ a stage's nozzle exit diameter, when set (else a motor's own nozzle exit from the motor picker, or its published exit on the MMRocket model), lowers the base drag while the motor burns, and the Aero view then shows a power-on drag curve.
+**Nozzle**: The motor's throat and bell, which accelerate the exhaust. _In the app:_ a stage's nozzle exit diameter, when set (else a motor's own nozzle exit from the motor picker, or its published exit on the MMRocket model), lowers the base drag while the motor burns, and the Aero view then shows a power-on drag curve. A stage's **No nozzle on the MMRocket model** flies that stage's motors with no nozzle on that model.
 
 ## O
 
@@ -371,7 +371,7 @@ Use the search box at the top of this site, or the search in the app's **Help** 
 
 **Tube fin**: A short tube mounted alongside the airframe as a fin. _In the app:_ **Tube fin set**.
 
-**Tumbling**: Coming down end over end rather than under a device. It is slower than a ballistic descent and is what a rocket with no recovery device does. _In the app:_ the `TUMBLE` flight event.
+**Tumbling**: Coming down end over end rather than under a device. It is slower than a ballistic descent and is what a rocket with no recovery device does. _In the app:_ the `TUMBLE` flight event. On the [MMRocket model](./settings.md#flight-model) a rocket whose CP stays behind its CG even broadside does not tumble: it comes down nose first, and much faster.
 
 **Turbulence intensity**: Gust σ expressed as a percentage of the average wind, which is often the easier way to think about it. _In the app:_ **Turbulence intensity** in the launch conditions and in the wind-profile editor, where it and the standard deviation follow each other.
 

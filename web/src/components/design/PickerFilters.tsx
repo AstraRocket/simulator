@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Component } from '../../services/parts/componentDb';
@@ -26,8 +27,8 @@ export function PickerFilters({
 }) {
   const { t } = useTranslation();
   const u = useUnits();
-  const mfrs = useMemo(() => manufacturers(all), [all]);
-  const mats = useMemo(() => materialFamilies(all), [all]);
+  const mfrs = useMemo(() => byLabel(manufacturers(all), (m) => m).map(([m]) => m), [all]);
+  const mats = useMemo(() => byLabel(materialFamilies(all), (m) => m).map(([m]) => m), [all]);
   const shapes = useMemo(() => noseShapes(all), [all]);
   // Legacy rows are hidden until checked, as desktop's chooser does.
   const hasLegacy = useMemo(() => all.some((p) => p.legacy), [all]);

@@ -17,6 +17,8 @@ export interface OrkImportContext {
   motor: OrkMotorRef | undefined;
   /** One running total against MAX_COMPONENTS, since the readers recurse. */
   nodeCount: number;
+  /** Each part's `<id>` in the file to the id it got here, for the links a file writes by `<id>`. */
+  fileIds?: Map<string, string>;
 }
 
 /** Past the cap the file is refused, not truncated, since a save would drop the rest. */

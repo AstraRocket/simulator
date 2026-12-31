@@ -37,7 +37,32 @@ AstraRocket reads and writes standard **OpenRocket `.ork`** files, so designs mo
 
 A round-trip through export and import is verified to preserve the physics (mass, CG, CP, stability), and the files re-open in desktop OpenRocket.
 
+**A deployment charge's links** are written inside its mass object as a `<chargelink>` element: whether it is the primary or the backup, its drogue or main tag (`<role>`), the recovery device it deploys and the altimeter that fires it, each named by the `<id>` the part has in that file. A charge taken off its bay, or marked primary or backup before it has a device, keeps the element with an empty device. An altimeter or flight computer marked as the backup unit carries `<isbackupunit>true</isbackupunit>`, and one tagged for the drogue or the main alone carries `<unitrole>drogue</unitrole>` or `<unitrole>main</unitrole>`; desktop skips both. A device whose backup is the motor's ejection charge carries `<ismotorbackup>true</ismotorbackup>`, also skipped by desktop; the motor's charge as the primary is the device's own `<deployevent>`. A parachute's or streamer's role is not a new element: it is the `<isdrogue>` and `<ismain>` the file already has. Desktop OpenRocket skips the element and flies the charge as the mass it is; saving the file from desktop drops the links. A file from mmrocket-sim, which marks the same links on the charge's name, opens with them.
+
+**Shear pins** are a mass object with a `<shearpins>` element inside it: `<count>`, `<size>` (`2-56`, `4-40` or `6-32`), and, only when typed, `<strength>` (newtons per pin) and `<ringdiameter>` (meters). Its `<masscomponenttype>` is a plain mass component's, so desktop OpenRocket opens it as one, flies its mass and skips the element; saving the file from desktop drops it.
+
+**A stage nozzle exit of 0** in a `.ork`, which mmrocket-sim writes for a stage with its nozzle effects off, opens as the stage's **[No nozzle on the MMRocket model](./designing-a-rocket.md)**, and that mark is written back as a 0. Desktop OpenRocket reads a 0 as no nozzle exit.
+
 **An [ignored part](./designing-a-rocket.md#ignoring-a-part)** is written with an `<isignored>` tag that desktop skips, so desktop flies it and a re-import keeps it ignored.
+
+### What AstraRocket adds to the file {#astrarocket-ork-elements}
+
+The `.ork` format has no place for some of what the app records, so the app writes these elements of its own. Desktop OpenRocket opens the file as usual and skips every one of them; saving the file from desktop drops them. Values are in SI units, as in the rest of the file, and an element with nothing to say is left out.
+
+| Element | Where it sits | What it holds |
+| --- | --- | --- |
+| `<chargelink>` | A deployment charge mass object | `<order>` (`primary` or `backup`), `<role>` (`drogue` or `main`), `<device>` (the `<id>` of the parachute or streamer it deploys) and `<altimeter>` (the `<id>` of the unit that fires it) |
+| `<deployjoint>` | A parachute or streamer | Its **[Opens at](./designing-a-rocket.md#opens-at)** choice: `front`, `back` or `closed` |
+| `<designnotes>` | The rocket | The kit maker (`<kitmanufacturer>`), the kit part number (`<kitpartnumber>`) and the dated revision log (`<revisionlog>`) |
+| `<ejectionbays>` | The body tube, nose cone or transition a recovery device is packed in | Each bay of **Configurations ▸ Bays**, drogue and main: bore, length, target pressure, shear pins, the primary and backup powder, and every ground test with its date, charge, pins, result and notes |
+| `<isbackupunit>` | An altimeter or flight computer mass object | `true` for a unit marked **Backup unit** |
+| `<isignored>` | Any part but a stage | `true` for an [ignored part](./designing-a-rocket.md#ignoring-a-part). Desktop flies the part |
+| `<ismain>` | A parachute or streamer | `true` for its stage's main, beside OpenRocket's own `<isdrogue>` |
+| `<ismotorbackup>` | A parachute or streamer | `true` when the motor's ejection charge is its backup |
+| `<launchguide>` | A simulation's launch conditions | `rail` for a launch rail. Without it the launcher is a rod, which is what desktop flies either way |
+| `<shearpins>` | A Shear pins mass object | `<count>`, `<size>` (`2-56`, `4-40` or `6-32`), and only when typed `<strength>` (newtons per pin) and `<ringdiameter>` (meters). Desktop opens the part as a plain mass |
+| `<unitrole>` | An altimeter or flight computer mass object | `drogue` or `main` for a unit that fires only that deployment |
+| `roughness` on `<finish>` | Any part with a surface finish | A typed surface roughness in meters. Desktop flies the finish the element names |
 
 ### The base drag hack cone {#base-drag-hack-cone}
 
@@ -182,7 +207,7 @@ Plus a few options:
 - **Update simulation data**: re-runs the simulation first so the flight numbers are current (it doesn't change your on-screen view).
 - **Show by stage**: group the summary and parts by stage.
 
-A design that saves [recovery charges](./designing-a-rocket.md#saving-charges) gets a **Recovery charges** table in the PDF, after the motors: the drogue then the main, each with the bay it goes in and its primary and backup powder. The design CSV carries the same as **Recovery charges** rows. A design with none saved has neither.
+A design that saves [recovery charges](./designing-a-rocket.md#saving-charges) gets a **Recovery charges** table in the PDF, after the motors: the drogue then the main, each with the bay it goes in and its primary and backup powder, and the altimeter a charge is wired to beside its powder. The design CSV carries the same as **Recovery charges** rows, with a row for each charge's altimeter. A design with none saved has neither.
 
 Then choose an output:
 

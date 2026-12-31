@@ -3,6 +3,9 @@ import { unitScope } from '../../prefs/units';
 import { blackPowderMass, pinShearPressure } from '../../services/flight/ejectionCharge';
 import { useScopedUnit } from '../common/useScopedUnit';
 
+// The unit takes the room a number field's unit does, so the figures end where the boxes beside them do.
+const UNIT = 'inline-block min-w-10 text-left';
+
 export function EjectionFigures({
   boreM,
   lengthM,
@@ -35,7 +38,7 @@ export function EjectionFigures({
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs text-ink-muted">{t('ejectionTool.charge')}</span>
         <span className="text-sm font-semibold tabular-nums text-ink">
-          {massUnit.fmt(charge, 2)} {massUnit.chip(t('ejectionTool.charge'))}
+          {massUnit.fmt(charge, 2)} <span className={UNIT}>{massUnit.chip(t('ejectionTool.charge'))}</span>
         </span>
       </div>
       {pinPressure != null && pinCharge != null && (
@@ -43,13 +46,15 @@ export function EjectionFigures({
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-xs text-ink-muted">{t('ejectionTool.pinPressure')}</span>
             <span className="text-sm tabular-nums text-ink">
-              {pressureUnit.fmt(pinPressure, 1)} {pressureUnit.chip(t('ejectionTool.pinPressure'))}
+              {pressureUnit.fmt(pinPressure, 1)}{' '}
+              <span className={UNIT}>{pressureUnit.chip(t('ejectionTool.pinPressure'))}</span>
             </span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-xs text-ink-muted">{t('ejectionTool.pinCharge')}</span>
             <span className="text-sm tabular-nums text-ink">
-              {pinMassUnit.fmt(pinCharge, 2)} {pinMassUnit.chip(t('ejectionTool.pinCharge'))}
+              {pinMassUnit.fmt(pinCharge, 2)}{' '}
+              <span className={UNIT}>{pinMassUnit.chip(t('ejectionTool.pinCharge'))}</span>
             </span>
           </div>
           {short && <p className="text-xs text-warn-400">{t('ejectionTool.short')}</p>}

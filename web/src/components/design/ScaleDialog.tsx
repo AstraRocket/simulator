@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../common/Dialog';
@@ -116,9 +117,9 @@ export function ScaleDialog({ onClose }: { onClose: () => void }) {
                 }}
                 className="min-w-0 flex-1 rounded-md bg-raised px-2 py-1.5 text-sm text-ink ring-1 ring-line/10 focus:outline-none focus:ring-accent-500"
               >
-                {scopes.map((s) => (
+                {byLabel(scopes, (s) => SCOPE_LABEL[s]).map(([s, text]) => (
                   <option key={s} value={s}>
-                    {SCOPE_LABEL[s]}
+                    {text}
                   </option>
                 ))}
               </select>

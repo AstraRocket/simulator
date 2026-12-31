@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, configOf, selectConfig, selectOutdated } from '../../state/store';
 import type { ResultFlight } from '../../services/flight/simulations';
 import { configLabel } from '../../services/flight/flightConfigs';
+import { highestRecordedOnly } from '../../services/flight/flightEvents';
 import { launchDocs, type LaunchDevice, type LaunchDocs } from '../../services/flight/launchDocs';
 import type { ChargeRow } from '../../services/flight/recoveryCharges';
 import { designNameOf } from '../../services/app/appInfo';
@@ -12,7 +13,15 @@ import { useUnits } from '../../prefs/useUnits';
 import type { FieldUnit, Units } from '../../prefs/useUnits';
 import { degToRad, unitScope, type Quantity } from '../../prefs/units';
 import { LIMIT_FIELD } from '../../prefs/launchUnits';
-import { fmtCalibers, fmtNum, partLabel, stageLabel, stagePrefixed, withFixedUnit } from '../../i18n/format';
+import {
+  backupNamed,
+  fmtCalibers,
+  fmtNum,
+  partLabel,
+  stageLabel,
+  stagePrefixed,
+  withFixedUnit,
+} from '../../i18n/format';
 import { NO_VALUE } from '../../i18n/noValue';
 import { DialogButton } from '../common/DialogButton';
 import { useSettings } from '../../state/useSettings';
@@ -48,6 +57,7 @@ export function FlightCard({ flight }: { flight: ResultFlight }) {
       // The live build is only valid for its own configuration.
       info: config.id === builtConfigId ? info : null,
       flight: flight.result.summary,
+      highestRecorded: highestRecordedOnly(flight.result),
       launch: flight.launch,
     });
   }, [sim, configs, tree, loadedMeta, outdated, builtConfigId, info, flight]);
@@ -103,7 +113,11 @@ function CardBody({ docs, flyer, t, u }: { docs: LaunchDocs; flyer: Flyer; t: T;
   const held = highestLevel(flyer);
   const sec = (s: number | null | undefined) => (s == null ? NO_VALUE : withFixedUnit(s, t('units.second')));
   const chargeMass = u.at(unitScope('ejection', 'saved'), 'mass');
-  const grams = (kg: number | null) => (kg == null ? NO_VALUE : chargeMass.fmtSym(kg, 2));
+  const grams = (kg: number | null, altimeter: string | null = null, motor = false) => {
+    if (kg == null) return motor ? t('charges.motorEjection') : NO_VALUE;
+    const charge = chargeMass.fmtSym(kg, 2);
+    return altimeter == null ? charge : t('charges.withAltimeter', { charge, altimeter });
+  };
   // Each figure in its chip's unit on the Results summary.
   const sim = (key: string, q: Quantity, si: number, digits?: number) =>
     u.at(unitScope('sim', key), q).fmtSym(si, digits);
@@ -183,8 +197,11 @@ function CardBody({ docs, flyer, t, u }: { docs: LaunchDocs; flyer: Flyer; t: T;
       <Section title={t('launchDocs.flight')}>
         <Pairs
           rows={[
-            [t('report.altitude'), flight ? sim('apogee', 'distance', flight.maxAltitude, 0) : NO_VALUE],
-            [t('report.timeToApogee'), sec(flight?.timeToApogee)],
+            [
+              t(docs.highestRecorded ? 'sim.highestRecorded' : 'report.altitude'),
+              flight ? sim('apogee', 'distance', flight.maxAltitude, 0) : NO_VALUE,
+            ],
+            [t('report.timeToApogee'), sec(docs.highestRecorded ? null : flight?.timeToApogee)],
             [t('report.maxVel'), flight ? sim('maxSpeed', 'velocity', flight.maxVelocity, 0) : NO_VALUE],
             [t('launchDocs.maxMach'), flight ? fmtNum(flight.maxMachNumber, 2) : NO_VALUE],
             [t('report.velOffRod'), flight ? sim('rodExit', 'velocity', flight.launchRodVelocity) : NO_VALUE],
@@ -246,7 +263,19 @@ function CardBody({ docs, flyer, t, u }: { docs: LaunchDocs; flyer: Flyer; t: T;
           <Table
             head={[t('charges.bay'), t('charges.primary'), t('charges.backup')]}
             right={[1, 2]}
-            rows={docs.charges.map((c) => [bayName(t, c), grams(c.primaryKg), grams(c.backupKg)])}
+            rows={docs.charges.map((c) => [
+              bayName(t, c),
+              grams(
+                c.primaryKg,
+                c.primaryAltimeter ? backupNamed(t, c.primaryAltimeter, c.primaryAltimeterBackup) : null,
+                c.primaryMotor === true,
+              ),
+              grams(
+                c.backupKg,
+                c.backupAltimeter ? backupNamed(t, c.backupAltimeter, c.backupAltimeterBackup) : null,
+                c.backupMotor === true,
+              ),
+            ])}
           />
         </Section>
       )}

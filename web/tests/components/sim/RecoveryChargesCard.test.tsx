@@ -4,33 +4,43 @@ import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../testing/renderWithProviders';
 import { useWorkspaceStore } from '../../../src/state/store';
 import { RecoveryChargesCard } from '../../../src/components/sim/RecoveryChargesCard';
+import { linkNamedCharges } from '../../../src/services/flight/chargeLegacy';
+import {
+  CHARGE_ALTIMETER_KEY,
+  CHARGE_DEVICE_KEY,
+  CHARGE_ORDER_KEY,
+  CHARGE_TYPE,
+} from '../../../src/services/flight/recoveryCharges';
 import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 
 const at = (offset: number) => ({ method: 'top', offset });
 
-const chute = { id: 'chute', type: 'parachute', length: 0.05, position: at(0.1) } as unknown as ComponentNode;
+const chuteOf = (id: string) =>
+  ({ id, type: 'parachute', length: 0.05, position: at(0.1) }) as unknown as ComponentNode;
+const chute = chuteOf('chute');
+
+/** The fixtures name their charges as an older design did; the store gets them linked, as a load leaves them. */
+const setTree = (tree: unknown) => useWorkspaceStore.setState({ tree: linkNamedCharges(tree as RocketTree) });
 
 function seed(inside: ComponentNode[] = []): void {
-  useWorkspaceStore.setState({
-    tree: {
-      components: [
-        {
-          id: 'st',
-          type: 'stage',
-          children: [
-            {
-              id: 'tube',
-              type: 'bodytube',
-              name: 'Upper',
-              length: 0.6,
-              outerRadius: 0.04,
-              thickness: 0.001,
-              children: [chute, ...inside],
-            },
-          ],
-        },
-      ],
-    } as unknown as RocketTree,
+  setTree({
+    components: [
+      {
+        id: 'st',
+        type: 'stage',
+        children: [
+          {
+            id: 'tube',
+            type: 'bodytube',
+            name: 'Upper',
+            length: 0.6,
+            outerRadius: 0.04,
+            thickness: 0.001,
+            children: [chute, ...inside],
+          },
+        ],
+      },
+    ],
   });
 }
 
@@ -62,26 +72,26 @@ describe('the Results card of recovery charges', () => {
   });
 
   it('gives each of two main bays its own row', () => {
-    useWorkspaceStore.setState({
-      tree: {
-        components: [
-          {
-            id: 'st',
-            type: 'stage',
-            children: ['Upper', 'Main'].map((name, i) => ({
-              id: `t${i}`,
-              type: 'bodytube',
-              name,
-              length: 0.6,
-              outerRadius: 0.04,
-              children: [
-                charge(`p${i}`, 'Main charge', 0.004 + i * 0.001),
-                charge(`b${i}`, 'Main backup charge', 0.0045 + i * 0.001),
-              ],
-            })),
-          },
-        ],
-      } as unknown as RocketTree,
+    setTree({
+      components: [
+        {
+          id: 'st',
+          type: 'stage',
+          children: ['Upper', 'Main'].map((name, i) => ({
+            id: `t${i}`,
+            type: 'bodytube',
+            name,
+            length: 0.6,
+            outerRadius: 0.04,
+            thickness: 0.001,
+            children: [
+              chuteOf(`chute${i}`),
+              charge(`p${i}`, 'Main charge', 0.004 + i * 0.001),
+              charge(`b${i}`, 'Main backup charge', 0.0045 + i * 0.001),
+            ],
+          })),
+        },
+      ],
     });
     renderWithProviders(<RecoveryChargesCard />);
     const rows = screen.getAllByRole('rowheader', { name: 'Main' }).map((h) => h.closest('tr')!.textContent);
@@ -102,15 +112,12 @@ describe('the Results card of recovery charges', () => {
           name: 'Body tube',
           length: 0.6,
           outerRadius: 0.04,
-          children: [charge(`${id}-c`, 'Main charge', mass)],
+          thickness: 0.001,
+          children: [chuteOf(`${id}-chute`), charge(`${id}-c`, 'Main charge', mass)],
         },
       ],
     });
-    useWorkspaceStore.setState({
-      tree: {
-        components: [stage('s1', 'Sustainer', 0.004), stage('s2', undefined, 0.005)],
-      } as unknown as RocketTree,
-    });
+    setTree({ components: [stage('s1', 'Sustainer', 0.004), stage('s2', undefined, 0.005)] });
     renderWithProviders(<RecoveryChargesCard />);
     const rows = screen.getAllByRole('rowheader', { name: 'Main' }).map((h) => h.closest('tr')!.textContent);
     expect(rows[0]).toMatch(/Sustainer · Body tube.*4\.00/);
@@ -121,5 +128,32 @@ describe('the Results card of recovery charges', () => {
     seed();
     renderWithProviders(<RecoveryChargesCard />);
     expect(screen.queryByText('Recovery charges')).toBeNull();
+  });
+});
+
+describe('a charge wired to an altimeter', () => {
+  it('names the altimeter under the charge', () => {
+    seed([
+      {
+        id: 'alt',
+        type: 'masscomponent',
+        name: 'RRC3',
+        mass: 0.03,
+        massComponentType: 'altimeter',
+      } as unknown as ComponentNode,
+      {
+        id: 'c1',
+        type: 'masscomponent',
+        name: 'no role in this name',
+        mass: 0.0012,
+        massComponentType: CHARGE_TYPE,
+        [CHARGE_ORDER_KEY]: 'primary',
+        [CHARGE_DEVICE_KEY]: 'chute',
+        [CHARGE_ALTIMETER_KEY]: 'alt',
+      } as unknown as ComponentNode,
+    ]);
+    renderWithProviders(<RecoveryChargesCard />);
+    const row = screen.getByRole('rowheader', { name: 'Main' }).closest('tr')!;
+    expect(row.textContent).toMatch(/Upper.*1\.20.*RRC3/);
   });
 });

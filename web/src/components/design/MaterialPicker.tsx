@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { materialsForType, customMaterialsVersion, onCustomMaterialsChanged } from '../../services/materials/materials';
@@ -84,7 +85,16 @@ export function MaterialPicker({
     return mats.filter((m) => m.group !== ADHESIVE_GROUP || m.name === current?.name);
   }, [mats, use, current?.name]);
 
-  const groups = useMemo(() => [...groupBy(visible, (m) => m.group).entries()], [visible]);
+  // Groups by their label on screen, and each group's materials by name.
+  const groups = useMemo(() => {
+    const lists = groupBy(visible, (m) => m.group);
+    const byName = (a: Material, b: Material) => a.name.localeCompare(b.name, undefined, { numeric: true });
+    return byLabel([...lists.keys()], (g) => groupLabel(t, g)).map(([g, text]): [string, string, Material[]] => [
+      g,
+      text,
+      [...(lists.get(g) ?? [])].sort(byName),
+    ]);
+  }, [visible, t]);
 
   const handleSelect = (v: string) => {
     if (v === '__default__') return onChange(undefined, 0);
@@ -149,8 +159,8 @@ export function MaterialPicker({
             ))}
           </optgroup>
         )}
-        {groups.map(([g, list]) => (
-          <optgroup key={g} label={groupLabel(t, g)}>
+        {groups.map(([g, text, list]) => (
+          <optgroup key={g} label={text}>
             {list.map((m) => (
               <option key={`${g}:${m.name}`} value={m.name}>
                 {m.custom ? '★ ' : ''}

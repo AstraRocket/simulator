@@ -11,6 +11,7 @@ import { MATERIAL_KEYS } from '../design/materialSlots';
 import { activateThrough, stageIdsByTopStage } from '../design/stageStack';
 import { liveMotors, type FlightConfig } from '../flight/flightConfigs';
 import type { Simulation } from '../flight/simulations';
+import { highestRecordedOnly } from '../flight/flightEvents';
 import type { LoadedMeta } from '../files/wireLoadedOrk';
 import { motorStats, type MotorStats } from './rocketReport';
 import { numOpt } from '../../tree/nodeProps';
@@ -80,6 +81,8 @@ export interface Summary {
 }
 
 export interface FlightRows {
+  /** The flight stopped while still climbing: `maxAltitude` is only the highest point recorded, with no time to it. */
+  highestRecorded?: boolean;
   maxAltitude: number;
   flightTime: number;
   timeToApogee: number;
@@ -314,7 +317,7 @@ export function assembleReport(s: ReportSource, install?: (built: ReportBuild) =
         return {
           name: sim.name,
           motors: configMotors(tree, config, build, buildKey(tree, config) === flownKey ? info.mass : undefined),
-          flight: sim.result ? sim.result.summary : null,
+          flight: sim.result ? { ...sim.result.summary, highestRecorded: highestRecordedOnly(sim.result) } : null,
           outdated: sim.result ? s.isOutdated(sim) : false,
         };
       });

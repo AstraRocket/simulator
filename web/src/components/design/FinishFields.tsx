@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useTranslation } from 'react-i18next';
 import { useEngineStore } from '../../state/engineStore';
 import { fmtUpTo, withUnit } from '../../i18n/format';
@@ -31,12 +32,13 @@ export function FinishFields({ node, onCommitChange }: CommitEditProps) {
         onChange={(v) => onCommitChange(v === CUSTOM ? roughnessPatch(um) : finishPatch(v))}
         width="min-w-0 flex-1"
       >
-        {KERNEL_FINISHES.map((f) => (
+        {byLabel([...KERNEL_FINISHES, ...(onAstra ? [CUSTOM] : [])], (f) =>
+          f === CUSTOM ? t('prop.finishCustom') : t(`finish.${f}`),
+        ).map(([f, text]) => (
           <option key={f} value={f}>
-            {t(`finish.${f}`)}
+            {text}
           </option>
         ))}
-        {onAstra && <option value={CUSTOM}>{t('prop.finishCustom')}</option>}
       </SelectRow>
       {onAstra && typed && (
         <NumberField

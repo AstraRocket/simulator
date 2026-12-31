@@ -2,7 +2,19 @@
 import type { ComponentNode, RocketTree } from '../../../engine/types';
 import { KeyedError } from '../../../i18n/keyedError';
 import { MAX_PASSTHROUGH } from './importLimits';
-import { BAYS_TAG, IGNORED_TAG, LAUNCHER_TAG, MAIN_TAG, NOTES_TAG, OPENS_TAG } from './appTags';
+import {
+  BAYS_TAG,
+  CHARGE_LINK_TAG,
+  SHEAR_PINS_TAG,
+  IGNORED_TAG,
+  LAUNCHER_TAG,
+  MAIN_TAG,
+  NOTES_TAG,
+  OPENS_TAG,
+  BACKUP_UNIT_TAG,
+  UNIT_ROLE_TAG,
+  MOTOR_BACKUP_TAG,
+} from './appTags';
 
 /** A tag we write but leave out here is emitted twice. */
 export const KNOWN_COMPONENT_TAGS: ReadonlySet<string> = new Set([
@@ -13,6 +25,11 @@ export const KNOWN_COMPONENT_TAGS: ReadonlySet<string> = new Set([
   'preset',
   'color',
   BAYS_TAG,
+  CHARGE_LINK_TAG,
+  SHEAR_PINS_TAG,
+  BACKUP_UNIT_TAG,
+  UNIT_ROLE_TAG,
+  MOTOR_BACKUP_TAG,
   MAIN_TAG,
   OPENS_TAG,
   IGNORED_TAG,

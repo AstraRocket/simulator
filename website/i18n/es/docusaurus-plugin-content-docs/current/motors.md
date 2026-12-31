@@ -53,7 +53,7 @@ Cuando un motor ofrece varios retardos de eyección, elige el que vas a volar (o
 
 Bajo el detalle del motor, **Salida de tobera** fija el diámetro de salida de la tobera del motor que eliges, para este soporte y esta configuración, como lo hace el selector de motores de OpenRocket de escritorio. Mientras el motor arde, su chorro llena esa parte de la base del cohete, lo que reduce la resistencia de base, y el empuje recibe su corrección por la presión del aire. Déjalo en blanco para ninguna. No puede ser más ancha que el motor, y elegir otro motor la borra. La tarjeta del motor la muestra junto al retardo.
 
-El [Diámetro de salida de la tobera](./designing-a-rocket.md) propio de una etapa, si se escribe, vuela en su lugar para todos los motores de la etapa. La salida se guarda dentro del motor en el `.ork`, donde la lee y la escribe OpenRocket de escritorio 26.11.
+El [Diámetro de salida de la tobera](./designing-a-rocket.md) propio de una etapa, si se escribe, vuela en su lugar para todos los motores de la etapa, y una etapa marcada **Sin tobera en el modelo MMRocket** no vuela ninguna en ese modelo. La salida se guarda dentro del motor en el `.ork`, donde la lee y la escribe OpenRocket de escritorio 26.11.
 
 ## Importar tus propios motores {#importing-your-own-motors}
 

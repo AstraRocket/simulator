@@ -37,7 +37,32 @@ AstraRocket lee y escribe archivos **`.ork` de OpenRocket** estándar, así que 
 
 Se ha verificado que un viaje de ida y vuelta por exportación e importación conserva la física (masa, CG, CP, estabilidad), y los archivos se vuelven a abrir en OpenRocket de escritorio.
 
+Los **enlaces de una carga de expulsión** se escriben dentro de su objeto de masa como un elemento `<chargelink>`: si es la principal o la de respaldo, su etiqueta de piloto o principal (`<role>`), el dispositivo de recuperación que despliega y el altímetro que la dispara, cada uno nombrado por el `<id>` que la pieza tiene en ese archivo. Una carga quitada de su bahía, o marcada como principal o de respaldo antes de tener dispositivo, conserva el elemento con el dispositivo vacío. Un altímetro u ordenador de vuelo marcado como unidad de respaldo lleva `<isbackupunit>true</isbackupunit>`, y uno marcado solo para el piloto o el principal lleva `<unitrole>drogue</unitrole>` o `<unitrole>main</unitrole>`; el escritorio pasa por alto ambos. Un dispositivo cuyo respaldo es la carga de eyección del motor lleva `<ismotorbackup>true</ismotorbackup>`, que el escritorio también pasa por alto; la carga del motor como principal es el `<deployevent>` del propio dispositivo. La función de un paracaídas o una cinta no es un elemento nuevo: son el `<isdrogue>` y el `<ismain>` que el archivo ya tiene. OpenRocket de escritorio pasa por alto el elemento y vuela la carga como la masa que es; guardar el archivo desde el escritorio pierde los enlaces. Un archivo de mmrocket-sim, que marca esos mismos enlaces en el nombre de la carga, se abre con ellos.
+
+Los **pasadores de corte** son un objeto de masa con un elemento `<shearpins>` dentro: `<count>`, `<size>` (`2-56`, `4-40` o `6-32`) y, solo si se escribieron, `<strength>` (newtons por pasador) y `<ringdiameter>` (metros). Su `<masscomponenttype>` es el de un componente de masa corriente, así que OpenRocket de escritorio lo abre como tal, vuela su masa y pasa por alto el elemento; guardar el archivo desde el escritorio lo pierde.
+
+**Una salida de tobera de etapa de 0** en un `.ork`, que mmrocket-sim escribe para una etapa con los efectos de tobera desactivados, se abre como **[Sin tobera en el modelo MMRocket](./designing-a-rocket.md)** en la etapa, y esa marca se vuelve a escribir como un 0. OpenRocket de escritorio lee un 0 como sin salida de tobera.
+
 **Una [pieza ignorada](./designing-a-rocket.md#ignoring-a-part)** se escribe con una etiqueta `<isignored>` que el escritorio pasa por alto, así que el escritorio la vuela y una nueva importación la mantiene ignorada.
+
+### Lo que AstraRocket añade al archivo {#astrarocket-ork-elements}
+
+El formato `.ork` no tiene sitio para parte de lo que registra la aplicación, así que la aplicación escribe estos elementos propios. OpenRocket de escritorio abre el archivo como siempre y pasa por alto todos ellos; guardar el archivo desde el escritorio los pierde. Los valores van en unidades SI, como el resto del archivo, y un elemento sin nada que decir no se escribe.
+
+| Elemento | Dónde va | Qué contiene |
+| --- | --- | --- |
+| `<chargelink>` | Un objeto de masa de carga de expulsión | `<order>` (`primary` o `backup`), `<role>` (`drogue` o `main`), `<device>` (el `<id>` del paracaídas o la cinta que despliega) y `<altimeter>` (el `<id>` de la unidad que la dispara) |
+| `<deployjoint>` | Un paracaídas o una cinta | Su ajuste **[Abre por](./designing-a-rocket.md#opens-at)**: `front`, `back` o `closed` |
+| `<designnotes>` | El cohete | El fabricante del kit (`<kitmanufacturer>`), el número de pieza del kit (`<kitpartnumber>`) y el registro de revisiones con fecha (`<revisionlog>`) |
+| `<ejectionbays>` | El tubo de cuerpo, la ojiva o la transición en que va plegado un dispositivo de recuperación | Cada bahía de **Configuraciones ▸ Bahías**, piloto y principal: diámetro interior, longitud, presión objetivo, pasadores de corte, la pólvora principal y la de respaldo, y cada prueba en tierra con su fecha, carga, pasadores, resultado y notas |
+| `<isbackupunit>` | Un objeto de masa altímetro u ordenador de vuelo | `true` para una unidad marcada como **Unidad de respaldo** |
+| `<isignored>` | Cualquier pieza menos una etapa | `true` para una [pieza ignorada](./designing-a-rocket.md#ignoring-a-part). El escritorio vuela la pieza |
+| `<ismain>` | Un paracaídas o una cinta | `true` para el principal de su etapa, junto al `<isdrogue>` propio de OpenRocket |
+| `<ismotorbackup>` | Un paracaídas o una cinta | `true` cuando la carga de eyección del motor es su respaldo |
+| `<launchguide>` | Las condiciones de lanzamiento de una simulación | `rail` para un riel de lanzamiento. Sin él, el lanzador es una varilla, que es lo que el escritorio vuela en cualquier caso |
+| `<shearpins>` | Un objeto de masa Pasadores de corte | `<count>`, `<size>` (`2-56`, `4-40` o `6-32`) y, solo si se escribieron, `<strength>` (newtons por pasador) y `<ringdiameter>` (metros). El escritorio abre la pieza como una masa corriente |
+| `<unitrole>` | Un objeto de masa altímetro u ordenador de vuelo | `drogue` o `main` para una unidad que dispara solo ese despliegue |
+| `roughness` en `<finish>` | Cualquier pieza con acabado de superficie | Una rugosidad de superficie escrita, en metros. El escritorio vuela el acabado que nombra el elemento |
 
 ### El cono del truco de resistencia de base {#base-drag-hack-cone}
 
@@ -182,7 +207,7 @@ Además de algunas opciones:
 - **Actualizar datos de simulación**: vuelve a ejecutar la simulación antes para que los números del vuelo estén al día (no cambia lo que ves en pantalla).
 - **Mostrar por etapa**: agrupa el resumen y las piezas por etapa.
 
-Un diseño que guarda [cargas de recuperación](./designing-a-rocket.md#saving-charges) recibe una tabla **Cargas de recuperación** en el PDF, después de los motores: la del paracaídas piloto y luego la del principal, cada una con la bahía en la que va y su pólvora principal y de reserva. El CSV del diseño lleva lo mismo como filas **Recovery charges**. Un diseño sin ninguna guardada no tiene ni una ni otra.
+Un diseño que guarda [cargas de recuperación](./designing-a-rocket.md#saving-charges) recibe una tabla **Cargas de recuperación** en el PDF, después de los motores: la del paracaídas piloto y luego la del principal, cada una con la bahía en la que va y su pólvora principal y de reserva, y el altímetro al que está conectada una carga junto a su pólvora. El CSV del diseño lleva lo mismo como filas **Recovery charges**, con una fila para el altímetro de cada carga. Un diseño sin ninguna guardada no tiene ni una ni otra.
 
 Después elige una salida:
 

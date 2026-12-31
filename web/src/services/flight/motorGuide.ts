@@ -20,10 +20,13 @@ export interface GuideRow {
   /** s; {@link PLUGGED_DELAY} for plugged. */
   delay: number;
   apogee: number;
+  /** The flight stopped while still climbing: `apogee` is only the highest point recorded. Absent on older rows. */
+  highestRecorded?: boolean;
   maxVelocity: number;
   maxAcceleration: number;
   maxMach: number;
-  timeToApogee: number;
+  /** s; null for a flight that stopped while still climbing. */
+  timeToApogee: number | null;
   railExit: number;
   /** Calibers. */
   railMargin: number | null;

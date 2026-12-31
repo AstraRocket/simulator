@@ -7,33 +7,43 @@ import { stageNodes } from '../../tree/treeWalk';
 import { NO_VALUE } from '../../i18n/noValue';
 import { useWorkspaceStore } from '../../state/store';
 import { confirmDelete } from '../../state/confirmStore';
-import { localToday } from '../../services/app/localDate';
 import { uuid } from '../../services/app/uuid';
 import { DEFAULT_BAY_PRESSURE_PA, EJECTION_FIELD_LIMITS } from '../../services/flight/ejectionCharge';
 import { PIN_SIZES, PIN_STRENGTH_N, type PinSize, type ShearPins } from '../../services/flight/ejectionBay';
-import { BACKUP_FACTOR, suggestedBackup, suggestedCharge } from '../../services/flight/recoveryCharges';
+import {
+  altimeters,
+  BACKUP_FACTOR,
+  MOTOR_CHOICE,
+  suggestedBackup,
+  suggestedCharge,
+  withChargeAltimeter,
+} from '../../services/flight/recoveryCharges';
 import {
   bayCharges,
   designBays,
   effectiveBay,
-  TEST_RESULTS,
+  pickBayCharge,
+  stagePlanGaps,
   updateBay,
   type BayPins,
   type BayRecord,
   type DesignBay,
   type GroundTest,
   type PinSource,
+  type StagePlanGaps,
   type TestResult,
 } from '../../services/flight/recoveryBays';
 import { QNum } from '../sim/QNum';
 import { NumberRow } from '../common/NumberRow';
-import { FieldLabel } from '../common/FieldMark';
 import { SelectRow } from '../common/SelectRow';
 import { CardGroup } from '../common/CardGroup';
 import { Disclosure } from '../common/Disclosure';
 import { smallButton } from '../common/smallButton';
 import { useScopedUnit } from '../common/useScopedUnit';
 import { EjectionFigures } from '../tools/EjectionFigures';
+import { PartSelect } from '../design/RecoveryWiring';
+import { GroundTestDialog, type GroundTestEntry } from './GroundTestDialog';
+import { backupOnly, useChargeChoices } from '../design/useChargeChoices';
 
 // A rated size reads as its gauge, a measured pin as its force.
 function pinText(pins: Pick<BayPins, 'size' | 'forceN'>, force: (n: number) => string): string {
@@ -64,22 +74,49 @@ export function RecoveryBaysPane() {
   const { t } = useTranslation();
   const tree = useWorkspaceStore((s) => s.tree);
   const bays = useMemo(() => designBays(tree), [tree]);
-  if (!bays.length) return <p className="p-3 text-xs text-ink-muted">{t('bays.none')}</p>;
-  // Grouped by stage even for one stage: two stages can each have a "Body tube".
+  // Every stage, with or without a bay: its recovery plan decides the bays, so a stage with none says what to set.
   return (
     <div className="space-y-4 p-3">
       <p className="text-[11px] leading-snug text-ink-faint">{t('bays.hint')}</p>
-      {stageNodes(tree).map((s) => {
-        const own = bays.filter((b) => b.stageId === s.id);
-        if (!own.length) return null;
+      {stageNodes(tree).map((s) => (
         // Named as the configuration table heads the stage, after desktop's: its name, else its type.
-        return <StageBays key={s.id} title={partLabel(t, s)} bays={own} />;
-      })}
+        <StageBays
+          key={s.id}
+          title={partLabel(t, s)}
+          bays={bays.filter((b) => b.stageId === s.id)}
+          gaps={stagePlanGaps(tree, s.id as string)}
+        />
+      ))}
     </div>
   );
 }
 
-function StageBays({ title, bays }: { title: string; bays: DesignBay[] }) {
+/** What the stage's recovery plan still needs, in the words of the stage's own properties. */
+function PlanGaps({ gaps }: { gaps: StagePlanGaps }) {
+  const { t } = useTranslation();
+  const names = {
+    type: t('prop.recoveryType'),
+    dual: t('prop.dual'),
+    drogue: t('prop.drogueDevice'),
+    main: t('prop.mainDevice'),
+  };
+  const lines = [
+    gaps.noDevices && t('bays.planNoDevices'),
+    gaps.singleWithSeveral && t('bays.planSingle', names),
+    gaps.noMain && t('bays.planNoMain', names),
+    gaps.unassigned.length > 0 && t('bays.planUnassigned', { ...names, devices: gaps.unassigned.join(', ') }),
+  ].filter((x): x is string => typeof x === 'string');
+  if (!lines.length) return null;
+  return (
+    <ul className="space-y-1 text-xs text-warn-400">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+function StageBays({ title, bays, gaps }: { title: string; bays: DesignBay[]; gaps: StagePlanGaps }) {
   const [open, setOpen] = useState(true);
   const id = useId();
   return (
@@ -94,13 +131,16 @@ function StageBays({ title, bays }: { title: string; bays: DesignBay[] }) {
         labelClassName=""
         glyphClassName="leading-none"
       />
+      {open && <PlanGaps gaps={gaps} />}
       {open && bays.map((b) => <BayCard key={`${b.tubeId}:${b.role}`} bay={b} />)}
     </section>
   );
 }
 
-const SELECT =
-  'rounded-md bg-raised px-2 py-1 text-sm text-ink-strong ring-1 ring-line/10 focus:outline-none focus:ring-accent-500';
+// A number box is followed by its unit; a box with none keeps the same room on its right, so every box in a column
+// ends on one line.
+const UNIT_GAP = 'mr-11';
+const PICKER = `w-64 ${UNIT_GAP}`;
 
 const RESULT_TONE: Record<TestResult, string> = {
   clean: 'text-ok-400',
@@ -120,6 +160,14 @@ function BayCard({ bay }: { bay: DesignBay }) {
   const settings = effectiveBay(bay);
   const pins = settings.pins;
   const charges = bayCharges(tree, bay);
+  const wirable = useMemo(() => altimeters(tree), [tree]);
+  const chargeChoices = useChargeChoices();
+  // A backup slot lists backup parts only.
+  const backupChoices = backupOnly(chargeChoices, charges.backupId);
+  const pick = (backup: boolean, id: string) =>
+    applyTreeAction((tr) => pickBayCharge(tr, bay.tubeId, bay.role, backup, id || null));
+  const wire = (backup: boolean, id: string) =>
+    applyTreeAction((tr) => withChargeAltimeter(tr, bay.tubeId, bay.role, backup, id || null));
   const suggestion = suggestedCharge(settings.boreM, settings.lengthM, settings.pressurePa, pins);
   const force = (n: number) => u.fmtSym('force', n);
   const flownFrom = record.flownTestId ? record.tests.find((x) => x.id === record.flownTestId) : undefined;
@@ -128,6 +176,13 @@ function BayCard({ bay }: { bay: DesignBay }) {
   const setPins = (change: Partial<BayPins>) => {
     const base: BayPins = { count: pins.count, size: pins.size, forceN: pins.forceN };
     update({ pins: { ...base, ...change } });
+  };
+  const noPins = pins.count === 0;
+  /** A size picked for a bay with no pins gives it one pin, so the choice holds. */
+  const setPinSize = (size: PinSize | 'measured' | 'none') => {
+    if (size === 'none') return setPins({ count: 0 });
+    const count = noPins ? 1 : pins.count;
+    setPins(size === 'measured' ? { count, size: null } : { count, size, forceN: PIN_STRENGTH_N[size] });
   };
   const title = t('bays.title', {
     role: t(`charges.role_${bay.role}`),
@@ -140,7 +195,7 @@ function BayCard({ bay }: { bay: DesignBay }) {
         <p className="text-[11px] text-ink-faint">{t('bays.devices', { devices: bay.devices.join(', ') })}</p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <div className="space-y-2">
           <h3 className="text-xs font-semibold text-ink-muted">{t('bays.settings')}</h3>
           <QNum
@@ -179,32 +234,37 @@ function BayCard({ bay }: { bay: DesignBay }) {
           />
           <NumberRow
             label={t('ejectionTool.pinCount')}
+            unit={<span aria-hidden />}
             {...EJECTION_FIELD_LIMITS.pinCount}
             commitOnBlur
             value={pins.count}
             onChange={(v) => setPins({ count: v == null ? 0 : Math.round(v) })}
           />
-          <SelectRow<PinSize | 'measured'>
+          <SelectRow<PinSize | 'measured' | 'none'>
             label={t('bays.pinSize')}
-            value={pins.size ?? 'measured'}
-            onChange={(size) => setPins(size === 'measured' ? { size: null } : { size, forceN: PIN_STRENGTH_N[size] })}
-            width="w-32"
+            value={noPins ? 'none' : (pins.size ?? 'measured')}
+            onChange={setPinSize}
+            width={`w-32 ${UNIT_GAP}`}
           >
+            <option value="none">{t('bays.pinSizeNone')}</option>
             {PIN_SIZES.map((z) => (
               <option key={z} value={z}>{`#${z}`}</option>
             ))}
             <option value="measured">{t('bays.pinMeasured')}</option>
           </SelectRow>
-          <QNum
-            label={t('ejectionTool.pinForce')}
-            field="bayPinForce"
-            kind="force"
-            u={u}
-            {...EJECTION_FIELD_LIMITS.pinForce}
-            commitOnBlur
-            value={pins.forceN}
-            onChange={(v) => v != null && setPins({ forceN: v, size: null })}
-          />
+          {!noPins && (
+            <QNum
+              label={t('ejectionTool.pinForce')}
+              field="bayPinForce"
+              digits={1}
+              kind="force"
+              u={u}
+              {...EJECTION_FIELD_LIMITS.pinForce}
+              commitOnBlur
+              value={pins.forceN}
+              onChange={(v) => v != null && setPins({ forceN: v, size: null })}
+            />
+          )}
           <div className="flex items-start justify-between gap-3">
             <p className="text-[11px] text-ink-faint">{pinsText(pins, settings.pinSource, t, force)}</p>
             {record.pins && (
@@ -224,9 +284,19 @@ function BayCard({ bay }: { bay: DesignBay }) {
             pinCount={pins.count > 0 ? pins.count : null}
             pinForceN={pins.count > 0 ? pins.forceN : null}
           />
-          <h3 className="pt-2 text-xs font-semibold text-ink-muted">{t(`ejectionBay.saved_${bay.role}`)}</h3>
-          <QNum
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-xs font-semibold text-ink-muted">{t(`ejectionBay.saved_${bay.role}`)}</h3>
+          <PartSelect
+            width={PICKER}
             label={t('ejectionBay.primary')}
+            value={charges.primaryId}
+            options={chargeChoices}
+            onChange={(id) => pick(false, id)}
+          />
+          <QNum
+            label={t('ejectionBay.powderPrimary')}
             field="chargePrimary"
             kind="mass"
             u={u}
@@ -235,8 +305,25 @@ function BayCard({ bay }: { bay: DesignBay }) {
             value={charges.primaryKg}
             onChange={(v) => update({ primaryKg: v ?? undefined, flownTestId: undefined })}
           />
-          <QNum
+          <PartSelect
+            width={PICKER}
+            label={t('ejectionBay.wiredPrimary')}
+            value={charges.primaryAltimeterId}
+            options={wirable}
+            disabled={!charges.primaryCharge}
+            onChange={(id) => wire(false, id)}
+          />
+          <PartSelect
+            width={PICKER}
             label={t('ejectionBay.backup')}
+            value={charges.backupId}
+            options={
+              charges.primaryId === MOTOR_CHOICE ? backupChoices.filter((c) => c.id !== MOTOR_CHOICE) : backupChoices
+            }
+            onChange={(id) => pick(true, id)}
+          />
+          <QNum
+            label={t('ejectionBay.powderBackup')}
             hint={t('ejectionBay.backupHint', { factor: fmtNum(BACKUP_FACTOR, 1) })}
             field="chargeBackup"
             kind="mass"
@@ -246,22 +333,15 @@ function BayCard({ bay }: { bay: DesignBay }) {
             value={charges.backupKg}
             onChange={(v) => update({ backupKg: v ?? undefined })}
           />
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] text-ink-faint">
-              {flownFrom ? t('bays.fromTest', { date: flownFrom.date }) : t('bays.chargesMirrored')}
-            </p>
-            <button
-              type="button"
-              disabled={suggestion == null}
-              onClick={() =>
-                suggestion != null &&
-                update({ primaryKg: suggestion, backupKg: suggestedBackup(suggestion), flownTestId: undefined })
-              }
-              className={smallButton('sm', 'soft', 'shrink-0')}
-            >
-              {t('ejectionBay.useSuggestion')}
-            </button>
-          </div>
+          <PartSelect
+            width={PICKER}
+            label={t('ejectionBay.wiredBackup')}
+            value={charges.backupAltimeterId}
+            options={backupOnly(wirable, charges.backupAltimeterId)}
+            disabled={!charges.backupCharge}
+            onChange={(id) => wire(true, id)}
+          />
+          {flownFrom && <p className="text-[11px] text-ink-faint">{t('bays.fromTest', { date: flownFrom.date })}</p>}
         </div>
       </div>
 
@@ -284,25 +364,24 @@ function TestLog({
   const { t } = useTranslation();
   const u = useUnits();
   const mass = useScopedUnit(unitScope('launch', 'testCharge'), 'mass');
-  const [date, setDate] = useState(localToday);
-  const [chargeKg, setChargeKg] = useState<number | null>(suggestion);
-  const [result, setResult] = useState<TestResult>('clean');
-  const [notes, setNotes] = useState('');
+  const [editing, setEditing] = useState<GroundTest | 'new' | null>(null);
   const { tests, flownTestId } = bay.record;
   const newestFirst = [...tests].sort((a, b) => b.date.localeCompare(a.date));
 
-  const log = () => {
-    if (chargeKg == null || !date) return;
-    const test: GroundTest = {
-      id: uuid(),
-      date,
-      chargeKg,
-      pins: pins.count > 0 ? { count: pins.count, size: pins.size, forceN: pins.forceN } : null,
-      result,
-      notes: notes.trim(),
-    };
-    update({ tests: [...tests, test] });
-    setNotes('');
+  const save = (entry: GroundTestEntry) => {
+    if (editing === 'new') {
+      const pinsIn = pins.count > 0 ? { count: pins.count, size: pins.size, forceN: pins.forceN } : null;
+      update({ tests: [...tests, { id: uuid(), ...entry, pins: pinsIn }] });
+      return;
+    }
+    if (!editing) return;
+    const id = editing.id;
+    // A flown test whose charge is corrected is no longer the figure the bay flies.
+    const dropsFlown = flownTestId === id && entry.chargeKg !== editing.chargeKg;
+    update({
+      tests: tests.map((x) => (x.id === id ? { ...x, ...entry } : x)),
+      ...(dropsFlown ? { flownTestId: undefined } : {}),
+    });
   };
   const remove = async (id: string) => {
     if (!(await confirmDelete(t('bays.deleteTestConfirm')))) return;
@@ -313,7 +392,12 @@ function TestLog({
 
   return (
     <div className="space-y-2 border-t border-line/5 pt-3">
-      <h3 className="text-xs font-semibold text-ink-muted">{t('bays.tests')}</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-xs font-semibold text-ink-muted">{t('bays.tests')}</h3>
+        <button type="button" onClick={() => setEditing('new')} className={smallButton('sm', 'ink', 'shrink-0')}>
+          {t('bays.logTest')}
+        </button>
+      </div>
       {newestFirst.length ? (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -368,6 +452,14 @@ function TestLog({
                     )}
                     <button
                       type="button"
+                      onClick={() => setEditing(x)}
+                      aria-label={t('bays.editTestOn', { date: x.date })}
+                      className={smallButton('sm', 'soft')}
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => void remove(x.id)}
                       aria-label={t('bays.deleteTestOn', { date: x.date })}
                       className={smallButton('sm', 'soft')}
@@ -384,52 +476,17 @@ function TestLog({
         <p className="text-[11px] text-ink-faint">{t('bays.noTests')}</p>
       )}
 
-      <div className="space-y-2 rounded-lg bg-raised/40 p-2 ring-1 ring-line/10">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{t('bays.logTest')}</h4>
-        <label className="flex items-center justify-between gap-3">
-          <FieldLabel text={t('bays.date')} />
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`w-40 ${SELECT}`} />
-        </label>
-        <QNum
-          label={t('bays.charge')}
-          field="testCharge"
-          kind="mass"
-          u={u}
-          {...EJECTION_FIELD_LIMITS.charge}
-          required
-          missing={chargeKg == null}
-          value={chargeKg}
-          onChange={setChargeKg}
+      {editing && (
+        // Keyed, so each opening starts from its own test.
+        <GroundTestDialog
+          key={editing === 'new' ? 'new' : editing.id}
+          test={editing === 'new' ? null : editing}
+          chargeKg={suggestion}
+          pinsText={editing === 'new' ? pinLabel(pins.count > 0 ? pins : null) : pinLabel(editing.pins)}
+          onSave={save}
+          onClose={() => setEditing(null)}
         />
-        <SelectRow<TestResult> label={t('bays.result')} value={result} onChange={setResult} width="w-48">
-          {TEST_RESULTS.map((r) => (
-            <option key={r} value={r}>
-              {t(`bays.result_${r}`)}
-            </option>
-          ))}
-        </SelectRow>
-        <label className="block">
-          <FieldLabel text={t('bays.notes')} />
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder={t('bays.notesPlaceholder')}
-            className={`mt-1 w-full ${SELECT}`}
-          />
-        </label>
-        <p className="text-[11px] text-ink-faint">
-          {t('bays.testPins', { pins: pinLabel(pins.count > 0 ? pins : null) })}
-        </p>
-        <button
-          type="button"
-          disabled={chargeKg == null || !date}
-          onClick={log}
-          className={smallButton('sm', 'ink', 'w-full')}
-        >
-          {t('bays.log')}
-        </button>
-      </div>
+      )}
     </div>
   );
 }

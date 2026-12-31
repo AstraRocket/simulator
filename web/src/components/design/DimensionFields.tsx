@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentNode } from '../../engine/types';
@@ -298,6 +299,9 @@ function SelectField({
 }) {
   const { t } = useTranslation();
   const cur = String(fieldValue(node, f));
+  const choices = byLabel(fieldOptions(node, f, stageBelow), (o) =>
+    f.optLabel ? f.optLabel(o, t) : f.optI18n ? t(`${f.optI18n}.${o}`) : o,
+  );
   return (
     <SelectRow
       label={label}
@@ -305,9 +309,9 @@ function SelectField({
       onChange={(v) => commitChange(selectPatch(node, f.key, v))}
       width="min-w-0 flex-1"
     >
-      {fieldOptions(node, f, stageBelow).map((o) => (
+      {choices.map(([o, text]) => (
         <option key={o} value={o}>
-          {f.optLabel ? f.optLabel(o, t) : f.optI18n ? t(`${f.optI18n}.${o}`) : o}
+          {text}
         </option>
       ))}
     </SelectRow>

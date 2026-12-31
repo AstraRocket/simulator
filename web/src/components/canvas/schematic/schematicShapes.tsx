@@ -11,7 +11,8 @@ import { dashOf } from '../../../services/design/figureStyle';
 import { chainWithKernelEnds } from '../../../services/design/autoRadius.js';
 import { profilePath } from './schematicLayout';
 import { createPainter, figureInk, fillOf, type HoverExtents, type SchematicShapesCfg } from './schematicPainter';
-import { fairingShape, finSetShapes, internalShapes, lugShape, tubeFinShapes } from './schematicParts';
+import { fairingShape, finSetShapes, internalShapes, lugShape, shearPinShapes, tubeFinShapes } from './schematicParts';
+import { BAY_PARTS, isShearPins } from '../../../services/flight/ejectionBay';
 
 export function buildSchematicShapes(cfg: SchematicShapesCfg): {
   shapes: React.ReactNode[];
@@ -28,6 +29,8 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
   const { noteHover, motorShapes } = p;
   const isHidden = (n: ComponentNode): boolean => !!n.id && !!cfg.hiddenIds?.has(n.id);
 
+  let airframe: ComponentNode | undefined;
+
   // `turn` is the view roll plus every enclosing pod angle (FlightConfiguration.java:470-485).
   const renderChildren = (
     parent: ComponentNode,
@@ -39,6 +42,10 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
   ) => {
     const surfaceAt = (x: number): number => bodyRadiusAt(parent, x - pStart) ?? pRadius;
     const at = { parent, pStart, pLen, pRadius, baseY, turn, surfaceAt };
+    // The airframe part around these children, which a pin object's ring falls back to. Put back on the way out, so
+    // a pod's own tubes do not stay the airframe of the parts drawn after the pod.
+    const outerAirframe = airframe;
+    if (BAY_PARTS.has(parent.type)) airframe = parent;
     for (const child of (parent.children ?? []).flatMap(lineInstances)) {
       if (isHidden(child)) continue;
       const t = child.type;
@@ -54,8 +61,10 @@ export function buildSchematicShapes(cfg: SchematicShapesCfg): {
       // A protuberance is drawn as the box a fairing is.
       else if (t === 'fairing' || t === 'protuberance') fairingShape(p, at, child);
       else if (t === 'launchlug' || t === 'railbutton') lugShape(p, at, child);
+      else if (isShearPins(child)) shearPinShapes(p, at, child, airframe);
       else internalShapes(p, at, child, renderChildren);
     }
+    airframe = outerAirframe;
   };
 
   // Not the shared gray: a snug shoulder sits within a pixel of the tube's outline.

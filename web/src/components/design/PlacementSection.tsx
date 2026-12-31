@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useTranslation } from 'react-i18next';
 import type { ComponentPosition } from '../../engine/types';
 import { UnitChip } from '../common/UnitChip';
@@ -44,9 +45,9 @@ export function PlacementSection({ node, onChange, onCommit }: NodeEditProps) {
         onChange={changeMethod}
         width="min-w-0 flex-1"
       >
-        {(['top', 'middle', 'bottom', 'absolute'] as const).map((m) => (
+        {byLabel(['top', 'middle', 'bottom', 'absolute'] as const, (m) => t(`positionFrom.${m}`)).map(([m, text]) => (
           <option key={m} value={m}>
-            {t(`positionFrom.${m}`)}
+            {text}
           </option>
         ))}
       </SelectRow>

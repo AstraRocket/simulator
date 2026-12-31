@@ -5,7 +5,6 @@ import { num, str } from '../../../tree/nodeProps';
 import { radToDeg } from '../../../prefs/units';
 import { kernelPresetType } from './presetTypes';
 import { escapeXml } from '../xmlUtil';
-import { uuid } from '../../app/uuid';
 import { COMPONENT_DEFAULTS } from '../../../tree/componentDefaults';
 import { KERNEL_MATERIALS } from '../../../tree/kernelDefaults';
 import type { OrkDeployOverride, OrkSepOverride } from '../orkTypes';
@@ -92,7 +91,7 @@ export function header(
   fallback = DESKTOP_PART_NAMES[node.type] ?? '',
 ): void {
   w.emit(depth, `<name>${escapeXml(node.name ?? fallback)}</name>`);
-  w.emit(depth, `<id>${uuid()}</id>`);
+  w.emit(depth, `<id>${w.fileId(node.id)}</id>`);
   if (typeof node['comment'] === 'string' && node['comment']) {
     w.emit(depth, `<comment>${escapeXml(node['comment'])}</comment>`);
   }

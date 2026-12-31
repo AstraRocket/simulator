@@ -91,7 +91,10 @@ export function SimpleResultCard({ rocket }: { rocket: SimpleRocket }) {
             <Figure label={t('simpleTool.burnout')} value={seconds(fig.burnoutTime)} />
           </Figures>
           <Figures title={t('simpleTool.estimate')} note={t('simpleTool.estimateNote')}>
-            <Figure label={t('sim.apogee')} value={u.fmtSym('distance', fig.apogee)} />
+            <Figure
+              label={t(fig.highestRecorded ? 'sim.highestRecorded' : 'sim.apogee')}
+              value={u.fmtSym('distance', fig.apogee)}
+            />
             <Figure
               label={t('simpleTool.burnoutAltitude')}
               value={fig.burnoutAltitude == null ? null : u.fmtSym('distance', fig.burnoutAltitude)}

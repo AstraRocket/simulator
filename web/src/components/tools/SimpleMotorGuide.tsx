@@ -165,14 +165,20 @@ export function SimpleMotorGuide({
 }
 
 // `?? null`: a guide remembered from before a figure existed has no such field.
-const fig = (k: keyof SimpleFigures) => (r: SimpleGuideRow) => r.figures[k] ?? null;
+const fig = (k: Exclude<keyof SimpleFigures, 'highestRecorded'>) => (r: SimpleGuideRow) => r.figures[k] ?? null;
 
 const COLS: GuideCol<SimpleGuideRow>[] = [
   ...motorCols<SimpleGuideRow>(),
   { id: 'railExit', label: 'simpleTool.railExit', quantity: 'velocity', value: fig('railExit') },
   { id: 'railTwr', label: 'guide.colTwr', value: fig('railTwr'), digits: 1 },
   { id: 'maxAcceleration', label: 'sim.maxAccel', quantity: 'acceleration', value: fig('maxAcceleration') },
-  { id: 'apogee', label: 'sim.apogee', quantity: 'distance', value: fig('apogee') },
+  {
+    id: 'apogee',
+    label: 'sim.apogee',
+    quantity: 'distance',
+    value: fig('apogee'),
+    note: (r) => (r.figures.highestRecorded ? 'sim.highestRecorded' : null),
+  },
   { id: 'maxVelocity', label: 'sim.maxSpeed', quantity: 'velocity', value: fig('maxVelocity') },
   { id: 'maxMach', label: 'sim.maxMach', value: fig('maxMach'), digits: 2 },
   { id: 'timeToApogee', label: 'guide.colToApogee', value: fig('timeToApogee'), digits: 1 },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlightSummary } from '../../../src/engine/types';
+import type { FlightResult, FlightSummary } from '../../../src/engine/types';
 import {
   DEFAULT_SIM_COLS,
   RESULT_COLUMNS,
@@ -48,6 +48,28 @@ describe('simulation table columns', () => {
       if (FROM_FLIGHT.includes(col.id)) expect(v, col.id).toBeNull();
       else if (col.id !== 'railNeeded') expect(Number.isFinite(v), col.id).toBe(true);
     }
+  });
+
+  it('marks the height of a flight cut off on the way up and leaves its time to apogee empty', () => {
+    const col = (id: string) => RESULT_COLUMNS.find((c) => c.id === id)!;
+    const flight = (altitude: number[], events: { type: string; time: number }[]): FlightResult =>
+      ({ summary, events, series: { time: altitude.map((_, i) => i), altitude } }) as unknown as FlightResult;
+    const cutOff = flight([0, 100, 200, 300], []);
+    expect(col('apogee').value(summary, cutOff)).toBe(300);
+    expect(col('apogee').note?.(cutOff)).toBe('sim.highestRecorded');
+    expect(col('toApogee').value(summary, cutOff)).toBeNull();
+    const whole = flight(
+      [0, 300, 100, 0],
+      [
+        { type: 'APOGEE', time: 1 },
+        { type: 'GROUND_HIT', time: 3 },
+      ],
+    );
+    expect(col('apogee').note?.(whole)).toBeNull();
+    expect(col('toApogee').value(summary, whole)).toBe(8);
+    // A summary read from a file has no flight to judge.
+    expect(col('apogee').note?.(null)).toBeNull();
+    expect(col('toApogee').value(summary, null)).toBe(8);
   });
 
   it('moves a column onto another: before it going left, after it going right', () => {

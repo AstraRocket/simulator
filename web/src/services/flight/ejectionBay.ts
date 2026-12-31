@@ -5,10 +5,14 @@ import { axialFrames, type AxialFrame } from '../../tree/axialRebase';
 import { lineageOf, walkNodes } from '../../tree/treeWalk';
 import { uiToSi } from '../../prefs/units';
 import { str } from '../../tree/nodeProps';
+import { SHEAR_PIN_TYPE } from '../../engine/appMassTypes';
 
 // Packed recovery gear is not subtracted, matching hobby charge calculators.
 
 export const BLOCKING = new Set(['bulkhead', 'centeringring', 'engineblock', 'tubecoupler', 'innertube']);
+
+/** The airframe parts a recovery device can be packed in, so the parts that can be a bay: a main often rides in the nose. */
+export const BAY_PARTS: ReadonlySet<string> = new Set(['bodytube', 'nosecone', 'transition']);
 
 export interface EjectionBay {
   tubeId: string;
@@ -28,7 +32,7 @@ interface Span {
 
 export function ejectionBay(tree: RocketTree, deviceId: string): EjectionBay | null {
   const lineage = lineageOf(tree.components, deviceId);
-  const tube = lineage.slice(1).find((n) => n.type === 'bodytube');
+  const tube = lineage.slice(1).find((n) => BAY_PARTS.has(n.type));
   if (!tube?.id) return null;
   const frames = axialFrames(tree);
   const tubeFrame = frames.get(tube.id);
@@ -101,46 +105,82 @@ export const PIN_STRENGTH_N: Readonly<Record<PinSize, number>> = {
   '6-32': 90 * LBF,
 };
 
-export const DEFAULT_PINS = { count: 3, size: '2-56' as PinSize };
+/** What a bay's pin fields start from when the design has no pins. */
+const START_SIZE: PinSize = '2-56';
+
+export const isPinSize = (v: unknown): v is PinSize => (PIN_SIZES as readonly unknown[]).includes(v);
+
+/** m: the screw's major diameter, which is what is drawn. */
+export const PIN_DIAMETER_M: Readonly<Record<PinSize, number>> = {
+  '2-56': 0.0021844,
+  '4-40': 0.0028448,
+  '6-32': 0.0035052,
+};
+
+/** A mass object of this type is the design's shear pins: nothing is read from a name. */
+export const PIN_TYPE = SHEAR_PIN_TYPE;
+export const PIN_COUNT_KEY = 'pinCount';
+export const PIN_SIZE_KEY = 'pinSize';
+/** Per pin, N: a measured or maker's strength, over the size's rated one. */
+export const PIN_FORCE_KEY = 'pinForce';
+/** m: the circle the pins are spaced around. Absent is the airframe's own outside diameter. */
+export const PIN_RING_KEY = 'pinRingDiameter';
 
 export interface ShearPins {
   count: number;
-  /** Null when the strength was given in the name rather than by size. */
+  /** Null when the strength was typed rather than taken from the size. */
   size: PinSize | null;
   /** Per pin, N. */
   forceN: number;
+  /** The pin object's name; null with no pin object. */
   from: string | null;
 }
 
+export const isShearPins = (n: ComponentNode): boolean =>
+  n.type === 'masscomponent' && n['massComponentType'] === PIN_TYPE;
+
+/** The size a pin object is set to: the first size until one is picked. */
+export function pinSizeOf(n: ComponentNode): PinSize {
+  const size = n[PIN_SIZE_KEY];
+  return isPinSize(size) ? size : START_SIZE;
+}
+
+/** A pin object is one pin until its count is set. */
+export function pinCountOf(n: ComponentNode): number {
+  const count = n[PIN_COUNT_KEY];
+  return typeof count === 'number' && Number.isFinite(count) && count >= 0 ? Math.round(count) : 1;
+}
+
+function pinsOf(n: ComponentNode): ShearPins {
+  const size = pinSizeOf(n);
+  const typed = n[PIN_FORCE_KEY];
+  const measured = typeof typed === 'number' && Number.isFinite(typed) && typed > 0;
+  return {
+    count: pinCountOf(n),
+    size: measured ? null : size,
+    forceN: measured ? typed : PIN_STRENGTH_N[size],
+    from: str(n, 'name'),
+  };
+}
+
 function shearPinsIn(tube: ComponentNode): ShearPins {
-  for (const c of walkNodes(tube.children ?? [])) {
-    if (c.type !== 'masscomponent' || typeof c.name !== 'string') continue;
-    const pins = parseShearPins(c.name);
-    if (pins) return pins;
-  }
-  return { ...DEFAULT_PINS, forceN: PIN_STRENGTH_N[DEFAULT_PINS.size], from: null };
+  for (const c of walkNodes(tube.children ?? [])) if (isShearPins(c)) return pinsOf(c);
+  // No pin object is no pins: none are assumed. The size is only what the bay's pin fields start from.
+  return { count: 0, size: START_SIZE, forceN: PIN_STRENGTH_N[START_SIZE], from: null };
 }
 
-/** Whether a part is a mass object named for shear pins that hold. */
-export function namesShearPins(n: ComponentNode): boolean {
-  const pins = n.type === 'masscomponent' && typeof n.name === 'string' ? parseShearPins(n.name) : null;
-  return pins != null && pins.count > 0;
+/** Whether a part is a pin object with pins in it. */
+export const holdsShearPins = (n: ComponentNode): boolean => isShearPins(n) && pinCountOf(n) > 0;
+
+/** m: the ring a pin object's pins sit on. Typed, or the outside of the airframe part around it; 0 with neither. */
+export function pinRingDiameter(tree: RocketTree, node: ComponentNode): number {
+  const airframe = node.id ? lineageOf(tree.components, node.id).find((n) => BAY_PARTS.has(n.type)) : undefined;
+  return pinRingIn(node, airframe);
 }
 
-// Accepts "3x 2-56", "shear pins 4-40 x4", "2 pins #4-40", "4 × 6-32 @ 95 lbf".
-export function parseShearPins(name: string): ShearPins | null {
-  const s = name.toLowerCase();
-  const size = PIN_SIZES.find((z) => new RegExp(`(^|[^0-9])#?\\s*${z}([^0-9]|$)`).test(s)) ?? null;
-  if (!size && !/pin|shear|friction/.test(s)) return null;
-  if (/friction/.test(s)) return { count: 0, size: null, forceN: 0, from: name };
-  // A thread size's own digits are not a count, so take them out first.
-  const rest = size ? s.replace(size, ' ') : s;
-  const strength = /@\s*(\d+(?:\.\d+)?)\s*(lbf|lbs?|n)\b/.exec(rest);
-  const countText = rest.replace(strength?.[0] ?? '', ' ');
-  const count = /(\d+)\s*(?:x|×|\*|pins?|shear)/.exec(countText) ?? /(?:x|×|\*)\s*(\d+)/.exec(countText);
-  const n = count ? Number(count[1]) : DEFAULT_PINS.count;
-  const forceN = strength
-    ? Number(strength[1]) * (strength[2] === 'n' ? 1 : LBF)
-    : PIN_STRENGTH_N[size ?? DEFAULT_PINS.size];
-  return { count: n, size: strength ? null : (size ?? DEFAULT_PINS.size), forceN, from: name };
+/** m: as `pinRingDiameter`, for a caller that already holds the airframe part around the pin object. */
+export function pinRingIn(node: ComponentNode, airframe: ComponentNode | undefined): number {
+  const typed = node[PIN_RING_KEY];
+  if (typeof typed === 'number' && Number.isFinite(typed) && typed > 0) return typed;
+  return airframe ? 2 * (tubeRadii(airframe)?.outerR ?? 0) : 0;
 }

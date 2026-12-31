@@ -5,7 +5,7 @@ import { KERNEL_DEFAULTS } from '../../tree/kernelDefaults';
 import { bodyTubeRadius, noseConeAftRadius, num } from '../../tree/nodeProps';
 import { hasShoulder, profileEnds, shouldersOf } from '../../tree/shapeProfile';
 import { lineageOf, walkNodes } from '../../tree/treeWalk';
-import { BLOCKING, namesShearPins } from './ejectionBay';
+import { BLOCKING, holdsShearPins } from './ejectionBay';
 import type { FlightBody } from './flightBodies';
 import type { Deployment } from './flightSources';
 import { opensAt, type OpensAt } from './opensAt';
@@ -274,12 +274,12 @@ function wallsIn(part: Part, holders: ReadonlySet<ComponentNode>, frames: Readon
   });
 }
 
-/** Whether shear pins are named at a joint: a joint made to come apart. */
+/** Whether a pin object sits at a joint: a joint made to come apart. */
 function pinned(chain: Chain, joint: number, frames: ReadonlyMap<string, AxialFrame>): boolean {
   const near = (p: Part, aft: boolean) =>
     [...inside(p.node)].some((n) => {
       const f = n.id == null ? undefined : frames.get(n.id);
-      return f != null && namesShearPins(n) && middleOf(f) > middleOf(p) === aft;
+      return f != null && holdsShearPins(n) && middleOf(f) > middleOf(p) === aft;
     });
   return near(chain.parts[joint]!, true) || near(chain.parts[joint + 1]!, false);
 }

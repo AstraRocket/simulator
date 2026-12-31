@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PINS, ejectionBay, parseShearPins, PIN_STRENGTH_N } from '../../../src/services/flight/ejectionBay';
+import { ejectionBay, PIN_STRENGTH_N } from '../../../src/services/flight/ejectionBay';
 import { uiToSi } from '../../../src/prefs/units';
 import type { ComponentNode, RocketTree } from '../../../src/engine/types';
 import { KERNEL_DEFAULTS } from '../../../src/tree/kernelDefaults';
@@ -69,14 +69,22 @@ describe('a recovery device kept in an inner tube', () => {
         [],
         [
           { id: 'bh', type: 'bulkhead', length: 0.01, position: at(0.15) } as never,
-          { id: 'p', type: 'masscomponent', name: '4x 4-40', position: at(0) } as never,
+          {
+            id: 'p',
+            type: 'masscomponent',
+            name: 'Pins',
+            massComponentType: 'shearpin',
+            pinCount: 4,
+            pinSize: '4-40',
+            position: at(0),
+          } as never,
         ],
       ),
       'chute',
     )!;
     // Holder at 25 cm from the tip, so its bulkhead starts at 40 cm; the shoulder ends at 25.
     expect(bay.lengthM).toBeCloseTo(0.15, 12);
-    expect(bay.pins).toMatchObject({ count: 4, size: '4-40', from: '4x 4-40' });
+    expect(bay.pins).toMatchObject({ count: 4, size: '4-40', from: 'Pins' });
   });
 
   it('has no bay when no body tube is above it', () => {
@@ -189,47 +197,44 @@ describe("a recovery device's bay", () => {
     expect(ejectionBay(rocket(), 'missing')).toBeNull();
   });
 
-  it('assumes three #2-56 pins with no pin object, and reads one when there is', () => {
-    expect(ejectionBay(rocket(), 'chute')!.pins).toEqual({
-      ...DEFAULT_PINS,
-      forceN: PIN_STRENGTH_N['2-56'],
-      from: null,
+  const pins = (extra: object): ComponentNode =>
+    ({
+      id: 'p',
+      type: 'masscomponent',
+      name: 'Pins',
+      massComponentType: 'shearpin',
+      position: at(0),
+      ...extra,
+    }) as never;
+  const pinsOf = (inside: ComponentNode[]) => ejectionBay(rocket(inside), 'chute')!.pins;
+
+  it('assumes no pins with no pin object', () => {
+    expect(pinsOf([])).toEqual({ count: 0, size: '2-56', forceN: PIN_STRENGTH_N['2-56'], from: null });
+  });
+
+  it('takes the pins from a shear pin object: its count, and its size at the rated strength', () => {
+    const got = pinsOf([pins({ pinCount: 4, pinSize: '4-40' })]);
+    expect(got).toMatchObject({ count: 4, size: '4-40', from: 'Pins' });
+    expect(got.forceN).toBeCloseTo(60 * LBF, 9);
+  });
+
+  it('takes a typed strength over the rated one', () => {
+    expect(pinsOf([pins({ pinCount: 3, pinSize: '6-32', pinForce: 150 })])).toMatchObject({
+      count: 3,
+      size: null,
+      forceN: 150,
     });
-    const pinned = ejectionBay(
-      rocket([{ id: 'p', type: 'masscomponent', name: 'Shear pins 4x 4-40', position: at(0) } as never]),
-      'chute',
-    )!;
-    expect(pinned.pins).toMatchObject({ count: 4, size: '4-40', from: 'Shear pins 4x 4-40' });
-  });
-});
-
-describe('shear pins from a name', () => {
-  it.each([
-    ['3x 2-56', 3, '2-56'],
-    ['shear pins 4-40 x4', 4, '4-40'],
-    ['2 pins #4-40', 2, '4-40'],
-    ['#6-32 shear pin', 3, '6-32'],
-    ['shear pins', 3, '2-56'],
-  ])('reads %s', (name, count, size) => {
-    const got = parseShearPins(name)!;
-    expect(got.count).toBe(count);
-    expect(got.size).toBe(size);
-    expect(got.forceN).toBeCloseTo(PIN_STRENGTH_N[size as keyof typeof PIN_STRENGTH_N], 9);
   });
 
-  it('takes a strength from the name over the typical one, in lbf or N', () => {
-    expect(parseShearPins('4 × 6-32 @ 95 lbf')).toMatchObject({ count: 4, size: null });
-    expect(parseShearPins('4 × 6-32 @ 95 lbf')!.forceN).toBeCloseTo(95 * LBF, 9);
-    expect(parseShearPins('3x 2-56 @150N')!.forceN).toBeCloseTo(150, 9);
+  it('counts a pin object with no count yet as one pin, and one set to 0 as none', () => {
+    expect(pinsOf([pins({})]).count).toBe(1);
+    expect(pinsOf([pins({ pinCount: 0 })]).count).toBe(0);
   });
 
-  it('reads friction fit and a count of 0 as no pins', () => {
-    expect(parseShearPins('Friction fit')!.count).toBe(0);
-    expect(parseShearPins('0 shear pins')!.count).toBe(0);
-  });
-
-  it('is null for a mass object about something else', () => {
-    expect(parseShearPins('Altimeter')).toBeNull();
-    expect(parseShearPins('Nose weight 12g')).toBeNull();
+  it('reads nothing from a name: a mass object called for pins is not pins', () => {
+    const named = ['Shear pins 4x 4-40', '3x 2-56', 'Friction fit'].map(
+      (name, i) => ({ id: `m${i}`, type: 'masscomponent', name, position: at(0) }) as never,
+    );
+    expect(pinsOf(named)).toMatchObject({ count: 0, from: null });
   });
 });

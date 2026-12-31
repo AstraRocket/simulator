@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useTranslation } from 'react-i18next';
 import { DESIGN_TYPES } from '../../engine/types';
 
@@ -7,9 +8,11 @@ export function DesignTypeOptions({ current }: { current: string }) {
   const known = (DESIGN_TYPES as readonly string[]).includes(current);
   return (
     <>
-      {(known ? DESIGN_TYPES : [current, ...DESIGN_TYPES]).map((tk) => (
+      {byLabel(known ? DESIGN_TYPES : [current, ...DESIGN_TYPES], (tk) =>
+        tk === current && !known ? tk : t(`config.type_${tk}`),
+      ).map(([tk, text]) => (
         <option key={tk} value={tk}>
-          {tk === current && !known ? tk : t(`config.type_${tk}`)}
+          {text}
         </option>
       ))}
     </>

@@ -3,7 +3,23 @@ import { BAYS_KEY, baysOf, isTubeBays, type BayPins, type BayRecord, type TubeBa
 import { MAIN_DEVICE_KEY } from '../../../tree/findParts';
 import { isOpensAt, opensAt, OPENS_AT_KEY, type OpensAt } from '../../flight/opensAt';
 import { escapeXml } from '../xmlUtil';
-import { BAYS_TAG, IGNORED_TAG, MAIN_TAG, OPENS_TAG } from './appTags';
+import {
+  BACKUP_UNIT_TAG,
+  BAYS_TAG,
+  IGNORED_TAG,
+  MAIN_TAG,
+  OPENS_TAG,
+  UNIT_ROLE_TAG,
+  MOTOR_BACKUP_TAG,
+} from './appTags';
+import {
+  ALTIMETER_BACKUP_KEY,
+  isAltimeter,
+  isChargeRole,
+  UNIT_ROLE_KEY,
+  MOTOR_BACKUP_KEY,
+} from '../../flight/recoveryCharges';
+import { isRecoveryDevice } from '../../../tree/componentKinds';
 import { IGNORED_KEY } from '../../design/engineTree';
 import { childEl, childNum, childrenEl, childText, leaf, type XmlLine } from './xmlLines';
 
@@ -139,6 +155,13 @@ export { OPENS_AT_KEY };
 export function flagXml(node: ComponentNode): string[] {
   const out: string[] = [];
   if (node[IGNORED_KEY] === true) out.push(`<${IGNORED_TAG}>true</${IGNORED_TAG}>`);
+  if (node[ALTIMETER_BACKUP_KEY] === true && isAltimeter(node))
+    out.push(`<${BACKUP_UNIT_TAG}>true</${BACKUP_UNIT_TAG}>`);
+  const unitRole = node[UNIT_ROLE_KEY];
+  if (isChargeRole(unitRole) && isAltimeter(node)) out.push(`<${UNIT_ROLE_TAG}>${unitRole}</${UNIT_ROLE_TAG}>`);
+  if (node[MOTOR_BACKUP_KEY] === true && isRecoveryDevice(node.type)) {
+    out.push(`<${MOTOR_BACKUP_TAG}>true</${MOTOR_BACKUP_TAG}>`);
+  }
   return out;
 }
 
@@ -147,4 +170,8 @@ const isTrue = (el: Element, tag: string): boolean =>
 
 export function readFlags(el: Element, node: ComponentNode): void {
   if (isTrue(el, IGNORED_TAG) && node.type !== 'stage') node[IGNORED_KEY] = true;
+  if (isTrue(el, BACKUP_UNIT_TAG) && node.type === 'masscomponent') node[ALTIMETER_BACKUP_KEY] = true;
+  if (isTrue(el, MOTOR_BACKUP_TAG) && isRecoveryDevice(node.type)) node[MOTOR_BACKUP_KEY] = true;
+  const unitRole = (childEl(el, UNIT_ROLE_TAG)?.textContent ?? '').trim().toLowerCase();
+  if (isChargeRole(unitRole) && node.type === 'masscomponent') node[UNIT_ROLE_KEY] = unitRole;
 }

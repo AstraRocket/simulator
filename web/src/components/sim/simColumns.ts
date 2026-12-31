@@ -8,11 +8,13 @@ import {
   boostMargins,
   eventTime,
   forwardFlightEnd,
+  highestRecordedOnly,
   maxQ,
   maxQAlpha,
   maxRollRate,
   seriesAt,
   seriesAtEvent,
+  timeToApogeeOf,
 } from '../../services/flight/flightEvents';
 import { finiteOr } from '../../services/app/numbers';
 import { distanceFromPad, landedPoint } from '../../services/flight/groundTrack';
@@ -47,6 +49,8 @@ export interface SimResultCol {
    * Undefined still shows as no value.
    */
   never?: string;
+  /** The words shown after the value when it is not what the heading says, such as a height that is no apogee. */
+  note?: (flight: FlightResult | null) => string | null;
 }
 
 /** The results panel's and the table's figures from the flight data, worked out once per flight. */
@@ -106,7 +110,14 @@ const scoped = (key: string, quantity: Quantity) => ({ scope: { key, quantity } 
 const maxQUnit = (u: Units): FieldUnit => u.at(unitScope('sim', 'maxQ'), 'pressure');
 
 export const RESULT_COLUMNS: readonly SimResultCol[] = [
-  { id: 'apogee', label: 'sim.apogee', ...scoped('apogee', 'distance'), value: (r) => r.maxAltitude },
+  {
+    id: 'apogee',
+    label: 'sim.apogee',
+    ...scoped('apogee', 'distance'),
+    value: (r) => r.maxAltitude,
+    // A flight cut off on the way up has a highest recorded point, not an apogee.
+    note: (flight) => (flight && highestRecordedOnly(flight) ? 'sim.highestRecorded' : null),
+  },
   { id: 'maxSpeed', label: 'sim.maxSpeed', ...scoped('maxSpeed', 'velocity'), value: (r) => r.maxVelocity },
   { id: 'maxAccel', label: 'sim.maxAccel', ...scoped('maxAccel', 'acceleration'), value: (r) => r.maxAcceleration },
   { id: 'maxMach', label: 'sim.maxMach', digits: 2, value: (r) => r.maxMachNumber },
@@ -157,7 +168,13 @@ export const RESULT_COLUMNS: readonly SimResultCol[] = [
     value: (r) => r.railLengthNeeded,
     never: 'sim.railNeverReaches',
   },
-  { id: 'toApogee', label: 'sim.toApogee', unit: seconds, digits: 1, value: (r) => r.timeToApogee },
+  {
+    id: 'toApogee',
+    label: 'sim.toApogee',
+    unit: seconds,
+    digits: 1,
+    value: (r, flight) => (flight ? timeToApogeeOf(flight) : r.timeToApogee),
+  },
   { id: 'optDelay', label: 'sim.optDelay', unit: seconds, digits: 1, value: (r) => r.optimumDelay },
   {
     id: 'deployVelocity',

@@ -187,15 +187,15 @@ Under it, results are shown as tiles, in roughly chronological flight order, inc
 - **Time at exit**, **thrust/weight at exit** and **angle of attack at exit**: when the rocket left the launcher, how hard the motor was pushing against its weight then, and the angle the airflow met it at. That angle is the weathercocking, flown with the run's own wind, and it is flagged above the usual 20° limit.
 - **Max wind for 20°**: the steady wind that would turn the airflow 20° at the launcher-exit speed (that speed times tan 20°)
 - **Rail length needed** (**Rod length needed** or **Launcher length needed**, after the design's guides): how long a launcher this rocket needs to leave it at your minimum exit speed from **Settings > Simulation**. The engine flies a short extra probe of the same rocket on a very long launcher to find it. It is flagged when it is longer than the launcher you set, or when no launcher is long enough because the motor burns out first.
-- **Optimum delay**, with the delay the motor actually fired with under it, and **time to apogee**
-- **Apogee** (max altitude) and **max velocity / acceleration / Mach**
+- **Optimum delay**, with the delay the motor actually fired with under it, and **time to apogee**, which is empty for a flight that stopped while still climbing
+- **Apogee** (max altitude) and **max velocity / acceleration / Mach**. A flight that stopped while the rocket was still climbing, cut off by **Max sim time** or by a failure, never reached an apogee: its last height is only the highest point on record, so the tile reads **Highest recorded** instead of **Apogee**, and so do the motor guides, the launch card and the reports.
 - **Deploy velocity** (flagged if above your warning threshold; green when safely low). On a [dual-deployment](./designing-a-rocket.md#dual-deployment) design the flight engine judges the main and the drogue against their own thresholds instead, and reports a warning for each.
 - **Landing**: the landing speed, its vertical and horizontal parts, and whether the rocket **Landed** with a recovery device open, came down with **No recovery deployed**, or did not land within the simulation's time. Then **Flight time** and **Downrange** distance
 - **Max-Q**, the peak dynamic pressure over the whole flight. The engine does not record it, so it is derived from the air density and speed of sound the run already carries; it is the peak load the airframe has to withstand. A result with no stored air density reports no Max-Q rather than a zero.
-- **Max q·α**, the largest dynamic pressure times angle of attack while the rocket still flies forward (up to deployment, else apogee), in the Max q pressure unit times your angle unit (kPa·° or psi·°, for example). The side load on fins and couplers follows it. Derived the same way as Max-Q.
+- **Max q·α**, the largest dynamic pressure times angle of attack while the rocket still flies forward (up to the first deployment; without one, up to the highest point of the flight, so a motor that lights after a first apogee and carries the rocket higher is covered), in the Max q pressure unit times your angle unit (kPa·° or psi·°, for example). The side load on fins and couplers follows it. Derived the same way as Max-Q.
 - **Max roll rate**, the fastest the rocket rolled during the flight, read from the engine's roll rate series.
 - **Cd at Max-Q**, the drag coefficient at the peak dynamic pressure.
-- **Min margin in boost** and **Max margin in boost**, the lowest and highest static margin from launcher exit to the last burnout.
+- **Min margin in boost** and **Max margin in boost**, the lowest and highest static margin from launcher exit to the last burnout, or to the end of forward flight if that comes first. A motor that burns out after a first apogee, with no device open yet, is covered.
 
 ### Plugged motors {#plugged-motors}
 

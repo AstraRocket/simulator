@@ -17,8 +17,18 @@ import { DEFAULT_HEADING_DEG, rodHeadingDeg } from './windLevels';
 import { collectNodes } from '../../tree/treeWalk';
 import { isRecoveryDevice } from '../../tree/componentKinds';
 import { MAIN_DEVICE_KEY } from '../../tree/findParts';
+import { PIN_COUNT_KEY, PIN_FORCE_KEY, PIN_RING_KEY, PIN_SIZE_KEY } from './ejectionBay';
 import { withoutIgnored } from '../design/engineTree';
 import { BAYS_KEY } from './recoveryBays';
+import {
+  ALTIMETER_BACKUP_KEY,
+  CHARGE_ALTIMETER_KEY,
+  CHARGE_DEVICE_KEY,
+  CHARGE_ORDER_KEY,
+  UNIT_ROLE_KEY,
+  CHARGE_ROLE_KEY,
+  MOTOR_BACKUP_KEY,
+} from './recoveryCharges';
 import { OPENS_AT_KEY } from './opensAt';
 import { aeroTablesOf, hasAeroTables, type AeroTables } from './aeroTables';
 import { customExpressionsOf } from './customExpressions';
@@ -99,7 +109,25 @@ export function effectivePrefs(globals: SimPrefs, own: Partial<SimPrefs> | undef
 }
 
 // Bay records and opening joints fly nothing, and the kernel knows only the drogue, not which device is main.
-const NOT_FLOWN = new Set(['name', BAYS_KEY, MAIN_DEVICE_KEY, OPENS_AT_KEY]);
+const NOT_FLOWN = new Set([
+  'name',
+  BAYS_KEY,
+  MAIN_DEVICE_KEY,
+  OPENS_AT_KEY,
+  // What a charge is wired to is a record: the kernel flies the charge's mass alone.
+  CHARGE_ORDER_KEY,
+  CHARGE_DEVICE_KEY,
+  CHARGE_ALTIMETER_KEY,
+  ALTIMETER_BACKUP_KEY,
+  UNIT_ROLE_KEY,
+  CHARGE_ROLE_KEY,
+  MOTOR_BACKUP_KEY,
+  // A pin object flies as its mass: how many pins and what size is a record for the bays.
+  PIN_COUNT_KEY,
+  PIN_SIZE_KEY,
+  PIN_FORCE_KEY,
+  PIN_RING_KEY,
+]);
 const treeKeys = new WeakMap<RocketTree, string>();
 
 // Recovery device names stay in because a run's deployments name their device.

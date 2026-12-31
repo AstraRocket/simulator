@@ -42,11 +42,15 @@ import {
 import { degToRad } from '../../../prefs/units';
 import { KERNEL_DEFAULTS } from '../../../tree/kernelDefaults';
 import { finCant } from '../../../tree/nodeProps';
+import { readChargeLink } from './orkCharges';
+import { readShearPins } from './orkPins';
 
 type NodeReader = (ctx: OrkImportContext, el: Element) => ComponentNode;
 
 const base = (ctx: OrkImportContext, el: Element, type: ComponentType, withPosition: boolean): ComponentNode => {
   const node: ComponentNode = { type, id: freshId() };
+  const fileId = text(el, ':scope > id');
+  if (fileId) ctx.fileIds?.set(fileId, node.id as string);
   readCommon(el, node, withPosition, ctx.notes);
   return node;
 };
@@ -455,6 +459,8 @@ const readMasscomponent: NodeReader = (ctx, el) => {
   if (!readAutoPackedRadius(el, n)) n['radius'] = nonNegTag(el, 'packedradius', mc.radius);
   const mct = massComponentTypeTag(el, n, ctx.notes);
   if (mct && mct !== 'masscomponent') n['massComponentType'] = mct;
+  readChargeLink(el, n);
+  readShearPins(el, n);
   readRadial(el, n);
   return n;
 };
@@ -484,6 +490,7 @@ const readAssembly =
       // Meters, as on a stage.
       const nozzle = numTag(el, 'nozzleexitdiameter', NaN);
       if (!Number.isNaN(nozzle) && nozzle > 0) n['nozzleExitDiameter'] = nozzle;
+      else if (nozzle === 0) n['nozzleOff'] = true;
       readSeparation(el, n, undeclaredSeparation(ctx, el), ctx.notes);
       captureSeparations(ctx, el, n);
     }
@@ -549,6 +556,8 @@ export function readStages(ctx: OrkImportContext, stages: Element[]): ComponentN
     // Meters.
     const nozzle = numTag(stageEl, 'nozzleexitdiameter', NaN);
     if (!Number.isNaN(nozzle) && nozzle > 0) stage['nozzleExitDiameter'] = nozzle;
+    // mmrocket-sim writes a stage exit of 0 for "nozzle effects off"; no other writer puts a 0 here.
+    else if (nozzle === 0) stage['nozzleOff'] = true;
     if (i > 0) {
       readSeparation(stageEl, stage, undeclaredSeparation(ctx, stageEl), ctx.notes);
       captureSeparations(ctx, stageEl, stage);

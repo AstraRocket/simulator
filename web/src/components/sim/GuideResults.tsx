@@ -35,6 +35,8 @@ export interface GuideCol<R> {
   scope?: string;
   value: (r: R) => number | null;
   digits?: number;
+  /** The words shown after the value when it is not what the heading says, such as a height that is no apogee. */
+  note?: (r: R) => string | null;
 }
 
 const cellText = <R,>(c: GuideCol<R>, r: R, u: Units): string => {
@@ -42,6 +44,11 @@ const cellText = <R,>(c: GuideCol<R>, r: R, u: Units): string => {
   if (v == null || !Number.isFinite(v)) return NO_VALUE;
   if (!c.quantity) return fmtNum(v, c.digits ?? 1);
   return c.scope ? u.at(c.scope, c.quantity).fmt(v) : u.fmt(c.quantity, v);
+};
+
+const cellNote = <R,>(c: GuideCol<R>, r: R, t: (key: string) => string): ReactNode => {
+  const note = c.value(r) == null ? null : c.note?.(r);
+  return note ? <span className="ml-1 text-[10px] text-warn-300">{t(note)}</span> : null;
 };
 
 export interface GuideSort {
@@ -294,6 +301,7 @@ export function GuideResults<R extends GuideRowBase>({
                         <dt className={sort.key === c.id ? 'text-ink-strong' : 'text-ink-muted'}>{colLabel(c)}</dt>
                         <dd className={sort.key === c.id ? 'font-medium text-ink-strong' : 'text-ink-soft'}>
                           {cellText(c, r, u)}
+                          {cellNote(c, r, t)}
                         </dd>
                       </div>
                     ))}
@@ -340,6 +348,7 @@ export function GuideResults<R extends GuideRowBase>({
                   {cols.map((c) => (
                     <td key={c.id} className="whitespace-nowrap px-1.5 py-1.5 text-right text-ink-soft">
                       {cellText(c, r, u)}
+                      {cellNote(c, r, t)}
                     </td>
                   ))}
                   <td className="px-1.5 py-1.5">{status(r)}</td>

@@ -27,6 +27,7 @@ export function QNum({
   commitOnBlur,
   onChange,
   aside,
+  digits,
 }: {
   label: string;
   chipLabel?: string;
@@ -41,10 +42,13 @@ export function QNum({
   aside?: ReactNode;
   /** A placeholder figure, shown in this field's own unit. */
   placeholderSi?: number;
+  /** Decimals the stored figure is shown to, for one that is a conversion and would not fit the box at full length. */
+  digits?: number;
 } & NumberRowMarks) {
   const c = LAUNCH_SI[kind];
   const scope = unitScope('launch', field);
   const fu = u.at(scope, c.q);
+  const shown = value === null ? null : fu.toUi(c.toSi(value));
   return (
     <NumberRow
       label={label}
@@ -60,7 +64,7 @@ export function QNum({
       missing={missing}
       commitOnBlur={commitOnBlur}
       aside={aside}
-      value={value === null ? null : fu.toUi(c.toSi(value))}
+      value={shown !== null && digits !== undefined ? Number(shown.toFixed(digits)) : shown}
       onChange={onSi(fu, onChange, c.fromSi)}
     />
   );

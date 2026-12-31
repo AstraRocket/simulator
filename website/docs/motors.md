@@ -53,7 +53,7 @@ Where a motor offers multiple ejection delays, pick the one you're flying (or a 
 
 Below the motor's detail, **Nozzle exit** sets the nozzle exit diameter of the motor you are choosing, for this mount and configuration, as desktop OpenRocket's motor chooser does. While the motor burns its plume fills that much of the rocket's base, which lowers base drag, and the thrust gets its air-pressure correction. Leave it blank for none. It can be no wider than the motor, and picking another motor clears it. The motor's card shows it beside the delay.
 
-A stage's own [Nozzle exit diameter](./designing-a-rocket.md), when typed, flies instead for every motor in the stage. The exit is saved inside the motor in the `.ork`, where desktop OpenRocket 26.11 reads and writes it.
+A stage's own [Nozzle exit diameter](./designing-a-rocket.md), when typed, flies instead for every motor in the stage, and a stage marked **No nozzle on the MMRocket model** flies none on that model. The exit is saved inside the motor in the `.ork`, where desktop OpenRocket 26.11 reads and writes it.
 
 ## Importing your own motors
 

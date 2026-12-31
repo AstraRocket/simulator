@@ -73,6 +73,8 @@ export const MASS_COMPONENT_TYPES = [
   'payload',
   'recoveryhardware',
   'battery',
+  // The app's own: the engines and the .ork see a plain mass component.
+  'shearpin',
 ];
 
 // Ejection first: the desktop default.
@@ -142,6 +144,9 @@ const FIN_AIRFOIL: Field[] = [
 
 // Power-on base drag and the thrust's pressure correction; 0 is none, as the .ork leaves it out.
 const NOZZLE_EXIT: Field = { key: 'nozzleExitDiameter', label: 'nozzleExitDiameter', kind: 'length' };
+// mmrocket-sim's "nozzle effects off" (a stage exit of 0 in its files): only the MMRocket model reads it, and a typed
+// exit flies instead. Its own key, since a 0 in the box above is a blank.
+const NOZZLE_OFF: Field = { key: 'nozzleOff', label: 'nozzleOff', kind: 'bool' };
 
 const FINISH: Field = {
   key: 'finish',
@@ -280,7 +285,7 @@ export const PANEL_SCOPE_KEYS = ['overrideMass', 'overrideCGX', 'offset'] as con
 
 // Unit scopes are built from (type, key), so a duplicated key would silently share one unit choice.
 const RAW_FIELDS: Record<string, Field[]> = {
-  stage: [...SEPARATION_FIELDS, NOZZLE_EXIT],
+  stage: [...SEPARATION_FIELDS, NOZZLE_EXIT, NOZZLE_OFF],
   nosecone: [
     { key: 'shape', label: 'shape', kind: 'select', options: shapeOptions('nosecone'), optI18n: 'noseShape' },
     { key: 'shapeParameter', label: 'shapeParameter', kind: 'number', step: 0.05 },
@@ -548,7 +553,7 @@ const RAW_FIELDS: Record<string, Field[]> = {
     ...RADIAL_PLACEMENT,
   ],
   podset: ASSEMBLY_FIELDS,
-  parallelstage: [...ASSEMBLY_FIELDS, ...SEPARATION_FIELDS, NOZZLE_EXIT],
+  parallelstage: [...ASSEMBLY_FIELDS, ...SEPARATION_FIELDS, NOZZLE_EXIT, NOZZLE_OFF],
 };
 
 export const FIELDS: Record<string, Field[]> = Object.fromEntries(

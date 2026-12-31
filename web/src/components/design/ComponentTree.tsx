@@ -1,3 +1,4 @@
+import { byLabel } from '../common/byLabel';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useEngineStore } from '../../state/engineStore';
 import { useTranslation } from 'react-i18next';
@@ -313,9 +314,9 @@ function TreeToolbar({
             <option value="">{t('tree.add')}</option>
             {groups.map((g) => (
               <optgroup key={g.group} label={t(`tree.${g.group}`)}>
-                {g.items.map((ty) => (
+                {byLabel(g.items, (ty) => typeLabel(ty, t)).map(([ty, text]) => (
                   <option key={ty} value={ty}>
-                    {typeLabel(ty, t)}
+                    {text}
                   </option>
                 ))}
               </optgroup>

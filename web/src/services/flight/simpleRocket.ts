@@ -269,9 +269,12 @@ export interface SimpleFigures {
   burnoutTime: number | null;
   burnoutAltitude: number | null;
   apogee: number;
+  /** The flight stopped while still climbing: `apogee` is only the highest point recorded. */
+  highestRecorded?: boolean;
   maxVelocity: number;
   maxMach: number;
-  timeToApogee: number;
+  /** s; null for a flight that stopped while still climbing. */
+  timeToApogee: number | null;
   optimumDelay: number | null;
   // Calibers.
   railStability: number | null;
