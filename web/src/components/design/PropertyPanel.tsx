@@ -22,6 +22,8 @@ import { ShapeDescription } from './ShapeDescription';
 import { PlacementSection } from './PlacementSection';
 import { FilletSection, PanelHeader, PartSection, RingBoreTooSmall, TubeFinCollision } from './PropertyPanelParts';
 import { PublishedNozzleNote } from './PublishedNozzleNote';
+import { MassRoleFields } from './MassRoleFields';
+import { DeviceWiringSection, StageWiringSection } from './RecoveryWiring';
 import { MotorRoomNote } from './MotorRoomNote';
 import { AirfoilSection } from './AirfoilSection';
 import { Check } from '../common/Check';
@@ -108,6 +110,7 @@ export function PropertyPanel({
           <FieldRow node={node} field={f} onChange={onChange} onCommit={onCommit} stageBelow={stageBelow} />
           {f.key === shapeAnchor && <ShapeDescription node={node} />}
           {f.key === 'nozzleExitDiameter' && <PublishedNozzleNote node={node} />}
+          {f.key === 'massComponentType' && <MassRoleFields node={node} />}
         </Fragment>
       ))}
 
@@ -167,7 +170,9 @@ export function PropertyPanel({
 
       {(node.type === 'stage' || node.type === 'parallelstage') && <ConfigOverrideNote node={node} />}
 
+      {isRecoveryDevice(node.type) && node.id && <DeviceWiringSection deviceId={node.id} />}
       {(node.type === 'stage' || node.type === 'parallelstage') && <StageRecovery node={node} />}
+      {(node.type === 'stage' || node.type === 'parallelstage') && node.id && <StageWiringSection stageId={node.id} />}
 
       {node.type === 'stage' && <BaseDragHackToggle stage={node} />}
 

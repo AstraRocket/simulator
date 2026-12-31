@@ -2,6 +2,7 @@ import i18n from '../../i18n';
 import type { ComponentNode, ComponentType } from '../../engine/types';
 import { syncAutoRadii } from '../design/autoRadius';
 import { settleImported } from '../design/sizeRules';
+import { linkNamedCharges } from '../flight/chargeLegacy';
 import { defaultStageName, freshId, type LaunchConditions } from '../design/orkTree';
 import { xmlText as text } from './xmlUtil';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
@@ -881,7 +882,7 @@ export function importRkt(data: ArrayBuffer | string): OrkImportResult {
     ...(comment ? { comment } : {}),
     ...(revision ? { revision } : {}),
   });
-  const tree = settleImported(read, ctx.notes);
+  const tree = linkNamedCharges(settleImported(read, ctx.notes));
 
   const notes = [...ctx.notes];
   notes.push(...ignoredNotes(ctx.ignored));

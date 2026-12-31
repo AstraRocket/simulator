@@ -98,13 +98,18 @@ describe('the joint a recovery device opens', () => {
     const pins = (offset: number) => ({
       id: 'pins',
       type: 'masscomponent',
-      name: '3x 2-56 pins',
+      name: 'Pins',
+      massComponentType: 'shearpin',
+      pinCount: 3,
       ...at('top', offset),
     });
     const tree = (...more: object[]) => rocket(nose, tube('t1', [chute('c'), coupler('k'), ...more]), tube('t2'));
     expect(opened(tree(), 'c')).toEqual(['nose']);
     expect(opened(tree(pins(0.29)), 'c')).toEqual(['t1']);
     expect(opened(tree(pins(0.01)), 'c')).toEqual(['nose']);
+    // A name is not read: a plain mass object called for pins holds nothing.
+    const named = { id: 'pins', type: 'masscomponent', name: '3x 2-56 pins', ...at('top', 0.29) };
+    expect(opened(tree(named), 'c')).toEqual(['nose']);
   });
 
   it('is none with the bay already open to the air', () => {

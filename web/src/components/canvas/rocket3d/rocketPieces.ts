@@ -27,6 +27,13 @@ import { withKernelEnds } from '../../../services/design/autoRadius';
 import { railButtonSize } from './railButton';
 import { fairingEnds } from '../../../tree/fairingEnds';
 import { MASS_OBJECT_TYPES } from '../../../tree/componentKinds';
+import {
+  isShearPins,
+  PIN_DIAMETER_M,
+  pinCountOf,
+  pinRingDiameter,
+  pinSizeOf,
+} from '../../../services/flight/ejectionBay';
 
 /** Rocket axis = +X (nose tip at x=0, aft increasing), matching the engine. */
 
@@ -580,6 +587,43 @@ function addPacked(b: PieceBuild, child: ComponentNode, { pStart, pLen, pRadius,
   addChildren(b, { parent: child, pStart: start, pLen: length, pRadius: radius, xform: offsetXform(off, xform) });
 }
 
+/**
+ * A pan-head screw along +Y, its head sitting on y = 0 and its shank going in: the head 1.8 diameters across and 0.6
+ * tall, the shank 3 diameters long.
+ */
+function pinGeometry(d: number): THREE.BufferGeometry {
+  const head = new THREE.CylinderGeometry(0.9 * d, 0.9 * d, 0.6 * d, 16).translate(0, 0.3 * d, 0);
+  const shank = new THREE.CylinderGeometry(d / 2, d / 2, 3 * d, 12).translate(0, -1.5 * d, 0);
+  return mergeGeometries([head, shank]);
+}
+
+/**
+ * A shear pin object is drawn as its pins, not as a packed lump: spaced evenly around its ring at the object's middle,
+ * the first at the object's radial direction.
+ */
+function addShearPins(b: PieceBuild, child: ComponentNode, at: PieceParent) {
+  const length = partLength(child);
+  const station = axialStart(child, length, at.pStart, at.pLen) + length / 2;
+  const count = pinCountOf(child);
+  const R = pinRingDiameter(b.tree, child) / 2 || surfaceAt(at, station);
+  if (!(count > 0) || !(R > 0)) return;
+  const d = PIN_DIAMETER_M[pinSizeOf(child)];
+  const first = num(child, 'radialDirection', 0);
+  b.maxR = Math.max(b.maxR, R + 0.6 * d);
+  for (let i = 0; i < count; i++) {
+    const ang = first + (2 * Math.PI * i) / count;
+    place(
+      b,
+      `pin${b.k++}`,
+      pinGeometry(d),
+      nodeLooks(child, b.palette),
+      [station, R * Math.cos(ang), R * Math.sin(ang)],
+      [ang, 0, 0],
+      at.xform,
+    );
+  }
+}
+
 function addChildren(b: PieceBuild, at: PieceParent) {
   for (const child of (at.parent.children ?? []).flatMap(lineInstances)) {
     b.curId = child.id;
@@ -590,6 +634,7 @@ function addChildren(b: PieceBuild, at: PieceParent) {
     else if (child.type === 'railbutton') addRailButton(b, child, at);
     else if (child.type === 'innertube') addInnerTube(b, child, at);
     else if (isAssembly(child.type)) addAssembly(b, child, at);
+    else if (isShearPins(child)) addShearPins(b, child, at);
     else if (DISC_TYPES.has(child.type)) addDisc(b, child, at);
     else if (PACKED_TYPES.has(child.type)) addPacked(b, child, at);
   }

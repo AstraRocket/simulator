@@ -5,6 +5,7 @@
 // The loader is ../astra/; the kernel it loads is engine-astra's release, pinned in package.json.
 import { loadKernel, type AstraKernel } from '../astra/kernel';
 import { withoutNoneSections } from '../noneSection';
+import { withEngineMassTypes } from '../appMassTypes';
 import { AstraKernelUnavailable, astraHelpers, buildAstraDesign, type AstraDesign } from '../astra/design';
 import type { EngineBackend, EngineDesign } from '../contract';
 import type { AeroModelId, BatchRequest, BatchSummary } from '../types';
@@ -153,7 +154,7 @@ export const astraBackend: EngineBackend = {
   },
   build: (tree) => {
     // The kernel is read at each call, so a design built before a trap flies on the kernel loaded after it.
-    const design = buildAstraDesign(withoutNoneSections(tree), {
+    const design = buildAstraDesign(withEngineMassTypes(withoutNoneSections(tree)), {
       get kernel() {
         return loaded;
       },

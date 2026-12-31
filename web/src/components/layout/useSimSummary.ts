@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, selectActive, configOf } from '../../state/store';
 import { useFlightHeld } from '../common/useFlightHeld';
 import { configLabel } from '../../services/flight/flightConfigs';
+import { highestRecordedOnly } from '../../services/flight/flightEvents';
 import { isOutdated, simStatus } from '../../services/flight/simulations';
 import { designBlocker } from '../../services/flight/runnability';
 import { useUnits } from '../../prefs/useUnits';
@@ -61,6 +62,8 @@ export function useSimSummary(info: StaticInfo) {
     configName: (c: typeof config) => configLabel(tree, c) || t('configs.noMotors'),
     setConfig: (configId: string) => setSimConfig(sim.id, configId),
     flight,
+    // A flight cut off on the way up has a highest recorded point, not an apogee.
+    flightLabel: t(sim.result && highestRecordedOnly(sim.result) ? 'sim.highestRecorded' : 'sim.apogee'),
     runLabel: busy ? t('summary.stop') : t('summary.run'),
     runTitle: busy ? t('sim.cancel') : (held ?? t('summary.runTitle', { name: sim.name })),
     onRun: () => (busy ? cancelRun() : runSims([sim.id])),

@@ -26,6 +26,9 @@ import {
   thicknessXml,
 } from './exportParts';
 import { stageFileName } from '../../design/orkTree';
+import { chargeLinkXml } from './orkCharges';
+import { PLAIN_MASS_TYPE, shearPinsXml } from './orkPins';
+import { isShearPins } from '../../flight/ejectionBay';
 import {
   KERNEL_DEFAULTS,
   KERNEL_DEPLOYMENT,
@@ -380,7 +383,11 @@ const writeMasscomponent: NodeWriter = (w, node, d) => {
   w.emit(d, packedRadiusXml(node, mc.radius));
   radialXml(w, d, node);
   w.emit(d, `<mass>${num(node, 'mass', mc.mass)}</mass>`);
-  w.emit(d, `<masscomponenttype>${escapeXml(str(node, 'massComponentType', 'masscomponent'))}</masscomponenttype>`);
+  // Desktop has no shear pin type: the file calls the part a plain mass component and the tag below says the rest.
+  const kind = isShearPins(node) ? PLAIN_MASS_TYPE : str(node, 'massComponentType', PLAIN_MASS_TYPE);
+  w.emit(d, `<masscomponenttype>${escapeXml(kind)}</masscomponenttype>`);
+  for (const [depth, line] of chargeLinkXml(node, w.fileId)) w.emit(d + depth, line);
+  for (const [depth, line] of shearPinsXml(node)) w.emit(d + depth, line);
 };
 
 /** No <radialdirection>: desktop suppresses it for assemblies. */
@@ -455,10 +462,15 @@ function emitNode(w: OrkWriter, node: ComponentNode, depth: number): void {
   w.emit(depth, `</${node.type}>`);
 }
 
-/** Meters; only when > 0 so a plain design round-trips exactly. A stage's or a parallel stage's. */
+/**
+ * Meters; only when > 0 so a plain design round-trips exactly. A stage's or a parallel stage's. A stage marked
+ * `nozzleOff` with no typed exit writes a 0, as mmrocket-sim does for "nozzle effects off".
+ */
 function nozzleXml(w: OrkWriter, depth: number, st: ComponentNode): void {
   if (typeof st['nozzleExitDiameter'] === 'number' && st['nozzleExitDiameter'] > 0) {
     w.emit(depth, `<nozzleexitdiameter>${st['nozzleExitDiameter']}</nozzleexitdiameter>`);
+  } else if (st['nozzleOff'] === true) {
+    w.emit(depth, '<nozzleexitdiameter>0</nozzleexitdiameter>');
   }
 }
 

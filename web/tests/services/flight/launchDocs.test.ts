@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { linkNamedCharges } from '../../../src/services/flight/chargeLegacy';
 import { certLevel, launchDocs, type LaunchDocs } from '../../../src/services/flight/launchDocs';
 import type { FlightConfig } from '../../../src/services/flight/flightConfigs';
 import type { LaunchConditions } from '../../../src/services/design/orkTree';
@@ -190,7 +191,26 @@ describe('the launch documents', () => {
       id: 'pods',
       type: 'parallelstage',
       name: 'Boosters',
-      children: [{ id: 'pod', type: 'bodytube', name: 'Pod', children: [charge('podCharge')] }],
+      children: [
+        {
+          id: 'pod',
+          type: 'bodytube',
+          name: 'Pod',
+          length: 0.3,
+          outerRadius: 0.02,
+          thickness: 0.001,
+          children: [
+            {
+              id: 'podChute',
+              type: 'parachute',
+              name: 'Pod chute',
+              length: 0.05,
+              position: { method: 'top', offset: 0.05 },
+            },
+            charge('podCharge'),
+          ],
+        },
+      ],
     };
     const withBooster = {
       name: 'R',
@@ -198,13 +218,14 @@ describe('the launch documents', () => {
         { ...sus, children: [{ ...body, children: [...(body.children ?? []), charge('bodyCharge')] }, booster] },
       ],
     } as unknown as RocketTree;
+    const linked = linkNamedCharges(withBooster);
     const docsWith = (grounded: string[]) =>
       launchDocs({
         designName: 'Rocket',
         simName: 'Sim 1',
         configName: 'Sustainer only',
         outdated: false,
-        tree: withBooster,
+        tree: linked,
         config: { id: 'c', motors: { body: { spec: motor(300, 8) } }, grounded } as unknown as FlightConfig,
         info,
         flight,

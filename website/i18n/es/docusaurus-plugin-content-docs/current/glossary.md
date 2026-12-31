@@ -43,7 +43,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Anulación de masa y de CG**: Sustituir la masa o el CG calculados de una pieza por los medidos, opcionalmente para todo su subárbol. _En la aplicación:_ la sección **Anulaciones**. Ver **Anulación**.
 
-**Apogeo**: El punto más alto de un vuelo. _En la aplicación:_ el recuadro **Apogeo** y el evento de vuelo `APOGEE`.
+**Apogeo**: El punto más alto de un vuelo. _En la aplicación:_ el recuadro **Apogeo** y el evento de vuelo `APOGEE`. Un vuelo que se detuvo mientras todavía subía no tiene ninguno, y su recuadro dice **Máxima registrada**.
 
 **Área y longitud de referencia**: El área y la longitud con las que se expresan los coeficientes aerodinámicos, tomadas ambas del diámetro del cuerpo. _En la aplicación:_ las columnas `Ar` y `Lr`. La longitud de referencia no es lo mismo que la **Longitud aerodinámica**.
 
@@ -341,7 +341,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Tipo de motor**: Qué clase de motor es: de un solo uso, recargable o híbrido. El **tipo de propelente** nombra lo que lleva dentro. Ambos vienen del catálogo de motores, no de tu diseño, y ninguno cambia la simulación: lo que vuela es la curva de empuje. _En la aplicación:_ los filtros y las filas de detalle del explorador de motores.
 
-**Tobera**: La garganta y la campana del motor, que aceleran los gases de escape. _En la aplicación:_ el diámetro de salida de la tobera de una etapa, cuando está definido (si no, la salida de tobera propia de un motor desde el selector de motores, o su salida publicada en el modelo MMRocket), reduce el arrastre de base mientras el motor empuja, y la vista Aero muestra entonces una curva de arrastre con motor.
+**Tobera**: La garganta y la campana del motor, que aceleran los gases de escape. _En la aplicación:_ el diámetro de salida de la tobera de una etapa, cuando está definido (si no, la salida de tobera propia de un motor desde el selector de motores, o su salida publicada en el modelo MMRocket), reduce el arrastre de base mientras el motor empuja, y la vista Aero muestra entonces una curva de arrastre con motor. **Sin tobera en el modelo MMRocket**, en una etapa, vuela los motores de esa etapa sin tobera en ese modelo.
 
 **Transición**: Una pieza cuyo diámetro cambia de un extremo al otro, uniendo tubos de tamaños distintos. Una que se estrecha en la cola es una **cola de bote**.
 
@@ -385,7 +385,7 @@ Usa el buscador de la parte superior de este sitio, o el buscador del diálogo *
 
 **Voladizo del motor**: Cuánto sobresale un motor del extremo de su soporte. _En la aplicación:_ **Sobresaliente del motor** en un soporte.
 
-**Volteo**: Bajar dando vueltas en lugar de con un dispositivo. Es más lento que un descenso balístico y es lo que hace un cohete sin dispositivo de recuperación. _En la aplicación:_ el evento de vuelo `TUMBLE`.
+**Volteo**: Bajar dando vueltas en lugar de con un dispositivo. Es más lento que un descenso balístico y es lo que hace un cohete sin dispositivo de recuperación. _En la aplicación:_ el evento de vuelo `TUMBLE`. En el [modelo MMRocket](./settings.md#flight-model) un cohete cuyo CP queda detrás de su CG incluso de costado no entra en volteo: baja de punta, y mucho más rápido.
 
 **Vuelo inercial**: La parte no propulsada de la subida, desde el fin de combustión hasta el apogeo.
 

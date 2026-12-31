@@ -70,4 +70,25 @@ describe('PublishedNozzleNote', () => {
     const { container } = renderWithProviders(<PublishedNozzleNote node={stage({ nozzleExitDiameter: 0.02 })} />);
     expect(container.textContent).toBe('');
   });
+
+  it('says a stage marked off flies no nozzle on the MMRocket model, in place of the exits', () => {
+    inUse.value = true;
+    motors.value = [spec({ nozzleExitDiameter: 0.012 })];
+    const { container } = renderWithProviders(<PublishedNozzleNote node={stage({ nozzleOff: true })} />);
+    expect(screen.getByText(/flies this stage's motors with no nozzle/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/set for this motor/);
+  });
+
+  it("leaves the mark out on OpenRocket's model, which does not read it", () => {
+    motors.value = [spec({ nozzleExitDiameter: 0.012 })];
+    renderWithProviders(<PublishedNozzleNote node={stage({ nozzleOff: true })} />);
+    expect(screen.getByText(/J350W: 12(\.0)? mm, set for this motor/)).toBeTruthy();
+  });
+
+  it('shows nothing for a stage marked off under a typed exit, which flies instead', () => {
+    inUse.value = true;
+    const node = stage({ nozzleOff: true, nozzleExitDiameter: 0.02 });
+    const { container } = renderWithProviders(<PublishedNozzleNote node={node} />);
+    expect(container.textContent).toBe('');
+  });
 });

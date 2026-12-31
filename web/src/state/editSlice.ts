@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand';
+import { withChargeRoles } from '../services/flight/recoveryCharges';
 import { scalePart, scaleRocket, type ScaleOptions, type ScaleScope } from '../services/design/scaleRocket';
 import type { RocketTree, ComponentNode, ComponentType as PartType } from '../engine/types';
 import { findNode } from '../tree/findParts';
@@ -145,10 +146,10 @@ export const createEditSlice =
       },
       applyTreeAction: (change) => {
         const origins = new Map<string, string>();
-        void commitTree(change(get().tree, origins), {}, origins);
+        void commitTree(withChargeRoles(change(get().tree, origins)), {}, origins);
       },
-      setStageDrogue: (stageId, deviceId) => commitTree(setStageDrogue(get().tree, stageId, deviceId)),
-      setStageMain: (stageId, deviceId) => commitTree(setStageMain(get().tree, stageId, deviceId)),
+      setStageDrogue: (stageId, deviceId) => commitTree(withChargeRoles(setStageDrogue(get().tree, stageId, deviceId))),
+      setStageMain: (stageId, deviceId) => commitTree(withChargeRoles(setStageMain(get().tree, stageId, deviceId))),
       removeSelected: () => {
         const { selectedId, tree } = get();
         if (!selectedId) return;

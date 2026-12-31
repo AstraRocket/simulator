@@ -12,6 +12,7 @@ export const DIALOG_SURFACES = {
   FinFlutterReadout: 1,
   FlightCsvDialog: 1,
   FlightPathExport: 1,
+  GroundTestDialog: 1,
   HelpDialog: 1,
   LocationsDialog: 1,
   MotorDashboard: 1,

@@ -74,7 +74,7 @@ function SummaryStrip({
   hidden: boolean;
 }) {
   const { t } = useTranslation();
-  const { sim, busy, blocked, stability, mass, config, configName, flight, runLabel, runTitle, onRun } =
+  const { sim, busy, blocked, stability, mass, config, configName, flight, flightLabel, runLabel, runTitle, onRun } =
     useSimSummary(info);
   const models = useRunAllModels(sim.id);
   return (
@@ -95,7 +95,7 @@ function SummaryStrip({
           </Cell>
         </>
       )}
-      <Cell label={t('sim.apogee')} compact={compact}>
+      <Cell label={flightLabel} compact={compact}>
         {flight}
       </Cell>
       <RunToggleButton

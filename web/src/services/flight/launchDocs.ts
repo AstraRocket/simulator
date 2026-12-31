@@ -49,6 +49,8 @@ export interface LaunchDocs {
   installedClass: string;
   certLevel: CertLevel;
   flight: FlightSummary | null;
+  /** The flight stopped while still climbing: its altitude is only the highest point recorded. */
+  highestRecorded: boolean;
   launch: Pick<LaunchConditions, 'launchRodLengthM' | 'launchRodAngleDeg' | 'windAverage'>;
   devices: LaunchDevice[];
   charges: ChargeRow[];
@@ -71,6 +73,7 @@ export interface LaunchDocsInput {
   config: FlightConfig;
   info: StaticInfo | null;
   flight: FlightSummary | null;
+  highestRecorded?: boolean;
   launch: LaunchConditions;
 }
 
@@ -139,6 +142,7 @@ export function launchDocs(input: LaunchDocsInput): LaunchDocs {
     installedClass: impulseClass(installedImpulseNs),
     certLevel: certLevel(installedImpulseNs),
     flight: input.flight,
+    highestRecorded: input.highestRecorded === true,
     launch: {
       launchRodLengthM: input.launch.launchRodLengthM,
       launchRodAngleDeg: input.launch.launchRodAngleDeg,

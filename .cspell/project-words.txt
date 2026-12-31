@@ -1,7 +1,7 @@
-# Project vocabulary: rocketry and aerodynamics terms, .ork XML element
-# names, library and vendor names, and code abbreviations. Add a word only
-# when it is genuinely ours, never to silence a real misspelling. Keep these
 # comment lines first and sort only the words below them.
+# names, library and vendor names, and code abbreviations. Add a word only
+# Project vocabulary: rocketry and aerodynamics terms, .ork XML element
+# when it is genuinely ours, never to silence a real misspelling. Keep these
 AABB
 aabbggrr
 absarc
@@ -92,6 +92,7 @@ cdfrontal
 cdylib
 centeringring
 Cesaroni
+chargelink
 checkcast
 chuteless
 classgraph
@@ -123,12 +124,12 @@ cordlengthauto
 coslat
 cosθ
 crmath
-Crêpe
 Croll
 crossflow
 crosshairs
 crossrange
 crosssection
+Crêpe
 CSFM
 Cside
 csize
@@ -219,11 +220,11 @@ extendedisa
 extensionid
 EXTMAX
 EXTMIN
-façade
 failureaccess
 fairingaftshape
 fairingforeshape
 fairingshape
+façade
 fbclid
 fcid
 fcpxml
@@ -267,8 +268,8 @@ Fric
 fshape
 fullwidth
 gainmap
-generationtime
 gefs
+generationtime
 geodeticmethod
 Geographics
 Geolocator
@@ -330,11 +331,13 @@ instanceseparation
 instantiator
 INSUNITS
 interp
+isbackupunit
 isdrogue
 isflipped
 isignored
 isize
 ismain
+ismotorbackup
 istack
 Itot
 jakarta
@@ -353,7 +356,6 @@ JPMS
 jvmsemantics
 Kalman
 Karman
-Kármán
 Kevlars
 killable
 kitbash
@@ -364,6 +366,7 @@ kitpartnumber
 KOSDON
 Kuker
 Kutta
+Kármán
 landingdispersion
 languagedetector
 launchaltitude
@@ -736,6 +739,7 @@ unfloored
 unflyable
 unindexed
 unioned
+unitrole
 unittype
 unixtime
 unlistable
@@ -800,3 +804,5 @@ zenrockets
 zoomable
 Русский
 Сохранено
+shearpin
+ringdiameter

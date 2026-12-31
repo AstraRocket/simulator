@@ -37,7 +37,6 @@ export default function App() {
   useBayBackup();
   const { t } = useTranslation();
   const tab = useWorkspaceStore((s) => s.tab);
-  const configsTab = useWorkspaceStore((s) => s.configsTab);
 
   // The center pane stays mounted across Design/Results: remounting the canvases would re-run the engine.
   const onCenter = tab === 'design' || tab === 'results';
@@ -91,7 +90,7 @@ export default function App() {
           <ConfigsPane />
         </TabSection>
 
-        {desktop && tab === 'configs' && configsTab !== 'bays' && (
+        {desktop && tab === 'configs' && (
           <RightColumn split={side} style={sideStyle}>
             <ConfigEditor />
           </RightColumn>

@@ -123,6 +123,7 @@ const NOT_REPORTED: Record<string, string> = {
   airfoilTeDiamond: 'a RASAero section chamfer, read with its section',
   finLeRadius: 'a RASAero section leading edge, read with its section',
   nozzleExitDiameter: 'applied to each motor of the stage; the .ork field coverage and flights hold it',
+  nozzleOff: "the MMRocket model's alone; astraPublishedNozzle.kernel.test flies it",
 };
 
 const NOSE: ComponentNode = {

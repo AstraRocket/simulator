@@ -53,7 +53,7 @@ describe('the simple rocket', () => {
     expect(f.optimumDelay).not.toBeNull();
     // The few centimeters are Earth's rotation; past apogee the chuteless rocket tumbles.
     const s = result.series as unknown as Record<string, number[]>;
-    const climb = s.time!.filter((t) => t <= f.timeToApogee).length;
+    const climb = s.time!.filter((t) => t <= f.timeToApogee!).length;
     expect(climb).toBeGreaterThan(0);
     for (let i = 0; i < climb; i++) expect(Math.hypot(s.Px![i]!, s.Py![i]!)).toBeLessThan(0.5);
   });
@@ -125,7 +125,7 @@ describe('the simple rocket under a parachute', () => {
     expect((result.warnings ?? []).map((w) => w.key)).not.toContain('NO_RECOVERY_DEVICE');
     const f = simpleFigures(result, true);
     expect(f.deployVelocity).not.toBeNull();
-    expect(f.flightTime!).toBeGreaterThan(f.timeToApogee);
+    expect(f.flightTime!).toBeGreaterThan(f.timeToApogee!);
     expect(f.landingVelocity!).toBeCloseTo(MAIN_BAND.target, 0);
   });
 

@@ -361,13 +361,29 @@ describe('report lengths', () => {
 });
 
 describe('the design CSV recovery charges', () => {
-  it('writes each role primary, backup and bay, with a missing backup as a blank value', () => {
+  it('writes each role primary, backup, their altimeters and bay, with a missing one as a blank value', () => {
     const csv = buildDesignCsv(
       {
         ...model,
         charges: [
-          { role: 'drogue', tubeId: 'lower', tubeName: 'Lower', primaryKg: 0.0008, backupKg: null },
-          { role: 'main', tubeId: 'upper', tubeName: 'Upper', primaryKg: 0.0012, backupKg: 0.0018 },
+          {
+            role: 'drogue',
+            tubeId: 'lower',
+            tubeName: 'Lower',
+            primaryKg: 0.0008,
+            backupKg: null,
+            primaryAltimeter: null,
+            backupAltimeter: null,
+          },
+          {
+            role: 'main',
+            tubeId: 'upper',
+            tubeName: 'Upper',
+            primaryKg: 0.0012,
+            backupKg: 0.0018,
+            primaryAltimeter: 'RRC3',
+            backupAltimeter: null,
+          },
         ],
       },
       METRIC_UNITS,
@@ -375,10 +391,14 @@ describe('the design CSV recovery charges', () => {
     const rows = csv.split('\r\n').filter((l) => l.startsWith('Recovery charges'));
     expect(rows).toEqual([
       'Recovery charges,Drogue charge,0.8,g',
+      'Recovery charges,Drogue charge altimeter,,',
       'Recovery charges,Drogue backup charge,,g',
+      'Recovery charges,Drogue backup charge altimeter,,',
       'Recovery charges,Drogue charge bay,Lower,',
       'Recovery charges,Main charge,1.2,g',
+      'Recovery charges,Main charge altimeter,RRC3,',
       'Recovery charges,Main backup charge,1.8,g',
+      'Recovery charges,Main backup charge altimeter,,',
       'Recovery charges,Main charge bay,Upper,',
     ]);
   });
@@ -388,8 +408,24 @@ describe('the design CSV recovery charges', () => {
       {
         ...model,
         charges: [
-          { role: 'main', tubeId: 'a', tubeName: 'Upper', primaryKg: 0.004, backupKg: 0.0045 },
-          { role: 'main', tubeId: 'b', tubeName: 'Main', primaryKg: 0.005, backupKg: 0.0055 },
+          {
+            role: 'main',
+            tubeId: 'a',
+            tubeName: 'Upper',
+            primaryKg: 0.004,
+            backupKg: 0.0045,
+            primaryAltimeter: null,
+            backupAltimeter: null,
+          },
+          {
+            role: 'main',
+            tubeId: 'b',
+            tubeName: 'Main',
+            primaryKg: 0.005,
+            backupKg: 0.0055,
+            primaryAltimeter: null,
+            backupAltimeter: null,
+          },
         ],
       },
       METRIC_UNITS,
@@ -397,10 +433,14 @@ describe('the design CSV recovery charges', () => {
     const rows = csv.split('\r\n').filter((l) => l.startsWith('Recovery charges'));
     expect(rows).toEqual([
       'Recovery charges,Main charge (Upper),4,g',
+      'Recovery charges,Main charge altimeter (Upper),,',
       'Recovery charges,Main backup charge (Upper),4.5,g',
+      'Recovery charges,Main backup charge altimeter (Upper),,',
       'Recovery charges,Main charge bay (Upper),Upper,',
       'Recovery charges,Main charge (Main),5,g',
+      'Recovery charges,Main charge altimeter (Main),,',
       'Recovery charges,Main backup charge (Main),5.5,g',
+      'Recovery charges,Main backup charge altimeter (Main),,',
       'Recovery charges,Main charge bay (Main),Main,',
     ]);
   });
@@ -417,8 +457,19 @@ describe('the design CSV recovery charges', () => {
             stageName: 'Sustainer',
             primaryKg: 0.004,
             backupKg: null,
+            primaryAltimeter: null,
+            backupAltimeter: null,
           },
-          { role: 'main', tubeId: 'b', tubeName: 'Body tube', stageName: 'Booster', primaryKg: 0.005, backupKg: null },
+          {
+            role: 'main',
+            tubeId: 'b',
+            tubeName: 'Body tube',
+            stageName: 'Booster',
+            primaryKg: 0.005,
+            backupKg: null,
+            primaryAltimeter: null,
+            backupAltimeter: null,
+          },
         ],
       },
       METRIC_UNITS,

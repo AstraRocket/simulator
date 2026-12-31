@@ -86,16 +86,47 @@ export function seriesAtEvent(
   return t == null ? null : finiteOr(seriesAt(result.series, key, t), null);
 }
 
-/** The summary figures a motor guide row reads; the descent ones are null when the flight has none. */
+/**
+ * Whether the sustainer was still climbing when the flight stopped (Max sim time, or an abort): it never hit the
+ * ground and its last recorded altitude is above every one before it. The summary's maximum altitude is then only
+ * the highest point recorded, not an apogee, whether or not an earlier peak raised an APOGEE event.
+ */
+export function highestRecordedOnly(result: FlightResult): boolean {
+  const branch = flightBranches(result)[0];
+  const events = branch?.events ?? result.events;
+  if (eventTime(events, 'GROUND_HIT') != null) return false;
+  const altitude = (branch?.series ?? result.series)?.altitude;
+  if (!Array.isArray(altitude)) return false;
+  let last = altitude.length - 1;
+  while (last >= 0 && !Number.isFinite(altitude[last] ?? NaN)) last--;
+  if (last < 1) return false;
+  const top = altitude[last]!;
+  for (let i = 0; i < last; i++) {
+    const a = altitude[i];
+    if (a != null && a >= top) return false;
+  }
+  return true;
+}
+
+/** s: the summary's time to apogee, or null for a flight that stopped while still climbing. */
+export const timeToApogeeOf = (result: FlightResult): number | null =>
+  highestRecordedOnly(result) ? null : result.summary.timeToApogee;
+
+/**
+ * The summary figures a motor guide row reads; the descent ones are null when the flight has none, and the time to
+ * apogee when the flight stopped while still climbing (`highestRecorded`).
+ */
 export function summaryFigures(result: FlightResult) {
   const s = result.summary;
+  const highestRecorded = highestRecordedOnly(result);
   return {
+    highestRecorded,
     railExit: s.launchRodVelocity,
     apogee: s.maxAltitude,
     maxVelocity: s.maxVelocity,
     maxAcceleration: s.maxAcceleration,
     maxMach: s.maxMachNumber,
-    timeToApogee: s.timeToApogee,
+    timeToApogee: highestRecorded ? null : s.timeToApogee,
     optimumDelay: finiteOr(s.optimumDelay, null),
     deployVelocity: finiteOr(s.deploymentVelocity, null),
     landingVelocity: finiteOr(s.groundHitVelocity, null),
@@ -120,17 +151,21 @@ export function dynamicPressure(series: FlightSeries | undefined): (number | nul
   });
 }
 
-// Not the ejection charge: a booster's charge lands in the sustainer branch before separation.
+/**
+ * s: where forward flight ends. The first recovery deployment; without one, the later of the first apogee and the
+ * highest recorded point, so a motor that lights after the first peak and carries the rocket higher is still covered.
+ * Not the ejection charge: a booster's charge lands in the sustainer branch before separation.
+ */
 export function forwardFlightEnd(result: {
   events: readonly { type: string; time: number }[];
   summary?: { timeToApogee?: number };
 }): number {
-  return (
-    eventTime(result.events, 'RECOVERY_DEVICE_DEPLOYMENT') ??
-    eventTime(result.events, 'APOGEE') ??
-    result.summary?.timeToApogee ??
-    Infinity
-  );
+  const deployed = eventTime(result.events, 'RECOVERY_DEVICE_DEPLOYMENT');
+  if (deployed != null) return deployed;
+  const apogee = eventTime(result.events, 'APOGEE');
+  const peak = result.summary?.timeToApogee;
+  const ends = [apogee, peak].filter((v): v is number => v != null && Number.isFinite(v));
+  return ends.length ? Math.max(...ends) : Infinity;
 }
 
 /** Pa·rad. */

@@ -40,9 +40,12 @@ export function writeMotorsSection(p: PdfPage, model: ReportModel): void {
 function writeFlightSummary(p: PdfPage, flight: NonNullable<MotorConfig['flight']>): void {
   const { t } = p;
   kvGrid(p, [
-    [t('report.altitude'), q(p, 'distance', flight.maxAltitude, 0)],
+    [t(flight.highestRecorded ? 'sim.highestRecorded' : 'report.altitude'), q(p, 'distance', flight.maxAltitude, 0)],
     [t('report.flightTime'), withFixedUnit(flight.flightTime, t('units.second'))],
-    [t('report.timeToApogee'), withFixedUnit(flight.timeToApogee, t('units.second'))],
+    [
+      t('report.timeToApogee'),
+      flight.highestRecorded ? NO_VALUE : withFixedUnit(flight.timeToApogee, t('units.second')),
+    ],
     [t('report.velOffRod'), q(p, 'velocity', flight.launchRodVelocity)],
     [t('report.maxVel'), q(p, 'velocity', flight.maxVelocity, 0)],
     [t('report.velDeploy'), flight.deploymentVelocity != null ? q(p, 'velocity', flight.deploymentVelocity) : NO_VALUE],

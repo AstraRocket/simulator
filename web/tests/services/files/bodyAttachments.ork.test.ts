@@ -108,6 +108,37 @@ describe("mmrocket-sim's parts in an .ork", () => {
     };
     expect(find(roundTrip(tree([], [booster])), 'parallelstage')?.['nozzleExitDiameter']).toBe(0.012);
   });
+
+  it("reads back a booster marked nozzle off, written as mmrocket-sim's exit of 0", () => {
+    const booster: ComponentNode = {
+      type: 'parallelstage',
+      id: 'b',
+      name: 'Booster',
+      instanceCount: 2,
+      radiusOffset: 0.03,
+      nozzleOff: true,
+      children: [{ type: 'bodytube', id: 'bt', name: 'Pod', length: 0.1, outerRadius: 0.01, thickness: 0.001 }],
+    };
+    const back = find(roundTrip(tree([], [booster])), 'parallelstage');
+    expect(back?.['nozzleOff']).toBe(true);
+    expect(back?.['nozzleExitDiameter']).toBeUndefined();
+  });
+
+  it('writes a typed exit, not the 0, for a booster with both', () => {
+    const booster: ComponentNode = {
+      type: 'parallelstage',
+      id: 'b',
+      name: 'Booster',
+      instanceCount: 2,
+      radiusOffset: 0.03,
+      nozzleOff: true,
+      nozzleExitDiameter: 0.012,
+      children: [{ type: 'bodytube', id: 'bt', name: 'Pod', length: 0.1, outerRadius: 0.01, thickness: 0.001 }],
+    };
+    const back = find(roundTrip(tree([], [booster])), 'parallelstage');
+    expect(back?.['nozzleExitDiameter']).toBe(0.012);
+    expect(back?.['nozzleOff']).toBeUndefined();
+  });
 });
 
 describe('a fairing saved with only the older single shape', () => {

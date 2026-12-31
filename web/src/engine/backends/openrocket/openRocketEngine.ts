@@ -8,6 +8,7 @@ import type { CustomExpression, ExpressionFault } from '../../../services/flight
 import { curveProblem } from '../../../services/motors/motorCurve';
 import { AstraOnlyOptionError, refuseAstraOnlyOptions } from '../../astraOnly';
 import { withoutNoneSections } from '../../noneSection';
+import { withEngineMassTypes } from '../../appMassTypes';
 import { withoutProtuberances } from '../../protuberances';
 import type { EngineDesign, EngineLoadStatus } from '../../contract';
 import {
@@ -320,7 +321,7 @@ export class OpenRocketDesign implements EngineDesign {
 
   static buildTree(tree: RocketTree): OpenRocketDesign {
     const handle = callEngine('buildRocket', () =>
-      eng().buildRocket(JSON.stringify(withoutNoneSections(withoutProtuberances(tree)))),
+      eng().buildRocket(JSON.stringify(withEngineMassTypes(withoutNoneSections(withoutProtuberances(tree))))),
     );
     const design = new OpenRocketDesign(handle);
     if (rogersKbf) design.setRogersKbf(true);

@@ -15,7 +15,8 @@ const ownExit = (spec: MotorSpec): number | null =>
 /**
  * Under a blank stage nozzle exit: the exit each of the stage's motors flies instead, so a filled-in number is never
  * mistaken for one the user typed. A motor's own exit (the motor dialog's, or the file's) flies on any model; without
- * one, the MMRocket model on Astra flies the maker's published exit, and whose it is is named.
+ * one, the MMRocket model on Astra flies the maker's published exit, and whose it is is named. A stage marked
+ * `nozzleOff` flies none of them on the MMRocket model, and the note says so.
  */
 export function PublishedNozzleNote({ node }: { node: ComponentNode }) {
   const { t } = useTranslation();
@@ -25,12 +26,20 @@ export function PublishedNozzleNote({ node }: { node: ComponentNode }) {
   const inUse = useMmrocketInUse();
   const typed = typeof node.nozzleExitDiameter === 'number' && node.nozzleExitDiameter > 0;
   if (typed) return null;
+  const noteClass = 'mt-1 space-y-0.5 text-[11px] leading-snug text-ink-faint';
+  if (inUse && node.nozzleOff === true) {
+    return (
+      <div className={noteClass}>
+        <p>{t('prop.nozzleOffNote')}</p>
+      </div>
+    );
+  }
   const motors = stageNozzleMotors(tree, config, node);
   const anyOwn = motors.some((spec) => ownExit(spec) !== null);
   if (!motors.length || (!inUse && !anyOwn)) return null;
   const hint = !anyOwn ? 'prop.publishedNozzleHint' : inUse ? 'prop.ownNozzleHintMmrocket' : 'prop.ownNozzleHint';
   return (
-    <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-ink-faint">
+    <div className={noteClass}>
       <p>{t(hint)}</p>
       <ul className="list-disc pl-4">
         {motors.map((spec, i) => {

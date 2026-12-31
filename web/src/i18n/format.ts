@@ -107,12 +107,46 @@ export function stageLabel(
   return (isDefaultComponentName(own) ? '' : own) || t('flight.stageN', { n: index + 1 });
 }
 
+type Role = 'drogue' | 'main';
+
+/**
+ * A name with its recovery marks after it, as "Quantum (backup)", "Charge (drogue)" or "Charge (main, backup)"; the
+ * name alone with neither mark.
+ */
+export function backupNamed(
+  t: (key: string, opts?: Record<string, unknown>) => string,
+  name: string,
+  backup: boolean | undefined,
+  role?: Role | null,
+): string {
+  if (role) return t(backup ? `prop.suffix_${role}Backup` : `prop.suffix_${role}`, { name });
+  return backup ? t('prop.backupSuffix', { name }) : name;
+}
+
+// The marks of `recoveryCharges.ts`, read here by key so the label needs nothing from the services.
+function partMarks(part: { type: string }): { backup: boolean; role: Role | null } {
+  const node = part as Record<string, unknown>;
+  const kind = part.type === 'masscomponent' ? node['massComponentType'] : null;
+  const charge = kind === 'deploymentcharge';
+  if (!charge && kind !== 'altimeter' && kind !== 'flightcomputer') return { backup: false, role: null };
+  const role = node[charge ? 'chargeRole' : 'unitRole'];
+  return {
+    backup: charge ? node['chargeOrder'] === 'backup' : node['backupUnit'] === true,
+    role: role === 'drogue' || role === 'main' ? role : null,
+  };
+}
+
+/**
+ * An altimeter, flight computer or charge is shown with its backup mark and its drogue or main tag after its name; the
+ * name is not changed.
+ */
 export function partLabel(
   t: (key: string, opts?: Record<string, unknown>) => string,
   node: { name?: unknown; type: string },
 ): string {
   const own = typeof node.name === 'string' ? node.name.trim() : '';
-  return own || t(`part.${node.type}`, { defaultValue: node.type });
+  const { backup, role } = partMarks(node);
+  return backupNamed(t, own || t(`part.${node.type}`, { defaultValue: node.type }), backup, role);
 }
 
 /** `stageName` is '' for an unnamed stage and undefined for a part outside any stage. */

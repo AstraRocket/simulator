@@ -7,7 +7,13 @@ import { fmtDegrees, qAlphaUnit, useUnits } from '../../prefs/useUnits';
 import { NO_VALUE } from '../../i18n/noValue';
 import { degToRad, unitScope } from '../../prefs/units';
 import type { FlightResult } from '../../engine/api';
-import { flownDelay, landingSplit, landingVerdict, seriesAtEvent } from '../../services/flight/flightEvents';
+import {
+  flownDelay,
+  highestRecordedOnly,
+  landingSplit,
+  landingVerdict,
+  seriesAtEvent,
+} from '../../services/flight/flightEvents';
 import { stabilityTone, stabilityVerdictKey } from '../../services/flight/simReport';
 import { useSettings } from '../../state/useSettings';
 import { Stat } from '../common/Stat';
@@ -148,6 +154,8 @@ function FlightStats({ sim }: { sim: FlightResult }) {
   const delay = flownDelay(sim);
   const split = landingSplit(sim);
   const landed = landingVerdict(sim);
+  // A flight cut off on the way up has a highest recorded point, not an apogee.
+  const cutOff = highestRecordedOnly(sim);
   return (
     <>
       {s.optimumDelay != null && (
@@ -159,10 +167,15 @@ function FlightStats({ sim }: { sim: FlightResult }) {
           sub={delay != null ? t('sim.delayUsed', { delay: withFixedUnit(delay, t('units.second')) }) : undefined}
         />
       )}
-      <Stat card label={t('sim.toApogee')} value={fmtNum(s.timeToApogee, 1)} unit={t('units.second')} />
       <Stat
         card
-        label={t('sim.apogee')}
+        label={t('sim.toApogee')}
+        value={cutOff ? NO_VALUE : fmtNum(s.timeToApogee, 1)}
+        unit={cutOff ? undefined : t('units.second')}
+      />
+      <Stat
+        card
+        label={t(cutOff ? 'sim.highestRecorded' : 'sim.apogee')}
         value={apogee.fmt(s.maxAltitude)}
         unit={apogee.chip(t('sim.apogee'))}
         tone="text-accent-400"

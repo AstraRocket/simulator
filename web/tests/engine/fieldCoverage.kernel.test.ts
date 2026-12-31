@@ -60,6 +60,7 @@ const NO_STATIC_EFFECT: Record<string, string> = {
     ),
   ),
   'parallelstage.nozzleExitDiameter': 'power-on base drag and thrust, in flight only',
+  'parallelstage.nozzleOff': 'no nozzle on the MMRocket model, in flight only',
 };
 
 const TOP = new Set(['nosecone', 'transition', 'bodytube']);

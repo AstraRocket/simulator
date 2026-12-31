@@ -117,13 +117,15 @@ Under **Simulator options**:
   - A body tube ahead of an **in-line pod** takes no base drag where the pod's parts continue the body, and a motor lit after launch follows every point of its thrust curve.
   - A short, blunt nose's pressure drag gets RASAero's floor.
   - A fin set's **[RASAero fin section](./designing-a-rocket.md#rasaero-fin-sections)** sets its fin drag.
+  - A rocket that turns nose first even with the airflow broadside **does not tumble**. OpenRocket hands a rocket to the slow tumble descent once a high angle of attack has lasted, which in still air happens to every rocket just after apogee. On the MMRocket model, a rocket whose CP stays behind its CG even broadside, with no motor burning, gets no `TUMBLE` event and keeps flying. A nose-heavy rocket whose recovery never opens then comes down nose first and lands several times faster, which is the figure to plan around.
+  - A stage marked **[No nozzle on the MMRocket model](./designing-a-rocket.md)** flies its motors with no nozzle.
 
   The Design tab's CP and margin, the aero charts, flights, reports and the optimizer follow it on Astra, and the **Calculation method** row names it. The Benchtop does not. Each simulation can pick its own model in its options, or follow this one. The corrections were fitted to a few wind-tunnel models, not to your design, and a CP placed too far aft overstates how stable a rocket is, so treat a margin that only clears your minimum on the MMRocket model as not clearing it.
 
   Picking the MMRocket model marks every simulation that has already run as **outdated**. Going back to OpenRocket brings back the earlier results' status.
 
 - **Time step**: the integrator step size. Smaller is more accurate but slower.
-- **Max sim time**: a safety cap on simulated flight time, which ends a run that never lands. 1,200 s (20 minutes) by default and with no upper limit, as in desktop OpenRocket.
+- **Max sim time**: a safety cap on simulated flight time, which ends a run that never lands. 1,200 s (20 minutes) by default and with no upper limit, as in desktop OpenRocket. A flight it cuts off while the rocket is still climbing has no apogee: its results show **Highest recorded** in place of **Apogee**.
 - **Max angle step**: the most the rocket may rotate in one integration step. Smaller is more accurate through a fast pitch-over, and slower.
 - **Random seed**: fixes the wind/turbulence randomness so a run is reproducible; leave it unset for varied runs.
 - **Simulation method**: the integrator the flight steps with, **6-DOF Runge-Kutta 6** (the default) or **6-DOF Runge-Kutta 4** (desktop OpenRocket's default). RK6 is a higher-order step and slightly slower; the two usually agree closely. A simulation opened from a `.ork` keeps the method the file names, and one that names none (saved before desktop had RK6) flies RK4. Descent under a parachute and tumbling use their own steppers either way. Saved in the `.ork`; a desktop OpenRocket without RK6 flies RK4.

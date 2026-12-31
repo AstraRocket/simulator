@@ -197,6 +197,7 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
   { prefix: 'dragClass.', values: FIELD_OPTIONS('dragClass') },
   { prefix: 'finish.', values: FIELD_OPTIONS('finish') },
   { prefix: 'prop.lineStyle_', values: LINE_STYLES },
+  { prefix: 'prop.suffix_', values: ['drogue', 'drogueBackup', 'main', 'mainBackup'] },
   { prefix: 'massComponentType.', values: FIELD_OPTIONS('massComponentType') },
   { prefix: 'separationEvent.', values: FIELD_OPTIONS('separationEvent') },
   { prefix: 'radiusMethod.', values: FIELD_OPTIONS('radiusMethod') },

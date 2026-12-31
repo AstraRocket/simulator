@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { unitScope } from '../../prefs/units';
 import { NO_VALUE } from '../../i18n/noValue';
-import { stagePrefixed } from '../../i18n/format';
+import { backupNamed, stagePrefixed } from '../../i18n/format';
 import { useWorkspaceStore } from '../../state/store';
 import { chargeRows } from '../../services/flight/recoveryCharges';
 import { engineTree } from '../../services/design/engineTree';
@@ -17,7 +17,9 @@ export function RecoveryChargesCard() {
   const mass = useScopedUnit(unitScope('ejection', 'saved'), 'mass');
   if (!rows.length) return null;
 
-  const grams = (kg: number | null) => (kg == null ? NO_VALUE : mass.fmt(kg, 2));
+  const grams = (kg: number | null, motor?: boolean) =>
+    kg == null ? (motor ? t('charges.motorEjection') : NO_VALUE) : mass.fmt(kg, 2);
+  const wired = (name: string | null) => name != null && <div className="text-[11px] text-ink-muted">{name}</div>;
   return (
     <CardGroup title={t('charges.title')}>
       <table className="w-full text-xs">
@@ -44,8 +46,14 @@ export function RecoveryChargesCard() {
                 {t(`charges.role_${r.role}`)}
               </th>
               <td className="py-1 text-ink-soft">{stagePrefixed(t, r.stageName, r.tubeName || NO_VALUE)}</td>
-              <td className="py-1 text-right tabular-nums text-ink">{grams(r.primaryKg)}</td>
-              <td className="py-1 text-right tabular-nums text-ink">{grams(r.backupKg)}</td>
+              <td className="py-1 text-right tabular-nums text-ink">
+                {grams(r.primaryKg, r.primaryMotor)}
+                {wired(r.primaryAltimeter ? backupNamed(t, r.primaryAltimeter, r.primaryAltimeterBackup) : null)}
+              </td>
+              <td className="py-1 text-right tabular-nums text-ink">
+                {grams(r.backupKg, r.backupMotor)}
+                {wired(r.backupAltimeter ? backupNamed(t, r.backupAltimeter, r.backupAltimeterBackup) : null)}
+              </td>
             </tr>
           ))}
         </tbody>

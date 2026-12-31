@@ -101,6 +101,13 @@ export function buildDesignCsv(model: ReportModel, units: UnitSelection): string
         kg == null ? '' : fig('mass', units.mass, kg),
         units.mass,
       );
+      // Blank for a charge wired to none, so every file has every field.
+      push(
+        'Recovery charges',
+        field(`${chargeName(r.role, backup)} altimeter`),
+        (backup ? r.backupAltimeter : r.primaryAltimeter) ?? '',
+        '',
+      );
     }
     push('Recovery charges', field(`${chargeName(r.role, false)} bay`), where(r.stageName, r.tubeName), '');
   }

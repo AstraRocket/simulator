@@ -967,6 +967,20 @@ const DIALOG_SCANS: Record<DialogSurface, Scan[]> = {
       },
     },
   ],
+  GroundTestDialog: [
+    {
+      name: 'Ground test',
+      open: async (page) => {
+        await openTab(page, 'Configurations');
+        await page
+          .getByRole('navigation', { name: 'Flight configurations' })
+          .getByRole('button', { name: CONFIGS.bays, exact: true })
+          .click();
+        await page.getByRole('button', { name: 'Log a ground test' }).first().click();
+        await dialogOpen(page, 'Log a ground test');
+      },
+    },
+  ],
   FlightPathExport: [
     {
       name: 'Flight path export',

@@ -10,6 +10,7 @@ import {
   rangeAt,
   eventTime,
   forwardFlightEnd,
+  highestRecordedOnly,
   maxQ,
   maxQAlpha,
   maxRollRate,
@@ -17,6 +18,8 @@ import {
   resonanceFigures,
   rollPitchRatio,
   seriesAtEvent,
+  summaryFigures,
+  timeToApogeeOf,
 } from '../../../src/services/flight/flightEvents';
 import { MAX_Q } from '../../../src/services/flight/eventNames';
 
@@ -211,6 +214,30 @@ describe('q·α and roll rate', () => {
     expect(forwardFlightEnd({ events: [] })).toBe(Infinity);
   });
 
+  it('covers a second climb: without a deployment, forward flight runs to the highest recorded point', () => {
+    // A motor lit after the first peak carries the rocket higher; the kernel raises APOGEE only once.
+    const climbedAgain = { events: [{ type: 'APOGEE', time: 8 }], summary: { timeToApogee: 21 } };
+    expect(forwardFlightEnd(climbedAgain)).toBe(21);
+    // The highest row comes just before the event in an ordinary flight, so the event still ends it.
+    expect(forwardFlightEnd({ events: [{ type: 'APOGEE', time: 8 }], summary: { timeToApogee: 7.9 } })).toBe(8);
+    expect(forwardFlightEnd({ events: [{ type: 'APOGEE', time: 8 }], summary: { timeToApogee: NaN } })).toBe(8);
+    // A deployment still ends it, even with a later peak.
+    expect(
+      forwardFlightEnd({
+        events: [
+          { type: 'APOGEE', time: 8 },
+          { type: 'RECOVERY_DEVICE_DEPLOYMENT', time: 9 },
+        ],
+        summary: { timeToApogee: 21 },
+      }),
+    ).toBe(9);
+    const qa = series({ ρ: [1, 1, 1, 1], Vs: [340, 340, 340, 340], aoa: [0, 0.1, 0.1, 0.5] });
+    expect(maxQAlpha(qa, forwardFlightEnd({ events: [{ type: 'APOGEE', time: 1 }] }))?.time).toBe(1);
+    expect(
+      maxQAlpha(qa, forwardFlightEnd({ events: [{ type: 'APOGEE', time: 1 }], summary: { timeToApogee: 3 } }))?.time,
+    ).toBe(3);
+  });
+
   it('does not end forward flight at a booster charge before the sustainer burns', () => {
     // The booster's 0 s charge lands in the sustainer branch at booster burnout.
     const staged = {
@@ -348,6 +375,52 @@ describe('landingSplit', () => {
   it('is null without a vertical velocity or a landing', () => {
     expect(landingSplit(landed({}))).toBeNull();
     expect(landingSplit(result({ series: series({ Vz: [0, 0, 0, -5] }) }))).toBeNull();
+  });
+});
+
+describe('a flight that stopped while still climbing', () => {
+  const apogee = { type: 'APOGEE', time: 2 };
+  const landing = { type: 'GROUND_HIT', time: 3 };
+
+  it('is one whose last recorded height is its highest, with or without an earlier apogee', () => {
+    // Cut off on the way up, before any apogee.
+    expect(highestRecordedOnly(result({ events: [] }))).toBe(true);
+    // A first peak, then a second climb the time limit cut off.
+    const again = series({ time: [0, 1, 2, 3, 4], altitude: [0, 200, 150, 180, 260] });
+    expect(highestRecordedOnly(result({ events: [apogee] as never, series: again }))).toBe(true);
+  });
+
+  it('is not one that peaked, landed, never left the pad or recorded no heights', () => {
+    const peaked = series({ altitude: [0, 200, 300, 250] });
+    expect(highestRecordedOnly(result({ events: [apogee] as never, series: peaked }))).toBe(false);
+    // Climbing again but back below the first peak when it stopped.
+    const lower = series({ time: [0, 1, 2, 3, 4], altitude: [0, 200, 150, 160, 180] });
+    expect(highestRecordedOnly(result({ events: [apogee] as never, series: lower }))).toBe(false);
+    expect(highestRecordedOnly(result({ events: [landing] as never }))).toBe(false);
+    expect(highestRecordedOnly(result({ series: series({ altitude: [0, 0, 0, 0] }) }))).toBe(false);
+    expect(highestRecordedOnly(result({ series: series({ altitude: [0] }) }))).toBe(false);
+    expect(highestRecordedOnly(result({ series: undefined as never }))).toBe(false);
+  });
+
+  it('reads the sustainer, not a booster that came down', () => {
+    const branches = [
+      { name: 'Sustainer', events: [], series: series() },
+      { name: 'Booster', events: [landing], series: series({ altitude: [0, 100, 50, 0] }) },
+    ];
+    expect(highestRecordedOnly(result({ events: [landing] as never, branches: branches as never }))).toBe(true);
+  });
+
+  it('has no time to apogee, in the summary figures either', () => {
+    const cut = result({ summary: { maxAltitude: 300, timeToApogee: 3 } as never });
+    expect(timeToApogeeOf(cut)).toBeNull();
+    expect(summaryFigures(cut)).toMatchObject({ highestRecorded: true, apogee: 300, timeToApogee: null });
+    const whole = result({
+      summary: { maxAltitude: 300, timeToApogee: 2 } as never,
+      events: [apogee] as never,
+      series: series({ altitude: [0, 200, 300, 250] }),
+    });
+    expect(timeToApogeeOf(whole)).toBe(2);
+    expect(summaryFigures(whole)).toMatchObject({ highestRecorded: false, apogee: 300, timeToApogee: 2 });
   });
 });
 

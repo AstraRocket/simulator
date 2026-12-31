@@ -17,6 +17,8 @@ import { takeDocumentMaterials } from './ork/docMaterials';
 import { readLaunchConditions } from './ork/importLaunch';
 import { readSimulations } from './ork/importSimulations';
 import { configNotes, ignoredNotes } from './ork/importNotes';
+import { resolveChargeLinks } from './ork/orkCharges';
+import { linkNamedCharges } from '../flight/chargeLegacy';
 import { keyedNote, noteList, type ImportNote } from './importNote';
 import { KeyedError, type Keyed } from '../../i18n/keyedError';
 
@@ -56,13 +58,16 @@ export function importOrk(data: ArrayBuffer | string): OrkImportResult {
     motors: {},
     motor: undefined,
     nodeCount: 0,
+    fileIds: new Map<string, string>(),
   };
 
   const simulations = readSimulations(doc);
 
   // Resolved now: downstream reads a plain radius, and an unresolved `auto` draws at a default.
   const read = syncAutoRadii({ name, components: readStages(ctx, stages) });
-  const components = settleImported(read, ctx.notes).components;
+  // Links first, while each part still has the id the reader gave it; then charges an older file tells only by name.
+  const linked = linkNamedCharges(resolveChargeLinks(settleImported(read, ctx.notes), ctx.fileIds ?? new Map()));
+  const components = linked.components;
   if (components.every((s) => (s.children ?? []).length === 0)) {
     throw new KeyedError('errors.file.noComponents');
   }

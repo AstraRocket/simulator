@@ -7,6 +7,7 @@ import {
   eventRows,
   flownDelay,
   landingSplit,
+  highestRecordedOnly,
   landingVerdict,
   seriesAtEvent,
   type EventRow,
@@ -153,8 +154,13 @@ function flightStats(sim: FlightResult, t: T, u: Units, ctx: SheetContext): Shee
     const value = sec(t, s.optimumDelay, 1);
     out.push({ label: t('sim.optDelay'), value: detail ? `${value} · ${detail}` : value, detail });
   }
-  out.push({ label: t('sim.toApogee'), value: sec(t, s.timeToApogee, 1) });
-  out.push({ label: t('sim.apogee'), value: u.at(unitScope('sim', 'apogee'), 'distance').fmtSym(s.maxAltitude) });
+  // A flight cut off on the way up has a highest recorded point, not an apogee.
+  const cutOff = highestRecordedOnly(sim);
+  out.push({ label: t('sim.toApogee'), value: cutOff ? NO_VALUE : sec(t, s.timeToApogee, 1) });
+  out.push({
+    label: t(cutOff ? 'sim.highestRecorded' : 'sim.apogee'),
+    value: u.at(unitScope('sim', 'apogee'), 'distance').fmtSym(s.maxAltitude),
+  });
   if (s.deploymentVelocity != null) {
     const verdict = deploymentVerdict(
       s.deploymentVelocity,

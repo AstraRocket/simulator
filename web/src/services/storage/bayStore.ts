@@ -6,6 +6,8 @@ import type { KeyValueStore } from './keyValueStore';
 import { nsKey } from './storageKeys';
 import { bodyTubeRadius, str } from '../../tree/nodeProps';
 import { partLength } from '../../tree/position';
+import { tubeRadii } from '../../tree/discGeometry';
+import { BAY_PARTS } from '../flight/ejectionBay';
 import { isRecord } from '../app/numbers';
 import { designNameOf } from '../app/appInfo';
 import { getDesignLibrary } from './designLibrary';
@@ -24,15 +26,19 @@ type BayCopy = Record<string, KeptBays>;
 // Default names repeat across designs, so a tube takes records only at the size they were kept for;
 // charges sized for one bay are wrong for another anyway.
 const sizeOf = (tube: ComponentNode): string =>
-  `${(bodyTubeRadius(tube) * 2000).toFixed(1)}x${(partLength(tube) * 1000).toFixed(1)}`;
+  `${((tube.type === 'bodytube' ? bodyTubeRadius(tube) : (tubeRadii(tube)?.outerR ?? 0)) * 2000).toFixed(1)}x${(partLength(tube) * 1000).toFixed(1)}`;
 
 // Not the part id: ids are new on every load.
 function tubeKey(index: number, tube: ComponentNode): string {
   return `${index}:${str(tube, 'name')}`;
 }
 
-const bodyTubes = (tree: RocketTree): ComponentNode[] =>
-  [...walkNodes(tree.components)].filter((n) => n.type === 'bodytube');
+// Body tubes first and in their own order: copies kept before a nose cone or transition could be a bay are keyed by
+// a body tube's place among the body tubes.
+const bodyTubes = (tree: RocketTree): ComponentNode[] => {
+  const parts = [...walkNodes(tree.components)].filter((n) => BAY_PARTS.has(n.type));
+  return [...parts.filter((n) => n.type === 'bodytube'), ...parts.filter((n) => n.type !== 'bodytube')];
+};
 
 export function bayCopyOf(tree: RocketTree): BayCopy {
   const out: BayCopy = {};

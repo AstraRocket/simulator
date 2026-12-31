@@ -220,9 +220,11 @@ export function SimulationsTable({
                         {t(cell.col.never)}
                       </Num>
                     );
+                  const note = r && v != null ? cell.col.note?.(s.result) : null;
                   return (
                     <Num key={id} className={dim}>
                       {v != null && Number.isFinite(v) ? cell.fmt(v) : null}
+                      {note && <span className="ml-1 text-[10px] text-warn-300">{t(note)}</span>}
                     </Num>
                   );
                 }
