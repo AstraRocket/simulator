@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../common/NumberInput';
 import { smallButton } from '../common/smallButton';
 import { useUnits } from '../../prefs/useUnits';
-import { partGlyph } from '../design/partGlyph';
+import { PartSymbol } from '../design/PartSymbol';
 import { rangeFloor, type OptParam } from '../../services/flight/optimizer/optParams';
 import type { ComponentNode, RocketTree } from '../../engine/types';
 import { numCls, PARAM_LABEL, paramName, paramUnit, show, useNodeNames } from './optimizerFigures';
@@ -143,7 +143,6 @@ function PartBranch({
   const id = node.id;
   const own = params.filter((p) => p.nodeId === id);
   const kids = node.children ?? [];
-  const { symbol, color } = partGlyph(node.type);
   const indent = (d: number) => ({ paddingLeft: 4 + d * 16 });
 
   const leaves = (d: number) =>
@@ -173,9 +172,7 @@ function PartBranch({
   return (
     <li>
       <div className="flex items-center gap-2 py-0.5 italic text-ink-faint" style={indent(depth)}>
-        <span className="w-4 shrink-0 text-center not-italic leading-none" style={{ color }} aria-hidden>
-          {symbol}
-        </span>
+        <PartSymbol node={node} className="not-italic" />
         <span className="truncate">{(id && nodeNames.get(id)) ?? t(`part.${node.type}`)}</span>
       </div>
       {(own.length > 0 || kids.length > 0) && (

@@ -67,6 +67,24 @@ Con **Despliegue dual**, el **Dispositivo principal** elige cuál de los demás 
 
 **Abre por**, en un paracaídas o una cinta, indica qué extremo de su bahía se separa en la [trayectoria de vuelo 3D](./views-and-analysis.md#flight-effects): **Automático**, **La parte delantera del compartimento**, **La parte trasera del compartimento** o **Nada (sigue cerrado)**. Automático lo deduce de las piezas que rodean el dispositivo. Solo cambia cómo se dibuja el vuelo, así que ningún resultado queda desactualizado. OpenRocket no tiene este ajuste, así que el `.ork` lo guarda en un elemento propio de la aplicación, que el escritorio pasa por alto.
 
+### Tipos de componente de masa {#mass-component-types}
+
+El **Tipo** de un componente de masa indica qué es, y cada tipo tiene su propio símbolo, el mismo en el árbol de componentes y en la vista lateral 2D:
+
+| Tipo                     | Símbolo                 |
+| ------------------------ | ----------------------- |
+| Altímetro                | Una esfera con aguja    |
+| Batería                  | Una pila                |
+| Carga de expulsión       | Un estallido            |
+| Carga útil               | Una caja                |
+| Componente de masa       | Un bote                 |
+| Herrajes de recuperación | Dos eslabones de cadena |
+| Localizador              | Un marcador de mapa     |
+| Ordenador de vuelo       | Un chip                 |
+| Pasadores de corte       | Un pasador              |
+
+La vista lateral muestra el símbolo cuando la pieza se ve lo bastante grande en pantalla, y dibuja los pasadores de corte como los propios pasadores, alrededor del tubo.
+
 ### Qué cabe dentro de un componente de masa {#what-goes-inside-a-mass-component}
 
 Un componente de masa no es solo un lastre: puede contener estructura interior propia, así que una bahía de altímetro o una bandeja de carga útil se modela como la bandeja más los anillos, mamparos, electrónica y equipo de recuperación anidados dentro. Se le añaden piezas igual que a un tubo de cuerpo.

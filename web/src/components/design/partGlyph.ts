@@ -44,7 +44,6 @@ const TYPE_SYMBOL: Record<string, string> = {
   engineblock: '⊙',
   launchlug: '▮',
   railbutton: '▪',
-  masscomponent: '◆',
   parachute: '☂',
   streamer: '≈',
   shockcord: '∿',
