@@ -18,7 +18,7 @@ The UI is **responsive**: the workbench has six tabs (Design · Configurations �
 - **Undo / redo** across the whole workspace - component edits *and* simulation changes on one timeline (`Ctrl/⌘+Z`, `Ctrl+Shift+Z`).
 - **Multi-stage rockets** - add booster stages, pods, and parallel boosters, with configurable separation and upper-stage ignition (staged flights simulate as independent branches, checked against upstream OpenRocket).
 - **2D schematic** with drag-to-measure **calipers**, length + cross-section rulers, zoom/pan, spin (roll), and an aft (head-on) view.
-- **3D model** view, plus a **3D flight path** after a simulation. CG/CP markers and a length·mass·CG·CP·stability card can be toggled on either view.
+- **3D model** view with a cutaway, part paint and **decals**, plus a **3D flight path** after a simulation: playback over the real terrain, five cameras and a director, voice callouts, and **video recording**. CG/CP markers and a length·mass·CG·CP·stability card can be toggled on the 2D and 3D views.
 - **Scale the whole rocket** by a factor or to a target body diameter in one undoable step, and **parachute descent sizing** that reads the descent rate a canopy gives you and the diameter each target rate needs.
 - **Aerodynamic analysis**: Cd vs Mach, the drag breakdown (friction / pressure / base) and CP vs Mach, plus **per-component tables** - drag split into pressure / base / friction, each part's mass / CNα / CP, and every fin set's roll forcing and damping - flown at a chosen angle of attack, wind direction and roll rate. The same figures desktop OpenRocket shows in *Component Analysis*.
 - **Flight charts**: altitude, velocity, acceleration, Mach, thrust, mass, drag, and stability over time - with per-stage trajectory overlays for staged flights.
@@ -28,6 +28,9 @@ The UI is **responsive**: the workbench has six tabs (Design · Configurations �
 - **Optimizer** (OpenRocket's general optimization), a **motor guide** that flies a shortlist of motors side by side, and a **drift sweep** over wind speed and heading.
 - **Benchtop**: fly a kit or a rocket you have not designed from what you can measure on the bench (size, weight, balance point, motor mount, fins, parachute), to answer "how high on this motor?" or "which motors suit it?", then open it as a design.
 - **Tools**: landing estimate from the forecast wind and terrain, parachute sizing, fin flutter, ejection charge sizing, the motor dashboard, and a Photo Studio for renders of your rocket.
+- **Launch day**: launch conditions and winds aloft from a **forecast**, a **landing zone prediction** under every wind of NOAA's ensemble forecast with the hazards beneath it, and a printable **flight card**.
+- **Recovery bays**: primary and backup ejection charges for each bay, each linked to its parachute and to the altimeter or flight computer that fires it, with shear pins and a log of ground tests.
+- **Flight rules** (Astra): stop a flight at an event, or light a stage or deploy a recovery device when the altitude or speed crosses a value.
 - **Custom expressions** (OpenRocket's custom flight data) and **aero lookup tables**, both read from and written back to `.ork`.
 
 **Data & I/O**

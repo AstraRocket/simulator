@@ -36,6 +36,8 @@ const sidebars: SidebarsConfig = {
       items: [
         'glossary',
         'comparison-openrocket',
+        'comparison-astraea',
+        'comparison-rocketyard',
         'comparison-zenrockets',
         'comparison-mmrocket-sim',
         'comparison-thrustcurve',

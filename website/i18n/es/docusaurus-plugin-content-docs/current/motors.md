@@ -76,3 +76,5 @@ Los motores personalizados o importados se conservan localmente junto a tus mate
 ## Varios soportes {#multiple-mounts}
 
 Un diseño puede tener más de un soporte de motor (por ejemplo, en clúster o por etapas). Cada soporte tiene su propia tarjeta en la pestaña Configuraciones, de punta a cola, y cada configuración lleva un motor para todos ellos. Los soportes conservan los motores con los que se importaron o abrieron, y un soporte recién añadido empieza con un **motor por defecto** para que el diseño siempre esté listo para volar: pulsa **Cambiar…** en su tarjeta para elegir el real. Si eliminas un soporte, su motor se descarta automáticamente. Consulta [Configuraciones de vuelo](./flight-configurations.md) para la ignición, las etapas y cómo una preparación se comparte entre simulaciones.
+
+Al elegir un motor para un soporte, una nota debajo ofrece cargar el mismo motor en los otros soportes de la etapa donde quepa. Nombra cada soporte y el motor que sustituiría, y los soportes que quedan fuera porque el motor es demasiado ancho. Cada soporte conserva su propio encendido, un soporte tapado sigue tapado y todo es un solo paso de deshacer.

@@ -39,7 +39,7 @@ Para los modelos físicos subyacentes, la referencia es la [documentación de Op
 - **Introducción**: esta página, [Características](./features.md), [Documentación técnica](./technical-documentation.md) y las [Preguntas frecuentes](./faq.md).
 - **Primeros pasos**: [qué puedes hacer, abrir la aplicación y tu primer cohete](./getting-started.md), [Sincronizar tu trabajo](./syncing-your-work.md), los [Ajustes](./settings.md) y [Sin conexión e instalación](./offline-and-installing.md).
 - **Guía de uso**: [diseño](./designing-a-rocket.md), [motores](./motors.md), [configuraciones de vuelo](./flight-configurations.md), [las vistas](./views-and-analysis.md), [simulación](./running-a-simulation.md), [expresiones personalizadas](./custom-expressions.md), [optimización](./optimization.md), [Banco](./benchtop.md), [herramientas](./tools.md), [archivos y exportaciones](./files-and-exports.md) y [Seguridad](./safety.md).
-- **Apéndice**: el [Glosario](./glossary.md) y mapas de funciones fechados frente a [OpenRocket](./comparison-openrocket.md), [ZenRockets](./comparison-zenrockets.md), [mmrocket-sim](./comparison-mmrocket-sim.md) y [ThrustCurve.org](./comparison-thrustcurve.md), incluido lo que cada uno hace y esta aplicación no.
+- **Apéndice**: el [Glosario](./glossary.md) y mapas de funciones fechados frente a [OpenRocket](./comparison-openrocket.md), [Astraea](./comparison-astraea.md), [RocketYard](./comparison-rocketyard.md), [ZenRockets](./comparison-zenrockets.md), [mmrocket-sim](./comparison-mmrocket-sim.md) y [ThrustCurve.org](./comparison-thrustcurve.md), incluido lo que cada uno hace y esta aplicación no.
 
 :::warning Antes de volar
 

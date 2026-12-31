@@ -33,6 +33,12 @@ Cada simulación tiene su propia configuración de lanzamiento, agrupada en tarj
 
 Las simulaciones nuevas parten de los valores por defecto de tus [Ajustes](./settings.md) globales.
 
+### Brújula {#compass}
+
+La tarjeta **Brújula** dibuja la preparación de dos maneras: desde arriba, la varilla y el viento de la rampa sobre una rosa de los vientos, y de lado, la varilla inclinada hacia el viento o en sentido contrario. **Ver la plataforma en 3D** abre la propia plataforma. La dirección del viento es de dónde **viene**, y la de la varilla, hacia dónde **se inclina**.
+
+Con **Norte: Magnético** puedes escribir las lecturas de una brújula de mano. Se convierten con la declinación magnética del sitio, del World Magnetic Model 2025, calculada en la aplicación sin conexión, así que hacen falta la latitud y la longitud del sitio. Los rumbos se guardan siempre desde el norte geográfico.
+
 ### Ubicaciones guardadas {#saved-locations}
 
 El lugar de lanzamiento es una propiedad del **campo**, no de un vuelo, así que no hace falta volver a teclearlo cada vez. La fila superior de la tarjeta **Sitio de lanzamiento** los guarda y los recupera:

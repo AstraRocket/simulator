@@ -33,6 +33,12 @@ Each simulation has its own launch configuration, grouped into cards:
 
 New simulations start from your global [Settings](./settings.md) defaults.
 
+### Compass {#compass}
+
+The **Compass** card draws the setup two ways: from above, the rod and the pad wind on a compass rose, and from the side, the rod tipped toward or away from the wind. **View the pad in 3D** opens the pad itself. The wind's direction is where it blows **from**, and the rod's is where it **leans toward**.
+
+**North: Magnetic** takes readings straight from a handheld compass. They are converted with the site's magnetic declination, from the World Magnetic Model 2025, worked out in the app with no connection, so it needs the site's latitude and longitude. Bearings are saved from true north either way.
+
 ### Saved locations
 
 The launch site is a property of the **field**, not of a flight, so it does not have to be retyped every time. The row at the top of the Launch site card saves and recalls them:
