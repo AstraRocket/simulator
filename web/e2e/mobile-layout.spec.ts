@@ -66,7 +66,7 @@ test('a finished run lands on the Results tab', async ({ page }) => {
   await expect(resultsTab).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Summary', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  for (const v of ['Flight', '3D path']) {
+  for (const v of ['Flight Plots', '3D path']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeVisible();
   }
   for (const v of ['2D', '3D', 'Aero']) {
@@ -79,7 +79,7 @@ test('a finished run lands on the Results tab', async ({ page }) => {
   for (const v of ['2D', '3D', 'Aero']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeVisible();
   }
-  for (const v of ['Flight', '3D path']) {
+  for (const v of ['Flight Plots', '3D path']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeHidden();
   }
 });
@@ -89,7 +89,7 @@ test('the desktop workbench splits the view families across its tabs too', async
   await ready(page);
   await runFlight(page);
 
-  for (const v of ['Flight', '3D path']) {
+  for (const v of ['Flight Plots', '3D path']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeVisible();
   }
   for (const v of ['2D', '3D', 'Aero']) {
@@ -100,7 +100,7 @@ test('the desktop workbench splits the view families across its tabs too', async
   for (const v of ['2D', '3D', 'Aero']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeVisible();
   }
-  for (const v of ['Flight', '3D path']) {
+  for (const v of ['Flight Plots', '3D path']) {
     await expect(page.getByRole('button', { name: v, exact: true })).toBeHidden();
   }
 });
@@ -112,7 +112,7 @@ test('the Results tab leads with the safety card, and the numbers follow the vie
   await page.getByRole('button', { name: /Run flight simulation/ }).click();
   await expect(page.getByRole('button', { name: /Results/ })).toBeVisible({ timeout: 30_000 });
   // Summary, which a run opens, holds the card itself; the other views have it above them.
-  await page.getByRole('button', { name: 'Flight', exact: true }).click();
+  await page.getByRole('button', { name: 'Flight Plots', exact: true }).click();
 
   const m = await page.evaluate(() => {
     const card = document.querySelector('main section[aria-label="Before you fly"]');

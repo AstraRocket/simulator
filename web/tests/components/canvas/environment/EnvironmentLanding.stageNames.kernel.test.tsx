@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { EnvironmentLanding } from '../../../../src/components/canvas/environment/EnvironmentLanding';
+import { LandingView } from '../../../../src/components/canvas/environment/LandingView';
 import { buildTraces } from '../../../../src/components/canvas/charts/flightChartTraces';
 import { stageLabel } from '../../../../src/i18n/format';
 import type { FlightResult } from '../../../../src/engine/types';
@@ -92,7 +92,7 @@ describe('the landing rows of a staged flight', () => {
       result,
       launch: { latitudeDeg: 39.7392, longitudeDeg: -104.9903 },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     const t = (k: string, o?: Record<string, unknown>) => (k === 'flight.stageN' ? `Stage ${String(o?.['n'])}` : k);
     const traces = buildTraces({ id: 's1', result } as never, (i, name) => stageLabel(t, i, name));
     expect(traces.length).toBeGreaterThan(1);

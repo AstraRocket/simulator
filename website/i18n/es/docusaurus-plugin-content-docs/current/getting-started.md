@@ -57,7 +57,7 @@ En un ordenador el banco de trabajo son seis **pestañas**, en la barra superior
 - **Banco.** [Vuela un cohete que no has diseñado](./benchtop.md), a partir de su tamaño, masa, CG, soporte del motor y aletas.
 - **Herramientas.** [Respuestas rápidas que no necesitan un diseño](./tools.md): una carga de eyección, el flameo de aletas, una estimación del aterrizaje, el Panel de motores, el dimensionado de paracaídas y el Estudio fotográfico.
 
-La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Resumen · Vuelo · Ruta 3D · Traza en tierra · Aterrizaje · Entorno · Tarjeta de vuelo en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
+La **vista del cohete** del centro tiene una barra para cambiar de vista (2D · 3D · Aero en la pestaña Diseño; Resumen · Gráficos de vuelo · Ruta 3D · Traza en tierra · Aterrizaje · Entorno · Tarjeta de vuelo en la pestaña Resultados), interruptores para los marcadores **CG / CP** y la tarjeta rápida de **Datos**, y, en 2D, preajustes y calibres, con el zoom en la esquina del dibujo. Una franja de **Información** en la parte inferior muestra longitud, masa, CG, CP, estabilidad y más.
 
 ### Ajustar el tamaño de los paneles {#sizing-the-panes}
 
@@ -87,7 +87,7 @@ La barra superior tiene **deshacer / rehacer**, un botón **☀** que cambia al 
 2. **Edita los componentes** en el panel izquierdo: selecciona una pieza y ajusta sus dimensiones; la vista 2D y las estadísticas de estabilidad se actualizan en vivo. Consulta [Diseñar un cohete](./designing-a-rocket.md).
 3. **Elige un motor** en la pestaña **Configuraciones**. Consulta [Motores](./motors.md).
 4. **Define las condiciones de lanzamiento** y pulsa **Simular vuelo**. Consulta [Ejecutar una simulación](./running-a-simulation.md).
-5. **Explora los resultados**: el apogeo y las demás fichas, además de las vistas de Vuelo y Ruta 3D. Consulta [Vistas y análisis](./views-and-analysis.md).
+5. **Explora los resultados**: el apogeo y las demás fichas, además de las vistas de Gráficos de vuelo y Ruta 3D. Consulta [Vistas y análisis](./views-and-analysis.md).
 6. Tu cohete **se guarda solo mientras trabajas**, y menú → **Abrir…** cambia entre cohetes guardados. Para conservar una copia en tu disco o abrirlo en OpenRocket de escritorio, usa menú → **Exportar → OpenRocket**. Consulta [Archivos y exportaciones](./files-and-exports.md).
 
 ## Cohetes de ejemplo {#example-rockets}

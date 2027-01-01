@@ -339,9 +339,27 @@ const TAB_SCANS: Record<Tab, Scan[]> = {
       },
     },
     {
+      name: 'Results / Flight / plot setup',
+      open: async (page) => {
+        await resultView(page, 'flight');
+        await page.getByRole('button', { name: 'Plot setup' }).click();
+        await expect(page.getByRole('region', { name: 'Plot setup' })).toBeVisible();
+      },
+    },
+    {
+      name: 'Results / Flight / save plot as',
+      open: async (page) => {
+        await resultView(page, 'flight');
+        await page.getByRole('button', { name: 'Plot setup' }).click();
+        await page.getByRole('button', { name: 'Save plot as…' }).click();
+        await expect(page.getByRole('dialog', { name: 'Save plot as' })).toBeVisible();
+      },
+    },
+    {
       name: 'Results / Flight / one panel',
       open: async (page) => {
         await resultView(page, 'flight');
+        await page.getByRole('button', { name: 'Stacked', exact: true }).click();
         await page.getByRole('button', { name: 'Show only this panel' }).first().click();
       },
     },
@@ -1476,7 +1494,7 @@ test.describe('accessibility', () => {
   test('the flight chart crosshair can be driven from the keyboard', async ({ page }) => {
     await page.goto('/');
     await runFlight(page);
-    await page.getByRole('button', { name: 'Flight', exact: true }).click();
+    await page.getByRole('button', { name: 'Flight Plots', exact: true }).click();
 
     const charts = page.getByRole('group', { name: /arrow keys to move the crosshair/i }).first();
     await expect(charts).toBeVisible();
@@ -1502,8 +1520,8 @@ test.describe('accessibility', () => {
   test('the charts describe themselves to a screen reader', async ({ page }) => {
     await page.goto('/');
     await runFlight(page);
-    await page.getByRole('button', { name: 'Flight', exact: true }).click();
-    await expect(page.getByRole('img', { name: /^Altitude: peak \S+ m at [\d.]+ s$/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Flight Plots', exact: true }).click();
+    await expect(page.getByRole('img', { name: /^Altitude: peak \S+ m at [\d.]+ s\b/ })).toBeVisible();
     await expect(page.getByText(/^Events: .*Apogee at [\d.]+ s/)).toHaveCount(1);
 
     await openTab(page, 'Design');

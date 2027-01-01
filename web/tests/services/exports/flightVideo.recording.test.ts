@@ -168,6 +168,16 @@ describe('recordFlightVideo setup', () => {
     expect(fake.named('drawImage')[0]!.args.slice(1)).toEqual([0, 0, 640, 360]);
   });
 
+  it('fits a view resized during the take into the video without stretching it', () => {
+    const view = source(640, 360);
+    recordFlightVideo(view, () => bare());
+    view.width = 1280;
+    view.height = 1440;
+    runFrame();
+    expect(fake.named('fillRect').at(-1)!.args).toEqual([0, 0, 640, 360]);
+    expect(fake.named('drawImage').at(-1)!.args.slice(1)).toEqual([160, 0, 320, 360]);
+  });
+
   it('never makes a dimension smaller than two pixels', () => {
     recordFlightVideo(source(1, 1, 0), () => bare());
     expect(fake.named('drawImage')[0]!.args.slice(1)).toEqual([0, 0, 2, 2]);

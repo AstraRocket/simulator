@@ -860,7 +860,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Voo",
+    "flight": "Gráficos de voo",
     "path": "Trajetória 3D",
     "ground": "Traço no solo",
     "landing": "Pouso",
@@ -1326,6 +1326,80 @@
     "landing": "Pouso",
     "simEnd": "Fim da simulação"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Combinado",
+      "stacked": "Empilhado"
+    },
+    "layoutTitle": {
+      "combined": "Todas as grandezas em um gráfico, com um eixo esquerdo e um direito",
+      "stacked": "Um gráfico para cada grandeza, um abaixo do outro"
+    },
+    "presetLabel": "Gráfico predefinido",
+    "custom": "Personalizado",
+    "setup": "Configurar gráfico",
+    "saved": "Gráfico salvo",
+    "notSaved": "Não salvo",
+    "changed": "Alterado desde que foi salvo",
+    "saveAs": "Salvar gráfico como…",
+    "saveTitle": "Salvar gráfico como",
+    "renameTitle": "Renomear gráfico",
+    "saveIn": "Salvar em",
+    "place": {
+      "design": "Este projeto, no arquivo .ork",
+      "browser": "Este navegador, para todos os projetos"
+    },
+    "group": {
+      "design": "Neste projeto",
+      "browser": "Neste navegador"
+    },
+    "presets": "Predefinidos",
+    "replaces": "Já existe um gráfico com esse nome. Salvar o substitui.",
+    "deleteConfirm": "Excluir o gráfico {{name}}?",
+    "discardConfirm": "Descartar as alterações do gráfico {{name}}?",
+    "yAxes": "Eixos Y",
+    "variableN": "Grandeza {{n}}",
+    "axisOf": "Eixo de {{name}}",
+    "axis": {
+      "auto": "Eixo automático",
+      "left": "Eixo esquerdo",
+      "right": "Eixo direito"
+    },
+    "lineOf": "Estilo de linha de {{name}}",
+    "line": {
+      "auto": "Linha automática",
+      "solid": "Contínua",
+      "dashed": "Tracejada",
+      "dotted": "Pontilhada",
+      "dashdot": "Traço e ponto"
+    },
+    "colorOf": "Cor de {{name}}",
+    "colorAuto": "Cor automática para {{name}}",
+    "remove": "Remover {{name}}",
+    "notRecorded": "Este voo não a registrou.",
+    "full": "Um gráfico comporta no máximo {{n}} grandezas.",
+    "all": "Todos",
+    "none": "Nenhum",
+    "lines": "Linhas",
+    "symbols": "Símbolos",
+    "symbolsOnly": "Os eventos são marcados com linhas apenas quando o eixo X é o tempo.",
+    "showEvents": "Mostrar eventos",
+    "showPoints": "Mostrar pontos de dados",
+    "zoomHint": "Mais zoom, ou role sobre o gráfico; arraste um quadro para ampliá-lo",
+    "saveImage": "Salvar o gráfico como PNG",
+    "imageFailed": "Não foi possível salvar a imagem: {{message}}",
+    "preset": {
+      "vertical": "Movimento vertical vs. tempo",
+      "total": "Movimento total vs. tempo",
+      "side": "Perfil lateral do voo",
+      "ground": "Trajetória no solo",
+      "stability": "Estabilidade vs. tempo",
+      "drag": "Coeficientes de arrasto vs. número de Mach",
+      "roll": "Características de rolagem",
+      "aoa": "Ângulo de ataque e orientação vs. tempo",
+      "timeStep": "Passo de tempo da simulação"
+    }
+  },
   "flight": {
     "pickAria": "Escolha qual voo mostrar, mostrando {{name}}",
     "pickTitle": "Escolha qual voo estas vistas mostram",
@@ -1334,7 +1408,6 @@
     "groundTrackReadout": "Onde cada estágio pousou: distância e azimute a partir da plataforma",
     "groundTrackEmpty": "Este voo não tem traço horizontal para desenhar.",
     "notLanded": "Não pousou dentro do tempo máx. de simulação",
-    "title": "Perfil de voo",
     "play": "Reproduzir o voo",
     "pause": "Pausar",
     "cancel": "Cancelar a contagem regressiva",
@@ -2303,6 +2376,7 @@
       "locations": "Locais de lançamento",
       "motors": "Motores importados",
       "templates": "Modelos de trajetória de voo",
+      "plots": "Gráficos de voo",
       "settings": "Configurações"
     }
   },
@@ -2763,6 +2837,9 @@
     "refused": "\"{{name}}\" não foi rodada: as condições de lançamento dela estão fora dos códigos de segurança."
   },
   "panes": {
+    "fillWindow": "Preencher a janela",
+    "fullScreen": "Tela cheia",
+    "normalSize": "Voltar ao tamanho normal",
     "resizeTree": "Redimensionar o painel de componentes",
     "resizeSide": "Redimensionar o painel lateral",
     "maximize": "Expandir o desenho para a janela inteira",

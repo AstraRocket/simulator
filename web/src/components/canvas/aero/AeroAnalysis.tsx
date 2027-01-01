@@ -11,9 +11,16 @@ import { useAeroSweep } from './useAeroSweep';
 import { useAeroSeries } from './useAeroSeries';
 import { AeroChartsPane, AeroConditions, AeroHeader } from './AeroAnalysisParts';
 import { ComponentTable, RollTable, StabilityTable } from './AeroComponentTables';
+import { FillArea, FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
 import type { AeroPane } from '../../../state/tabs';
 
 export function AeroAnalysis() {
+  const { t } = useTranslation();
+  return <FillArea label={t('aero.title')}>{(filling) => <AeroPanel filling={filling} />}</FillArea>;
+}
+
+function AeroPanel({ filling }: { filling: FillState }) {
   const { t } = useTranslation();
   const u = useUnits();
   const rocket = useWorkspaceStore((s) => s.rocket);
@@ -65,11 +72,15 @@ export function AeroAnalysis() {
 
   if (!sweep)
     return (
-      <div className="grid h-full place-items-center text-sm text-ink-faint" aria-busy={pending}>
+      <div className="relative grid h-full place-items-center text-sm text-ink-faint" aria-busy={pending}>
+        <div className="absolute right-3 top-3 flex items-center gap-1">
+          <FillButtons {...filling} />
+        </div>
         {pending ? t('aero.computing') : t('aero.unavailable')}
       </div>
     );
 
+  const tall = filling.fill !== 'none' && pane === 'charts';
   const machs = sweep.machs;
   const machMin = machs[0] ?? 0.05;
   // Snapped at read time: 0.3 falls between samples, and a shrunk sweep can leave the raw pick past the end.
@@ -85,6 +96,7 @@ export function AeroAnalysis() {
         setPane={setPane}
         machMax={machMax}
         setMachMax={setMachMax}
+        filling={filling}
       />
       {activeTables && (
         <p className="px-3 pb-2 text-[11px] text-ink-faint">
@@ -117,7 +129,7 @@ export function AeroAnalysis() {
           className="w-full accent-accent-500"
         />
       </div>
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">
+      <div className={`min-h-0 flex-1 overflow-y-auto px-3 pb-3 ${tall ? 'flex flex-col gap-2' : 'space-y-2'}`}>
         {pane === 'charts' && (
           <AeroChartsPane
             machs={machs}
@@ -131,6 +143,7 @@ export function AeroAnalysis() {
             setCpMode={setCpMode}
             hoverM={hoverM}
             setHover={setHover}
+            tall={tall}
           />
         )}
         {pane === 'components' && (

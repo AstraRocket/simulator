@@ -39,7 +39,7 @@ La unidad impresa junto a un valor también es un selector: haz clic y elige otr
 
 Un campo que muestra algo distinto de tu valor por defecto aparece **en ámbar**, para que un valor en pulgadas entre centímetros se vea claramente como algo que elegiste y no como un error. Al pasar el ratón por encima muestra tu valor por defecto.
 
-Los selectores aparecen en **valores concretos con nombre**: los campos donde escribes, las fichas de estadísticas, las condiciones de lanzamiento o la densidad de un material. Deliberadamente no aparecen en tablas, ejes de gráficas, escalas de las reglas ni filas del árbol de componentes: ahí hay muchos valores a la vez, y siempre se muestran en tus valores por defecto.
+Los selectores aparecen en **valores concretos con nombre**: los campos donde escribes, las fichas de estadísticas, las condiciones de lanzamiento o la densidad de un material. **Configurar gráfico**, en el gráfico de vuelo combinado, también tiene uno para cada magnitud. Deliberadamente no aparecen en tablas, los demás ejes de gráficas, escalas de las reglas ni filas del árbol de componentes: ahí hay muchos valores a la vez, y siempre se muestran en tus valores por defecto.
 
 Esta pestaña sigue siendo el único sitio que lo mueve todo a la vez. Un campo que nunca hayas cambiado sigue los valores de esta pestaña, así que cambiar aquí un valor por defecto también actualiza todos los campos que no cambiaste.
 
@@ -104,7 +104,7 @@ Estos valores están en la pestaña **Simulación** e inicializan cada nueva sim
 - **Confirmar la eliminación de simulaciones**: pregunta antes de eliminar una simulación. Activado por defecto, porque una simulación borrada se lleva sus resultados con ella.
 - **Confirmar la duplicación de simulaciones**: pregunta antes de duplicar las simulaciones seleccionadas. Activado por defecto.
 - **Ejecutar automáticamente las simulaciones desactualizadas**: cuando la pestaña Resultados muestra una simulación que nunca se ha ejecutado o cuyo resultado está desactualizado, la ejecuta. Desactivado por defecto.
-- **Al terminar una simulación, abrir**: qué vista de Resultados aparece tras **Simular** o **Ejecutar todos los modelos**: Aterrizaje, Entorno, Resumen, Ruta 3D, Tarjeta de vuelo, Traza en tierra o Vuelo. **Resumen** por defecto.
+- **Al terminar una simulación, abrir**: qué vista de Resultados aparece tras **Simular** o **Ejecutar todos los modelos**: Aterrizaje, Entorno, Gráficos de vuelo, Resumen, Ruta 3D, Tarjeta de vuelo o Traza en tierra. **Resumen** por defecto.
 
 En **Opciones del simulador**:
 
@@ -284,7 +284,7 @@ Las filas de 100 y 1000 vuelos vuelan un mismo diseño muchas veces en un solo l
 ## General {#general}
 
 - **Tema**: Oscuro, Claro, Según el sistema (claro u oscuro según esté configurado tu dispositivo, y cambia cuando él cambia) o Luz de día (alto contraste), un tema claro con texto negro y colores más oscuros para leer la pantalla al sol en el campo. Oscuro por defecto. Las vistas 3D y el esquema siguen el tema; un esquema descargado o impreso conserva sus propios colores de impresión sea cual sea el tema. El botón ☀ de la cabecera cambia a Luz de día con un toque, y un segundo toque vuelve al tema que tenías.
-- **Guardar la información de diseño (estadísticas) en el archivo**: escribe las cifras derivadas del diseño (masa, CG, CP, estabilidad) en un `.ork` guardado, como puede hacerlo OpenRocket de escritorio. Desactivado por defecto.
+- **Guardar la información de diseño (estadísticas) en el archivo**: escribe las cifras derivadas del diseño (masa, CG, CP, estabilidad) en un `.ork` guardado, para que las lean otros programas. OpenRocket de escritorio las pasa por alto y las pierde si guarda el archivo. Desactivado por defecto.
 - **Preguntar dónde guardar cada archivo**: abre el diálogo de guardado del propio navegador en cada exportación, para que elijas el nombre y la carpeta. Activado por defecto, y solo aparece en los navegadores que tienen ese diálogo (Chrome y Edge). Desactivado, o en Firefox y Safari, los archivos van directamente a tu carpeta de descargas.
 - **Borrar imágenes de calcomanías sin usar**: las [imágenes de calcomanías](./designing-a-rocket.md#decals) se guardan en tu navegador aparte de los diseños que las llevan, y se quedan cuando se borra el último diseño que usaba una. Esto busca las imágenes que no usa ningún diseño guardado, pieza guardada ni pieza copiada, indica cuántas son y cuánto espacio ocupan, y las quita cuando lo confirmas. Un archivo `.ork` que guardaste conserva su propia copia. Cierra antes las otras pestañas de la app: se perdería una imagen que solo usa el historial de deshacer de otra pestaña, así que el botón se niega mientras ve otra pestaña abierta. La misma limpieza también se ejecuta sola, como mucho una vez al día, cuando la app está abierta en una sola pestaña.
 

@@ -159,7 +159,7 @@ test('a flight survives a reload', async ({ page }) => {
 
   await page.getByRole('button', { name: 'View results for Kept' }).click();
   await expect(page.getByRole('heading', { name: 'Kept' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible();
 });
 
 test('launch conditions stop at the NAR/Tripoli limits', async ({ page }) => {
@@ -192,7 +192,7 @@ test('Run outdated flies only the rows that are not current', async ({ page }) =
   await expect(outdated).toHaveText('Run outdated (1)');
 
   await outdated.click();
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible({ timeout: 30_000 });
   await openTab(page, 'Simulations');
   await expect(outdated).toHaveText('Run outdated (0)');
   await expect(outdated).toBeDisabled();
@@ -206,7 +206,7 @@ test('a run leaves the design editor unblocked', async ({ page }) => {
   await duplicateSimulation(page);
   await page.getByRole('checkbox', { name: 'Select all simulations' }).check();
   await runButton(page).click();
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible({ timeout: 30_000 });
 
   await openTab(page, 'Design');
   await page.locator('div[title="Body tube"]').click();
@@ -274,7 +274,7 @@ test('the numbers beside the charts follow the picked flight', async ({ page }) 
   expect(tilted).not.toBe(upright);
 
   await openTab(page, 'Results');
-  await page.getByRole('button', { name: 'Flight', exact: true }).click();
+  await page.getByRole('button', { name: 'Flight Plots', exact: true }).click();
   const tile = page
     .getByRole('region', { name: 'Results' })
     .getByText('Apogee', { exact: true })
@@ -295,6 +295,7 @@ test('one flown simulation gets a plain heading, not a picker', async ({ page })
 
 test('the chart panels you pick are still there after a reload', async ({ page }) => {
   await runFlight(page);
+  await page.getByRole('button', { name: 'Stacked', exact: true }).click();
 
   const thrust = page.getByRole('button', { name: 'Thrust', exact: true });
   await expect(thrust).toHaveAttribute('aria-pressed', 'false');

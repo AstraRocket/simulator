@@ -6,7 +6,7 @@ import i18n from '../../src/i18n';
 import { stageLabel } from '../../src/i18n/format';
 import { buildTraces } from '../../src/components/canvas/charts/flightChartTraces';
 import { FlightChart } from '../../src/components/canvas/charts/FlightChart';
-import { EnvironmentLanding } from '../../src/components/canvas/environment/EnvironmentLanding';
+import { LandingView } from '../../src/components/canvas/environment/LandingView';
 import { FlightExportButtons } from '../../src/components/sim/FlightExportButtons';
 import { FlightEventsTable } from '../../src/components/sim/FlightEventsTable';
 import { FlightCsvDialog } from '../../src/components/sim/FlightCsvDialog';
@@ -170,7 +170,7 @@ describe('a flight whose stages the user never named', () => {
       result,
       launch: { latitudeDeg: 39.7392, longitudeDeg: -104.9903 },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     for (const stage of numbered(result.branches!.length))
       expect(screen.getByText(t('env.landing.stageLands', { stage }))).toBeTruthy();
   });

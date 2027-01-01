@@ -339,9 +339,22 @@ export function recordFlightVideo(source: HTMLCanvasElement, overlay: () => Flig
   let startedAt = performance.now();
   let lastAt: number | null = null;
   const markers: VideoMarker[] = [];
+  // The video keeps the size it starts with; a view resized since is fitted into it whole.
+  const { width: startW, height: startH } = source;
+  const drawFrame = () => {
+    if (source.width === startW && source.height === startH) {
+      ctx.drawImage(source, 0, 0, out.width, out.height);
+      return;
+    }
+    const k = Math.min(out.width / source.width, out.height / source.height);
+    const [w, h] = [source.width * k, source.height * k];
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(source, (out.width - w) / 2, (out.height - h) / 2, w, h);
+  };
   const paint = () => {
     const now = overlay();
-    ctx.drawImage(source, 0, 0, out.width, out.height);
+    drawFrame();
     drawOverlay(ctx, now, out.width, out.height, scale);
     if (now.clock) {
       const seconds = (performance.now() - startedAt) / 1000;

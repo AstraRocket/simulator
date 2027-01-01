@@ -57,7 +57,7 @@ On a desktop the workbench is six **tabs**, in the top bar beside the app name. 
 - **Benchtop.** [Fly a rocket you have not designed](./benchtop.md), from its size, mass, CG, motor mount and fins.
 - **Tools.** [Quick answers that need no design](./tools.md): an ejection charge, fin flutter, a landing estimate, the Motor Dashboard, parachute sizing and the Photo Studio.
 
-The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Summary · Flight · 3D path · Ground track · Landing · Environment · Flight card on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
+The **rocket view** in the center has a toolbar to switch views (2D · 3D · Aero on the Design tab; Summary · Flight Plots · 3D path · Ground track · Landing · Environment · Flight card on the Results tab), toggles for the **CG / CP** markers and the quick-glance **info** card, and, in 2D, presets and calipers, with zoom in the drawing's corner. An **Information** strip along the bottom shows length, mass, CG, CP, stability and more.
 
 ### Sizing the panes {#sizing-the-panes}
 
@@ -87,7 +87,7 @@ The top bar has **undo / redo**, a **☀** button that switches to the **Dayligh
 2. **Edit components** in the left panel: select a part and adjust its dimensions; the 2D view and the stability stats update live. See [Designing a Rocket](./designing-a-rocket.md).
 3. **Pick a motor** on the **Configurations** tab. See [Motors](./motors.md).
 4. **Set your launch conditions** and press **Run flight simulation**. See [Running a Simulation](./running-a-simulation.md).
-5. **Explore the results**: apogee and other tiles, plus the Flight and 3D-path views. See [Views & Analysis](./views-and-analysis.md).
+5. **Explore the results**: apogee and other tiles, plus the Flight Plots and 3D-path views. See [Views & Analysis](./views-and-analysis.md).
 6. Your rocket **saves itself as you work**, and menu → **Open…** switches between saved rockets. To keep a copy on your disk or open it in desktop OpenRocket, use menu → **Export → OpenRocket**. See [Files & Exports](./files-and-exports.md).
 
 ## Example rockets

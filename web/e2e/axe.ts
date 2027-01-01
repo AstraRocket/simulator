@@ -23,7 +23,7 @@ export const VIEW: Record<ViewMode, string> = {
   '2d': '2D',
   '3d': '3D',
   drag: 'Aero',
-  flight: 'Flight',
+  flight: 'Flight Plots',
   summary: 'Summary',
   path: '3D path',
   ground: 'Ground track',

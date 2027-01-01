@@ -25,6 +25,31 @@ export interface CustomExpression {
   expression: string;
 }
 
+/** A line of a flight plot. */
+export interface PlotRow {
+  /** A flight series key. */
+  key: string;
+  axis: 'auto' | 'left' | 'right';
+  /** `#rrggbb`; automatic when absent. */
+  color?: string;
+  line?: 'solid' | 'dashed' | 'dotted' | 'dashdot';
+}
+
+/** What a flight plot draws, and what saving one keeps. */
+export interface PlotContent {
+  x: string;
+  rows: PlotRow[];
+  /** Event types marked. */
+  events: string[];
+  /** Symbols on the lines instead of upright lines; always so when X is not time. */
+  icons: boolean;
+}
+
+/** A plot kept under a name, which is its identity in the place it is saved. */
+export interface SavedPlot extends PlotContent {
+  name: string;
+}
+
 export type NoseShape = 'ogive' | 'conical' | 'ellipsoid' | 'power' | 'parabolic' | 'haack';
 
 export interface MotorSpec {
@@ -324,6 +349,8 @@ export interface RocketTree {
   docExtra?: string[];
   documentMaterials?: DocumentMaterial[];
   customExpressions?: CustomExpression[];
+  /** App-only: the flight plots saved with the design, see `flightPlots.ts`. */
+  savedPlots?: SavedPlot[];
   /** Desktop's Photo Studio settings, as its core keeps them: element name to text (`photoSettings.ts`). */
   photoStudio?: Record<string, string>;
   /** Static readouts add a massless tail cone; flights never do (`engineTree.ts`). Saved as that cone in an .ork. */

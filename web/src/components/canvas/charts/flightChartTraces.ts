@@ -5,7 +5,6 @@ import { flightBranches, otherColumn, seriesColumn } from '../../../services/fli
 import {
   RESONANCE_BAND,
   dynamicPressure,
-  forwardFlightEnd,
   qAlpha,
   rollPitchRatio,
   rollRate,
@@ -31,8 +30,6 @@ export interface Meta {
   // Raw SI to display units, used only without `quantity`.
   scale?: number;
   level?: boolean;
-  // Clipped to forward flight: after deployment the rocket tumbles and these are junk.
-  aero?: boolean;
   xy?: { x: Meta; y: Meta };
   // A shaded reference band with a line at `mark`, in display units; the axis always reaches it.
   band?: { lo: number; hi: number; mark: number };
@@ -77,7 +74,6 @@ export const SERIES: Meta[] = [
     unitKey: 'stability.caliber',
     digits: 2,
     level: true,
-    aero: true,
   },
   {
     key: 'cpLocation',
@@ -86,7 +82,6 @@ export const SERIES: Meta[] = [
     digits: 1,
     scale: 100,
     level: true,
-    aero: true,
     quantity: 'length',
   },
   { key: 'cgLocation', label: 'flight.cg', unit: 'cm', digits: 1, scale: 100, level: true, quantity: 'length' },
@@ -105,7 +100,6 @@ export const SERIES: Meta[] = [
     label: 'flight.qAlpha',
     unit: 'Pa·rad',
     digits: 1,
-    aero: true,
     quantity: 'pressure',
     times: 'angle',
   },
@@ -118,7 +112,7 @@ export const SERIES: Meta[] = [
     scope: unitScope('sim', 'maxRoll'),
   },
   // Derived in buildTraces: roll rate ÷ pitch natural frequency.
-  { key: 'rollPitchRatio', label: 'flight.rollPitchRatio', unit: '', digits: 2, aero: true, band: RESONANCE_BAND },
+  { key: 'rollPitchRatio', label: 'flight.rollPitchRatio', unit: '', digits: 2, band: RESONANCE_BAND },
   { key: 'velocityAltitude', label: 'flight.velocityAltitude', unit: '', digits: 0, xy: { x: ALTITUDE, y: VELOCITY } },
 ];
 export const traceScale = (m: Meta, u: Pick<Units, 'factor' | 'sym'>): number => {
@@ -178,7 +172,6 @@ export function panelSeries(
   branches: readonly Branch[],
   meta: Meta,
   scale: number,
-  clipT: number,
   offset = 0,
 ): { list: PanelLine[]; lo: number; hi: number } {
   let dMin = Infinity;
@@ -194,7 +187,6 @@ export function panelSeries(
       const ti = time[i];
       const v = raw[i];
       if (ti == null || v == null || !Number.isFinite(ti) || !Number.isFinite(v)) continue;
-      if (meta.aero && ti > (b.clipT ?? clipT)) continue;
       const y = v * scale + offset;
       p.push([ti, y] as const);
       xa.push(ti);
@@ -221,7 +213,6 @@ export const panelDigits = (meta: Meta, lo: number, hi: number): number =>
 
 const BUILT_IN = new Set<string>(['time', ...SERIES.map((m) => m.key)]);
 
-// Not clipped after deployment, matching desktop.
 export function extraSeries(branches: readonly Branch[], expressions?: FlightResult['expressions']): Meta[] {
   const found = new Set<string>();
   for (const b of branches) {
@@ -288,14 +279,12 @@ export type Branch = {
   slot: number;
   /** Its stage, the same under every model. */
   stage: { key: string; name: string };
-  /** That flight's own end of forward flight. */
-  clipT?: number;
   events: { type: string; time: number }[];
   series: FlightSeries;
 };
 
 /** The dashes of the lines past each full round of colors. */
-const DASHES = ['7 3', '2 3', '10 3 2 3'];
+export const DASHES = ['7 3', '2 3', '10 3 2 3'];
 
 /** The `n`th line's look: past the last color they come round again, each time nearer the ink and with other dashes. */
 export function lineStyle(n: number): { color: string; dash?: string } {
@@ -357,13 +346,12 @@ export function buildTraces(
     ...lineStyle(stages * slot + i),
     slot,
   }));
-  const others = (models?.others ?? []).flatMap((m) => {
-    const end = forwardFlightEnd({ events: m.result.events ?? [], summary: m.result.summary });
-    return resultTraces(m.result, named(m.name), stage, (i) => ({
+  const others = (models?.others ?? []).flatMap((m) =>
+    resultTraces(m.result, named(m.name), stage, (i) => ({
       key: `${flight.id}:model${m.slot}:${i}`,
       ...lineStyle(stages * m.slot + i),
       slot: m.slot,
-    })).map((b) => ({ ...b, model: m.model, ...(Number.isFinite(end) ? { clipT: end } : {}) }));
-  });
+    })).map((b) => ({ ...b, model: m.model })),
+  );
   return [...own, ...others];
 }

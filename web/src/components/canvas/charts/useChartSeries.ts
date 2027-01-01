@@ -1,3 +1,4 @@
+import type { FillState } from '../../common/useFill';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stageLabel } from '../../../i18n/format';
@@ -67,3 +68,14 @@ export function useChartSeries(flight: ChartFlight) {
 }
 
 export type ChartSeries = ReturnType<typeof useChartSeries>;
+
+/** What either layout of the flight charts is given. */
+export interface ChartLayoutProps {
+  flight: ChartFlight;
+  flow: boolean;
+  series: ChartSeries;
+  /** s: the end of the time axis. */
+  maxT: number;
+  onCsv: () => void;
+  filling: FillState;
+}

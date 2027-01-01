@@ -23,6 +23,8 @@ test('an expression is calculated by the next run and charted by name', async ({
 
   await runFlight(page);
   await openTab(page, 'Results');
+  await page.getByRole('button', { name: 'Flight Plots', exact: true }).click();
+  await page.getByRole('button', { name: 'Stacked', exact: true }).click();
   const list = page.getByRole('combobox', { name: 'Add a series…' });
   await expect(list.getByRole('option', { name: 'Climb rate' })).toBeAttached();
   await list.selectOption({ label: 'Kinetic energy' });

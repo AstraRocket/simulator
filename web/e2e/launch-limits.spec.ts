@@ -22,7 +22,7 @@ test('an imported .ork outside the limits is flagged and refused', async ({ page
   await page.getByLabel('Speed', { exact: true }).fill('3');
   await expect(run).toBeEnabled();
   await run.click();
-  await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible({ timeout: 30_000 });
 });
 
 test('the import notes fold away, and the name is not repeated', async ({ page }) => {

@@ -7,6 +7,8 @@ import type { Exhaust } from '../../../services/motors/exhaust';
 import type { MotorDims } from '../../../tree/partExtent';
 import { padWindFromDeg } from '../../../services/flight/bearing';
 import { launcherKind } from '../../../services/design/launcher';
+import { FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
 import { LazyBoundary } from '../../common/ErrorBoundary';
 import { lazyNamed } from '../../common/lazyNamed';
 import type { FlightOpening } from './useFlightPlayback';
@@ -24,6 +26,7 @@ export function FlightPathPane({
   exhausts,
   loading,
   opening,
+  filling,
 }: {
   flight: ResultFlight | null;
   pathResult: FlightResult | null;
@@ -32,6 +35,8 @@ export function FlightPathPane({
   exhausts?: Readonly<Record<string, Exhaust>>;
   loading: ReactNode;
   opening?: FlightOpening;
+  /** Left out where the view around this one is what fills the window. */
+  filling?: FillState;
 }) {
   const { t } = useTranslation();
   // The one being edited: the preview follows the launch panel.
@@ -73,8 +78,9 @@ export function FlightPathPane({
         />
       </LazyBoundary>
       <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex max-sm:top-18 justify-center">
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-center gap-1">
           <FlightPathExport variant="overlay" flight={flight} />
+          {filling && <FillButtons {...filling} />}
         </div>
       </div>
     </>

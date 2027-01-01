@@ -162,7 +162,7 @@ export function runButton(page: Page) {
 export async function runFlight(page: Page): Promise<void> {
   await openTab(page, 'Simulations');
   await page.getByRole('button', { name: /Run flight simulation/ }).click();
-  const flight = page.getByRole('button', { name: 'Flight', exact: true });
+  const flight = page.getByRole('button', { name: 'Flight Plots', exact: true });
   await expect(flight).toBeVisible({ timeout: 30_000 });
   // A run opens Summary unless the settings say otherwise.
   await flight.click();

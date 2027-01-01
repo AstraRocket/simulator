@@ -861,7 +861,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Lot",
+    "flight": "Wykresy lotu",
     "path": "Tor 3D",
     "ground": "Ślad na ziemi",
     "landing": "Lądowanie",
@@ -1329,6 +1329,80 @@
     "landing": "Lądowanie",
     "simEnd": "Koniec symulacji"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Połączony",
+      "stacked": "Ułożone"
+    },
+    "layoutTitle": {
+      "combined": "Wszystkie wielkości na jednym wykresie, z lewą i prawą osią",
+      "stacked": "Osobny wykres dla każdej wielkości, jeden pod drugim"
+    },
+    "presetLabel": "Gotowy wykres",
+    "custom": "Własny",
+    "setup": "Ustawienia wykresu",
+    "saved": "Zapisany wykres",
+    "notSaved": "Niezapisany",
+    "changed": "Zmieniony od zapisania",
+    "saveAs": "Zapisz wykres jako…",
+    "saveTitle": "Zapisz wykres jako",
+    "renameTitle": "Zmień nazwę wykresu",
+    "saveIn": "Zapisz w",
+    "place": {
+      "design": "Ten projekt, w jego pliku .ork",
+      "browser": "Ta przeglądarka, dla każdego projektu"
+    },
+    "group": {
+      "design": "W tym projekcie",
+      "browser": "W tej przeglądarce"
+    },
+    "presets": "Gotowe wykresy",
+    "replaces": "Wykres o tej nazwie już tam jest. Zapis go zastąpi.",
+    "deleteConfirm": "Usunąć wykres {{name}}?",
+    "discardConfirm": "Odrzucić zmiany w wykresie {{name}}?",
+    "yAxes": "Osie Y",
+    "variableN": "Wielkość {{n}}",
+    "axisOf": "Oś dla: {{name}}",
+    "axis": {
+      "auto": "Oś automatyczna",
+      "left": "Lewa oś",
+      "right": "Prawa oś"
+    },
+    "lineOf": "Styl linii dla: {{name}}",
+    "line": {
+      "auto": "Linia automatyczna",
+      "solid": "Ciągła",
+      "dashed": "Kreskowana",
+      "dotted": "Kropkowana",
+      "dashdot": "Kreska-kropka"
+    },
+    "colorOf": "Kolor: {{name}}",
+    "colorAuto": "Kolor automatyczny: {{name}}",
+    "remove": "Usuń: {{name}}",
+    "notRecorded": "Ten lot jej nie zarejestrował.",
+    "full": "Wykres mieści najwyżej {{n}} wielkości.",
+    "all": "Wszystkie",
+    "none": "Żadne",
+    "lines": "Linie",
+    "symbols": "Symbole",
+    "symbolsOnly": "Zdarzenia są oznaczane liniami tylko wtedy, gdy osią X jest czas.",
+    "showEvents": "Pokaż zdarzenia",
+    "showPoints": "Pokaż punkty danych",
+    "zoomHint": "Powiększ, albo przewijaj nad wykresem; zaznacz ramkę, aby ją powiększyć",
+    "saveImage": "Zapisz wykres jako PNG",
+    "imageFailed": "Nie udało się zapisać obrazu: {{message}}",
+    "preset": {
+      "vertical": "Ruch pionowy w funkcji czasu",
+      "total": "Ruch całkowity w funkcji czasu",
+      "side": "Profil boczny lotu",
+      "ground": "Ślad na ziemi",
+      "stability": "Stabilność w funkcji czasu",
+      "drag": "Współczynniki oporu względem liczby Macha",
+      "roll": "Charakterystyka obrotu",
+      "aoa": "Kąt natarcia i orientacja w funkcji czasu",
+      "timeStep": "Krok czasowy symulacji"
+    }
+  },
   "flight": {
     "pickAria": "Wybierz, który lot pokazać, pokazany {{name}}",
     "pickTitle": "Wybierz, który lot pokazują te widoki",
@@ -1337,7 +1411,6 @@
     "groundTrackReadout": "Gdzie wylądował każdy stopień: odległość i azymut od wyrzutni",
     "groundTrackEmpty": "Ten lot nie ma poziomego śladu do narysowania.",
     "notLanded": "Nie wylądowała w maks. czasie symulacji",
-    "title": "Profil lotu",
     "play": "Odtwórz lot",
     "pause": "Pauza",
     "cancel": "Przerwij odliczanie",
@@ -2311,6 +2384,7 @@
       "locations": "Miejsca startu",
       "motors": "Zaimportowane silniki",
       "templates": "Szablony toru lotu",
+      "plots": "Wykresy lotu",
       "settings": "Ustawienia"
     }
   },
@@ -2773,6 +2847,9 @@
     "refused": "„{{name}}” nie została wykonana: jej warunki startu wychodzą poza zasady bezpieczeństwa."
   },
   "panes": {
+    "fillWindow": "Wypełnij okno",
+    "fullScreen": "Pełny ekran",
+    "normalSize": "Wróć do normalnego rozmiaru",
     "resizeTree": "Zmień rozmiar panelu części",
     "resizeSide": "Zmień rozmiar panelu bocznego",
     "maximize": "Rozwiń rysunek na całe okno",

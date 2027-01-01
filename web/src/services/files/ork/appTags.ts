@@ -24,6 +24,8 @@ export const MAIN_TAG = 'ismain';
 export const OPENS_TAG = 'deployjoint';
 /** In the rocket: the kit maker, part number and dated revision log. */
 export const NOTES_TAG = 'designnotes';
+/** In the document: the flight plots saved with the design. */
+export const PLOTS_TAG = 'flightplots';
 /** In <conditions>: `rail` for a launch rail; absent is a rod, as desktop flies either. */
 export const LAUNCHER_TAG = 'launchguide';
 /** In any part but a stage: `true` when the app leaves the part out of every engine build. Desktop flies it. */

@@ -5,7 +5,7 @@ sidebar_position: 12.2
 
 A custom expression is a flight variable of your own: a name, a symbol, a unit and a formula over the variables the engine computes, such as `0.5*m*Vt^2` for kinetic energy. The engine calculates it at every step of a flight and records it as one more series. Expressions only read the flight, so they never change it. They work as desktop OpenRocket's do, and the engine runs desktop's own parser.
 
-Open them with **Custom Expressions** in the menu, or at the end of **Add a series…** under the [flight charts](./views-and-analysis.md#flight-after-a-simulation). They belong to the design: every simulation calculates them, each change is an undo step, and a `.ork` file carries them both ways.
+Open them with **Custom Expressions** in the menu, in **Plot setup** on the combined [flight chart](./views-and-analysis.md#combined-plot), or at the end of **Add a series…** under the stacked [flight charts](./views-and-analysis.md#flight-after-a-simulation). They belong to the design: every simulation calculates them, each change is an undo step, and a `.ork` file carries them both ways.
 
 ## Add an expression
 
@@ -49,7 +49,7 @@ The parser works out a range function, `lclip` or `uclip` after the operator tha
 
 ## Where they show
 
-- **Flight charts**: each is in **Add a series…** under its name, and in **Y against X…**.
+- **Flight Plots**: each is in **Add a series…** under its name, in the combined plot's **X axis** list, and in the stacked charts' **Y against X…**.
 - **Flight CSV**: each is a column to choose.
 
 The motor guide, the wind sweep and the optimizer do not calculate them.

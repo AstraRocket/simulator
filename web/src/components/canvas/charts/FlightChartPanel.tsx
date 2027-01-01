@@ -42,6 +42,7 @@ export function FlightChartPanel({
   w: number;
   X: (t: number) => number;
   hoverT: number | null;
+  /** s: the end of forward flight, for the resonance note. */
   clipT: number;
   events: { type: string; time: number }[];
   height?: number;
@@ -63,10 +64,7 @@ export function FlightChartPanel({
   const clipId = `${uid}-clip-${meta.key}`;
   const single = branches.length === 1;
 
-  const { list, lo, hi } = useMemo(
-    () => panelSeries(branches, meta, scale, clipT, offset),
-    [branches, meta, scale, clipT, offset],
-  );
+  const { list, lo, hi } = useMemo(() => panelSeries(branches, meta, scale, offset), [branches, meta, scale, offset]);
   const digits = panelDigits(meta, lo, hi);
 
   const Y = useCallback((v: number) => padT + (1 - (v - lo) / (hi - lo)) * ih, [lo, hi, ih]);

@@ -24,7 +24,7 @@ describe('ViewToggle with 3D off', () => {
     g.__astraGraphics = { enabled: false, reason: 'none' };
     renderWithProviders(<ViewToggle view="flight" onChange={vi.fn()} family="result" />);
     expect((screen.getByRole('button', { name: '3D path' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'Flight' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Flight Plots' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('leaves every view on when 3D is on', () => {

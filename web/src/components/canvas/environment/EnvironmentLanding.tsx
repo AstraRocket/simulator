@@ -3,6 +3,8 @@ import { selectOutdated, useWorkspaceStore } from '../../../state/store';
 import type { ResultFlight } from '../../../services/flight/simulations';
 import { trackPoints } from '../../../services/flight/groundTrack';
 import { flightBranches } from '../../../services/flight/flightColumns';
+import { FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
 import { CardGroup } from '../../common/CardGroup';
 import { EnvironmentLandingHours } from './EnvironmentLandingHours';
 import { LandingFlightsField } from '../../common/LandingFlightsField';
@@ -13,7 +15,15 @@ import { useModelFlights } from '../useModelFlights';
 import { LandingList } from './LandingList';
 import { LandingResults } from './LandingResults';
 
-export function EnvironmentLanding({ flight, paneHeight }: { flight: ResultFlight; paneHeight?: number | undefined }) {
+export function EnvironmentLanding({
+  flight,
+  paneHeight,
+  filling,
+}: {
+  flight: ResultFlight;
+  paneHeight?: number | undefined;
+  filling: FillState;
+}) {
   const { t } = useTranslation();
   // The hours fly the current design, so an outdated result waits for a re-run.
   const outdated = useWorkspaceStore((s) => {
@@ -31,11 +41,26 @@ export function EnvironmentLanding({ flight, paneHeight }: { flight: ResultFligh
   const zoneBusy = useLandingZoneBusy();
   if (!path.length || lat == null || lon == null) {
     const why = path.length ? t('env.landing.noSite') : t('flight.groundTrackEmpty');
-    return <p className="p-2 text-sm text-ink-muted">{why}</p>;
+    return (
+      <div className="flex items-start justify-between gap-2 p-2">
+        <p className="text-sm text-ink-muted">{why}</p>
+        <div className="flex items-center gap-1">
+          <FillButtons {...filling} />
+        </div>
+      </div>
+    );
   }
 
   const card = (
-    <CardGroup title={t('env.landing.title')}>
+    <CardGroup
+      title={t('env.landing.title')}
+      // Here and not on the map, which comes only with a prediction.
+      aside={
+        <div className="flex items-center gap-1">
+          <FillButtons {...filling} />
+        </div>
+      }
+    >
       <LandingList flight={flight} />
 
       {forecast ? (

@@ -859,7 +859,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Flight",
+    "flight": "Flight Plots",
     "path": "3D path",
     "ground": "Ground track",
     "landing": "Landing",
@@ -1323,6 +1323,80 @@
     "landing": "Landing",
     "simEnd": "Simulation end"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Combined",
+      "stacked": "Stacked"
+    },
+    "layoutTitle": {
+      "combined": "Every series in one plot, on a left and a right axis",
+      "stacked": "A chart for each series, one above another"
+    },
+    "presetLabel": "Plot preset",
+    "custom": "Custom",
+    "setup": "Plot setup",
+    "saved": "Saved plot",
+    "notSaved": "Not saved",
+    "changed": "Changed since it was saved",
+    "saveAs": "Save plot as…",
+    "saveTitle": "Save plot as",
+    "renameTitle": "Rename plot",
+    "saveIn": "Save in",
+    "place": {
+      "design": "This design, in its .ork file",
+      "browser": "This browser, for every design"
+    },
+    "group": {
+      "design": "In this design",
+      "browser": "In this browser"
+    },
+    "presets": "Presets",
+    "replaces": "A plot with this name is already there. Saving replaces it.",
+    "deleteConfirm": "Delete the plot {{name}}?",
+    "discardConfirm": "Discard the changes to the plot {{name}}?",
+    "yAxes": "Y axes",
+    "variableN": "Series {{n}}",
+    "axisOf": "Axis for {{name}}",
+    "axis": {
+      "auto": "Auto axis",
+      "left": "Left axis",
+      "right": "Right axis"
+    },
+    "lineOf": "Line style for {{name}}",
+    "line": {
+      "auto": "Auto line",
+      "solid": "Solid",
+      "dashed": "Dashed",
+      "dotted": "Dotted",
+      "dashdot": "Dash-dotted"
+    },
+    "colorOf": "Color of {{name}}",
+    "colorAuto": "Automatic color for {{name}}",
+    "remove": "Remove {{name}}",
+    "notRecorded": "This flight did not record it.",
+    "full": "A plot holds at most {{n}} series.",
+    "all": "All",
+    "none": "None",
+    "lines": "Lines",
+    "symbols": "Symbols",
+    "symbolsOnly": "Events are marked by lines only when the X axis is time.",
+    "showEvents": "Show events",
+    "showPoints": "Show data points",
+    "zoomHint": "Zoom in, or scroll on the plot; drag a box to zoom into it",
+    "saveImage": "Save the plot as PNG",
+    "imageFailed": "Could not save the picture: {{message}}",
+    "preset": {
+      "vertical": "Vertical motion vs. time",
+      "total": "Total motion vs. time",
+      "side": "Flight side profile",
+      "ground": "Ground track",
+      "stability": "Stability vs. time",
+      "drag": "Drag coefficients vs. Mach number",
+      "roll": "Roll characteristics",
+      "aoa": "Angle of attack and orientation vs. time",
+      "timeStep": "Simulation time step"
+    }
+  },
   "flight": {
     "pickAria": "Choose which flight to show, showing {{name}}",
     "pickTitle": "Choose which flight these views show",
@@ -1331,7 +1405,6 @@
     "groundTrackReadout": "Where each stage landed: distance and bearing from the pad",
     "groundTrackEmpty": "This flight has no horizontal track to draw.",
     "notLanded": "Did not land within Max sim time",
-    "title": "Flight profile",
     "play": "Play flight",
     "pause": "Pause",
     "cancel": "Cancel countdown",
@@ -2295,6 +2368,7 @@
       "locations": "Launch Locations",
       "motors": "Imported Motors",
       "templates": "Flight Path Templates",
+      "plots": "Flight Plots",
       "settings": "Settings"
     }
   },
@@ -2753,6 +2827,9 @@
     "refused": "\"{{name}}\" was not run: its launch conditions are outside the safety codes."
   },
   "panes": {
+    "fillWindow": "Fill the window",
+    "fullScreen": "Full screen",
+    "normalSize": "Back to normal size",
     "resizeTree": "Resize the components panel",
     "resizeSide": "Resize the side panel",
     "maximize": "Expand the drawing to the whole window",

@@ -92,8 +92,12 @@ test('turns the Aero charts with the sketch, and leaves the flight views upright
 
   await page.getByRole('button', { name: 'Aero', exact: true }).click();
   await expect(page.locator('.sketch-rotate')).toHaveCount(1);
-  // The hidden Rocket tab preview is an svg in main too.
-  const chart = await box(page.locator('.sketch-rotate svg').first());
+  const chart = await box(
+    page
+      .locator('.sketch-rotate')
+      .getByRole('group', { name: /^Drag curves/ })
+      .first(),
+  );
   note('aero chart', `${Math.round(chart.width)}x${Math.round(chart.height)}`);
   expect(chart.height).toBeGreaterThan(chart.width);
 });

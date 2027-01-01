@@ -8,7 +8,7 @@ vi.mock('../../../../src/services/flight/forecastHours', async (orig) => ({
   flyForecastHours,
 }));
 
-import { EnvironmentLanding } from '../../../../src/components/canvas/environment/EnvironmentLanding';
+import { LandingView } from '../../../../src/components/canvas/environment/LandingView';
 import { clearLandingHours, setLandingFlights } from '../../../../src/state/landingZoneStore';
 import { LANDING_FLIGHTS } from '../../../../src/services/landing/landingFlights';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
@@ -30,7 +30,7 @@ describe('EnvironmentLanding', () => {
 
   it('reads the landing distance in the Downrange unit', () => {
     seedSettings({ unitOverrides: { 'sim.downrange': 'ft' } });
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     // 500 m from the pad is 1,640 ft, at 0 decimals past 100.
     expect(screen.getByText(/^1,640 ft, /)).toBeTruthy();
   });
@@ -38,11 +38,11 @@ describe('EnvironmentLanding', () => {
 
 describe('EnvironmentLanding with nothing to place', () => {
   it('says the launch needs a site, or that there is no track', () => {
-    const { unmount } = renderWithProviders(<EnvironmentLanding flight={{ ...flight, launch: {} } as never} />);
+    const { unmount } = renderWithProviders(<LandingView flight={{ ...flight, launch: {} } as never} />);
     expect(screen.getByText(/^Give the launch a latitude and longitude/)).toBeTruthy();
     unmount();
     const still = { ...flight, result: { events: [], series: { time: [0] } } };
-    renderWithProviders(<EnvironmentLanding flight={still as never} />);
+    renderWithProviders(<LandingView flight={still as never} />);
     expect(screen.getByText('This flight has no horizontal track to draw.')).toBeTruthy();
   });
 });
@@ -52,7 +52,7 @@ describe('EnvironmentLanding bearing', () => {
 
   it('prints the landing bearing in the angle unit', () => {
     seedSettings({ units: { angle: 'rad' } });
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     // 300 m east and 400 m north of the pad: 36.87 degrees.
     expect(screen.getByText(/^500 m, 0.64 rad/)).toBeTruthy();
   });
@@ -69,12 +69,12 @@ describe('EnvironmentLanding coordinates', () => {
         series: { time: [0, 1], Px: [0, 300], Py: [0, 400], φ: [39.7392, 39.75], λ: [-104.9903, -104.95] },
       },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={kernel} />);
+    renderWithProviders(<LandingView flight={kernel} />);
     expect(screen.getByText('39.75000° N, 104.95000° W')).toBeTruthy();
   });
 
   it('shows no coordinate for a result that carries no kernel latitude and longitude', () => {
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     const row = screen.getByText('Lands at').parentElement!;
     const [value, detail] = Array.from(row.querySelectorAll('dd')).map((dd) => dd.textContent);
     expect(value).toBe(NO_VALUE);
@@ -95,7 +95,7 @@ describe('EnvironmentLanding forecast hours', () => {
       ...flight,
       launch: { ...flight.launch, weatherSource: { endpoint: 'forecast', timezone: 'UTC' } },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     const btn = screen.getByRole('button', { name: 'Fly the hours around this forecast' }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     expect(screen.getByText(/outdated/i)).toBeTruthy();
@@ -117,7 +117,7 @@ describe('EnvironmentLanding forecast hours preferences', () => {
       ...flight,
       launch: { ...flight.launch, weatherSource },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
     await waitFor(() => expect(flyForecastHours).toHaveBeenCalledTimes(1));
     const [q] = flyForecastHours.mock.calls[0] as unknown as [{ prefs: { lengthUnit?: string } }];
@@ -138,7 +138,7 @@ describe('EnvironmentLanding flown hour', () => {
     const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
     useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
     const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
     const marks = await screen.findAllByText('(this flight)');
     expect(marks).toHaveLength(1);
@@ -156,7 +156,7 @@ describe('EnvironmentLanding flown hour', () => {
     const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
     useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
     const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
     const cell = await screen.findByText('Did not land within Max sim time');
     expect(cell.closest('td')!.colSpan).toBe(2);
@@ -178,7 +178,7 @@ describe('EnvironmentLanding flown hour', () => {
     const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
     useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
     const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     fireEvent.click(screen.getByRole('button', { name: 'Fly the hours around this forecast' }));
     const wind = await screen.findByText('Not flown: wind over the safety limit');
     const angle = screen.getByText('Not flown: launch angle over the safety limit');
@@ -199,7 +199,7 @@ describe('EnvironmentLanding flights', () => {
     const key = resultKey(st.tree, configOf(st.configs, sim), sim, st.simPrefs);
     useWorkspaceStore.setState({ sims: [{ ...(sim as object), result: {}, resultKey: key } as never] });
     const forecast = { ...flight, launch: { ...flight.launch, weatherSource } } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={forecast} />);
+    renderWithProviders(<LandingView flight={forecast} />);
     const box = screen.getByRole('spinbutton', { name: 'Flights' }) as HTMLInputElement;
     expect(box.value).toBe('124');
     expect(screen.queryByText(/\d flights$/)).toBeNull();

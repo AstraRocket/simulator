@@ -12,7 +12,7 @@ Esa es también tu **copia de seguridad**. Borrar los datos del navegador, o per
 Dos tipos de archivo llevan tu trabajo, y se mueven por separado:
 
 - **Tus diseños**, cada uno en su propio archivo `.ork`.
-- **Todo lo demás que configuras**: materiales, piezas, ubicaciones, motores, plantillas y ajustes, juntos en un archivo de copia de seguridad.
+- **Todo lo demás que configuras**: materiales, piezas, ubicaciones, motores, plantillas, gráficos de vuelo guardados y ajustes, juntos en un archivo de copia de seguridad.
 
 ## Preparar la carpeta {#setting-up-the-folder}
 
@@ -44,7 +44,7 @@ La sincronización es por archivo, no en directo. Si dos dispositivos editan el 
 
 ## Tus materiales, piezas, ubicaciones y ajustes: la copia de seguridad {#your-materials-parts-locations-and-settings-the-backup-file}
 
-Un archivo de copia de seguridad (`.json`) contiene Materiales personalizados, Piezas personalizadas, ubicaciones de lanzamiento, motores importados, plantillas de trayectoria de vuelo y tus ajustes. Los diseños no van en él.
+Un archivo de copia de seguridad (`.json`) contiene Materiales personalizados, Piezas personalizadas, ubicaciones de lanzamiento, motores importados, plantillas de trayectoria de vuelo, gráficos de vuelo y tus ajustes. Los diseños no van en él.
 
 - **Exportar:** **Menú → Exportar → Copia de seguridad**, desmarca lo que quieras dejar fuera y luego **Guardar copia de seguridad** en la carpeta sincronizada.
 - **Importar:** **Menú → Importar → Copia de seguridad**, pulsa **Abrir copia de seguridad…** y elígela de la carpeta sincronizada, elige qué traer y pulsa **Restaurar**.

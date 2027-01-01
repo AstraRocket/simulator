@@ -6,6 +6,8 @@ import { ChartCard } from '../../../../src/components/canvas/aero/AeroCharts';
 import { FlightChart, type ChartFlight } from '../../../../src/components/canvas/charts/FlightChart';
 import { renderWithProviders, seedSettings } from '../../../testing/renderWithProviders';
 
+const STACKED = { flightPlot: { layout: 'stacked' } };
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -64,7 +66,7 @@ describe('flight chart crosshair', () => {
   } as unknown as ChartFlight;
 
   it('announces the time and the shown panels’ values on a key step', () => {
-    seedSettings({ flightSeries: ['altitude', 'velocity'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude', 'velocity'] });
     renderWithProviders(<FlightChart flight={flight} />);
     const host = screen.getByRole('group', { name: /Flight charts/ });
     fireEvent.keyDown(host, { key: 'End' });
@@ -75,7 +77,7 @@ describe('flight chart crosshair', () => {
   });
 
   it('stays quiet on a pointer move', () => {
-    seedSettings({ flightSeries: ['altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude'] });
     renderWithProviders(<FlightChart flight={flight} />);
     const host = screen.getByRole('group', { name: /Flight charts/ });
     fireEvent.pointerMove(host, { clientX: 200, clientY: 20 });

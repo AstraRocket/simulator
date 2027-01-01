@@ -73,3 +73,30 @@ test('a wide pane holds the controls, the map and the hours side by side, with n
   const track = page.getByRole('img', { name: /over the ground/i });
   await expect.poll(async () => (await box(track)).width).toBeCloseTo(drawn.width, 0);
 });
+
+test('the view fills the window, with the map in 2D and 3D growing to fit', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await flyForecast(page);
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await page.getByRole('button', { name: 'Fly the hours around this forecast' }).click();
+  const map = page.getByRole('img', { name: /seen from above/ });
+  await expect(map).toBeVisible({ timeout: 60_000 });
+  const before = await box(map);
+
+  const fill = page.getByRole('button', { name: 'Fill the window' });
+  const filled = page.getByRole('dialog', { name: 'Landing', exact: true });
+  await fill.click();
+  await expect.poll(() => box(filled)).toMatchObject({ x: 0, y: 0, width: 1600, height: 900 });
+  await expect.poll(async () => (await box(map)).height).toBeGreaterThan(before.height + 50);
+  const pane = page.getByRole('region', { name: 'Landing', exact: true });
+  await expect.poll(() => pane.evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0);
+
+  const tall = await box(map);
+  await page.getByRole('button', { name: '3D', exact: true }).last().click();
+  const canvas = filled.locator('canvas').first();
+  await expect.poll(async () => (await box(canvas)).height, { timeout: 30_000 }).toBeGreaterThan(tall.height - 5);
+
+  await page.keyboard.press('Escape');
+  await expect(filled).toHaveCount(0);
+  await expect(fill).toBeFocused();
+});

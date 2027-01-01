@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SavedPlotStore, getSavedPlotStore, setSavedPlotStore } from '../../../src/services/flight/savedPlotStore';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalStorageKeyValueStore } from '../../../src/services/storage/keyValueStore';
 import {
@@ -62,6 +63,8 @@ const motor: CustomMotor = {
   source: 'eng',
 };
 
+const plot = { name: 'Drag check', x: 'mach', rows: [{ key: 'Cd', axis: 'left' as const }], events: [], icons: false };
+
 function freshStores() {
   localStorage.clear();
   const kv = new LocalStorageKeyValueStore();
@@ -70,6 +73,7 @@ function freshStores() {
   setLaunchLocationStore(new KeyValueLaunchLocationStore(undefined, kv));
   setMotorStore(new KeyValueMotorStore(kv));
   setTemplateStore(new KeyValueTemplateStore(undefined, kv));
+  setSavedPlotStore(new SavedPlotStore(kv));
 }
 
 async function fillStores() {
@@ -84,6 +88,7 @@ async function fillStores() {
   });
   await getMotorStore().addCustomMotors([motor]);
   await getTemplateStore().add({ id: 'w.kml.mustache', name: 'w', ext: 'kml', source: '{{x}}' });
+  await getSavedPlotStore().save([plot]);
 }
 
 const custom: Settings = { ...structuredClone(DEFAULT_SETTINGS), askWhereToSave: !DEFAULT_SETTINGS.askWhereToSave };
@@ -105,6 +110,7 @@ describe('a backup file', () => {
       locations: { added: 1, replaced: 0, refused: 0 },
       motors: { added: 1, replaced: 0, refused: 0 },
       templates: { added: 1, replaced: 0, refused: 0 },
+      plots: { added: 1, replaced: 0, refused: 0 },
       settings: { added: 0, replaced: 1, refused: 0 },
     });
     expect((await getMaterialStore().list()).map((m) => m.name)).toEqual(['G10']);
@@ -112,6 +118,7 @@ describe('a backup file', () => {
     expect((await getLaunchLocationStore().list()).map((p) => p.name)).toEqual(['Club field']);
     expect(await getMotorStore().listCustomMotors()).toEqual([motor]);
     expect((await getTemplateStore().list()).map((t) => t.id)).toEqual(['w.kml.mustache']);
+    expect(await getSavedPlotStore().list()).toEqual([plot]);
     expect(applied!.askWhereToSave).toBe(custom.askWhereToSave);
   });
 

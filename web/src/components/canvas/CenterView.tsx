@@ -11,6 +11,7 @@ import { CenterToolbar } from './CenterToolbar';
 import { CenterCanvas } from './CenterCanvas';
 import { SafetyCard } from '../sim/SafetyCard';
 import { SimSummary } from '../sim/SimSummary';
+import { FillSlot } from '../common/fillSlot';
 import { useIsDesktop } from '../common/useMediaQuery';
 import { FlightWarnings } from '../sim/FlightWarnings';
 import { RecoveryChargesCard } from '../sim/RecoveryChargesCard';
@@ -45,6 +46,7 @@ export function CenterView() {
 
   const [ctrlSlot, setCtrlSlot] = useState<HTMLDivElement | null>(null);
   const [presetSlot, setPresetSlot] = useState<HTMLDivElement | null>(null);
+  const [fillSlot, setFillSlot] = useState<HTMLDivElement | null>(null);
   // Turned a quarter turn on a portrait phone.
   const sideways = view === '2d' || view === '3d' || view === 'drag';
   // At lg+ `designPane` is ignored (the `lg:` overrides below).
@@ -76,16 +78,19 @@ export function CenterView() {
             resultName={simName}
             onCtrlSlot={setCtrlSlot}
             onPresetSlot={setPresetSlot}
+            onFillSlot={setFillSlot}
             maxed={maxed}
             onToggleMaxed={toggleMaxed}
           />
-          <CenterCanvas
-            flight={flight}
-            pathResult={pathResult}
-            ctrlSlot={ctrlSlot}
-            presetSlot={presetSlot}
-            flow={pageScroll}
-          />
+          <FillSlot value={fillSlot}>
+            <CenterCanvas
+              flight={flight}
+              pathResult={pathResult}
+              ctrlSlot={ctrlSlot}
+              presetSlot={presetSlot}
+              flow={pageScroll}
+            />
+          </FillSlot>
         </div>
       </div>
       {tab === 'results' && (

@@ -88,6 +88,7 @@ describe('Export ▸ Backup and Import ▸ Backup', () => {
       'Custom Materials',
       'Custom Parts',
       'Flight Path Templates',
+      'Flight Plots',
       'Imported Motors',
       'Launch Locations',
       'Settings',

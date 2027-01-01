@@ -858,7 +858,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "飛行",
+    "flight": "飛行グラフ",
     "path": "3D 軌道",
     "ground": "地上軌跡",
     "landing": "着地",
@@ -1320,6 +1320,80 @@
     "landing": "着地",
     "simEnd": "シミュレーション終了"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "統合",
+      "stacked": "積み重ね"
+    },
+    "layoutTitle": {
+      "combined": "すべての量を左右の軸を持つ1つのグラフに表示",
+      "stacked": "量ごとのグラフを縦に並べて表示"
+    },
+    "presetLabel": "グラフのプリセット",
+    "custom": "カスタム",
+    "setup": "グラフの設定",
+    "saved": "保存したグラフ",
+    "notSaved": "未保存",
+    "changed": "保存後に変更あり",
+    "saveAs": "グラフに名前を付けて保存…",
+    "saveTitle": "グラフに名前を付けて保存",
+    "renameTitle": "グラフの名前を変更",
+    "saveIn": "保存先",
+    "place": {
+      "design": "この設計（.ork ファイル内）",
+      "browser": "このブラウザー（すべての設計で使用）"
+    },
+    "group": {
+      "design": "この設計",
+      "browser": "このブラウザー"
+    },
+    "presets": "プリセット",
+    "replaces": "この名前のグラフは既にあります。保存すると置き換わります。",
+    "deleteConfirm": "グラフ {{name}} を削除しますか？",
+    "discardConfirm": "グラフ {{name}} の変更を破棄しますか？",
+    "yAxes": "Y軸",
+    "variableN": "量 {{n}}",
+    "axisOf": "{{name}}の軸",
+    "axis": {
+      "auto": "自動の軸",
+      "left": "左軸",
+      "right": "右軸"
+    },
+    "lineOf": "{{name}}の線種",
+    "line": {
+      "auto": "自動の線",
+      "solid": "実線",
+      "dashed": "破線",
+      "dotted": "点線",
+      "dashdot": "一点鎖線"
+    },
+    "colorOf": "{{name}}の色",
+    "colorAuto": "{{name}}の色を自動にする",
+    "remove": "{{name}}を削除",
+    "notRecorded": "この飛行では記録されていません。",
+    "full": "1つのグラフに表示できる量は最大{{n}}個です。",
+    "all": "すべて",
+    "none": "なし",
+    "lines": "線",
+    "symbols": "記号",
+    "symbolsOnly": "イベントを線で示すのは、X軸が時間のときだけです。",
+    "showEvents": "イベントを表示",
+    "showPoints": "データ点を表示",
+    "zoomHint": "拡大、またはグラフの上でスクロール。ドラッグで囲むとその範囲を拡大します",
+    "saveImage": "グラフを PNG で保存",
+    "imageFailed": "画像を保存できませんでした: {{message}}",
+    "preset": {
+      "vertical": "垂直運動 vs. 時間",
+      "total": "全体の運動 vs. 時間",
+      "side": "横から見た飛行経路",
+      "ground": "地上軌跡",
+      "stability": "安定性 vs. 時間",
+      "drag": "抗力係数 vs. マッハ数",
+      "roll": "ロール特性",
+      "aoa": "迎え角と姿勢 vs. 時間",
+      "timeStep": "シミュレーションの時間ステップ"
+    }
+  },
   "flight": {
     "pickAria": "表示する飛行を選択、現在は {{name}}",
     "pickTitle": "これらの表示に使う飛行を選択",
@@ -1328,7 +1402,6 @@
     "groundTrackReadout": "各段の着地点：発射台からの距離と方位",
     "groundTrackEmpty": "この飛行には描画できる水平の軌跡がありません。",
     "notLanded": "シミュレーション時間の上限内に着地しませんでした",
-    "title": "飛行プロファイル",
     "play": "飛行を再生",
     "pause": "一時停止",
     "cancel": "カウントダウンを中止",
@@ -2287,6 +2360,7 @@
       "locations": "発射場所",
       "motors": "インポートしたモーター",
       "templates": "飛行経路テンプレート",
+      "plots": "飛行グラフ",
       "settings": "設定"
     }
   },
@@ -2743,6 +2817,9 @@
     "refused": "「{{name}}」は実行しませんでした。打ち上げ条件が安全規定の範囲外です。"
   },
   "panes": {
+    "fillWindow": "ウィンドウ全体に表示",
+    "fullScreen": "全画面表示",
+    "normalSize": "元のサイズに戻す",
     "resizeTree": "部品パネルの幅を変更",
     "resizeSide": "サイドパネルの幅を変更",
     "maximize": "図をウィンドウ全体に広げる",

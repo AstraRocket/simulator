@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { withFixedUnit } from '../../../i18n/format';
-import { minWindow } from './flightChartAxis';
 import { SERIES, pairKey, traceLabel } from './flightChartTraces';
 import { CustomExpressionsDialog } from '../../sim/CustomExpressionsDialog';
+import { PLOT_LAYOUTS } from '../../../services/flight/flightPlot';
+import { useSettings } from '../../../state/useSettings';
+import { FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
+import { Segmented } from '../../common/Segmented';
 import { ToggleButton } from '../../common/ToggleButton';
 import { smallButton } from '../../common/smallButton';
 import type { ChartSeries, StageToggle } from './useChartSeries';
@@ -11,35 +15,51 @@ import type { ChartSeries, StageToggle } from './useChartSeries';
 const PAIR = '__pair';
 const EXPRESSIONS = '__expressions';
 
+/** `zoomBy` takes what the visible span is multiplied by; `deepest` is as far in as it goes. */
+export interface ChartZoomButtons {
+  zoomBy: (factor: number) => void;
+  reset: () => void;
+  zoomed: boolean;
+  deepest: boolean;
+  /** The + button's tooltip, where there is more to say than its name. */
+  hint?: string;
+}
+
 export function FlightChartHeader({
   hoverT,
   maxT,
   announcement,
-  t0,
-  t1,
-  zoomed,
-  zoomAt,
-  onZoomReset,
-  centerT,
+  zoom,
   onCsv,
+  filling,
+  children,
 }: {
   hoverT: number | null;
   maxT: number;
   announcement: string;
-  t0: number;
-  t1: number;
-  zoomed: boolean;
-  zoomAt: (factor: number, center: number) => void;
-  onZoomReset: () => void;
-  centerT: () => number;
+  zoom: ChartZoomButtons;
   onCsv: () => void;
+  filling: FillState;
+  /** More buttons, before the CSV one. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { settings, update } = useSettings();
+  const plot = settings.flightPlot;
   const zBtn = smallButton('chip', 'ink');
   return (
-    <div className="flex items-center justify-between gap-2 px-3 pt-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{t('flight.title')}</h2>
-      <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+      <div className="flex items-center gap-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{t('view.flight')}</h2>
+        <Segmented
+          options={PLOT_LAYOUTS}
+          value={plot.layout}
+          onChange={(layout) => update({ flightPlot: { ...plot, layout } })}
+          fmt={(v) => t(`flightPlot.layout.${v}`)}
+          title={(v) => t(`flightPlot.layoutTitle.${v}`)}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs tabular-nums text-ink-muted">
           {t('flight.time')} {withFixedUnit(hoverT ?? maxT, t('units.second'), hoverT != null ? 2 : 1)}
         </span>
@@ -48,17 +68,17 @@ export function FlightChartHeader({
         </span>
         <div className="flex items-center gap-1">
           <button
-            onClick={() => zoomAt(0.6, centerT())}
-            disabled={t1 - t0 <= minWindow(maxT) + 1e-9}
-            title={t('flight.zoomIn')}
+            onClick={() => zoom.zoomBy(0.6)}
+            disabled={zoom.deepest}
+            title={zoom.hint ?? t('flight.zoomIn')}
             aria-label={t('flight.zoomIn')}
             className={zBtn}
           >
             +
           </button>
           <button
-            onClick={() => zoomAt(1 / 0.6, centerT())}
-            disabled={!zoomed}
+            onClick={() => zoom.zoomBy(1 / 0.6)}
+            disabled={!zoom.zoomed}
             title={t('flight.zoomOut')}
             aria-label={t('flight.zoomOut')}
             className={zBtn}
@@ -66,15 +86,17 @@ export function FlightChartHeader({
             −
           </button>
           <button
-            onClick={onZoomReset}
-            disabled={!zoomed}
+            onClick={zoom.reset}
+            disabled={!zoom.zoomed}
             title={t('flight.zoomReset')}
             aria-label={t('flight.zoomReset')}
             className={zBtn}
           >
             ⤢
           </button>
+          <FillButtons {...filling} />
         </div>
+        {children}
         <button
           onClick={onCsv}
           title={t('flight.exportCsv')}
@@ -89,7 +111,13 @@ export function FlightChartHeader({
 }
 
 /** A button for each stage, where there are several. */
-export function StageToggles({ series }: { series: StageToggle }) {
+export function StageToggles({
+  series,
+  dots = true,
+}: {
+  series: StageToggle;
+  /** Each stage has a color of its own. */ dots?: boolean;
+}) {
   const { t } = useTranslation();
   const { branches, stages, isOn, toggleStage } = series;
   if (stages.length < 2) return null;
@@ -114,7 +142,7 @@ export function StageToggles({ series }: { series: StageToggle }) {
             title={locked ? t('flight.lastStageShown') : undefined}
             className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 aria-disabled:cursor-not-allowed ${active ? 'bg-elevated text-ink-strong ring-line/20' : 'bg-raised text-ink-muted ring-line/10'}`}
           >
-            {line && !more.length && (
+            {dots && line && !more.length && (
               <span
                 className="inline-block h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: line.color, opacity: active ? 1 : 0.4 }}

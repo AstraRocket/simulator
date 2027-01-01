@@ -25,12 +25,14 @@ export function CenterToolbar({
   resultName,
   onCtrlSlot,
   onPresetSlot,
+  onFillSlot,
   maxed,
   onToggleMaxed,
 }: {
   resultName: string;
   onCtrlSlot: (el: HTMLDivElement | null) => void;
   onPresetSlot: (el: HTMLDivElement | null) => void;
+  onFillSlot?: (el: HTMLDivElement | null) => void;
   maxed: boolean;
   onToggleMaxed: () => void;
 }) {
@@ -109,6 +111,7 @@ export function CenterToolbar({
       <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-1 lg:shrink-0 lg:flex-nowrap">
         {tab === 'results' && <ModelPicker />}
         <ViewToggle view={view} onChange={onView} family={tab === 'results' ? 'result' : 'design'} />
+        <div ref={onFillSlot} className="flex items-center gap-1 empty:hidden" />
         <span className="hidden lg:block">
           {/* One accessible name plus aria-pressed; the tooltip says what the next press does. */}
           <ViewBtn

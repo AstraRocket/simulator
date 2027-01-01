@@ -351,6 +351,8 @@ const BASELINE = [
   // Swaps in a store over in-memory storage or one that fails, in place of IndexedDB.
   'src/services/exports/templateStore.ts#setTemplateStore',
   // Swaps in a store over in-memory storage or one that fails, in place of IndexedDB.
+  'src/services/flight/savedPlotStore.ts#setSavedPlotStore',
+  // Swaps in a store over in-memory storage or one that fails, in place of IndexedDB.
   'src/services/materials/materialStore.ts#setMaterialStore',
   // Swaps in a store over in-memory storage, in place of IndexedDB.
   'src/services/motors/motorStore.ts#setMotorStore',

@@ -18,6 +18,8 @@ import { mapButtonClass } from '../../common/map/mapButton';
 import { useSiteGround } from '../../common/map/useTileVerdict';
 import { groundPhases } from '../../../services/flight/flightPhases';
 import { useSettings } from '../../../state/useSettings';
+import { FillArea, FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
 import { CardGroup } from '../../common/CardGroup';
 import { modelEdge } from '../../common/map/hazardStyle';
 import { LandingList } from '../environment/LandingList';
@@ -108,7 +110,7 @@ export function GroundTrack({
     return edge ? { backgroundColor: colors.descent, boxShadow: `0 0 0 1.5px ${edge}` } : { backgroundColor: l.color };
   };
 
-  const plan = (
+  const plan = (filling: FillState) => (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden">
       <div ref={fitRef} className="flex min-h-0 w-full flex-1 items-center justify-center">
         <PlanView
@@ -122,25 +124,28 @@ export function GroundTrack({
             <SweepRegions regions={regions.filter(isRegionOn)} ellipses={ellipses} colorOf={regionColor} g={g} />
           )}
           overlay={
-            canSweep && (
-              <div className="absolute right-1 top-1 flex max-h-[calc(100%-0.5rem)] flex-col items-end gap-1">
-                <button
-                  onClick={() => setSweepOpen((v) => !v)}
-                  aria-expanded={sweepOpen}
-                  className={`rounded-md ring-1 ring-shade/40 ${mapButtonClass(sweepOpen || !!mine)}`}
-                >
-                  {t('sweep.button')}
-                  {mine && (
-                    <>
-                      {' '}
-                      <span aria-hidden>●</span>
-                      <span className="sr-only">{`(${t('sweep.flown')})`}</span>
-                    </>
-                  )}
-                </button>
-                {sweepOpen && <DriftSweepPanel simId={flight.id} launch={launch} />}
+            <div className="absolute right-1 top-1 flex max-h-[calc(100%-0.5rem)] flex-col items-end gap-1">
+              <div className="flex shrink-0 items-center gap-1">
+                {canSweep && (
+                  <button
+                    onClick={() => setSweepOpen((v) => !v)}
+                    aria-expanded={sweepOpen}
+                    className={`rounded-md ring-1 ring-shade/40 ${mapButtonClass(sweepOpen || !!mine)}`}
+                  >
+                    {t('sweep.button')}
+                    {mine && (
+                      <>
+                        {' '}
+                        <span aria-hidden>●</span>
+                        <span className="sr-only">{`(${t('sweep.flown')})`}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                <FillButtons {...filling} />
               </div>
-            )
+              {canSweep && sweepOpen && <DriftSweepPanel simId={flight.id} launch={launch} />}
+            </div>
           }
         >
           {(g) => <TrackLines lines={drawn} phased={phased} g={g} />}
@@ -180,29 +185,32 @@ export function GroundTrack({
     </div>
   );
 
-  if (!models) return plan;
-  return (
-    <div className="@container/ground h-full overflow-y-auto">
-      <div className="flex h-full flex-col gap-2 @[48rem]/ground:flex-row">
-        <div className="shrink-0 space-y-2 @[48rem]/ground:w-76 @[48rem]/ground:overflow-y-auto">
-          {/* Undoes its own side padding, to line up with the cards. */}
-          {toggles.stages.length > 1 && (
-            <div className="-mx-3">
-              <StageToggles series={toggles} />
-            </div>
-          )}
-          <CardGroup title={t('env.landing.title')}>
-            <LandingList flight={flight} sited={site !== null} />
-          </CardGroup>
-          <PathKey
-            own={models.own}
-            ownEdge={models.ownSlot ? modelEdge(models.ownSlot) : undefined}
-            models={models.others.map((m) => ({ name: m.name, edge: modelEdge(m.slot) }))}
-            phases
-          />
+  const view = (filling: FillState) =>
+    !models ? (
+      plan(filling)
+    ) : (
+      <div className="@container/ground h-full overflow-y-auto">
+        <div className="flex h-full flex-col gap-2 @[48rem]/ground:flex-row">
+          <div className="shrink-0 space-y-2 @[48rem]/ground:w-76 @[48rem]/ground:overflow-y-auto">
+            {/* Undoes its own side padding, to line up with the cards. */}
+            {toggles.stages.length > 1 && (
+              <div className="-mx-3">
+                <StageToggles series={toggles} />
+              </div>
+            )}
+            <CardGroup title={t('env.landing.title')}>
+              <LandingList flight={flight} sited={site !== null} />
+            </CardGroup>
+            <PathKey
+              own={models.own}
+              ownEdge={models.ownSlot ? modelEdge(models.ownSlot) : undefined}
+              models={models.others.map((m) => ({ name: m.name, edge: modelEdge(m.slot) }))}
+              phases
+            />
+          </div>
+          <div className="min-h-88 min-w-0 flex-1">{plan(filling)}</div>
         </div>
-        <div className="min-h-88 min-w-0 flex-1">{plan}</div>
       </div>
-    </div>
-  );
+    );
+  return <FillArea label={t('view.ground')}>{view}</FillArea>;
 }

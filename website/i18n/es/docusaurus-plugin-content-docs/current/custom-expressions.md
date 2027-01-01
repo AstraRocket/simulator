@@ -5,7 +5,7 @@ sidebar_position: 12.2
 
 Una expresión personalizada es una variable de vuelo propia: un nombre, un símbolo, una unidad y una fórmula con las variables que calcula el motor de simulación, como `0.5*m*Vt^2` para la energía cinética. El motor la calcula en cada paso del vuelo y la registra como una serie más. Las expresiones solo leen el vuelo, así que nunca lo cambian. Funcionan como las de OpenRocket de escritorio, y el motor usa el mismo analizador de fórmulas.
 
-Ábrelas con **Expresiones personalizadas** en el menú, o al final de **Añadir una magnitud…** bajo las [gráficas de vuelo](./views-and-analysis.md#flight-after-a-simulation). Pertenecen al diseño: todas las simulaciones las calculan, cada cambio es un paso de deshacer y un archivo `.ork` las lleva en ambos sentidos.
+Ábrelas con **Expresiones personalizadas** en el menú, en **Configurar gráfico** en la [gráfica de vuelo](./views-and-analysis.md#combined-plot) combinada, o al final de **Añadir una magnitud…** bajo las [gráficas de vuelo apiladas](./views-and-analysis.md#flight-after-a-simulation). Pertenecen al diseño: todas las simulaciones las calculan, cada cambio es un paso de deshacer y un archivo `.ork` las lleva en ambos sentidos.
 
 ## Añadir una expresión {#add-an-expression}
 
@@ -49,7 +49,7 @@ El analizador calcula una función de intervalo, `lclip` o `uclip` después del 
 
 ## Dónde aparecen {#where-they-show}
 
-- **Gráficas de vuelo**: cada una está en **Añadir una magnitud…** por su nombre, y en **Y frente a X…**.
+- **Gráficos de vuelo**: cada una está en **Añadir una magnitud…** por su nombre, en la lista **Eje X** del gráfico combinado y en **Y frente a X…** de las gráficas apiladas.
 - **CSV de vuelo**: cada una es una columna que puedes elegir.
 
 La guía de motores, el barrido de viento y el optimizador no las calculan.
