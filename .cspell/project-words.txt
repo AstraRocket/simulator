@@ -20,6 +20,7 @@ aftshouldercapped
 aftshoulderlength
 aftshoulderradius
 aftshoulderthickness
+airbrakes
 airfoillediamond
 airfoilsection
 airfoiltediamond
@@ -49,6 +50,7 @@ ARCAS
 arcgis
 arcgisonline
 asseg
+Astraea
 astrarocket
 astrarocketjs
 astrarrocketjs
@@ -331,6 +333,7 @@ instanceseparation
 instantiator
 INSUNITS
 interp
+IREC
 isbackupunit
 isdrogue
 isflipped
@@ -556,6 +559,7 @@ radiused
 radiusoffset
 railbutton
 railguide
+RANS
 rasaero
 rasaerohardware
 rasterizes
@@ -594,6 +598,7 @@ rocketcomponent
 Rocketman
 rocketoptimization
 ROCKETVISION
+rocketyard
 rocksim
 rootchord
 roughunfinished
@@ -682,6 +687,7 @@ tabheight
 tablength
 tabposition
 teavm
+Tele
 Temurin
 Terrarium
 tfins

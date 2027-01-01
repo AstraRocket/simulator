@@ -76,3 +76,5 @@ Custom/imported motors persist locally alongside your custom materials, so they'
 ## Multiple mounts
 
 A design can have more than one motor mount (e.g. clustered or staged). Every mount gets a card of its own in the Configurations tab, nose to aft, and every configuration holds a motor for each of them. Mounts keep the motors they were imported or opened with, and a newly added mount starts with a **default motor** so the design is always ready to fly: select **Change…** on its card to pick the real one. Remove a mount and its motor is dropped automatically. See [Flight Configurations](./flight-configurations.md) for ignition, staging and how one setup is shared between simulations.
+
+After you pick a motor for a mount, a note under it offers to load the same motor into the stage's other mounts where it fits. It names each mount and the motor it would replace, and the mounts left out because the motor is too wide. Each mount keeps its own ignition, a plugged mount stays plugged, and it is one undo step.

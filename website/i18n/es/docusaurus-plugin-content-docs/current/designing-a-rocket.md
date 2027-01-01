@@ -143,6 +143,10 @@ El material importa porque un filete rara vez es del mismo material que la aleta
 
 **La lista de materiales de un filete tiene todos los materiales sólidos**, adhesivos incluidos. La de una pieza estructural deja fuera los adhesivos. Un material que una pieza ya usa sigue en su lista en cualquier caso.
 
+## Lengüetas de las aletas {#fin-tabs}
+
+La **lengüeta** de un juego de aletas es la parte de la aleta que atraviesa la pared del cuerpo. Escribe su altura, su longitud y su desplazamiento, o pulsa **Calcular automáticamente**, que obtiene la altura y la longitud de los tubos interiores y los anillos de centrado del cuerpo en el que va la aleta, como el botón de OpenRocket de escritorio. Es un solo paso de deshacer y fija el tamaño una vez: púlsalo de nuevo después de mover un anillo o cambiar el tubo del motor.
+
 ## Carenados y protuberancias {#shrouds-and-protuberances}
 
 Con el [motor Astra](./settings.md#engine), **＋ Añadir ▸ Otros** sobre una pieza del cuerpo ofrece además las dos piezas de superficie de mmrocket-sim. Ambas se guardan en el `.ork` como las guarda mmrocket-sim, así que un diseño pasa de una aplicación a otra; OpenRocket de escritorio las descarta al abrir el archivo.
