@@ -17,7 +17,7 @@ test('editing the design notes keeps the flight results', async ({ page }) => {
   await page.goto('/');
 
   await runFlight(page);
-  const flight = page.getByRole('button', { name: 'Flight', exact: true });
+  const flight = page.getByRole('button', { name: 'Flight Plots', exact: true });
 
   // Scoped and exact: the chart summaries also say "Apogee", and they mount in their own time.
   await openTab(page, 'Results');

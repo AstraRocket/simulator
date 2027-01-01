@@ -11,6 +11,8 @@ import { altitudeField } from './aeroTables';
 import type { useAeroSweep } from './useAeroSweep';
 import { ChartCard } from './AeroCharts';
 import { Num, WorstButton } from './AeroInputs';
+import { FillButtons } from '../../common/FillArea';
+import type { FillState } from '../../common/useFill';
 import { Segmented } from '../../common/Segmented';
 import type { AeroPane } from '../../../state/tabs';
 import { roundTo } from '../../../services/app/numbers';
@@ -28,6 +30,7 @@ export function AeroHeader({
   setPane,
   machMax,
   setMachMax,
+  filling,
 }: {
   sweep: Sweep;
   pending: boolean;
@@ -35,6 +38,7 @@ export function AeroHeader({
   setPane: Setter<AeroPane>;
   machMax: number;
   setMachMax: Setter<number>;
+  filling: FillState;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -59,6 +63,9 @@ export function AeroHeader({
       )}
       <span className="text-[10px] text-ink-faint">{t('aero.maxMach')}</span>
       <Segmented options={[1, 2, 3, 5] as const} value={machMax} onChange={setMachMax} fmt={(v) => `M${v}`} />
+      <div className="flex items-center gap-1">
+        <FillButtons {...filling} />
+      </div>
       <button
         onClick={() =>
           download(exportFilename([designName, 'aero-table'], 'csv'), aeroTableCsv(sweep, u.all), CSV_MIME)
@@ -162,6 +169,7 @@ export function AeroChartsPane({
   setCpMode,
   hoverM,
   setHover,
+  tall,
 }: {
   machs: number[];
   machMin: number;
@@ -174,6 +182,8 @@ export function AeroChartsPane({
   setCpMode: Setter<CpMode>;
   hoverM: number | null;
   setHover: (m: number | null | ((prev: number | null) => number | null)) => void;
+  /** The charts share the pane's height. */
+  tall: boolean;
 }) {
   const { t } = useTranslation();
   const u = useUnits();
@@ -193,6 +203,7 @@ export function AeroChartsPane({
         digits={3}
         hoverM={hoverM}
         setHoverM={setHover}
+        tall={tall}
       />
       <ChartCard
         title={t('aero.breakdown')}
@@ -205,6 +216,7 @@ export function AeroChartsPane({
         digits={3}
         hoverM={hoverM}
         setHoverM={setHover}
+        tall={tall}
       />
       <ChartCard
         title={t('aero.cpVsMach')}
@@ -216,6 +228,7 @@ export function AeroChartsPane({
         digits={1}
         hoverM={hoverM}
         setHoverM={setHover}
+        tall={tall}
         note={t(mmrocket ? 'aero.supersonicNoteMmrocket' : 'aero.supersonicNote')}
         right={
           <Segmented

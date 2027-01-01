@@ -49,20 +49,24 @@ A round-trip through export and import is verified to preserve the physics (mass
 
 The `.ork` format has no place for some of what the app records, so the app writes these elements of its own. Desktop OpenRocket opens the file as usual and skips every one of them; saving the file from desktop drops them. Values are in SI units, as in the rest of the file, and an element with nothing to say is left out.
 
-| Element | Where it sits | What it holds |
-| --- | --- | --- |
-| `<chargelink>` | A deployment charge mass object | `<order>` (`primary` or `backup`), `<role>` (`drogue` or `main`), `<device>` (the `<id>` of the parachute or streamer it deploys) and `<altimeter>` (the `<id>` of the unit that fires it) |
-| `<deployjoint>` | A parachute or streamer | Its **[Opens at](./designing-a-rocket.md#opens-at)** choice: `front`, `back` or `closed` |
-| `<designnotes>` | The rocket | The kit maker (`<kitmanufacturer>`), the kit part number (`<kitpartnumber>`) and the dated revision log (`<revisionlog>`) |
-| `<ejectionbays>` | The body tube, nose cone or transition a recovery device is packed in | Each bay of **Configurations ▸ Bays**, drogue and main: bore, length, target pressure, shear pins, the primary and backup powder, and every ground test with its date, charge, pins, result and notes |
-| `<isbackupunit>` | An altimeter or flight computer mass object | `true` for a unit marked **Backup unit** |
-| `<isignored>` | Any part but a stage | `true` for an [ignored part](./designing-a-rocket.md#ignoring-a-part). Desktop flies the part |
-| `<ismain>` | A parachute or streamer | `true` for its stage's main, beside OpenRocket's own `<isdrogue>` |
-| `<ismotorbackup>` | A parachute or streamer | `true` when the motor's ejection charge is its backup |
-| `<launchguide>` | A simulation's launch conditions | `rail` for a launch rail. Without it the launcher is a rod, which is what desktop flies either way |
-| `<shearpins>` | A Shear pins mass object | `<count>`, `<size>` (`2-56`, `4-40` or `6-32`), and only when typed `<strength>` (newtons per pin) and `<ringdiameter>` (meters). Desktop opens the part as a plain mass |
-| `<unitrole>` | An altimeter or flight computer mass object | `drogue` or `main` for a unit that fires only that deployment |
-| `roughness` on `<finish>` | Any part with a surface finish | A typed surface roughness in meters. Desktop flies the finish the element names |
+| Element                   | Where it sits                                                         | What it holds                                                                                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<chargelink>`            | A deployment charge mass object                                       | `<order>` (`primary` or `backup`), `<role>` (`drogue` or `main`), `<device>` (the `<id>` of the parachute or streamer it deploys) and `<altimeter>` (the `<id>` of the unit that fires it)            |
+| `<deployjoint>`           | A parachute or streamer                                               | Its **[Opens at](./designing-a-rocket.md#opens-at)** choice: `front`, `back` or `closed`                                                                                                              |
+| `<designinfo>`            | The document                                                          | Only with **[Save design info](./settings.md)** on: the mass, CG, CP and stability of the rocket and of each stage, and where each fin set sits. The app does not read it back                        |
+| `<designnotes>`           | The rocket                                                            | The kit maker (`<kitmanufacturer>`), the kit part number (`<kitpartnumber>`) and the dated revision log (`<revisionlog>`)                                                                             |
+| `<ejectionbays>`          | The body tube, nose cone or transition a recovery device is packed in | Each bay of **Configurations ▸ Bays**, drogue and main: bore, length, target pressure, shear pins, the primary and backup powder, and every ground test with its date, charge, pins, result and notes |
+| `<flightplots>`           | The document                                                          | Each plot saved in the design (`<flightplot>`): its `<name>`, its X axis (`<domain>`), a `<series>` for each line with its axis, line style and color, and the `<events>` it marks                    |
+| `<forecastlevel>`         | A simulation's launch conditions                                      | One level of the forecast atmosphere: its altitude, temperature, pressure and humidity. Desktop flies the standard atmosphere                                                                         |
+| `<isbackupunit>`          | An altimeter or flight computer mass object                           | `true` for a unit marked **Backup unit**                                                                                                                                                              |
+| `<isignored>`             | Any part but a stage                                                  | `true` for an [ignored part](./designing-a-rocket.md#ignoring-a-part). Desktop flies the part                                                                                                         |
+| `<ismain>`                | A parachute or streamer                                               | `true` for its stage's main, beside OpenRocket's own `<isdrogue>`                                                                                                                                     |
+| `<ismotorbackup>`         | A parachute or streamer                                               | `true` when the motor's ejection charge is its backup                                                                                                                                                 |
+| `<launchguide>`           | A simulation's launch conditions                                      | `rail` for a launch rail. Without it the launcher is a rod, which is what desktop flies either way                                                                                                    |
+| `<shearpins>`             | A Shear pins mass object                                              | `<count>`, `<size>` (`2-56`, `4-40` or `6-32`), and only when typed `<strength>` (newtons per pin) and `<ringdiameter>` (meters). Desktop opens the part as a plain mass                              |
+| `<unitrole>`              | An altimeter or flight computer mass object                           | `drogue` or `main` for a unit that fires only that deployment                                                                                                                                         |
+| `<weathersource>`         | A simulation's launch conditions                                      | The forecast the conditions came from: its provider, place, date and hour, when it was fetched and which values it filled                                                                             |
+| `roughness` on `<finish>` | Any part with a surface finish                                        | A typed surface roughness in meters. Desktop flies the finish the element names                                                                                                                       |
 
 ### The base drag hack cone {#base-drag-hack-cone}
 
@@ -256,7 +260,7 @@ The rocket's name is its own name if you set one, otherwise the name of the file
 
 **Flight and drag data** can be exported as **CSV** for use in a spreadsheet or your own analysis. Columns are in [your chosen units](./settings.md#units) and each header names the unit it carries, so a file stays self-describing; numbers always use `.` as the decimal separator regardless of your app language:
 
-- **Flight data**: the simulated time-history (from the Flight view).
+- **Flight data**: the simulated time-history (from the Flight Plots view).
 - **Drag table**: the Cd / breakdown / CP vs Mach data (from the Aero view).
 - **Flight summary and events**: from the **CSV** button under **Before you fly** in the [results](./running-a-simulation.md#saving-the-summary). It starts with every summary figure as the screen shows it, two label and value pairs a line, each line starting with `#`, then the event timeline, one row per event. Where the [Flight events](./running-a-simulation.md#flight-events) table on screen keeps each event's extras on a line under it, the file gives every one of them its own column: stability, thrust-to-weight, angle of attack, Mach and dynamic pressure, plus the vertical and horizontal velocity, the range from the pad, an ejection charge's delay, the source component and the stage. Most rows leave most of those columns blank: only the rail-departure row has a thrust-to-weight, and an empty cell says it does not have one rather than that it is zero. This is separate from the flight data above, which can already carry the events as comment lines. Comment lines are for reading; this file holds the events as data. After [Run all models](./running-a-simulation.md), it has every model's figures under the model's name, and the event table starts with a **Model** column.
 - **Run table**: every simulation as one row with its configuration, motors, status and results, from **⬇ CSV** in the [simulations](./running-a-simulation.md) toolbar.
@@ -266,7 +270,7 @@ The design report also writes two CSV files, the summary and the parts list; see
 
 ### Choosing what goes in the flight CSV
 
-The **CSV** button on the Flight view opens an export dialog rather than downloading right away:
+The **CSV** button on the Flight Plots view opens an export dialog rather than downloading right away:
 
 - **Variables to export**: everything the run recorded, each with the unit it will be written in. A simulation records every series the engine computes, so this is the full set rather than a chosen handful; [custom expressions](./custom-expressions.md) are listed by name, and series the app has no name for under their kernel symbol. **Select all** and **Select none** select or clear every series, and a count shows how many are selected.
 - **Format settings**: the field separator (comma, semicolon, TAB or SPACE), how many decimal places, and whether to use exponential notation for series that span many magnitudes.

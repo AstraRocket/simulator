@@ -859,7 +859,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Flug",
+    "flight": "Flugdiagramme",
     "path": "3D-Bahn",
     "ground": "Bodenspur",
     "landing": "Landung",
@@ -1323,6 +1323,80 @@
     "landing": "Landung",
     "simEnd": "Simulationsende"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Kombiniert",
+      "stacked": "Gestapelt"
+    },
+    "layoutTitle": {
+      "combined": "Alle Messgrößen in einem Diagramm mit linker und rechter Achse",
+      "stacked": "Ein Diagramm je Messgröße, untereinander"
+    },
+    "presetLabel": "Diagrammvorlage",
+    "custom": "Benutzerdefiniert",
+    "setup": "Diagramm einrichten",
+    "saved": "Gespeichertes Diagramm",
+    "notSaved": "Nicht gespeichert",
+    "changed": "Seit dem Speichern geändert",
+    "saveAs": "Diagramm speichern unter…",
+    "saveTitle": "Diagramm speichern unter",
+    "renameTitle": "Diagramm umbenennen",
+    "saveIn": "Speichern in",
+    "place": {
+      "design": "Dieser Entwurf, in seiner .ork-Datei",
+      "browser": "Dieser Browser, für jeden Entwurf"
+    },
+    "group": {
+      "design": "In diesem Entwurf",
+      "browser": "In diesem Browser"
+    },
+    "presets": "Vorlagen",
+    "replaces": "Dort gibt es schon ein Diagramm mit diesem Namen. Speichern ersetzt es.",
+    "deleteConfirm": "Das Diagramm {{name}} löschen?",
+    "discardConfirm": "Die Änderungen am Diagramm {{name}} verwerfen?",
+    "yAxes": "Y-Achsen",
+    "variableN": "Messgröße {{n}}",
+    "axisOf": "Achse für {{name}}",
+    "axis": {
+      "auto": "Achse automatisch",
+      "left": "Linke Achse",
+      "right": "Rechte Achse"
+    },
+    "lineOf": "Linienart für {{name}}",
+    "line": {
+      "auto": "Linie automatisch",
+      "solid": "Durchgezogen",
+      "dashed": "Gestrichelt",
+      "dotted": "Gepunktet",
+      "dashdot": "Strichpunktiert"
+    },
+    "colorOf": "Farbe von {{name}}",
+    "colorAuto": "Automatische Farbe für {{name}}",
+    "remove": "{{name}} entfernen",
+    "notRecorded": "Dieser Flug hat sie nicht aufgezeichnet.",
+    "full": "Ein Diagramm fasst höchstens {{n}} Messgrößen.",
+    "all": "Alle",
+    "none": "Keine",
+    "lines": "Linien",
+    "symbols": "Symbole",
+    "symbolsOnly": "Ereignisse werden nur mit Linien markiert, wenn die X-Achse die Zeit ist.",
+    "showEvents": "Ereignisse anzeigen",
+    "showPoints": "Datenpunkte anzeigen",
+    "zoomHint": "Vergrößern – oder auf dem Diagramm scrollen; einen Rahmen ziehen, um hineinzuzoomen",
+    "saveImage": "Diagramm als PNG speichern",
+    "imageFailed": "Das Bild konnte nicht gespeichert werden: {{message}}",
+    "preset": {
+      "vertical": "Vertikale Bewegung über Zeit",
+      "total": "Gesamte Bewegung über Zeit",
+      "side": "Seitenprofil des Flugs",
+      "ground": "Bodenspur",
+      "stability": "Stabilität über Zeit",
+      "drag": "Luftwiderstandsbeiwerte über Mach-Zahl",
+      "roll": "Rollverhalten",
+      "aoa": "Anstellwinkel und Ausrichtung über Zeit",
+      "timeStep": "Simulationszeitschritt"
+    }
+  },
   "flight": {
     "pickAria": "Wählen, welcher Flug angezeigt wird, gezeigt wird {{name}}",
     "pickTitle": "Wählen, welchen Flug diese Ansichten zeigen",
@@ -1331,7 +1405,6 @@
     "groundTrackReadout": "Wo jede Stufe landete: Entfernung und Peilung vom Startplatz",
     "groundTrackEmpty": "Dieser Flug hat keine horizontale Spur zum Zeichnen.",
     "notLanded": "Nicht innerhalb der Max. Simulationsdauer gelandet",
-    "title": "Flugverlauf",
     "play": "Flug abspielen",
     "pause": "Pause",
     "cancel": "Countdown abbrechen",
@@ -2295,6 +2368,7 @@
       "locations": "Startorte",
       "motors": "Importierte Motoren",
       "templates": "Vorlagen für den Flugbahn-Export",
+      "plots": "Flugdiagramme",
       "settings": "Einstellungen"
     }
   },
@@ -2753,6 +2827,9 @@
     "refused": "„{{name}}“ wurde nicht ausgeführt – die Startbedingungen liegen außerhalb der Sicherheitsregeln."
   },
   "panes": {
+    "fillWindow": "Fenster ausfüllen",
+    "fullScreen": "Vollbild",
+    "normalSize": "Zurück zur normalen Größe",
     "resizeTree": "Größe des Bauteil-Panels ändern",
     "resizeSide": "Größe des Seiten-Panels ändern",
     "maximize": "Die Zeichnung auf das ganze Fenster vergrößern",

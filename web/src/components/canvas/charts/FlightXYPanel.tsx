@@ -18,7 +18,6 @@ export function FlightXYPanel({
   w,
   height,
   hoverT,
-  clipT = Infinity,
   expanded,
   onToggleExpand,
 }: {
@@ -27,7 +26,6 @@ export function FlightXYPanel({
   w: number;
   height: number;
   hoverT: number | null;
-  clipT?: number;
   expanded: boolean;
   onToggleExpand: () => void;
 }) {
@@ -46,7 +44,6 @@ export function FlightXYPanel({
   const yo = traceOffset(yMeta, u);
   const xUnit = traceUnit(xMeta, u, t);
   const yUnit = traceUnit(yMeta, u, t);
-  const clipped = !!xMeta.aero || !!yMeta.aero;
   const sameScale =
     !!xMeta.quantity && xMeta.quantity === yMeta.quantity && SAME_SCALE.has(xMeta.quantity) && xUnit === yUnit;
 
@@ -77,7 +74,6 @@ export function FlightXYPanel({
         const v = yr[i];
         if (ti == null || a == null || v == null || !Number.isFinite(ti) || !Number.isFinite(a) || !Number.isFinite(v))
           continue;
-        if (clipped && ti > (b.clipT ?? clipT)) continue;
         const x = a * xs + xo;
         const y = v * ys + yo;
         pts.push([x, y]);
@@ -102,7 +98,7 @@ export function FlightXYPanel({
       [ly, hy] = [cy - (k * ih) / 2, cy + (k * ih) / 2];
     }
     return { lines: out, x0: lx, x1: hx, y0: ly, y1: hy };
-  }, [branches, xMeta, yMeta, xs, xo, ys, yo, clipped, clipT, sameScale, iw, ih]);
+  }, [branches, xMeta, yMeta, xs, xo, ys, yo, sameScale, iw, ih]);
 
   const { X, Y, paths } = useMemo(() => {
     const toX = (x: number) => PAD_L + ((x - x0) / (x1 - x0)) * iw;

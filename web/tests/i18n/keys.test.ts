@@ -31,6 +31,7 @@ import { DESIGN_TYPES } from '../../src/engine/types';
 import { EDGE_MODES } from '../../src/services/design/decal';
 import { BACKGROUND_TYPES, SKIES } from '../../src/services/design/photoSettings';
 import { LINE_STYLES } from '../../src/services/design/figureStyle';
+import { PLOT_AXES, PLOT_LAYOUTS, PLOT_LINES, PLOT_PLACES } from '../../src/services/flight/flightPlot';
 
 // Both suites parse every file under src; a loaded CI runner is ~10x slower.
 vi.setConfig({ testTimeout: 60_000 });
@@ -100,6 +101,12 @@ const WARNING_KEY = /^warn(Help)?\./;
 const NOSE_SHAPES = FIELD_OPTIONS('noseShape');
 
 const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
+  { prefix: 'flightPlot.layout.', values: PLOT_LAYOUTS },
+  { prefix: 'flightPlot.layoutTitle.', values: PLOT_LAYOUTS },
+  { prefix: 'flightPlot.axis.', values: PLOT_AXES },
+  { prefix: 'flightPlot.line.', values: PLOT_LINES },
+  { prefix: 'flightPlot.place.', values: PLOT_PLACES },
+  { prefix: 'flightPlot.group.', values: PLOT_PLACES },
   // ComponentType in engine/types.ts is a type, not a value.
   {
     prefix: 'part.',
@@ -304,7 +311,7 @@ const DYNAMIC_FAMILIES: { prefix: string; values: readonly string[] }[] = [
   { prefix: 'rules.add.', values: RULE_ACTIONS },
   { prefix: 'rules.event.', values: RULE_EVENTS },
   { prefix: 'warnHelp.', values: KERNEL_WARNINGS ?? [] },
-  { prefix: 'backup.lib.', values: ['materials', 'parts', 'locations', 'motors', 'templates', 'settings'] },
+  { prefix: 'backup.lib.', values: ['materials', 'parts', 'locations', 'motors', 'templates', 'plots', 'settings'] },
   { prefix: 'myMaterials.type.', values: ['bulk', 'surface', 'line'] },
   {
     prefix: 'material.groups.',

@@ -14,6 +14,7 @@ import { DOC_EXTRA_KEY, ROCKET_EXTRA_KEY, passthroughOf } from './ork/passthroug
 import { withDocumentMaterialsXml } from './ork/docMaterials';
 import { documentMaterialsOf } from '../materials/documentMaterials';
 import { decalPaths } from './ork/exportDecals';
+import { flightPlotsXml } from './ork/flightPlots';
 import { photoStudioXml } from './ork/photoStudio';
 import { customExpressionsXml } from './ork/dataTypes';
 import { customExpressionsOf } from '../flight/customExpressions';
@@ -78,6 +79,7 @@ export function exportOrk({
   simulationsXml(w, 1, launch, simulations, simPrefs);
   // Desktop writes it after the simulations.
   photoStudioXml(w, 1, tree.photoStudio);
+  flightPlotsXml(w, 1, tree);
   designInfoXml(w, 1, designInfo);
   for (const raw of withDocumentMaterialsXml(passthroughOf(tree, DOC_EXTRA_KEY), documentMaterialsOf(tree))) {
     emit(1, raw);

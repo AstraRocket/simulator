@@ -399,14 +399,17 @@ Four tools fly many flights from one simulation. They share the sim workers and 
 
 ### The app's own `.ork` elements
 
-Everything the app adds to OpenRocket's file format, in one place. The names live in `web/src/services/files/ork/appTags.ts`, and a new one goes there, in this table and in `KNOWN_COMPONENT_TAGS` (`ork/passthrough.ts`), or the passthrough writes it a second time. Each is named the way desktop names its own tags. Desktop OpenRocket opens a file that has them, skips every one, and drops them if it saves the file. Values are SI, as in the rest of the file. An element is left out when it has nothing to say.
+Everything the app adds to OpenRocket's file format, in one place. The names live in `web/src/services/files/ork/appTags.ts` (`<designinfo>`, `<forecastlevel>` and `<weathersource>` are spelled out in the files their rows name), and a new one goes there, in this table and in the `KNOWN_…_TAGS` set of `ork/passthrough.ts` for where it sits, or the passthrough writes it a second time. Each is named the way desktop names its own tags. Desktop OpenRocket opens a file that has them, skips every one, and drops them if it saves the file. Values are SI, as in the rest of the file. An element is left out when it has nothing to say.
 
 | Element | Inside | Holds | Written and read by |
 | --- | --- | --- | --- |
 | `<chargelink>` | A deployment charge's `<masscomponent>` | `<order>` (`primary` or `backup`), `<role>` (`drogue` or `main`, optional), `<device>` (the `<id>` of the recovery device it deploys; empty for a charge taken off its bay) and `<altimeter>` (the `<id>` of the unit that fires it, optional) | `ork/orkCharges.ts` |
 | `<deployjoint>` | A parachute or streamer | `front`, `back` or `closed`: the airframe joint its deployment opens in the 3D view. Absent is worked out by the view | `ork/orkBays.ts` |
+| `<designinfo>` | `<openrocket>` | Only with the setting **Save design info (statistics) in the file**: a `<statistics scope>` for the rocket and for each stage, with a `<stat field value unit>` for each figure, and a `<finset>` for each fin set with `<nosetoroottop>` and `<nosetorootbottom>` (m). Never read back | `ork/exportDesignInfo.ts` |
 | `<designnotes>` | `<rocket>` | `<kitmanufacturer>`, `<kitpartnumber>` and a `<revisionlog>` of `<revision id>` entries, each a `<date>` (YYYY-MM-DD) and a `<note>` | `ork/orkDesignNotes.ts` |
 | `<ejectionbays>` | The body tube, nose cone or transition a recovery device is packed in | One `<ejectionbay role="drogue">` or `role="main"` each: `<bore>`, `<length>`, `<pressure>`, `<shearpins>` (`<count>`, `<size>`, `<strength>`), `<primarycharge>`, `<backupcharge>`, `<flowntest>` and its `<groundtest id>` entries (`<date>`, `<charge>`, `<shearpins>`, `<result>`, `<notes>`) | `ork/orkBays.ts` |
+| `<flightplots>` | `<openrocket>` | A `<flightplot>` for each plot saved in the design: `<name>`, `<domain>` (the X axis's series key), a `<series axis>` for each line (its series key, with `linestyle` and `red`, `green` and `blue` only when chosen) and `<events marker>` (`line` or `icon`) with an `<event>` for each type marked. Logged for OpenRocket as OR-19 in `docs/OPENROCKET-ISSUES.md`, in the folder that holds the repos | `ork/flightPlots.ts` |
+| `<forecastlevel>` | A simulation's `<conditions>` | One level of the forecast atmosphere, as attributes: `altitude`, `temperature` (K), `pressure` (Pa) and `relativehumidity` (0 to 1). Older files have it inside `<atmosphere>`, and it is read from there too | `ork/exportSimulation.ts`, `ork/importLaunch.ts` |
 | `<isbackupunit>` | An altimeter's or flight computer's `<masscomponent>` | `true` for the backup unit | `ork/orkBays.ts` |
 | `<isignored>` | Any part but a stage | `true` when the part is left out of every engine build. Desktop flies it | `ork/orkBays.ts` |
 | `<ismain>` | A parachute or streamer | `true` for its stage's main, beside OpenRocket's own `<isdrogue>` | `ork/orkBays.ts` |
@@ -414,7 +417,10 @@ Everything the app adds to OpenRocket's file format, in one place. The names liv
 | `<launchguide>` | A simulation's `<conditions>` | `rail` for a launch rail. Absent is a rod, which is what desktop flies either way | `ork/exportSimulation.ts`, `ork/importLaunch.ts` |
 | `<shearpins>` | A shear pin object's `<masscomponent>` | `<count>`, `<size>` (`2-56`, `4-40` or `6-32`), and only when typed `<strength>` (N per pin) and `<ringdiameter>` (m). The part's `<masscomponenttype>` is `masscomponent`, so the element alone makes it a pin object | `ork/orkPins.ts` |
 | `<unitrole>` | An altimeter's or flight computer's `<masscomponent>` | `drogue` or `main` when the unit fires only that deployment | `ork/orkBays.ts` |
+| `<weathersource>` | A simulation's `<conditions>` | The forecast the conditions came from, as attributes: its provider, place, date and hour, when it was fetched, which values it filled and whether they were edited since | `ork/exportSimulation.ts`, `ork/importLaunch.ts` |
 | `roughness` attribute | A part's `<finish>` | The typed surface roughness, m. Desktop flies the finish the element names | `ork/exportParts.ts`, `ork/importTags.ts` |
+
+mmrocket-sim's elements, which the app also writes, are not in this table. Each element here, and mmrocket-sim's, is logged for OpenRocket with its use as OR-19 to OR-27 in `docs/OPENROCKET-ISSUES.md`.
 
 `<shearpins>` is two things by where it sits: directly in a `<masscomponent>` it is the pin object above, and inside an `<ejectionbay>` or a `<groundtest>` it is that bay's or that test's own pins, where `<strength>` is always written and `<size>` is left out for a measured strength.
 
@@ -464,6 +470,15 @@ Every camera of the 3D path stands on the same ground (`flight3d/useFlightLand.t
 - **Wind arrows** come from `airVelocityAt`, the launch's wind without turbulence, the same at every place. They start off, the choice is kept in the settings (`flightWind`), and their size goes by the view: kilometers of them in Landscape, the flight's own height around the pad in the others. Nothing here models flow over terrain, and the panel says so.
 - **The Landing view's 3D** (`environment/Landing3D.tsx`) is the same `FlightPathPane`, opened on the Landscape camera, with the stage picked there and in the view held as one. Whether it is on is kept in the browser with the map layer and terrain.
 - Picking the Landscape camera, or the Landing view's 3D, turns on imagery and terrain, which are otherwise off until asked. The Privacy page says so.
+
+## Views that fill the window or the screen
+
+Aero, Flight Plots, 3D path, Ground track, Landing and Environment each wrap themselves in `FillArea` (`components/common/FillArea.tsx`). It portals the **Fill the window** and **Full screen** buttons into the toolbar's place for them (the `FillSlot` context, set by `CenterView`), and the view draws a `FillButtons` of its own, shown only while it is filled and covers the toolbar.
+
+- **The page goes full screen, not the view.** A filled view is a `fixed` layer under the dialogs (`z-40`, dialogs from `z-50`), so a dialog opened from it stays on top in both modes. `useFill.ts` holds the state. Leaving the browser's full screen puts the view back in its place, except during a file save or under a dialog, when it falls back to filling the window.
+- **The view is never remounted**, so a 3D replay carries on and a video being recorded keeps its size (`flightVideo.ts` letterboxes the new shape).
+- **Portrait phones:** `index.css` stands the turned Sketch stage upright while it holds a `.fill-area`, because a transformed ancestor would hold the `fixed` layer inside it.
+- **iPhone:** there is no full screen for a page, so only the first button is offered.
 
 ## Open-Meteo requests (the anonymous fetch frame)
 
@@ -549,6 +564,12 @@ launchLocationStore.ts  LaunchLocationStore: getLaunchLocationStore() / setLaunc
 templateStore.ts    TemplateStore: getTemplateStore() / setTemplateStore(store)   (services/exports/)
    list / add / remove UserTemplate, the flight-path export templates (Mustache) the user
    imported. Default KeyValueTemplateStore persists via a KeyValueStore.
+
+savedPlotStore.ts   SavedPlotStore: getSavedPlotStore() / setSavedPlotStore(store)   (services/flight/)
+   list / save / rename / remove SavedPlot, the flight plots saved in this browser, by name.
+   Takes a KeyValueStore; subscribe() and snapshot() keep every open chart current. The plots
+   saved with a design are on its tree instead (savedPlots), and savedPlots.ts owns the rules
+   both share: which plot is on screen, and whether it has changed.
 ```
 
 All of them default to persisting through an **`IndexedDbKeyValueStore`**, and their interfaces are async so a different implementation (a backend, a shared store) fits without reshaping callers. To replace one on the client, implement its interface and swap it:
@@ -577,7 +598,7 @@ Small values stay on localStorage: settings, the unload journal (below), the cro
 
 ### Backup and restore
 
-`services/storage/backup.ts` (the **Backup** dialog, `components/layout/BackupDialog.tsx`) writes the user's libraries to one JSON file, `{ format: 'astrarocket-backup', version: 1, … }`: custom materials, saved parts and the decal images they wear, launch locations, imported motors, export templates and settings. Designs are not in it (they are saved as `.ork` files), and neither are design decals, bay copies or API keys.
+`services/storage/backup.ts` (the **Backup** dialog, `components/layout/BackupDialog.tsx`) writes the user's libraries to one JSON file, `{ format: 'astrarocket-backup', version: 1, … }`: custom materials, saved parts and the decal images they wear, launch locations, imported motors, export templates, the flight plots saved in the browser and settings. Designs are not in it (they are saved as `.ork` files), and neither are design decals, bay copies or API keys.
 
 A backup file is untrusted input. The dialog checks its size first (64 MiB, the archive entry limit), `readBackup` refuses anything that is not a backup or is from a newer version, and each item is checked by its own store's validator (`isMaterial`, `isCustomPart`, `isLocation`, `isCustomMotor`, `isUserTemplate`); the rest are counted as refused. Decal images are re-hashed and re-checked rather than trusted by the hash and type the file states, so a mislabeled entry cannot take another image's key. Restore merges: per library the user ticks, it adds or replaces by key and never deletes (a saved part keeps its existing id). Settings are the exception and are replaced whole. The dialog reports what was added, replaced and refused per library.
 

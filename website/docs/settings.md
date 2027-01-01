@@ -39,7 +39,7 @@ The unit printed next to a value is also a picker: click it and pick another. Th
 
 A field showing something other than your default is **tinted amber**, so an inch value among centimeters is clearly something you chose and not an error. Hovering over it shows your default.
 
-Pickers appear on **individual named values**: the fields you type into, the stat tiles, the launch conditions, a material's density. They deliberately don't appear on tables, chart axes, ruler scales or component-tree rows: those are many values at once, and are always shown in your defaults.
+Pickers appear on **individual named values**: the fields you type into, the stat tiles, the launch conditions, a material's density. The combined flight plot's **Plot setup** has one for each series too. They deliberately don't appear on tables, other chart axes, ruler scales or component-tree rows: those are many values at once, and are always shown in your defaults.
 
 This tab stays the one place that moves everything at once. A field you have never changed keeps following it, so changing a default here still updates every field you left alone.
 
@@ -104,7 +104,7 @@ These are on the **Simulation** tab, and seed each new simulation's run (you can
 - **Confirm deletion of simulations**: ask before removing a simulation. On by default, because a deleted simulation takes its results with it.
 - **Confirm duplication of simulations**: ask before duplicating the selected simulations. On by default.
 - **Run outdated simulations automatically**: when the Results tab shows a simulation that has never run or whose result is outdated, run it. Off by default.
-- **When a simulation finishes, open**: which Results view comes up after **Run** or **Run all models**: 3D path, Environment, Flight, Flight card, Ground track, Landing or Summary. **Summary** by default.
+- **When a simulation finishes, open**: which Results view comes up after **Run** or **Run all models**: 3D path, Environment, Flight card, Flight Plots, Ground track, Landing or Summary. **Summary** by default.
 
 Under **Simulator options**:
 
@@ -284,7 +284,7 @@ The rows of 100 and 1,000 flights fly one design many times in a single batch, w
 ## General
 
 - **Theme**: Dark, Light, Follow system (light or dark as your device is set, changing when it does) or Daylight (high contrast), a light theme with black text and darker colors for reading a screen in sunlight at the field. Dark by default. The 3D views and the schematic follow the theme; a downloaded or printed schematic keeps its own print colors whatever the theme. The ☀ button in the header switches to Daylight in one tap, and a second tap goes back to the theme you had.
-- **Save design info (statistics) in the file**: writes the design's derived figures (mass, CG, CP, stability) into a saved `.ork`, as desktop OpenRocket can. Off by default.
+- **Save design info (statistics) in the file**: writes the design's derived figures (mass, CG, CP, stability) into a saved `.ork`, for other programs to read. Desktop OpenRocket skips them and drops them if it saves the file. Off by default.
 - **Ask where to save each file**: opens the browser's own save dialog for every export, so you choose the name and the folder. On by default, and shown only in browsers that have that dialog (Chrome and Edge). Off, or in Firefox and Safari, files go straight to your downloads folder.
 - **Clear unused decal images**: [decal images](./designing-a-rocket.md#decals) are kept in your browser apart from the designs that wear them, and stay when the last design using one is deleted. This finds the images no saved design, saved part or copied part uses, says how many and how much space they take, and removes them when you confirm. A `.ork` file you saved keeps its own copy. Close the app's other tabs first: an image only another tab's undo history uses would be lost, so the button refuses while it can see another tab open. The same cleanup also runs by itself, at most once a day, when the app is open in only one tab.
 

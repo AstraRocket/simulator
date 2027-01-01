@@ -10,6 +10,7 @@ import {
   LAUNCHER_TAG,
   MAIN_TAG,
   NOTES_TAG,
+  PLOTS_TAG,
   OPENS_TAG,
   BACKUP_UNIT_TAG,
   UNIT_ROLE_TAG,
@@ -165,6 +166,7 @@ export const KNOWN_DOCUMENT_TAGS: ReadonlySet<string> = new Set([
   'simulations',
   'designinfo',
   'photostudio',
+  PLOTS_TAG,
 ]);
 
 export const KNOWN_SIMULATION_TAGS: ReadonlySet<string> = new Set([

@@ -14,7 +14,7 @@ vi.mock('../../../src/engine/simClient', async (orig) => ({
 import { landedPoint } from '../../../src/services/flight/groundTrack';
 import { flightBranches } from '../../../src/services/flight/flightColumns';
 import { flyForecastHours } from '../../../src/services/flight/forecastHours';
-import { EnvironmentLanding } from '../../../src/components/canvas/environment/EnvironmentLanding';
+import { LandingView } from '../../../src/components/canvas/environment/LandingView';
 import { GroundTrack } from '../../../src/components/canvas/charts/GroundTrack';
 import { TerrainPanel } from '../../../src/components/canvas/flight3d/FlightTerrainParts';
 import { buildFlightScene } from '../../../src/components/canvas/flight3d/flightScene';
@@ -115,21 +115,21 @@ const landsRow = () => screen.getByText(t('landing.lands')).parentElement!;
 
 describe('the Environment tab landing', () => {
   it('states no landing for a flight cut off by the time limit', () => {
-    renderWithProviders(<EnvironmentLanding flight={envFlight(cut)} />);
+    renderWithProviders(<LandingView flight={envFlight(cut)} />);
     const p = lastGroundSample(cut.series);
     expect(landsRow().textContent).toContain(NOTE);
     expect(landsRow().textContent).not.toContain(fmtDistance(p.east, p.north));
   });
 
   it('puts a landed flight where the kernel last sampled it', () => {
-    renderWithProviders(<EnvironmentLanding flight={envFlight(landed)} />);
+    renderWithProviders(<LandingView flight={envFlight(landed)} />);
     const p = lastGroundSample(landed.series);
     expect(landsRow().textContent).toContain(`${fmtDistance(p.east, p.north)}, `);
     expect(landsRow().textContent).not.toContain(NOTE);
   });
 
   it('lands the booster and not the sustainer', () => {
-    renderWithProviders(<EnvironmentLanding flight={envFlight(staged)} />);
+    renderWithProviders(<LandingView flight={envFlight(staged)} />);
     const [sustainer, booster] = flightBranches(staged);
     const row = (name: string) => screen.getByText(t('env.landing.stageLands', { stage: name })).parentElement!;
     expect(row(sustainer!.name).textContent).toContain(NOTE);
@@ -343,7 +343,7 @@ describe('the forecast hours', () => {
       result: cut,
       launch: { latitudeDeg: 40, longitudeDeg: -105, weatherSource },
     } as unknown as ResultFlight;
-    renderWithProviders(<EnvironmentLanding flight={flight} />);
+    renderWithProviders(<LandingView flight={flight} />);
     fireEvent.click(screen.getByRole('button', { name: t('env.landing.flyHours') }));
     const map = await screen.findByRole('img', { name: t('landing.mapLabelSamples') });
     const rows = screen.getAllByRole('row').slice(1);

@@ -247,6 +247,20 @@ body {
     transform-origin: top left;
     transform: rotate(90deg) translateY(-100%);
   }
+  /* A pane that fills the window stands upright: turned, `fixed` would be held inside the stage. */
+  .sketch-stage:has(.fill-area) {
+    container-type: normal;
+  }
+  .sketch-rotate:has(.fill-area) {
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+}
+
+.fill-area {
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
 }
 
 /* Outside `@layer`, so these beat the Tailwind utilities without `!important`. */

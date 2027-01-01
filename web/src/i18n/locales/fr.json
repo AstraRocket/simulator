@@ -860,7 +860,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Vol",
+    "flight": "Graphiques de vol",
     "path": "Trajectoire 3D",
     "ground": "Trace au sol",
     "landing": "Atterrissage",
@@ -1326,6 +1326,80 @@
     "landing": "Atterrissage",
     "simEnd": "Fin de simulation"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Combiné",
+      "stacked": "Empilé"
+    },
+    "layoutTitle": {
+      "combined": "Toutes les grandeurs sur un seul graphique, avec un axe gauche et un axe droit",
+      "stacked": "Un graphique par grandeur, les uns sous les autres"
+    },
+    "presetLabel": "Graphique prédéfini",
+    "custom": "Personnalisé",
+    "setup": "Configurer le graphique",
+    "saved": "Graphique enregistré",
+    "notSaved": "Non enregistré",
+    "changed": "Modifié depuis l’enregistrement",
+    "saveAs": "Enregistrer le graphique sous…",
+    "saveTitle": "Enregistrer le graphique sous",
+    "renameTitle": "Renommer le graphique",
+    "saveIn": "Enregistrer dans",
+    "place": {
+      "design": "Cette conception, dans son fichier .ork",
+      "browser": "Ce navigateur, pour toutes les conceptions"
+    },
+    "group": {
+      "design": "Dans cette conception",
+      "browser": "Dans ce navigateur"
+    },
+    "presets": "Prédéfinis",
+    "replaces": "Un graphique porte déjà ce nom. L’enregistrement le remplace.",
+    "deleteConfirm": "Supprimer le graphique {{name}} ?",
+    "discardConfirm": "Abandonner les modifications du graphique {{name}} ?",
+    "yAxes": "Axes Y",
+    "variableN": "Grandeur {{n}}",
+    "axisOf": "Axe de {{name}}",
+    "axis": {
+      "auto": "Axe automatique",
+      "left": "Axe gauche",
+      "right": "Axe droit"
+    },
+    "lineOf": "Style de ligne de {{name}}",
+    "line": {
+      "auto": "Ligne automatique",
+      "solid": "Continue",
+      "dashed": "Tirets",
+      "dotted": "Pointillés",
+      "dashdot": "Tiret-point"
+    },
+    "colorOf": "Couleur de {{name}}",
+    "colorAuto": "Couleur automatique pour {{name}}",
+    "remove": "Retirer {{name}}",
+    "notRecorded": "Ce vol ne l’a pas enregistrée.",
+    "full": "Un graphique contient au plus {{n}} grandeurs.",
+    "all": "Tous",
+    "none": "Aucun",
+    "lines": "Lignes",
+    "symbols": "Symboles",
+    "symbolsOnly": "Les événements sont marqués par des lignes uniquement quand l’axe X est le temps.",
+    "showEvents": "Afficher les événements",
+    "showPoints": "Afficher les points de données",
+    "zoomHint": "Zoom avant – ou molette sur le graphique ; tracer un cadre pour l’agrandir",
+    "saveImage": "Enregistrer le graphique en PNG",
+    "imageFailed": "Impossible d’enregistrer l’image : {{message}}",
+    "preset": {
+      "vertical": "Mouvement vertical vs temps",
+      "total": "Mouvement total vs temps",
+      "side": "Profil latéral du vol",
+      "ground": "Trace au sol",
+      "stability": "Stabilité vs temps",
+      "drag": "Coefficients de traînée vs nombre de Mach",
+      "roll": "Caractéristiques de roulis",
+      "aoa": "Angle d’attaque et orientation vs temps",
+      "timeStep": "Pas de temps de la simulation"
+    }
+  },
   "flight": {
     "pickAria": "Choisir le vol à afficher, affichage de {{name}}",
     "pickTitle": "Choisir le vol que ces vues affichent",
@@ -1334,7 +1408,6 @@
     "groundTrackReadout": "Point de chute de chaque étage : distance et azimut depuis l'aire de lancement",
     "groundTrackEmpty": "Ce vol n'a aucune trace horizontale à tracer.",
     "notLanded": "N'a pas atterri dans la durée max. de simulation",
-    "title": "Profil de vol",
     "play": "Lire le vol",
     "pause": "Pause",
     "cancel": "Annuler le compte à rebours",
@@ -2303,6 +2376,7 @@
       "locations": "Sites de lancement",
       "motors": "Moteurs importés",
       "templates": "Modèles de trajectoire de vol",
+      "plots": "Graphiques de vol",
       "settings": "Réglages"
     }
   },
@@ -2763,6 +2837,9 @@
     "refused": "« {{name}} » n'a pas été lancée – ses conditions de lancement sortent des codes de sécurité."
   },
   "panes": {
+    "fillWindow": "Remplir la fenêtre",
+    "fullScreen": "Plein écran",
+    "normalSize": "Revenir à la taille normale",
     "resizeTree": "Redimensionner le panneau des composants",
     "resizeSide": "Redimensionner le panneau latéral",
     "maximize": "Étendre le dessin à toute la fenêtre",

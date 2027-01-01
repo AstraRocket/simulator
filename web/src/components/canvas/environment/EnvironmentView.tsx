@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDegrees, useUnits, type FieldUnit } from '../../../prefs/useUnits';
 import type { Quantity } from '../../../prefs/units';
@@ -18,6 +18,9 @@ import { NO_VALUE } from '../../../i18n/noValue';
 import { degToRad, radToDeg, unitScope } from '../../../prefs/units';
 import { siteAltitudeUnit } from '../../sim/launchSection';
 import { norm360 } from '../../../services/flight/groundTrack';
+import { FillArea, FillButtons } from '../../common/FillArea';
+import { useElementResize } from '../../common/useElementResize';
+import type { FillState } from '../../common/useFill';
 import { polylinePath } from '../../common/svgPath';
 import { LAxes, type PlotFrame } from '../../common/chartAxes';
 import { LegendSwatch } from '../../sim/chartAxes';
@@ -40,11 +43,37 @@ const sig4 = (fu: FieldUnit, si: number): string => withUnit(fmtSig(fu.toUi(si),
 
 export function EnvironmentView({ flight }: { flight: ResultFlight }) {
   const { t } = useTranslation();
-  const u = useUnits();
   const env = useMemo(() => environmentProfile(flight.result.series), [flight.result.series]);
+  return (
+    <FillArea label={t('view.environment')} offered={env !== null}>
+      {(filling) =>
+        env ? (
+          <EnvironmentPane flight={flight} env={env} filling={filling} />
+        ) : (
+          <div className="flex items-start gap-1 p-4">
+            <p className="mr-auto text-sm text-ink-muted">{t('env.noData')}</p>
+            {filling.fill !== 'none' && <FillButtons {...filling} />}
+          </div>
+        )
+      }
+    </FillArea>
+  );
+}
+
+function EnvironmentPane({
+  flight,
+  env,
+  filling,
+}: {
+  flight: ResultFlight;
+  env: NonNullable<ReturnType<typeof environmentProfile>>;
+  filling: FillState;
+}) {
+  const { t } = useTranslation();
+  const u = useUnits();
+  const filled = filling.fill !== 'none';
   const source = flight.launch.weatherSource;
   const validAt = source ? fmtSiteTime(source.validAt, source.timezone) : null;
-  if (!env) return <p className="p-4 text-sm text-ink-muted">{t('env.noData')}</p>;
 
   const unit = (q: EnvironmentQuantity) => u.plain(QUANTITY[q]);
   // The Apogee tile's unit, so the note and the profile heights read as it does.
@@ -60,9 +89,12 @@ export function EnvironmentView({ flight }: { flight: ResultFlight }) {
       aria-label={t('view.environment')}
       // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the pane scrolls, and most of what it shows holds nothing focusable, so without a tab stop the keyboard cannot always scroll it
       tabIndex={0}
-      className="h-full space-y-3 overflow-auto p-2"
+      className={`h-full overflow-auto p-2 ${filled ? 'flex flex-col gap-3' : 'space-y-3'}`}
     >
       <section className="rounded-xl bg-surface p-3 ring-1 ring-line/10">
+        <div className="float-right ml-3 flex items-center gap-1">
+          <FillButtons {...filling} />
+        </div>
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-x-4 gap-y-1 text-xs">
           {validAt && <TermRow label={t('env.when')}>{validAt}</TermRow>}
           <TermRow label={t('env.latitude')}>{latText(flight.launch.latitudeDeg)}</TermRow>
@@ -83,7 +115,7 @@ export function EnvironmentView({ flight }: { flight: ResultFlight }) {
         )}
       </section>
       <p className="text-xs text-ink-muted">{t('env.note', { apogee: sig4(dist, env.apogee) })}</p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className={`grid gap-3 md:grid-cols-2 ${filled ? 'md:min-h-[30rem] md:flex-1 md:auto-rows-fr' : ''}`}>
         {CHARTS.map((q) => (
           <ProfileChart
             key={q}
@@ -95,6 +127,7 @@ export function EnvironmentView({ flight }: { flight: ResultFlight }) {
             y={dist}
             ascentLabel={t('env.ascent')}
             descentLabel={t('env.descent')}
+            filled={filled}
           />
         ))}
       </div>
@@ -129,7 +162,18 @@ const PAD_L = 46;
 const PAD_R = 10;
 const PAD_T = 10;
 const PAD_B = 30;
-const FRAME: PlotFrame = { width: W, height: H, padL: PAD_L, padR: PAD_R, padT: PAD_T, padB: PAD_B };
+
+/** The plot at its own size, made wider or taller to take the shape of the room it is given. */
+function plotFrame(shape: number): PlotFrame {
+  return {
+    width: Math.max(W, H * shape),
+    height: Math.max(H, W / shape),
+    padL: PAD_L,
+    padR: PAD_R,
+    padT: PAD_T,
+    padB: PAD_B,
+  };
+}
 
 function ProfileChart({
   title,
@@ -140,6 +184,7 @@ function ProfileChart({
   y,
   ascentLabel,
   descentLabel,
+  filled,
 }: {
   title: string;
   legs: ProfileLegs;
@@ -149,8 +194,15 @@ function ProfileChart({
   y: FieldUnit;
   ascentLabel: string;
   descentLabel: string;
+  filled: boolean;
 }) {
   const { t } = useTranslation();
+  const host = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(W / H);
+  useElementResize(host, (r) => {
+    if (r.width > 0 && r.height > 0) setRoom(r.width / r.height);
+  });
+  const frame = plotFrame(filled ? room : W / H);
   const all = [...legs.ascent, ...legs.descent].map((p) => x.coord(p.value));
   let [lo, hi] = x.range ?? [Math.min(...all), Math.max(...all)];
   if (!(hi > lo)) {
@@ -159,8 +211,8 @@ function ProfileChart({
     hi += pad;
   }
   const top = apogee > 0 ? apogee : 1;
-  const px = (v: number) => PAD_L + ((v - lo) / (hi - lo)) * (W - PAD_L - PAD_R);
-  const py = (alt: number) => H - PAD_B - (alt / top) * (H - PAD_T - PAD_B);
+  const px = (v: number) => PAD_L + ((v - lo) / (hi - lo)) * (frame.width - PAD_L - PAD_R);
+  const py = (alt: number) => frame.height - PAD_B - (alt / top) * (frame.height - PAD_T - PAD_B);
 
   const path = (pts: ProfilePoint[]) => {
     const vs = pts.map((p) => x.coord(p.value));
@@ -177,7 +229,7 @@ function ProfileChart({
   const label = t('env.chartAria', { title, lo: loUi, hi: hiUi, unit: xSym, top: y.fmtSym(apogee, 0) });
 
   return (
-    <figure className="rounded-xl bg-surface p-2 ring-1 ring-line/10">
+    <figure className={`rounded-xl bg-surface p-2 ring-1 ring-line/10 ${filled ? 'flex flex-col' : ''}`}>
       <figcaption className="flex items-center justify-between px-1 pb-1 text-xs">
         <span className="font-semibold text-ink-soft">{title}</span>
         <span className="flex gap-3 text-ink-muted">
@@ -189,11 +241,18 @@ function ProfileChart({
           </LegendSwatch>
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={label}>
-        <LAxes frame={FRAME} xLo={loUi} xHi={hiUi} xSym={xSym} yLo="0" yHi={y.fmt(apogee, 0)} ySym={y.sym} />
-        <path d={path(legs.descent)} fill="none" strokeWidth={0.75} strokeOpacity={0.6} className="stroke-warn-400" />
-        <path d={path(legs.ascent)} fill="none" strokeWidth={1.75} className="stroke-accent-400" />
-      </svg>
+      <div ref={host} className={filled ? 'relative aspect-[4/3] md:aspect-auto md:min-h-0 md:flex-1' : ''}>
+        <svg
+          viewBox={`0 0 ${frame.width} ${frame.height}`}
+          className={filled ? 'absolute inset-0 size-full' : 'w-full'}
+          role="img"
+          aria-label={label}
+        >
+          <LAxes frame={frame} xLo={loUi} xHi={hiUi} xSym={xSym} yLo="0" yHi={y.fmt(apogee, 0)} ySym={y.sym} />
+          <path d={path(legs.descent)} fill="none" strokeWidth={0.75} strokeOpacity={0.6} className="stroke-warn-400" />
+          <path d={path(legs.ascent)} fill="none" strokeWidth={1.75} className="stroke-accent-400" />
+        </svg>
+      </div>
     </figure>
   );
 }

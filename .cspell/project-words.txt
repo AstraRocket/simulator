@@ -251,6 +251,8 @@ flangeheight
 Fleeman
 flightcomputer
 flightdata
+flightplot
+flightplots
 flighttime
 Flis
 fliskits

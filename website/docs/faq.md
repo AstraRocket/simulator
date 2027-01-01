@@ -67,7 +67,7 @@ What does not travel is the material's place in **your** custom list in this bro
 
 ### How do I move my materials, parts and locations to another computer?
 
-**Menu → Export → Backup.** **Save backup file** writes one `.json` file holding what this browser keeps besides your designs: Custom Materials, Custom Parts, Launch Locations, Imported Motors, Flight Path Templates (your own formats for the flight path export) and your settings. Uncheck any you want to leave out. On the other browser, **Menu → Import → Backup**, then **Open backup file…**, shows what the file holds; pick what to take and press **Restore**. Keep the backup in a synced folder and every device can reach it (see [Syncing your work](./syncing-your-work.md)).
+**Menu → Export → Backup.** **Save backup file** writes one `.json` file holding what this browser keeps besides your designs: Custom Materials, Custom Parts, Launch Locations, Imported Motors, Flight Path Templates (your own formats for the flight path export), Flight Plots (the ones saved in this browser) and your settings. Uncheck any you want to leave out. On the other browser, **Menu → Import → Backup**, then **Open backup file…**, shows what the file holds; pick what to take and press **Restore**. Keep the backup in a synced folder and every device can reach it (see [Syncing your work](./syncing-your-work.md)).
 
 Lists are merged: an entry that matches one already there replaces it (a material by its type and name, a saved part by its type, maker and part number), and the rest are added. Your settings are replaced by the file's. Each list reports how many entries were added, replaced and refused; an entry is refused when it would not be accepted if you entered it here, such as a material with no density.
 

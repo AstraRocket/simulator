@@ -78,7 +78,10 @@ test('draws a line for each model in every flight view', async ({ page }, info) 
   const view = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
 
-  await view('Flight');
+  await view('Flight Plots');
+  await expect(page.getByText('MMRocket: Altitude')).toBeVisible();
+  // A model keeps one color across the stacked panels.
+  await view('Stacked');
   // Only the toolbar's button; the view itself has a color key.
   const mmrocket = page.getByRole('button', { name: /^MMRocket/ });
   await expect(mmrocket).toHaveCount(1);
@@ -141,7 +144,8 @@ test('the model buttons pick which models every view shows', async ({ page }, in
   await expect(page.getByRole('region', { name: /^Simulation results · MMRocket/ })).toHaveCount(2);
   await shot('one-summary');
 
-  await view('Flight');
+  await view('Flight Plots');
+  await view('Stacked');
   await expect(page.locator('svg path[stroke*="series-2"]').first()).toBeAttached();
   await expect(page.locator('svg path[stroke*="series-1"]')).toHaveCount(0);
   await shot('one-flight');

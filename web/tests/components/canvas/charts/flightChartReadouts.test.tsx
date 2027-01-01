@@ -11,6 +11,8 @@ import { renderWithProviders, seedSettings } from '../../../testing/renderWithPr
 import type { FlightSeries } from '../../../../src/engine/types';
 import { NO_VALUE } from '../../../../src/i18n/noValue';
 
+const STACKED = { flightPlot: { layout: 'stacked' } };
+
 afterEach(() => localStorage.clear());
 
 const flight = {
@@ -34,7 +36,7 @@ const branch = (key: string, series: Partial<FlightSeries>): Branch =>
 
 describe('the live region', () => {
   it('reads a value to the decimals its panel header shows', () => {
-    seedSettings({ flightSeries: ['velocity'] });
+    seedSettings({ ...STACKED, flightSeries: ['velocity'] });
     renderWithProviders(<FlightChart flight={flight} />);
     fireEvent.keyDown(screen.getByRole('group', { name: /Flight charts/ }), { key: 'End' });
     const text = screen.getByRole('status').textContent ?? '';
@@ -46,7 +48,7 @@ describe('the live region', () => {
 
 describe('the live region past the primary stage’s data', () => {
   it('reads no value where the panel header shows none', () => {
-    seedSettings({ flightSeries: ['velocity', 'altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['velocity', 'altitude'] });
     const ended = {
       ...flight,
       result: {
@@ -172,7 +174,7 @@ describe('a stage reports only inside its own flight', () => {
 
 describe('the zoom-in button', () => {
   it('disables at the narrowest window', () => {
-    seedSettings({ flightSeries: ['altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude'] });
     renderWithProviders(<FlightChart flight={flight} />);
     const zoomIn = screen.getByRole('button', { name: 'Zoom in' }) as HTMLButtonElement;
     expect(zoomIn.disabled).toBe(false);
@@ -183,7 +185,7 @@ describe('the zoom-in button', () => {
 
 describe('Escape on the crosshair', () => {
   it('is spent dropping a crosshair, and left alone when there is none', () => {
-    seedSettings({ flightSeries: ['altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude'] });
     renderWithProviders(<FlightChart flight={flight} />);
     const host = screen.getByRole('group', { name: /Flight charts/ });
     fireEvent.focus(host);
@@ -273,7 +275,7 @@ describe('the aero window', () => {
   } as unknown as ChartFlight;
 
   it('does not end at an ejection charge with no deployment', () => {
-    seedSettings({ flightSeries: ['altitude', 'stability'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude', 'stability'] });
     renderWithProviders(<FlightChart flight={charged} />);
     const group = screen.getByRole('group', { name: /Flight charts/ });
     fireEvent.keyDown(group, { key: 'End' });
@@ -291,7 +293,7 @@ describe('adding a panel for another recorded series', () => {
   } as unknown as ChartFlight;
 
   it('opens it from the picker, and its chip closes it again', () => {
-    seedSettings({ flightSeries: ['altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude'] });
     renderWithProviders(<FlightChart flight={recorded} />);
     const picker = screen.getByRole('combobox', { name: 'Add a series…' });
     expect(screen.queryByRole('button', { name: 'Drag coefficient (CD)' })).toBeNull();
@@ -309,7 +311,7 @@ describe('adding a panel for another recorded series', () => {
 
 describe('plotting one series against another', () => {
   it('adds a pair from the picker, and its chip removes it', () => {
-    seedSettings({ flightSeries: ['altitude'] });
+    seedSettings({ ...STACKED, flightSeries: ['altitude'] });
     renderWithProviders(<FlightChart flight={flight} />);
     fireEvent.change(screen.getByRole('combobox', { name: 'Add a series…' }), { target: { value: '__pair' } });
     const add = screen.getByRole('button', { name: 'Add chart' });
@@ -352,7 +354,7 @@ describe('plotting one series against another', () => {
     expect(Math.abs(x1! - x0!) / Math.abs(y1! - y0!)).toBeCloseTo(10, 1);
   });
 
-  it('stops an aero series where forward flight ends', () => {
+  it('draws an aero series on to the ground', () => {
     const stab = meta('stability');
     const pair = { key: 'xy:stability:mach', label: '', unit: '', digits: 0, xy: { x: meta('mach'), y: stab } };
     const { container } = renderWithProviders(
@@ -362,11 +364,10 @@ describe('plotting one series against another', () => {
         w={400}
         height={200}
         hoverT={null}
-        clipT={2}
         expanded={false}
         onToggleExpand={() => {}}
       />,
     );
-    expect(container.querySelector('.text-ink-strong')!.textContent).toMatch(/^2\.2/);
+    expect(container.querySelector('.text-ink-strong')!.textContent).toMatch(/^9/);
   });
 });

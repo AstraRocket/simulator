@@ -8,6 +8,7 @@ import { findStages } from '../../tree/findParts';
 import type { OrkImportResult } from './orkTypes';
 import { parseOrkXml, unpackOrk } from './ork/importUnpack';
 import { linkDecals } from './ork/importDecals';
+import { readFlightPlots } from './ork/flightPlots';
 import { readPhotoStudio } from './ork/photoStudio';
 import { readCustomExpressions } from './ork/dataTypes';
 import { readFlightConfigs, readStageActiveness, type OrkImportContext } from './ork/importConfigs';
@@ -120,6 +121,7 @@ export function importOrk(data: ArrayBuffer | string): OrkImportResult {
       ...(docMaterials.materials.length ? { documentMaterials: docMaterials.materials } : {}),
       ...(photoStudio ? { photoStudio } : {}),
       ...(customExpressions.length ? { customExpressions } : {}),
+      ...(docEl ? readFlightPlots(docEl) : {}),
     },
     motor: ctx.motor,
     motors: ctx.motors,

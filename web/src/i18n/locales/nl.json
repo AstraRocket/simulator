@@ -859,7 +859,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Vlucht",
+    "flight": "Vluchtgrafieken",
     "path": "3D-baan",
     "ground": "Grondspoor",
     "landing": "Landing",
@@ -1323,6 +1323,80 @@
     "landing": "Landing",
     "simEnd": "Einde simulatie"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Gecombineerd",
+      "stacked": "Gestapeld"
+    },
+    "layoutTitle": {
+      "combined": "Alle grootheden in één grafiek, met een linker- en een rechteras",
+      "stacked": "Een grafiek per grootheid, onder elkaar"
+    },
+    "presetLabel": "Vooraf ingestelde grafiek",
+    "custom": "Aangepast",
+    "setup": "Grafiek instellen",
+    "saved": "Opgeslagen grafiek",
+    "notSaved": "Niet opgeslagen",
+    "changed": "Gewijzigd sinds het opslaan",
+    "saveAs": "Grafiek opslaan als…",
+    "saveTitle": "Grafiek opslaan als",
+    "renameTitle": "Grafiek hernoemen",
+    "saveIn": "Opslaan in",
+    "place": {
+      "design": "Dit ontwerp, in het .ork-bestand",
+      "browser": "Deze browser, voor elk ontwerp"
+    },
+    "group": {
+      "design": "In dit ontwerp",
+      "browser": "In deze browser"
+    },
+    "presets": "Vooraf ingesteld",
+    "replaces": "Er is daar al een grafiek met deze naam. Opslaan vervangt die.",
+    "deleteConfirm": "De grafiek {{name}} verwijderen?",
+    "discardConfirm": "De wijzigingen aan de grafiek {{name}} verwerpen?",
+    "yAxes": "Y-assen",
+    "variableN": "Grootheid {{n}}",
+    "axisOf": "As voor {{name}}",
+    "axis": {
+      "auto": "As automatisch",
+      "left": "Linkeras",
+      "right": "Rechteras"
+    },
+    "lineOf": "Lijnstijl voor {{name}}",
+    "line": {
+      "auto": "Lijn automatisch",
+      "solid": "Doorgetrokken",
+      "dashed": "Gestreept",
+      "dotted": "Gestippeld",
+      "dashdot": "Streep-punt"
+    },
+    "colorOf": "Kleur van {{name}}",
+    "colorAuto": "Automatische kleur voor {{name}}",
+    "remove": "{{name}} verwijderen",
+    "notRecorded": "Deze vlucht heeft dit niet vastgelegd.",
+    "full": "Een grafiek bevat hoogstens {{n}} grootheden.",
+    "all": "Alle",
+    "none": "Geen",
+    "lines": "Lijnen",
+    "symbols": "Symbolen",
+    "symbolsOnly": "Gebeurtenissen worden alleen met lijnen gemarkeerd als de X-as de tijd is.",
+    "showEvents": "Gebeurtenissen tonen",
+    "showPoints": "Meetpunten tonen",
+    "zoomHint": "Inzoomen, of scroll op de grafiek; sleep een kader om erop in te zoomen",
+    "saveImage": "Grafiek als PNG opslaan",
+    "imageFailed": "Kon de afbeelding niet opslaan: {{message}}",
+    "preset": {
+      "vertical": "Verticale beweging vs. tijd",
+      "total": "Totale beweging vs. tijd",
+      "side": "Zijprofiel van de vlucht",
+      "ground": "Grondspoor",
+      "stability": "Stabiliteit vs. tijd",
+      "drag": "Weerstandscoëfficiënten vs. Mach-getal",
+      "roll": "Rolkarakteristieken",
+      "aoa": "Invalshoek en oriëntatie vs. tijd",
+      "timeStep": "Tijdstap van de simulatie"
+    }
+  },
   "flight": {
     "pickAria": "Kies welke vlucht wordt weergegeven, nu {{name}}",
     "pickTitle": "Kies welke vlucht deze weergaven tonen",
@@ -1331,7 +1405,6 @@
     "groundTrackReadout": "Waar elke trap is geland: afstand en peiling vanaf het platform",
     "groundTrackEmpty": "Deze vlucht heeft geen horizontaal spoor om te tekenen.",
     "notLanded": "Niet geland binnen de max. simulatietijd",
-    "title": "Vluchtprofiel",
     "play": "Vlucht afspelen",
     "pause": "Pauzeren",
     "cancel": "Aftellen afbreken",
@@ -2295,6 +2368,7 @@
       "locations": "Lanceerlocaties",
       "motors": "Geïmporteerde motoren",
       "templates": "Sjablonen voor vluchtbaanexport",
+      "plots": "Vluchtgrafieken",
       "settings": "Instellingen"
     }
   },
@@ -2753,6 +2827,9 @@
     "refused": "\"{{name}}\" is niet uitgevoerd: de lanceeromstandigheden vallen buiten de veiligheidsvoorschriften."
   },
   "panes": {
+    "fillWindow": "Venster vullen",
+    "fullScreen": "Volledig scherm",
+    "normalSize": "Terug naar normale grootte",
     "resizeTree": "Grootte van het onderdelenpaneel aanpassen",
     "resizeSide": "Grootte van het zijpaneel aanpassen",
     "maximize": "De tekening over het hele venster uitklappen",

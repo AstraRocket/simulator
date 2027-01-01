@@ -3,7 +3,7 @@ title: "Views & Analysis"
 sidebar_position: 11
 ---
 
-The center pane's toolbar switches between views, and each tab has its own set. The **Design** tab has **2D**, **3D** and **Aero**. The **Results** tab, which appears once a simulation has produced a result, has **Summary**, **Flight**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card**.
+The center pane's toolbar switches between views, and each tab has its own set. The **Design** tab has **2D**, **3D** and **Aero**. The **Results** tab, which appears once a simulation has produced a result, has **Summary**, **Flight Plots**, **3D path**, **Ground track**, **Landing**, **Environment** and **Flight card**.
 
 On a phone the design views live on the **Sketch** tab and the flight views on **Results**, which appears once a run has produced one. Each tab's toolbar offers only its own views. The toolbar turns with the drawing so it always sits along the long edge of the screen. See [Getting Started](./getting-started.md#the-layout).
 
@@ -60,6 +60,8 @@ A row of **flight conditions** sets what the whole sweep is flown at:
 
 A **Charts / Per component** switch chooses what the panel shows: the three curves, or the tables below. The tables report at a single Mach: the hover crosshair on the **Charts** pane picks it, and so does a slider shown on both panes, which steps only to Mach numbers the sweep actually computed. The two share one value, so switching panes lands on whatever you were just looking at.
 
+**Fill the window** and **Full screen**, in the toolbar beside its **⤢**, spread the view over the whole browser window or the whole screen. The pair then stands inside the view: press the button again, or Escape, to go back. The charts grow to share the height. The flight charts, the 3D path, the ground track, the landing view and the environment view have the same two buttons in the same place. A browser with no full screen for pages, as on an iPhone, shows only the first.
+
 **Drag by component** tabulates each part's drag at that Mach, split into **pressure / base / friction**: the same figures desktop OpenRocket shows in _Component Analysis ▸ Drag characteristics_. Rows are ordered worst-first and sum to the whole rocket. Cells are **shaded in proportion to their value** so the parts that cost you drag stand out without reading every figure, with the scale shown beneath the table. Two styles are offered, switched from the buttons beside the legend (or from **Settings ▸ Colors**: it is one preference, so either place sets it and it is remembered): _By magnitude_ (the default) is one color that strengthens with the value, scaled against the largest figure in the table; _By heat_ is the desktop's green-to-red on its own fixed 0–1.5 Cd scale, with dark text on light cells, for anyone used to reading it there. _By heat_ shades this drag table only: its scale is an absolute Cd one, and CNα and the roll coefficients are not on it, so those tables stay unshaded under that choice (the desktop colors only its drag tab for the same reason).
 
 A part that exists more than once (a fin set, most often) also gets a **Per instance** column reading `0.251 × 3`: one fin's drag and how many there are. The **Cd** column is always the total for all of them.
@@ -72,9 +74,44 @@ A part that exists more than once (a fin set, most often) also gets a **Per inst
 
 You can export these as **CSV** (see [Files & Exports](./files-and-exports.md)).
 
-## Flight (after a simulation)
+## Flight Plots (after a simulation) {#flight-after-a-simulation}
 
-A panel of **flight charts** over time: altitude, velocity, acceleration, Mach, thrust, drag, mass, stability, CP, CG and angle of attack, plus **dynamic pressure**, **q·α** (dynamic pressure times the angle of attack, which the side load on fins and couplers follows), **roll rate**, and **roll rate ÷ pitch frequency**. That last one divides the roll rate by the pitch natural frequency (`ωn`), both in rad/s, so it has no unit. A shaded band from 0.85 to 1.15 with a line at 1 marks where roll and pitch can couple ([roll–pitch resonance](./glossary.md)), and a line under the chart says when the roll rate crossed the pitch frequency during forward flight (to the first deployment, or without one to the highest point, a second climb after a first apogee included) and how long it stayed within ±15% of it. The chart is blank on the launch guide and wherever the engine leaves `ωn` blank (CP ahead of CG), and stops at deployment like the other aerodynamic charts. In the simulation a rocket rolls when its fins are canted; without cant it hardly rolls, and the chart stays near zero. Flight events (burnout, apogee, deployment, landing) are marked, which answers _when_; the **[Flight events](./running-a-simulation.md#flight-events)** table in the [Summary](#summary) view reads the same events down a list, each with the state of the rocket at that instant. Toggle which measures show from the chip bar. **Add a series…** at the end of the bar adds a chart for anything else the simulation recorded, named as desktop OpenRocket names it: position east and north, lateral distance, latitude and longitude, pitch and yaw rates, the Reynolds number, the drag coefficients and their friction / pressure / base split, the moment coefficients, wind, the air's temperature, pressure and density, motor mass, the time step and more. An added chart gets a chip of its own, which closes it. **Custom Expressions…**, also in the list, opens the dialog to [define your own](./custom-expressions.md). **Y against X…** plots one series against another instead of against time: pick the Y and X axes and **Add chart**, for drag coefficient against Mach, north against east, or any other pair. Two distances (north against east) are drawn to one scale, so the curve keeps its shape over the ground, and an aerodynamic series (CP, stability, q·α) stops at the end of forward flight, as on its own chart. Hover for a synchronized crosshair and value readout across every chart, and zoom / pan the time axis (the +/− buttons, drag, or Ctrl / pinch-scroll). **The measures you pick are remembered**: open thrust and mass once and they are still open next time, in this design and any other. **Velocity vs altitude** plots the climb and the descent against altitude instead of time. It and every pair you add do not zoom with the time axis, and the crosshair's moment shows as a dot on the curve. The **⤢** in a chart's corner shows that chart alone at the full height of the pane, and **⤡** brings the others back.
+The **flight charts** come in two layouts, and the buttons beside the title switch between them: **Combined** puts every series in one plot, and **Stacked** gives each its own chart. The layout, and what each one shows, is remembered for every design.
+
+### Combined: one plot, two axes {#combined-plot}
+
+The combined plot works as desktop OpenRocket's does. It opens on **Vertical motion vs. time**, and the list above it holds desktop's other presets: angle of attack and orientation, drag coefficients against Mach, the flight side profile, the ground track, roll characteristics, the simulation time step, stability, and total motion. Change a series or its axis and the list reads **Custom**. One unsaved plot is kept: pick another and **Custom** stays in the list to go back to.
+
+**Plot setup** opens a panel beside the plot, or under it on a narrow screen, and every change shows at once:
+
+- **X axis**: time, or any variable the simulation recorded.
+- **Y axes**: a row for each series, up to 15. Each has its variable, its unit, its color, its line style, and its axis: **Left**, **Right** or **Auto**. Auto uses desktop's own rule, which fills the height as well as it can, lines up the two zeros, and prefers one axis where one will do. **Add a series…** adds a row, **✕** removes one, and **↺** gives a line its automatic color back.
+- **Flight events**: which ones to mark, and whether by upright **Lines** with their names on top or by **Symbols** on the curves. Against anything but time they are always symbols; hover over one for its name.
+
+**Save plot as…**, at the top of the panel, keeps the plot under a name: its series, axes, colors, line styles and events. Save it in **This browser** to use it with every design, or in **This design** to have it travel in the `.ork`. Save it in both to have both. Each place is a group of its own in the list above the plot, in alphabetical order, with the presets in a third.
+
+- **Save** updates the saved plot once you have changed it. Picking another plot first asks whether to discard the changes.
+- **Rename** and **Delete** act on the saved plot on screen. After a delete the plot stays on screen as **Custom**.
+- A plot saved in the design is an undo step, and saving one never makes a flight outdated. Desktop OpenRocket opens the file but has no saved plots: it drops them if it saves the file, so keep a copy in the browser if you work in both.
+- A plot saved in the browser goes in the **[backup file](./syncing-your-work.md)**. On a design without one of its custom expressions, that row says the flight did not record it.
+- Units are not part of a plot: each follows your own choice. Nor are **Show events** and **Show data points**.
+
+**Show events** and **Show data points** turn those marks on and off. Move over the plot for a crosshair: the key under the plot reads every line at that moment, and a card reads the nearest one.
+
+| To                  | Do this                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| Zoom into a box     | Drag across it. A flat drag zooms only the X axis, an upright one only the Y axes. |
+| Zoom in and out     | Scroll, at the pointer; pinch on a touch screen; or **+** and **−**, at the middle |
+| Move a zoomed plot  | Shift-drag, drag with the middle button, or drag with a finger                     |
+| See all of it again | Double-click, or **⤢**                                                             |
+| Save a picture      | **⬇ PNG**: the plot as it is zoomed, with its title and key                        |
+| Make it bigger      | **Fill the window** or **Full screen**, in the toolbar above                       |
+
+With several stages or aerodynamic models shown, each one's line for each series has its own color, and dashes once the colors run out. A color you pick applies to that series for every stage, and dashes tell the stages apart. Lines run from launch to landing, so stability, CP and the coefficients can jump about under a parachute, as they do on desktop: zoom in on the climb to read them.
+
+### Stacked: a chart for each series {#stacked-charts}
+
+A panel of charts over time: altitude, velocity, acceleration, Mach, thrust, drag, mass, stability, CP, CG and angle of attack, plus **dynamic pressure**, **q·α** (dynamic pressure times the angle of attack, which the side load on fins and couplers follows), **roll rate**, and **roll rate ÷ pitch frequency**. That last one divides the roll rate by the pitch natural frequency (`ωn`), both in rad/s, so it has no unit. A shaded band from 0.85 to 1.15 with a line at 1 marks where roll and pitch can couple ([roll–pitch resonance](./glossary.md)), and a line under the chart says when the roll rate crossed the pitch frequency during forward flight (to the first deployment, or without one to the highest point, a second climb after a first apogee included) and how long it stayed within ±15% of it. The chart is blank on the launch guide and wherever the engine leaves `ωn` blank (CP ahead of CG); after deployment it runs on to the landing, where the rocket hangs from its parachute and the ratio says nothing about coupling. In the simulation a rocket rolls when its fins are canted; without cant it hardly rolls, and the chart stays near zero. Flight events (burnout, apogee, deployment, landing) are marked, which answers _when_; the **[Flight events](./running-a-simulation.md#flight-events)** table in the [Summary](#summary) view reads the same events down a list, each with the state of the rocket at that instant. Toggle which measures show from the chip bar. **Add a series…** at the end of the bar adds a chart for anything else the simulation recorded, named as desktop OpenRocket names it: position east and north, lateral distance, latitude and longitude, pitch and yaw rates, the Reynolds number, the drag coefficients and their friction / pressure / base split, the moment coefficients, wind, the air's temperature, pressure and density, motor mass, the time step and more. An added chart gets a chip of its own, which closes it. **Custom Expressions…**, also in the list, opens the dialog to [define your own](./custom-expressions.md). **Y against X…** plots one series against another instead of against time: pick the Y and X axes and **Add chart**, for drag coefficient against Mach, north against east, or any other pair. Two distances (north against east) are drawn to one scale, so the curve keeps its shape over the ground. Hover for a synchronized crosshair and value readout across every chart, and zoom / pan the time axis (the +/− buttons, drag, or Ctrl / pinch-scroll). **The measures you pick are remembered**: open thrust and mass once and they are still open next time, in this design and any other. **Velocity vs altitude** plots the climb and the descent against altitude instead of time. It and every pair you add do not zoom with the time axis, and the crosshair's moment shows as a dot on the curve. The **⤢** in a chart's corner shows that chart alone at the full height of the pane, and **⤡** brings the others back. **Fill the window** and **Full screen** work here as on the combined plot, and the charts grow to share the height.
 
 **Choosing which flight**: run one simulation and the pane's title is simply its name. Run several at once and the title becomes a **picker** listing exactly those: click it and choose the flight to read. One flight shows at a time, and the choice applies to every results view, so switching shows you the same flight whichever way you are looking at it.
 
@@ -91,6 +128,8 @@ The result tiles from the side panel across the full width, then the **[Flight e
 The flight seen from **directly above**: where the rocket went over the ground, ignoring height. The 3D path shows _how it flew_; this view shows _where it came down, and how far from the pad_.
 
 North is up, the pad is at the center, and both axes share one scale, so the picture reads like a map of the field you are standing on. **Range rings** carry the measurement, labeled in your distance unit, and each track ends in a ring at its landing point. Underneath, every track reports **how far** and **which bearing** it landed from the pad.
+
+**Fill the window** and **Full screen**, in the toolbar, give the map the whole browser window or the whole screen. The pair then stands in the map's top right corner: press the button again, or Escape, to go back.
 
 The [Landing](#where-it-landed) view draws a map like this one too. [Ground track or Landing?](#ground-track-or-landing) says which to use.
 
@@ -141,6 +180,8 @@ A sweep belongs to the flight it was built around, and only one is held at a tim
 ## 3D path (after a simulation)
 
 The flight **trajectory in 3D**: the rocket's path through space, including drift from wind.
+
+**Fill the window** and **Full screen**, in the toolbar, give the view the whole browser window or the whole screen. They then move beside **⬇ Export** at the top: press the button again, or Escape, to go back. The replay carries on, and a video being recorded keeps the size it started with, with black bars where the new shape does not fill it.
 
 The rocket flies it in the **attitude the engine recorded**, so it leans into the wind, shows its angle of attack and rolls as its fins drive it. Each **stage that separates** leaves the stack and flies its own path to the ground. Once a recovery device opens, the part under it swings to hang nose up, which is drawn rather than simulated: the engine stops turning the rocket there. An imported flight with no recorded attitude points along its path instead.
 
@@ -263,6 +304,8 @@ The two answer different questions. The hours show what flying earlier or later 
 
 On a wide screen the controls are on the left, the map in the middle and the hours and hazards on the right. With less room the hours and hazards go under the controls, and on a small screen everything is in one column that scrolls.
 
+**Fill the window** and **Full screen**, in the toolbar, give the view the whole browser window or the whole screen, with the map in 2D or 3D growing to fit. The pair then stands beside the **Landing** title: press the button again, or Escape, to go back.
+
 **2D** and **3D**, in the corner of the map, choose how to see it. **3D** opens the [3D path](#landscape) here on its **Landscape** camera, with the zones, a flag for each hour's landing and the hazard colors on the terrain, and everything else the 3D path offers: the other cameras, the replay, **Wind arrows**. It turns on **Satellite** (unless you already chose a layer) and **Terrain**, as picking that camera does. Your choice is kept, along with the map layer and terrain.
 
 **Under the landings** gives the share of landings on water, roads, railways, power lines, trees, wind turbines and steep ground, as the [landing estimator](./tools.md#landing-estimator) does, and with the same limits: it is not a safety check.
@@ -295,6 +338,8 @@ The air the flight actually flew through, as the engine recorded it at every ste
 The row along the top gives the site's latitude, longitude and elevation, the date and time when the conditions came from a forecast, and the air when the motor lit: temperature, pressure, density, speed of sound, wind speed and wind direction. Still air has no direction, so it shows a dash. When the conditions came from [Open-Meteo](./running-a-simulation.md#weather), Open-Meteo's CC BY 4.0 credit follows, with a note if a value has been edited or the site moved since it was applied.
 
 Four charts plot **wind speed**, **wind direction**, **air temperature** and **air pressure** against altitude above the pad, from the ground to apogee. The way up is the bright line. The way down is the faint one under it: a rocket under a parachute passes the same heights for a minute or more while the gusts keep changing, so its wind is a dense scatter rather than a curve. Temperature and pressure are the same on both passes, so there the two lines lie on top of each other. A wind direction line breaks where it crosses north instead of sweeping across the chart.
+
+**Fill the window** and **Full screen**, in the toolbar, give the view the whole browser window or the whole screen, with the four charts growing to share it. The pair then stands in the top right corner: press the button again, or Escape, to go back.
 
 The charts cover only the altitudes the flight reached. Values use your units, and density is shown to four significant figures so that it reads sensibly in g/cm³ as well as kg/m³.
 

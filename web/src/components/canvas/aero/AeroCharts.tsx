@@ -24,6 +24,7 @@ const PAD_L = 46,
 
 interface ChartGeom {
   w: number;
+  h: number;
   yMin: number;
   yMax: number;
   X: (m: number) => number;
@@ -31,12 +32,13 @@ interface ChartGeom {
   Y: (v: number) => number;
 }
 
-const chartGeom = (w: number, machMin: number, machMax: number, yMin: number, yMax: number): ChartGeom => {
+const chartGeom = (w: number, h: number, machMin: number, machMax: number, yMin: number, yMax: number): ChartGeom => {
   const iw = w - PAD_L - PAD_R,
-    ih = CHART_H - PAD_T - PAD_B;
+    ih = h - PAD_T - PAD_B;
   const span = machMax - machMin || 1;
   return {
     w,
+    h,
     yMin,
     yMax,
     X: (m: number) => PAD_L + ((m - machMin) / span) * iw,
@@ -59,6 +61,7 @@ export function ChartCard({
   digits,
   hoverM,
   setHoverM,
+  tall = false,
 }: {
   title: string;
   note?: string;
@@ -72,11 +75,14 @@ export function ChartCard({
   digits: number;
   hoverM: number | null;
   setHoverM: (m: number | null | ((prev: number | null) => number | null)) => void;
+  /** Grows to its share of a flex column instead of a set height. */
+  tall?: boolean;
 }) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(520);
-  useElementResize(hostRef, (r) => setW(Math.max(240, r.width)));
+  const [{ w, hostH }, setSize] = useState({ w: 520, hostH: CHART_H });
+  useElementResize(hostRef, (r) => setSize({ w: Math.max(240, r.width), hostH: r.height }));
+  const h = tall ? Math.max(CHART_H, hostH) : CHART_H;
 
   // Only key steps set it: pointer moves would announce every mouse sample.
   const [keyM, setKeyM] = useState<number | null>(null);
@@ -111,7 +117,7 @@ export function ChartCard({
         );
 
   const { yMin, yMax } = useMemo(() => chartDomain(series, machs, !!stacked), [series, machs, stacked]);
-  const geom = useMemo(() => chartGeom(w, machMin, machMax, yMin, yMax), [w, machMin, machMax, yMin, yMax]);
+  const geom = useMemo(() => chartGeom(w, h, machMin, machMax, yMin, yMax), [w, h, machMin, machMax, yMin, yMax]);
   const summary = useMemo(
     () => machSeriesSummary(t, title, unit, digits, machs, series),
     [t, title, unit, digits, machs, series],
@@ -125,7 +131,7 @@ export function ChartCard({
   };
 
   return (
-    <div className="rounded-lg bg-raised/40 ring-1 ring-line/10">
+    <div className={`rounded-lg bg-raised/40 ring-1 ring-line/10 ${tall ? 'flex flex-[1_0_auto] flex-col' : ''}`}>
       <div className="flex items-center gap-2 px-2 pt-1.5">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">{title}</span>
         {right && <span className="ml-auto">{right}</span>}
@@ -153,7 +159,7 @@ export function ChartCard({
         tabIndex={0}
         role="group"
         aria-label={t('aero.crosshairHint')}
-        className="focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-inset focus-visible:outline-none"
+        className={`focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-inset focus-visible:outline-none ${tall ? 'relative min-h-[168px] flex-1' : ''}`}
         onPointerMove={onMove}
         onPointerLeave={() => setHoverM(null)}
         onFocus={() => setHoverM((m) => m ?? machs[Math.floor(machs.length / 2)] ?? null)}
@@ -164,15 +170,16 @@ export function ChartCard({
         onKeyDown={onCrosshairKey}
       >
         <svg
-          viewBox={`0 0 ${w} ${CHART_H}`}
+          viewBox={`0 0 ${w} ${h}`}
           width="100%"
-          height={CHART_H}
-          className="block"
+          height={h}
+          // Out of the flow, or its own height would hold the host open when the window shrinks.
+          className={tall ? 'absolute inset-0' : 'block'}
           role="img"
           aria-label={summary}
         >
           <ChartBody geom={geom} machs={machs} machMax={machMax} series={series} stacked={!!stacked} digits={digits} />
-          {hoverM != null && <CrosshairLine x={geom.X(hoverM)} top={PAD_T} bottom={CHART_H - PAD_B} />}
+          {hoverM != null && <CrosshairLine x={geom.X(hoverM)} top={PAD_T} bottom={h - PAD_B} />}
         </svg>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
@@ -182,6 +189,12 @@ export function ChartCard({
     </div>
   );
 }
+
+/** Halves, or quarters with the height for them. */
+const gridValues = (yMin: number, yMax: number, h: number): number[] => {
+  const n = h > 1.4 * CHART_H ? 4 : 2;
+  return Array.from({ length: n + 1 }, (_, i) => yMin + (yMax - yMin) * (i / n));
+};
 
 const ChartBody = memo(function ChartBody({
   geom,
@@ -198,7 +211,7 @@ const ChartBody = memo(function ChartBody({
   stacked: boolean;
   digits: number;
 }) {
-  const { w, yMin, yMax, X, Y } = geom;
+  const { w, h, yMin, yMax, X, Y } = geom;
   const { bands, paths } = useMemo(
     () => ({
       bands: stacked ? stackedBands(series, machs, X, Y) : [],
@@ -212,7 +225,7 @@ const ChartBody = memo(function ChartBody({
   return (
     <>
       <YGridRows
-        values={[0, 1, 2].map((i) => yMin + (yMax - yMin) * (i / 2))}
+        values={gridValues(yMin, yMax, h)}
         Y={Y}
         x1={PAD_L}
         x2={w - PAD_R}
@@ -241,7 +254,7 @@ const ChartBody = memo(function ChartBody({
             />
           ))}
       {xTicks.map((m, i) => (
-        <text key={i} x={X(m)} y={CHART_H - 5} textAnchor="middle" className="fill-ink-faint text-[9px] tabular-nums">
+        <text key={i} x={X(m)} y={h - 5} textAnchor="middle" className="fill-ink-faint text-[9px] tabular-nums">
           {/* The first tick is 0.05, which one decimal would round to 0.1. */}
           {i === 0 ? `M ${fmtNum(m, tickDigits(m, machDecimals))}` : fmtNum(m, tickDigits(m, machDecimals))}
         </text>

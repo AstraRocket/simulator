@@ -14,6 +14,7 @@ import { SummaryView } from '../sim/SummaryView';
 import { FlightPathPane } from './flight3d/FlightPathPane';
 import { InfoOverlay } from './InfoOverlay';
 import { AeroAnalysis } from './aero/AeroAnalysis';
+import { FillArea } from '../common/FillArea';
 import { LazyBoundary } from '../common/ErrorBoundary';
 import { lazyNamed } from '../common/lazyNamed';
 import { useExportData } from './useExportData';
@@ -141,13 +142,24 @@ export function CenterCanvas({
       ) : view === 'summary' ? (
         <div className="h-full">{flight ? <SummaryView /> : prompt}</div>
       ) : view === 'path' ? (
-        <div className="relative h-full p-2">
-          {gl.reason ? (
-            <Graphics3dOffNotice reason={gl.reason} />
-          ) : (
-            <FlightPathPane flight={flight} pathResult={pathResult} design={design} {...flown} loading={loading} />
+        <FillArea label={t('view.path')} offered={pathResult !== null && !gl.reason}>
+          {(filling) => (
+            <div className="relative h-full p-2">
+              {gl.reason ? (
+                <Graphics3dOffNotice reason={gl.reason} />
+              ) : (
+                <FlightPathPane
+                  flight={flight}
+                  pathResult={pathResult}
+                  design={design}
+                  {...flown}
+                  loading={loading}
+                  filling={filling}
+                />
+              )}
+            </div>
           )}
-        </div>
+        </FillArea>
       ) : view === 'ground' ? (
         <div className="h-full p-2">
           {flight ? (

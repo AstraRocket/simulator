@@ -860,7 +860,7 @@
   "view": {
     "2d": "2D",
     "3d": "3D",
-    "flight": "Vuelo",
+    "flight": "Gráficos de vuelo",
     "path": "Ruta 3D",
     "ground": "Traza en tierra",
     "landing": "Aterrizaje",
@@ -1326,6 +1326,80 @@
     "landing": "Aterrizaje",
     "simEnd": "Fin de la simulación"
   },
+  "flightPlot": {
+    "layout": {
+      "combined": "Combinado",
+      "stacked": "Apilado"
+    },
+    "layoutTitle": {
+      "combined": "Todas las magnitudes en un gráfico, con un eje izquierdo y otro derecho",
+      "stacked": "Un gráfico para cada magnitud, uno sobre otro"
+    },
+    "presetLabel": "Gráfico predefinido",
+    "custom": "Personalizado",
+    "setup": "Configurar gráfico",
+    "saved": "Gráfico guardado",
+    "notSaved": "Sin guardar",
+    "changed": "Cambiado desde que se guardó",
+    "saveAs": "Guardar gráfico como…",
+    "saveTitle": "Guardar gráfico como",
+    "renameTitle": "Renombrar gráfico",
+    "saveIn": "Guardar en",
+    "place": {
+      "design": "Este diseño, en su archivo .ork",
+      "browser": "Este navegador, para todos los diseños"
+    },
+    "group": {
+      "design": "En este diseño",
+      "browser": "En este navegador"
+    },
+    "presets": "Predefinidos",
+    "replaces": "Ya hay un gráfico con ese nombre. Al guardar se reemplaza.",
+    "deleteConfirm": "¿Eliminar el gráfico {{name}}?",
+    "discardConfirm": "¿Descartar los cambios del gráfico {{name}}?",
+    "yAxes": "Ejes Y",
+    "variableN": "Magnitud {{n}}",
+    "axisOf": "Eje de {{name}}",
+    "axis": {
+      "auto": "Eje automático",
+      "left": "Eje izquierdo",
+      "right": "Eje derecho"
+    },
+    "lineOf": "Estilo de línea de {{name}}",
+    "line": {
+      "auto": "Línea automática",
+      "solid": "Continua",
+      "dashed": "Discontinua",
+      "dotted": "Punteada",
+      "dashdot": "Raya y punto"
+    },
+    "colorOf": "Color de {{name}}",
+    "colorAuto": "Color automático para {{name}}",
+    "remove": "Quitar {{name}}",
+    "notRecorded": "Este vuelo no la registró.",
+    "full": "Un gráfico admite como máximo {{n}} magnitudes.",
+    "all": "Todos",
+    "none": "Ninguno",
+    "lines": "Líneas",
+    "symbols": "Símbolos",
+    "symbolsOnly": "Los eventos se marcan con líneas solo cuando el eje X es el tiempo.",
+    "showEvents": "Mostrar eventos",
+    "showPoints": "Mostrar puntos de datos",
+    "zoomHint": "Acercar, o usa la rueda sobre el gráfico; arrastra un recuadro para ampliarlo",
+    "saveImage": "Guardar el gráfico como PNG",
+    "imageFailed": "No se pudo guardar la imagen: {{message}}",
+    "preset": {
+      "vertical": "Movimiento vertical vs. tiempo",
+      "total": "Movimiento total vs. tiempo",
+      "side": "Perfil lateral del vuelo",
+      "ground": "Trayectoria en tierra",
+      "stability": "Estabilidad vs. tiempo",
+      "drag": "Coeficientes de arrastre vs. número Mach",
+      "roll": "Características de giro",
+      "aoa": "Ángulo de ataque y orientación vs. tiempo",
+      "timeStep": "Paso de tiempo de la simulación"
+    }
+  },
   "flight": {
     "pickAria": "Elige qué vuelo mostrar, mostrando {{name}}",
     "pickTitle": "Elige qué vuelo muestran estas vistas",
@@ -1334,7 +1408,6 @@
     "groundTrackReadout": "Dónde aterrizó cada etapa: distancia y rumbo desde la rampa",
     "groundTrackEmpty": "Este vuelo no tiene traza horizontal que dibujar.",
     "notLanded": "No aterrizó dentro del tiempo máx. de sim.",
-    "title": "Perfil de vuelo",
     "play": "Reproducir vuelo",
     "pause": "Pausar",
     "cancel": "Cancelar cuenta atrás",
@@ -2303,6 +2376,7 @@
       "locations": "Ubicaciones de lanzamiento",
       "motors": "Motores importados",
       "templates": "Plantillas de trayectoria de vuelo",
+      "plots": "Gráficos de vuelo",
       "settings": "Ajustes"
     }
   },
@@ -2763,6 +2837,9 @@
     "refused": "\"{{name}}\" no se ejecutó: sus condiciones de lanzamiento están fuera de los códigos de seguridad."
   },
   "panes": {
+    "fillWindow": "Llenar la ventana",
+    "fullScreen": "Pantalla completa",
+    "normalSize": "Volver al tamaño normal",
     "resizeTree": "Redimensionar el panel de componentes",
     "resizeSide": "Redimensionar el panel lateral",
     "maximize": "Ampliar el dibujo a toda la ventana",

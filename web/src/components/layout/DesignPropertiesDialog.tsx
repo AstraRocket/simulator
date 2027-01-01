@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../common/Dialog';
 import { DialogButton, DialogActions } from '../common/DialogButton';
@@ -13,6 +13,7 @@ export function DesignPropertiesDialog({
   duplicateText,
   onCancel,
   onConfirm,
+  children,
 }: {
   title: string;
   confirmLabel: string;
@@ -21,6 +22,8 @@ export function DesignPropertiesDialog({
   duplicateText?: string;
   onCancel: () => void;
   onConfirm: (name: string) => void;
+  /** More to choose, under the name. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
@@ -54,6 +57,8 @@ export function DesignPropertiesDialog({
       />
 
       {duplicate && <p className="mt-2 text-xs text-warn-300">{duplicateText ?? t('library.duplicateName')}</p>}
+
+      {children}
 
       <DialogActions>
         <DialogButton onClick={onCancel} variant="secondary">

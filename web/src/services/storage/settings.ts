@@ -12,6 +12,7 @@ import type { SimStepper } from '../../engine/types';
 import { DEFAULT_HEADING_DEG } from '../flight/windLevels';
 import { NORTH_REFERENCES, type NorthReference } from '../flight/bearing';
 import { CSV_SEPARATORS, defaultCsvFormat, usableCommentChar, type CsvFormat } from '../flight/flightColumns';
+import { defaultFlightPlot, flightPlotFrom, type FlightPlot } from '../flight/flightPlot';
 import { usableWindLevels } from '../flight/windLevels';
 import { usableAtmosphereLevels } from '../flight/atmosphereLevels';
 import {
@@ -202,7 +203,10 @@ export interface Settings {
   themeBeforeDaylight: NonDaylightPref;
   report: ReportSettings;
   pathExport: PathExportSettings;
+  /** The panels of the stacked flight charts. */
   flightSeries: string[];
+  /** The combined flight chart, and which of the two layouts is shown. */
+  flightPlot: FlightPlot;
   /** Result column ids left out where several aerodynamic models are compared. */
   hiddenFigures: string[];
   flightCsv: CsvFormat;
@@ -377,6 +381,7 @@ export const DEFAULT_SETTINGS: Settings = {
   report: DEFAULT_REPORT,
   pathExport: DEFAULT_PATH_EXPORT,
   flightSeries: ['altitude', 'velocity', 'acceleration'],
+  flightPlot: defaultFlightPlot(),
   hiddenFigures: [],
   flightCsv: defaultCsvFormat(),
   wipAcknowledged: false,
@@ -639,6 +644,7 @@ export function settingsFrom(value: unknown): Settings {
     })(),
     pathExport: loadPathExport(s.pathExport),
     flightSeries: textList(s.flightSeries, DEFAULT_SETTINGS.flightSeries),
+    flightPlot: flightPlotFrom(s.flightPlot),
     hiddenFigures: textList(s.hiddenFigures, DEFAULT_SETTINGS.hiddenFigures),
     flightCsv: (() => {
       const c = { ...DEFAULT_SETTINGS.flightCsv, ...(s.flightCsv ?? {}) };

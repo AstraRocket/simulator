@@ -22,7 +22,6 @@ export function useCrosshairAnnouncement(
   selectedBranches: Branch[],
   activeMetas: Meta[],
   shownMetas: Meta[],
-  clipT: number,
 ): string {
   const { t } = useTranslation();
   const u = useUnits();
@@ -33,17 +32,17 @@ export function useCrosshairAnnouncement(
     if (!announcing) return out;
     for (const m of activeMetas) {
       if (m.xy) continue;
-      const { list, lo, hi } = panelSeries(selectedBranches, m, traceScale(m, u), clipT, traceOffset(m, u));
+      const { list, lo, hi } = panelSeries(selectedBranches, m, traceScale(m, u), traceOffset(m, u));
       out.set(m.key, { digits: panelDigits(m, lo, hi), primary: list[0] });
     }
     return out;
-  }, [announcing, activeMetas, selectedBranches, u, clipT]);
+  }, [announcing, activeMetas, selectedBranches, u]);
   return keyT == null || !primary
     ? ''
     : crosshairReadout(
         `${t('flight.time')} ${withFixedUnit(keyT, t('units.second'), 2)}`,
         shownMetas
-          .filter((m) => !m.xy && !(m.aero && keyT > clipT))
+          .filter((m) => !m.xy)
           .map((m) => {
             const panel = panelOf.get(m.key);
             return {

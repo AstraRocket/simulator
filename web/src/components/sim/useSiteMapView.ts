@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { MIN_ZOOM, SITE_ZOOM, roundCoord, unproject, panView } from '../../services/map/slippyMap';
 import { useElementResize } from '../common/useElementResize';
+import { pointIn } from '../common/pointIn';
 import { useNativeWheel } from '../common/useNativeWheel';
 
 const CLICK_SLOP_PX = 4;
@@ -70,10 +71,7 @@ export function useSiteMapView({
     down.current.delete(e.pointerId);
   };
 
-  const localPoint = (e: { clientX: number; clientY: number }) => {
-    const r = hostRef.current?.getBoundingClientRect();
-    return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) };
-  };
+  const localPoint = (e: { clientX: number; clientY: number }) => pointIn(hostRef.current, e);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (!live) return;

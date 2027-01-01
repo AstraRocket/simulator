@@ -241,7 +241,6 @@ describe('a temperature panel', () => {
       [{ key: 'b', name: 'b', color: '#000', events: [], series: { time: [0], T: [288.15] } } as never],
       t,
       traceScale(t, u as never),
-      Infinity,
       traceOffset(t, u as never),
     );
     expect(list[0]!.ys[0]).toBeCloseTo(15, 9);

@@ -9,6 +9,8 @@ import { addSavedParts, customPartToRow, savedPartKey } from '../parts/customPar
 import { getLaunchLocationStore, isLocation, type LaunchLocation } from './launchLocationStore';
 import { getMotorStore, isCustomMotor, type CustomMotor } from '../motors/motorStore';
 import { getTemplateStore, isUserTemplate, type UserTemplate } from '../exports/templateStore';
+import { getSavedPlotStore, isSavedPlot, plotId } from '../flight/savedPlotStore';
+import type { SavedPlot } from '../flight/savedPlots';
 import { settingsFrom, type Settings } from './settings';
 import { isRecord } from '../app/numbers';
 import { readAppearance } from '../design/appearance';
@@ -17,7 +19,15 @@ import { portableDecals, takePortableDecals, type PortableDecal } from './decalS
 const BACKUP_FORMAT = 'astrarocket-backup';
 const BACKUP_VERSION = 1;
 
-export const BACKUP_LIBRARIES = ['materials', 'parts', 'locations', 'motors', 'templates', 'settings'] as const;
+export const BACKUP_LIBRARIES = [
+  'materials',
+  'parts',
+  'locations',
+  'motors',
+  'templates',
+  'plots',
+  'settings',
+] as const;
 export type BackupLibrary = (typeof BACKUP_LIBRARIES)[number];
 
 interface BackupLists {
@@ -26,6 +36,7 @@ interface BackupLists {
   locations: LaunchLocation[];
   motors: CustomMotor[];
   templates: UserTemplate[];
+  plots: SavedPlot[];
 }
 
 export type Backup = Partial<BackupLists> & {
@@ -62,14 +73,15 @@ export interface RestoreCount {
 }
 
 async function storedLists(): Promise<BackupLists> {
-  const [materials, parts, locations, motors, templates] = await Promise.all([
+  const [materials, parts, locations, motors, templates, plots] = await Promise.all([
     getMaterialStore().list(),
     getPresetStore().list(),
     getLaunchLocationStore().list(),
     getMotorStore().listCustomMotors(),
     getTemplateStore().list(),
+    getSavedPlotStore().list(),
   ]);
-  return { materials, parts, locations, motors, templates };
+  return { materials, parts, locations, motors, templates, plots };
 }
 
 export async function libraryCounts(): Promise<Record<BackupLibrary, number>> {
@@ -80,6 +92,7 @@ export async function libraryCounts(): Promise<Record<BackupLibrary, number>> {
     locations: lists.locations.length,
     motors: lists.motors.length,
     templates: lists.templates.length,
+    plots: lists.plots.length,
     settings: 1,
   };
 }
@@ -204,6 +217,11 @@ export async function restoreBackup(
       const ids = new Set(stored.templates.map((t) => t.id));
       out.templates = count(items, refused, (t) => ids.has(t.id));
       for (const t of items) await getTemplateStore().add(t);
+    } else if (lib === 'plots') {
+      const { items, refused } = usable(raw, isSavedPlot, plotId);
+      const ids = new Set(stored.plots.map(plotId));
+      out.plots = count(items, refused, (p) => ids.has(plotId(p)));
+      if (items.length) await getSavedPlotStore().save(items);
     } else {
       try {
         applySettings(settingsFrom(raw[0]));

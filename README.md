@@ -4,7 +4,7 @@
 
 A **lightweight, browser-based UI for the OpenRocket engine** - not a full re-creation of OpenRocket's desktop app, but a fast, mobile-friendly interface over the same physics, with **full OpenRocket (.ork) support** (open, edit, save round-trip). Design a rocket, watch its CG/CP/stability update live, and run a full flight simulation - entirely in the browser, with nothing to install and nothing uploaded.
 
-The UI is **responsive**: the workbench has six tabs (Design · Configurations · Simulations · Results · Benchtop · Tools, with **Results** shown once a run has produced one), each with its own column layout on desktop. On a phone the tabs move to a bottom bar and Design splits into **Rocket** and **Sketch**, with the rocket views turned a quarter turn so the airframe runs down the screen's long edge. The rocket view switches between a **2D schematic**, a **3D model**, an **aerodynamics** view, and, after a simulation, a **summary**, **flight charts**, a **3D flight path**, a **ground track** map, a **landing** view, the **environment** the flight met, and a printable **flight card**.
+The UI is **responsive**: the workbench has six tabs (Design · Configurations · Simulations · Results · Benchtop · Tools, with **Results** shown once a run has produced one), each with its own column layout on desktop. On a phone the tabs move to a bottom bar and Design splits into **Rocket** and **Sketch**, with the rocket views turned a quarter turn so the airframe runs down the screen's long edge. The rocket view switches between a **2D schematic**, a **3D model**, an **aerodynamics** view, and, after a simulation, a **summary**, **flight plots**, a **3D flight path**, a **ground track** map, a **landing** view, the **environment** the flight met, and a printable **flight card**.
 
 ## Highlights
 
@@ -21,7 +21,8 @@ The UI is **responsive**: the workbench has six tabs (Design · Configurations �
 - **3D model** view with a cutaway, part paint and **decals**, plus a **3D flight path** after a simulation: playback over the real terrain, five cameras and a director, voice callouts, and **video recording**. CG/CP markers and a length·mass·CG·CP·stability card can be toggled on the 2D and 3D views.
 - **Scale the whole rocket** by a factor or to a target body diameter in one undoable step, and **parachute descent sizing** that reads the descent rate a canopy gives you and the diameter each target rate needs.
 - **Aerodynamic analysis**: Cd vs Mach, the drag breakdown (friction / pressure / base) and CP vs Mach, plus **per-component tables** - drag split into pressure / base / friction, each part's mass / CNα / CP, and every fin set's roll forcing and damping - flown at a chosen angle of attack, wind direction and roll rate. The same figures desktop OpenRocket shows in *Component Analysis*.
-- **Flight charts**: altitude, velocity, acceleration, Mach, thrust, mass, drag, and stability over time - with per-stage trajectory overlays for staged flights.
+- **Flight Plots**: one plot with two Y axes and desktop OpenRocket's presets, any recorded variable on any axis, or a stacked chart for each series - with a line per stage for staged flights.
+- **Fill the window** or **Full screen**, from the toolbar, for the aerodynamics, flight plots, 3D path, ground track, landing and environment views.
 
 **Plan the flight**
 - **Flight configurations**, as in OpenRocket: a motor per mount with its ignition, deployment and separation per configuration, and which stages fly. A plugged motor that leaves a chute or an upper stage with no charge to fire it is flagged before you run. So is a motor that waits on a stage below with no motor that lights, and a stage set to separate on a motor event that cannot come.

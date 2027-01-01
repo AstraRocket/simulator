@@ -12,7 +12,7 @@ That is also your **backup**. Clearing your browser's data, or losing the device
 Two kinds of file carry your work, and they move separately:
 
 - **Your designs**, each as its own `.ork` file.
-- **Everything else you set up**: materials, parts, locations, motors, templates and settings, together in one backup file.
+- **Everything else you set up**: materials, parts, locations, motors, templates, saved flight plots and settings, together in one backup file.
 
 ## Setting up the folder
 
@@ -44,7 +44,7 @@ Syncing is by file, not live. Two devices editing the same design at once each s
 
 ## Your materials, parts, locations and settings: the backup file
 
-One backup file (`.json`) holds Custom Materials, Custom Parts, Launch Locations, Imported Motors, Flight Path Templates and your settings. Designs are not in it.
+One backup file (`.json`) holds Custom Materials, Custom Parts, Launch Locations, Imported Motors, Flight Path Templates, Flight Plots and your settings. Designs are not in it.
 
 - **Export:** **Menu → Export → Backup**, uncheck anything you want to leave out, then **Save backup file** into the synced folder.
 - **Import:** **Menu → Import → Backup**, press **Open backup file…** and pick it from the synced folder, choose what to take, then press **Restore**.

@@ -10,10 +10,10 @@ test.describe('AstraRocket smoke', () => {
 
     await expect(page.getByText('L/D', { exact: true })).toBeVisible();
 
-    // Exact, so "Flight" doesn't hit the "Run flight simulation" button.
+    // Exact, so the name matches only the view's button.
     await expect(page.getByRole('button', { name: '2D', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Aero', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Flight', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toHaveCount(0);
   });
 
   test('says when the rocket was last saved, once a save has landed', async ({ page }) => {
@@ -32,15 +32,15 @@ test.describe('AstraRocket smoke', () => {
     await expect(page.getByRole('menuitem', { name: 'Save', exact: true })).toHaveCount(0);
   });
 
-  test('running a sim unlocks the Flight view and clears "not run"', async ({ page }) => {
+  test('running a sim unlocks the Flight Plots view and clears "not run"', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByRole('button', { name: 'Flight', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toHaveCount(0);
 
     await openTab(page, 'Simulations');
     await page.getByRole('button', { name: /run flight simulation/i }).click();
 
-    await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText('not run')).toHaveCount(0);
   });
 
@@ -67,7 +67,7 @@ test.describe('AstraRocket smoke', () => {
     await openTab(page, 'Simulations');
 
     await page.getByRole('button', { name: /run flight simulation/i }).click();
-    await expect(page.getByRole('button', { name: 'Flight', exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'Flight Plots', exact: true })).toBeVisible({ timeout: 30_000 });
 
     const sim = await page.evaluate(
       () => (window as unknown as { __sim: { posted: boolean; replied: boolean } }).__sim,
